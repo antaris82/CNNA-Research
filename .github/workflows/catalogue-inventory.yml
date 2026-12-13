@@ -35,3 +35,23 @@ jobs:
           out('UNLINKED_RECORDS',"select kind,count(*) n from records r where not exists(select 1 from record_anchor_links l where l.record_id=r.id) group by kind")
           print('FOREIGN_KEY_CHECK',list(c.execute('pragma foreign_key_check'))[:20])
           PY
+      - name: Current frontier and focused algebra coverage
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,csv,gzip
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          c.row_factory=sqlite3.Row
+          def out(label,q,args=()):
+              print(label,json.dumps([dict(r) for r in c.execute(q,args)],ensure_ascii=False))
+          out('CURRENT_FRONTIER',"select * from dag_frontier where round=(select round from dag_frontier order by cast(round as integer) desc limit 1) order by outside_prior_kernel_modules desc,unanchored_kernel_modules desc limit 15")
+          out('FOCUSED_MODULES',"select * from module_queue where module like '%Longitudinal%' or module like '%G579HistoricalCliffordRelations%'")
+          out('FOCUSED_ANCHORS',"select anchor_id,module,statement,kernel_status from anchors where module like '%Longitudinal%' or module like '%G579HistoricalCliffordRelations%'")
+          out('RELATED_PROFILES',"select id,topic,text,scope from records where kind='problem_profile' and (lower(topic||' '||text) like '%longitudinal%' or lower(topic||' '||text) like '%skew-gauge%' or lower(topic||' '||text) like '%skew gauge%' or lower(topic||' '||text) like '%clifford%')")
+          out('RELATED_RECORDS',"select id,kind,topic,substr(text,1,700) text from records where text like '%b23aj20_lieGen_iff_skewGauge%' or text like '%b23aj19_six_spanning%' or text like '%r160Local_mixed_lorentz_not_longLie%' or text like '%r160Stage_cross_square%'")
+          out('RELATED_OBLIGATIONS',"select * from proof_obligations where lower(problem||' '||target||' '||reuse) like '%longitudinal%' or lower(problem||' '||target||' '||reuse) like '%skewgauge%'")
+          out('ANCHOR_HASH_MISMATCH',"select count(*) n from anchors a join module_queue m on a.module=m.module where a.source_sha256<>m.source_sha256")
+          out('ANCHOR_COUNT_MISMATCH',"select count(*) n from module_queue m where cast(canonical_anchor_count as integer)<>(select count(*) from anchors a where a.module=m.module)")
+          out('THREAD_ORPHANS',"select count(*) n from thread_members t left join records r on t.record_id=r.id where r.id is null")
+          out('REVIEW_SOURCE_MISMATCH',"select target_kind,count(*) n from _review_status where source_matches=0 group by target_kind")
+          out('THREAD_EXAMPLES',"select * from thread_members where record_id in (select id from records where kind='problem_profile' and lower(topic||' '||text) like '%longitudinal%') limit 15")
+          PY
