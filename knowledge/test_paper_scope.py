@@ -34,6 +34,22 @@ class PaperScopeTests(unittest.TestCase):
         self.assertEqual(self.assess(GREEN, {'CL-2': {'status': 'closed'}}, {'CL-2': 'Resolved task'}),
                          'released')
 
+    def test_open_extension_is_not_required_proof(self):
+        ext = dict(GREEN, extensions={'CL-2': {'target': 'Stronger statement', 'reason': 'Outside the proved hypothesis.'}})
+        links = {'CL-2': 'Stronger statement'}
+        tasks = {'CL-2': {'status': 'open', 'description': 'Stronger statement'}}
+        self.assertEqual(self.assess(ext, tasks, links), 'released')
+        self.assertEqual(self.assess(ext, tasks), 'released')
+        self.assertEqual(self.assess(ext, {}, links), 'missing_proof_obligation')
+        self.assertEqual(self.assess(ext, tasks, {'CL-2': 'Changed target'}), 'awaiting_paper_classification')
+        self.assertEqual(self.assess(ext, tasks, links, rev='b'*64), 'open_proof_obligation')
+        self.assertEqual(self.assess(ext, tasks, links, review='not_released'), 'not_released')
+        self.assertEqual(self.assess(ext, tasks, links, review='awaiting_countercheck'), 'awaiting_catalogue_review')
+        self.assertEqual(self.assess(ext, dict(tasks, **{'CL-3': {'status': 'open'}}),
+                                    dict(links, **{'CL-3': 'New required task'})), 'open_proof_obligation')
+        direct = {'CL-2': {'status': 'open', 'description': 'Stronger statement', 'target_kind': 'record'}}
+        self.assertEqual(self.assess(ext, direct, links), 'awaiting_paper_classification')
+
     def test_legacy_multi_profile_links(self):
         self.assertEqual(p.profile_ids('P51;P52'), {'P51', 'P52'})
         self.assertEqual(p.profile_ids('P13-P16'), {'P13', 'P14', 'P15', 'P16'})

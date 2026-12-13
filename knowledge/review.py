@@ -293,7 +293,7 @@ def replay(c, ent, events):
     for cid,ch in changes.items():
         if ch['target_kind']=='record':
             paper_links.setdefault(ch['target_id'],{})[cid]=ch['description']
-    c.execute('CREATE TABLE _review_paper_obligations (record_id TEXT,change_id TEXT,claim_scope TEXT,PRIMARY KEY(record_id,change_id))')
+    c.execute('CREATE TABLE _review_paper_obligations (record_id TEXT,change_id TEXT,claim_scope TEXT,link_role TEXT,scope_reason TEXT,PRIMARY KEY(record_id,change_id))')
     values=[]
     for (kind,key),(revision,valid,initial) in ent.items():
         def decision(phase):
@@ -326,8 +326,11 @@ def replay(c, ent, events):
             paper_status,links,paper_note=paper_scope.assessment(
                 key,revision,release,review_identity.LAST_MODES.get((kind,key),()),
                 paper_policy,paper_links.get(key,{}),changes)
-            c.executemany('INSERT INTO _review_paper_obligations VALUES (?,?,?)',
-                          [(key,cid,claim) for cid,claim in sorted(links.items())])
+            _,extensions=paper_scope.extension_links(
+                key,revision,paper_policy,paper_links.get(key,{}),changes)
+            c.executemany('INSERT INTO _review_paper_obligations VALUES (?,?,?,?,?)',
+                          [(key,cid,claim,'open_extension' if cid in extensions else 'required_proof',
+                            extensions.get(cid)) for cid,claim in sorted(links.items())])
             if release=='released':
                 release=paper_status
         values.append((kind,key,revision,int(valid),initial_state,b.get('state','pending'),final,d.get('state',dot_legacy),release,b.get('id'),a.get('id'),catalogue_status,paper_status,paper_note))
@@ -442,7 +445,7 @@ def main():
         out=rows(c,'SELECT * FROM _review_publication_status WHERE target_kind=? AND target_id=?',(a.kind,a.id))
         for r in out:
             if a.kind=='record':
-                r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
+                r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target,p.link_role,p.scope_reason FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
     elif a.cmd=='queue':out=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND release_status=? ORDER BY target_id LIMIT ?',(a.kind,a.status,a.limit))
     elif a.cmd=='changes':out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
     elif a.cmd=='conflicts':
