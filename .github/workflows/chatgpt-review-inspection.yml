@@ -1,4 +1,4 @@
-name: Reaccept CL48 CL61 without changing candidate digests
+name: Scheduled reviewer smoke run real decisions
 on:
   push:
     branches: [chatgpt/review-inspection-20261213-1822]
@@ -8,28 +8,131 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 70458776c09efeacf7ce14a4263eb13e4ab61909
+          ref: bb4441fb3cdfa1c55d09181f11f9b63377fb0072
           fetch-depth: 0
           persist-credentials: false
       - run: |
           python3 - <<'PY'
-          import pathlib,subprocess,sqlite3,json
+          import pathlib,subprocess,hashlib,json,sqlite3,csv,re,shutil,sys,tomllib
           from pathlib import Path
+          sys.path.insert(0,'knowledge')
+          import config_migrations as cm
           def run(*a):return subprocess.check_output(a,text=True)
+          def gitbytes(*a):return subprocess.check_output(['git',*a])
+          def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          def load(p):return json.loads(Path(p).read_text())
+          db='knowledge/RESEARCH.sqlite'
           print(run('python3','knowledge/review.py','rebuild'))
-          for cid,digest in [('CL-48','182cc8ad16a0f7b25b3374c1aef3e4ffe11abdba13b1affabd2ae8bccaa44a55'),('CL-61','0e56a778180dae9c8d0a4f3f1735333629c7c37ab90c05feed4f060c1929a802')]:
-              c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
-              r=dict(c.execute('select * from _review_changes where id=?',(cid,)).fetchone());c.close()
-              assert r['status']=='integration_blocked' and r['baseline_matches']==1 and r['candidate_digest']==digest
-              print(run('python3','knowledge/review.py','change','chatgpt',cid,'candidate_accepted','--resolution-revision',digest,'--note','Owner-approved additive migration infrastructure is installed in 7045877; exact prepared host 3a357ec registration shape and candidate source (provenance comment only) passed independent static checks. Historical baseline and candidate digest unchanged. Re-acceptance authorizes integrator to prepare the normal integration; activation still requires the exact source commit, complete scoped host evidence including unchanged old module rows, matching kernel overlays and migration event per INTEGRATION_PROTOCOL. Do not publish an invalid intermediate state. No new Lean execution claimed.'))
+          def change(cid):
+              with sqlite3.connect(db) as c:
+                  c.row_factory=sqlite3.Row
+                  return dict(c.execute('select * from _review_changes where id=?',(cid,)).fetchone())
+          def decide(cid,state,digest,note):
+              print(run('python3','knowledge/review.py','change','chatgpt',cid,state,'--resolution-revision',digest,'--note',note))
+          # CL-62: exact candidate, direct dependency closure and original host evidence.
+          ch=change('CL-62')
+          assert ch['status']=='candidate_verified' and ch['baseline_matches']==1,ch
+          folder=Path(ch['candidate_dir']);m=load(folder/'MANIFEST.json')
+          assert sha(folder/'MANIFEST.json')==ch['candidate_digest']=='ccf96eeb4e62057181f6dd64d5dda934805f058956ecb8541214858cd81683a5'
+          assert all(sha(folder/f)==h for f,h in m['files'].items())
+          assert m['baseline_sha256']==sha('knowledge/BASELINE.json')
+          assert load('knowledge/events/claude/'+ch['latest']+'.json')['resolution_revision']==ch['candidate_digest']
+          mods=cm.module_paths(tomllib.loads(Path('lakefile.toml').read_text()))
+          todo=['TreeNumbers.DepthQuotient'];deps=set()
+          while todo:
+              n=todo.pop()
+              if n in deps:continue
+              deps.add(n);p=mods[n]
+              assert Path(p).read_bytes()==gitbytes('show',m['base_commit']+':'+p),p
+              todo += [x for x in re.findall(r'^(?:public\s+|private\s+)?import\s+([A-Za-z_][\w.]*)',Path(p).read_text(),re.M) if x in mods]
+          names=['nonempty_of_count_ne_zero','positive_count_exists_iff_alphabet_nonempty','count_image_iff_zero_or_alphabet_nonempty','count_surjective_iff_alphabet_nonempty']
+          for n in names:
+              assert "'DepthQuotient."+n+"' does not depend on any axioms" in (folder/'axioms.log').read_text()
+              assert not any(re.search(r'\b(?:theorem|def|lemma)\s+'+n+r'\b',Path(p).read_text()) for p in mods.values()),n
+          assert 'Build completed successfully (18 jobs).' in (folder/'build.log').read_text()
+          assert (folder/'build.log').read_text().count('exit 0')==2 and 'exit 0' in (folder/'axioms.log').read_text()
+          print('CANDIDATE_CHECK',json.dumps({'id':'CL-62','digest':ch['candidate_digest'],'unchanged_import_modules':len(deps),'axiom_free_endpoints':4}))
+          decide('CL-62','candidate_accepted',ch['candidate_digest'],'Independent check: actual DepthClass is Quot of pathSum equality; ind_cls eliminates into Prop. Nonzero count rules out nil, cons gives Nonempty alpha without extracting data. Conversely count_surjective realizes every count with supplied a; zeroD exists even for Empty, and count one proves inhabitation from surjectivity. All four exact candidate axiom probes report no axioms; candidate manifest/files, original Claude approval and unchanged recursive import closure checked. No duplicate endpoint names in registered sources. HoTT citation contextual only, not reread or claimed as novelty. Isolated host evidence, not a new Lean run or integration.')
+          # New additive migration: rerun exact gate and compare actual integration receipts.
+          base=load('knowledge/BASELINE.json')
+          active=cm.active_hashes(Path.cwd(),base)
+          event=load('knowledge/config_migrations/0001.json')
+          before,added,ot,exp=cm.check_tree(Path.cwd(),event,{**base['source_config_hashes'],cm.EXPORTER:base['exporter_sha256']},base)
+          cm.check_activation_tree(Path.cwd(),event,before,added,{**base['source_config_hashes'],cm.EXPORTER:base['exporter_sha256']})
+          res=cm.validate_evidence(Path.cwd(),Path('knowledge/config_migrations/0001'),event,before,added,ot,exp)
+          print('MIGRATION_CHECK',json.dumps(res))
+          assert res['retained_rows']==74 and res['new_rows']==102
+          cases={'CL-48':('1ced100cf4364ebfa8b75890446c62a6','Phase3_0153.CrossingResidual','P54',97,8),'CL-61':('41070c9551ef4b71ba5dbe7f690133d5','TreeNumbers.OrderFreeNatCast','DOT:F135',5,3)}
+          anchor_rows={}
+          for cid,(claim,module,rid,nrows,nend) in cases.items():
+              ch=change(cid);assert ch['status']=='resolved_pending_review' and ch['integrator']=='claude'
+              folder=Path('knowledge/integrations')/claim;r=load(folder.with_suffix('.json'));i=load(folder/'INTEGRATION.json');p=i['source_change']['path']
+              assert sha(folder.with_suffix('.json'))==ch['resolution_revision']
+              assert r['candidate_sha256']==ch['candidate_digest']==i['candidate_digest']
+              cand=Path(i['candidate']);m=load(cand/'MANIFEST.json')
+              assert sha(cand/'MANIFEST.json')==ch['candidate_digest'] and all(sha(cand/f)==h for f,h in m['files'].items())
+              assert all(sha(f)==h for f,h in r['evidence'].items())
+              assert sha(p)==i['source_change']['new_sha256']
+              assert Path(p).read_bytes()==gitbytes('show',event['host_commit']+':'+p)==gitbytes('show',event['source_commit']+':'+p)==gitbytes('show',r['source_commit']+':'+p)
+              lean=list(cand.glob('*.lean'));assert len(lean)==1
+              comment=('-- '+cid+' (claim '+claim+'): accepted candidate '+lean[0].name+', body verbatim; integrated as its own module.\n\n').encode()
+              actual=Path(p).read_bytes();assert actual.count(comment)==1 and actual.replace(comment,b'',1)==lean[0].read_bytes()
+              rows,_=cm.parse_export((folder/'environment_added.tsv').read_text())
+              assert len(rows)==nrows and {v[3] for v in rows.values()}=={module}
+              with sqlite3.connect(db) as c:
+                  c.row_factory=sqlite3.Row
+                  aa=[dict(x) for x in c.execute('select * from anchors where module=?',(module,))]
+                  assert len(aa)==nend
+                  for a in aa:
+                      row=rows[a['anchor_id']]
+                      assert str(a['type_hash'])==row[6] and str(a['value_hash'])==row[7] and a['source_sha256']==sha(p)
+                  anchor_rows[rid]=aa
+              probe=(folder/'endpoint_probe.log').read_text()
+              ax=re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]",probe,re.M)
+              noax=re.findall(r"^'([^']+)' does not depend on any axioms",probe,re.M)
+              assert len(ax)==8 and len(noax)==3 and all(set(a.split(', '))<={'propext','Quot.sound'} for _,a in ax)
+              assert {a['anchor_id'] for a in aa} <= {n for n,_ in ax}|set(noax)
+              print('INTEGRATION_CHECK',json.dumps({'id':cid,'rows':nrows,'endpoints':nend,'receipt':ch['resolution_revision'],'host':event['host_commit'],'source':event['source_commit']}))
+          # Link new public anchors and correct P54's previously pending candidate statement.
+          ed='/tmp/edited.sqlite';shutil.copyfile(db,ed)
+          with sqlite3.connect(ed) as c:
+              c.row_factory=sqlite3.Row
+              for rid,aa in anchor_rows.items():
+                  rec=dict(c.execute('select * from records where id=?',(rid,)).fetchone())
+                  print('RECORD_BEFORE',json.dumps({'id':rid,'text':rec['text'],'scope':rec['scope']}))
+                  for a in aa:
+                      if c.execute('select 1 from record_anchor_links where record_id=? and anchor_id=?',(rid,a['anchor_id'])).fetchone():continue
+                      template=c.execute('select * from record_anchor_links where record_id=? limit 1',(rid,)).fetchone()
+                      if template is None:template=c.execute("select * from record_anchor_links where record_id='P54' limit 1").fetchone()
+                      link=dict(template);link.update(record_id=rid,anchor_id=a['anchor_id'],role='curated_anchor')
+                      if 'reference' in link:link['reference']=a['anchor_id']
+                      if 'locator' in link:link['locator']=a['path']+':'+str(a['line'])
+                      c.execute('insert into record_anchor_links ('+','.join(link)+') values ('+','.join('?' for _ in link)+')',tuple(link.values()))
+              old=c.execute("select text from records where id='P54'").fetchone()[0]
+              suffix='CL-48 addresses the uniform native bound; its current candidate is separate from integrated endpoints.'
+              assert suffix in old
+              new=old.replace(suffix,'CL-48 is now integrated: for an actual strict R249 base/deep pair and an input dark in the target projection, the reflected target energy is at most 8/9 of input energy, complementary residual energy is at least 1/9, and pure transfer forces the input to be zero. The separate distance bound remains CL-83.')
+              c.execute("update records set text=? where id='P54'",(new,))
+          print(run('python3','knowledge/review.py','publish-delta',ed,'--table','records','--table','record_anchor_links','--note','Bind integrated CL-48 and CL-61 public endpoints to P54 and DOT:F135; distinguish completed native energy bound from outstanding CL-83 distance comparison.'))
+          # Exact P54 revision now changed; classification cannot silently transfer old approval.
+          with sqlite3.connect(db) as c:
+              c.row_factory=sqlite3.Row
+              p54=dict(c.execute("select * from _review_status where target_kind='record' and target_id='P54'").fetchone())
+          policy=load('knowledge/paper_scope.json')
+          policy['profiles']['P54']['revision']=p54['revision']
+          policy['profiles']['P54']['note']='CL-48 integrated native energy and pure-transfer obstruction; CL-83 required for asserted analytical distance bound. New exact revision needs independent catalogue approval.'
+          Path('knowledge/paper_scope.json').write_text(json.dumps(policy,ensure_ascii=False,indent=2)+'\n')
+          print(run('python3','knowledge/review.py','review','chatgpt','initial','record','P54',p54['revision'],'submitted','--note','Read actual integrated endpoint statements and old P54 scope. Target energy <=8/9, residual >=1/9, pure transfer implies zero on actual strict R249 dark input; no multi-crossing or sharpness claim. Compatible Hilbert distance estimate remains a separate analytical required proof CL-83, via Cauchy-Schwarz and unit norms. Native anchor links now exact; new Claude review required.'))
+          for cid in cases:
+              ch=change(cid)
+              decide(cid,'verified',ch['resolution_revision'],'Independent integration verification: migration 0001 full replay passes, exact host and integrated source commit identity checked, 74 old scoped rows unchanged and 102 new scoped rows matched by overlays, all 11 public endpoint axiom profiles allowed. Exact candidate body unchanged except one provenance comment; receipt and evidence hashes and catalogue source/type/value anchors verified. Linked new public endpoints to corresponding records. No full downstream replay or new Lean execution claimed.')
           print(run('python3','knowledge/review.py','conflicts','--assert-clear'))
           print(run('python3','build.py','--verify-only'))
-          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
-          for cid in ('CL-48','CL-61'):
-              assert c.execute('select status from _review_changes where id=?',(cid,)).fetchone()[0]=='candidate_accepted'
-          for p in run('git','ls-files','--others','--exclude-standard','knowledge/events/chatgpt').splitlines():print('DRAFT',json.dumps({'path':p,'content':Path(p).read_text()}))
+          for p in run('git','ls-files','--others','--exclude-standard','knowledge/events/chatgpt','knowledge/catalogue_events/chatgpt').splitlines():print('DRAFT',json.dumps({'path':p,'content':Path(p).read_text()}))
+          print('POLICY',json.dumps({'path':'knowledge/paper_scope.json','content':Path('knowledge/paper_scope.json').read_text()}))
           
           PY
