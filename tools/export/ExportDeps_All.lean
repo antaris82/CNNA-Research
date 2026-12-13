@@ -1101,6 +1101,8 @@ import ConsolidatedR82.SqrtOnTreeR
 import ConsolidatedR84.SqrtTotal
 import ConsolidatedR68.PinnedLimitRepresentationCriterion
 import ResearchAudit.SectorConsolidation
+import Phase3_0153.CrossingResidual
+import TreeNumbers.OrderFreeNatCast
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3611,6 +3613,8 @@ def exportProjectModules : Array Name := #[
   `ConsolidatedR89.MetricConvergenceJBridge,
   `ConsolidatedR87.MetricComplexRoot,
   `ConsolidatedR68.PinnedLimitRepresentationCriterion,
+  `Phase3_0153.CrossingResidual,
+  `TreeNumbers.OrderFreeNatCast
 ]
 
 def exportKindOf : ConstantInfo → String
