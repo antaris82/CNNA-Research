@@ -11,6 +11,37 @@ import review_identity as identity
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_exact_malformed_revision_repair(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)
+            rev='ab'*32
+            approval=dict(id='1'*32,type='review',actor='claude',phase='review',
+                          state='approved',target_kind='record',target_id='P116',
+                          revision=rev,previous=None)
+            bad=dict(id='2'*32,schema=1,type='review',actor='chatgpt',phase='countercheck',
+                     state='confirmed',target_kind='record',target_id='P116',
+                     revision=rev[:-1],previous=None,approval=approval['id'],
+                     submission=None,note='Synthetic invalid revision')
+            good=dict(bad,id='3'*32,revision=rev,note='Synthetic corrected revision')
+            events={e['id']:e for e in (approval,bad,good)}
+            d=dict(schema=1,kind='malformed_review_revision',actor='chatgpt',
+                   event=bad,replacement=good['id'],note='Synthetic exact repair')
+            path=p/('malformed-'+bad['id']+'.json')
+            path.write_text(json.dumps(d))
+            active,conflicts,_,_,_=forks.partition(events,p)
+            self.assertEqual(set(active),{approval['id'],good['id']})
+            self.assertEqual(conflicts,[])
+            self.assertIn(bad['id'],events)
+            for wrong in (dict(d,event=dict(bad,note='changed')),
+                          dict(d,replacement=approval['id']),
+                          dict(d,event=dict(bad,revision=rev))):
+                path.write_text(json.dumps(wrong))
+                with self.assertRaises(ValueError):forks.partition(events,p)
+            path.write_text(json.dumps(d))
+            dependent=dict(good,id='4'*32,previous=bad['id'])
+            with self.assertRaisesRegex(ValueError,'dependent events'):
+                forks.partition(dict(events,**{dependent['id']:dependent}),p)
+
     def test_scoped_graph(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/'env.gz'
