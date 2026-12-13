@@ -61,8 +61,8 @@ jobs:
           def cayley(u):return ((1-u*u)/(1+u*u),2*u/(1+u*u))
           for u in (Q(-3),Q(-1,4),Q(0),Q(1,2),Q(5)):
               for v in (Q(-1),Q(0),Q(1,2),Q(7)):
-                  a,b=cayley(u);c,d=cayley(v)
-                  assert (1+u*u)*(1+v*v)*((a-c)**2+(b-d)**2)==4*(u-v)**2
+                  ca,sa=cayley(u);cb,sb=cayley(v)
+                  assert (1+u*u)*(1+v*v)*((ca-cb)**2+(sa-sb)**2)==4*(u-v)**2
           print('TASKS',json.dumps([dict(x) for x in c.execute("select id,status from _review_changes where id in ('CL-29','CL-36','CL-66','CL-75','CL-76')")]))
           for rid in edits:
               row=c.execute("select r.kind,s.*,i.identity_mode,i.binding_completeness from records r join _review_status s on s.target_kind='record' and s.target_id=r.id join _review_identity i on i.target_kind='record' and i.target_id=r.id where r.id=?",(rid,)).fetchone()
