@@ -1,0 +1,76 @@
+name: CL-73 independent candidate verification
+on:
+  push:
+    branches: ['review/chatgpt-cl73-6b394cdf']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify sealed candidate and exact source tree
+        run: |
+          test "$(git rev-parse HEAD^)" = '11bdcb3152f52417e23a6cfe060f5926bacd962a'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/cl73-independent.yml'
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('candidates/CL-73/f2616baab6ea47b8a426ebe79a81fb80/MANIFEST.json')
+          sha=lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+          assert sha(p)=='6b394cdfc6e1c4d994b5e57329ecdc728bd0093190ffefc5916026c15b5faf1b'
+          m=json.loads(p.read_text())
+          assert m['claim_id']=='f2616baab6ea47b8a426ebe79a81fb80' and m['change_id']=='CL-73'
+          assert sha(Path('knowledge/BASELINE.json'))==m['baseline_sha256']
+          for name,digest in m['files'].items(): assert sha(p.parent/name)==digest,name
+          print('CL73_MANIFEST_PASS',sha(p))
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Independent targeted build and axiom probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          C=candidates/CL-73/f2616baab6ea47b8a426ebe79a81fb80/FiveProbeQuantitative.lean
+          lean --version | tee "$RUNNER_TEMP/cl73-toolchain.log"
+          grep -F 'version 4.35.0' "$RUNNER_TEMP/cl73-toolchain.log"
+          lake build +Phase3_0196.GenesisDRPPolynomialBudget 2>&1 | tee "$RUNNER_TEMP/cl73-build.log"
+          lake env lean "$C" 2>&1 | tee "$RUNNER_TEMP/cl73-candidate.log"
+          cp "$C" "$RUNNER_TEMP/CL73Probe.lean"
+          for name in ff_rp_five_probe_quantitative ff_rp_five_probe_quantitative_symm ff_rp_five_probe_half ff_rp_five_probe_half_coeff; do
+            printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$RUNNER_TEMP/CL73Probe.lean"
+          done
+          lake env lean "$RUNNER_TEMP/CL73Probe.lean" 2>&1 | tee "$RUNNER_TEMP/cl73-axioms.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          for name in ['build','candidate','axioms']:
+              s=(root/f'cl73-{name}.log').read_text()
+              assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]',s,re.I|re.M),name
+          s=(root/'cl73-axioms.log').read_text()
+          for name in ['ff_rp_five_probe_quantitative','ff_rp_five_probe_quantitative_symm','ff_rp_five_probe_half','ff_rp_five_probe_half_coeff']:
+              m=re.search(r"^'LocalStar\.Rootless\."+name+r"' depends on axioms: \[([^\]]*)\]\s*$",s,re.M)
+              assert m and set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Quot.sound'},name
+          print('CL73_INDEPENDENT_KERNEL_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CL73-independent-evidence
+          path: ${{ runner.temp }}/cl73-*.log
+          if-no-files-found: warn
+          retention-days: 30
