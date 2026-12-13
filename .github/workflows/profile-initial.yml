@@ -1,11 +1,11 @@
-name: Initial profile review inventory (Python only)
+name: Submit source-reviewed profiles (Python only)
 on:
   push:
     branches: ['research/profile-initial-round1']
 permissions:
   contents: read
 jobs:
-  inspect:
+  submit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -14,19 +14,49 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 knowledge/review.py rebuild
-      - name: Read current profile and anchor payloads
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - name: Validate exact revisions and prepare initial submission events
         run: |
           python3 - <<'PY'
-          import sqlite3,json,pathlib
+          import sqlite3,json,pathlib,subprocess,sys,hashlib,uuid,datetime
+          from fractions import Fraction as Q
+          blank=1-Q(1,8)-Q(1,32);k=-2*blank
+          assert (blank,k,k*k/8,k*k/32,-Q(2,32))==(Q(27,32),-Q(27,16),Q(729,2048),Q(729,8192),-Q(1,16))
+          notes=json.loads("{\"P109\":\"Initial source/mathematical check: G165 endpoint quantifies v, injective chart labels and distinct i,j, obtains two actual free-response witnesses from G154, then uses finite-gradient extraction and G163 deduplicated atomic Haar covers. The reversed skew is -1, not a canonical orientation; covers are independent and are support certificates, not coefficient reconstruction. No new kernel run or external literature claim.\",\"P110\":\"Initial check of all three G35 endpoints: chosen-index membership and Nodup justify transport via negative outward current; summing the intrinsic action gives zero, and vanishing outputs imply equality to the sibling mean. Four injectively chosen labels, rational g; no converse, full-operator equivalence or arbitrary arity asserted. No new Lean run or literature claim.\",\"P111\":\"Initial check of G28: exact two-forward endpoints and arbitrary rational boundary g. Saturation and unique midpoint minimize the two squares; algebraically (a-t)^2+(t-b)^2=(a-b)^2/2+2(t-(a+b)/2)^2. Matching both interior drops, zero exterior drops and one terminal fixes the entire potential. Existence uses the explicit cut potential. Equal terminal values allowed. No arbitrary longer path or new kernel run.\",\"P112\":\"Initial check of RegionalGNS and RegionalDynamics: regional algebra acts by a scalar on the specified dark subspace, so unit self-pair gives the same vector state. Existing explicit unit witnesses are initially dark and their common transported observable yields 1 versus 0. Equal restrictions cannot determine this later readout. Orbit pairing and adjoint endpoints checked; not a full complex C*-GNS claim, collapse or probability rule. No new kernel run.\",\"P113\":\"Initial check of SixSpanning, ResidualOperatorKernel and SixCarrier: IsSkew and RowZero define the carrier. Difference X-Y stays in it; three center coordinates and three specified leaf differences vanish. Residual kernel forces zero, pointwise cancellation gives X=Y. Not arbitrary matrix coordinates or physical measurements; separate from P97's spanning claim. No new kernel run.\",\"P114\":\"Initial check of GenesisResponseGramBridge, EscapeGram/Silence, SharedRecordEscapeGeometry, SilentCorrection and CorrectionCertificate. VisibleWords lists the four named words, not minimality; disjoint cuts give delta minus visible coordinate dot product. K preserves sampled precursor pairings; the equation F(y)=-cutSum(x) and silence of y are required for dark same-history correction. Escape Gram is identity before K; fully_silent proves all corrected precursor and bank pairings zero, not preservation of Gram or nonzero corrected probes. No physical selection or new kernel run.\",\"P115\":\"Initial check of GenesisCorrectionProjection: finite shadow F is idempotent and F D=D F=0 by dark-range and adjoint arguments. D is idempotent on its range; self-adjoint D+F is idempotent; B(x-Kx,x-Kx)>=0 and B(x,Kx)=B(Kx,Kx) give contraction. Real named completion only, no primitive word implementation or new Lean run.\",\"P116\":\"Initial check of S1/S2/S4a/S4b/S5: BirthData specifies old subset and unique added child, yielding singleton wedge, determinant card(A) and cubic law. Elementary pair units use orientation (j,i) positive. Double delta sifting gives Mkl-Mlk=2Mkl for skew M; diagonal units zero, finite span equals IsSkewC. starComm closure uses transpose reversal with transported starC, not ordinary arbitrary leaf bracket. All pairs allowed, no single chronology, nonzero requires occupied old child. No new Lean run or novelty claim.\",\"P117\":\"Initial check of G179/G188/G202: compatibility gives identical endpoint values and additive energy on concatenated edge lists including multiplicities. With boundary trace and local minimization pinned on interfaces, decompose T=I+(T-I); residual vanishes on boundary/interface so local cross terms zero. Interface balance is sufficient and necessary. Arbitrary finite list needs compatible regions and base agreeing on boundary; no existence, uniqueness or infinite gluing claim. No new kernel run.\",\"P118\":\"Initial check of SplitPulse definitions and nine endpoints: two disjoint slot projectors, blank initially dark, exact wave-step five-reflection word and outputs k P_i e. Rational simplification checked separately using Fraction: 1-1/8-1/32=27/32, k=-27/16, k^2*(1/8,1/32)=(729/2048,729/8192), -2/32=-1/16. These are simplifications of kernel-bound formulas, not fresh Lean literal proofs. Both slots nonzero, no exclusivity or minimal word. No new kernel run.\",\"P119\":\"Initial check of ChoiceTailEnergy and LiftingPrinciples: explicit ChoiceNN yields modulus-free completeness, tail-tight iff Cauchy exhaustion energy and hence limit; converse limit implies tail tightness. Additivity via tail-tight addition and cross convergence via existing equivalence. Hypothesis remains explicit, not imported axiom or necessity result; no identification with other completions. No new Lean run or external literature claim.\"}")
+          expected=json.loads("{\"P109\":\"aa6edb1a4d99f0aac53600136b74adc676911926f88bdc38ce1c3ecc8b2b4ec2\",\"P110\":\"55f581a216094dccebf96894b4f4991e49f180f5c2e67aac0d9d5bbd92567ddd\",\"P111\":\"7f6e268ae8cb68bf1abe787b7ab89a45d2f6fc44fb3330143959a57a922bf5fc\",\"P112\":\"f66107b07bd0f493050adddf4f4e24ed1bb50c79a87ae2ca3f28f2794f91cb43\",\"P113\":\"8dd97263e425a997a4d7e4fcd566ff92fd24c3ea8fa399f0137dea85edbd3439\",\"P114\":\"d533f15a7b1c12225d2e3c0636bdc5519e5c8c159a55272c7940b9e46ea439db\",\"P115\":\"8b62206df60c937f91b6a225e1b8b185340a2051cd9e00d4a01ec767a4b57cc0\",\"P116\":\"835fa5d8192b8f77f1779529909d385d66ab65c4fe2f69088792bdde05e66c1a\",\"P117\":\"99450b219ab45da657e52e1dc50127272c1b5f546e0d52170b42d07dfaf367bc\",\"P118\":\"8b5b855529988e159b5252276c2ea4f331978e8fb8e85f8357260bdf12ce311b\",\"P119\":\"3104dcf626e40464f926afaa1be4f80cb78b26952b1a4ed599ad7bc445532372\"}")
           c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
-          for r in c.execute("select r.*,s.revision,s.release_status,s.source_matches from records r join _review_status s on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by cast(substr(r.id,2) as integer)"):
-              d=dict(r)
-              if int(r['id'][1:])>=109:
-                  d['anchors']=[dict(x) for x in c.execute("select a.anchor_id,a.module,a.path,a.line,a.end_line,a.statement,a.source,a.type_hash,a.value_hash,a.kernel_status from anchors a join record_anchor_links l on l.anchor_id=a.anchor_id where l.record_id=?",(r['id'],))]
-                  d['obligations']=[dict(x) for x in c.execute("select p.*,ch.status from proof_obligations p left join _review_changes ch on ch.id=p.id where p.problem=?",(r['id'],))]
-                  print('PROFILE',json.dumps(d,ensure_ascii=False))
-              else:
-                  print('LEGACY',json.dumps({k:d[k] for k in ('id','topic','release_status','revision')},ensure_ascii=False))
-          print('CHANGES',json.dumps([dict(x) for x in c.execute("select id,status from _review_changes where status in ('candidate_verified','resolved_pending_review')")]))
-          print('IDENTITY_SCHEMA',c.execute("select sql from sqlite_master where name='_review_identity'").fetchone()[0])
+          # Each event targets a distinct, previously unsubmitted revision. Validate
+          # the same initial-review conditions as the CLI, then replay the batch.
+          sys.path.insert(0,'knowledge')
+          import review
+          active,_,_,_,_=review.forks.partition(review.read_events(),review.CONFLICT_REPAIRS)
+          assert review.ROLES['chatgpt']['initial']=={'submitted'}
+          events=[]
+          for rid,note in notes.items():
+              row=c.execute("select r.kind,s.*,i.identity_mode,i.binding_completeness from records r join _review_status s on s.target_kind='record' and s.target_id=r.id join _review_identity i on i.target_kind='record' and i.target_id=r.id where r.id=?",(rid,)).fetchone()
+              assert row['kind']=='problem_profile' and row['revision']==expected[rid] and row['release_status']=='awaiting_initial' and row['source_matches']==1 and row['identity_mode']=='anchor_closure_v2' and row['binding_completeness']=='complete',dict(row)
+              assert not any(e['type']=='review' and e['target_kind']=='record' and e['target_id']==rid and e['revision']==row['revision'] and e['phase']=='initial' for e in active.values())
+              anchors=list(c.execute("select a.* from anchors a join record_anchor_links l on l.anchor_id=a.anchor_id where l.record_id=?",(rid,)))
+              assert anchors
+              for a in anchors:
+                  assert a['layer']=='native'
+                  assert hashlib.sha256(pathlib.Path(a['path']).read_bytes()).hexdigest()==a['source_sha256'],a['anchor_id']
+                  assert a['statement'] and a['source']
+              event=dict(type='review',actor='chatgpt',phase='initial',target_kind='record',target_id=rid,revision=row['revision'],state='submitted',note=note,previous=None,approval=None,submission=None,schema=1,id=uuid.uuid4().hex,created_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+              path=pathlib.Path('knowledge/events/chatgpt')/(event['id']+'.json')
+              assert not path.exists()
+              path.write_text(json.dumps(event,ensure_ascii=False,indent=2)+'\n')
+              events.append(path)
+          c.close()
+          review.rebuild()
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          for rid in notes:
+              assert c.execute("select release_status,revision from _review_status where target_kind='record' and target_id=?",(rid,)).fetchone()==('awaiting_review',expected[rid])
+          assert c.execute("select release_status from _review_status where target_kind='record' and target_id='P92'").fetchone()[0]=='released'
+          print('PROFILE_QUEUE',json.dumps(dict(c.execute("select release_status,count(*) from _review_status where target_kind='record' group by release_status"))))
+          c.close()
+          for p in events:print('EVENT',json.dumps({'path':str(p),'content':p.read_text()}))
           PY
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
