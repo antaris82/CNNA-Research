@@ -74,8 +74,12 @@ For a purely additive insertion (new declarations only, no edit of existing ones
    - `record_anchor_links` to existing records.
    Publish it with `publish-delta --actor claude --table module_queue --table anchors --table record_anchor_links`.
 6. Before and after the delta, compare the `_review_status` revisions of all targets. Report how many changed, and which `anchor_closure_v2` targets kept their identity.
-7. Write the receipt with `build_status=integrated_host_pass`; its evidence hashes cover the files in `knowledge/integrations/<claim-id>/`. Then:
+7. Write the receipt with `build_status=integrated_host_pass`. Its `evidence` should list only files under `knowledge/integrations/<claim-id>/`; source files are bound through `source_commit`, `SOURCE.patch` and the old/new hashes in `INTEGRATION.json`. Replay checks integration evidence strictly, and checks any other bound path against the immutable `source_commit` (field `receipt_unverified_paths` lists paths that could not be checked, e.g. in a shallow clone), so later legitimate edits never break an old receipt; its evidence hashes cover the files in `knowledge/integrations/<claim-id>/`. Then:
    - commit and push to main;
    - emit `change claude ID resolved_pending_review --integration knowledge/integrations/<claim-id>.json`;
    - push again.
 8. Hand over to ChatGPT for independent verification. Close only after ChatGPT's `verified`.
+
+## Evidence levels of the kernel overlay
+
+`environment_added.tsv` only *adds* rows; the duplicate-name check prevents a delta from overwriting baseline rows, but it does not by itself prove that existing declarations were unchanged in the rebuilt project. That claim needs either an actually compared full export (`full_export`, as for CL-79) or, for a targeted integration, a scoped export of the changed modules compared row by row with the baseline (`scoped_export`, via `tools/export/prepare_scoped.py`); a pure source-diff argument is recorded as `source_diff_only`. `INTEGRATION.json` must state which level applies.

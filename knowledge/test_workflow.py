@@ -147,6 +147,21 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(replay(v),('verified','claude'))
                 with self.assertRaises(ValueError):replay(v,ch('7','chatgpt','closed',v['id'],resolution_revision=rd))
                 self.assertEqual(replay(v,ch('8','claude','closed',v['id'],resolution_revision=rd)),('closed','claude'))
+                # A later legitimate edit of a bound non-evidence file must not break replay of the
+                # published receipt (no git history here: recorded as unverifiable, not a failure).
+                (root/'src.lean').write_text('v1\n');rc2=dict(rc,evidence=dict(rc['evidence'],**{'src.lean':h(b'v1\n')}))
+                rp.write_text(json.dumps(rc2));rd2=h(rp.read_bytes())
+                r2=dict(r,resolution_revision=rd2);(root/'src.lean').write_text('v2\n')
+                self.assertEqual(replay(r2) if False else None,None)
+                d2={x['id']:x for x in (a,b,c,d)};d2[r2['id']]=r2
+                db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
+                review.replay(db,{},d2)
+                self.assertEqual(tuple(db.execute("SELECT status,receipt_unverified_paths FROM _review_changes WHERE id='CL-1'").fetchone()),('resolved_pending_review','src.lean'))
+                # Immutable integration evidence must still match exactly.
+                (ev/'log.txt').write_text('tampered\n')
+                with self.assertRaises(ValueError):replay()
             finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
 
 

@@ -10,7 +10,7 @@ import sqlite3
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ('description', 'assignee', 'claim_id', 'base_commit', 'claim_baseline',
           'candidate_dir', 'candidate_digest', 'candidate_build_status', 'parent_id',
-          'blocking', 'integration_receipt', 'integrator')
+          'blocking', 'integration_receipt', 'integrator', 'receipt_unverified_paths')
 READY = {'isolated_pass', 'no_lean_change'}
 BUILD_STATES = READY | {'not_run', 'failed', 'resource_stop'}
 REPORT_HEADINGS = ('Statement and scope', 'Reuse and dependencies',
@@ -104,7 +104,23 @@ def seal(root, old, build_status):
     return directory,h
 
 
-def validate_integration(root, old, receipt, expected=None):
+def _committed_digest(root, commit, path):
+    # Content of path at an immutable commit; None if the object is not available (e.g. shallow clone).
+    import subprocess
+    try:
+        blob=subprocess.run(['git','-C',str(root),'show',f'{commit}:{path}'],capture_output=True,check=True).stdout
+    except (OSError,subprocess.CalledProcessError):
+        return None
+    return hashlib.sha256(blob).hexdigest()
+
+
+def validate_integration(root, old, receipt, expected=None, historical=False, info=None):
+    """Check a receipt. At emission (historical=False) every evidence path must match the
+    working tree. During replay (historical=True) a published receipt stays replayable after
+    later legitimate edits: files under knowledge/integrations/ are immutable and must still
+    match; any other bound path (e.g. a Lean source) is checked against the receipt's
+    immutable source_commit, falling back to the working tree, and is recorded as
+    unverifiable when neither is available (shallow clone) instead of failing replay."""
     require(receipt==f"knowledge/integrations/{old['claim_id']}.json", 'invalid integration receipt path')
     p=safe_path(root,receipt);m=json.loads(p.read_text())
     require(m.get('schema')==1 and m.get('change_id')==old['id'] and m.get('candidate_sha256')==old['candidate_digest'], 'integration receipt must bind accepted candidate')
@@ -116,8 +132,19 @@ def validate_integration(root, old, receipt, expected=None):
     if old['candidate_build_status']=='isolated_pass':
         require(status=='integrated_host_pass', 'new Lean code requires integrated host PASS')
     evidence=m.get('evidence');require(isinstance(evidence,dict) and evidence, 'build evidence hashes required')
+    unverified=[]
     for path,h in evidence.items():
-        require(hex_id(h) and digest(safe_path(root,path))==h, 'integration evidence mismatch')
+        require(hex_id(h), 'integration evidence hash required')
+        q=safe_path(root,path)
+        if not historical or path.startswith('knowledge/integrations/'):
+            require(q.is_file() and digest(q)==h, 'integration evidence mismatch')
+        elif not (q.is_file() and digest(q)==h):
+            committed=_committed_digest(root,m['source_commit'],path)
+            if committed is None:
+                unverified.append(path)
+            else:
+                require(committed==h, f'integration evidence mismatch at source commit: {path}')
+    if info is not None: info['unverified']=unverified
     if expected is not None:
         require(digest(p)==expected, 'integration receipt digest mismatch')
     return digest(p)
@@ -152,9 +179,10 @@ def transition(root, changes, old, e):
         elif prior=='candidate_accepted' and state=='resolved_pending_review':
             # Owner decision 2026-12-13: Claude integrates; ChatGPT's integration remains valid history.
             require(actor in {'chatgpt','claude'},'only ChatGPT or Claude integrates an accepted candidate')
-            h=validate_integration(root,old,e.get('integration_receipt'),e.get('resolution_revision'))
+            info={}
+            h=validate_integration(root,old,e.get('integration_receipt'),e.get('resolution_revision'),historical=True,info=info)
             require(e.get('resolution_revision')==h,'integration receipt digest required')
-            old.update(resolution_revision=h,integration_receipt=e['integration_receipt'],integrator=actor)
+            old.update(resolution_revision=h,integration_receipt=e['integration_receipt'],integrator=actor,receipt_unverified_paths=' '.join(info.get('unverified',[])) or None)
         else:
             raise ValueError(f'invalid candidate transition {actor}: {prior} -> {state}')
     else:
