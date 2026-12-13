@@ -1,0 +1,12 @@
+Run from a clean checkout of 67ab43efd15d20819da0d03da1109c8e71a8b3d4 or the reservation commit e25642c84d032e0a56f30a9f4497a4c0871c7333, with pinned Lean 4.35.0/Lake on PATH. Put the candidate source beside this file; keep output outside registered libraries.
+
+candidate_dir=../cl13a
+lean --version
+lake --version
+lake build +Phase3_0183.GenesisDRPCountBridge +TreeAnalysis.ApartnessStrength +TreeAnalysis.FoundationsClosure
+lake env lean "$candidate_dir/GenesisDRPExactRealDrain.lean"
+cp "$candidate_dir/GenesisDRPExactRealDrain.lean" "$candidate_dir/AxiomProbe.lean"
+for name in ffDRPExactRealDrainSpec ffDRPExactRealUnitDrain ff_drp_exact_real_drain_cases ff_drp_exact_real_drain_unique ff_drp_exact_unit_threshold ff_drp_exact_real_unit_drain_iff_lpo ff_drp_closed_remainder_unit ff_drp_exact_real_drain_rational_agreement ff_drp_exact_real_nat_nonneg ff_drp_exact_real_nat_cons ff_drp_markov_bounds; do
+  printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$candidate_dir/AxiomProbe.lean"
+done
+lake env lean "$candidate_dir/AxiomProbe.lean"
