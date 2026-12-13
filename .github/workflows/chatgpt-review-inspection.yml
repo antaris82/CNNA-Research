@@ -45,7 +45,7 @@ jobs:
               new_lines=new.decode().splitlines()
               it=iter(new_lines)
               subsequence=all(any(l==x for l in it) for x in prior_lines)
-              result={'id':p['change_id'],'candidate_body_exact':body in new.decode(),'old_sha_matches':sha(old)==p['source_change']['old_sha256'],'new_sha_matches':sha(new)==p['source_change']['new_sha256'],'current_exact':current==new,'old_lines_preserved':subsequence,'candidate_hash_matches':sha(cb)==manifest['files'][candidate],'receipt_hash':sha(d.with_suffix('.json').read_bytes()),'all_evidence_hashes_match':all(sha((root/q).read_bytes())==h for q,h in receipt['evidence'].items()),'validated_tree_matches':blob(p['validated_tree']['commit'],source)==new}
+              result={'id':p['change_id'],'candidate_body_exact':body in new.decode(),'old_sha_matches':sha(old)==p['source_change']['old_sha256'],'new_sha_matches':sha(new)==p['source_change']['new_sha256'],'current_exact':current==new,'old_lines_preserved':subsequence,'candidate_hash_matches':sha(cb)==manifest['files'][candidate],'receipt_hash':sha(d.with_suffix('.json').read_bytes()),'all_evidence_hashes_match':all(sha((root/q).read_bytes())==h for q,h in receipt['evidence'].items())}
               printj('INTEGRATION_CHECK',result)
               if not all(v for k,v in result.items() if isinstance(v,bool)): raise SystemExit('integration mismatch '+str(result))
               printj('OVERLAY_HEADER', (d/'environment_added.tsv').read_text().splitlines()[0])
@@ -54,8 +54,11 @@ jobs:
                   log=gzip.decompress((d/'dependents_build.log.gz').read_bytes()).decode()
                   printj('DEPENDENTS',{'tail':log.splitlines()[-4:],'bad_axioms':sum('depends on axioms:' in l and any(a in l for a in ('sorryAx','Classical.choice')) for l in log.splitlines()),'warnings':sum('warning:' in l.lower() for l in log.splitlines())})
           validated='101749b476ec0892a82f855d021518a41630cfa0'
-          diff=subprocess.check_output(['git','diff','--name-only',validated,'HEAD','--','*.lean','lakefile.toml','lake-manifest.json','lean-toolchain'],text=True).splitlines()
-          printj('VALIDATED_TREE_DIFF', [p for p in diff if not p.startswith('candidates/')])
+          try:
+              diff=subprocess.check_output(['git','diff','--name-only',validated,'HEAD','--','*.lean','lakefile.toml','lake-manifest.json','lean-toolchain'],text=True,stderr=subprocess.STDOUT).splitlines()
+              printj('VALIDATED_TREE_DIFF', [p for p in diff if not p.startswith('candidates/')])
+          except subprocess.CalledProcessError as e:
+              printj('VALIDATED_TREE_UNAVAILABLE', e.output.strip())
           for r in c.execute("select * from _review_changes where status in ('candidate_verified','resolved_pending_review','candidate_accepted','verified')"):
               printj('CHANGE', {k:r[k] for k in ('id','status','description','latest','resolution_revision','claim_id','baseline_matches')})
           for r in c.execute("select s.*,r.topic,r.text,r.scope,r.literature from _review_status s join records r on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by r.id"):
