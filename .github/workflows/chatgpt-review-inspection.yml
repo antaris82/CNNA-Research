@@ -1,4 +1,4 @@
-name: CL62 and independent P46 P47 P81 review
+name: Analytical and native counterchecks P64-P75 P80 P84
 on:
   push:
     branches: [chatgpt/review-inspection-20261213-1822]
@@ -12,123 +12,62 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a54747169459d5e9a5f6a8d613bc7ad2437fe9d6
+          ref: fe36dfbe356bbda1148ec006eabb0d6b203894a1
           fetch-depth: 0
           persist-credentials: false
       - run: |
           python3 - <<'PY'
-          import pathlib,subprocess,hashlib,json,sqlite3,csv,gzip,re,shutil
+          import pathlib,subprocess,hashlib,json,sqlite3,sys,uuid,datetime
           from pathlib import Path
-          def run(*a):return subprocess.check_output(a,text=True)
-          def gitbytes(*a):return subprocess.check_output(['git',*a])
-          def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
-          def load(p):return json.loads(Path(p).read_text())
-          def db():
-              c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row;return c
-          def status(key):
-              with db() as c:return dict(c.execute("select * from _review_status where target_kind='record' and target_id=?",(key,)).fetchone())
-          def change(cid):
-              with db() as c:return dict(c.execute('select * from _review_changes where id=?',(cid,)).fetchone())
-          print(run('python3','knowledge/review.py','rebuild'))
-          ch=change('CL-62')
-          assert ch['status']=='resolved_pending_review' and ch['integrator']=='claude'
-          folder=Path('knowledge/integrations')/ch['claim_id']
-          receipt=folder.with_suffix('.json')
-          r=load(receipt);i=load(folder/'INTEGRATION.json');p=i['source_change']['path']
-          assert sha(receipt)==ch['resolution_revision']
-          assert r['candidate_sha256']==ch['candidate_digest']==i['candidate_digest']
-          cand=Path(i['candidate']);m=load(cand/'MANIFEST.json')
-          assert sha(cand/'MANIFEST.json')==ch['candidate_digest']
-          assert all(sha(cand/f)==h for f,h in m['files'].items())
-          assert all(sha(f)==h for f,h in r['evidence'].items())
-          source=r['source_commit'];host=run('git','rev-parse',i['validated_tree']['commit']).strip()
-          assert host==source
-          assert hashlib.sha256(gitbytes('show',source+':'+p)).hexdigest()==sha(p)==i['source_change']['new_sha256']
-          assert hashlib.sha256(gitbytes('show',m['base_commit']+':'+p)).hexdigest()==i['source_change']['old_sha256']
-          body=(cand/'PositiveDepthAlphabet.lean').read_text().split('\n',1)[1].strip()
-          assert body in Path(p).read_text()
-          assert not run('git','diff','--name-only',source,'HEAD','--','*.lean','lakefile.toml','lake-manifest.json','lean-toolchain')
-          diff=run('git','diff',m['base_commit'],source,'--',p)
-          assert not [l for l in diff.splitlines() if l.startswith('-') and not l.startswith('---')]
-          probe=(folder/'endpoint_probe.log').read_text()
-          names=set(re.findall(r"^'([^']+)' does not depend on any axioms",probe,re.M))
-          assert len(names)==4 and 'exit=0' in probe and 'depends on axioms:' not in probe
-          assert 'exit=0' in (folder/'targeted_build.log').read_text()
-          assert 'SCOPED PROJECT AXIOMS PASS: 116 non-audit constants; 0 audit constants; 0 audit constants with Classical.choice' in (folder/'scoped_export_run.log').read_text()
-          prep=load(folder/'scoped_export_PREPARATION.json')
-          assert prep['source_commit']==source and prep['worktree_clean'] and prep['selected_modules']==['TreeNumbers.DepthQuotient'] and prep['canonical_exporter_sha256']==sha('tools/export/ExportDeps_All.lean')
-          with (folder/'environment_added.tsv').open() as f: rows=list(csv.DictReader(f,delimiter='\t'))
-          assert len(rows)==len({x['name'] for x in rows})==8 and names<={x['name'] for x in rows}
-          with gzip.open('knowledge/host0206/environment.tsv.gz','rt') as f:
-              oldnames={x['name'] for x in csv.DictReader(f,delimiter='\t') if x['record']=='C'}
-          for f in Path('knowledge/integrations').glob('*/environment_added.tsv'):
-              if f.parent==folder:continue
-              with f.open() as inp:oldnames.update(x['name'] for x in csv.DictReader(inp,delimiter='\t') if x['record']=='C')
-          assert not oldnames & {x['name'] for x in rows}
-          with db() as c:
-              for n in names:
-                  a=dict(c.execute('select * from anchors where anchor_id=?',(n,)).fetchone())
-                  v=next(x for x in rows if x['name']==n)
-                  assert a['type_hash']==v['typeHash'] and a['value_hash']==v['valueHash'] and a['source_sha256']==sha(p)
-                  assert a['source'].strip() in Path(p).read_text()
-          print('CL62_CHECK',json.dumps({'host':host,'endpoints':sorted(names),'new_rows':len(rows)}))
-          print(run('python3','knowledge/review.py','change','chatgpt','CL-62','verified','--resolution-revision',ch['resolution_revision'],'--note','Independent integration verification: exact candidate, manifest and receipt evidence hashes match; original host commit c0fd5a2 available and production Lean/Lake tree identical. Only additive insertion, candidate body verbatim modulo import, four axiom-free endpoints, 8 disjoint new rows and matching anchors. Targeted 34-job build and scoped 116-constant PASS log inspected. The 108 retained rows are host-reported, not independently re-exported; no full downstream replay or new kernel run claimed.'))
-          policy=Path('knowledge/paper_scope.json')
-          manifest=load(policy)
-          notes={
-          'P46':('Native cancellation uses double-negation stability, not an inverse extracted from mere nonzero. Apartness multiplication and ZeroOrApart iff LPO follow from the actual gap/Markov-real reductions. Record energy positivity requires the stated binary-site hypothesis; gain positivity and both zero/positive equivalences checked from the source. CL-43 is explicitly outside the asserted result. No LLPO theorem or exclusive outcome claimed. Existing literature context not newly retrieved.'),
-          'P81':('Native tracked-flow representation: advHit is decidable rational zero distance; baryDecode_surj gives a first hit and advSec_spec gives a rational representative. Quotient induction into Prop supplies edge sequences and tail modulus of an existing completed point; this does not select arbitrary real representatives. Checked the actual trackedApproxQ isometry, range criterion, ChoiceNN conditional real-flow image and ray counterexample. ChoiceNN equivalence uses the given child and explicit retraction.')}
-          for k,note in notes.items():
-              a=status(k)
-              assert a['release_status']=='awaiting_countercheck' and a['source_matches']==1
-              e=dict(revision=a['revision'],classification='native_complete',obligations={},note=note)
-              if k=='P46':
-                  e['extensions']={'CL-43':{'target':'Calibrate ZeroProductDisjunction iff pair-form LLPO, then actual calibrated record and sky squared defects.','reason':'The equivalence to pair-form LLPO and transfer are explicitly excluded from the current conditional/native result.'}}
-              manifest['profiles'][k]=e
+          sys.path.insert(0,'knowledge')
+          import review
+          import review_conflicts as forks
+          data=json.loads("{\"P64\":{\"rev\":\"08179e2f89dcb21fe1a2e2db8a8a4b0f9752bc19716753e051794945a7113404\",\"approval\":\"9570fba686a74799a6196a50c27ce54e\",\"cl\":\"CL-55\",\"target\":\"Close the existing classical Hilbert density and primitive-word group closure bridge; include finite SO(3) seed and bounded plane extension, no duplication of CL-23 or CL-37.\",\"note\":\"Independent conditional classical proof: conjugate the actual three-letter seed mirror by primitive words. Each edge of the projective orbit graph joins u=g e to v=g R_a e; the native overlap alternatives give either the same line or rational overlap in (-1,-1/2). In the latter case the pair of line mirrors is a plane rotation with irrational angle (2 cos of the line angle would otherwise be an integer algebraic integer), hence gives the whole circle in the closure. Every finite connected collection of orbit lines yields SO of its span: adding a vector outside W along an edge from a line in W gives one wedge with a nonzero component in W-perp; Lie brackets with so(W) give all W-to-new-direction wedges. Connect any finite orbit subset by finite paths. The assumed dense linear span then permits approximation of any finite orthonormal frame and its isometric image by finite-dimensional special-orthogonal maps, using an extra dimension to correct determinant. Strong limits of orthogonals are isometries; if adjoints also converge, both inverse identities persist, so strong-star closure is exactly O(H). Native root mirror, overlap and Prop annihilator totality checked; totality on native carrier alone does not provide the classical density hypothesis. CL-55 required, no group closure native or efficiency claim. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P65\":{\"rev\":\"b22f9cd3bd52a59f15a06650ec276db5492945943bf4ba9aa12043bdf04693de\",\"approval\":\"d1aa2df49d3e4c638f065600afb088b3\",\"cl\":\"CL-55\",\"target\":\"Close the existing classical Hilbert density and primitive-word group closure bridge; include finite SO(3) seed and bounded plane extension, no duplication of CL-23 or CL-37.\",\"note\":\"For the two disjoint immediate ternary projectors, binary coefficient squares are equal at depth zero (p3ss_binary_coeff_sq and crossed-root weight formula); each compression is 1/8. Set xi_i=Q_i e-e/8. Orthogonality to e, norm square 1/8-1/64=7/64 and cross pairing -1/64 follow from Q_i self-adjoint idempotent and Q1Q2=0. Gram determinant (49-1)/4096=3/256, so the two planes share e and are distinct. Their pair-response rotations have cos=-3/4 (orientation/global sign convention may reverse the plane angle); twice the cosine is not an integer, hence no root of unity, including even powers. The two independent plane bivectors and their bracket span so(3); circle closures generate SO(3) on the three-dimensional span only. Checked actual seed weight, R249/R252 rank data and existing scoped host identities. CL-55 required for classical realization and group endpoint. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P66\":{\"rev\":\"77db03bfdbc0000eca4b4b55b1605434860cd622b8dfcbfb90bd81f220855a50\",\"approval\":\"a928181fb0e54507a288dc44cd0fe521\",\"cl\":\"CL-56\",\"target\":\"Formalize simplex Gram independence and wedge generation on actual root eta block; classify closure of represented rank-one reflections by arity and determinant; derive p=8 invariant 3-form obstruction.\",\"note\":\"Root pair formula gives unit eta and distinct pairing -1/(p-1); actual rank expression uses the checked normalization coefficient. Gram=(p I-J)/(p-1), kernel constant vector and rank p-1; deleting one row/column gives positive definite Gram, so the basis wedges span the skew algebra. p=3 line mirrors have axes spaced by pi/3, products order three and group D3. For p>=4, twice the cosine of the line angle is -2/(p-1), nonintegral; each pair gives a dense circle of plane rotations, whose bivectors span so(p-1). Line mirror determinant (-1)^(p-2) is positive for even p and negative for odd p; hence the asserted closures. In R^7 a determinant-one diagonal sign flip on one index of any given alternating 3-component and one outside it forces that component to vanish. This excludes nonzero SO(7)-invariant 3-forms, not G2 from all CNNA structures. No assertion these represented line mirrors are primitive letters; CL-56 required. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P67\":{\"rev\":\"f47cb904575a55c16db4d5f78bdad14d20c6013afd61bb88b8149d70571ab41d\",\"approval\":\"7ba242c5841b43479ae55a0569c959b6\",\"cl\":\"CL-57\",\"target\":\"Expose simultaneous orthogonal sibling rotation planes, exact multipliers, multiplicative independence and torus density/equidistribution; separate deterministic frequencies from mixing.\",\"note\":\"Checked the shared-word defect-plane formulas: diagonal 1-2l, off-diagonal factors 2 and -2l(1-l), norm of defect = l(1-l) times base energy. For the two eigenvectors of P(A+B)P, orthogonality of v+,v- follows from equal diagonal Gram and symmetry; self-adjoint idempotent disjoint sum S gives <(I-P)Sv+,(I-P)Sv->=<v+,Sv->-<PSv+,PSv->=0. Cross base/defect pairs vanish by P. At l=1/27 and 1/9, normalized multipliers are (25+2 sqrt(-26))/27 and (7+4 sqrt(-2))/9; moduli one. Their real-part doubles 50/27 and 14/9 are not integers, so neither is a root of unity. Independent quadratic conjugations in Q(sqrt(-26),sqrt(-2)) applied to any relation isolate z+^(2m)=1 and z-^(2n)=1; thus m=n=0. For every nontrivial torus character, the geometric-series mean tends to zero, proving Haar equidistribution by trigonometric-polynomial approximation, hence density. Native rotation/eigenlift source and actual coefficients checked; classical identification and density stay CL-57. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P68\":{\"rev\":\"443694aea0c540003ea719caef864b1c6602bc65e182fdad82a614b5c46dcf14\",\"approval\":\"ca1f2c93e0744649bae2d039bc8f3e7b\",\"cl\":\"CL-58\",\"target\":\"Package simultaneous positive/signed form stabilizer on an actual marked chart, and bind allowed versus obstructed transports to CL-40/41.\",\"note\":\"Checked G654 pair-extensionality proof: energy-skew F satisfies signed skewness iff F S=S F. The cross-mark action contradicts the opposite signed diagonal entries. G652 has the stated nonunary shell assumptions and case a*m+m*z=1 gives exactly the specified U2 membership, else all generated bivectors; G666 concerns different left-marked signed action on its chart, not simultaneous Euclidean isometries. In a fixed chart with S=diag(I_k,-I_(n-k)), A^T A=I and A^T S A=S imply SA=AS, so block diagonal with orthogonal blocks, and conversely. For (1,3) future-preserving proper intersection fixes the one-dimensional time direction and requires det spatial block=1. The group endpoint is analytical and CL-58 required; no global Lorentz or spin claim. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P69\":{\"rev\":\"a656460110df288f560fb175bc2bc8d88b641124f05f145f5c40eabc2c3dcdc9\",\"approval\":\"fec7e7b6b25542e3b2bc2a66e9f561ba\",\"cl\":\"CL-58\",\"target\":\"Package simultaneous positive/signed form stabilizer on an actual marked chart, and bind allowed versus obstructed transports to CL-40/41.\",\"note\":\"Native G731 rebase intertwines both exact projectors, difference and scale; source explicitly proves the general T criterion. G730: nonzero tip label separates cones, commutator vanishes identically; original witness nonzero and nonzero source scalar remains nonzero by pairing definiteness and cancellation; an injective zero-preserving T cannot send it to the target zero. The masked rotation identities give composition and inverse only with the indicated unit coefficients; chord energy uses same mask. No assertion of simultaneous positive/signed stabilizer or primitive synthesis. CL-58 is an open extension for this profile, but remains required by P68. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":true},\"P70\":{\"rev\":\"63dbedbc7b64eb240929a9e95e3857f56618bee3fae9005aaacebb7a086fde1e\",\"approval\":\"2d04019105884ddaa5b2ed6f35eb3579\",\"cl\":\"CL-57\",\"target\":\"Expose simultaneous orthogonal sibling rotation planes, exact multipliers, multiplicative independence and torus density/equidistribution; separate deterministic frequencies from mixing.\",\"note\":\"Native nonresonance is for the calibrated arc; checked the harmonic-prefix telescoping recursion, common-frequency pairing invariance and specified port-coordinate orbit. Future-read quotient and the explicit alternating resolved histories are separate endpoints. In P67 classical torus, independent characters have zero Cesaro means along every orbit, but a nonconstant character chi has correlation <chi∘T^n,chi>=chi(z)^n of modulus one, so no mixing. Boundary-null single-set frequencies therefore cannot imply independence (e.g. intersect a set with its own translate at fixed lag). No native probability measure or universal relaxation claim. CL-57 remains required. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P71\":{\"rev\":\"76e695a5b7987e0ab9a8d7339f958c93063687a45a357ab1fe891b8bec826061\",\"approval\":\"c62166e480f94fa790f93575b89df418\",\"cl\":\"CL-60\",\"target\":\"Padding/projection defect and finite-support sum-kernel; optional classical closure bridge\",\"note\":\"Native finite-support and zero-padding statements checked: all ones cannot have bounded support, and padding a positive-arity uniform vector has entries one and zero so not uniform; zero-sum basis uses e_(j+1)-e_0. Classical mean projection defect has first b coordinates s(1/m-1/b) and remaining m-b coordinates s/m, giving squared norm s^2(1/b-1/m). Cauchy-Schwarz sharp at uniform unit vector gives squared op norm 1-b/m. Normalized uniform vectors converge weakly to zero in l2 by testing finite-support vectors then norm approximation; their rank-one projections converge strongly, norm always one. Correct sum of a finite vector by distributing -s/N over N fresh coordinates, l2 correction |s|/sqrt(N), proves zero-sum c00 density. In l1 the sum is continuous and truncation with one correcting coordinate approximates the kernel. A continuous l2 extension of sum impossible on uniform unit vectors; orthogonality to differences e_i-e_j forces constant finite-support vector zero. CL-60 required for asserted classical comparisons. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P72\":{\"rev\":\"42b9c3a16edc53b7d8d1604ce110fbd858e33ca467a07ae93684e4411ac9619e\",\"approval\":\"59d26a32e4c640e480de1f75e99e10ad\",\"cl\":\"CL-64\",\"target\":\"Complete fixed-step to certified time-refinement bridge and sharp nonuniform one-vs-two bound\",\"note\":\"Native CompletedGroup source fixes k and composes only count m+n; inverse uses -k for one step. WaveClosedDifference exact cleared identity gives modal defect quotient with s=k^2 lambda. For s>0, denominator (1+4s)(1+s)^2>4s^3, so squared difference <4, tends to 4 as s->infinity. Equivalently difference of two energy rotations has norm at most two. The assumed actual pure modes of unbounded positive rate make the supremum two for every fixed nonzero k in the full diagonal energy norm. Neither norm convergence under time refinement nor comparison to augmented/global Response norm follows. CL-64 required for that asserted modal norm endpoint and the separate bridge. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P73\":{\"rev\":\"39788cfb35b95b9a29a7317289c21bb9c3b018001faf5c892757a66ed97ac6e6\",\"approval\":\"17938add5362427480f07357d42fa4ad\",\"cl\":\"CL-65\",\"target\":\"Action continuant resonance classification and endpoint inverse conditioning\",\"note\":\"Native ActionContinuant recursion and endpoint coefficient checked, including N=0 excluded and nonzero denominator. For s>0 rational set a=(1-s)/(1+s)=cos theta in (-1,1); recurrence solves F_N=sin(N theta)/sin theta. B_N=0 for positive N iff theta/pi rational. Then 2a is rational algebraic integer, hence integer in (-2,2), so a=-1/2,0,1/2 and s=3,1,1/3; each gives a finite resonance. Otherwise irrational rotation has multiples arbitrarily close to zero modulo pi, hence inf sqrt(lambda)|B_N|=0; since sqrt(lambda)|b|=sin theta in magnitude, the coefficient is exactly |sin(N theta)|. Algebraic uniqueness does not imply uniformly conditioned inverse. CL-65 required; no action minimization or global time selection. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P74\":{\"rev\":\"cb13459c7a89adff1ef1ed94d18c2ca72e3174d0392ca5d7f77a9f9bff03623e\",\"approval\":\"9e30a876194942b4ac08a265b7f648da\",\"cl\":\"CL-66\",\"target\":\"Formal spectral-weight correspondence and entropy approximation bridge\",\"note\":\"Checked actual depth-energy and share invariants and finite sum endpoint: nonzero total energy and support conditions for sum, positivity for nonnegative shares. Same-arity sector expressions commute by induction and allowed histories preserve each sector energy and fixed range. The fixed normalized depth vector is invariant, so any function of it, including Shannon entropy, is invariant. Projection onto first coordinate of normalized amplitudes (1/sqrt2,1/sqrt2) lowers energy to 1/2 and normalized entropy log 2 to zero, disproving universal monotone entropy increase from projection loss alone. This is a classical comparison, not identification of the two carriers or thermodynamic entropy. CL-66 required. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P75\":{\"rev\":\"e79f43ca8620729887cc0e0a4fb1dde197b31ce4515eb5c3ba738da73f5c9f1c\",\"approval\":\"e3655d6cfbdb4caba7ded6f48859428d\",\"cl\":\"CL-66\",\"target\":\"Formal spectral-weight correspondence and entropy approximation bridge\",\"note\":\"G690 directly gives multiplicity equal to positive rate (q-1)q^n and finite scaled zeta-two sum. Classical geometric sum gives Z2=q/(q-1)^2. For unit x with orthogonal component squared norms alpha_i, the rank-one density has HS norm square one, diagonal blocks HS squares alpha_i^2, so the orthogonal off-block loss is 1-sum alpha_i^2. Merging tail changes linear entropy by r^2-sum tail alpha_i^2, in [0,r^2]. Fixed positive tail mass can be spread across arbitrarily many modes, entropy unbounded. For tail lambda>L and lambda>=1, use q_i=lambda_i^-4 and p log(q_i/p)<=q_i (also p=0 by continuity). Thus -p log p<=4p log lambda+lambda^-4<=2p lambda+lambda^-4 (log x<=x/2 for x>=1). Sum tail <=2M2/L+Z2/L^2 since lambda>L; M2>=1 for normalized positive-rate weights. This avoids numerical minimization in the previous review. Native finite counts and binary Gram/effect facts do not establish classical complete basis or entropy interpretation. CL-66 required. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P80\":{\"rev\":\"f4fa17742163fda91b23b91f33468600d9f59d238357624b8466cd402d75b97e\",\"approval\":\"37322b75b449409da1f39554f2da70ad\",\"cl\":\"CL-68\",\"target\":\"Finite rational transport plans and exact cut-cost equality with barycentric bdist; explicitly construct an optimal rational matching on the finite rooted hull.\",\"note\":\"Native bdist is finite L1 difference of root-path coordinates, bdist_witness expands on a duplicate-free support hull, vertex distance and affine scaling are proved. Classical finite rational transport: each edge cut forces at least absolute net mass difference across that edge, since every transport pair path crosses precisely the separating cuts. On finite hull, cancel common mass at each vertex; process leaves upward, pair rational surplus and deficit lists locally and pass only the net unmatched mass along the parent edge. Root has total imbalance zero, so all matched; rational minima preserve rationality. Each edge carries mass only in one direction, equal to absolute cut imbalance, attaining lower bound. Degenerate zero-arity singleton cost zero. No native plan proof or P1-completion theorem; CL-68 required. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false},\"P84\":{\"rev\":\"4174de1c61e37e9f2661e099e7620e44cf80be7509234974fc84d0e560f9c793\",\"approval\":\"d79222848d2c4a6981ed6eee9c504c49\",\"cl\":\"CL-69\",\"target\":\"General P-only algebra gl_(b-1) for inhabited arities; corner kernel non-ideal and rank-two commutator defect on the actual finite star.\",\"note\":\"Native P-only four-child gl3 and product/bracket iso checked; compression defect expands inserting P+Q on sum-zero carrier. Exact singleton entry (1+1/4)((1-1/4)^2-(-1/4)^2)=5/8; actual native source proves factored expression and nonzero. On 3+1 split kernel dimension 16-9=7, E14,E41 compress to zero but their bracket E11-E44 compresses to E11. Q rank one implies each mixed product rank <=1, hence difference rank <=2. General inhabited finite arity: pair responses proportional to (e_i-e_j)(e_i-e_j)^T span symmetric zero-row-sum matrices because each pair has unique off-diagonal coefficient and diagonal follows from row sum; on transverse subspace these span all symmetric endomorphisms. Commutators of diagonal and symmetric off-diagonal matrix units give all skew units, hence full gl_(b-1). Over rational coordinates one can also use self-adjoint Gram transport; the claimed general endpoint remains analytical, with b=1 zero transverse and b=0 separate. CL-69 required, no Lie quotient. Existing primary-source references not newly retrieved; no external novelty or new Lean run claimed.\",\"extension\":false}}")
+          review.rebuild()
+          c=sqlite3.connect(review.DB);c.row_factory=sqlite3.Row
+          policy=Path('knowledge/paper_scope.json');manifest=json.loads(policy.read_text())
+          active,_,_,_,_=forks.partition(review.read_events(),review.CONFLICT_REPAIRS)
+          events=[]
+          for key,entry in data.items():
+              r=dict(c.execute("select * from _review_status where target_kind='record' and target_id=?",(key,)).fetchone())
+              assert r['revision']==entry['rev'] and r['claude_event']==entry['approval'] and r['release_status']=='awaiting_countercheck' and r['source_matches']==1,r
+              assert r['claude_status']=='approved' and r['chatgpt_initial'] in ('submitted','legacy_initial_recorded')
+              a=active[entry['approval']]
+              assert a['actor']=='claude' and a['state']=='approved' and a['revision']==entry['rev']
+              anchors=list(c.execute("select a.* from record_anchor_links l join anchors a on a.anchor_id=l.anchor_id where l.record_id=?",(key,)))
+              assert anchors and all(a['type_hash'] and a['value_hash'] and 'ALLOWED_AXIOMS' in a['kernel_status'] for a in anchors),key
+              for a in anchors:
+                  assert hashlib.sha256(Path(a['path']).read_bytes()).hexdigest()==a['source_sha256'],(key,a['anchor_id'])
+              task=c.execute('select target from proof_obligations where id=?',(entry['cl'],)).fetchone()
+              assert task and task[0]==entry['target'],(key,entry['cl'],task)
+              assert c.execute("select status from _review_changes where id=?",(entry['cl'],)).fetchone()[0]!='closed'
+              ob={entry['cl']:entry['target']} if not entry['extension'] else {}
+              p=dict(revision=entry['rev'],classification='native_complete' if entry['extension'] else 'open_proof_obligation',obligations=ob,note=entry['note'])
+              if entry['extension']:p['extensions']={entry['cl']:{'target':entry['target'],'reason':'The simultaneous positive/signed group stabilizer and further transport packaging are not claimed by this exact native covariance and obstruction profile.'}}
+              manifest['profiles'][key]=p
+              es=[x for x in active.values() if x['type']=='review' and (x['target_kind'],x['target_id'],x['revision'],x['phase'])==('record',key,entry['rev'],'countercheck')]
+              heads={x['id'] for x in es}-{x.get('previous') for x in es}
+              assert len(heads)<=1
+              e=dict(type='review',actor='chatgpt',phase='countercheck',target_kind='record',target_id=key,revision=entry['rev'],state='confirmed',note=entry['note'],previous=next(iter(heads),None),approval=entry['approval'],submission=None,schema=1,id=uuid.uuid4().hex,created_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+              dest=review.EVENTS/'chatgpt'/(e['id']+'.json');assert not dest.exists()
+              events.append((dest,e))
+              print('CHECKED',key,len(anchors),entry['cl'])
+          c.close()
           policy.write_text(json.dumps(manifest,indent=2)+'\n')
-          # P47: current mathematical text is correct; update only the obsolete integration status.
-          # P83: bind the directly stated restricted unit, with all four actual endpoints.
-          ed='/tmp/edited.sqlite';shutil.copyfile('knowledge/RESEARCH.sqlite',ed)
-          c=sqlite3.connect(ed);c.row_factory=sqlite3.Row
-          p47=dict(c.execute("select * from records where id='P47'").fetchone())
-          assert 'independent integration verification pending.' in p47['text']
-          c.execute("update records set text=replace(text,?,?) where id='P47'",('independent integration verification pending.','independent integration verification and administrative closure are recorded (CL-44).'))
-          def link(record,name):
-              a=c.execute('select * from anchors where anchor_id=?',(name,)).fetchone()
-              assert a and a['type_hash'] and a['value_hash'],name
-              if c.execute('select 1 from record_anchor_links where record_id=? and anchor_id=?',(record,name)).fetchone():return
-              template=dict(c.execute("select * from record_anchor_links where record_id=? limit 1",(record,)).fetchone())
-              template.update(record_id=record,anchor_id=name,role='curated_anchor')
-              if 'reference' in template:template['reference']=name
-              if 'locator' in template:template['locator']=a['path']+':'+a['line']
-              keys=list(template)
-              c.execute('insert into record_anchor_links ('+','.join(keys)+') values ('+','.join('?' for _ in keys)+')',tuple(template.values()))
-          # Link the four new endpoints to the existing records named in the receipt.
-          for key in r['catalogue_records']:
-              rec=dict(c.execute('select * from records where id=?',(key,)).fetchone())
-              print('LINK_RECORD',key,rec['text'][:2500])
-              for n in sorted(names):link(key,n)
-          c.commit();c.close()
-          print(run('python3','knowledge/review.py','publish-delta',ed,'--table','records','--table','record_anchor_links','--note','P47: update obsolete CL-44 integration status only. CL-62: link four integrated positive-depth/inhabited-alphabet endpoints to the two records named in the receipt.'))
-          for k,note in notes.items():
-              a=status(k)
-              assert a['revision']==manifest['profiles'][k]['revision']
-              print(run('python3','knowledge/review.py','review','chatgpt','countercheck','record',k,a['revision'],'confirmed','--approval',a['claude_event'],'--note',note))
-          for k,note in {
-              'P47':'Native two-point supremum classification: split by cotransitivity at two strict rational thresholds; a high LUB rules out not P, a low LUB rules out P. With not-not P, any upper bound below one contradicts not-not P, so one is a bare LUB; SupData membership at a precision below one supplies P or refutes it. Unrestricted LUB implies WLPO by binary-sequence specialization. CL-44 closed; only historical status sentence corrected; fresh review required. No universal equivalence with WLEM or new literature inspection.',
-              # 'P83':'Native root-retained matrix classification: zero sums determine the center row/column and center entry from the leaf block, giving X=B K B^T with B columns e_i-e_center, B^T B=I+11^T. Product transports to K G L; G inverse is I-11^T/(b+1), including zero arity. Right multiplication by G converts product and bracket to ordinary matrix operations. Singleton diagonal leaf blocks commute ordinarily but the retained commutator has nonzero off-diagonal entry. Linked actual unit, left/right identity, nonidentity and inverse endpoints. No group or global physical symmetry asserted.'
-          }.items():
-              a=status(k)
-              assert a['release_status']=='awaiting_initial' and a['source_matches']==1
-              manifest['profiles'][k]=dict(revision=a['revision'],classification='native_complete',obligations={},note=note)
-              policy.write_text(json.dumps(manifest,indent=2)+'\n')
-              print(run('python3','knowledge/review.py','review','chatgpt','initial','record',k,a['revision'],'submitted','--note',note))
-          print(run('python3','knowledge/review.py','conflicts','--assert-clear'))
-          print(run('python3','build.py','--verify-only'))
-          for k in ('P46','P47','P81'):
-              a=status(k);print('FINAL',json.dumps({x:a[x] for x in ('target_id','revision','release_status','paper_status','catalogue_review_status')}))
-          assert change('CL-62')['status']=='verified'
-          for p in run('git','ls-files','--others','--exclude-standard','knowledge/events/chatgpt','knowledge/catalogue_events/chatgpt').splitlines():print('DRAFT',json.dumps({'path':p,'content':Path(p).read_text()}))
+          for dest,e in events:dest.write_text(json.dumps(e,ensure_ascii=False,indent=2)+'\n')
+          active,conflicts,_,_,_=forks.partition(review.read_events(),review.CONFLICT_REPAIRS)
+          assert not conflicts and all(e['id'] in active for _,e in events)
+          review.rebuild()
+          c=sqlite3.connect(review.DB);c.row_factory=sqlite3.Row
+          for key,entry in data.items():
+              r=dict(c.execute("select * from _review_status where target_kind='record' and target_id=?",(key,)).fetchone())
+              assert r['revision']==entry['rev'] and r['catalogue_review_status']=='review_confirmed',r
+              assert r['release_status']==('released' if entry['extension'] else 'open_proof_obligation'),r
+              print('FINAL',json.dumps({'id':key,'status':r['release_status'],'paper':r['paper_status']}))
+          c.close()
+          subprocess.run(['python3','knowledge/review.py','conflicts','--assert-clear'],check=True)
+          subprocess.run(['python3','build.py','--verify-only'],check=True)
+          for p,e in events:print('DRAFT',json.dumps({'path':str(p.relative_to(review.ROOT)),'content':p.read_text()}))
           print('DRAFT',json.dumps({'path':str(policy),'content':policy.read_text()}))
           
           PY
