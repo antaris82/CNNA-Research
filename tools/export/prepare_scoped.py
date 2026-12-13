@@ -41,7 +41,7 @@ def generate(root, out, requested):
     imports = [line for line in source.splitlines() if line.startswith('import ')]
     require(len(modules) == len(set(modules)) and len(modules) > 0, 'Duplicate or empty canonical module array')
     require(imports.count('import Lean') == 1 and len(imports) == len(set(imports)), 'Invalid import header')
-    require(set(i[7:] for i in imports if i != 'import Lean') == set(modules), 'Import/module census mismatch')
+    require(set(i[7:] for i in imports if i != 'import Lean') <= set(modules), 'Foreign canonical import')
     selected = list(requested)
     require(selected and len(selected) == len(set(selected)) and set(selected) <= set(modules), 'Unknown, duplicate or empty selected modules')
     require(len(selected) < len(modules), 'Full export not permitted by this scoped tool')
