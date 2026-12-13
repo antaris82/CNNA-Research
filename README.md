@@ -71,3 +71,20 @@ The first command checks the archived source and catalogue baseline, not a fresh
 See [PAPER_PLAN.md](PAPER_PLAN.md). The existing Foundation manuscript is the starting reference, not a chapter to rewrite. Select claims after the two-pass review; the catalogue remains broader than the papers. All new repository documentation is in English. Separate exact native results, analytic consequences and conditional continuum/physical interpretations. No priority or novelty claims. Public DOI snapshots are frozen, reviewed exports; the private working repository is not automatically published.
 
 A hosted SQL service can later replace the local projection, provided that revisions, actor-specific permissions, transactional change history and immutable source/evidence bindings are preserved. Do not place database credentials in Git, issues or review events.
+
+## One-time import
+
+The owner receives `CNNA_Research_InitialImport.zip` separately. SHA-256: `753075395722952eeb193e800e104f2adcf5d60367468827cd559ae986afd902`. From a new parent directory:
+
+```sh
+git clone https://github.com/antaris82/CNNA-Research.git
+unzip -o /path/to/CNNA_Research_InitialImport.zip -d .
+cd CNNA-Research
+python3 knowledge/review.py rebuild
+./build.py --verify-only
+git add -A
+git commit -m "Import slim CNNA baseline and review workflow"
+git push origin main
+```
+
+This import is still pending. Do not start review writes before the initial import is complete. Thereafter use small catalogue and review-event commits, not recurring full ZIP uploads.
