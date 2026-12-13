@@ -1,0 +1,33 @@
+name: ChatGPT read-only review inventory
+on:
+  push:
+    branches: [chatgpt/review-inspection-20261213-1822]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - name: Current review obligations
+        run: |
+          python3 knowledge/review.py changes --status candidate_verified
+          python3 knowledge/review.py changes --status resolved_pending_review
+          python3 knowledge/review.py queue --kind record --status awaiting_countercheck
+          python3 - <<'PY'
+          import sqlite3, json
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          c.row_factory=sqlite3.Row
+          for name in ['_review_changes','_review_status','records','record_anchor_links','anchors','change_list']:
+              print('SCHEMA', name, [tuple(r) for r in c.execute('pragma table_info('+name+')')])
+          for r in c.execute("select * from _review_changes where id in ('CL-26','CL-38','CL-44','CL-48','CL-61')"):
+              print('CHANGE',json.dumps(dict(r),ensure_ascii=False))
+          for r in c.execute("select * from _review_status where target_kind='record'"):
+              print('REVIEW',json.dumps(dict(r),ensure_ascii=False))
+          PY
