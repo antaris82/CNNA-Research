@@ -1,0 +1,13 @@
+# Shared research catalogue: future import contract
+
+The active primary database is `RESEARCH.sqlite`. TSVs are deterministic portable projections. Use `(layer,module,source_sha256)` as the versioned module identity. For native declarations add full qualified name and, when available, the host type/value hashes; for comparison use the source locator until fresh kernel export. Preserve reviewer, originating document, original claim, reading status, exact hypotheses and scope. The current snapshot uses one canonical anchor per declaration; a later changed source must be added as a new version, not overwritten. Join observations by the versioned key, not by short name, file name, topic, or proof length. Store different findings separately unless mathematical equivalence under the same carrier and hypotheses is checked. Imported lexical hits never promote semantic coverage. Native kernel status and literature novelty are independent fields.
+
+Dot's actual queue is not available in this session. No Dot import, synchronization or scheduler action is asserted. `MODULE_QUEUE.tsv` can be used as join input, but is not a replacement for Dot's full-module review ledger. Keep full-module semantic coverage as its own field and retain all source hashes. A new review should update the shared DB and its TSV projections, preserving prior observation IDs; use `SEMANTIC_RECHECKS.tsv` and `PROOF_OBLIGATIONS.tsv` for correction/obligation transitions. Historical host evidence is immutable.
+
+## Snapshot 05 actual import
+
+The previous statement of nonavailability is historical. The cumulative 15-batch archive was imported. Future cumulative imports must key each observation by reviewer, original finding ID and source SHA, and each declaration by owner, source SHA, qualified name and type/value hashes; repeated identical observations are no-ops; changed content with an identical key requires an explicit revision/conflict record. Preserve earlier source versions, and never promote reviewer full-file status to independently confirmed semantics. The first 42 module reports are stored in DOT_MODULE_COVERAGE.tsv; generated constants remain in DOT_DECLARATION_COVERAGE.tsv, not new mathematical anchors. Original German reviewer prose is immutable evidence.
+
+## Reviewer merge 11
+
+The 22-batch cumulative archive was integrated into SQLite: 76 full-file reviewer reports, 273 observations, 3076 declaration rows. Original reviewer attachments are external; only actual current build evidence is distributed. Generated constants remain coverage rows. The historical Dot inventory still includes cold-archive paths. The current active registered set is validated independently. No reviewer full-file claim is promoted to independent semantic completion.

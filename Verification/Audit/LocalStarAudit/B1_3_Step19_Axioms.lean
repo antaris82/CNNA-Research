@@ -1,0 +1,7 @@
+import LocalStar.ResponseLorentzB13GenesisNormalizationLimits
+
+#print axioms LocalStar.PLie.b19_historic_scalar_eq_normalization
+#print axioms LocalStar.PLie.b19_historic_scalar_smul
+#print axioms LocalStar.PLie.b19_historic_scalar_injective
+#print axioms LocalStar.PLie.b19_opposite_not_history_compatible
+#print axioms LocalStar.PLie.b19_admissibility_does_not_force_history_compatibility

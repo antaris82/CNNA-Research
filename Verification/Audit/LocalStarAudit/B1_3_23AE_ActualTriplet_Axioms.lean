@@ -1,0 +1,5 @@
+import LocalStar.ResponseGenesisActualBirthTriplet
+#print axioms LocalStar.PLie.b23ae_actual_triplet_general
+#print axioms LocalStar.PLie.b23ae_actual_triplet_stage12
+#print axioms LocalStar.PLie.b23ae_actual_triplet_stage23
+#print axioms LocalStar.PLie.b23ae_actual_triplet_stage34

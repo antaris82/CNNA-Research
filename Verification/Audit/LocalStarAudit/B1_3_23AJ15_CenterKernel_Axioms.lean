@@ -1,0 +1,7 @@
+import LocalStar.ResponseGenesisLongitudinalCenterKernel
+
+#print axioms LocalStar.PLie.b23aj15_colZero_of_skewGauge
+#print axioms LocalStar.PLie.b23aj15_center_q1_zero
+#print axioms LocalStar.PLie.b23aj15_centerZero_of_three
+#print axioms LocalStar.PLie.b23aj15_pCarrier_of_three
+#print axioms LocalStar.PLie.b23aj15_residual_in_CFam_span

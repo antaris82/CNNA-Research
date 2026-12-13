@@ -1,0 +1,4 @@
+import LocalStar.ResponseGenesisBirthInnovationBridge
+
+#print axioms LocalStar.PLie.b23t_shared_birth_operator
+#print axioms LocalStar.PLie.b23t_last_transition_coefficients

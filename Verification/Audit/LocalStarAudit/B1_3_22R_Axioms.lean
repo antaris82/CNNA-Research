@@ -1,0 +1,9 @@
+import LocalStar.ResponseGenesisCanonicalBirthLieNormalForm
+
+#print axioms LocalStar.PLie.b22r_canonical_last_birth_eq
+#print axioms LocalStar.PLie.b22r_raw_last_birth_liegen
+#print axioms LocalStar.PLie.b22r_canonical_last_birth_liegen
+#print axioms LocalStar.PLie.b22r_lorentz_unique_six
+#print axioms LocalStar.PLie.b22r_canonical_last_birth_lorentz
+#print axioms LocalStar.PLie.b22r_canonical_last_birth_unique_six
+#print axioms LocalStar.PLie.b22r_canonical_last_birth_word_independent

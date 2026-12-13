@@ -1,0 +1,14 @@
+import LocalStar.ResponseLorentzB13MetricCross
+import LocalStar.ResponseLorentzB13UnitFormRejection
+#print axioms LocalStar.PLie.b13k_longitudinal_pair_zero
+#print axioms LocalStar.PLie.b13k_pair_longitudinal_t1_zero
+#print axioms LocalStar.PLie.b13k_pair_longitudinal_t2_zero
+#print axioms LocalStar.PLie.b13k_pair_longitudinal_t3_zero
+#print axioms LocalStar.PLie.b13k_gram_longitudinal_t1_zero
+#print axioms LocalStar.PLie.b13k_gram_longitudinal_t2_zero
+#print axioms LocalStar.PLie.b13k_gram_longitudinal_t3_zero
+#print axioms LocalStar.PLie.b13k_gram_t1_longitudinal_zero
+#print axioms LocalStar.PLie.b13k_gram_t2_longitudinal_zero
+#print axioms LocalStar.PLie.b13k_gram_t3_longitudinal_zero
+#print axioms LocalStar.PLie.b13q_unit_not_admissible
+#print axioms LocalStar.PLie.b13q_unit_ne_rawForm

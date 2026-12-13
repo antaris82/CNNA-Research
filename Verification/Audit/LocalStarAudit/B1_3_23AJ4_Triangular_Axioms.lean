@@ -1,0 +1,7 @@
+import LocalStar.ResponseGenesisLongitudinalTriangularCriterion
+
+#print axioms LocalStar.PLie.b23aj4_F13_23_zero
+#print axioms LocalStar.PLie.b23aj4_F14_24_zero
+#print axioms LocalStar.PLie.b23aj4_F24_34_zero
+#print axioms LocalStar.PLie.b23aj4_first_zero_of_six_zero
+#print axioms LocalStar.PLie.b23aj4_six_independent_of_triangular_evaluations

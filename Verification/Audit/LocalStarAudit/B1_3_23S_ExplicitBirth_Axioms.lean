@@ -1,0 +1,5 @@
+import LocalStar.ResponseGenesisLastBirthExplicitSix
+
+#print axioms LocalStar.PLie.b23_last_birth_explicit_six
+#print axioms LocalStar.PLie.b23_last_birth_explicit_unique
+#print axioms LocalStar.PLie.b23_last_birth_normal_form
