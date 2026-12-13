@@ -497,6 +497,10 @@ def main():
         if a.actor in tasks.AUTHORS and a.state=='in_progress' and old['status']!='in_progress':
             require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
             e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
+            if a.actor!='dot':
+                # Non-Dot authors have no worker chain; replay is topological, so a new claim must
+                # follow the latest event of every earlier claim by the same author (serial-claim check).
+                e['blocking_dependencies']=[x['latest'] for x in rows(c,'SELECT latest FROM _review_changes WHERE author=? AND latest IS NOT NULL ORDER BY id',(a.actor,))]
         if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):
             require(old['baseline_matches'] and not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'stale candidate baseline; reopen and revalidate')
         if a.candidate:

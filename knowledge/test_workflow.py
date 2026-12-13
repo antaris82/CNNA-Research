@@ -391,4 +391,33 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual([r['id'] for r in out],['CL-8','CL-9','CL-1'])
                 self.assertEqual(out[0]['owner_assignment']['priority'],1)
 
+    def test_claude_claim_follows_previous_claims(self):
+        # Replay is topological: a second Claude claim must depend on the latest event of the first
+        # claim, otherwise the serial-claim check could see the first claim still in progress.
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);oldroot,oldrep=review.ROOT,review.CONFLICT_REPAIRS;review.ROOT=root;review.CONFLICT_REPAIRS=root/'repairs'
+            try:
+                claim='c'*32;cand=root/'candidates'/'CL-1'/claim;cand.mkdir(parents=True)
+                report=''.join(f'## {h}\nSynthetic evidence.\n\n' for h in review.tasks.REPORT_HEADINGS)
+                files={'REPORT.md':report,'X.lean':'theorem x : True := trivial\n','build.log':'ok\n','axioms.log':'ok\n'}
+                for n,t in files.items():(cand/n).write_text(t)
+                h=lambda b:hashlib.sha256(b).hexdigest()
+                m=dict(schema=1,change_id='CL-1',claim_id=claim,base_commit='a'*40,baseline_sha256='a'*64,build_status='isolated_pass',files={n:h(t.encode()) for n,t in files.items()})
+                (cand/'MANIFEST.json').write_text(json.dumps(m));md=h((cand/'MANIFEST.json').read_bytes())
+                def ch(i,actor,state,prev,cid='CL-1',**kw):return dict(id=i*32,type='change',actor=actor,state=state,change_id=cid,note='Synthetic',previous=prev,**kw)
+                a=ch('c','claude','in_progress',None,base_commit='a'*40,claim_baseline='a'*64)
+                b=ch('f','claude','candidate_ready',a['id'],claim_id=claim,candidate_dir=f'candidates/CL-1/{claim}',resolution_revision=md)
+                # The second claim sorts before b; without the dependency it would be replayed first.
+                second=ch('0','claude','in_progress',None,cid='CL-2',base_commit='a'*40,claim_baseline='a'*64)
+                def replay(*evs):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    for cid in ('CL-1','CL-2'):db.execute("INSERT INTO workflow_legacy_changes VALUES (?,'open','synthetic')",(cid,))
+                    review.replay(db,{},{x['id']:x for x in evs})
+                    out={r[0]:r[1] for r in db.execute("SELECT id,status FROM _review_changes")};db.close();return out
+                with self.assertRaisesRegex(ValueError,'already has an active claim'):replay(a,b,second)
+                self.assertEqual(replay(a,b,dict(second,blocking_dependencies=[b['id']])),{'CL-1':'candidate_ready','CL-2':'in_progress'})
+            finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
+
 if __name__=='__main__':unittest.main(verbosity=2)
