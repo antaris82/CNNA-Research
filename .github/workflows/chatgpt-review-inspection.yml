@@ -11,23 +11,59 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 147acce955e3ee02c7f73c4907ad2bc9f7ccc170
           fetch-depth: 0
           persist-credentials: false
       - run: python3 knowledge/review.py rebuild
       - run: python3 knowledge/review.py conflicts --assert-clear
-      - name: Current review obligations
+      - run: python3 build.py --verify-only
+      - name: Independent source and integration evidence checks
         run: |
-          python3 knowledge/review.py changes --status candidate_verified
-          python3 knowledge/review.py changes --status resolved_pending_review
-          python3 knowledge/review.py queue --kind record --status awaiting_countercheck
           python3 - <<'PY'
-          import sqlite3, json
+          import sqlite3, json, hashlib, subprocess, pathlib, gzip, csv, collections, re
+          root=pathlib.Path('.')
           c=sqlite3.connect('knowledge/RESEARCH.sqlite')
           c.row_factory=sqlite3.Row
-          for name in ['_review_changes','_review_status','records','record_anchor_links','anchors','change_list']:
-              print('SCHEMA', name, [tuple(r) for r in c.execute('pragma table_info('+name+')')])
-          for r in c.execute("select * from _review_changes where id in ('CL-26','CL-38','CL-44','CL-48','CL-61')"):
-              print('CHANGE',json.dumps(dict(r),ensure_ascii=False))
-          for r in c.execute("select * from _review_status where target_kind='record'"):
-              print('REVIEW',json.dumps(dict(r),ensure_ascii=False))
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def blob(commit,path): return subprocess.check_output(['git','show',commit+':'+path])
+          def printj(label,x): print(label,json.dumps(x,ensure_ascii=False))
+          for claim in ['193eae90d7744e02b733326a7b4f62d6','8ae4645b801c496c8408791df45fa550']:
+              d=root/'knowledge/integrations'/claim
+              p=json.loads((d/'INTEGRATION.json').read_text())
+              receipt=json.loads(d.with_suffix('.json').read_text())
+              source=p['source_change']['path']
+              old=blob('2fb308b^',source)
+              new=blob(receipt['source_commit'],source)
+              current=(root/source).read_bytes()
+              manifest=json.loads((root/p['candidate']/'MANIFEST.json').read_text())
+              candidate=next(n for n in manifest['files'] if n.endswith('.lean'))
+              cb=(root/p['candidate']/candidate).read_bytes()
+              lines=cb.decode().splitlines()
+              while lines and (not lines[0].strip() or lines[0].startswith('import ')): lines.pop(0)
+              body='\n'.join(lines).strip()
+              prior_lines=old.decode().splitlines()
+              new_lines=new.decode().splitlines()
+              it=iter(new_lines)
+              subsequence=all(any(l==x for l in it) for x in prior_lines)
+              result={'id':p['change_id'],'candidate_body_exact':body in new.decode(),'old_sha_matches':sha(old)==p['source_change']['old_sha256'],'new_sha_matches':sha(new)==p['source_change']['new_sha256'],'current_exact':current==new,'old_lines_preserved':subsequence,'candidate_hash_matches':sha(cb)==manifest['files'][candidate],'receipt_hash':sha(d.with_suffix('.json').read_bytes()),'all_evidence_hashes_match':all(sha((root/q).read_bytes())==h for q,h in receipt['evidence'].items()),'validated_tree_matches':blob(p['validated_tree']['commit'],source)==new}
+              printj('INTEGRATION_CHECK',result)
+              if not all(v for k,v in result.items() if isinstance(v,bool)): raise SystemExit('integration mismatch '+str(result))
+              printj('OVERLAY_HEADER', (d/'environment_added.tsv').read_text().splitlines()[0])
+              printj('OVERLAY_COUNT',len((d/'environment_added.tsv').read_text().splitlines())-1)
+              if (d/'dependents_build.log.gz').exists():
+                  log=gzip.decompress((d/'dependents_build.log.gz').read_bytes()).decode()
+                  printj('DEPENDENTS',{'tail':log.splitlines()[-4:],'bad_axioms':sum('depends on axioms:' in l and any(a in l for a in ('sorryAx','Classical.choice')) for l in log.splitlines()),'warnings':sum('warning:' in l.lower() for l in log.splitlines())})
+          validated='101749b476ec0892a82f855d021518a41630cfa0'
+          diff=subprocess.check_output(['git','diff','--name-only',validated,'HEAD','--','*.lean','lakefile.toml','lake-manifest.json','lean-toolchain'],text=True).splitlines()
+          printj('VALIDATED_TREE_DIFF', [p for p in diff if not p.startswith('candidates/')])
+          for r in c.execute("select * from _review_changes where status in ('candidate_verified','resolved_pending_review','candidate_accepted','verified')"):
+              printj('CHANGE', {k:r[k] for k in ('id','status','description','latest','resolution_revision','claim_id','baseline_matches')})
+          for r in c.execute("select s.*,r.topic,r.text,r.scope,r.literature from _review_status s join records r on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by r.id"):
+              row=dict(r)
+              printj('PROFILE',row)
+              if row['release_status'] in ('awaiting_countercheck','awaiting_initial') or row['target_id'] in ('P24','P46','P47'):
+                  for a in c.execute("select a.anchor_id,a.path,a.line,a.end_line,a.statement,a.source_sha256,a.kernel_status,a.type_hash,a.value_hash,l.role from record_anchor_links l join anchors a on a.anchor_id=l.anchor_id where l.record_id=?",(row['target_id'],)):
+                      printj('ANCHOR',{'record':row['target_id'],**dict(a)})
+          for a in c.execute("select anchor_id,path,line,end_line,statement,source_sha256,kernel_status,type_hash,value_hash from anchors where anchor_id like '%zeroOrApart_iff_lpo%' or anchor_id like 'LocalStar.Zorn.p3ep%undouble%' or anchor_id like 'LocalStar.Zorn.p3epUndouble' or anchor_id like 'TreeR.predicateTwoPoint%'"):
+              printj('NEW_ANCHOR',dict(a))
           PY
