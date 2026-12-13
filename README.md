@@ -7,7 +7,7 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 ## Rules and responsibilities
 
 - Antaris owns the repository and decides research direction, permissions, and publication.
-- ChatGPT reads modules, checks the existing catalogue and dependency graph, creates or revises mathematical catalogue entries, integrates Dot's observations, and performs a second, independent countercheck after Claude approves the exact revision.
+- ChatGPT reads modules, checks the existing catalogue and dependency graph, creates or revises mathematical catalogue entries, integrates Dot's observations, and performs a second, independent countercheck after Claude approves the exact revision. See [CHATGPT_WORKFLOW.md](CHATGPT_WORKFLOW.md) for inventory, author submission, counterchecks and integration.
 - Claude reviews submitted entries against their sources, hypotheses, dependency paths, evidence and literature. Claude must not rewrite mathematical entries, Lean sources, canonical catalogue patches or author conclusions. A negative decision creates a change request and sets the entry to not released. A qualified review is not an approval. Claude also performs host validation when requested. See [CLAUDE_WORKFLOW.md](CLAUDE_WORKFLOW.md) for the complete review, candidate verification, integration checks and initial live acceptance test.
 - Dot independently attacks recorded proof obligations, reserves one task at a time, and delivers isolated, documented candidate modules. Dot may create linked follow-up obligations but may not approve or close its own work. See [DOT_WORKFLOW.md](DOT_WORKFLOW.md). ChatGPT integrates accepted candidates.
 - No new Lean audit modules. During collection, Dot may formalize isolated candidates outside registered libraries; ChatGPT integrates only after independent verification and countercheck. Preserve native restrictions, explicit assumptions, source and host evidence, and the separate comparison package.
@@ -90,3 +90,7 @@ Run `python3 knowledge/review.py rebuild` then `python3 knowledge/review.py dot-
 ## Claude review entry point
 
 Follow [CLAUDE_WORKFLOW.md](CLAUDE_WORKFLOW.md). Prioritize integration receipts, submitted candidates and then submitted catalogue records. Never change active Dot claims, mathematical entries or sealed candidates. Publish only actual independent decisions and current host evidence. The first live acceptance test uses a real submitted catalogue profile while Dot works on its first task.
+
+## ChatGPT research and integration entry point
+
+Follow [CHATGPT_WORKFLOW.md](CHATGPT_WORKFLOW.md). Prioritize verified work and closure counterchecks, then new inventory. Coordinate source-epoch changes with Dot and Claude; the existing author history and sealed candidate evidence must remain replayable. Obtain actual integrated host evidence and update mathematical documentation together with each release. Do not equate candidate readiness with closure.
