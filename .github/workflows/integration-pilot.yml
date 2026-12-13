@@ -1,0 +1,77 @@
+name: CL-79 integrated pilot
+on:
+  push:
+    branches: ['integration/cl-79-pilot']
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Integrated endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cnna-integration"
+          mkdir -p "$E"
+          git rev-parse HEAD > "$E/commit.txt"
+          sha256sum Foundation/Shared/Foundation/RealListSums.lean lean-toolchain > "$E/hashes.txt"
+          lean --version | tee "$E/toolchain.log"
+          lake --version | tee -a "$E/toolchain.log"
+          grep -F 'version 4.35.0' "$E/toolchain.log"
+          lake build +Foundation.RealListSums 2>&1 | tee "$E/target.log"
+          printf 'import Foundation.RealListSums\n#check LocalStar.SComplex.sumRL_le_carrier_diff_nonneg\n#print axioms LocalStar.SComplex.sumRL_le_carrier_diff_nonneg\n' > "$RUNNER_TEMP/CL79Integrated.lean"
+          lake env lean "$RUNNER_TEMP/CL79Integrated.lean" 2>&1 | tee "$E/endpoint.log"
+          python3 - "$E" <<'PY'
+          import pathlib,re,sys
+          p=pathlib.Path(sys.argv[1])
+          for name in ('target.log','endpoint.log'):
+              assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]',(p/name).read_text(),re.I|re.M)
+          m=re.search(r"^'LocalStar\.SComplex\.sumRL_le_carrier_diff_nonneg' depends on axioms: \[([^\]]*)\]\s*$",(p/'endpoint.log').read_text(),re.M)
+          assert m and set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Quot.sound'}
+          PY
+      - name: Full native build and existing exporter
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cnna-integration"
+          python3 build.py --axioms 2>&1 | tee "$E/native.log"
+          gzip -n -c .lake/research-environment.tsv > "$E/environment.tsv.gz"
+          sha256sum .lake/research-environment.tsv "$E/environment.tsv.gz" > "$E/export-hashes.txt"
+          python3 - "$E" <<'PY'
+          import collections,gzip,json,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          def rows(path):
+              with gzip.open(path,'rt') as f:
+                  return collections.Counter(line.rstrip('\n') for line in f if line.startswith(('C\t','M\t')))
+          old=rows('knowledge/host0206/environment.tsv.gz')
+          new=rows(p/'environment.tsv.gz')
+          removed=old-new
+          added=new-old
+          result={'removed_rows':sum(removed.values()),'added_rows':sum(added.values()),'removed_examples':list(removed)[:5],'added_examples':list(added)[:5],'scope':'raw kernel export row comparison; not a catalogue migration or release'}
+          (p/'delta.json').write_text(json.dumps(result,indent=2)+'\n')
+          assert not removed, 'Existing environment rows changed; inspect the delta before migration'
+          assert any(row.startswith('C\tLocalStar.SComplex.sumRL_le_carrier_diff_nonneg\t') for row in added), 'Expected endpoint absent from new export'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CL-79-integrated-evidence
+          path: ${{ runner.temp }}/cnna-integration
+          if-no-files-found: warn
+          retention-days: 30
