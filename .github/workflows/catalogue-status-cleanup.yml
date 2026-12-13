@@ -1,0 +1,38 @@
+name: Catalogue status separation (Python only)
+on:
+  push:
+    branches: ['research/catalogue-status-cleanup']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 knowledge/test_workflow.py
+      - run: python3 knowledge/review.py rebuild
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/query.py summary
+      - name: Check projection invariants and missing locators
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,re,pathlib,subprocess
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+          assert c.execute("select current_release_status from _review_catalogue_records where id='P92'").fetchone()[0]=='released'
+          assert not c.execute("select 1 from _review_catalogue_records where kind<>'problem_profile' and current_release_status='awaiting_initial'").fetchone()
+          assert not c.execute("select 1 from _review_status where target_kind in ('module','anchor') and release_status='awaiting_initial'").fetchone()
+          assert not c.execute("select 1 from _review_status where source_matches=0").fetchone()
+          print('LANES',json.dumps([dict(r) for r in c.execute("select target_kind,release_status,count(*) n from _review_status group by target_kind,release_status")]))
+          missing={}
+          for r in c.execute("select id,locator from records"):
+              for path in re.findall(r'[\w./-]+\.(?:lean|md|tsv|json)',r['locator'] or ''):
+                  if not pathlib.Path(path).exists() and not (pathlib.Path('knowledge/reports')/pathlib.Path(path).name).exists():
+                      missing.setdefault(path,[]).append(r['id'])
+          print('MISSING_LOCATORS',json.dumps(missing,ensure_ascii=False))
+          print('CL79',c.execute("select status from _review_changes where id='CL-79'").fetchone()[0])
+          PY

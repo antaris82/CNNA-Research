@@ -114,6 +114,21 @@ class WorkflowTests(unittest.TestCase):
                     review.apply_catalogue(c)
                     self.assertEqual(c.execute("SELECT text FROM records WHERE id='P1'").fetchone()[0],'new')
 
+    def test_inventory_archive_status_separation(self):
+        with tempfile.TemporaryDirectory() as td:
+            old=review.CONFLICT_REPAIRS;review.CONFLICT_REPAIRS=Path(td)
+            try:
+                c=sqlite3.connect(':memory:');c.row_factory=sqlite3.Row
+                c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind,status);')
+                c.executemany('INSERT INTO records VALUES (?,?,?)',[('P1','problem_profile','CLAUDE_PENDING'),('E1','dot_review_group','CLAUDE_PENDING'),('E2','audit_group','historical')])
+                revision='a'*64
+                ent={('record','P1'):(revision,True,'unsubmitted'),('record','E1'):(revision,True,'unsubmitted'),('record','E2'):(revision,False,'unsubmitted'),('module','M'):(revision,True,'legacy_inventory'),('anchor','A'):(revision,True,'legacy_reference')}
+                review.replay(c,ent,{})
+                self.assertEqual(dict(c.execute('SELECT target_id,release_status FROM _review_status')),{'P1':'awaiting_initial','E1':'archived','E2':'source_mismatch','M':'inventory_only','A':'inventory_only'})
+                self.assertEqual(tuple(c.execute("SELECT historical_status,current_release_status FROM _review_catalogue_records WHERE id='E1'").fetchone()),('CLAUDE_PENDING','archived'))
+                c.close()
+            finally:review.CONFLICT_REPAIRS=old
+
     def test_integrator_separation(self):
         import hashlib
         with tempfile.TemporaryDirectory() as td:

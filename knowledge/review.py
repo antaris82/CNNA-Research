@@ -282,7 +282,8 @@ def replay(c, ent, events):
     c.executemany('INSERT INTO _review_changes VALUES ('+','.join('?' for _ in range(len(fields)+1))+')', [tuple(v[k] for k in fields)+(int(not v['claim_baseline'] or v['claim_baseline']==sha(META)),) for v in changes.values()])
     c.execute('''CREATE TABLE _review_status (target_kind TEXT,target_id TEXT,revision TEXT,source_matches INTEGER,chatgpt_initial TEXT,claude_status TEXT,chatgpt_countercheck TEXT,dot_status TEXT,release_status TEXT,claude_event TEXT,initial_event TEXT,PRIMARY KEY(target_kind,target_id))''')
     dot_modules={r['module'] for r in rows(c,'SELECT module FROM dot_module_coverage')}
-    dot_records={r['id'] for r in rows(c,"SELECT id FROM records WHERE kind='dot_review_group'")}
+    record_kinds={r['id']:r['kind'] for r in rows(c,'SELECT id,kind FROM records')}
+    dot_records={key for key,kind in record_kinds.items() if kind=='dot_review_group'}
     values=[]
     for (kind,key),(revision,valid,initial) in ent.items():
         def decision(phase):
@@ -298,12 +299,22 @@ def replay(c, ent, events):
         elif b.get('state')=='approved' and final=='confirmed' and initial_ok: release='released'
         elif b.get('state')=='approved': release='awaiting_countercheck'
         elif initial_ok: release='awaiting_review'
-        else: release='awaiting_initial'
+        else:
+            # Unsubmitted evidence and inventory are not a mathematical release backlog.
+            # Conflicts, invalid sources, blocking changes and explicit reviews take precedence.
+            if kind=='record' and key in record_kinds and record_kinds[key]!='problem_profile':
+                release='archived'
+            elif kind in ('anchor','module'):
+                release='inventory_only'
+            else:
+                release='awaiting_initial'
         dot_legacy='legacy_review_reported' if (kind=='module' and key in dot_modules) or (kind=='record' and key in dot_records) else 'pending'
         values.append((kind,key,revision,int(valid),initial_state,b.get('state','pending'),final,d.get('state',dot_legacy),release,b.get('id'),a.get('id')))
     c.executemany('INSERT INTO _review_status VALUES (?,?,?,?,?,?,?,?,?,?,?)',values)
     c.execute("CREATE VIEW _review_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_status")
     c.execute("CREATE VIEW _review_change_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_changes")
+    # The canonical record payload (including old status text) is preserved verbatim.
+    c.execute("CREATE VIEW _review_catalogue_records AS SELECT r.*, r.status AS historical_status, s.revision, s.source_matches, s.release_status AS current_release_status, s.claude_status AS current_claude_status, s.chatgpt_countercheck AS current_countercheck, CASE WHEN r.kind='problem_profile' THEN 'mathematical_profile' WHEN r.kind='proof_obligation' THEN 'historical_obligation_reference' ELSE 'evidence_or_archive' END AS record_role FROM records r JOIN _review_status s ON s.target_kind='record' AND s.target_id=r.id")
 
 
 def rebuild():
@@ -428,6 +439,9 @@ def main():
         r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision and r[0]['source_matches'],'stale or unbound review target')
         # Determine previous head by replay references, not by timestamps.
         require(r[0]['release_status']!='conflict','target conflict requires explicit repair')
+        if a.phase=='initial' and a.kind=='record':
+            record=c.execute('SELECT kind FROM records WHERE id=?',(a.id,)).fetchone()
+            require(record and record['kind']=='problem_profile','only mathematical problem profiles enter the record release workflow; create a scoped profile for a new mathematical claim')
         active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
         es=[e for e in active.values() if e['type']=='review' and (e['target_kind'],e['target_id'],e['revision'],e['phase'])==(a.kind,a.id,a.revision,a.phase)]
         heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'review fork')
