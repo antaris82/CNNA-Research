@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 import subprocess
 import task_workflow as tasks
+import paper_scope
 import review_identity
 import review_conflicts as forks
 
@@ -280,10 +281,19 @@ def replay(c, ent, events):
     c.execute('CREATE TABLE _review_changes (id TEXT PRIMARY KEY, status TEXT, note TEXT, target_kind TEXT, target_id TEXT, latest TEXT, resolution_revision TEXT, '+extra+', baseline_matches INTEGER)')
     fields=('id','status','note','target_kind','target_id','latest','resolution_revision')+tasks.FIELDS
     c.executemany('INSERT INTO _review_changes VALUES ('+','.join('?' for _ in range(len(fields)+1))+')', [tuple(v[k] for k in fields)+(int(not v['claim_baseline'] or v['claim_baseline']==sha(META)),) for v in changes.values()])
-    c.execute('''CREATE TABLE _review_status (target_kind TEXT,target_id TEXT,revision TEXT,source_matches INTEGER,chatgpt_initial TEXT,claude_status TEXT,chatgpt_countercheck TEXT,dot_status TEXT,release_status TEXT,claude_event TEXT,initial_event TEXT,PRIMARY KEY(target_kind,target_id))''')
+    c.execute('''CREATE TABLE _review_status (target_kind TEXT,target_id TEXT,revision TEXT,source_matches INTEGER,chatgpt_initial TEXT,claude_status TEXT,chatgpt_countercheck TEXT,dot_status TEXT,release_status TEXT,claude_event TEXT,initial_event TEXT,catalogue_review_status TEXT,paper_status TEXT,paper_scope_note TEXT,PRIMARY KEY(target_kind,target_id))''')
     dot_modules={r['module'] for r in rows(c,'SELECT module FROM dot_module_coverage')}
     record_kinds={r['id']:r['kind'] for r in rows(c,'SELECT id,kind FROM records')}
     dot_records={key for key,kind in record_kinds.items() if kind=='dot_review_group'}
+    paper_policy=paper_scope.load()
+    paper_links={}
+    for obligation in rows(c,'SELECT id,problem,target FROM proof_obligations'):
+        for profile in paper_scope.profile_ids(obligation['problem']):
+            paper_links.setdefault(profile,{})[obligation['id']]=obligation['target']
+    for cid,ch in changes.items():
+        if ch['target_kind']=='record':
+            paper_links.setdefault(ch['target_id'],{})[cid]=ch['description']
+    c.execute('CREATE TABLE _review_paper_obligations (record_id TEXT,change_id TEXT,claim_scope TEXT,PRIMARY KEY(record_id,change_id))')
     values=[]
     for (kind,key),(revision,valid,initial) in ent.items():
         def decision(phase):
@@ -309,14 +319,25 @@ def replay(c, ent, events):
             else:
                 release='awaiting_initial'
         dot_legacy='legacy_review_reported' if (kind=='module' and key in dot_modules) or (kind=='record' and key in dot_records) else 'pending'
-        values.append((kind,key,revision,int(valid),initial_state,b.get('state','pending'),final,d.get('state',dot_legacy),release,b.get('id'),a.get('id')))
-    c.executemany('INSERT INTO _review_status VALUES (?,?,?,?,?,?,?,?,?,?,?)',values)
+        catalogue_status='review_confirmed' if release=='released' else release
+        paper_status='not_a_paper_profile'
+        paper_note=None
+        if kind=='record' and record_kinds.get(key)=='problem_profile':
+            paper_status,links,paper_note=paper_scope.assessment(
+                key,revision,release,review_identity.LAST_MODES.get((kind,key),()),
+                paper_policy,paper_links.get(key,{}),changes)
+            c.executemany('INSERT INTO _review_paper_obligations VALUES (?,?,?)',
+                          [(key,cid,claim) for cid,claim in sorted(links.items())])
+            if release=='released':
+                release=paper_status
+        values.append((kind,key,revision,int(valid),initial_state,b.get('state','pending'),final,d.get('state',dot_legacy),release,b.get('id'),a.get('id'),catalogue_status,paper_status,paper_note))
+    c.executemany('INSERT INTO _review_status VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',values)
     c.execute('CREATE TABLE _review_identity (target_kind TEXT, target_id TEXT, identity_mode TEXT, binding_completeness TEXT, PRIMARY KEY(target_kind,target_id))')
     c.executemany('INSERT INTO _review_identity VALUES (?,?,?,?)',[(k,i,m[0],m[1] if len(m)==2 else m[1]) for (k,i),m in review_identity.LAST_MODES.items()])
     c.execute("CREATE VIEW _review_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_status")
     c.execute("CREATE VIEW _review_change_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_changes")
     # The canonical record payload (including old status text) is preserved verbatim.
-    c.execute("CREATE VIEW _review_catalogue_records AS SELECT r.*, r.status AS historical_status, s.revision, s.source_matches, s.release_status AS current_release_status, s.claude_status AS current_claude_status, s.chatgpt_countercheck AS current_countercheck, CASE WHEN r.kind='problem_profile' THEN 'mathematical_profile' WHEN r.kind='proof_obligation' THEN 'historical_obligation_reference' ELSE 'evidence_or_archive' END AS record_role FROM records r JOIN _review_status s ON s.target_kind='record' AND s.target_id=r.id")
+    c.execute("CREATE VIEW _review_catalogue_records AS SELECT r.*, r.status AS historical_status, s.revision, s.source_matches, s.release_status AS current_release_status, s.catalogue_review_status, s.paper_status, s.paper_scope_note, s.claude_status AS current_claude_status, s.chatgpt_countercheck AS current_countercheck, CASE WHEN r.kind='problem_profile' THEN 'mathematical_profile' WHEN r.kind='proof_obligation' THEN 'historical_obligation_reference' ELSE 'evidence_or_archive' END AS record_role FROM records r JOIN _review_status s ON s.target_kind='record' AND s.target_id=r.id")
 
 
 def rebuild():
@@ -421,7 +442,7 @@ def main():
         out=rows(c,'SELECT * FROM _review_publication_status WHERE target_kind=? AND target_id=?',(a.kind,a.id))
         for r in out:
             if a.kind=='record':
-                r['linked_obligations']=rows(c,'SELECT ch.id,ch.status,p.target FROM proof_obligations p JOIN _review_changes ch ON ch.id=p.id WHERE p.problem=? ORDER BY ch.id',(a.id,))
+                r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
     elif a.cmd=='queue':out=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND release_status=? ORDER BY target_id LIMIT ?',(a.kind,a.status,a.limit))
     elif a.cmd=='changes':out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
     elif a.cmd=='conflicts':

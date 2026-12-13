@@ -35,14 +35,15 @@ class WorkflowTests(unittest.TestCase):
                 def replay():
                     db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.executemany('INSERT INTO records VALUES (?,?)',[('P1','problem_profile'),('P2','problem_profile')])
                     db.executemany('INSERT INTO workflow_initial_revisions VALUES (?,?,?)',[('record','P1',revision),('record','P2',revision)])
                     review.replay(db,{('record',k):(revision,True,'unsubmitted') for k in ('P1','P2')},events)
                     statuses=dict(db.execute('SELECT target_id,release_status FROM _review_status'));count=db.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0];history=db.execute('SELECT count(*) FROM _review_events').fetchone()[0];db.close();return statuses,count,history
-                self.assertEqual(replay(),({'P1':'conflict','P2':'released'},1,5))
+                self.assertEqual(replay(),({'P1':'conflict','P2':'awaiting_paper_classification'},1,5))
                 _,groups,_,_,_=forks.partition(events,review.CONFLICT_REPAIRS);g=groups[0]
                 f=decision('6'*32,'P1','review','partial','claude');events[f['id']]=f
                 (review.CONFLICT_REPAIRS/(g['id']+'.json')).write_text(json.dumps(dict(schema=1,actor='chatgpt',slot=g['slot'],heads=g['heads'],replacement=f['id'],note='Synthetic reconciliation')))
-                self.assertEqual(replay(),({'P1':'awaiting_review','P2':'released'},0,6))
+                self.assertEqual(replay(),({'P1':'awaiting_review','P2':'awaiting_paper_classification'},0,6))
             finally:review.CONFLICT_REPAIRS=old
 
     def test_role_guards(self):
