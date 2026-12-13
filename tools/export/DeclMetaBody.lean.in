@@ -1,0 +1,47 @@
+open Lean Meta
+
+-- R79 (Claude): source range, docstring and statement text for each project declaration,
+-- so later documentation can be generated without guessing source text.
+def isGeneratedMatchName (n : Name) : Bool :=
+  match n with
+  | .str _ s =>
+    let rest := s.toList.drop 6
+    s.startsWith "match_" && !rest.isEmpty && rest.all (fun c => c.isDigit || c == '_') && rest.head!.isDigit
+  | _ => false
+
+def isAux (n : Name) : Bool :=
+  n.isInternal || (n.toString.splitOn "._").length > 1 || isGeneratedMatchName n || (n.toString.splitOn ".proof_").length > 1
+
+def clean (s : String) : String := ((s.replace "\t" " ").replace "\n" "\\n").replace "\r" " "
+
+#eval show MetaM Unit from do
+  let env ← getEnv
+  let modsTxt ← IO.FS.readFile "@MODS@"
+  let modSet : Std.HashSet Name := modsTxt.splitOn "\n" |>.foldl (fun s m => if m.isEmpty then s else s.insert m.toName) {}
+  let names := env.header.moduleNames
+  let h ← IO.FS.Handle.mk "@OUT@/decl_meta.tsv" .write
+  h.putStrLn "declaration\tmodule\tkind\tstart_line\tstart_col\tend_line\tend_col\thas_docstring\tdocstring\tstatement"
+  let mut nN := 0; let mut nR := 0; let mut nD := 0
+  for (n, ci) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let modName := names[idx.toNat]!
+    unless modSet.contains modName do continue
+    if isAux n then continue
+    nN := nN + 1
+    let kind := match ci with
+      | .defnInfo _ => "def" | .thmInfo _ => "thm" | .axiomInfo _ => "axiom"
+      | .opaqueInfo _ => "opaque" | .quotInfo _ => "quot" | .inductInfo _ => "ind"
+      | .ctorInfo _ => "ctor" | .recInfo _ => "rec"
+    let r? ← findDeclarationRanges? n
+    let doc? ← findDocString? env n
+    let (sl, sc, el, ec) := match r? with
+      | some r => (toString r.range.pos.line, toString r.range.pos.column, toString r.range.endPos.line, toString r.range.endPos.column)
+      | none => ("", "", "", "")
+    if r?.isSome then nR := nR + 1
+    let (hd, d) := match doc? with
+      | some d => ("1", clean d)
+      | none => ("0", "")
+    if doc?.isSome then nD := nD + 1
+    let st ← try (do let f ← ppExpr ci.type; pure (clean (toString f))) catch _ => pure "?"
+    h.putStrLn s!"{n}\t{modName}\t{kind}\t{sl}\t{sc}\t{el}\t{ec}\t{hd}\t{d}\t{st}"
+  IO.println s!"Declarations {nN}; with source range {nR}; with docstring {nD}"

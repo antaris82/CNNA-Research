@@ -1,0 +1,42 @@
+def premiseIndexClean (s : String) : String :=
+  (s.replace "\n" " ").replace "\t" " "
+
+elab "#premiseIndex" : command => do
+  let env ← getEnv
+  let mods := env.header.moduleNames
+  let isProj (m : Name) : Bool := exportProjectModules.contains m
+  let mask : Array Bool := mods.map isProj
+  for m in mods do
+    if isProj m then IO.println s!"M\t{m}"
+  let mut n := 0
+  for (c, ci) in env.constants.toList do
+    let .thmInfo _ := ci | continue
+    let some idx := env.getModuleIdxFor? c | continue
+    unless mask[idx.toNat]?.getD false do continue
+    n := n + 1
+    let lines ← liftTermElabM do
+      let sig := premiseIndexClean (toString (← ppExpr ci.type))
+      let cs := ",".intercalate (ci.type.getUsedConstants.toList.eraseDups.map toString)
+      forallTelescope ci.type fun xs _ => do
+        let mut acc : Array String := #[s!"T\t{c}\t{mods[idx.toNat]!}\t{c.isInternal}\t{sig}\t{cs}"]
+        let mut i := 0
+        for x in xs do
+          let ld ← x.fvarId!.getDecl
+          let ty := ld.type
+          let kind ← if ld.binderInfo.isInstImplicit then pure "inst"
+                     else if (← isProp ty) then pure "hyp" else pure "data"
+          let concl ← forallTelescope ty fun _ b => pure b
+          let head := match concl.getAppFn.constName? with
+            | some h => (if ty.isForall then "∀→" else "") ++ h.toString
+            | none => "?"
+          let csS := ",".intercalate (ty.getUsedConstants.toList.eraseDups.map toString)
+          let s := premiseIndexClean (toString (← ppExpr ty))
+          i := i + 1
+          acc := acc.push s!"B\t{c}\t{i}\t{kind}\t{ld.userName}\t{head}\t{csS}\t{s}"
+        pure acc
+    for l in lines do IO.println l
+  IO.println s!"THEOREMS {n}"
+
+set_option pp.fullNames true in
+set_option maxHeartbeats 0 in
+#premiseIndex
