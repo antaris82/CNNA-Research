@@ -1,0 +1,83 @@
+name: Native DAG frontier (Python only)
+on:
+  push:
+    branches: ['research/dag-post-round13']
+permissions:
+  contents: read
+jobs:
+  frontier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - name: Recompute declaration DAG and marginal clusters
+        run: |
+          python3 - <<'PY'
+          import sqlite3,csv,gzip,collections,json,re,pathlib
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          c.row_factory=sqlite3.Row
+          mods={r['module']:dict(r) for r in c.execute("select * from module_queue where layer='native'")}
+          with open('knowledge/module_roles.tsv') as f: roles={r['module']:r['role'] for r in csv.DictReader(f,delimiter='\t') if r['layer']=='native'}
+          anchors={r['anchor_id'] for r in c.execute("select anchor_id from anchors where layer='native'")}
+          print('ROLE_HEADER',pathlib.Path('knowledge/module_roles.tsv').read_text().splitlines()[:3])
+          env={}
+          with gzip.open('knowledge/host0206/environment.tsv.gz','rt') as f:
+              for r in csv.DictReader(f,delimiter='\t'):
+                  if r['record']=='C': env[r['name']]=r
+          adj={n:tuple(sorted((set(r['allTypeDeps'].split())|set(r['allValueDeps'].split())) & env.keys())) for n,r in env.items()}
+          def reach(seeds):
+              seen=set(seeds);todo=list(seen)
+              while todo:
+                  for d in adj[todo.pop()]:
+                      if d not in seen: seen.add(d);todo.append(d)
+              return seen
+          def modset(ds): return {env[n]['module'] for n in ds}
+          base=reach(anchors & env.keys()); bm=modset(base)
+          print('BASE_COVERAGE',json.dumps({'native_anchors':len(anchors),'kernel_constants':len(env),'reachable_constants':len(base),'reachable_modules':len(bm),'registered_modules':len(mods)}))
+          seeds=collections.defaultdict(list)
+          for n,r in env.items():
+              if r['kind']=='theorem' and r['internal']=='false' and n not in anchors and r['module'] in mods and roles.get(r['module'])=='MATHEMATICAL_OR_SUPPORT' and not mods[r['module']]['path'].startswith('Verification/'):
+                  if not n.startswith('_private.'): seeds[r['module']].append(n)
+          # Only modules with no existing anchor are frontier roots. Other unreviewed
+          # endpoints may be revisited independently, not confused with new module coverage.
+          roots={m:ns for m,ns in seeds.items() if int(mods[m]['canonical_anchor_count'])==0}
+          scored=[]
+          for m,ns in roots.items():
+              rr=reach(ns);mm=modset(rr);newm=mm-bm;newd=rr-base
+              if not newm: continue
+              scored.append((m,newm,newd,mm,ns))
+          scored.sort(key=lambda x:(-len(x[1]),-len(x[2]),x[0]))
+          def describe(x):
+              m,newm,newd,mm,ns=x
+              ranked=[]
+              for n in ns:
+                  rr=reach([n]); ranked.append((n,len(modset(rr)-bm),len(rr-base)))
+              ranked.sort(key=lambda p:(-p[1],-p[2],p[0]))
+              return {'module':m,'path':mods[m]['path'],'new_modules':len(newm),'new_declarations':len(newd),'kernel_modules':len(mm),'new_module_members':sorted(newm),'endpoints':ranked[:5]}
+          print('TOP',json.dumps([describe(x) for x in scored[:18]],ensure_ascii=False))
+          # Greedy marginal union on previously unreached modules, then constants.
+          selected=[];covered_m=set();covered_d=set();remaining=scored[:]
+          for _ in range(8):
+              if not remaining: break
+              x=max(remaining,key=lambda x:(len(x[1]-covered_m),len(x[2]-covered_d),x[0]))
+              remaining.remove(x)
+              marginal=x[1]-covered_m
+              if not marginal: break
+              d=describe(x);d['marginal_modules']=len(marginal);d['marginal_declarations']=len(x[2]-covered_d)
+              d['marginal_members']=sorted(marginal)
+              d['overlap_roots']=[{'module':y[0],'intersection':len(x[1]&y[1])} for y in sorted(scored,key=lambda y:(-len(x[1]&y[1]),y[0])) if y[0]!=x[0] and len(x[1]&y[1])>=2][:6]
+              selected.append(d);covered_m.update(x[1]);covered_d.update(x[2])
+          print('GREEDY_CLUSTERS',json.dumps(selected,ensure_ascii=False))
+          print('CLUSTER_TOTALS',json.dumps({'roots_with_new_modules':len(scored),'union_new_modules':len(covered_m),'union_new_declarations':len(covered_d)}))
+          for d in selected[:5]:
+              members=d['new_module_members']
+              print('CLUSTER_PATHS',d['module'],json.dumps([(m,mods[m]['path']) for m in members if m in mods]))
+              names=[x[0] for x in d['endpoints']]
+              for n in names[:2]:
+                  r=env[n]
+                  print('DIRECT_EDGES',n,json.dumps({'type':r['typeDeps'].split(),'value':r['valueDeps'].split()},ensure_ascii=False))
+          print('ROLE_COUNTS',json.dumps(collections.Counter(roles.values())))
+          PY
