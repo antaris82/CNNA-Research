@@ -1,0 +1,7 @@
+## CL-84 draft checkpoint (not sealed; claim remains in_progress)
+
+Pinned comparison package, Lean 4.35.0, Mathlib commit 56a005855ea17e0b0958f73ec801ae140b0a1679. The scalar per-level part is checked: for $q>1$ and $\lambda_n=(q-1)q^n$, each level contributes one to the first inverse-moment series; the latter is not summable. The second inverse-moment series has sum $q/(q-1)^2$. These expressions use the hypothesis that the level multiplicity equals $\lambda_n$; this code does not construct an orthonormal eigenbasis or derive those multiplicities on an actual infinite carrier.
+
+Next: define a bounded diagonal multiplier on the compatible classical coefficient space, prove a finite-rank cutoff tail in operator norm under the stated complete-onb assumption, and derive compactness. Prove the regional squared-norm tail versus the weighted diagonal form on its form domain, identifying the first omitted level as the equality test. Keep operator domain and form domain separate. Attach the precise native finite identities separately: inspect and import the actual bindings `p3cs_haar_ball_trace_count`, `p3co_trace_two_closed`, `p3co_spectral_tail_bound`, and `p3co_spectral_tail_sharp`. Distinguish the diagonal summability predicates from any Mathlib operator ideal that is not actually available on this pin.
+
+Build and axiom logs here apply to the scalar bridge fragment only. They are not evidence of operator compactness, an actual infinite response identification, or a full comparison build.
