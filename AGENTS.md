@@ -5,3 +5,5 @@ Read `README.md` and `PAPER_PLAN.md` before working. Follow the actor-specific r
 Claude must follow CLAUDE_WORKFLOW.md, including the independent review and host validation rules. ChatGPT counterchecks Claude-approved revisions and candidates before integration or release.
 
 ChatGPT must follow CHATGPT_WORKFLOW.md for DAG-based inventory, canonical catalogue updates, independent counterchecks and productive integration with immediate documentation.
+
+Read WORKFLOW_VALIDATION.md before any write: scoped identities, conflict quarantine/repair, no rebase of unpublished event commits, Dot WIP limit and separate external peer review status.

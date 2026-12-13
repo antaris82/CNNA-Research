@@ -107,8 +107,17 @@ def baseline_check(native, comparison):
         with gzip.open(compressed, 'rb') as f, snapshot.open('wb') as g:
             shutil.copyfileobj(f, g)
         require(digest(snapshot) == base['database_sha256'], 'catalogue snapshot mismatch')
-        with sqlite3.connect(f'file:{snapshot}?mode=ro', uri=True) as db:
+        with sqlite3.connect(snapshot) as db:
             require(db.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'SQLite integrity failure')
+            # Keep the compressed base immutable; source updates are canonical
+            # author deltas. Check the replayed inventory, not stale base rows.
+            sys.path.insert(0,str(KB))
+            try:
+                import review
+                review.apply_catalogue(db)
+            finally:
+                sys.path.pop(0)
+            require(db.execute('PRAGMA integrity_check').fetchone() == ('ok',), 'projected SQLite integrity failure')
             rows = db.execute('SELECT layer,module,path,source_sha256 FROM module_queue').fetchall()
             expected = {(layer, n): p for layer, mm in [('native', native), ('comparison', comparison)] for n,p in mm.items()}
             require(len(rows) == len(expected) and {(l,n) for l,n,_,_ in rows} == set(expected), 'catalogue/module registration mismatch')

@@ -30,7 +30,7 @@ python3 knowledge/review.py queue --kind record --status awaiting_countercheck
 python3 knowledge/review.py changes --status open
 ```
 
-All reviews must name the current target revision returned by `status` and contain a concrete evidence note. The revision covers the record, associated declaration/source anchors, literature links and the source/evidence epoch. Changing that content or the source epoch invalidates prior approvals. The current epoch conservatively binds every registered source, both Lake configurations and the host exports; it is not a minimal dependency-specific invalidation algorithm. Existing historical evidence is retained but is not automatically promoted to a new approval. The 108 existing problem profiles have a recorded legacy first-pass status, not a new Claude approval; other targets must be explicitly submitted. A module reference or partial reading is not a complete module review. Use `knowledge/module_roles.tsv` to separate mathematical modules and technical infrastructure.
+All reviews must name the current target revision returned by `status` and contain a concrete evidence note. The revision covers the record, associated declaration/source anchors, literature links and the source/evidence epoch. Changing that content or the source epoch invalidates prior approvals. Native anchors and explicitly scoped records may use the v2 transitive dependency identity; other targets retain the conservative global epoch. See WORKFLOW_VALIDATION.md for the precise scope and migration limits. Existing historical evidence is retained but is not automatically promoted to a new approval. The 108 existing problem profiles have a recorded legacy first-pass status, not a new Claude approval; other targets must be explicitly submitted. A module reference or partial reading is not a complete module review. Use `knowledge/module_roles.tsv` to separate mathematical modules and technical infrastructure.
 
 ```sh
 # Substitute the actual current revision and evidence.
@@ -94,3 +94,7 @@ Follow [CLAUDE_WORKFLOW.md](CLAUDE_WORKFLOW.md). Prioritize integration receipts
 ## ChatGPT research and integration entry point
 
 Follow [CHATGPT_WORKFLOW.md](CHATGPT_WORKFLOW.md). Prioritize verified work and closure counterchecks, then new inventory. Coordinate source-epoch changes with Dot and Claude; the existing author history and sealed candidate evidence must remain replayable. Obtain actual integrated host evidence and update mathematical documentation together with each release. Do not equate candidate readiness with closure.
+
+## CI, concurrency and external peer review
+
+[WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md) defines the binding and conflict protocol and the Dot WIP limit. Read it before every write. Technical CI, internal review and external peer review are distinct. All current results remain not_peer_reviewed; no Pages publication is configured.

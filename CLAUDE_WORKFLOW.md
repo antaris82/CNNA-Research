@@ -77,3 +77,7 @@ After any real decision, inspect git status and git diff --cached, commit only t
 4. Optionally test invalid transitions and the rejected-review path on synthetic events in a disposable local clone only. No fake verdicts, reservations or synthetic tasks on main. Report expected/actual results and any failure precisely. Workflow repair requests go to ChatGPT rather than unilateral modifications.
 
 The first live catalogue decision is sufficient to test the handoff while Dot is working. Full candidate-to-integration validation is only established when the actual candidate and receipt have traversed the corresponding states.
+
+## Validation and concurrency addendum
+
+Follow [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md) as the current shared policy. Never rebase an unpublished event commit after a rejected push; preserve drafts, discard only your own unpublished event, pull/rebuild, inspect the target and regenerate. Never remove published history. Do not release conflicted targets. Technical CI does not replace independent mathematical checks or external peer review. Check the actual revision scope before approval; record global scope explicitly if required. Notify ChatGPT of unresolved forks.

@@ -50,3 +50,7 @@ The supported manifest build statuses are isolated_pass, no_lean_change, not_run
 ## Output at the end of each run
 
 Report task ID, status, claim/candidate path, exact Git commit, actual build result, new linked obligations, remaining blocker/next step. No quota target overrides correctness. A candidate is not a closed change.
+
+## Validation and concurrency addendum
+
+Follow [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md) as the current shared policy. Never rebase an unpublished event commit after a rejected push; preserve drafts, discard only your own unpublished event, pull/rebuild, inspect the target and regenerate. Never remove published history. Do not release conflicted targets. Technical CI does not replace independent mathematical checks or external peer review. The CLI WIP cap is three submitted/verified/accepted candidates; finish an existing claim, but do not claim new work when the cap is reached.
