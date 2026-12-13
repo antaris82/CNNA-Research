@@ -1,0 +1,17 @@
+name: Recovered exporters (Python only)
+on:
+  push:
+    branches: ['research/recover-scoped-exporters']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/export/test_prepare_scoped.py
+      - run: python3 knowledge/review.py rebuild
+      - run: python3 build.py --verify-only
