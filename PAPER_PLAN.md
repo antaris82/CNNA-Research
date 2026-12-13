@@ -1,0 +1,55 @@
+# Publication architecture — working proposal
+
+## Governing principle
+
+The published papers are selected, rigorously stated construction chains. The complete, reproducible inventory belongs in a versioned artefact, not in any one manuscript. No priority/novelty claim. Related work supplies context, not a substitute for proof. Distinguish native kernel theorems, analytical deductions, comparison-layer theorems and physical hypotheses.
+
+## F0 — Existing Foundation manuscript
+
+Jan Seeck (editor), *Reconstructing Arithmetic from Finite Words: A Formal Study of Methods and Limits*, 15 October 2026.
+
+- [Frozen manuscript and evidence at commit 402f8eb9f724ab6bcdadc884c2a739bef78705ce](https://github.com/antaris82/b-ary_tree/tree/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper).
+- The Foundation paper covers finite words and rooted incidence, unary arithmetic, normalized integers, fraction classes and ordered-field transport, arity independence, child coordinates, countable branching, ray topology, automorphisms, modulated rational Cauchy quotients, constructive logic and qualified completeness.
+- Its archived source fingerprint is 7e12641454b9d2e387eee0c034d02f834836829c2e7d2926da5e8f63554b0b7e (Lean 4.28.0). The current project uses Lean 4.35.0. Cite the earlier version as a separate frozen artefact; establish the actual declaration correspondence before claiming the current carrier realizes precisely the same contract.
+
+## A — Core paper
+
+Working title: *From Finite Words to a Rootless Omega: Constructive Geometry and Response Operators*.
+
+A should explain how the numerical and geometric branches of the shared word/list genesis meet again in the Response construction. It should not repeat the extensive arithmetic proofs already contained in F0.
+
+1. Scope, primitives and evidence discipline. Define the allowed construction mechanisms, distinguish definitions from derivations and state the actual native axiom policy (technical audit exceptions and classical comparison are separate).
+2. Bridge from F0: unary paths, word monoids, signed differences, rational classes and the rootless carrier. Show the difference between addresses, quotient values and intrinsic nodes. State the actual universal properties and representation limits.
+3. Rootless Omega: incidence, paths, height, lack of a distinguished root, finite arities, forward/backward ends and primitive distance. Identify precisely the class of automorphisms being discussed.
+4. Response: finite nonempty terminal sets, free harmonic response, energy, uniqueness, gluing and Schur reduction. Derive the geometry-recovery result and its information boundary (the spectrum alone and static data need not identify all structure).
+5. Infinite energy carriers: explicit Cauchy/tail data, compatible finite approximations, scalar and coherent assembly premises, and the difference between fixed-anchor and moving/global closures. Use the first-hit LPO calibration as a precise example of the logical cost.
+6. Operators and information: finite operator words and history; orthogonal reduction, exact leakage/defect identities and recovery. Include one selected complete chain of generated symmetries or regional information loss to show how the foundation reaches the later programme; do not identify distinct carriers.
+7. Bottom, middle, top: named comparison maps, topology, error certificates, domain and limiting assumptions. No physical spacetime, dynamics selection or probability law inferred solely from algebraic identities.
+8. Reproducibility and limits. Pin the source commit, Lean version, declaration references, assumptions, catalogue revision, host evidence and review state. Report real coverage, not an import-closure count as semantic review.
+
+Target length is provisional; completeness of the selected proof chain matters more than a page count.
+
+## Companion papers
+
+| ID | Theme | Selection |
+|---|---|---|
+| B | Constructive logic and analysis | First-hit and other MP/WLPO/LPO calibrations; named completeness; Haar closures; removal of choice premises; quantitative moduli. Reuse F0 for basic scalar arithmetic. |
+| C | Algebra and generated symmetries | Word/history-induced orientations; local and global complex structures, rotations, holonomy, Clifford, quaternion/Zorn and split/Lorentz constructions. Separate group, Lie algebra, representation and physical readings. |
+| D1 | Response geometry and spectral networks | DtN, inverse geometry, Green operators, capacity, Haar spectrum, two distinct zeta constructions, adaptive resolution, static and dynamic Schur reduction. |
+| D2 | Dynamics and continuum comparisons | Reversible modal evolution, transport defects, operator limits, semigroups, variational dynamics, KMS/branching and continuum interfaces with their separate assumptions. May be merged with D1 only if the resulting argument remains coherent. |
+| E | Regional observation, control and measurement | Regional algebras and states, exact global conservation with regional inaccessibility, recovery, synthesis bounds, phase retrieval and records. Explain MI1/MI2/MD/MC as related questions; no claim to solve them. Split operational control and measurement into separate papers if their proof chains require it. |
+
+The historical thread IDs and Claude's v0.17 sections are navigation aids, not the proof dependency graph. Each companion cites A/F0 and a fixed artefact; cross-references do not assert common domains or identical operators.
+
+## Z — Versioned reproducibility artefact
+
+A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
+
+## Selection and order
+
+1. Stabilize the collaboration workflow and continue collection.
+2. Develop A's proof-chain map alongside Z's release specification; review claims before turning them into manuscript statements.
+3. Develop E after the actual regional dynamics/control review is sufficient, given its concrete comparison with the open DRP questions.
+4. Develop C, D1/D2 and B as the respective chains mature. The order can change with evidence.
+
+Every manuscript claim should have a catalogue ID, an exact statement and scope, source/declaration anchors, explicit logical assumptions, kernel or analytical status, an independent review decision and a second author countercheck. A mathematically correct conditional result stays conditional. A change request stays visible until verified and closed. Priorities and novelty-ledger classifications remain internal aids, not publication claims.
