@@ -1,0 +1,37 @@
+name: Catalogue inventory (read only)
+on:
+  push:
+    branches: ['research/catalogue-pilot']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - name: Inventory
+        run: |
+          python3 knowledge/query.py summary
+          python3 - <<'PY'
+          import sqlite3,json
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          c.row_factory=sqlite3.Row
+          def out(label,q):
+              print(label,json.dumps([dict(r) for r in c.execute(q)],ensure_ascii=False))
+          out('SCHEMA',"select name,sql from sqlite_master where type='table' and (name in ('anchors','records','record_anchor_links','module_queue','proof_obligations','thread_members','dag_frontier','dag_cluster_members','literature_links','bibliography') or name like '_review_%')")
+          out('RECORD_KINDS',"select kind,status,count(*) n from records group by kind,status")
+          out('FRONTIER',"select * from dag_frontier limit 12")
+          out('ANCHOR_EXAMPLE',"select * from anchors where module='Foundation.RealListSums' limit 2")
+          out('RECORD_EXAMPLE',"select * from records where id='P92'")
+          out('LINK_EXAMPLE',"select * from record_anchor_links where record_id='P92' limit 2")
+          out('MISSING_LINK_TARGETS',"select count(*) n from record_anchor_links l left join anchors a on a.anchor_id=l.anchor_id left join records r on r.id=l.record_id where a.anchor_id is null or r.id is null")
+          out('ANCHOR_SOURCE_MISMATCH',"select count(*) n from anchors a left join module_queue m on a.module=m.module and a.layer=m.layer where m.module is null or a.path<>m.path")
+          out('UNLINKED_RECORDS',"select kind,count(*) n from records r where not exists(select 1 from record_anchor_links l where l.record_id=r.id) group by kind")
+          print('FOREIGN_KEY_CHECK',list(c.execute('pragma foreign_key_check'))[:20])
+          PY
