@@ -1,75 +1,27 @@
-name: ChatGPT draft catalogue corrections and counterchecks
+name: Paper eligibility inventory
 on:
   push:
     branches: [chatgpt/review-inspection-20261213-1822]
 permissions:
   contents: read
 jobs:
-  draft:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 147acce955e3ee02c7f73c4907ad2bc9f7ccc170
+          ref: 62b097d5b683300ce48ef9006ef0587af19f3924
           fetch-depth: 0
           persist-credentials: false
-      - name: Generate and replay review drafts
-        run: |
+      - run: |
+          python3 knowledge/review.py rebuild
           python3 - <<'PY'
-          import sqlite3, shutil, subprocess, pathlib, json
-          def run(*a): subprocess.run(['python3','knowledge/review.py',*a],check=True)
-          run('rebuild')
-          db='knowledge/RESEARCH.sqlite'
-          ed='/tmp/edited.sqlite'
-          shutil.copyfile(db,ed)
-          c=sqlite3.connect(ed)
-          c.row_factory=sqlite3.Row
-          def link(rec,aid):
-              a=c.execute('select * from anchors where anchor_id=?',(aid,)).fetchone()
-              assert a,aid
-              if c.execute('select 1 from record_anchor_links where record_id=? and anchor_id=?',(rec,aid)).fetchone(): return
-              ref=c.execute('select * from record_anchor_links where anchor_id=? limit 1',(aid,)).fetchone()
-              if ref:
-                  row=dict(ref);row['record_id']=rec
-              else:
-                  row=dict(c.execute('select * from record_anchor_links where record_id=? limit 1',(rec,)).fetchone())
-                  print('LINK_TEMPLATE',row)
-                  row.update(record_id=rec,anchor_id=aid,role='curated_anchor')
-                  if 'reference' in row: row['reference']=aid
-                  if 'locator' in row: row['locator']=a['path']+':'+a['line']
-              keys=list(row)
-              c.execute('insert into record_anchor_links ('+','.join(keys)+') values ('+','.join('?' for _ in keys)+')',tuple(row.values()))
-          link('P46','TreeR.zeroOrApart_iff_lpo')
-          for aid in ['LocalStar.Zorn.p3epUndouble','LocalStar.Zorn.p3ep_double_undouble','LocalStar.Zorn.p3ep_undouble_double','LocalStar.Zorn.p3ep_undouble_add','LocalStar.Zorn.p3ep_undouble_smul','LocalStar.Zorn.p3ep_undouble_norm','LocalStar.Zorn.p3ep_undouble_mul']: link('P24',aid)
-          for aid in ['TreeR.predicateTwoPoint','TreeR.predicateTwoPoint_lub_iff','TreeR.predicateTwoPoint_data_iff']: link('P47',aid)
-          c.execute("update records set text=?,scope=? where id='P24'",("Existing 0137: explicit quaternion embedding with multiplicativity, norm, injection; doubling product and split norm identity. CL-26 is inserted in production source: p3epUndouble over TField, both inverse laws, add/scalar compatibility and explicit norm/product transport. Targeted host evidence and scoped overlay are published; independent integration verification pending.","Coordinate algebra over the stated native field; no claim of response metric compatibility or global project build. Integration status and limits tracked in CL-26."))
-          c.execute("update records set text=?,scope=? where id='P47'",("SupremumScope: UnrestrictedLUB implies WLPO; SupData provides a genuine least upper bound with member approximations. CL-44 is inserted in production source: for S_P={0} union {1 if P}, existence of bare IsLUB iff not P or not not P, Nonempty SupData iff P or not P. Targeted host evidence and scoped overlay are published; independent integration verification pending.","Pointwise arbitrary predicate calibration, not equivalence of universal bare LUB with weak excluded middle. No transfer of the classical supremum definition without lower witnesses. Integration status and limits tracked in CL-44."))
-          c.commit();c.close()
-          run('publish-delta',ed,'--table','records','--table','record_anchor_links','--note','P46 missing exact LPO equivalence anchor; P24/P47 bind all ten added integration endpoints and distinguish inserted source from pending independent integration verification.')
-          def status(id):
-              with sqlite3.connect(db) as c:
-                  c.row_factory=sqlite3.Row
-                  return dict(c.execute("select * from _review_status where target_kind='record' and target_id=?",(id,)).fetchone())
-          for id,note in [('P46','Correct missing exact TreeR.zeroOrApart_iff_lpo binding after Claude partial review; prior claim scope unchanged; source theorem inspected, open CL-43 retained.'),('P47','Resubmit corrected production scope and all three integrated anchors; independent algebraic/logical proof checked: cotransitivity separates 0 and 1, bare bound needs WEM, precision member separates P from not P; CL-44 remains pending independent integration verification.')]:
-              run('review','chatgpt','initial','record',id,status(id)['revision'],'submitted','--note',note)
-          notes={
-          'P50':'Read ExteriorTwoLetterEntry 206-318 and ExteriorPacketEntry 34-86. Inverse of [[19,1],[1,19]] is [[19,-1],[-1,19]]/360, infinity norm 1/18, singular ratio 20/18. Exact minimax: inverse attains upper; opposing inputs +/-A^-1(eps*(1,-1)) with opposite noise give identical zero observation and lower eps/18 by triangle inequality. Native exclusion requires explicit a!=0 or b!=0; incomparable addresses and named reflection only. No raw energy/noise or global optimum claim.',
-          'P52':'Read GenesisCofinalComplements 37-180. Native state-dependent tail and injectivity via linear residual difference, definiteness; bank mode at prefix end has unit energy, zero all prefix reads, later full. In compatible norm realization +/-that mode share zero observations: triangle inequality forces worst-case error >=1 for arbitrary decoder; zero decoder gives <=1 on unit ball. No uniform modulus or general finite probe claim.',
-          'P53':'Read GenesisCellObservability 20-55 and 106-168. For P-fixed x the exact cross identity is CA=BC; induction CA^j=B^jC, stack includes C so kernel equals ker C. If Ux is P-fixed then reflection R_P fixes both and U inverse yields U^2x=x; all projected/full iterates coincide. Scope fixed cell, initial regional x, only leakage stack, not arbitrary history.',
-          'P55':'Read PreparationRule 55-68,182-201,250-297,323-364. Two rank-one orthogonal shells sum to P; pair identity gives W=I-2P by extensionality, negative eigenspace equals range P since 2 nonzero. W x+x=2(I-P)x, orthogonal decomposition gives norm distance to range P=half sign defect. Protected operation induction restricted to named alphabet; W is reversible, not reset or selection. CL-49 remains analytic-to-native obligation.'
-          }
-          for id,note in notes.items():
-              p=status(id)
-              assert p['claude_status']=='approved' and p['release_status']=='awaiting_countercheck',p
-              run('review','chatgpt','countercheck','record',id,p['revision'],'confirmed','--approval',p['claude_event'],'--note',note)
-          run('rebuild');run('conflicts','--assert-clear')
-          subprocess.run(['python3','build.py','--verify-only'],check=True)
-          for p in subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines():
-              if p.startswith(('knowledge/catalogue_events/chatgpt/','knowledge/events/chatgpt/')) and p.endswith('.json'):
-                  print('DRAFT',json.dumps({'path':p,'content':pathlib.Path(p).read_text()},ensure_ascii=False))
-          for id in ['P24','P46','P47',*notes]:
-              p=status(id)
-              print('RESULT',id,p['release_status'],p['revision'])
-          
+          import sqlite3,json
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+          def out(tag,rs):
+              for r in rs: print(tag,json.dumps(dict(r),ensure_ascii=False))
+          out('PROFILE',c.execute("select s.*,r.topic,r.text,r.scope from _review_status s join records r on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' and (s.release_status='released' or r.id in ('P41','P42','P43','P44','P45','P48','P49','P50','P51','P52','P53','P54','P55','P56','P57','P58','P59','P60','P61','P62','P63','P92')) order by r.id"))
+          out('OBLIGATION',c.execute("select p.*,ch.status as current_status,ch.description from proof_obligations p join _review_changes ch on p.id=ch.id order by p.id"))
+          out('CHANGE',c.execute("select id,status,target_id,description,parent_id from _review_changes order by id"))
+          out('SCHEMA',c.execute("pragma table_info(proof_obligations)"))
           PY
