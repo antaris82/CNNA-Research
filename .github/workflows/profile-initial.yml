@@ -1,0 +1,32 @@
+name: Initial profile review inventory (Python only)
+on:
+  push:
+    branches: ['research/profile-initial-round4']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - name: Read current profile and anchor payloads
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+          for r in c.execute("select r.*,s.revision,s.release_status,s.source_matches from records r join _review_status s on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by cast(substr(r.id,2) as integer)"):
+              d=dict(r)
+              if 64<=int(r['id'][1:])<=75:
+                  d['anchors']=[dict(x) for x in c.execute("select a.anchor_id,a.module,a.path,a.line,a.end_line,a.statement,a.source,a.type_hash,a.value_hash,a.kernel_status from anchors a join record_anchor_links l on l.anchor_id=a.anchor_id where l.record_id=?",(r['id'],))]
+                  d['obligations']=[dict(x) for x in c.execute("select p.*,ch.status from proof_obligations p left join _review_changes ch on ch.id=p.id where p.problem=?",(r['id'],))]
+                  print('PROFILE',json.dumps(d,ensure_ascii=False))
+              else:
+                  print('LEGACY',json.dumps({k:d[k] for k in ('id','topic','release_status','revision')},ensure_ascii=False))
+          print('CHANGES',json.dumps([dict(x) for x in c.execute("select id,status from _review_changes where status in ('candidate_verified','resolved_pending_review')")]))
+          print('IDENTITY_SCHEMA',c.execute("select sql from sqlite_master where name='_review_identity'").fetchone()[0])
+          PY
