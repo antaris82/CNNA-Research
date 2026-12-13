@@ -55,3 +55,37 @@ jobs:
           out('REVIEW_SOURCE_MISMATCH',"select target_kind,count(*) n from _review_status where source_matches=0 group by target_kind")
           out('THREAD_EXAMPLES',"select * from thread_members where record_id in (select id from records where kind='problem_profile' and lower(topic||' '||text) like '%longitudinal%') limit 15")
           PY
+      - name: Detailed candidate scopes and anchor validation
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,csv,gzip,pathlib,collections
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          c.row_factory=sqlite3.Row
+          def out(label,q,args=()):
+              print(label,json.dumps([dict(r) for r in c.execute(q,args)],ensure_ascii=False))
+          out('CURRENT_TARGETS',"select * from module_queue where module in ('Rootless_Global.G165HistoryHaarFiniteCoverBridge','LocalGlobalBridge.G35PfullProjectionComparison','Rootless_Global.G28TwoForwardIndependentUniqueness','Phase3_0134.RegionalGNS')")
+          out('CURRENT_TARGET_ANCHORS',"select anchor_id,module,statement,kernel_status from anchors where module in ('Rootless_Global.G165HistoryHaarFiniteCoverBridge','LocalGlobalBridge.G35PfullProjectionComparison','Rootless_Global.G28TwoForwardIndependentUniqueness','Phase3_0134.RegionalGNS')")
+          out('DUPLICATE_CHECK',"select id,kind,topic,substr(text,1,1600) text,scope from records where lower(topic||' '||text) like '%six measurement%' or lower(topic||' '||text) like '%six-measurement%' or lower(topic||' '||text) like '%b23aj19_eq_of_six_measurements%' or lower(topic||' '||text) like '%two-forward%' or lower(topic||' '||text) like '%two forward%' or lower(topic||' '||text) like '%pf ull%' or lower(topic||' '||text) like '%pfull%' or lower(topic||' '||text) like '%haar cover%' or lower(topic||' '||text) like '%regional state%' or lower(topic||' '||text) like '%p3el_regional_state_nonfactor%'")
+          names={'LocalStar.PLie.b23aj19_eq_of_six_measurements','LocalStar.Rootless.omegaHistorySkew_globalResponses_have_haar_covers','LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_eq_intrinsicProjection','LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_Kirchhoff','LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_kernel_is_constant','LocalStar.Rootless.omegaTwoForward_freeResponse_exists_unique','LocalStar.Rootless.p3el_regional_state_nonfactor','LocalStar.Rootless.p3el_dark_states_equal'}
+          env={}
+          with gzip.open('knowledge/host0206/environment.tsv.gz','rt') as f:
+              for row in csv.DictReader(f,delimiter='\t'):
+                  if row['record']=='C': env[row['name']]=row
+          print('SELECTED_KERNEL_ROWS',json.dumps([env[n] for n in sorted(names) if n in env],ensure_ascii=False))
+          with gzip.open('knowledge/host0206/decl_meta.tsv.gz','rt') as f:
+              print('DECL_META_HEADER',f.readline().rstrip())
+              for line in f:
+                  if any(n in line.split('\t')[:3] for n in names): print('DECL_META_MATCH',line.rstrip()[:5000])
+          mismatch=[]; missing=[]; range_mismatch=[]; source_cache={}
+          for a in c.execute("select * from anchors where layer='native'"):
+              e=env.get(a['anchor_id'])
+              if not e: missing.append(a['anchor_id'])
+              elif (a['module'],a['type_hash'],a['value_hash']) != (e['module'],e['typeHash'],e['valueHash']): mismatch.append(a['anchor_id'])
+              p=a['path']
+              if p not in source_cache: source_cache[p]=pathlib.Path(p).read_text().splitlines()
+              try:
+                  excerpt='\n'.join(source_cache[p][int(a['line'])-1:int(a['end_line'])])
+                  if excerpt.strip()!=str(a['source']).strip(): range_mismatch.append(a['anchor_id'])
+              except (ValueError,TypeError): range_mismatch.append(a['anchor_id'])
+          print('NATIVE_ANCHOR_EXPORT_CHECK',json.dumps({'missing':len(missing),'mismatch':len(mismatch),'missing_examples':missing[:10],'mismatch_examples':mismatch[:10],'range_mismatch':len(range_mismatch),'range_examples':range_mismatch[:20]}))
+          PY
