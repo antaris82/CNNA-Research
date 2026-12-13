@@ -86,6 +86,34 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaises(ValueError):review.catalogue_events()
             finally:review.CATALOGUE_ROOT=old
 
+    def test_publish_delta_actor_scope(self):
+        # Exercise the actual publisher, not only the catalogue-event reader.
+        import shutil
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);kb=root/'knowledge';kb.mkdir()
+            cat=kb/'catalogue_events';cat.mkdir()
+            meta=kb/'BASELINE.json';base='a'*64
+            meta.write_text(json.dumps({'catalogue_gzip_sha256':base}))
+            snapshot=kb/'snapshot.sqlite'
+            with sqlite3.connect(snapshot) as c:
+                c.executescript('CREATE TABLE records(id TEXT PRIMARY KEY, text TEXT);CREATE TABLE anchors(anchor_id TEXT);CREATE TABLE module_queue(module TEXT);CREATE TABLE proof_obligations(id TEXT);CREATE TABLE record_anchor_links(record_id,anchor_id);')
+                c.execute("INSERT INTO records VALUES ('P1','old')")
+            edited=kb/'edited.sqlite';shutil.copyfile(snapshot,edited)
+            with sqlite3.connect(edited) as c:
+                c.execute('CREATE TABLE _review_catalogue_head(base_sha256,head)')
+                c.execute('INSERT INTO _review_catalogue_head VALUES (?,?)',(base,''))
+                c.execute("UPDATE records SET text='new' WHERE id='P1'")
+            with patch.multiple(review,ROOT=root,KB=kb,META=meta,CATALOGUE_ROOT=cat,unpack=lambda p:shutil.copyfile(snapshot,p),rebuild=lambda:None):
+                with self.assertRaises(ValueError):
+                    review.publish_delta(edited,'Synthetic forbidden record change',['records'],'claude')
+                self.assertEqual(list(cat.glob('*/*.json')),[])
+                review.publish_delta(edited,'Synthetic permitted record change',['records'],'chatgpt')
+                self.assertEqual(len(review.catalogue_events()),1)
+                with sqlite3.connect(snapshot) as c:
+                    review.apply_catalogue(c)
+                    self.assertEqual(c.execute("SELECT text FROM records WHERE id='P1'").fetchone()[0],'new')
+
     def test_integrator_separation(self):
         import hashlib
         with tempfile.TemporaryDirectory() as td:

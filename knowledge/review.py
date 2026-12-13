@@ -129,7 +129,8 @@ def publish_delta(edited, note, tables_requested, actor='chatgpt'):
         old.close();new.close()
     require(delta,'no catalogue delta')
     allowed=CATALOGUE_ACTORS[actor]
-    require(allowed is None or set(delta)<=allowed, f'{actor} may only change {sorted(allowed)}; delta touches {sorted(delta)}')
+    if allowed is not None:
+        require(set(delta)<=allowed, f'{actor} may only change {sorted(allowed)}; delta touches {sorted(delta)}')
     prev=catalogue_events();require((prev[-1]['id'] if prev else '')==head,'catalogue advanced during editing; reconcile first');eid=uuid.uuid4().hex
     e=dict(schema=1,id=eid,actor=actor,previous=prev[-1]['id'] if prev else None,base_sha256=json.loads(META.read_text())['catalogue_gzip_sha256'],note=note,tables=delta,created_utc=datetime.now(timezone.utc).isoformat())
     d=CATALOGUE_ROOT/actor;d.mkdir(parents=True,exist_ok=True);p=d/(eid+'.json');p.write_text(json.dumps(e,ensure_ascii=False,indent=2)+'\n')
