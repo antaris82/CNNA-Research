@@ -1,0 +1,95 @@
+name: Independent CL79 verification (Python only)
+on:
+  push:
+    branches: ['research/cl79-independent-review']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - run: python3 knowledge/test_workflow.py
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - name: Independent source and export comparison
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,subprocess,pathlib,gzip,csv,collections,sqlite3
+          root=pathlib.Path('.')
+          cid='d8ee61751ab24f10b7a6d03966f3c9fc'
+          p=root/'knowledge/integrations'/cid
+          receipt=p.with_suffix('.json')
+          sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
+          assert sha(receipt)=='4d9724c06b8afda1a8ac7d892034949a11132fafa3cb1470a418043479c43c39'
+          m=json.loads(receipt.read_text())
+          for path,h in m['evidence'].items(): assert sha(root/path)==h,path
+          def git(*args): return subprocess.check_output(['git',*args])
+          def tree(ref):
+              out={}
+              for row in git('ls-tree','-r','-z',ref).split(b'\0'):
+                  if not row: continue
+                  meta,path=row.split(b'\t',1)
+                  if path.endswith(b'.lean') or path.rsplit(b'/',1)[-1] in (b'lakefile.toml',b'lake-manifest.json',b'lean-toolchain'): out[path]=meta
+              return out
+          validated='ae86597afb2a31ad4bb7372f95612d59532e9c1d'
+          assert tree(validated)==tree(m['source_commit'])==tree('HEAD')
+          print('LEAN_TREE_MATCH',len(tree('HEAD')))
+          old='b4924a6a271c3edd4838098fc32f32b517cb79f4'
+          source='Foundation/Shared/Foundation/RealListSums.lean'
+          before=git('show',old+':'+source)
+          after=(root/source).read_bytes()
+          candidate=(root/'candidates/CL-79'/cid/'CarrierDifference.lean').read_text()
+          theorem=candidate[candidate.index('theorem sumRL_le_carrier_diff_nonneg'):candidate.rindex('end SComplex')].strip()
+          assert theorem in after.decode()
+          a=after.decode().splitlines(keepends=True)
+          assert ''.join(a[:169]+a[188:]).encode()==before
+          print('EXACT_INSERTION',source,len(a))
+          def export(path):
+              with gzip.open(path,'rb') as f: return collections.Counter(f.read().splitlines())
+          o=export(root/'knowledge/host0206/environment.tsv.gz')
+          n=export(p/'environment_full_export.tsv.gz')
+          added=list((n-o).elements());removed=list((o-n).elements())
+          print('EXPORT_DIFF',len(added),len(removed),sum((n&o).values()))
+          assert len(added)==2 and len(removed)==1
+          new=[x for x in added if x.startswith(b'C\t')]
+          assert len(new)==1 and b'LocalStar.SComplex.sumRL_le_carrier_diff_nonneg\t' in new[0]
+          assert b'70043' in removed[0] and any(b'70044' in x for x in added)
+          assert (p/'environment_added.tsv').read_bytes().splitlines()[1:]==new
+          assert hashlib.sha256(gzip.decompress((p/'environment_full_export.tsv.gz').read_bytes())).hexdigest()=='7f74786a91af2a48bec6c82e02980d4bae5935c4f0b01d4e656d3e67027dbf86'
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+          rows=list(c.execute("select * from anchors where module='Foundation.RealListSums'"))
+          assert len(rows)==22
+          for row in rows:
+              assert row['source_sha256']==sha(root/source)
+              assert ''.join(a[int(row['line'])-1:int(row['end_line'])]).strip()==row['source'].strip(),row['anchor_id']
+          assert c.execute("select count(*) from records where id in ("+','.join("'P%d'"%i for i in range(109,120))+")").fetchone()[0]==11
+          print('RECORD_F200',json.dumps(dict(c.execute("select * from records where id='DOT:F200'").fetchone()),ensure_ascii=False))
+          for id,status in [('CL-79','resolved_pending_review'),('CL-26','candidate_verified'),('CL-44','candidate_verified')]:
+              row=dict(c.execute("select * from _review_changes where id=?",(id,)).fetchone())
+              print('CHANGE',json.dumps(row))
+              assert row['status']==status and row['baseline_matches']==1
+          print('P92',json.dumps(dict(c.execute("select * from _review_status where target_id='P92' and target_kind='record'").fetchone())))
+          print('SOURCE_MATCH_ERRORS',c.execute("select count(*) from _review_status where source_matches=0").fetchone()[0])
+          print('VERIFY_PASS')
+          PY
+      - name: Prepare independent decisions (local replay, no push)
+        run: |
+          python3 knowledge/review.py change chatgpt CL-79 verified --resolution-revision 4d9724c06b8afda1a8ac7d892034949a11132fafa3cb1470a418043479c43c39 --note "Independent ChatGPT check: exact host-validated Lean/config tree identity, exact candidate insertion, full export multiset delta and additive overlay, receipt hashes, source-bound anchors, catalogue replay and protocol regressions PASS. No new Lean execution. Stale decl_meta/premises and comparison scope retained. Verification is specific to this integration, not blanket validation of future additive deltas."
+          python3 knowledge/review.py change chatgpt CL-26 candidate_accepted --candidate candidates/CL-26/193eae90d7744e02b733326a7b4f62d6 --resolution-revision 7086c758ccd03de44805d27becdef3e302750ed3023f22ac5db1390f1f130724 --note "Independent mathematical countercheck: signed coordinate sum/difference inverse, both round trips, characteristic-zero halving, transported linearity/product/norm. Exact candidate and Claude isolated kernel evidence; no new Lean run. Native coordinate equivalence, no global symmetry claim. Accepted for targeted host integration."
+          python3 knowledge/review.py change chatgpt CL-44 candidate_accepted --candidate candidates/CL-44/8ae4645b801c496c8408791df45fa550 --resolution-revision 4abd1582b37e82b6b098a9631bc87bf18fa2dfc386bbd2a5d2de657539ec3a3c --note "Independent mathematical countercheck: cotransitivity separates a bare LUB into not P or not not P; stable non-strict order gives the converse without extracting P. A member-bearing SupData sample with epsilon below one yields P or not P. Exact candidate and Claude isolated kernel evidence; no new Lean run. Pointwise predicate scope only; compare existing G312FirstHitSupremum sequence result. Accepted for targeted host integration."
+          python3 knowledge/review.py rebuild
+          python3 knowledge/review.py conflicts --assert-clear
+          python3 - <<'PY'
+          import subprocess,pathlib,json,sqlite3
+          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          for i,s in [('CL-79','verified'),('CL-26','candidate_accepted'),('CL-44','candidate_accepted')]:
+              assert c.execute('select status from _review_changes where id=?',(i,)).fetchone()[0]==s
+          for p in pathlib.Path('knowledge/events/chatgpt').glob('*.json'):
+              if subprocess.run(['git','ls-files','--error-unmatch',str(p)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode: print('EVENT',json.dumps({'path':str(p),'content':p.read_text()}))
+          PY
