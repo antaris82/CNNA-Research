@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Read-only, revision-bound bootstrap for the scheduled ChatGPT reviewer.
+Run after review.py rebuild and the static consistency gate. Never approves anything.
+"""
+import json
+import sqlite3
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DB = ROOT / 'knowledge/RESEARCH.sqlite'
+
+
+def out(tag, value):
+    print(tag, json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+
+
+def snapshot(c, head):
+    c.row_factory = sqlite3.Row
+    out('CNNA_HEAD', {'commit': head, 'schema': 1})
+    conflicts = c.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0]
+    unbound = c.execute('SELECT count(*) FROM _review_status WHERE source_matches=0').fetchone()[0]
+    out('CNNA_GATE', {'conflicts': conflicts, 'unbound': unbound})
+    # Conflicted targets and stale evidence must never receive inherited approvals.
+    profiles = list(c.execute("""SELECT s.*,r.topic,r.text,r.scope,r.literature
+        FROM _review_status s JOIN records r ON s.target_kind='record' AND s.target_id=r.id
+        WHERE r.kind='problem_profile' AND (
+            s.release_status IN ('awaiting_countercheck','awaiting_initial','not_released',
+              'awaiting_paper_classification','missing_proof_obligation','awaiting_paper_reassessment')
+            OR s.paper_status IN ('missing_proof_obligation','awaiting_paper_reassessment'))
+        ORDER BY CASE s.release_status WHEN 'awaiting_countercheck' THEN 0
+            WHEN 'not_released' THEN 1 WHEN 'awaiting_initial' THEN 3 ELSE 2 END,s.target_id"""))
+    changes = list(c.execute("""SELECT * FROM _review_changes
+        WHERE status IN ('candidate_verified','resolved_pending_review','integration_blocked')
+        ORDER BY CASE status WHEN 'candidate_verified' THEN 0
+            WHEN 'resolved_pending_review' THEN 1 ELSE 2 END,id"""))
+    out('CNNA_QUEUE', {'changes': [dict(x) for x in changes],
+                       'profiles': [{'id':r['target_id'],'revision':r['revision'],
+                                     'status':r['release_status'],'paper':r['paper_status']}
+                                    for r in profiles]})
+    for r in profiles:
+        key=r['target_id']
+        out('CNNA_PROFILE', dict(r))
+        for a in c.execute("""SELECT a.anchor_id,a.path,a.line,a.end_line,a.statement,
+                a.source_sha256,a.kernel_status,a.type_hash,a.value_hash,l.role
+            FROM record_anchor_links l JOIN anchors a ON a.anchor_id=l.anchor_id
+            WHERE l.record_id=? ORDER BY a.anchor_id""", (key,)):
+            out('CNNA_ANCHOR', {'record':key,**dict(a)})
+        for link in c.execute("""SELECT p.change_id,p.claim_scope,p.link_role,p.scope_reason,
+              ch.status,ch.description FROM _review_paper_obligations p
+              LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=?""",(key,)):
+            out('CNNA_LINK', {'record':key,**dict(link)})
+    out('CNNA_END', {'commit':head,'changes':len(changes),'profiles':len(profiles)})
+
+
+if __name__ == '__main__':
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    with sqlite3.connect(f'file:{DB}?mode=ro', uri=True) as c:
+        snapshot(c,head)
