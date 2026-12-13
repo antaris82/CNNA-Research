@@ -10,7 +10,12 @@ import sqlite3
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ('description', 'assignee', 'claim_id', 'base_commit', 'claim_baseline',
           'candidate_dir', 'candidate_digest', 'candidate_build_status', 'parent_id',
-          'blocking', 'integration_receipt', 'integrator', 'receipt_unverified_paths')
+          'blocking', 'integration_receipt', 'integrator', 'receipt_unverified_paths', 'author')
+# Owner decision 2026-12-13 (later): Claude may also reserve and submit candidates. Each author
+# holds at most one active claim; a candidate is never verified by its own author. Dot's
+# candidates are verified by Claude, Claude's candidates by ChatGPT; ChatGPT accepts both.
+AUTHORS = ('dot', 'claude')
+VERIFIER = {'dot': 'claude', 'claude': 'chatgpt'}
 READY = {'isolated_pass', 'no_lean_change'}
 BUILD_STATES = READY | {'not_run', 'failed', 'resource_stop'}
 REPORT_HEADINGS = ('Statement and scope', 'Reuse and dependencies',
@@ -92,7 +97,7 @@ def validate_candidate(root, old, directory, expected=None, ready=False):
 
 
 def seal(root, old, build_status):
-    require(old['status']=='in_progress' and old['assignee']=='dot', 'only active Dot claims may be sealed')
+    require(old['status']=='in_progress' and old['assignee'] in AUTHORS, 'only active author claims may be sealed')
     directory=candidate_dir(old);p=safe_path(root,directory+'/MANIFEST.json')
     require(not p.exists(), 'manifest already sealed; never overwrite published evidence')
     m=dict(schema=1,change_id=old['id'],claim_id=old['claim_id'],base_commit=old['base_commit'],baseline_sha256=old['claim_baseline'],build_status=build_status,files=candidate_files(root,directory))
@@ -154,22 +159,23 @@ def transition(root, changes, old, e):
     """Apply task-specific transitions, or return False for legacy review transitions."""
     actor,state,prior=e['actor'],e['state'],old['status']
     if state=='in_progress':
-        require(actor=='dot' and prior in {'open','partial','in_progress'}, 'invalid Dot claim/progress transition')
+        require(actor in AUTHORS and prior in {'open','partial','in_progress'}, 'invalid claim/progress transition')
         if prior=='in_progress':
-            require(old['assignee']=='dot' and e.get('claim_id')==old['claim_id'], 'progress must bind active claim')
+            require(old['assignee']==actor and e.get('claim_id')==old['claim_id'], 'progress must bind active claim')
         else:
-            require(not any(v['status']=='in_progress' and v['assignee']=='dot' for v in changes.values()), 'Dot already has an active claim')
+            require(not any(v['status']=='in_progress' and v['assignee']==actor for v in changes.values()), ('Dot' if actor=='dot' else actor.capitalize())+' already has an active claim')
             require(hex_id(e.get('base_commit'),40) and hex_id(e.get('claim_baseline')), 'claim source revision missing')
-            old.update(assignee='dot',claim_id=e['id'],base_commit=e['base_commit'],claim_baseline=e['claim_baseline'],candidate_dir=None,candidate_digest=None,candidate_build_status=None,resolution_revision=None,integration_receipt=None)
+            old.update(assignee=actor,author=actor,claim_id=e['id'],base_commit=e['base_commit'],claim_baseline=e['claim_baseline'],candidate_dir=None,candidate_digest=None,candidate_build_status=None,resolution_revision=None,integration_receipt=None)
     elif prior=='in_progress':
-        require(actor=='dot' and e.get('claim_id')==old['claim_id'] and state in {'open','partial','blocked','candidate_ready'}, 'active Dot claim cannot be changed by another role')
+        require(actor==old['assignee'] and e.get('claim_id')==old['claim_id'] and state in {'open','partial','blocked','candidate_ready'}, 'active claim cannot be changed by another role')
         if state=='candidate_ready' or e.get('candidate_dir'):
             h,b=validate_candidate(root,old,e.get('candidate_dir'),e.get('resolution_revision'),ready=state=='candidate_ready')
             require(e.get('resolution_revision')==h,'candidate digest required')
             old.update(candidate_dir=e['candidate_dir'],candidate_digest=h,candidate_build_status=b,resolution_revision=h)
         old['assignee']=None
     elif state=='candidate_verified':
-        require(actor=='claude' and prior=='candidate_ready' and e.get('resolution_revision')==old['candidate_digest'], 'Claude must verify the exact submitted candidate')
+        verifier=VERIFIER[old.get('author') or 'dot']
+        require(actor==verifier and prior=='candidate_ready' and e.get('resolution_revision')==old['candidate_digest'], f'{verifier} must verify the exact submitted candidate (never its author)')
     elif state=='candidate_accepted':
         # Re-acceptance after an integration block (owner decision 2026-12-13) binds the same candidate.
         require(actor=='chatgpt' and prior in {'candidate_verified','integration_blocked'} and e.get('resolution_revision')==old['candidate_digest'], 'ChatGPT must countercheck the exact verified candidate')
@@ -200,9 +206,9 @@ def transition(root, changes, old, e):
 
 def followup(changes, e):
     old=changes.get(e.get('change_id'))
-    require(old and old['status']=='in_progress' and old['assignee']=='dot' and e['actor']=='dot' and e.get('previous')==old['latest'] and e.get('claim_id')==old['claim_id'], 'follow-up requires active parent claim')
+    require(old and old['status']=='in_progress' and old['assignee'] in AUTHORS and e['actor']==old['assignee'] and e.get('previous')==old['latest'] and e.get('claim_id')==old['claim_id'], 'follow-up requires active parent claim')
     require(e['state']=='open' and type(e.get('blocking')) is bool, 'invalid follow-up state')
-    cid='CR-dot-'+e['id'];require(cid not in changes,'duplicate follow-up')
+    cid=f"CR-{e['actor']}-"+e['id'];require(cid not in changes,'duplicate follow-up')
     changes[cid]=init_change(dict(id=cid,status='open',note=e['note'],target_kind=None,target_id=None,latest=e['id'],resolution_revision=None,parent_id=old['id'],blocking=int(e['blocking'])))
     old['latest']=e['id']
 

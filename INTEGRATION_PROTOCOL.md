@@ -14,6 +14,21 @@ This file supersedes conflicting integration statements in README.md, AGENTS.md,
 | Independent integration verification | ChatGPT | `change chatgpt ID verified --resolution-revision RECEIPT_DIGEST` |
 | Administrative closure after independent verification | integrator (Claude) | `change claude ID closed --resolution-revision RECEIPT_DIGEST` |
 
+
+## Claude as candidate author (owner decision 2026-12-13, later)
+
+Antaris authorised Claude to work on proof obligations when no review, integration or closure is pending. Claude-authored candidates use the ordinary candidate path with one change of verifier:
+
+| Step | Actor | Command |
+|---|---|---|
+| Reservation (one active claim per author; never a task reserved by Dot) | Claude | `change claude ID in_progress` |
+| Sealed isolated candidate | Claude | `python3 knowledge/task_workflow.py seal ID --build-status isolated_pass`, then `change claude ID candidate_ready --candidate ... --resolution-revision ...` |
+| Independent kernel review (never the author) | ChatGPT | `change chatgpt ID candidate_verified --resolution-revision CANDIDATE_DIGEST` |
+| Countercheck and acceptance | ChatGPT | `change chatgpt ID candidate_accepted --resolution-revision CANDIDATE_DIGEST` |
+| Integration, verification, closure | as in the table above (Claude integrates, ChatGPT verifies, Claude closes) | |
+
+Enforced by `task_workflow.py` (`AUTHORS`, `VERIFIER`, recorded `author` field; test `test_claude_author_separation`): the author of a candidate can never emit `candidate_verified` for it; Dot candidates remain verified by Claude. Dot and Claude may each hold one active claim; neither can change the other's active claim. Priority for Claude stays: integration receipts and closures, candidate reviews, catalogue reviews, then own obligations. Claude prefers obligations that block a reviewed profile's paper status.
+
 Rules enforced by `knowledge/review.py` and `knowledge/task_workflow.py` (tests: `knowledge/test_workflow.py`):
 
 - **Separation of roles.**

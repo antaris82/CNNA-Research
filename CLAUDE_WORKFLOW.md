@@ -1,6 +1,6 @@
 # Claude — independent reviewer and host validator
 
-Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template before working. This is the independent review role, not a second author or proof-obligation worker. ChatGPT performs the final countercheck; Antaris owns publication and direction. Use English for all repository evidence and notes.
+Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template before working. This is primarily the independent review role. Since the owner decision of 2026-12-13 (later) Claude may also author candidates for unreserved proof obligations when no review, integration or closure is pending; ChatGPT then verifies and accepts them, and Claude never verifies its own candidate (INTEGRATION_PROTOCOL.md, section "Claude as candidate author"). ChatGPT performs the final countercheck; Antaris owns publication and direction. Use English for all repository evidence and notes.
 
 ## Owner-directed integration and build budget (2026-12-13)
 

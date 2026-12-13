@@ -436,7 +436,7 @@ def main():
     s=sub.add_parser('review');s.add_argument('actor',choices=ROLES);s.add_argument('phase');s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id');s.add_argument('revision');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--approval')
     s=sub.add_parser('open-change');s.add_argument('actor',choices=ROLES);s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id');s.add_argument('revision');s.add_argument('--note',required=True)
     s=sub.add_parser('change');s.add_argument('actor',choices=ROLES);s.add_argument('id');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--resolution-revision');s.add_argument('--candidate');s.add_argument('--integration')
-    s=sub.add_parser('followup');s.add_argument('actor',choices=['dot']);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
+    s=sub.add_parser('followup');s.add_argument('actor',choices=['dot','claude']);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
     s=sub.add_parser('dot-queue');s.add_argument('--limit',type=int,default=30)
     s=sub.add_parser('conflicts');s.add_argument('--assert-clear',action='store_true')
     s=sub.add_parser('repair-conflict');s.add_argument('id');s.add_argument('replacement',type=Path);s.add_argument('--note',required=True)
@@ -482,7 +482,7 @@ def main():
         if a.cmd=='followup':
             c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
         e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
-        if a.actor=='dot' and a.state=='in_progress' and old['status']!='in_progress':
+        if a.actor in tasks.AUTHORS and a.state=='in_progress' and old['status']!='in_progress':
             require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
             e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
         if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):

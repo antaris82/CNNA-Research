@@ -8,4 +8,4 @@ ChatGPT must follow CHATGPT_WORKFLOW.md for DAG-based inventory, canonical catal
 
 Read WORKFLOW_VALIDATION.md before any write: scoped identities, conflict quarantine/repair, no rebase of unpublished event commits, single active Dot claim (no pending-candidate cap) and separate external peer review status.
 
-Integration roles since 2026-12-13: follow INTEGRATION_PROTOCOL.md (Claude integrates; ChatGPT verifies the integration; no actor verifies its own integration).
+Integration roles since 2026-12-13: follow INTEGRATION_PROTOCOL.md (Claude integrates; ChatGPT verifies the integration; no actor verifies its own integration). Claude may also author candidates for unreserved obligations; ChatGPT verifies and accepts them; no author verifies its own candidate.

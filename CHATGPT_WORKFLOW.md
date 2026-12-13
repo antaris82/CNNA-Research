@@ -91,6 +91,8 @@ A negative decision creates a linked CR. Correct canonical entries through a new
 
 ## 4. Dot candidates after Claude's verification
 
+Claude-authored candidates (owner decision 2026-12-13, later): ChatGPT performs both the independent kernel review (`change chatgpt ID candidate_verified`) and the acceptance (`candidate_accepted`); see INTEGRATION_PROTOCOL.md, section "Claude as candidate author".
+
 Inspect only a candidate in candidate_verified for formal acceptance. Check the original task, reservation and submission events, exact manifest hash, every file hash, source baseline, Claude's verification, source dependencies, stated theorem, mathematical proof, reuse, restrictions, actual build/axiom evidence, primary literature and linked child obligations. Compare the candidate against the actual task, not only its self-description. An earlier technical inspection is not the independent final countercheck. If a candidate is stale, incomplete or incorrect, reopen with reasons and let Dot address it; do not edit the sealed attempt.
 
 ```sh

@@ -280,4 +280,42 @@ class WorkflowTests(unittest.TestCase):
             finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
 
 
+    def test_claude_author_separation(self):
+        # Owner decision 2026-12-13 (later): Claude may author candidates; ChatGPT verifies and
+        # accepts them; Claude never verifies its own candidate; Dot and Claude claim independently.
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);oldroot,oldrep=review.ROOT,review.CONFLICT_REPAIRS;review.ROOT=root;review.CONFLICT_REPAIRS=root/'repairs'
+            try:
+                claim='c'*32;cand=root/'candidates'/'CL-1'/claim;cand.mkdir(parents=True)
+                report=''.join(f'## {h}\nSynthetic evidence.\n\n' for h in review.tasks.REPORT_HEADINGS)
+                files={'REPORT.md':report,'X.lean':'theorem x : True := trivial\n','build.log':'ok\n','axioms.log':'ok\n'}
+                for n,t in files.items():(cand/n).write_text(t)
+                h=lambda b:hashlib.sha256(b).hexdigest()
+                m=dict(schema=1,change_id='CL-1',claim_id=claim,base_commit='a'*40,baseline_sha256='a'*64,build_status='isolated_pass',files={n:h(t.encode()) for n,t in files.items()})
+                (cand/'MANIFEST.json').write_text(json.dumps(m));md=h((cand/'MANIFEST.json').read_bytes())
+                def ch(i,actor,state,prev,cid='CL-1',**kw):return dict(id=i*32,type='change',actor=actor,state=state,change_id=cid,note='Synthetic',previous=prev,**kw)
+                a=ch('c','claude','in_progress',None,base_commit='a'*40,claim_baseline='a'*64)
+                b=ch('1','claude','candidate_ready',a['id'],claim_id=claim,candidate_dir=f'candidates/CL-1/{claim}',resolution_revision=md)
+                def replay(*evs):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    for cid in ('CL-1','CL-2','CL-3'):db.execute("INSERT INTO workflow_legacy_changes VALUES (?,'open','synthetic')",(cid,))
+                    review.replay(db,{},{x['id']:x for x in evs})
+                    out={r[0]:(r[1],r[2]) for r in db.execute("SELECT id,status,author FROM _review_changes")};db.close();return out
+                self.assertEqual(replay(a,b)['CL-1'],('candidate_ready','claude'))
+                # The author cannot verify its own candidate; ChatGPT verifies and accepts.
+                with self.assertRaisesRegex(ValueError,'never its author'):replay(a,b,ch('2','claude','candidate_verified',b['id'],resolution_revision=md))
+                v=ch('3','chatgpt','candidate_verified',b['id'],resolution_revision=md)
+                acc=ch('4','chatgpt','candidate_accepted',v['id'],resolution_revision=md)
+                self.assertEqual(replay(a,b,v,acc)['CL-1'],('candidate_accepted','claude'))
+                # Another role cannot touch Claude's active claim; Dot cannot take it over.
+                with self.assertRaises(ValueError):replay(a,ch('5','dot','candidate_ready',a['id'],worker_previous=None,claim_id=claim))
+                with self.assertRaises(ValueError):replay(a,ch('6','dot','in_progress',a['id'],worker_previous=None,base_commit='a'*40,claim_baseline='a'*64))
+                # Serial claims per author; Dot and Claude may each hold one.
+                d=ch('7','dot','in_progress',None,cid='CL-2',worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
+                self.assertEqual(replay(a,d)['CL-2'],('in_progress','dot'))
+                with self.assertRaisesRegex(ValueError,'Claude already has an active claim'):replay(a,ch('8','claude','in_progress',None,cid='CL-3',base_commit='a'*40,claim_baseline='a'*64))
+            finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
+
 if __name__=='__main__':unittest.main(verbosity=2)
