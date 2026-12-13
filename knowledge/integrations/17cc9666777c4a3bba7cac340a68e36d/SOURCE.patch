@@ -1,0 +1,65 @@
+diff --git a/Foundation/PathRationals/TreeNumbers/DepthQuotient.lean b/Foundation/PathRationals/TreeNumbers/DepthQuotient.lean
+index 7004cbe..4b2adca 100644
+--- a/Foundation/PathRationals/TreeNumbers/DepthQuotient.lean
++++ b/Foundation/PathRationals/TreeNumbers/DepthQuotient.lean
+@@ -358,4 +358,60 @@ theorem unary_count_cls (p : TreeN) : count (cls (α := UnitChild) p) = p :=
+ 
+ end DepthQuotient
+ 
++-- CL-62 (claim 17cc9666777c4a3bba7cac340a68e36d): accepted candidate PositiveDepthAlphabet.lean, body verbatim (import line omitted),
++-- inserted inside the public section before its closing `end`.
++
++namespace DepthQuotient
++
++variable {α : Type}
++
++theorem nonempty_of_count_ne_zero (x : DepthClass α) (h : count x ≠ TreeN.zero) :
++    Nonempty α := by
++  revert h
++  induction x using ind_cls with
++  | h w =>
++    cases w with
++    | nil =>
++      intro hn
++      exact False.elim (hn rfl)
++    | cons a _ =>
++      intro _
++      exact ⟨a⟩
++
++theorem positive_count_exists_iff_alphabet_nonempty (n : TreeN) :
++    (∃ x : DepthClass α, count x = TreeN.succ n) ↔ Nonempty α := by
++  constructor
++  · intro ⟨x, hx⟩
++    exact nonempty_of_count_ne_zero x (hx ▸ TreeN.succ_ne_zero n)
++  · intro ⟨a⟩
++    exact count_surjective a (TreeN.succ n)
++
++theorem count_image_iff_zero_or_alphabet_nonempty (n : TreeN) :
++    (∃ x : DepthClass α, count x = n) ↔ (n = TreeN.zero ∨ Nonempty α) := by
++  constructor
++  · intro ⟨x, hx⟩
++    cases n with
++    | nil => exact Or.inl rfl
++    | cons c n =>
++      cases c
++      exact Or.inr ((positive_count_exists_iff_alphabet_nonempty n).mp ⟨x, hx⟩)
++  · intro hr
++    cases hr with
++    | inl he =>
++      subst n
++      exact ⟨zeroD, rfl⟩
++    | inr ha =>
++      obtain ⟨a⟩ := ha
++      exact count_surjective a n
++
++theorem count_surjective_iff_alphabet_nonempty :
++    (∀ n, ∃ x : DepthClass α, count x = n) ↔ Nonempty α := by
++  constructor
++  · intro h
++    exact (positive_count_exists_iff_alphabet_nonempty TreeN.zero).mp (h TreeN.one)
++  · intro ⟨a⟩ n
++    exact count_surjective a n
++
++end DepthQuotient
++
+ end
