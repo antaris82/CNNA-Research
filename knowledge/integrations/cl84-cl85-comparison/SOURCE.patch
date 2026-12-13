@@ -1,0 +1,1051 @@
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarCompact.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarCompact.lean
+new file mode 100644
+index 0000000..cd5cd44
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarCompact.lean
+@@ -0,0 +1,119 @@
++import Mathlib.Analysis.InnerProductSpace.l2Space
++import Mathlib.Analysis.Normed.Operator.Compact.Basic
++-- CL-84 (claim 43878daddc4740f5ae69b397535fc9a8): accepted candidate InverseHaarCompact.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.InverseHaarCompact.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open Filter
++open scoped ENNReal Topology
++
++namespace CNNAComparison.InverseHaar
++
++noncomputable section
++
++abbrev Coeff (ι : Type*) := lp (fun _ : ι => ℝ) 2
++
++variable {ι : Type*}
++
++private theorem bounded_mem (a : ι → ℝ) (C : ℝ) (hC : 0 ≤ C)
++    (ha : ∀ i, ‖a i‖ ≤ C) (x : Coeff ι) :
++    Memℓp (fun i => a i * x i) 2 := by
++  apply (lp.memℓp (C • x)).mono'
++  intro i
++  change ‖a i * x i‖ ≤ ‖C * x i‖
++  rw [norm_mul, norm_mul, Real.norm_of_nonneg hC]
++  exact mul_le_mul_of_nonneg_right (ha i) (norm_nonneg _)
++
++def multiplier (a : ι → ℝ) (C : ℝ) (hC : 0 ≤ C)
++    (ha : ∀ i, ‖a i‖ ≤ C) : Coeff ι →L[ℝ] Coeff ι :=
++  LinearMap.mkContinuous
++    { toFun := fun x => ⟨fun i => a i * x i, bounded_mem a C hC ha x⟩
++      map_add' := by
++        intro x y
++        ext i
++        change a i * (x i + y i) = a i * x i + a i * y i
++        exact mul_add _ _ _
++      map_smul' := by
++        intro c x
++        ext i
++        change a i * (c * x i) = c * (a i * x i)
++        exact mul_left_comm _ _ _ }
++    C (by
++      intro x
++      calc
++        ‖(⟨fun i => a i * x i, bounded_mem a C hC ha x⟩ : Coeff ι)‖ ≤ ‖C • x‖ := by
++          apply lp.norm_mono (by norm_num : (2 : ℝ≥0∞) ≠ 0)
++          intro i
++          change ‖a i * x i‖ ≤ ‖C * x i‖
++          rw [norm_mul, norm_mul, Real.norm_of_nonneg hC]
++          exact mul_le_mul_of_nonneg_right (ha i) (norm_nonneg _)
++        _ = C * ‖x‖ := by rw [norm_smul, Real.norm_of_nonneg hC])
++
++theorem multiplier_apply (a : ι → ℝ) (C : ℝ) (hC : 0 ≤ C)
++    (ha : ∀ i, ‖a i‖ ≤ C) (x : Coeff ι) (i : ι) :
++    multiplier a C hC ha x i = a i * x i := rfl
++
++local instance : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
++variable [DecidableEq ι]
++
++def finiteMultiplier (a : ι → ℝ) (s : Finset ι) : Coeff ι →L[ℝ] Coeff ι :=
++  ∑ i ∈ s, (lp.singleContinuousLinearMap ℝ (fun _ : ι => ℝ) 2 i).comp
++    ((a i) • lp.evalCLM ℝ (fun _ : ι => ℝ) 2 i)
++
++theorem finiteMultiplier_apply (a : ι → ℝ) (s : Finset ι) (x : Coeff ι) (j : ι) :
++    finiteMultiplier a s x j = if j ∈ s then a j * x j else 0 := by
++  rw [finiteMultiplier, sum_apply]
++  simp only [lp.coeFn_sum, Finset.sum_apply, ContinuousLinearMap.comp_apply,
++    lp.singleContinuousLinearMap_apply, smul_apply, lp.evalCLM, LinearMap.mkContinuous_apply, lp.evalₗ_apply,
++    smul_eq_mul, lp.coeFn_single, Pi.single_apply]
++  rw [Finset.sum_ite_eq]
++
++theorem finiteMultiplier_compact (a : ι → ℝ) (s : Finset ι) :
++    IsCompactOperator (finiteMultiplier a s) := by
++  rw [finiteMultiplier]
++  induction s using Finset.induction_on with
++  | empty => rw [Finset.sum_empty]; exact isCompactOperator_zero
++  | insert i s hi ih =>
++    rw [Finset.sum_insert hi]
++    apply IsCompactOperator.add _ ih
++    let u : Coeff ι →L[ℝ] ℝ := (a i) • lp.evalCLM ℝ (fun _ : ι => ℝ) 2 i
++    have hc : IsCompactOperator (id : ℝ → ℝ) :=
++      isCompactOperator_id_iff_locallyCompactSpace.mpr inferInstance
++    exact (hc.comp_clm u).clm_comp (lp.singleContinuousLinearMap ℝ (fun _ : ι => ℝ) 2 i)
++
++theorem multiplier_cutoff_norm (a : ι → ℝ) (C : ℝ) (hC : 0 ≤ C)
++    (ha : ∀ i, ‖a i‖ ≤ C) (s : Finset ι) (ε : ℝ) (hε : 0 ≤ ε)
++    (ht : ∀ i ∉ s, ‖a i‖ ≤ ε) :
++    ‖multiplier a C hC ha - finiteMultiplier a s‖ ≤ ε := by
++  apply ContinuousLinearMap.opNorm_le_bound _ hε
++  intro x
++  calc
++    ‖(multiplier a C hC ha - finiteMultiplier a s) x‖ ≤ ‖ε • x‖ := by
++      apply lp.norm_mono (by norm_num : (2 : ℝ≥0∞) ≠ 0)
++      intro i
++      rw [sub_apply, lp.coeFn_sub, Pi.sub_apply,
++        multiplier_apply, finiteMultiplier_apply]
++      change ‖a i * x i - (if i ∈ s then a i * x i else 0)‖ ≤ ‖ε * x i‖
++      by_cases hi : i ∈ s
++      · simp only [hi, ite_true, sub_self, norm_zero]
++        exact norm_nonneg _
++      · simp only [hi, ite_false, sub_zero, norm_mul, Real.norm_of_nonneg hε]
++        exact mul_le_mul_of_nonneg_right (ht i hi) (norm_nonneg _)
++    _ = ε * ‖x‖ := by rw [norm_smul, Real.norm_of_nonneg hε]
++
++theorem multiplier_compact (a : ι → ℝ) (C : ℝ) (hC : 0 ≤ C)
++    (ha : ∀ i, ‖a i‖ ≤ C) (s : ℕ → Finset ι) (ε : ℕ → ℝ)
++    (hε : ∀ n, 0 ≤ ε n) (hzero : Tendsto ε atTop (𝓝 0))
++    (ht : ∀ n i, i ∉ s n → ‖a i‖ ≤ ε n) :
++    IsCompactOperator (multiplier a C hC ha) := by
++  apply isCompactOperator_of_tendsto (l := atTop)
++    (F := fun n => finiteMultiplier a (s n)) _ (Eventually.of_forall fun n => finiteMultiplier_compact a (s n))
++  rw [Metric.tendsto_nhds]
++  intro d hd
++  filter_upwards [(Metric.tendsto_nhds.mp hzero) d hd] with n hn
++  rw [dist_comm, dist_eq_norm]
++  exact (multiplier_cutoff_norm a C hC ha (s n) (ε n) (hε n) (ht n)).trans_lt
++    (by simpa only [Real.dist_eq, sub_zero, abs_of_nonneg (hε n)] using hn)
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarDiagonal.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarDiagonal.lean
+new file mode 100644
+index 0000000..27b9aa3
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarDiagonal.lean
+@@ -0,0 +1,257 @@
++import Bridge.InverseHaar.InverseHaarLevelSeries
++import Bridge.InverseHaar.InverseHaarCompact
++import Mathlib.Topology.Algebra.InfiniteSum.Real
++-- CL-84 (claim 43878daddc4740f5ae69b397535fc9a8): accepted candidate InverseHaarDiagonal.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.InverseHaarDiagonal.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open Filter
++open scoped ENNReal Topology InnerProductSpace
++
++namespace CNNAComparison.InverseHaar
++
++noncomputable section
++
++abbrev Mode (q : ℕ) := Σ n : ℕ, Fin ((q - 1) * q ^ n)
++
++def inverseValue (q : ℕ) (n : ℕ) : ℝ := (eig (q : ℝ) n)⁻¹
++
++private theorem qReal {q : ℕ} (hq : 1 < q) : (1 : ℝ) < q := by exact_mod_cast hq
++
++theorem inverseValue_pos {q : ℕ} (hq : 1 < q) (n : ℕ) : 0 < inverseValue q n :=
++  inv_pos.mpr (eig_pos (qReal hq) n)
++
++theorem inverseValue_antitone {q : ℕ} (hq : 1 < q) : Antitone (inverseValue q) := by
++  intro m n hmn
++  apply inv_anti₀ (eig_pos (qReal hq) m)
++  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (qReal hq).le hmn) (sub_nonneg.mpr (qReal hq).le)
++
++theorem inverseValue_tendsto_zero {q : ℕ} (hq : 1 < q) :
++    Tendsto (inverseValue q) atTop (𝓝 0) := by
++  have h := (tendsto_pow_atTop_nhds_zero_of_lt_one
++    (inv_nonneg.mpr (lt_trans zero_lt_one (qReal hq)).le)
++    (inv_lt_one_of_one_lt₀ (qReal hq))).const_mul ((q : ℝ) - 1)⁻¹
++  have he : inverseValue q = fun n => ((q : ℝ) - 1)⁻¹ * ((q : ℝ)⁻¹) ^ n := by
++    funext n
++    rw [inverseValue, eig, mul_inv, inv_pow]
++  rw [he]
++  simpa only [mul_zero] using h
++
++def through (q N : ℕ) : Finset (Mode q) :=
++  (Finset.range N).sigma (fun _ => Finset.univ)
++
++theorem mem_through {q N : ℕ} (i : Mode q) : i ∈ through q N ↔ i.1 < N := by
++  simp only [through, Finset.mem_sigma, Finset.mem_range, Finset.mem_univ, and_true]
++
++def inverseCoeff (q : ℕ) (hq : 1 < q) : Coeff (Mode q) →L[ℝ] Coeff (Mode q) :=
++  multiplier (fun i => inverseValue q i.1) (inverseValue q 0)
++    (inverseValue_pos hq 0).le (fun i => by
++      rw [Real.norm_of_nonneg (inverseValue_pos hq i.1).le]
++      exact inverseValue_antitone hq (Nat.zero_le i.1))
++
++theorem inverseCoeff_apply (q : ℕ) (hq : 1 < q) (x : Coeff (Mode q)) (i : Mode q) :
++    inverseCoeff q hq x i = inverseValue q i.1 * x i := rfl
++
++theorem inverseCoeff_cutoff_norm (q : ℕ) (hq : 1 < q) (N : ℕ) :
++    ‖inverseCoeff q hq - finiteMultiplier (fun (i : Mode q) => inverseValue q i.1)
++        (through q N)‖ ≤ inverseValue q N := by
++  apply multiplier_cutoff_norm _ _ _ _ _ _ (inverseValue_pos hq N).le
++  intro i hi
++  rw [Real.norm_of_nonneg (inverseValue_pos hq i.1).le]
++  exact inverseValue_antitone hq (le_of_not_gt (fun h => hi ((mem_through i).mpr h)))
++
++theorem inverseCoeff_compact (q : ℕ) (hq : 1 < q) :
++    IsCompactOperator (inverseCoeff q hq) := by
++  apply multiplier_compact _ _ _ _ (through q) (inverseValue q)
++    (fun n => (inverseValue_pos hq n).le) (inverseValue_tendsto_zero hq)
++  intro n i hi
++  rw [Real.norm_of_nonneg (inverseValue_pos hq i.1).le]
++  exact inverseValue_antitone hq (le_of_not_gt (fun h => hi ((mem_through i).mpr h)))
++
++theorem inverseCoeff_cutoff_norm_eq (q : ℕ) (hq : 1 < q) (N : ℕ) :
++    ‖inverseCoeff q hq - finiteMultiplier (fun (i : Mode q) => inverseValue q i.1)
++        (through q N)‖ = inverseValue q N := by
++  refine le_antisymm (inverseCoeff_cutoff_norm q hq N) ?_
++  let i : Mode q := ⟨N, ⟨0, Nat.mul_pos (Nat.sub_pos_of_lt hq) (Nat.pow_pos (Nat.zero_lt_of_lt hq))⟩⟩
++  let e : Coeff (Mode q) := lp.single 2 i 1
++  let D := inverseCoeff q hq - finiteMultiplier (fun (i : Mode q) => inverseValue q i.1)
++        (through q N)
++  have he : ‖e‖ = 1 := by
++    change ‖(lp.single 2 i (1 : ℝ) : Coeff (Mode q))‖ = 1
++    rw [lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2), norm_one]
++  have hi : i ∉ through q N := fun h => (Nat.lt_irrefl N) ((mem_through i).mp h)
++  have hx : D e i = inverseValue q N := by
++    dsimp only [D]
++    rw [sub_apply, lp.coeFn_sub, Pi.sub_apply, inverseCoeff_apply, finiteMultiplier_apply]
++    simp only [hi, ite_false, sub_zero]
++    change inverseValue q N * (lp.single 2 i (1 : ℝ) : Coeff (Mode q)) i = inverseValue q N
++    rw [lp.coeFn_single, Pi.single_eq_same, mul_one]
++  calc
++    inverseValue q N = ‖D e i‖ := by rw [hx, Real.norm_of_nonneg (inverseValue_pos hq N).le]
++    _ ≤ ‖D e‖ := lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) _ _
++    _ ≤ ‖D‖ * ‖e‖ := D.le_opNorm e
++    _ = ‖D‖ := by rw [he, mul_one]
++
++def FormDomain (q : ℕ) (x : Coeff (Mode q)) : Prop :=
++  Summable (fun i : Mode q => eig (q : ℝ) i.1 * ‖x i‖ ^ 2)
++
++def tailMass (q N : ℕ) (x : Coeff (Mode q)) : ℝ :=
++  ∑' i : Mode q, if N ≤ i.1 then ‖x i‖ ^ 2 else 0
++
++def tailEnergy (q N : ℕ) (x : Coeff (Mode q)) : ℝ :=
++  ∑' i : Mode q, if N ≤ i.1 then eig (q : ℝ) i.1 * ‖x i‖ ^ 2 else 0
++
++theorem cutoff_mass_energy (q : ℕ) (hq : 1 < q) (N : ℕ) (x : Coeff (Mode q))
++    (hx : FormDomain q x) : eig (q : ℝ) N * tailMass q N x ≤ tailEnergy q N x := by
++  have hm : Summable (fun i : Mode q => ‖x i‖ ^ 2) := by
++    simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
++      (lp.memℓp x).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
++  have hm' : Summable (fun i : Mode q => if N ≤ i.1 then ‖x i‖ ^ 2 else 0) :=
++    Summable.of_nonneg_of_le (fun i => by split <;> positivity)
++      (fun i => by split; exact le_rfl; exact sq_nonneg _) hm
++  have he' : Summable (fun i : Mode q => if N ≤ i.1 then eig (q : ℝ) i.1 * ‖x i‖ ^ 2 else 0) := by
++    apply Summable.of_nonneg_of_le _ _ hx
++    · intro i
++      split
++      · exact mul_nonneg (eig_pos (qReal hq) i.1).le (sq_nonneg _)
++      · exact le_rfl
++    · intro i
++      split
++      · exact le_rfl
++      · exact mul_nonneg (eig_pos (qReal hq) i.1).le (sq_nonneg _)
++  rw [tailMass, tailEnergy, ← tsum_mul_left]
++  refine Summable.tsum_le_tsum (fun i => ?_) (hm'.mul_left _) he'
++  by_cases hi : N ≤ i.1
++  · simp only [hi, ite_true]
++    apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
++    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (qReal hq).le hi) (sub_nonneg.mpr (qReal hq).le)
++  · simp only [hi, ite_false, mul_zero, le_refl]
++
++def OperatorDomain (q : ℕ) (x : Coeff (Mode q)) : Prop :=
++  Memℓp (fun i => eig (q : ℝ) i.1 * x i) 2
++
++def energyCoeff (q : ℕ) (x : Coeff (Mode q)) (hx : OperatorDomain q x) : Coeff (Mode q) :=
++  ⟨fun i => eig (q : ℝ) i.1 * x i, hx⟩
++
++theorem inverseCoeff_in_domain (q : ℕ) (hq : 1 < q) (x : Coeff (Mode q)) :
++    OperatorDomain q (inverseCoeff q hq x) := by
++  have h (i : Mode q) : eig (q : ℝ) i.1 * inverseCoeff q hq x i = x i := by
++    rw [inverseCoeff_apply, ← mul_assoc, inverseValue, weighted_trace_level (qReal hq), one_mul]
++  unfold OperatorDomain
++  rw [show (fun i => eig (q : ℝ) i.1 * inverseCoeff q hq x i) = fun i => x i from funext h]
++  exact lp.memℓp x
++
++theorem energyCoeff_inverse (q : ℕ) (hq : 1 < q) (x : Coeff (Mode q)) :
++    energyCoeff q (inverseCoeff q hq x) (inverseCoeff_in_domain q hq x) = x := by
++  ext i
++  change eig (q : ℝ) i.1 * inverseCoeff q hq x i = x i
++  rw [inverseCoeff_apply, ← mul_assoc, inverseValue, weighted_trace_level (qReal hq), one_mul]
++
++theorem inverseCoeff_energy (q : ℕ) (hq : 1 < q) (x : Coeff (Mode q))
++    (hx : OperatorDomain q x) : inverseCoeff q hq (energyCoeff q x hx) = x := by
++  ext i
++  rw [inverseCoeff_apply]
++  change ((eig (q : ℝ) i.1)⁻¹) * (eig (q : ℝ) i.1 * x i) = x i
++  rw [← mul_assoc, mul_comm ((eig (q : ℝ) i.1)⁻¹) (eig (q : ℝ) i.1),
++    weighted_trace_level (qReal hq), one_mul]
++
++private theorem cast_multiplicity (q : ℕ) (hq : 1 < q) (n : ℕ) :
++    (((q - 1) * q ^ n : ℕ) : ℝ) = eig (q : ℝ) n := by
++  rw [eig, Nat.cast_mul, Nat.cast_pow, Nat.cast_sub hq.le, Nat.cast_one]
++
++theorem mode_squares_hasSum (q : ℕ) (hq : 1 < q) :
++    HasSum (fun i : Mode q => (inverseValue q i.1) ^ 2)
++      ((q : ℝ) / ((q : ℝ) - 1) ^ 2) := by
++  have hlevel (n : ℕ) :
++      (∑' _ : Fin ((q - 1) * q ^ n), (inverseValue q n) ^ 2) =
++        eig (q : ℝ) n * (inverseValue q n) ^ 2 := by
++    rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, cast_multiplicity q hq]
++  have hlevels : HasSum (fun n : ℕ => eig (q : ℝ) n * (inverseValue q n) ^ 2)
++      ((q : ℝ) / ((q : ℝ) - 1) ^ 2) := weighted_square_hasSum (qReal hq)
++  have hs : Summable (fun i : Mode q => (inverseValue q i.1) ^ 2) := by
++    apply (summable_sigma_of_nonneg (fun _ => sq_nonneg _)).mpr
++    exact ⟨fun _ => Summable.of_finite, hlevels.summable.congr (fun n => (hlevel n).symm)⟩
++  have hv : (∑' i : Mode q, (inverseValue q i.1) ^ 2) = (q : ℝ) / ((q : ℝ) - 1) ^ 2 := by
++    rw [hs.tsum_sigma]
++    exact (tsum_congr hlevel).trans hlevels.tsum_eq
++  rw [← hv]
++  exact hs.hasSum
++
++theorem mode_inverse_not_summable (q : ℕ) (hq : 1 < q) :
++    ¬ Summable (fun i : Mode q => inverseValue q i.1) := by
++  intro hs
++  have h := ((summable_sigma_of_nonneg (fun i : Mode q => (inverseValue_pos hq i.1).le)).mp hs).2
++  apply weighted_trace_not_summable (qReal hq)
++  apply h.congr
++  intro n
++  change (∑' _ : Fin ((q - 1) * q ^ n), inverseValue q n) = eig (q : ℝ) n * (eig (q : ℝ) n)⁻¹
++  rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, cast_multiplicity q hq]
++  rfl
++
++variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
++
++def hilbertInverse (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H) : H →L[ℝ] H :=
++  (b.repr.symm.toContinuousLinearEquiv.toContinuousLinearMap).comp
++    ((inverseCoeff q hq).comp b.repr.toContinuousLinearEquiv.toContinuousLinearMap)
++
++theorem hilbertInverse_compact (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H) :
++    IsCompactOperator (hilbertInverse q hq b) :=
++  ((inverseCoeff_compact q hq).comp_clm b.repr.toContinuousLinearEquiv.toContinuousLinearMap).clm_comp
++    b.repr.symm.toContinuousLinearEquiv.toContinuousLinearMap
++
++theorem hilbertInverse_coeff (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (x : H) (i : Mode q) : b.repr (hilbertInverse q hq b x) i = inverseValue q i.1 * b.repr x i := by
++  change b.repr (b.repr.symm (inverseCoeff q hq (b.repr x))) i = _
++  rw [LinearIsometryEquiv.apply_symm_apply, inverseCoeff_apply]
++
++theorem hilbertInverse_nonneg (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (x : H) : 0 ≤ ⟪x, hilbertInverse q hq b x⟫_ℝ := by
++  rw [← b.repr.inner_map_map, lp.inner_eq_tsum]
++  apply tsum_nonneg
++  intro i
++  rw [hilbertInverse_coeff, ← smul_eq_mul, real_inner_smul_self_right]
++  exact mul_nonneg (inverseValue_pos hq i.1).le (mul_nonneg (norm_nonneg _) (norm_nonneg _))
++
++theorem hilbertInverse_symmetric (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (x y : H) : ⟪hilbertInverse q hq b x, y⟫_ℝ = ⟪x, hilbertInverse q hq b y⟫_ℝ := by
++  rw [← b.repr.inner_map_map (hilbertInverse q hq b x) y,
++    ← b.repr.inner_map_map x (hilbertInverse q hq b y), lp.inner_eq_tsum, lp.inner_eq_tsum]
++  apply tsum_congr
++  intro i
++  rw [hilbertInverse_coeff, hilbertInverse_coeff, ← smul_eq_mul, ← smul_eq_mul,
++    real_inner_smul_left, real_inner_smul_right]
++
++theorem hilbertInverse_eigen (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (i : Mode q) : hilbertInverse q hq b (b i) = (inverseValue q i.1) • b i := by
++  apply b.repr.injective
++  ext j
++  rw [hilbertInverse_coeff, map_smul]
++  change inverseValue q j.1 * (b.repr (b i)) j = inverseValue q i.1 * (b.repr (b i)) j
++  rw [b.repr_self, lp.coeFn_single]
++  by_cases hj : j = i
++  · rw [hj]
++  · rw [Pi.single_eq_of_ne hj, mul_zero, mul_zero]
++
++theorem hilbertInverse_unique (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (T : H →L[ℝ] H) (hT : ∀ i, T (b i) = (inverseValue q i.1) • b i) :
++    T = hilbertInverse q hq b := by
++  apply ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
++  rintro _ ⟨i, rfl⟩
++  exact (hT i).trans (hilbertInverse_eigen q hq b i).symm
++
++theorem hilbertInverse_mode_norm (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H)
++    (i : Mode q) : ‖hilbertInverse q hq b (b i)‖ = inverseValue q i.1 := by
++  rw [hilbertInverse_eigen, norm_smul, b.orthonormal.norm_eq_one i, mul_one,
++    Real.norm_of_nonneg (inverseValue_pos hq i.1).le]
++
++theorem hilbertInverse_squares_hasSum (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H) :
++    HasSum (fun i => ‖hilbertInverse q hq b (b i)‖ ^ 2) ((q : ℝ) / ((q : ℝ) - 1) ^ 2) :=
++  (mode_squares_hasSum q hq).congr_fun (fun i => by rw [hilbertInverse_mode_norm])
++
++theorem hilbertInverse_norms_not_summable (q : ℕ) (hq : 1 < q) (b : HilbertBasis (Mode q) ℝ H) :
++    ¬ Summable (fun i => ‖hilbertInverse q hq b (b i)‖) := by
++  intro h
++  exact mode_inverse_not_summable q hq (h.congr (hilbertInverse_mode_norm q hq b))
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarLevelSeries.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarLevelSeries.lean
+new file mode 100644
+index 0000000..dbfb1c5
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarLevelSeries.lean
+@@ -0,0 +1,44 @@
++import Mathlib.Analysis.SpecificLimits.Basic
++import Mathlib.Tactic.FieldSimp
++-- CL-84 (claim 43878daddc4740f5ae69b397535fc9a8): accepted candidate InverseHaarLevelSeries.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.InverseHaarLevelSeries.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++namespace CNNAComparison.InverseHaar
++
++noncomputable def eig (q : ℝ) (n : ℕ) : ℝ := (q - 1) * q ^ n
++
++theorem eig_pos {q : ℝ} (hq : 1 < q) (n : ℕ) : 0 < eig q n :=
++  mul_pos (sub_pos.mpr hq) (pow_pos (lt_trans zero_lt_one hq) n)
++
++theorem weighted_trace_level {q : ℝ} (hq : 1 < q) (n : ℕ) :
++    eig q n * (eig q n)⁻¹ = 1 :=
++  mul_inv_cancel₀ (ne_of_gt (eig_pos hq n))
++
++theorem weighted_square_level {q : ℝ} (hq : 1 < q) (n : ℕ) :
++    eig q n * ((eig q n)⁻¹) ^ 2 = (q - 1)⁻¹ * (q⁻¹) ^ n := by
++  calc
++    eig q n * ((eig q n)⁻¹) ^ 2 = (eig q n)⁻¹ := by
++      rw [pow_two, ← mul_assoc, weighted_trace_level hq, one_mul]
++    _ = _ := by rw [eig, mul_inv, inv_pow]
++
++theorem weighted_square_hasSum {q : ℝ} (hq : 1 < q) :
++    HasSum (fun n : ℕ => eig q n * ((eig q n)⁻¹) ^ 2) (q / (q - 1) ^ 2) := by
++  have hq0 : 0 < q := lt_trans zero_lt_one hq
++  have hqd : q - 1 ≠ 0 := ne_of_gt (sub_pos.mpr hq)
++  have he : (q - 1)⁻¹ * (1 - q⁻¹)⁻¹ = q / (q - 1) ^ 2 := by
++    have hden : 1 - q⁻¹ ≠ 0 := ne_of_gt (sub_pos.mpr (inv_lt_one_of_one_lt₀ hq))
++    field_simp [ne_of_gt hq0, hqd, hden]
++  rw [← he]
++  exact ((hasSum_geometric_of_lt_one (inv_nonneg.mpr hq0.le)
++    (inv_lt_one_of_one_lt₀ hq)).mul_left (q - 1)⁻¹).congr_fun
++      (fun n => weighted_square_level hq n)
++
++theorem weighted_trace_not_summable {q : ℝ} (hq : 1 < q) :
++    ¬ Summable (fun n : ℕ => eig q n * (eig q n)⁻¹) := by
++  have he : (fun n : ℕ => eig q n * (eig q n)⁻¹) = fun _ : ℕ => (1 : ℝ) :=
++    funext (weighted_trace_level hq)
++  rw [he]
++  intro h
++  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h.tendsto_atTop_zero)
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarNativeBinding.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarNativeBinding.lean
+new file mode 100644
+index 0000000..513104c
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/InverseHaarNativeBinding.lean
+@@ -0,0 +1,83 @@
++import Bridge.InverseHaar.InverseHaarDiagonal
++import Bridge.NumberEvaluation
++import Phase3_0091.SpectralCut
++import Phase3_0095.HaarFullMatrix
++-- CL-84 (claim 43878daddc4740f5ae69b397535fc9a8): accepted candidate InverseHaarNativeBinding.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.InverseHaarNativeBinding.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open CSR CRing TField ListOps LocalStar LocalStar.Rootless
++
++namespace CNNAComparison.InverseHaar
++
++noncomputable section
++
++private theorem natCast_real (n : TreeN) :
++    rationalValue (TField.natCast (K := QStar) n) = (count n : ℝ) := by
++  induction n with
++  | nil => change rationalValue (𝟘 : QStar) = ((0 : ℕ) : ℝ); simpa only [Nat.cast_zero] using rational_zero
++  | cons u n ih =>
++    cases u
++    change rationalValue ((𝟙 : QStar) + TField.natCast n) = ((count n + 1 : ℕ) : ℝ)
++    rw [rational_add, rational_one, ih, Nat.cast_add, Nat.cast_one, _root_.add_comm]
++
++theorem native_level_count (q n : TreeN) :
++    rationalValue (omegaWordLevelCount q n) = (count q : ℝ) ^ count n := by
++  induction n with
++  | nil =>
++    change rationalValue (𝟙 : QStar) = (count q : ℝ) ^ (0 : ℕ)
++    rw [rational_one, pow_zero]
++  | cons u n ih =>
++    change rationalValue ((TField.natCast q : QStar) * omegaWordLevelCount q n) =
++      (count q : ℝ) ^ (count n + 1)
++    rw [rational_mul, natCast_real, ih, pow_succ, _root_.mul_comm]
++
++theorem native_rate (q n : TreeN) :
++    rationalValue (omegaHaarEnergyRate q n) = eig (count q : ℝ) (count n) := by
++  rw [omegaHaarEnergyRate, rational_mul, rational_add, rational_neg, rational_one,
++    natCast_real, native_level_count, eig, sub_eq_add_neg]
++
++theorem native_multiplicity (b n : TreeN) :
++    rationalValue (r181HaarMultiplicity b n) = eig (count (TreeN.succ b) : ℝ) (count n) := by
++  rw [r181HaarMultiplicity_rate, native_rate]
++
++private theorem rational_inv_nonzero (x : QStar) (hx : x ≠ 𝟘) :
++    rationalValue (TField.inv x) = (rationalValue x)⁻¹ := by
++  have hn : rationalValue x ≠ 0 := fun h => hx (rational_injective (h.trans rational_zero.symm))
++  have he := congrArg rationalValue (TField.mul_inv_cancel' hx)
++  rw [rational_mul, rational_one] at he
++  rw [← one_div]
++  exact (eq_div_iff hn).mpr ((_root_.mul_comm _ _).trans he)
++
++theorem native_inverse_rate (b n : TreeN) (hb : TreeN.PathLT TreeN.zero b) :
++    rationalValue (TField.inv (omegaHaarEnergyRate (TreeN.succ b) n)) =
++      inverseValue (count (TreeN.succ b)) (count n) := by
++  rw [rational_inv_nonzero _ (LocalStar.ne_zero_of_pos (r181HaarRate_pos b n hb)), native_rate, inverseValue]
++
++theorem native_ball_inverse_trace (b N : TreeN) (hb : TreeN.PathLT TreeN.zero b) :
++    rationalValue (p3csHaarTrace b (Ground.ballL (TreeN.succ b) N) (p3csHaarInverseMatrix b)) =
++      (count N : ℝ) + 1 := by
++  rw [p3cs_haar_ball_trace_count b N hb, natCast_real]
++  change ((count N + 1 : ℕ) : ℝ) = _
++  rw [Nat.cast_add, Nat.cast_one]
++
++theorem native_square_prefix (b N : TreeN) (hb : TreeN.PathLT TreeN.zero b) :
++    (count b : ℝ) * ((count b : ℝ) * rationalValue (p3coTraceTwo b N)) =
++      (count (TreeN.succ b) : ℝ) * (1 - ((count (TreeN.succ b) : ℝ) ^ count N)⁻¹) := by
++  have h := congrArg rationalValue (p3co_trace_two_closed b N hb)
++  have hw : omegaWordLevelCount (TreeN.succ b) N ≠ 𝟘 :=
++    LocalStar.ne_zero_of_pos (omegaCylinderLevelCount_pos _ _ (TOField.natCast_pos (TreeN.zero_lt_succ _)))
++  rw [rational_mul, rational_mul, rational_mul, natCast_real,
++    rational_add, rational_one, rational_neg, omegaSectorCylinderWeight,
++    rational_inv_nonzero _ hw, native_level_count] at h
++  simpa only [natCast_real, sub_eq_add_neg] using h
++
++theorem native_finite_cutoff (b N : TreeN) (hb : TreeN.PathLT TreeN.zero b)
++    (L : List TreeN) (a : TreeN → QStar) (ha : ∀ k, InL k L → (𝟘 : QStar) ≤ a k) :
++    eig (count (TreeN.succ b) : ℝ) (count N) * rationalValue (sumL L a) ≤
++      rationalValue (sumL L (fun k => omegaHaarEnergyRate (TreeN.succ b) (N + k) * a k)) := by
++  have h := (rational_le _ _).mp (p3co_spectral_tail_bound b N hb L a ha)
++  rwa [rational_mul, native_rate] at h
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeHelmert.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeHelmert.lean
+new file mode 100644
+index 0000000..1fb4881
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeHelmert.lean
+@@ -0,0 +1,233 @@
++import Mathlib.Algebra.Lie.Classical
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Tactic.FinCases
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.NoncommRing
++import Mathlib.Tactic.Positivity
++-- CL-85 (claim 68d3f207fd83458ead71629730dd174f): accepted candidate SkewGaugeHelmert.lean, body verbatim; integrated as comparison module Bridge.SkewGauge5.SkewGaugeHelmert.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open Matrix
++open scoped Matrix BigOperators
++
++namespace CNNAComparison.SkewGauge5
++
++noncomputable section
++
++attribute [local instance 100] LieRing.ofAssociativeRing
++
++abbrev Mat5 := Matrix (Fin 5) (Fin 5) ℝ
++abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℝ
++
++def contrast : Matrix (Fin 5) (Fin 4) ℝ :=
++  Matrix.of ![![1, 1, 1, 1], ![-1, 1, 1, 1], ![0, -2, 1, 1], ![0, 0, -3, 1], ![0, 0, 0, -4]]
++
++def sqLengths : Fin 4 → ℝ := ![2, 6, 12, 20]
++
++def scale : Mat4 := diagonal (fun i => (Real.sqrt (sqLengths i))⁻¹)
++
++def basis : Matrix (Fin 5) (Fin 4) ℝ := contrast * scale
++
++def meanPart : Mat5 := Matrix.of (fun _ _ => (1 : ℝ) / 5)
++
++def centered : Mat5 := 1 - meanPart
++
++theorem contrast_gram : contrastᵀ * contrast = diagonal sqLengths := by
++  ext i j
++  fin_cases i <;> fin_cases j <;>
++    norm_num [contrast, sqLengths, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.diagonal_apply]
++
++theorem sqLengths_pos (i : Fin 4) : 0 < sqLengths i := by
++  fin_cases i <;> norm_num [sqLengths]
++
++private theorem scale_symm : scaleᵀ = scale := Matrix.diagonal_transpose _
++
++private theorem scale_square : scale * scale = diagonal (fun i => (sqLengths i)⁻¹) := by
++  rw [scale, Matrix.diagonal_mul_diagonal]
++  apply congrArg Matrix.diagonal
++  funext i
++  rw [← pow_two, inv_pow, Real.sq_sqrt (sqLengths_pos i).le]
++
++theorem basis_gram : basisᵀ * basis = 1 := by
++  rw [basis, Matrix.transpose_mul, scale_symm, Matrix.mul_assoc scale contrastᵀ (contrast * scale),
++    ← Matrix.mul_assoc contrastᵀ contrast scale, contrast_gram, ← Matrix.mul_assoc]
++  rw [scale, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
++  apply congrArg Matrix.diagonal
++  funext i
++  have hs : Real.sqrt (sqLengths i) ≠ 0 := (Real.sqrt_pos.2 (sqLengths_pos i)).ne'
++  change (Real.sqrt (sqLengths i))⁻¹ * sqLengths i * (Real.sqrt (sqLengths i))⁻¹ = 1
++  calc
++    _ = (Real.sqrt (sqLengths i))⁻¹ * (Real.sqrt (sqLengths i) * Real.sqrt (sqLengths i)) *
++        (Real.sqrt (sqLengths i))⁻¹ := by
++      exact congrArg (fun x : ℝ => (Real.sqrt (sqLengths i))⁻¹ * x * (Real.sqrt (sqLengths i))⁻¹)
++        ((Real.sq_sqrt (sqLengths_pos i).le).symm.trans (pow_two _))
++    (Real.sqrt (sqLengths i))⁻¹ * (Real.sqrt (sqLengths i) * Real.sqrt (sqLengths i)) *
++      (Real.sqrt (sqLengths i))⁻¹ =
++        ((Real.sqrt (sqLengths i))⁻¹ * Real.sqrt (sqLengths i)) *
++        (Real.sqrt (sqLengths i) * (Real.sqrt (sqLengths i))⁻¹) := by ring
++    _ = 1 := by rw [inv_mul_cancel₀ hs, mul_inv_cancel₀ hs, one_mul]
++
++theorem basis_range_projection : basis * basisᵀ = centered := by
++  rw [basis, Matrix.transpose_mul, scale_symm, Matrix.mul_assoc contrast scale (scale * contrastᵀ),
++    ← Matrix.mul_assoc scale scale contrastᵀ,
++    scale_square]
++  ext i j
++  fin_cases i <;> fin_cases j <;>
++    norm_num [centered, meanPart, contrast, sqLengths, Matrix.mul_apply, Fin.sum_univ_succ,
++      Matrix.diagonal_apply, Matrix.one_apply]
++
++theorem centered_transpose : centeredᵀ = centered := by
++  rw [centered, Matrix.transpose_sub, Matrix.transpose_one]
++  rfl
++
++theorem centered_square : centered * centered = centered := by
++  rw [← basis_range_projection, Matrix.mul_assoc basis basisᵀ (basis * basisᵀ),
++    ← Matrix.mul_assoc basisᵀ basis basisᵀ, basis_gram, Matrix.one_mul]
++
++theorem centered_basis : centered * basis = basis := by
++  rw [← basis_range_projection, Matrix.mul_assoc, basis_gram, Matrix.mul_one]
++
++theorem basis_transpose_centered : basisᵀ * centered = basisᵀ := by
++  rw [← basis_range_projection, ← Matrix.mul_assoc, basis_gram, Matrix.one_mul]
++
++theorem counting_metric (x y : Fin 4 → ℝ) :
++    (basis *ᵥ x) ⬝ᵥ (basis *ᵥ y) = x ⬝ᵥ y := by
++  rw [← Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec, basis_gram, Matrix.one_mulVec]
++  exact dotProduct_comm _ _
++
++theorem centered_fixed_iff (v : Fin 5 → ℝ) :
++    centered *ᵥ v = v ↔ ∑ i, v i = 0 := by
++  rw [centered, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_self]
++  constructor
++  · intro h
++    have e := congrFun h (0 : Fin 5)
++    change ∑ j, ((1 : ℝ) / 5) * v j = 0 at e
++    rw [← Finset.mul_sum, mul_eq_zero] at e
++    exact e.resolve_left (by norm_num)
++  · intro h
++    funext i
++    change ∑ j, ((1 : ℝ) / 5) * v j = 0
++    rw [← Finset.mul_sum, h, mul_zero]
++
++theorem basis_range : Set.range basis.mulVec = {v | ∑ i, v i = 0} := by
++  ext v
++  constructor
++  · rintro ⟨x, rfl⟩
++    exact (centered_fixed_iff _).mp (by rw [Matrix.mulVec_mulVec, centered_basis])
++  · intro hv
++    exact ⟨basisᵀ *ᵥ v, by rw [Matrix.mulVec_mulVec, basis_range_projection, (centered_fixed_iff _).mpr hv]⟩
++
++theorem supported_iff_rowZero (A : Mat5) :
++    A * centered = A ↔ ∀ i, ∑ j, A i j = 0 := by
++  rw [centered, mul_sub, mul_one, sub_eq_self]
++  constructor
++  · intro h i
++    have e := congrFun (congrFun h i) (0 : Fin 5)
++    change ∑ j, A i j * ((1 : ℝ) / 5) = 0 at e
++    rw [← Finset.sum_mul, mul_eq_zero] at e
++    exact e.resolve_right (by norm_num)
++  · intro h
++    ext i j
++    change ∑ k, A i k * ((1 : ℝ) / 5) = 0
++    rw [← Finset.sum_mul, h i, zero_mul]
++
++theorem supported_left {A : Mat5} (hsk : Aᵀ = -A) (hs : A * centered = A) :
++    centered * A = A := by
++  have h := congrArg Matrix.transpose hs
++  rw [Matrix.transpose_mul, centered_transpose, hsk, Matrix.mul_neg] at h
++  exact neg_injective h
++
++abbrev So4 := LieAlgebra.Orthogonal.so (Fin 4) ℝ
++
++def Gauge5 : LieSubalgebra ℝ Mat5 where
++  carrier := {A | Aᵀ = -A ∧ A * centered = A}
++  zero_mem' := by
++    change (0 : Mat5)ᵀ = -0 ∧ 0 * centered = 0
++    simp only [Matrix.transpose_zero, neg_zero, zero_mul, and_self]
++  add_mem' {A B} hA hB := by
++    change Aᵀ = -A ∧ A * centered = A at hA
++    change Bᵀ = -B ∧ B * centered = B at hB
++    change (A + B)ᵀ = -(A + B) ∧ (A + B) * centered = A + B
++    exact ⟨by rw [Matrix.transpose_add, hA.1, hB.1, neg_add], by rw [add_mul, hA.2, hB.2]⟩
++  smul_mem' c A hA := by
++    change Aᵀ = -A ∧ A * centered = A at hA
++    change (c • A)ᵀ = -(c • A) ∧ (c • A) * centered = c • A
++    exact ⟨by rw [Matrix.transpose_smul, hA.1, smul_neg], by rw [Matrix.smul_mul, hA.2]⟩
++  lie_mem' {A B} hA hB := by
++    change Aᵀ = -A ∧ A * centered = A at hA
++    change Bᵀ = -B ∧ B * centered = B at hB
++    change ⁅A, B⁆ᵀ = -⁅A, B⁆ ∧ (A * B - B * A) * centered = A * B - B * A
++    constructor
++    · rw [Matrix.lie_transpose, hA.1, hB.1]
++      change (-B) * (-A) - (-A) * (-B) = -(A * B - B * A)
++      rw [neg_mul_neg, neg_mul_neg, neg_sub]
++    · rw [sub_mul, mul_assoc, mul_assoc, hA.2, hB.2]
++
++theorem mem_Gauge5 (A : Mat5) : A ∈ Gauge5 ↔ Aᵀ = -A ∧ ∀ i, ∑ j, A i j = 0 := by
++  change (Aᵀ = -A ∧ A * centered = A) ↔ _
++  rw [supported_iff_rowZero]
++
++def restrict (A : Mat5) : Mat4 := basisᵀ * A * basis
++
++def extend (X : Mat4) : Mat5 := basis * X * basisᵀ
++
++theorem restrict_skew {A : Mat5} (h : Aᵀ = -A) : (restrict A)ᵀ = -(restrict A) := by
++  simp only [restrict, Matrix.transpose_mul, Matrix.transpose_transpose, h,
++    Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
++
++theorem extend_mem {X : Mat4} (h : Xᵀ = -X) : extend X ∈ Gauge5 := by
++  change (extend X)ᵀ = -(extend X) ∧ extend X * centered = extend X
++  constructor
++  · simp only [extend, Matrix.transpose_mul, Matrix.transpose_transpose, h,
++      Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
++  · rw [extend, Matrix.mul_assoc _ basisᵀ centered, basis_transpose_centered]
++
++theorem restrict_extend (X : Mat4) : restrict (extend X) = X := by
++  rw [restrict, extend, ← Matrix.mul_assoc basisᵀ (basis * X) basisᵀ,
++    ← Matrix.mul_assoc basisᵀ basis X, basis_gram, Matrix.one_mul,
++    Matrix.mul_assoc X basisᵀ basis, basis_gram, Matrix.mul_one]
++
++theorem extend_restrict {A : Mat5} (h : A ∈ Gauge5) : extend (restrict A) = A := by
++  change Aᵀ = -A ∧ A * centered = A at h
++  rw [extend, restrict, ← Matrix.mul_assoc basis (basisᵀ * A) basis,
++    ← Matrix.mul_assoc basis basisᵀ A, basis_range_projection, supported_left h.1 h.2,
++    Matrix.mul_assoc A basis basisᵀ, basis_range_projection, h.2]
++
++private theorem restrict_mul {A B : Mat5} (hA : A * centered = A) :
++    restrict (A * B) = restrict A * restrict B := by
++  rw [restrict, restrict, restrict]
++  symm
++  rw [Matrix.mul_assoc (basisᵀ * A) basis ((basisᵀ * B) * basis),
++    ← Matrix.mul_assoc basis (basisᵀ * B) basis,
++    ← Matrix.mul_assoc basis basisᵀ B, basis_range_projection,
++    ← Matrix.mul_assoc (basisᵀ * A) (centered * B) basis,
++    Matrix.mul_assoc basisᵀ A (centered * B),
++    ← mul_assoc A centered B, hA]
++
++def gaugeEquiv : Gauge5 ≃ₗ⁅ℝ⁆ So4 where
++  toFun A := ⟨restrict A, (LieAlgebra.Orthogonal.mem_so (Fin 4) ℝ _).mpr
++    (restrict_skew (show (A : Mat5)ᵀ = -(A : Mat5) from A.property.1))⟩
++  invFun X := ⟨extend X, extend_mem ((LieAlgebra.Orthogonal.mem_so (Fin 4) ℝ _).mp X.property)⟩
++  left_inv A := Subtype.ext (extend_restrict A.property)
++  right_inv X := Subtype.ext (restrict_extend X)
++  map_add' A B := Subtype.ext (by
++    change restrict ((A : Mat5) + (B : Mat5)) = restrict A + restrict B
++    rw [restrict, Matrix.mul_add, Matrix.add_mul]
++    rfl)
++  map_smul' c A := Subtype.ext (by
++    change restrict (c • (A : Mat5)) = c • restrict A
++    rw [restrict, Matrix.mul_smul, Matrix.smul_mul]
++    rfl)
++  map_lie' {A B} := Subtype.ext (by
++    change restrict ((A : Mat5) * (B : Mat5) - (B : Mat5) * (A : Mat5)) =
++      restrict A * restrict B - restrict B * restrict A
++    calc
++      _ = restrict ((A : Mat5) * (B : Mat5)) - restrict ((B : Mat5) * (A : Mat5)) := by
++        unfold restrict
++        rw [Matrix.mul_sub, Matrix.sub_mul]
++      _ = _ := by rw [restrict_mul A.property.2, restrict_mul B.property.2])
++
++
++end
++
++end CNNAComparison.SkewGauge5
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeNativePort.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeNativePort.lean
+new file mode 100644
+index 0000000..1014ceb
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeNativePort.lean
+@@ -0,0 +1,171 @@
++import Bridge.SkewGauge5.SkewGaugeHelmert
++import Bridge.FiniteIndexPort
++import Bridge.NumberEvaluation
++import LocalStar.ResponseGenesisLongitudinalLieGeneration
++import Rootless_Global.G577HistoricalMixedReflection
++-- CL-85 (claim 68d3f207fd83458ead71629730dd174f): accepted candidate SkewGaugeNativePort.lean, body verbatim; integrated as comparison module Bridge.SkewGauge5.SkewGaugeNativePort.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open LocalStar LocalStar.PLie LocalStar.Rootless CSR CRing TField FinSum
++open scoped Matrix BigOperators
++
++namespace CNNAComparison.SkewGauge5
++
++noncomputable section
++attribute [local instance 100] LieRing.ofAssociativeRing
++
++def vertex (i : Fin 5) : LV four :=
++  Fin.cases LV.center (fun j => LV.leaf (IndexPort.decode j)) i
++
++def vertexIndex (u : LV four) : Fin 5 :=
++  match u with
++  | .center => 0
++  | .leaf j => (IndexPort.encode j : Fin 4).succ
++
++theorem vertex_index (u : LV four) : vertex (vertexIndex u) = u := by
++  cases u with
++  | center => rfl
++  | leaf j =>
++    change LV.leaf (IndexPort.decode (IndexPort.encode j)) = LV.leaf j
++    rw [IndexPort.decode_encode]
++
++theorem index_vertex (i : Fin 5) : vertexIndex (vertex i) = i := by
++  refine Fin.cases rfl (fun j => ?_) i
++  change (IndexPort.encode (IndexPort.decode j : Child four)).succ = j.succ
++  exact congrArg Fin.succ (IndexPort.encode_decode (b := four) j)
++
++private theorem decode_last (c : UnitChild) (b : TreeN) :
++    IndexPort.decode (b := c :: b) (Fin.last (IndexPort.count b)) = Child.last c b := by
++  apply (Function.LeftInverse.injective (IndexPort.decode_encode (b := c :: b)))
++  exact (IndexPort.encode_decode (b := c :: b) (Fin.last (IndexPort.count b))).trans
++    (IndexPort.encode_last c b).symm
++
++theorem sumC_real (b : TreeN) (f : Child b → QStar) :
++    rationalValue (sumC b f) = ∑ i : Fin (IndexPort.count b), rationalValue (f (IndexPort.decode i)) := by
++  induction b with
++  | nil =>
++    rw [sumC_nil, rational_zero]
++    change 0 = ∑ i : Fin 0, _
++    rw [Fin.sum_univ_zero]
++  | cons c b ih =>
++    rw [sumC_cons, rational_add, ih]
++    change _ = ∑ i : Fin (IndexPort.count b + 1), _
++    rw [Fin.sum_univ_castSucc]
++    congr 1
++    exact congrArg (fun u => rationalValue (f u)) (decode_last c b).symm
++
++theorem sumV_real (f : LV four → QStar) :
++    rationalValue (sumV four f) = ∑ i : Fin 5, rationalValue (f (vertex i)) := by
++  rw [sumV, rational_add, sumC_real, Fin.sum_univ_succ]
++  rfl
++
++def realOp (X : Op four) : Mat5 := fun i j => rationalValue (X (vertex i) (vertex j))
++
++theorem realOp_injective : Function.Injective realOp := by
++  intro X Y h
++  funext u v
++  apply rational_injective
++  have he := congrFun (congrFun h (vertexIndex u)) (vertexIndex v)
++  change rationalValue (X (vertex (vertexIndex u)) (vertex (vertexIndex v))) =
++    rationalValue (Y (vertex (vertexIndex u)) (vertex (vertexIndex v))) at he
++  rw [vertex_index, vertex_index] at he
++  exact he
++
++theorem realOp_mul (X Y : Op four) : realOp (opMul X Y) = realOp X * realOp Y := by
++  ext i j
++  change rationalValue (sumV four (fun x => X (vertex i) x * Y x (vertex j))) =
++    (realOp X * realOp Y) i j
++  rw [sumV_real, Matrix.mul_apply]
++  apply Finset.sum_congr rfl
++  intro k _
++  exact rational_mul _ _
++
++theorem realOp_comm (X Y : Op four) : realOp (comm X Y) = ⁅realOp X, realOp Y⁆ := by
++  change realOp (comm X Y) = realOp X * realOp Y - realOp Y * realOp X
++  rw [← realOp_mul, ← realOp_mul]
++  ext i j
++  exact (rational_add _ _).trans (congrArg (fun z : ℝ => rationalValue (opMul X Y (vertex i) (vertex j)) + z) (rational_neg _))
++
++theorem realOp_mem_iff (X : Op four) : realOp X ∈ Gauge5 ↔ b23aj2SkewGauge X := by
++  rw [mem_Gauge5]
++  constructor
++  · intro ⟨hs, hr⟩
++    constructor
++    · intro u v
++      apply rational_injective
++      have hh := congrFun (congrFun hs (vertexIndex v)) (vertexIndex u)
++      change rationalValue (X (vertex (vertexIndex u)) (vertex (vertexIndex v))) =
++        -rationalValue (X (vertex (vertexIndex v)) (vertex (vertexIndex u))) at hh
++      rw [vertex_index, vertex_index] at hh
++      exact hh.trans (rational_neg _).symm
++    · intro u
++      apply rational_injective
++      rw [sumV_real, rational_zero]
++      have h := hr (vertexIndex u)
++      change ∑ j : Fin 5, rationalValue (X (vertex (vertexIndex u)) (vertex j)) = 0 at h
++      rw [vertex_index] at h
++      exact h
++  · intro ⟨hs, hr⟩
++    constructor
++    · ext i j
++      change rationalValue (X (vertex j) (vertex i)) = -rationalValue (X (vertex i) (vertex j))
++      rw [hs (vertex j) (vertex i), rational_neg]
++    · intro i
++      change (∑ j : Fin 5, rationalValue (X (vertex i) (vertex j))) = 0
++      rw [← sumV_real, hr (vertex i), rational_zero]
++
++theorem generated_real_gauge (X : Op four) :
++    LieGen b23aj20LongFam X ↔ realOp X ∈ Gauge5 :=
++  b23aj20_lieGen_iff_skewGauge X |>.trans (realOp_mem_iff X).symm
++
++def nativeSo4 (X : Op four) (hX : b23aj2SkewGauge X) : So4 :=
++  gaugeEquiv ⟨realOp X, (realOp_mem_iff X).mpr hX⟩
++
++theorem nativeSo4_comm (X Y : Op four) (hX : b23aj2SkewGauge X) (hY : b23aj2SkewGauge Y) :
++    nativeSo4 (comm X Y) (b23aj2_carrier_bracket hX hY) =
++      ⁅nativeSo4 X hX, nativeSo4 Y hY⁆ := by
++  unfold nativeSo4
++  rw [← gaugeEquiv.map_lie]
++  apply congrArg gaugeEquiv
++  apply Subtype.ext
++  exact realOp_comm X Y
++
++theorem stage_reflection_square_real (B : Child four → Bool) :
++    realOp (r160StageReflection B) * realOp (r160StageReflection B) =
++      realOp (r160StageUnit B) := by
++  rw [← realOp_mul, r160StageReflection_square]
++
++theorem stage_unit_not_ambient (B : Child four → Bool) : realOp (r160StageUnit B) ≠ 1 := by
++  intro h
++  have hr (u : LV four) : sumV four (fun w => r160StageUnit B u w) = 𝟘 := by
++    change sumV four (fun w => b23aaStageQCandidate B u w + respP B u w) = 𝟘
++    rw [sumV_add, b23aj2_Q_rowZero B u, respP_row_sum B u, CSR.add_zero]
++  have he := congrArg (fun A : Mat5 => ∑ j : Fin 5, A 0 j) h
++  have h0 : ∑ j : Fin 5, realOp (r160StageUnit B) 0 j = 0 := by
++    change (∑ j : Fin 5, rationalValue (r160StageUnit B (vertex 0) (vertex j))) = 0
++    rw [← sumV_real, hr, rational_zero]
++  rw [h0] at he
++  have h1 : (∑ j : Fin 5, (1 : Mat5) 0 j) = 1 := by
++    norm_num [Fin.sum_univ_succ, Matrix.one_apply]
++  rw [h1] at he
++  exact zero_ne_one he
++
++theorem stage_unit_not_centered_of_absent (B : Child four → Bool) (a : Child four) (ha : B a = false) :
++    realOp (r160StageUnit B) ≠ centered := by
++  intro h
++  let i := vertexIndex (LV.leaf a)
++  have he := congrFun (congrFun h i) i
++  change rationalValue (r160StageUnit B (vertex (vertexIndex (LV.leaf a)))
++      (vertex (vertexIndex (LV.leaf a)))) = centered i i at he
++  rw [vertex_index] at he
++  have hn : r160StageUnit B (LV.leaf a) (LV.leaf a) = (𝟘 : QStar) := by
++    change inv (card (K := QStar) four B + 𝟙) *
++      (respR B (LV.leaf a) (LV.leaf a) + -respP B (LV.leaf a) (LV.leaf a)) +
++      respP B (LV.leaf a) (LV.leaf a) = 𝟘
++    simp only [respR_absent' ha, respP_absent' ha, CRing.neg_zero, CSR.add_zero, CSR.mul_zero]
++  rw [hn, rational_zero] at he
++  norm_num [centered, meanPart, Matrix.one_apply] at he
++
++end
++
++end CNNAComparison.SkewGauge5
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeRealSpan.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeRealSpan.lean
+new file mode 100644
+index 0000000..36b1c4c
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SkewGauge5/SkewGaugeRealSpan.lean
+@@ -0,0 +1,102 @@
++import Bridge.SkewGauge5.SkewGaugeNativePort
++import Bridge.RealEvaluation
++import Mathlib.Data.Matrix.Basis
++-- CL-85 (claim 68d3f207fd83458ead71629730dd174f): accepted candidate SkewGaugeRealSpan.lean, body verbatim; integrated as comparison module Bridge.SkewGauge5.SkewGaugeRealSpan.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open LocalStar LocalStar.PLie
++open Matrix
++open scoped Matrix BigOperators
++
++namespace CNNAComparison.SkewGauge5
++
++noncomputable section
++attribute [local instance 100] LieRing.ofAssociativeRing
++
++def skewCenter : Mat5 →ₗ[ℝ] Mat5 where
++  toFun A := centered * (A - Aᵀ) * centered
++  map_add' A B := by
++    change centered * ((A + B) - (A + B)ᵀ) * centered =
++      centered * (A - Aᵀ) * centered + centered * (B - Bᵀ) * centered
++    rw [Matrix.transpose_add, add_sub_add_comm, mul_add, add_mul]
++  map_smul' c A := by
++    change centered * ((c • A) - (c • A)ᵀ) * centered =
++      c • (centered * (A - Aᵀ) * centered)
++    rw [Matrix.transpose_smul, ← smul_sub, Matrix.mul_smul, Matrix.smul_mul]
++
++theorem skewCenter_mem (A : Mat5) : skewCenter A ∈ Gauge5 := by
++  change (centered * (A - Aᵀ) * centered)ᵀ = -(centered * (A - Aᵀ) * centered) ∧
++    centered * (A - Aᵀ) * centered * centered = centered * (A - Aᵀ) * centered
++  constructor
++  · rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_sub, Matrix.transpose_transpose,
++      centered_transpose, ← neg_sub, neg_mul, mul_neg, mul_assoc]
++  · rw [mul_assoc (centered * (A - Aᵀ)) centered centered, centered_square]
++
++theorem skewCenter_double_of_mem {A : Mat5} (hA : A ∈ Gauge5) : skewCenter A = (2 : ℝ) • A := by
++  change Aᵀ = -A ∧ A * centered = A at hA
++  change centered * (A - Aᵀ) * centered = (2 : ℝ) • A
++  rw [hA.1, sub_neg_eq_add, mul_add, supported_left hA.1 hA.2, add_mul, hA.2, two_smul]
++
++private def centeredRat : Matrix (Fin 5) (Fin 5) ℚ :=
++  1 - Matrix.of (fun _ _ => (1 : ℚ) / 5)
++
++private theorem centeredRat_cast :
++    centeredRat.map (Rat.castHom ℝ) = centered := by
++  ext i j
++  by_cases h : i = j <;> norm_num [centeredRat, centered, meanPart, Matrix.one_apply, h]
++
++def rationalOp (A : Matrix (Fin 5) (Fin 5) ℚ) : Op four :=
++  fun u v => rationalInput (A (vertexIndex u) (vertexIndex v))
++
++theorem realOp_rationalOp (A : Matrix (Fin 5) (Fin 5) ℚ) :
++    realOp (rationalOp A) = A.map (Rat.castHom ℝ) := by
++  ext i j
++  change rationalValue (rationalInput (A (vertexIndex (vertex i)) (vertexIndex (vertex j)))) = (A i j : ℝ)
++  rw [index_vertex, index_vertex, rationalInput_spec]
++
++private def nativeAtom (i j : Fin 5) : Op four :=
++  rationalOp (centeredRat * (Matrix.single i j 1 - (Matrix.single i j 1)ᵀ) * centeredRat)
++
++private theorem nativeAtom_value (i j : Fin 5) :
++    realOp (nativeAtom i j) = skewCenter (Matrix.single i j 1) := by
++  rw [nativeAtom, realOp_rationalOp]
++  simp only [Matrix.map_mul, centeredRat_cast, Matrix.map_sub (Rat.castHom ℝ) (map_sub _),
++    Matrix.transpose_map, Matrix.map_single, map_one]
++  rfl
++
++theorem real_span_native :
++    Submodule.span ℝ (realOp '' {X | b23aj2SkewGauge X}) = Gauge5.toSubmodule := by
++  let S : Submodule ℝ Mat5 := Submodule.span ℝ (realOp '' {X | b23aj2SkewGauge X})
++  change S = Gauge5.toSubmodule
++  apply le_antisymm
++  · apply Submodule.span_le.mpr
++    rintro A ⟨X, hX, rfl⟩
++    exact (realOp_mem_iff X).mpr hX
++  · intro A hA
++    have hg : A ∈ Gauge5 := hA
++    have hsingle (i j : Fin 5) : skewCenter (Matrix.single i j 1) ∈ S := by
++      rw [← nativeAtom_value]
++      apply Submodule.subset_span
++      exact ⟨nativeAtom i j, (realOp_mem_iff _).mp ((nativeAtom_value i j).symm ▸ skewCenter_mem _), rfl⟩
++    have hA' : skewCenter A ∈ S := by
++      have he : (∑ i : Fin 5, ∑ j : Fin 5, A i j • Matrix.single i j (1 : ℝ)) = A := by
++        simp only [Matrix.smul_single, smul_eq_mul, mul_one]
++        exact (Matrix.matrix_eq_sum_single A).symm
++      rw [← he]
++      simp only [map_sum, map_smul]
++      exact Submodule.sum_mem S (fun i _ => Submodule.sum_mem S (fun j _ => S.smul_mem _ (hsingle i j)))
++    have hh := S.smul_mem (1 / 2 : ℝ) hA'
++    rw [skewCenter_double_of_mem hg, smul_smul] at hh
++    have hscalar : (1 / 2 : ℝ) * 2 = 1 := by norm_num
++    rwa [hscalar, one_smul] at hh
++
++theorem real_span_longitudinal :
++    Submodule.span ℝ (realOp '' {X | LieGen b23aj20LongFam X}) = Gauge5.toSubmodule := by
++  have he : {X | LieGen b23aj20LongFam X} = {X | b23aj2SkewGauge X} := by
++    ext X
++    exact b23aj20_lieGen_iff_skewGauge X
++  rw [he, real_span_native]
++
++end
++
++end CNNAComparison.SkewGauge5
