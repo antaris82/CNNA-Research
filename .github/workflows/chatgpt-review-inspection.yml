@@ -1,4 +1,4 @@
-name: CL62 integration and exact profile review batch
+name: CL62 and independent P46 P47 P81 review
 on:
   push:
     branches: [chatgpt/review-inspection-20261213-1822]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: badd76490a99aa1ae0cb2845096f19d738f9b3f0
+          ref: a54747169459d5e9a5f6a8d613bc7ad2437fe9d6
           fetch-depth: 0
           persist-credentials: false
       - run: |
@@ -103,22 +103,20 @@ jobs:
               if 'locator' in template:template['locator']=a['path']+':'+a['line']
               keys=list(template)
               c.execute('insert into record_anchor_links ('+','.join(keys)+') values ('+','.join('?' for _ in keys)+')',tuple(template.values()))
-          for n in ('uDZ_doubleZero','uDZ_mul','mul_uDZ','uDZ_ne_id','comp_uDZ','gInv_gram'):
-              link('P83','LocalStar.FullLie.'+n)
           # Link the four new endpoints to the existing records named in the receipt.
           for key in r['catalogue_records']:
               rec=dict(c.execute('select * from records where id=?',(key,)).fetchone())
               print('LINK_RECORD',key,rec['text'][:2500])
               for n in sorted(names):link(key,n)
           c.commit();c.close()
-          print(run('python3','knowledge/review.py','publish-delta',ed,'--table','records','--table','record_anchor_links','--note','P47: update obsolete CL-44 integration status only. P83: bind existing restricted-unit and two-sided Gram inverse endpoints explicitly. CL-62: link four integrated positive-depth/inhabited-alphabet endpoints to the two records named in the receipt.'))
+          print(run('python3','knowledge/review.py','publish-delta',ed,'--table','records','--table','record_anchor_links','--note','P47: update obsolete CL-44 integration status only. CL-62: link four integrated positive-depth/inhabited-alphabet endpoints to the two records named in the receipt.'))
           for k,note in notes.items():
               a=status(k)
               assert a['revision']==manifest['profiles'][k]['revision']
               print(run('python3','knowledge/review.py','review','chatgpt','countercheck','record',k,a['revision'],'confirmed','--approval',a['claude_event'],'--note',note))
           for k,note in {
               'P47':'Native two-point supremum classification: split by cotransitivity at two strict rational thresholds; a high LUB rules out not P, a low LUB rules out P. With not-not P, any upper bound below one contradicts not-not P, so one is a bare LUB; SupData membership at a precision below one supplies P or refutes it. Unrestricted LUB implies WLPO by binary-sequence specialization. CL-44 closed; only historical status sentence corrected; fresh review required. No universal equivalence with WLEM or new literature inspection.',
-              'P83':'Native root-retained matrix classification: zero sums determine the center row/column and center entry from the leaf block, giving X=B K B^T with B columns e_i-e_center, B^T B=I+11^T. Product transports to K G L; G inverse is I-11^T/(b+1), including zero arity. Right multiplication by G converts product and bracket to ordinary matrix operations. Singleton diagonal leaf blocks commute ordinarily but the retained commutator has nonzero off-diagonal entry. Linked actual unit, left/right identity, nonidentity and inverse endpoints. No group or global physical symmetry asserted.'
+              # 'P83':'Native root-retained matrix classification: zero sums determine the center row/column and center entry from the leaf block, giving X=B K B^T with B columns e_i-e_center, B^T B=I+11^T. Product transports to K G L; G inverse is I-11^T/(b+1), including zero arity. Right multiplication by G converts product and bracket to ordinary matrix operations. Singleton diagonal leaf blocks commute ordinarily but the retained commutator has nonzero off-diagonal entry. Linked actual unit, left/right identity, nonidentity and inverse endpoints. No group or global physical symmetry asserted.'
           }.items():
               a=status(k)
               assert a['release_status']=='awaiting_initial' and a['source_matches']==1
@@ -127,7 +125,7 @@ jobs:
               print(run('python3','knowledge/review.py','review','chatgpt','initial','record',k,a['revision'],'submitted','--note',note))
           print(run('python3','knowledge/review.py','conflicts','--assert-clear'))
           print(run('python3','build.py','--verify-only'))
-          for k in ('P46','P47','P81','P83'):
+          for k in ('P46','P47','P81'):
               a=status(k);print('FINAL',json.dumps({x:a[x] for x in ('target_id','revision','release_status','paper_status','catalogue_review_status')}))
           assert change('CL-62')['status']=='verified'
           for p in run('git','ls-files','--others','--exclude-standard','knowledge/events/chatgpt','knowledge/catalogue_events/chatgpt').splitlines():print('DRAFT',json.dumps({'path':p,'content':Path(p).read_text()}))
