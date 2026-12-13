@@ -1,11 +1,11 @@
-name: ChatGPT read-only review inventory
+name: ChatGPT draft catalogue corrections and counterchecks
 on:
   push:
     branches: [chatgpt/review-inspection-20261213-1822]
 permissions:
   contents: read
 jobs:
-  inspect:
+  draft:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -14,59 +14,62 @@ jobs:
           ref: 147acce955e3ee02c7f73c4907ad2bc9f7ccc170
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 knowledge/review.py rebuild
-      - run: python3 knowledge/review.py conflicts --assert-clear
-      - run: python3 build.py --verify-only
-      - name: Independent source and integration evidence checks
+      - name: Generate and replay review drafts
         run: |
           python3 - <<'PY'
-          import sqlite3, json, hashlib, subprocess, pathlib, gzip, csv, collections, re
-          root=pathlib.Path('.')
-          c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+          import sqlite3, shutil, subprocess, pathlib, json
+          def run(*a): subprocess.run(['python3','knowledge/review.py',*a],check=True)
+          run('rebuild')
+          db='knowledge/RESEARCH.sqlite'
+          ed='/tmp/edited.sqlite'
+          shutil.copyfile(db,ed)
+          c=sqlite3.connect(ed)
           c.row_factory=sqlite3.Row
-          def sha(b): return hashlib.sha256(b).hexdigest()
-          def blob(commit,path): return subprocess.check_output(['git','show',commit+':'+path])
-          def printj(label,x): print(label,json.dumps(x,ensure_ascii=False))
-          for claim in ['193eae90d7744e02b733326a7b4f62d6','8ae4645b801c496c8408791df45fa550']:
-              d=root/'knowledge/integrations'/claim
-              p=json.loads((d/'INTEGRATION.json').read_text())
-              receipt=json.loads(d.with_suffix('.json').read_text())
-              source=p['source_change']['path']
-              old=blob('2fb308b^',source)
-              new=blob(receipt['source_commit'],source)
-              current=(root/source).read_bytes()
-              manifest=json.loads((root/p['candidate']/'MANIFEST.json').read_text())
-              candidate=next(n for n in manifest['files'] if n.endswith('.lean'))
-              cb=(root/p['candidate']/candidate).read_bytes()
-              lines=cb.decode().splitlines()
-              while lines and (not lines[0].strip() or lines[0].startswith('import ')): lines.pop(0)
-              body='\n'.join(lines).strip()
-              prior_lines=old.decode().splitlines()
-              new_lines=new.decode().splitlines()
-              it=iter(new_lines)
-              subsequence=all(any(l==x for l in it) for x in prior_lines)
-              result={'id':p['change_id'],'candidate_body_exact':body in new.decode(),'old_sha_matches':sha(old)==p['source_change']['old_sha256'],'new_sha_matches':sha(new)==p['source_change']['new_sha256'],'current_exact':current==new,'old_lines_preserved':subsequence,'candidate_hash_matches':sha(cb)==manifest['files'][candidate],'receipt_hash':sha(d.with_suffix('.json').read_bytes()),'all_evidence_hashes_match':all(sha((root/q).read_bytes())==h for q,h in receipt['evidence'].items())}
-              printj('INTEGRATION_CHECK',result)
-              if not all(v for k,v in result.items() if isinstance(v,bool)): raise SystemExit('integration mismatch '+str(result))
-              printj('OVERLAY_HEADER', (d/'environment_added.tsv').read_text().splitlines()[0])
-              printj('OVERLAY_COUNT',len((d/'environment_added.tsv').read_text().splitlines())-1)
-              if (d/'dependents_build.log.gz').exists():
-                  log=gzip.decompress((d/'dependents_build.log.gz').read_bytes()).decode()
-                  printj('DEPENDENTS',{'tail':log.splitlines()[-4:],'bad_axioms':sum('depends on axioms:' in l and any(a in l for a in ('sorryAx','Classical.choice')) for l in log.splitlines()),'warnings':sum('warning:' in l.lower() for l in log.splitlines())})
-          validated='101749b476ec0892a82f855d021518a41630cfa0'
-          try:
-              diff=subprocess.check_output(['git','diff','--name-only',validated,'HEAD','--','*.lean','lakefile.toml','lake-manifest.json','lean-toolchain'],text=True,stderr=subprocess.STDOUT).splitlines()
-              printj('VALIDATED_TREE_DIFF', [p for p in diff if not p.startswith('candidates/')])
-          except subprocess.CalledProcessError as e:
-              printj('VALIDATED_TREE_UNAVAILABLE', e.output.strip())
-          for r in c.execute("select * from _review_changes where status in ('candidate_verified','resolved_pending_review','candidate_accepted','verified')"):
-              printj('CHANGE', {k:r[k] for k in ('id','status','description','latest','resolution_revision','claim_id','baseline_matches')})
-          for r in c.execute("select s.*,r.topic,r.text,r.scope,r.literature from _review_status s join records r on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by r.id"):
-              row=dict(r)
-              printj('PROFILE',row)
-              if row['release_status'] in ('awaiting_countercheck','awaiting_initial') or row['target_id'] in ('P24','P46','P47'):
-                  for a in c.execute("select a.anchor_id,a.path,a.line,a.end_line,a.statement,a.source_sha256,a.kernel_status,a.type_hash,a.value_hash,l.role from record_anchor_links l join anchors a on a.anchor_id=l.anchor_id where l.record_id=?",(row['target_id'],)):
-                      printj('ANCHOR',{'record':row['target_id'],**dict(a)})
-          for a in c.execute("select anchor_id,path,line,end_line,statement,source_sha256,kernel_status,type_hash,value_hash from anchors where anchor_id like '%zeroOrApart_iff_lpo%' or anchor_id like 'LocalStar.Zorn.p3ep%undouble%' or anchor_id like 'LocalStar.Zorn.p3epUndouble' or anchor_id like 'TreeR.predicateTwoPoint%'"):
-              printj('NEW_ANCHOR',dict(a))
+          def link(rec,aid):
+              a=c.execute('select * from anchors where anchor_id=?',(aid,)).fetchone()
+              assert a,aid
+              if c.execute('select 1 from record_anchor_links where record_id=? and anchor_id=?',(rec,aid)).fetchone(): return
+              ref=c.execute('select * from record_anchor_links where anchor_id=? limit 1',(aid,)).fetchone()
+              if ref:
+                  row=dict(ref);row['record_id']=rec
+              else:
+                  row=dict(c.execute('select * from record_anchor_links where record_id=? limit 1',(rec,)).fetchone())
+                  print('LINK_TEMPLATE',row)
+                  row.update(record_id=rec,anchor_id=aid,role='curated_anchor')
+                  if 'reference' in row: row['reference']=aid
+                  if 'locator' in row: row['locator']=a['path']+':'+a['line']
+              keys=list(row)
+              c.execute('insert into record_anchor_links ('+','.join(keys)+') values ('+','.join('?' for _ in keys)+')',tuple(row.values()))
+          link('P46','TreeR.zeroOrApart_iff_lpo')
+          for aid in ['LocalStar.Zorn.p3epUndouble','LocalStar.Zorn.p3ep_double_undouble','LocalStar.Zorn.p3ep_undouble_double','LocalStar.Zorn.p3ep_undouble_add','LocalStar.Zorn.p3ep_undouble_smul','LocalStar.Zorn.p3ep_undouble_norm','LocalStar.Zorn.p3ep_undouble_mul']: link('P24',aid)
+          for aid in ['TreeR.predicateTwoPoint','TreeR.predicateTwoPoint_lub_iff','TreeR.predicateTwoPoint_data_iff']: link('P47',aid)
+          c.execute("update records set text=?,scope=? where id='P24'",("Existing 0137: explicit quaternion embedding with multiplicativity, norm, injection; doubling product and split norm identity. CL-26 is inserted in production source: p3epUndouble over TField, both inverse laws, add/scalar compatibility and explicit norm/product transport. Targeted host evidence and scoped overlay are published; independent integration verification pending.","Coordinate algebra over the stated native field; no claim of response metric compatibility or global project build. Integration status and limits tracked in CL-26."))
+          c.execute("update records set text=?,scope=? where id='P47'",("SupremumScope: UnrestrictedLUB implies WLPO; SupData provides a genuine least upper bound with member approximations. CL-44 is inserted in production source: for S_P={0} union {1 if P}, existence of bare IsLUB iff not P or not not P, Nonempty SupData iff P or not P. Targeted host evidence and scoped overlay are published; independent integration verification pending.","Pointwise arbitrary predicate calibration, not equivalence of universal bare LUB with weak excluded middle. No transfer of the classical supremum definition without lower witnesses. Integration status and limits tracked in CL-44."))
+          c.commit();c.close()
+          run('publish-delta',ed,'--table','records','--table','record_anchor_links','--note','P46 missing exact LPO equivalence anchor; P24/P47 bind all ten added integration endpoints and distinguish inserted source from pending independent integration verification.')
+          def status(id):
+              with sqlite3.connect(db) as c:
+                  c.row_factory=sqlite3.Row
+                  return dict(c.execute("select * from _review_status where target_kind='record' and target_id=?",(id,)).fetchone())
+          for id,note in [('P46','Correct missing exact TreeR.zeroOrApart_iff_lpo binding after Claude partial review; prior claim scope unchanged; source theorem inspected, open CL-43 retained.'),('P47','Resubmit corrected production scope and all three integrated anchors; independent algebraic/logical proof checked: cotransitivity separates 0 and 1, bare bound needs WEM, precision member separates P from not P; CL-44 remains pending independent integration verification.')]:
+              run('review','chatgpt','initial','record',id,status(id)['revision'],'submitted','--note',note)
+          notes={
+          'P50':'Read ExteriorTwoLetterEntry 206-318 and ExteriorPacketEntry 34-86. Inverse of [[19,1],[1,19]] is [[19,-1],[-1,19]]/360, infinity norm 1/18, singular ratio 20/18. Exact minimax: inverse attains upper; opposing inputs +/-A^-1(eps*(1,-1)) with opposite noise give identical zero observation and lower eps/18 by triangle inequality. Native exclusion requires explicit a!=0 or b!=0; incomparable addresses and named reflection only. No raw energy/noise or global optimum claim.',
+          'P52':'Read GenesisCofinalComplements 37-180. Native state-dependent tail and injectivity via linear residual difference, definiteness; bank mode at prefix end has unit energy, zero all prefix reads, later full. In compatible norm realization +/-that mode share zero observations: triangle inequality forces worst-case error >=1 for arbitrary decoder; zero decoder gives <=1 on unit ball. No uniform modulus or general finite probe claim.',
+          'P53':'Read GenesisCellObservability 20-55 and 106-168. For P-fixed x the exact cross identity is CA=BC; induction CA^j=B^jC, stack includes C so kernel equals ker C. If Ux is P-fixed then reflection R_P fixes both and U inverse yields U^2x=x; all projected/full iterates coincide. Scope fixed cell, initial regional x, only leakage stack, not arbitrary history.',
+          'P55':'Read PreparationRule 55-68,182-201,250-297,323-364. Two rank-one orthogonal shells sum to P; pair identity gives W=I-2P by extensionality, negative eigenspace equals range P since 2 nonzero. W x+x=2(I-P)x, orthogonal decomposition gives norm distance to range P=half sign defect. Protected operation induction restricted to named alphabet; W is reversible, not reset or selection. CL-49 remains analytic-to-native obligation.'
+          }
+          for id,note in notes.items():
+              p=status(id)
+              assert p['claude_status']=='approved' and p['release_status']=='awaiting_countercheck',p
+              run('review','chatgpt','countercheck','record',id,p['revision'],'confirmed','--approval',p['claude_event'],'--note',note)
+          run('rebuild');run('conflicts','--assert-clear')
+          subprocess.run(['python3','build.py','--verify-only'],check=True)
+          for p in subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines():
+              if p.startswith(('knowledge/catalogue_events/chatgpt/','knowledge/events/chatgpt/')) and p.endswith('.json'):
+                  print('DRAFT',json.dumps({'path':p,'content':pathlib.Path(p).read_text()},ensure_ascii=False))
+          for id in ['P24','P46','P47',*notes]:
+              p=status(id)
+              print('RESULT',id,p['release_status'],p['revision'])
+          
           PY
