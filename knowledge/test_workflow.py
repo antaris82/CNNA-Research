@@ -11,6 +11,20 @@ import review_identity as identity
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_chatgpt_queue_claude_candidate_ready(self):
+        import chatgpt_queue
+        with sqlite3.connect(':memory:') as c:
+            c.execute('CREATE TABLE _review_changes(id,status,author)')
+            c.executemany('INSERT INTO _review_changes VALUES (?,?,?)',[
+                ('CL-1','candidate_ready','dot'),
+                ('CL-2','candidate_ready','claude'),
+                ('CL-3','candidate_verified','dot'),
+                ('CL-4','resolved_pending_review','dot'),
+                ('CL-5','integration_blocked','dot'),
+                ('CL-6','closed','claude')])
+            self.assertEqual([r[0] for r in chatgpt_queue.select_changes(c)],
+                             ['CL-2','CL-3','CL-4','CL-5'])
+
     def test_exact_malformed_revision_repair(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)

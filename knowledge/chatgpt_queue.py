@@ -15,6 +15,17 @@ def out(tag, value):
     print(tag, json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
 
 
+def select_changes(c):
+    # Claude-authored candidates require ChatGPT's independent kernel review
+    # before the usual candidate_verified -> candidate_accepted step.
+    return list(c.execute("""SELECT * FROM _review_changes
+        WHERE status IN ('candidate_verified','resolved_pending_review','integration_blocked')
+           OR (status='candidate_ready' AND author='claude')
+        ORDER BY CASE status WHEN 'candidate_ready' THEN 0
+            WHEN 'candidate_verified' THEN 1 WHEN 'resolved_pending_review' THEN 2
+            ELSE 3 END,id"""))
+
+
 def snapshot(c, head):
     c.row_factory = sqlite3.Row
     out('CNNA_HEAD', {'commit': head, 'schema': 1})
@@ -30,10 +41,7 @@ def snapshot(c, head):
             OR s.paper_status IN ('missing_proof_obligation','awaiting_paper_reassessment'))
         ORDER BY CASE s.release_status WHEN 'awaiting_countercheck' THEN 0
             WHEN 'not_released' THEN 1 WHEN 'awaiting_initial' THEN 3 ELSE 2 END,s.target_id"""))
-    changes = list(c.execute("""SELECT * FROM _review_changes
-        WHERE status IN ('candidate_verified','resolved_pending_review','integration_blocked')
-        ORDER BY CASE status WHEN 'candidate_verified' THEN 0
-            WHEN 'resolved_pending_review' THEN 1 ELSE 2 END,id"""))
+    changes = select_changes(c)
     out('CNNA_QUEUE', {'changes': [dict(x) for x in changes],
                        'profiles': [{'id':r['target_id'],'revision':r['revision'],
                                      'status':r['release_status'],'paper':r['paper_status']}
