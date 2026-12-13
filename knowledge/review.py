@@ -32,6 +32,7 @@ CATALOGUE_ACTORS = {'chatgpt': None, 'claude': {'module_queue', 'anchors', 'reco
 CONFLICT_REPAIRS = KB / 'conflict_repairs'
 PROTECTED_TABLES = {'workflow_initial_revisions','workflow_legacy_changes','workflow_legacy_change_document'}
 META = KB / 'BASELINE.json'
+DOT_ASSIGNMENTS = KB / 'dot_assignments.json'  # owner assignments to Dot (any layer)
 ROLES = {'chatgpt': {'initial': {'submitted'}, 'countercheck': {'confirmed', 'changes_requested'}},
          'claude': {'review': {'approved', 'partial', 'changes_requested'}},
          'dot': {'survey': {'observed', 'partial', 'changes_requested'}}}
@@ -459,7 +460,18 @@ def main():
         if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
     elif a.cmd=='dot-queue':
         require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
-        out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id LIMIT ?",(a.limit,))
+        # Owner assignments (knowledge/dot_assignments.json) put listed open/partial tasks of any
+        # layer ahead of ordinary native work, in the owner's priority order.
+        assigned={t['id']:t for t in (json.loads(DOT_ASSIGNMENTS.read_text())['tasks'] if DOT_ASSIGNMENTS.is_file() else [])}
+        out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id")
+        seen={r['id'] for r in out}
+        if assigned:
+            q=','.join('?' for _ in assigned)
+            out+=[r for r in rows(c,f"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE ch.status IN ('open','partial') AND ch.id IN ({q})",tuple(assigned)) if r['id'] not in seen]
+        for r in out:
+            if r['id'] in assigned: r['owner_assignment']=assigned[r['id']]
+        out.sort(key=lambda r:(0 if r['status']=='in_progress' else 1 if r['id'] in assigned else 2 if r.get('layer')=='NATIVE' else 3, assigned.get(r['id'],{}).get('priority',0), r['id']))
+        out=out[:a.limit]
     elif a.cmd=='open-change':
         r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision,'stale target')
         c.close();emit(dict(type='open_change',actor=a.actor,state='open',target_kind=a.kind,target_id=a.id,revision=a.revision,note=a.note));return

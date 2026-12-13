@@ -349,4 +349,32 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'Claude already has an active claim'):replay(a,ch('8','claude','in_progress',None,cid='CL-3',base_commit='a'*40,claim_baseline='a'*64))
             finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
 
+    def test_owner_assignment_queue(self):
+        # Owner assignments (knowledge/dot_assignments.json) surface non-NATIVE tasks to Dot first.
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        import io
+        import sys
+        with tempfile.TemporaryDirectory() as td:
+            db=Path(td)/'queue.sqlite';meta=Path(td)/'BASELINE.json';meta.write_text('{}')
+            asg=Path(td)/'dot_assignments.json'
+            asg.write_text(json.dumps({'schema':1,'tasks':[{'id':'CL-9','priority':2},{'id':'CL-8','priority':1},{'id':'CL-7','priority':3}]}))
+            with sqlite3.connect(db) as c:
+                c.executescript("""
+                    CREATE TABLE _review_changes(id,status,assignee,parent_id,latest,claim_id);
+                    CREATE TABLE proof_obligations(id,layer,target,reuse,evidence_and_scope);
+                    CREATE TABLE _review_conflict_state(dot_worker_blocked);
+                    INSERT INTO _review_conflict_state VALUES (0);
+                    """)
+                for cid,st,layer in (('CL-1','open','NATIVE'),('CL-7','closed','COMPARISON'),('CL-8','open','COMPARISON'),('CL-9','partial','NATIVE_AND_COMPARISON'),('CL-5','open','COMPARISON')):
+                    c.execute('INSERT INTO _review_changes VALUES (?,?,NULL,NULL,NULL,NULL)',(cid,st))
+                    c.execute('INSERT INTO proof_obligations VALUES (?,?,?,?,?)',(cid,layer,'t','r','e'))
+            with patch.multiple(review,DB=db,META=meta,DOT_ASSIGNMENTS=asg,rebuild=lambda:None):
+                buf=io.StringIO()
+                with patch.object(sys,'argv',['review.py','dot-queue']), redirect_stdout(buf):
+                    review.main()
+                out=json.loads(buf.getvalue())
+                self.assertEqual([r['id'] for r in out],['CL-8','CL-9','CL-1'])
+                self.assertEqual(out[0]['owner_assignment']['priority'],1)
+
 if __name__=='__main__':unittest.main(verbosity=2)
