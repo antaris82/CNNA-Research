@@ -43,6 +43,19 @@ def main():
             return f
 
         meta0 = review.META.read_text()
+        # Validate the actual migration chain once. The following scenarios
+        # deliberately simulate re-bound baselines in a disposable copy
+        # without Git objects; they test identity, not migration acceptance.
+        active = review.config_migrations.active_hashes(REPO,json.loads(meta0))
+        original = json.loads(meta0)
+        def synthetic_active(_root, meta):
+            h=dict(meta['source_config_hashes'])
+            h[review.config_migrations.EXPORTER]=meta['exporter_sha256']
+            for name in (review.config_migrations.LAKE,review.config_migrations.EXPORTER):
+                old=original['exporter_sha256'] if name==review.config_migrations.EXPORTER else original['source_config_hashes'][name]
+                if h[name]==old: h[name]=active[name]
+            return h
+        review.config_migrations.active_hashes=synthetic_active
         ref, modes = ids()
         assert ref[('record', 'P92')] == 'd1e69e14da745d17d30718b02b63535f894c577ab5487231809a2c600ef49ad9', 'P92 alias lost'
         results = []

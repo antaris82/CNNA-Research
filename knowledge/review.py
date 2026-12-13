@@ -13,7 +13,9 @@ from collections import Counter
 import re
 from datetime import datetime, timezone
 import subprocess
+import tomllib
 import task_workflow as tasks
+import config_migrations
 import paper_scope
 import review_identity
 import review_conflicts as forks
@@ -151,7 +153,12 @@ def entities(c):
     source_ok=all(actual[k]==r['source_sha256'] for k,r in modules.items())
     cfgs=['lean-toolchain','lakefile.toml','lake-manifest.json','CONTINUUM_RESEARCH/MATHLIB_BRIDGE/lean-toolchain','CONTINUUM_RESEARCH/MATHLIB_BRIDGE/lakefile.toml','CONTINUUM_RESEARCH/MATHLIB_BRIDGE/lake-manifest.json']
     meta=json.loads(META.read_text()); config_actual={f:sha(ROOT/f) if (ROOT/f).is_file() else 'MISSING' for f in cfgs}
-    source_ok=source_ok and all(config_actual[f]==meta['source_config_hashes'][f] for f in cfgs)
+    active_config=config_migrations.active_hashes(ROOT,meta)
+    source_ok=source_ok and all(config_actual[f]==active_config[f] for f in cfgs)
+    source_ok=source_ok and (ROOT/config_migrations.EXPORTER).is_file() and sha(ROOT/config_migrations.EXPORTER)==active_config[config_migrations.EXPORTER]
+    if source_ok:
+        actual_native=config_migrations.module_paths(tomllib.loads((ROOT/'lakefile.toml').read_text()))
+        source_ok=actual_native=={n:r['path'] for n,r in modules.items() if r['layer']=='native'}
     host_actual={f:sha(KB/'host0206'/f) if (KB/'host0206'/f).is_file() else 'MISSING' for f in meta['host_exports']}
     source_ok=source_ok and all(host_actual[f]==v['sha256_gzip'] for f,v in meta['host_exports'].items())
     epoch=rev([sorted(actual.items()),config_actual,host_actual])

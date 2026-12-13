@@ -14,6 +14,7 @@ import sys
 import tempfile
 import shutil
 import tomllib
+from knowledge import config_migrations
 
 ROOT = Path(__file__).resolve().parent
 KB = ROOT / 'knowledge'
@@ -124,9 +125,8 @@ def baseline_check(native, comparison):
             for l,n,p,h in rows:
                 require(expected[l,n].relative_to(ROOT).as_posix() == p, f'path mismatch: {n}')
                 require(digest(ROOT/p) == h, f'source hash mismatch: {p}')
-    for p,h in base['source_config_hashes'].items():
-        require(digest(ROOT/p) == h, f'configuration changed: {p}')
-    require(digest(EXPORTER) == base['exporter_sha256'], 'exporter changed')
+    for p,h in config_migrations.active_hashes(ROOT,base).items():
+        require(digest(ROOT/p) == h, f'configuration changed without valid additive migration: {p}')
     for n, meta in base['host_exports'].items():
         p = KB / 'host0206' / n
         require(digest(p) == meta['sha256_gzip'], f'compressed export mismatch: {n}')
@@ -234,5 +234,5 @@ def main():
 
 if __name__=='__main__':
     try: main()
-    except (RuntimeError, OSError, subprocess.CalledProcessError) as e:
+    except (RuntimeError, ValueError, OSError, subprocess.CalledProcessError) as e:
         print(f'STOP: {e}',file=sys.stderr);sys.exit(1)

@@ -27,6 +27,18 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
+def environment_source(source, selected):
+    selected_array = 'def exportSelectedModules : Array Name := #[\n' + ',\n'.join('  '+QUOTE+m for m in selected) + '\n]'
+    # Keep canonical imports and the original full project dependency mask.
+    # Only output and axiom-check selection use the new array.
+    env = replace_once(source, '\ndef exportKindOf ', '\n'+selected_array+'\n\ndef exportKindOf ')
+    env = replace_once(env, '  IO.println "record\\tname', '  let selectedMask : Array Bool := mods.map (fun m => exportSelectedModules.contains m)\n  let isSelectedConst (c : Name) : Bool :=\n    match env.getModuleIdxFor? c with\n    | some idx => selectedMask[idx.toNat]?.getD false\n    | none => false\n  IO.println "record\\tname')
+    env = replace_once(env, '    if isProjectModule m then\n', '    if exportSelectedModules.contains m then\n')
+    env = replace_once(env, '    if !isProjectConst c then continue', '    if !isSelectedConst c then continue')
+    env = replace_once(env, 'FULL PROJECT AXIOMS PASS:', 'SCOPED PROJECT AXIOMS PASS:')
+    return env
+
+
 def generate(root, out, requested):
     root, out = root.resolve(), out.resolve()
     require(not out.is_relative_to(root), 'Use a fresh output directory outside the repository')
@@ -46,13 +58,7 @@ def generate(root, out, requested):
     require(selected and len(selected) == len(set(selected)) and set(selected) <= set(modules), 'Unknown, duplicate or empty selected modules')
     require(len(selected) < len(modules), 'Full export not permitted by this scoped tool')
     selected_array = 'def exportSelectedModules : Array Name := #[\n' + ',\n'.join('  '+QUOTE+m for m in selected) + '\n]'
-    # Keep canonical imports and the original full project dependency mask.
-    # Only output and axiom-check selection use the new array.
-    env = replace_once(source, '\ndef exportKindOf ', '\n'+selected_array+'\n\ndef exportKindOf ')
-    env = replace_once(env, '  IO.println "record\\tname', '  let selectedMask : Array Bool := mods.map (fun m => exportSelectedModules.contains m)\n  let isSelectedConst (c : Name) : Bool :=\n    match env.getModuleIdxFor? c with\n    | some idx => selectedMask[idx.toNat]?.getD false\n    | none => false\n  IO.println "record\\tname')
-    env = replace_once(env, '    if isProjectModule m then\n', '    if exportSelectedModules.contains m then\n')
-    env = replace_once(env, '    if !isProjectConst c then continue', '    if !isSelectedConst c then continue')
-    env = replace_once(env, 'FULL PROJECT AXIOMS PASS:', 'SCOPED PROJECT AXIOMS PASS:')
+    env = environment_source(source, selected)
     prefix, sep, _ = source.partition('\ndef exportKindOf ')
     require(bool(sep), 'Missing premise prefix boundary')
     pre = replace_once(prefix, match.group(), selected_array.replace('exportSelectedModules','exportProjectModules'))
