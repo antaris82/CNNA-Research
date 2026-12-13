@@ -36,7 +36,6 @@ ROLES = {'chatgpt': {'initial': {'submitted'}, 'countercheck': {'confirmed', 'ch
          'claude': {'review': {'approved', 'partial', 'changes_requested'}},
          'dot': {'survey': {'observed', 'partial', 'changes_requested'}}}
 PREFIX = '_review_'
-DOT_WIP_LIMIT = 3
 
 
 def require(ok, message):
@@ -460,10 +459,6 @@ def main():
         if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
     elif a.cmd=='dot-queue':
         require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
-        wip=c.execute("SELECT count(*) FROM _review_changes WHERE status IN ('candidate_ready','candidate_verified','candidate_accepted')").fetchone()[0]
-        if wip>=DOT_WIP_LIMIT:
-            out=rows(c,"SELECT * FROM _review_changes WHERE status='in_progress' AND assignee='dot'")
-            c.close();print(json.dumps(out,ensure_ascii=False,indent=2));return
         out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id LIMIT ?",(a.limit,))
     elif a.cmd=='open-change':
         r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision,'stale target')
@@ -488,7 +483,6 @@ def main():
             c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
         e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
         if a.actor=='dot' and a.state=='in_progress' and old['status']!='in_progress':
-            require(c.execute("SELECT count(*) FROM _review_changes WHERE status IN ('candidate_ready','candidate_verified','candidate_accepted')").fetchone()[0]<DOT_WIP_LIMIT,'Dot WIP limit reached; wait for review/integration')
             require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
             e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
         if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):

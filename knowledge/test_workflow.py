@@ -46,6 +46,55 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(replay(),({'P1':'awaiting_review','P2':'awaiting_paper_classification'},0,6))
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_unlimited_pending_candidates_serial_claim(self):
+        # Exercise the actual CLI with more than three pending candidates.
+        # Only the single active reservation remains a hard worker limit.
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        import io
+        import sys
+        with tempfile.TemporaryDirectory() as td:
+            db=Path(td)/'queue.sqlite'
+            meta=Path(td)/'BASELINE.json';meta.write_text('{}')
+            with sqlite3.connect(db) as c:
+                c.executescript("""
+                    CREATE TABLE _review_changes(id,status,assignee,parent_id,latest,claim_id);
+                    CREATE TABLE proof_obligations(id,layer,target,reuse,evidence_and_scope);
+                    CREATE TABLE _review_conflict_state(dot_worker_blocked);
+                    INSERT INTO _review_conflict_state VALUES (0);
+                    CREATE TABLE _review_status(source_matches);
+                    INSERT INTO _review_status VALUES (1);
+                    """)
+                for i,state in enumerate(('candidate_ready','candidate_verified','candidate_accepted','candidate_ready','candidate_accepted')):
+                    c.execute('INSERT INTO _review_changes VALUES (?,?,NULL,NULL,NULL,NULL)',('CL-'+str(i+1),state))
+                c.execute("INSERT INTO _review_changes VALUES ('CL-6','open',NULL,NULL,NULL,NULL)")
+                c.execute("INSERT INTO proof_obligations VALUES ('CL-6','NATIVE','Test','Test','Test')")
+            with patch.multiple(review,DB=db,META=meta,rebuild=lambda:None), patch.object(review.subprocess,'check_output',return_value='a'*40), patch.object(review,'emit') as emit:
+                buf=io.StringIO()
+                with patch.object(sys,'argv',['review.py','dot-queue']), redirect_stdout(buf):
+                    review.main()
+                self.assertEqual([r['id'] for r in json.loads(buf.getvalue())],['CL-6'])
+                with patch.object(sys,'argv',['review.py','change','dot','CL-6','in_progress','--note','Synthetic reservation']):
+                    review.main()
+                e=emit.call_args.args[0]
+                self.assertEqual(e['state'],'in_progress')
+                self.assertEqual(e['claim_baseline'],review.sha(meta))
+                e['id']='b'*32
+                changes={'CL-6':review.tasks.init_change(dict(id='CL-6',status='open',note='Synthetic'))}
+                changes.update({str(i):review.tasks.init_change(dict(id=str(i),status='candidate_ready',note='Synthetic')) for i in range(10)})
+                self.assertTrue(review.tasks.transition(Path(td),changes,changes['CL-6'],e))
+                other=review.tasks.init_change(dict(id='CL-7',status='open',note='Synthetic'));changes['CL-7']=other
+                with self.assertRaisesRegex(ValueError,'already has an active claim'):
+                    review.tasks.transition(Path(td),changes,other,dict(e,id='c'*32,change_id='CL-7'))
+                # An unbound source and a worker fork still block new work.
+                with sqlite3.connect(db) as c:
+                    c.execute('UPDATE _review_status SET source_matches=0')
+                    c.execute('UPDATE _review_conflict_state SET dot_worker_blocked=1')
+                with patch.object(sys,'argv',['review.py','change','dot','CL-6','in_progress','--note','Synthetic reservation']):
+                    with self.assertRaisesRegex(ValueError,'source baseline mismatch'):review.main()
+                with patch.object(sys,'argv',['review.py','dot-queue']):
+                    with self.assertRaisesRegex(ValueError,'Dot worker conflict'):review.main()
+
     def test_role_guards(self):
         with tempfile.TemporaryDirectory() as td:
             old=review.CONFLICT_REPAIRS;review.CONFLICT_REPAIRS=Path(td)

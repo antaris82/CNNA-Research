@@ -26,7 +26,7 @@ Rules enforced by `knowledge/review.py` and `knowledge/task_workflow.py` (tests:
   - The event must bind the exact candidate digest and name the gate, the evidence and the decision requested (note of at least 40 characters).
   - The mathematical acceptance and the digest are retained.
   - Only ChatGPT re-accepts the identical candidate (`candidate_accepted`); after that, integration proceeds as usual. Either reviewer may reopen (`open`) with reasons.
-  - A blocked candidate does not count towards Dot's WIP limit.
+  - Pending candidates, including integration-blocked candidates, do not impose a queue cap on Dot. Only one active Dot claim is permitted.
   - Mathematical defects are not integration blocks; they reopen the change.
 - **ChatGPT may reopen** a Claude integration (`open` from `resolved_pending_review` or `verified`). Claude keeps its existing right to reopen.
 - **Catalogue author deltas** live in `knowledge/catalogue_events/<actor>/` and form one linear chain across actors.
