@@ -26,11 +26,27 @@ python3 knowledge/review.py repair-conflict CONFLICT_ID /path/to/replacement.jso
 ```
 Commit the generated repair descriptor and new event together. The original competing heads and causal descendants remain archived but are not replayed. Re-review normally before any release. This repair has been tested on synthetic competing review decisions; complex compound forks and real multi-actor repair still need operational validation.
 
-## Scoped native identity (v2, initial rollout)
+## Catalogue identities, generation 2 (whole catalogue, 2026-12-13)
 
-Native declaration identities use exact anchor content plus the native host export's transitive type/value dependency fingerprint. Strongly connected components make it deterministic for cyclic kernel dependencies; exported external names are tied to the pinned toolchain/configuration. It uses Lean expression hashes and dependency metadata, not a cryptographic proof-term equality oracle. Current source and host hashes must still match. No inference of semantic equivalence solely from a hash.
+`knowledge/review_scopes.json` generation 2 activates `review_identity._apply_scopes_v2` for every target. Identity states *which content and which documented dependencies are bound*; it is never an approval. The mode and binding completeness of each target are in the projection table `_review_identity`.
 
-A record can explicitly opt into anchor_closure_v2 in review_scopes.json or raw_json.revision_scope if its **entire reviewed scope** is bound by the linked native anchors, statement and literature. P92 is the first migrated profile: its legacy review revision is retained only while the exact computed v2 fingerprint is unchanged. Other records, modules, comparison anchors and incomplete bindings remain conservative global-v1. Author must classify the scope before subsequent approvals; global inventory/absence claims require global binding. The 108 original first-pass records remain visible at the unchanged source baseline. Do not claim all historical approvals or all profiles have been migrated.
+| Target | Mode | Bound content |
+|---|---|---|
+| native anchor | `native_kernel_closure` | anchor statement/source/path/kind + SCC fingerprint of its transitive type/value kernel dependencies (historical export + additive integration rows) + lean-toolchain, lake-manifest.json, exporter |
+| native anchor without statement text or export row (2 private auxiliaries) | `native_source_closure`, **incomplete** | full anchor row + source-file import closure |
+| comparison anchor | `comparison_source_closure` | anchor content + SHA-256 of its module and all registered modules in its import closure + MATHLIB_BRIDGE toolchain/lakefile/manifest; **current kernel validation open (CL-10)** |
+| record with only native anchors | `anchor_closure_v2` | record row, links, anchor identities, literature (same formula as P92) |
+| record with comparison or incomplete anchors | `mixed_evidence` / `comparison_source_closure` | combined binding; incompleteness and CL-10 are stated |
+| record without anchors | `content_only` | record row and literature links only; **no source validation is implied** |
+| module | `module_file` | its own file hash (inventory identity) |
+| record with policy mode `global_epoch` | `global_epoch` | conservative v1 global epoch; use for claims about the whole inventory (absence, completeness, "no other declaration") |
+
+Rules:
+- The P92 approval label (`legacy_revision`) is reused only while the exact generation-2 digest recorded in the policy is reproduced. The migration first reproduced its generation-1 digest exactly; any change of its content or kernel closure removes the alias. No other historical approval is transferred.
+- `.gitignore`, `.gitattributes`, LICENSE and the native `lakefile.toml` are not part of native identity, because the kernel export captures their effect on existing constants. They remain bound by `BASELINE.json`: an unregistered edit fails closed (`source_mismatch`) until the baseline is updated.
+- Changing lean-toolchain, lake-manifest.json or the exporter re-identifies every native target.
+- A reviewer who finds that a record's claim is not covered by its anchors must request changes (add anchors) or ask for `global_epoch`; identity never substitutes for that judgement.
+- Regression: `python3 knowledge/test_identity_scopes.py` runs synthetic relevant and irrelevant changes on a disposable copy of the real catalogue (14 checks).
 
 An additive integration needs a fresh actual native environment export, exact source diff proving existing declaration text unchanged, and comparison of old/new kernel rows. Update module_queue, affected anchors/provenance and BASELINE host hashes consistently through canonical author deltas; preserve the immutable compressed catalogue and delta-chain base digest. build.py --verify-only now checks the replayed inventory. Do not label old auxiliary decl_meta/premises as freshly exported. For non-additive changes with insufficient declaration equivalence evidence, increment review_scopes.json generation conservatively; this invalidates scoped approvals. Full source-baseline migration has not yet been executed against a new host build. Synthetic graph tests cover stable addition and changed dependency identity. Coordinate migration with Dot: pending candidates still bind their exact previous baseline, and must be revalidated rather than relabelled.
 

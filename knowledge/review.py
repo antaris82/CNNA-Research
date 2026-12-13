@@ -311,6 +311,8 @@ def replay(c, ent, events):
         dot_legacy='legacy_review_reported' if (kind=='module' and key in dot_modules) or (kind=='record' and key in dot_records) else 'pending'
         values.append((kind,key,revision,int(valid),initial_state,b.get('state','pending'),final,d.get('state',dot_legacy),release,b.get('id'),a.get('id')))
     c.executemany('INSERT INTO _review_status VALUES (?,?,?,?,?,?,?,?,?,?,?)',values)
+    c.execute('CREATE TABLE _review_identity (target_kind TEXT, target_id TEXT, identity_mode TEXT, binding_completeness TEXT, PRIMARY KEY(target_kind,target_id))')
+    c.executemany('INSERT INTO _review_identity VALUES (?,?,?,?)',[(k,i,m[0],m[1] if len(m)==2 else m[1]) for (k,i),m in review_identity.LAST_MODES.items()])
     c.execute("CREATE VIEW _review_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_status")
     c.execute("CREATE VIEW _review_change_publication_status AS SELECT *, 'not_peer_reviewed' AS external_peer_review_status FROM _review_changes")
     # The canonical record payload (including old status text) is preserved verbatim.
