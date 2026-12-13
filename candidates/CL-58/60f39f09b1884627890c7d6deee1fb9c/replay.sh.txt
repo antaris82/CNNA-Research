@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(git -C "$1" rev-parse --show-toplevel)
+candidate=$(cd "$2" && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cd "$repo"
+lean --version
+lake build Phase3_0125.MarkedChart Rootless_Global.G730HaarWordRotationObstruction Rootless_Global.G731HaarRotationIntertwining
+lake build ConsolidatedR73.HilbertBridges
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+lake build Bridge.ScalarChartPort
+mkdir -p "$scratch/src" "$scratch/oleans"
+cp "$candidate"/*.lean "$scratch/src/"
+cp "$candidate/AxiomProbe.lean.txt" "$scratch/src/AxiomProbe.lean"
+lake env bash -euo pipefail -c '
+  export LEAN_PATH="$1/oleans:$LEAN_PATH"
+  while IFS= read -r mod; do
+    lean --root="$1/src" -o "$1/oleans/$mod.olean" "$1/src/$mod.lean"
+  done < "$2/module-order.txt"
+  lean --root="$1/src" "$1/src/AxiomProbe.lean"
+' _ "$scratch" "$candidate"
