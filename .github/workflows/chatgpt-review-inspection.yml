@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e11c1972e8d63905d12bf055c784bca119b8c20e
+          ref: b537c211d0442859d99279a891883d677862da82
           fetch-depth: 0
           persist-credentials: false
       - run: |
@@ -54,7 +54,7 @@ jobs:
           p24=db.execute("select text from records where id='P24'").fetchone()[0]
           assert 'independent integration verification pending.' in p24
           assert c.execute("select status from _review_changes where id='CL-26'").fetchone()[0]=='closed'
-          db.execute("update records set text=? where id='P24'",(p24.replace('independent integration verification pending.','independent integration verification and administrative closure are recorded (CL-26).'),'P24'))
+          db.execute("update records set text=? where id=?",(p24.replace('independent integration verification pending.','independent integration verification and administrative closure are recorded (CL-26).'),'P24'))
           cols=[x[1] for x in db.execute('pragma table_info(record_anchor_links)')]
           print('LINKCOLS',cols)
           assert cols==['record_id','anchor_id','role'],cols
