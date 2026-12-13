@@ -1,0 +1,44 @@
+name: CL79 catalogue followup (Python only)
+on:
+  push:
+    branches: ['research/cl79-catalogue-followup']
+permissions:
+  contents: read
+jobs:
+  followup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 knowledge/review.py rebuild
+      - name: Correct F200 and assess legacy profile migration prerequisites
+        run: |
+          python3 - <<'PY'
+          import sqlite3,pathlib,shutil,subprocess,sys,json,base64,hashlib
+          db=pathlib.Path('knowledge/RESEARCH.sqlite')
+          edited=pathlib.Path('/tmp/cl79-edited.sqlite')
+          shutil.copyfile(db,edited)
+          c=sqlite3.connect(edited);c.row_factory=sqlite3.Row
+          row=c.execute("select * from records where id='DOT:F200'").fetchone()
+          assert c.execute("select 1 from record_anchor_links where record_id='DOT:F200' and anchor_id='LocalStar.SComplex.sumRL_le_carrier_diff_nonneg'").fetchone()
+          assert c.execute("select status from _review_changes where id='CL-79'").fetchone()[0]=='verified'
+          old='Die lokal schwächere Vorzeichenprämisse wurde als analytischer API-Kandidat notiert, nicht neu kernelgeprüft.'
+          assert old in row['scope']
+          scope=row['scope'].replace(old,'The weaker sign premise is now implemented and host-kernel validated as LocalStar.SComplex.sumRL_le_carrier_diff_nonneg (CL-79; independently verified integration, receipt 4d9724c06b8afda1a8ac7d892034949a11132fafa3cb1470a418043479c43c39). The historical raw_json retains the original Dot report and is not current source metadata. No external peer-review claim.')
+          text=row['text']+'\nCurrent native strengthening (CL-79): for duplicate-free l,m, f vanishes on l\\m and is nonnegative on m\\l; then sumRL l f <= sumRL m f. Values on the common support may be negative. Both original premises and the older theorem remain unchanged.'
+          c.execute("update records set text=?,scope=? where id='DOT:F200'",(text,scope))
+          c.commit()
+          # Eligibility is necessary, not sufficient: inspect content before any scope migration.
+          profiles=list(c.execute("select r.id,r.topic,s.release_status,(select count(*) from record_anchor_links l where l.record_id=r.id) links,(select count(*) from record_anchor_links l join anchors a on a.anchor_id=l.anchor_id join _review_status q on q.target_kind='anchor' and q.target_id=a.anchor_id where l.record_id=r.id and a.layer='native' and q.source_matches=1) native_bound_links from records r join _review_status s on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' order by r.id"))
+          print('PROFILE_STATUS_COUNTS',json.dumps(dict(c.execute("select s.release_status,count(*) from records r join _review_status s on s.target_kind='record' and s.target_id=r.id where r.kind='problem_profile' group by s.release_status").fetchall())))
+          print('LEGACY_ELIGIBILITY',json.dumps([dict(r) for r in profiles if r['release_status']=='awaiting_initial'],ensure_ascii=False))
+          c.close()
+          subprocess.run([sys.executable,'knowledge/review.py','publish-delta',str(edited),'--actor','chatgpt','--table','records','--note','CL-79 independently verified; update DOT:F200 scope and stronger premise while preserving historical original report.'],check=True)
+          subprocess.run([sys.executable,'knowledge/review.py','conflicts','--assert-clear'],check=True)
+          subprocess.run([sys.executable,'build.py','--verify-only'],check=True)
+          for p in pathlib.Path('knowledge/catalogue_events/chatgpt').glob('*.json'):
+              if subprocess.run(['git','ls-files','--error-unmatch',str(p)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+                  print('DELTA',json.dumps({'path':str(p),'content':p.read_text()}))
+          PY
