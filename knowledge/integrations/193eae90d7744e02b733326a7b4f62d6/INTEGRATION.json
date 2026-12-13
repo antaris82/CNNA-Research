@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "integrator": "claude",
+  "validated_tree": {
+    "commit": "101749b476ec0892a82f855d021518a41630cfa0",
+    "note": "Host-validated integration commit (based on 8a99a2f). All .lean files, lakefile.toml, lake-manifest.json and lean-toolchain of the merged tree are byte-identical to it (git diff 101749b..HEAD over these paths is empty); no rebuild was run for the merge onto c1c7817/e5a4480."
+  },
+  "host_run": {
+    "toolchain": "Lean 4.35.0 (eb6cafb), Lake 5.0.0-src+eb6cafb",
+    "commands": [
+      "lake build +Phase3_0137.ZornQuaternion +TreeAnalysis.SupremumScope (64 jobs, exit 0; targeted_build.log)",
+      "lake env lean EndpointProbe.lean (#check and #print axioms for the 10 public endpoints, exit 0; endpoint_probe.log, probe source EndpointProbe.lean.txt)",
+      "python3 tools/export/prepare_scoped.py --module Phase3_0137.ZornQuaternion --module TreeAnalysis.SupremumScope, then lake env lean -DmaxRecDepth=20000 on EnvironmentScoped.lean and DeclMetaScoped.lean (exit 0; SCOPED PROJECT AXIOMS PASS: 110 non-audit constants, 0 audit, 0 Classical.choice; decl_meta 61 declarations; scoped_export_PREPARATION.json)"
+    ],
+    "build_budget": "owner policy cb1108a: no full build, no lake check, no full environment export, no comparison build"
+  },
+  "baseline": {
+    "historical": "knowledge/host0206/* and knowledge/BASELINE.json unchanged",
+    "environment_overlay": "environment_added.tsv: rows of this claim's module that are absent from the host0206 export. Multiset comparison of the scoped export of both modules against host0206: 80 old rows identical, 0 missing, 0 changed, 30 added (25 ZornQuaternion, 5 SupremumScope), so the change is strictly additive for these two modules.",
+    "stale_exports": "Full premises, decl_meta and environment exports are not regenerated; for the two modules the scoped exports replace them. Modules downstream of the two targets keep their host0206 rows; their kernel content is unchanged by an additive append but this is not re-exported."
+  },
+  "catalogue_delta": "knowledge/catalogue_events/claude/1a1d5a857eb249e59d424d7e3012d0ee.json (module_queue and anchor rebinding of both modules, 10 new native anchors; no record_anchor_links change)",
+  "identity_report": "revision_identity_report.json: 8766 -> 8776 targets (10 new anchors); 0 release_status changes; revision changes only for the two module targets and for targets bound by comparison_source_closure (28 comparison anchors, 19 records: C01-C03, 6 CAPP_A, 9 HIST, P39), all of which import one of the two files transitively; no native_kernel_closure identity changed (additive declarations). No submitted or released record changed revision; P47 (submitted) and P92 (released) unchanged.",
+  "peer_review": "not_peer_reviewed",
+  "change_id": "CL-26",
+  "claim_id": "193eae90d7744e02b733326a7b4f62d6",
+  "candidate": "candidates/CL-26/193eae90d7744e02b733326a7b4f62d6",
+  "candidate_digest": "7086c758ccd03de44805d27becdef3e302750ed3023f22ac5db1390f1f130724",
+  "catalogue_records": [
+    "P24"
+  ],
+  "source_change": {
+    "path": "PHASE_III/Phase3_0137/ZornQuaternion.lean",
+    "old_sha256": "914479eb5ff1e70e50cb4f57d432b7e6dab1add380db70977d5ea9a512aa5f39",
+    "new_sha256": "609d08850148af295fce2f15466d661f1d2748181382d5c181e21795ce99deed",
+    "patch": "SOURCE.patch",
+    "kind": "additive append after the existing #print axioms lines; body of the accepted candidate DoubleInverse.lean verbatim with one comment line; no existing line moved or changed; module has no importers"
+  },
+  "evidence_levels": {
+    "LocalStar.Zorn.p3epUndouble, p3ep_undouble_double, p3ep_double_undouble": [
+      "targeted_build",
+      "endpoint_axioms: none",
+      "scoped_export"
+    ],
+    "LocalStar.Zorn.p3ep_undouble_add, _smul, _norm, _mul": [
+      "targeted_build",
+      "endpoint_axioms: [propext]",
+      "scoped_export"
+    ],
+    "private half / pair_half lemmas and generated eq lemmas": [
+      "scoped_export"
+    ],
+    "dependents": "none (no module imports Phase3_0137.ZornQuaternion)"
+  }
+}

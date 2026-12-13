@@ -1,0 +1,42 @@
+@LocalStar.Zorn.p3epUndouble : {K : Type} → [TField K] → LocalStar.Zorn.Z8 K → LocalStar.Quat.H4 K × LocalStar.Quat.H4 K
+'LocalStar.Zorn.p3epUndouble' does not depend on any axioms
+@LocalStar.Zorn.p3ep_undouble_double : ∀ {K : Type} [inst : TField K] (h k : LocalStar.Quat.H4 K),
+  LocalStar.Zorn.p3epUndouble (LocalStar.Zorn.p3epDouble h k) = (h, k)
+'LocalStar.Zorn.p3ep_undouble_double' does not depend on any axioms
+@LocalStar.Zorn.p3ep_double_undouble : ∀ {K : Type} [inst : TField K] (z : LocalStar.Zorn.Z8 K),
+  LocalStar.Zorn.p3epDouble (LocalStar.Zorn.p3epUndouble z).fst (LocalStar.Zorn.p3epUndouble z).snd = z
+'LocalStar.Zorn.p3ep_double_undouble' does not depend on any axioms
+@LocalStar.Zorn.p3ep_undouble_add : ∀ {K : Type} [inst : TField K] (z w : LocalStar.Zorn.Z8 K),
+  LocalStar.Zorn.p3epUndouble (LocalStar.Zorn.addG z w) =
+    (LocalStar.Quat.addH (LocalStar.Zorn.p3epUndouble z).fst (LocalStar.Zorn.p3epUndouble w).fst,
+      LocalStar.Quat.addH (LocalStar.Zorn.p3epUndouble z).snd (LocalStar.Zorn.p3epUndouble w).snd)
+'LocalStar.Zorn.p3ep_undouble_add' depends on axioms: [propext]
+@LocalStar.Zorn.p3ep_undouble_smul : ∀ {K : Type} [inst : TField K] (c : K) (z : LocalStar.Zorn.Z8 K),
+  LocalStar.Zorn.p3epUndouble (LocalStar.Zorn.smulG c z) =
+    (LocalStar.Quat.smulH c (LocalStar.Zorn.p3epUndouble z).fst,
+      LocalStar.Quat.smulH c (LocalStar.Zorn.p3epUndouble z).snd)
+'LocalStar.Zorn.p3ep_undouble_smul' depends on axioms: [propext]
+@LocalStar.Zorn.p3ep_undouble_norm : ∀ {K : Type} [inst : TField K] (z : LocalStar.Zorn.Z8 K),
+  LocalStar.Zorn.normG z =
+    LocalStar.Quat.normH (LocalStar.Zorn.p3epUndouble z).fst + -LocalStar.Quat.normH (LocalStar.Zorn.p3epUndouble z).snd
+'LocalStar.Zorn.p3ep_undouble_norm' depends on axioms: [propext]
+@LocalStar.Zorn.p3ep_undouble_mul : ∀ {K : Type} [inst : TField K] (z w : LocalStar.Zorn.Z8 K),
+  LocalStar.Zorn.p3epUndouble (LocalStar.Zorn.zmulG z w) =
+    (LocalStar.Quat.addH
+        (LocalStar.Quat.hmulS 𝟙 (LocalStar.Zorn.p3epUndouble z).fst (LocalStar.Zorn.p3epUndouble w).fst)
+        (LocalStar.Quat.hmulS 𝟙 (LocalStar.Quat.conjH (LocalStar.Zorn.p3epUndouble w).snd)
+          (LocalStar.Zorn.p3epUndouble z).snd),
+      LocalStar.Quat.addH
+        (LocalStar.Quat.hmulS 𝟙 (LocalStar.Zorn.p3epUndouble w).snd (LocalStar.Zorn.p3epUndouble z).fst)
+        (LocalStar.Quat.hmulS 𝟙 (LocalStar.Zorn.p3epUndouble z).snd
+          (LocalStar.Quat.conjH (LocalStar.Zorn.p3epUndouble w).fst)))
+'LocalStar.Zorn.p3ep_undouble_mul' depends on axioms: [propext]
+@TreeR.predicateTwoPoint : {K : Type} → [inst : TOField K] → Prop → TreeR K → Prop
+'TreeR.predicateTwoPoint' depends on axioms: [Quot.sound]
+@TreeR.predicateTwoPoint_lub_iff : ∀ {K : Type} [inst : TOField K] (P : Prop),
+  (∃ y, TreeR.IsLUB (TreeR.predicateTwoPoint P) y) ↔ ¬P ∨ ¬¬P
+'TreeR.predicateTwoPoint_lub_iff' depends on axioms: [propext, Quot.sound]
+@TreeR.predicateTwoPoint_data_iff : ∀ {K : Type} [inst : TOField K] (P : Prop),
+  Nonempty (TreeR.SupData (TreeR.predicateTwoPoint P)) ↔ P ∨ ¬P
+'TreeR.predicateTwoPoint_data_iff' depends on axioms: [propext, Quot.sound]
+exit=0
