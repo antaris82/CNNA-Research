@@ -13,20 +13,33 @@ def rev(x):
     return hashlib.sha256(canonical(x).encode()).hexdigest()
 
 
+def _rows(path):
+    opener = gzip.open if str(path).endswith('.gz') else open
+    with opener(path, 'rt', encoding='utf-8', newline='') as f:
+        yield from csv.DictReader(f, delimiter='\t')
+
+
 class KernelClosure:
-    def __init__(self, path):
+    """Native kernel graph: the historical host export plus strictly additive
+    integration deltas (knowledge/integrations/<claim>/environment_added.tsv).
+    A delta may only add constants that are absent from the baseline and from
+    every other delta; it can never replace or remove a baseline row."""
+    def __init__(self, path, additive=()):
         self.nodes = {}
-        with gzip.open(path, 'rt', encoding='utf-8', newline='') as f:
-            for row in csv.DictReader(f, delimiter='\t'):
+        self.added = {}
+        for source in [path, *additive]:
+            for row in _rows(source):
                 if row['record'] != 'C':
                     continue
                 n = row['name']
                 if n in self.nodes:
-                    raise ValueError(f'duplicate native constant {n}')
+                    raise ValueError(f'duplicate native constant {n}' + ('' if source == path else f' (non-additive delta {source})'))
                 td = tuple(sorted(set(row['allTypeDeps'].split())))
                 vd = tuple(sorted(set(row['allValueDeps'].split())))
                 self.nodes[n] = (row['module'], row['kind'], row['internal'], row['levelParams'],
                                  row['typeHash'], row['valueHash'], td, vd)
+                if source != path:
+                    self.added[n] = str(source)
         if not self.nodes:
             raise ValueError('empty native environment')
         # SCC condensation gives a deterministic dependency fingerprint even
@@ -98,7 +111,8 @@ def apply_scopes(c, result, root, meta_path):
         return result # source mismatch remains fail closed
     meta=json.loads(meta_path.read_text())
     context=rev(['native-scope-context-v2',policy['generation'],meta['source_config_hashes'],meta['exporter_sha256']])
-    graph=KernelClosure(root/'knowledge/host0206/environment.tsv.gz')
+    graph=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',
+                        sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
     signatures={}
     for a0 in c.execute('SELECT * FROM anchors'):
         a=dict(a0);key=('anchor',a['anchor_id']);old=result[key]

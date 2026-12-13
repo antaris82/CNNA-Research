@@ -22,7 +22,10 @@ ROOT = KB.parent
 BASE = KB / 'catalogue.sqlite.gz'
 DB = KB / 'RESEARCH.sqlite'
 EVENTS = KB / 'events'
-CATALOGUE_EVENTS = KB / 'catalogue_events' / 'chatgpt'
+CATALOGUE_ROOT = KB / 'catalogue_events'
+CATALOGUE_EVENTS = CATALOGUE_ROOT / 'chatgpt'  # legacy name: ChatGPT author deltas
+# Owner decision 2026-12-13: Claude maintains integration-related catalogue rows only.
+CATALOGUE_ACTORS = {'chatgpt': None, 'claude': {'module_queue', 'anchors', 'record_anchor_links'}}
 CONFLICT_REPAIRS = KB / 'conflict_repairs'
 PROTECTED_TABLES = {'workflow_initial_revisions','workflow_legacy_changes','workflow_legacy_change_document'}
 META = KB / 'BASELINE.json'
@@ -68,9 +71,11 @@ def table_columns(c):
 
 def catalogue_events():
     events={}
-    for p in sorted(CATALOGUE_EVENTS.glob('*.json')):
+    for p in sorted(CATALOGUE_ROOT.glob('*/*.json')):
         e=json.loads(p.read_text()); eid=e['id']
-        require(eid==p.stem and eid not in events and e['actor']=='chatgpt' and e['schema']==1, f'invalid catalogue event {p}')
+        require(eid==p.stem and eid not in events and e['actor']==p.parent.name and e['actor'] in CATALOGUE_ACTORS and e['schema']==1, f'invalid catalogue event {p}')
+        allowed=CATALOGUE_ACTORS[e['actor']]
+        require(allowed is None or set(e['tables'])<=allowed, f'catalogue tables not permitted for {e["actor"]}: {p}')
         require(e['base_sha256']==json.loads(META.read_text())['catalogue_gzip_sha256'], f'wrong base for {eid}')
         events[eid]=e
     ordered=[];prev=None
@@ -101,10 +106,11 @@ def apply_catalogue(c):
     c.commit()
 
 
-def publish_delta(edited, note, tables_requested):
+def publish_delta(edited, note, tables_requested, actor='chatgpt'):
     # Compare an explicitly edited local DB against the current canonical projection.
     # The editor is responsible for a fresh checkout. Git retains concurrent reviewer events.
     require(edited.is_file() and note.strip(),'edited database and evidence note required')
+    require(actor in CATALOGUE_ACTORS,'unknown catalogue actor')
     with tempfile.TemporaryDirectory(dir=KB) as d:
         p=Path(d)/'canonical.sqlite';unpack(p);old=sqlite3.connect(p);apply_catalogue(old)
         new=sqlite3.connect(f'file:{edited}?mode=ro',uri=True)
@@ -122,9 +128,11 @@ def publish_delta(edited, note, tables_requested):
                 delta[t]={'columns':tc[t],'delete':sorted((list(v) for v in (x-y).elements()),key=canonical),'insert':sorted((list(v) for v in (y-x).elements()),key=canonical)}
         old.close();new.close()
     require(delta,'no catalogue delta')
+    allowed=CATALOGUE_ACTORS[actor]
+    require(allowed is None or set(delta)<=allowed, f'{actor} may only change {sorted(allowed)}; delta touches {sorted(delta)}')
     prev=catalogue_events();require((prev[-1]['id'] if prev else '')==head,'catalogue advanced during editing; reconcile first');eid=uuid.uuid4().hex
-    e=dict(schema=1,id=eid,actor='chatgpt',previous=prev[-1]['id'] if prev else None,base_sha256=json.loads(META.read_text())['catalogue_gzip_sha256'],note=note,tables=delta,created_utc=datetime.now(timezone.utc).isoformat())
-    CATALOGUE_EVENTS.mkdir(parents=True,exist_ok=True);p=CATALOGUE_EVENTS/(eid+'.json');p.write_text(json.dumps(e,ensure_ascii=False,indent=2)+'\n')
+    e=dict(schema=1,id=eid,actor=actor,previous=prev[-1]['id'] if prev else None,base_sha256=json.loads(META.read_text())['catalogue_gzip_sha256'],note=note,tables=delta,created_utc=datetime.now(timezone.utc).isoformat())
+    d=CATALOGUE_ROOT/actor;d.mkdir(parents=True,exist_ok=True);p=d/(eid+'.json');p.write_text(json.dumps(e,ensure_ascii=False,indent=2)+'\n')
     try:rebuild()
     except Exception:p.unlink();raise
     print(p.relative_to(ROOT))
@@ -240,11 +248,18 @@ def replay(c, ent, events):
                 if tasks.transition(ROOT,changes,old,e):
                     history[eid]=e
                     continue
-                allowed = {'chatgpt': {'partial':{'open','needs_triage','partial','resolved_pending_review'},'resolved_pending_review':{'open','partial','needs_triage'},'closed':{'verified'}},'claude':{'verified':{'resolved_pending_review'},'open':{'partial','resolved_pending_review','verified','closed','needs_triage','open'}}}
+                # The integrator (default ChatGPT, as in all pre-2026-12-13 history) may not
+                # verify its own resolution; the other reviewer verifies; the integrator closes.
+                integrator=old.get('integrator') or 'chatgpt'
+                allowed = {'chatgpt': {'partial':{'open','needs_triage','partial','resolved_pending_review'},'resolved_pending_review':{'open','partial','needs_triage'}},'claude':{'open':{'partial','resolved_pending_review','verified','closed','needs_triage','open'}}}
+                other={'chatgpt':'claude','claude':'chatgpt'}[integrator]
+                allowed.setdefault(other,{})['verified']={'resolved_pending_review'}
+                allowed.setdefault(integrator,{})['closed']={'verified'}
+                if integrator=='claude': allowed['chatgpt']['open']={'resolved_pending_review','verified'}
                 require(old['status'] in allowed.get(actor,{}).get(state,set()), f'invalid change transition {actor}: {old["status"]} -> {state}')
                 if state=='resolved_pending_review':
                     require(bool(re.fullmatch(r'[0-9a-f]{64}',e.get('resolution_revision') or '')), 'resolution must name corrected revision or evidence SHA-256')
-                    old['resolution_revision']=e['resolution_revision']
+                    old['resolution_revision']=e['resolution_revision'];old['integrator']=actor
                 if state in ('verified','closed'):
                     require(e.get('resolution_revision')==old['resolution_revision'], 'verification must reference identical resolution')
                 old.update(status=state,latest=eid,note=e['note'])
@@ -370,7 +385,7 @@ def repair_conflict(group_id,replacement_path,note):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
-    sub.add_parser('rebuild');s=sub.add_parser('publish-delta');s.add_argument('edited_database',type=Path);s.add_argument('--note',required=True);s.add_argument('--table',action='append')
+    sub.add_parser('rebuild');s=sub.add_parser('publish-delta');s.add_argument('edited_database',type=Path);s.add_argument('--note',required=True);s.add_argument('--table',action='append');s.add_argument('--actor',choices=sorted(CATALOGUE_ACTORS),default='chatgpt')
     s=sub.add_parser('status');s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id')
     s=sub.add_parser('queue');s.add_argument('--status',default='awaiting_review');s.add_argument('--kind',default='record');s.add_argument('--limit',type=int,default=30)
     s=sub.add_parser('changes');s.add_argument('--status')
@@ -384,7 +399,7 @@ def main():
     a=p.parse_args()
     if a.cmd=='rebuild':rebuild();return
     if a.cmd=='repair-conflict':repair_conflict(a.id,a.replacement,a.note);return
-    if a.cmd=='publish-delta':publish_delta(a.edited_database,a.note,a.table);return
+    if a.cmd=='publish-delta':publish_delta(a.edited_database,a.note,a.table,a.actor);return
     if a.cmd in ('review','change','open-change','followup'):rebuild()
     require(DB.exists(),'run review.py rebuild first')
     c=sqlite3.connect(DB);c.row_factory=sqlite3.Row

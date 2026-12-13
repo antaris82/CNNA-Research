@@ -10,7 +10,7 @@ import sqlite3
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ('description', 'assignee', 'claim_id', 'base_commit', 'claim_baseline',
           'candidate_dir', 'candidate_digest', 'candidate_build_status', 'parent_id',
-          'blocking', 'integration_receipt')
+          'blocking', 'integration_receipt', 'integrator')
 READY = {'isolated_pass', 'no_lean_change'}
 BUILD_STATES = READY | {'not_run', 'failed', 'resource_stop'}
 REPORT_HEADINGS = ('Statement and scope', 'Reuse and dependencies',
@@ -150,10 +150,11 @@ def transition(root, changes, old, e):
             require(actor in {'claude','chatgpt'}, 'reviewer must reopen with reasons')
             old['resolution_revision']=None
         elif prior=='candidate_accepted' and state=='resolved_pending_review':
-            require(actor=='chatgpt','only ChatGPT integrates accepted candidate')
+            # Owner decision 2026-12-13: Claude integrates; ChatGPT's integration remains valid history.
+            require(actor in {'chatgpt','claude'},'only ChatGPT or Claude integrates an accepted candidate')
             h=validate_integration(root,old,e.get('integration_receipt'),e.get('resolution_revision'))
             require(e.get('resolution_revision')==h,'integration receipt digest required')
-            old.update(resolution_revision=h,integration_receipt=e['integration_receipt'])
+            old.update(resolution_revision=h,integration_receipt=e['integration_receipt'],integrator=actor)
         else:
             raise ValueError(f'invalid candidate transition {actor}: {prior} -> {state}')
     else:

@@ -58,5 +58,68 @@ class WorkflowTests(unittest.TestCase):
                 c.close()
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_additive_integration_overlay(self):
+        with tempfile.TemporaryDirectory() as td:
+            header='record\tname\tkind\tmodule\tinternal\tlevelParams\ttypeHash\tvalueHash\ttypeDeps\tvalueDeps\tallTypeDeps\tallValueDeps\n'
+            def row(n,deps,value='3'):
+                return '\t'.join(['C',n,'theorem','M','false','[]','2',value,deps,'',deps,''])+'\n'
+            base=Path(td)/'env.gz'
+            with gzip.open(base,'wt') as f:f.write(header+row('A','B')+row('B',''))
+            add=Path(td)/'environment_added.tsv';add.write_text(header+row('N','A'))
+            g0=identity.KernelClosure(base);g=identity.KernelClosure(base,[add])
+            self.assertEqual(g0.digest('A'),g.digest('A'));self.assertIn('N',g.added)
+            bad=Path(td)/'bad.tsv';bad.write_text(header+row('A','B','9'))
+            with self.assertRaises(ValueError):identity.KernelClosure(base,[bad])
+
+    def test_catalogue_actor_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            old=review.CATALOGUE_ROOT;review.CATALOGUE_ROOT=Path(td)
+            try:
+                base=json.loads(review.META.read_text())['catalogue_gzip_sha256']
+                d=Path(td)/'claude';d.mkdir()
+                e=dict(schema=1,id='c'*32,actor='claude',previous=None,base_sha256=base,note='Synthetic',tables={'records':{'columns':[],'delete':[],'insert':[]}})
+                (d/(e['id']+'.json')).write_text(json.dumps(e))
+                with self.assertRaises(ValueError):review.catalogue_events()
+                e['tables']={'anchors':{'columns':[],'delete':[],'insert':[]}};(d/(e['id']+'.json')).write_text(json.dumps(e))
+                self.assertEqual([x['id'] for x in review.catalogue_events()],[e['id']])
+                (Path(td)/'dot').mkdir();x=dict(e,id='d'*32,actor='dot',previous=e['id']);(Path(td)/'dot'/(x['id']+'.json')).write_text(json.dumps(x))
+                with self.assertRaises(ValueError):review.catalogue_events()
+            finally:review.CATALOGUE_ROOT=old
+
+    def test_integrator_separation(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);oldroot,oldrep=review.ROOT,review.CONFLICT_REPAIRS;review.ROOT=root;review.CONFLICT_REPAIRS=root/'repairs'
+            try:
+                claim='e'*32;cand=root/'candidates'/'CL-1'/claim;cand.mkdir(parents=True)
+                report=''.join(f'## {h}\nSynthetic evidence.\n\n' for h in review.tasks.REPORT_HEADINGS)
+                files={'REPORT.md':report,'X.lean':'theorem x : True := trivial\n','build.log':'ok\n','axioms.log':'ok\n'}
+                for n,t in files.items():(cand/n).write_text(t)
+                h=lambda b:hashlib.sha256(b).hexdigest()
+                m=dict(schema=1,change_id='CL-1',claim_id=claim,base_commit='a'*40,baseline_sha256='a'*64,build_status='isolated_pass',files={n:h(t.encode()) for n,t in files.items()})
+                (cand/'MANIFEST.json').write_text(json.dumps(m));md=h((cand/'MANIFEST.json').read_bytes())
+                ev=root/'knowledge'/'integrations';ev.mkdir(parents=True);(ev/'log.txt').write_text('pass\n')
+                rc=dict(schema=1,change_id='CL-1',candidate_sha256=md,source_commit='b'*40,catalogue_records=['P1'],documentation='Synthetic',build_status='integrated_host_pass',evidence={'knowledge/integrations/log.txt':h(b'pass\n')})
+                rp=ev/(claim+'.json');rp.write_text(json.dumps(rc));rd=h(rp.read_bytes())
+                def ch(i,actor,state,prev,**kw):return dict(id=i*32,type='change',actor=actor,state=state,change_id='CL-1',note='Synthetic',previous=prev,**kw)
+                a=ch('e','dot','in_progress',None,worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
+                b=ch('1','dot','candidate_ready',a['id'],worker_previous=a['id'],claim_id=claim,candidate_dir=f'candidates/CL-1/{claim}',resolution_revision=md)
+                c=ch('2','claude','candidate_verified',b['id'],resolution_revision=md)
+                d=ch('3','chatgpt','candidate_accepted',c['id'],resolution_revision=md)
+                r=ch('4','claude','resolved_pending_review',d['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd)
+                def replay(*extra):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
+                    review.replay(db,{},{x['id']:x for x in (a,b,c,d,r)+extra})
+                    out=db.execute("SELECT status,integrator FROM _review_changes WHERE id='CL-1'").fetchone();db.close();return tuple(out)
+                self.assertEqual(replay(),('resolved_pending_review','claude'))
+                with self.assertRaises(ValueError):replay(ch('5','claude','verified',r['id'],resolution_revision=rd))
+                v=ch('6','chatgpt','verified',r['id'],resolution_revision=rd)
+                self.assertEqual(replay(v),('verified','claude'))
+                with self.assertRaises(ValueError):replay(v,ch('7','chatgpt','closed',v['id'],resolution_revision=rd))
+                self.assertEqual(replay(v,ch('8','claude','closed',v['id'],resolution_revision=rd)),('closed','claude'))
+            finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
+
 
 if __name__=='__main__':unittest.main(verbosity=2)

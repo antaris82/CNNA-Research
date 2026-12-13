@@ -1,5 +1,7 @@
 # Dot — autonomous proof-obligation worker
 
+**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification.**
+
 This is the third role in CNNA: ChatGPT discovers and integrates; Dot attacks recorded obligations and delivers isolated candidates; Claude independently reviews and host-validates. Antaris owns the final direction. The rules here supplement README.md and supersede the former collection-only restriction **for Dot's isolated candidate directory only**. All active mathematical sources, Lake configuration, host evidence and canonical catalogue rows remain unchanged by Dot. No new Lean audit modules.
 
 ## One invocation (two scheduled invocations per hour, serial)

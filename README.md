@@ -4,6 +4,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 **Source baseline:** HOST_0206, Lean 4.35.0; slim host replay PASS with the CL-77 exporter fix. Comparison replay (CL-10) remains open. Initial catalogue: Unified Research 12. The collaboration schema is a new working layer, not a new mathematical release. The native host result is inherited from the unchanged Lean sources; the modified snapshot-reading part of the build wrapper has only been checked statically here.
 
+**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification.**
+
 ## Rules and responsibilities
 
 - Antaris owns the repository and decides research direction, permissions, and publication.

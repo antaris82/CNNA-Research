@@ -1,5 +1,7 @@
 # ChatGPT — research lead, independent counterchecker and integrator
 
+**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification.**
+
 Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and integrates accepted candidates. Dot attacks reserved obligations; Claude independently reviews and host-validates. Do not impersonate either reviewer or manufacture their decisions.
 
 ## Start and priorities

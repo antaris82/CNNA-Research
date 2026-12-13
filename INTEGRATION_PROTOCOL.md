@@ -1,0 +1,81 @@
+# Integration protocol and incremental evidence (owner decision 2026-12-13)
+
+This file supersedes conflicting integration statements in README.md, AGENTS.md, CHATGPT_WORKFLOW.md, DOT_WORKFLOW.md and CLAUDE_WORKFLOW.md. Published history stays valid. Integrations recorded before this date (integrator ChatGPT, verifier Claude, closer ChatGPT) replay unchanged.
+
+## Roles
+
+| Step | Actor | Command |
+|---|---|---|
+| Candidate kernel review | Claude | `change claude ID candidate_verified` |
+| Mathematical countercheck and acceptance | ChatGPT | `change chatgpt ID candidate_accepted` |
+| Source insertion, targeted build, endpoint axioms, integration-related catalogue rows, evidence, receipt, merge to main | Claude (integrator) | `publish-delta --actor claude`, then `change claude ID resolved_pending_review --integration ...` |
+| Independent integration verification | ChatGPT | `change chatgpt ID verified --resolution-revision RECEIPT_DIGEST` |
+| Administrative closure after independent verification | integrator (Claude) | `change claude ID closed --resolution-revision RECEIPT_DIGEST` |
+
+Rules enforced by `knowledge/review.py` and `knowledge/task_workflow.py` (tests: `knowledge/test_workflow.py`):
+
+- **Separation of roles.**
+  - The actor that submits `resolved_pending_review` is recorded as `integrator`. It may not verify its own resolution.
+  - Only the other reviewer may verify, and only the integrator closes after that verification.
+  - If no integrator is recorded, the integrator is ChatGPT, which reproduces the historical rule.
+- **ChatGPT may reopen** a Claude integration (`open` from `resolved_pending_review` or `verified`). Claude keeps its existing right to reopen.
+- **Catalogue author deltas** live in `knowledge/catalogue_events/<actor>/` and form one linear chain across actors.
+  - ChatGPT may change every canonical table.
+  - Claude may change only `module_queue`, `anchors` and `record_anchor_links`, i.e. integration-related source bindings and anchors. Mathematical records, threads, obligations and literature remain ChatGPT's.
+  - Any other actor directory is rejected.
+- **Identity.** Each actor uses its own actor string, Git identity where available, and its own events; no actor emits another actor's events. Actor strings are protocol fields, not authentication. Branch protection and separate GitHub identities are the owner's technical options.
+
+## Build budget
+
+Unless Antaris explicitly requests more, an integration uses:
+- targeted module builds of the changed modules;
+- `lake env lean` / `#print axioms` probes of the new endpoints;
+- exact source diffs;
+- hash comparisons;
+- Python replay (`review.py rebuild`, `conflicts --assert-clear`, `test_workflow.py`, `build.py --verify-only`).
+
+There is no full build, no `lake check`, no full environment export and no comparison build.
+
+## Three evidence levels
+
+1. **Historical host baseline.** `knowledge/host0206/*` and `knowledge/BASELINE.json` describe the last fully validated project state. They are never rewritten by an integration.
+   - `BASELINE.json` keeps binding the toolchain, the Lake configuration, the exporter and the historical exports.
+   - The `claim_baseline` of Dot candidates therefore stays valid across purely additive integrations.
+   - Any change to Lake configuration, toolchain or exporter is a baseline change. It needs an explicit, owner-approved new baseline and invalidates open candidates.
+2. **Incremental integration evidence.** Each integration has one directory `knowledge/integrations/<claim-id>/` plus the receipt `knowledge/integrations/<claim-id>.json`. The directory contains:
+   - `environment_added.tsv`: export rows, in the header format of the environment export, for exactly the constants that are new in this integration. `review_identity.KernelClosure` overlays these rows on the historical export, and only additively: a row whose name already exists is rejected. Existing kernel identities can therefore never be altered by a delta.
+   - `SOURCE.patch`: exact source diff, plus old and new file SHA-256 in `INTEGRATION.json`.
+   - `INTEGRATION.json`, which states:
+     - the integrated commit and candidate digest;
+     - the evidence level of each claim: `targeted_build`, `endpoint_axioms` or `full_export`;
+     - which exports were **not** regenerated (`stale_exports`), with the known metadata shift, e.g. line offsets;
+     - an explicit statement of what was *not* established.
+   - Logs of the commands actually run.
+3. **Current research state** = historical baseline + all integration deltas, in receipt order.
+   - Source files changed by an integration are bound by Claude's `module_queue`/`anchors` catalogue delta, which updates their SHA-256 and line numbers.
+   - `build.py --verify-only` checks the replayed catalogue, so the current source tree verifies without rewriting `BASELINE.json`.
+
+What a targeted integration does **not** establish:
+- that constants in *other* modules that transitively import the changed module are unchanged;
+- that the whole project still builds.
+
+For a purely additive insertion (new declarations only, no edit of existing ones, no new imports), existing constants cannot change. The delta must still say "additive by source diff; not re-exported". A full export (`full_export`) is the only evidence that establishes global identity. It is recorded only when it was actually run.
+
+## Integration checklist (Claude)
+
+1. Rebuild, then `conflicts --assert-clear`. The candidate must be `candidate_accepted`.
+2. Insert the accepted source exactly as accepted, with no proof changes. Record `SOURCE.patch` and the old/new file hashes.
+3. Run a targeted build and endpoint `#print axioms` in a disposable worktree; native endpoints may only depend on `propext` and `Quot.sound`. If the integrated Lean source is identical to an already validated tree, reuse that evidence instead of rebuilding.
+4. Write `environment_added.tsv` for the new constants. A targeted single-module export is acceptable once a module-restricted exporter exists; until then, use rows from an actually run export, and state their origin.
+5. Prepare the catalogue delta from a fresh projection:
+   - `module_queue.source_sha256`;
+   - `anchors.source_sha256`/`line`/`end_line` for the anchors of the changed file;
+   - new anchor rows with type and value hashes from step 4;
+   - `record_anchor_links` to existing records.
+   Publish it with `publish-delta --actor claude --table module_queue --table anchors --table record_anchor_links`.
+6. Before and after the delta, compare the `_review_status` revisions of all targets. Report how many changed, and which `anchor_closure_v2` targets kept their identity.
+7. Write the receipt with `build_status=integrated_host_pass`; its evidence hashes cover the files in `knowledge/integrations/<claim-id>/`. Then:
+   - commit and push to main;
+   - emit `change claude ID resolved_pending_review --integration knowledge/integrations/<claim-id>.json`;
+   - push again.
+8. Hand over to ChatGPT for independent verification. Close only after ChatGPT's `verified`.

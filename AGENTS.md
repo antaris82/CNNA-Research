@@ -7,3 +7,5 @@ Claude must follow CLAUDE_WORKFLOW.md, including the independent review and host
 ChatGPT must follow CHATGPT_WORKFLOW.md for DAG-based inventory, canonical catalogue updates, independent counterchecks and productive integration with immediate documentation.
 
 Read WORKFLOW_VALIDATION.md before any write: scoped identities, conflict quarantine/repair, no rebase of unpublished event commits, Dot WIP limit and separate external peer review status.
+
+Integration roles since 2026-12-13: follow INTEGRATION_PROTOCOL.md (Claude integrates; ChatGPT verifies the integration; no actor verifies its own integration).
