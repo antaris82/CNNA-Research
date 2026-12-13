@@ -1,0 +1,82 @@
+name: CL-79 candidate pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/candidate-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    name: CL-79 isolated Lean and axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate manifest and task
+        run: |
+          python3 knowledge/review.py rebuild
+          python3 - <<'PY'
+          import hashlib, json, sqlite3
+          from pathlib import Path
+          with sqlite3.connect('knowledge/RESEARCH.sqlite') as c:
+              c.row_factory=sqlite3.Row
+              r=c.execute("SELECT * FROM _review_changes WHERE id='CL-79'").fetchone()
+              assert r and r['status'] in ('candidate_ready','candidate_verified','candidate_accepted')
+              assert r['baseline_matches']==1
+              assert r['candidate_dir']=='candidates/CL-79/d8ee61751ab24f10b7a6d03966f3c9fc'
+              p=Path(r['candidate_dir'])/'MANIFEST.json'
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r['candidate_digest']=='03ff0de96af1f85ce822cb3fea8dc01d3576323f6c1cc41c53119174f059b368'
+              m=json.loads(p.read_text())
+              for n,h in m['files'].items():
+                  assert hashlib.sha256((p.parent/n).read_bytes()).hexdigest()==h
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Targeted build and endpoint check
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cnna-evidence"
+          E="$RUNNER_TEMP/cnna-evidence"
+          C=candidates/CL-79/d8ee61751ab24f10b7a6d03966f3c9fc/CarrierDifference.lean
+          git rev-parse HEAD > "$E/commit.txt"
+          sha256sum "$C" "$(dirname "$C")/MANIFEST.json" knowledge/BASELINE.json > "$E/hashes.txt"
+          lean --version | tee "$E/toolchain.log"
+          lake --version | tee -a "$E/toolchain.log"
+          grep -F 'version 4.35.0' "$E/toolchain.log"
+          lake build +Foundation.RealListSums 2>&1 | tee "$E/build.log"
+          lake env lean "$C" 2>&1 | tee "$E/candidate.log"
+          cp "$C" "$RUNNER_TEMP/CL79Probe.lean"
+          printf '\n#print axioms LocalStar.SComplex.sumRL_le_carrier_diff_nonneg\n' >> "$RUNNER_TEMP/CL79Probe.lean"
+          lake env lean "$RUNNER_TEMP/CL79Probe.lean" 2>&1 | tee "$E/axioms.log"
+          python3 - "$E" <<'PY'
+          import pathlib,re,sys,json
+          p=pathlib.Path(sys.argv[1])
+          for n in ('build.log','candidate.log','axioms.log'):
+              s=(p/n).read_text()
+              assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]',s,re.I|re.M), n
+          s=(p/'axioms.log').read_text()
+          m=re.search(r"^'LocalStar\.SComplex\.sumRL_le_carrier_diff_nonneg' depends on axioms: \[([^\]]*)\]\s*$",s,re.M)
+          assert m and set(x.strip() for x in m[1].split(',') if x.strip()) <= {'propext','Quot.sound'},s
+          (p/'result.json').write_text(json.dumps({'change_id':'CL-79','candidate_digest':'03ff0de96af1f85ce822cb3fea8dc01d3576323f6c1cc41c53119174f059b368','technical_status':'ci_isolated_pass','scope':'one endpoint; not integrated host PASS; no peer review conclusion'},indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CL-79-evidence
+          path: ${{ runner.temp }}/cnna-evidence
+          if-no-files-found: warn
+          retention-days: 30
