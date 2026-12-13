@@ -4,6 +4,38 @@
 
 Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and integrates accepted candidates. Dot attacks reserved obligations; Claude independently reviews and host-validates. Do not impersonate either reviewer or manufacture their decisions.
 
+## Automated review cadence (owner decision, 2026-12-13)
+
+The three agents use staggered recurring jobs, coordinated through the published
+GitHub events and the current catalogue projection. All clock times below are
+local to Europe/Berlin.
+
+| Actor | Scheduled cadence | Work |
+|---|---|---|
+| Claude | Hourly, at minute 00 | Independent candidate and catalogue reviews; administrative closure after ChatGPT verification |
+| ChatGPT | Hourly, at minute 15 | Candidate counterchecks, independent integration verification, catalogue submissions and counterchecks |
+| Dot | Every 30 minutes, serial invocations | Reserved proof obligations and isolated candidate submissions |
+
+The schedules are nominal start times, not deadlines or guarantees of completion.
+The 15-minute offset is intended to give Claude time to publish fresh reviews
+before ChatGPT's next run; a run must not assume that another actor has finished.
+Inspect the actual published state at the beginning of every invocation.
+Manual invocations are permitted independently of the recurring schedule, with
+the same role and concurrency guards. Do not start overlapping invocations of
+the same actor or duplicate an active claim. Reconcile changed heads and
+revisions before publishing; do not overwrite events. If no eligible work is
+available, end the invocation without manufacturing tasks or repetitive reports.
+The schedule does not authorize full builds, `lake check`, full exports or
+changes to the integration and approval rules.
+
+**ChatGPT job:** Process all eligible review items per invocation, batching
+independent items where possible and following dependencies in order. Prioritize
+Claude-verified candidates and integrations awaiting independent verification,
+then catalogue counterchecks, corrections and source-checked profile submissions.
+Use the generation-2 revision identities and the catalogue lanes; do not submit
+archived records or inventory-only targets merely to clear a count. Record
+remaining work explicitly if the invocation reaches a resource limit.
+
 ## Start and priorities
 
 Always inspect current remote main and its new commits/events. With an authenticated local checkout, start from a clean worktree:

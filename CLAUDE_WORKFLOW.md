@@ -8,6 +8,38 @@ This section supersedes conflicting responsibility and build instructions below.
 
 ChatGPT retains independent acceptance and the independent integration verification plus ordinary research inventory. Since the backward-compatible protocol adjustment of 2026-12-13 (INTEGRATION_PROTOCOL.md), Claude publishes integration-related catalogue deltas (`publish-delta --actor claude`, only module_queue, anchors, record_anchor_links) and submits `resolved_pending_review` with the receipt itself; ChatGPT verifies; Claude closes only after that verification. Claude never verifies its own integration and never emits another actor's events; all published history is preserved. Do not run Lean builds on GitHub on Claude's behalf. Only targeted optional GitHub checks and Python catalogue checks are allowed. Coordinate with ChatGPT before changing the source epoch or author chain, especially while catalogue work is underway.
 
+## Automated review cadence (owner decision, 2026-12-13)
+
+The three agents use staggered recurring jobs, coordinated through the published
+GitHub events and the current catalogue projection. All clock times below are
+local to Europe/Berlin.
+
+| Actor | Scheduled cadence | Work |
+|---|---|---|
+| Claude | Hourly, at minute 00 | Independent candidate and catalogue reviews; administrative closure after ChatGPT verification |
+| ChatGPT | Hourly, at minute 15 | Candidate counterchecks, independent integration verification, catalogue submissions and counterchecks |
+| Dot | Every 30 minutes, serial invocations | Reserved proof obligations and isolated candidate submissions |
+
+The schedules are nominal start times, not deadlines or guarantees of completion.
+The 15-minute offset is intended to give Claude time to publish fresh reviews
+before ChatGPT's next run; a run must not assume that another actor has finished.
+Inspect the actual published state at the beginning of every invocation.
+Manual invocations are permitted independently of the recurring schedule, with
+the same role and concurrency guards. Do not start overlapping invocations of
+the same actor or duplicate an active claim. Reconcile changed heads and
+revisions before publishing; do not overwrite events. If no eligible work is
+available, end the invocation without manufacturing tasks or repetitive reports.
+The schedule does not authorize full builds, `lake check`, full exports or
+changes to the integration and approval rules.
+
+**Claude job:** Process eligible Dot candidate reviews and submitted mathematical
+profiles, and close integrations only after the independent ChatGPT verification.
+Use the current generation-2 identity and catalogue lanes. Batch independent
+reviews where possible; accepted candidates may be integrated only under the
+existing owner-directed integration protocol and build budget. A scheduled
+review is not authorization for an unrequested full build or automatic
+integration outside that protocol.
+
 ## Start of each session
 
 Use the authenticated repository checkout, with a clean worktree and the pinned toolchain. Pull without rewriting history and reconstruct the current catalogue:
