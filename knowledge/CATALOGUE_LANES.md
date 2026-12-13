@@ -26,3 +26,7 @@ or rewrite the payload simply to display a different status.
 This classification is a projection change only: no canonical record rows,
 historical events, source epochs or review revision digests are changed.
 A separate revision-binding migration is required before bulk resubmission.
+
+## Historical locators
+
+`archive_locators.json` binds recovered archive member paths and SHA-256 hashes to the original locator strings and, for ambiguous group TSVs, exact group IDs. The source is the locally inspected Research08 full ZIP, not a claim that the later Research09 cold archive has identical members. `python3 knowledge/query.py locators` lists unresolved/archived references and working-tree aliases; the record query shows the corresponding provenance. Missing files are not treated as retrieved merely because a historical locator exists. No semantic or review status follows from locator resolution.
