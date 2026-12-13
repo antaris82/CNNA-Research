@@ -52,4 +52,4 @@ An additive integration needs a fresh actual native environment export, exact so
 
 ## Throughput
 
-Initial WIP cap: three candidates in candidate_ready, candidate_verified or candidate_accepted. The CLI refuses a new Dot claim at that limit; existing reserved work may finish. This is a workflow guard, not authenticated server-side authorization. Prioritize review and integration over accumulating candidates. On a stale/empty queue, do not claim new work. The P92 status output now shows linked obligations such as CL-74 even when nonblocking for the narrower analytical record.
+Initial WIP cap: three candidates in candidate_ready, candidate_verified or candidate_accepted (integration_blocked is not counted; see INTEGRATION_PROTOCOL.md). The CLI refuses a new Dot claim at that limit; existing reserved work may finish. This is a workflow guard, not authenticated server-side authorization. Prioritize review and integration over accumulating candidates. On a stale/empty queue, do not claim new work. The P92 status output now shows linked obligations such as CL-74 even when nonblocking for the narrower analytical record.

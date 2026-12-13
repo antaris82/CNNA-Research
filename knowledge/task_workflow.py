@@ -171,8 +171,15 @@ def transition(root, changes, old, e):
     elif state=='candidate_verified':
         require(actor=='claude' and prior=='candidate_ready' and e.get('resolution_revision')==old['candidate_digest'], 'Claude must verify the exact submitted candidate')
     elif state=='candidate_accepted':
-        require(actor=='chatgpt' and prior=='candidate_verified' and e.get('resolution_revision')==old['candidate_digest'], 'ChatGPT must countercheck the exact verified candidate')
-    elif prior in {'candidate_ready','candidate_verified','candidate_accepted','blocked'}:
+        # Re-acceptance after an integration block (owner decision 2026-12-13) binds the same candidate.
+        require(actor=='chatgpt' and prior in {'candidate_verified','integration_blocked'} and e.get('resolution_revision')==old['candidate_digest'], 'ChatGPT must countercheck the exact verified candidate')
+    elif state=='integration_blocked':
+        # Owner decision 2026-12-13: the integrator returns an accepted candidate to ChatGPT when a
+        # gate outside the candidate (baseline/configuration migration, build budget, missing tool)
+        # prevents integration. The mathematical acceptance and the candidate digest are retained.
+        require(actor in {'claude','chatgpt'} and prior=='candidate_accepted' and e.get('resolution_revision')==old['candidate_digest'], 'integration block must bind the exact accepted candidate')
+        require(len((e.get('note') or '').strip())>=40, 'integration block requires the specific gate and requested decision')
+    elif prior in {'candidate_ready','candidate_verified','candidate_accepted','integration_blocked','blocked'}:
         if state=='open':
             require(actor in {'claude','chatgpt'}, 'reviewer must reopen with reasons')
             old['resolution_revision']=None

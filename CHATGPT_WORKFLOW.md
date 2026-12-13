@@ -47,6 +47,7 @@ python3 knowledge/review.py changes --status in_progress
 python3 knowledge/review.py changes --status verified
 python3 knowledge/review.py changes --status candidate_verified
 python3 knowledge/review.py changes --status candidate_accepted
+python3 knowledge/review.py changes --status integration_blocked
 python3 knowledge/review.py queue --kind record --status awaiting_countercheck
 python3 knowledge/review.py changes --status open
 ```

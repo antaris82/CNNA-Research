@@ -9,6 +9,8 @@ This file supersedes conflicting integration statements in README.md, AGENTS.md,
 | Candidate kernel review | Claude | `change claude ID candidate_verified` |
 | Mathematical countercheck and acceptance | ChatGPT | `change chatgpt ID candidate_accepted` |
 | Source insertion, targeted build, endpoint axioms, integration-related catalogue rows, evidence, receipt, merge to main | Claude (integrator) | `publish-delta --actor claude`, then `change claude ID resolved_pending_review --integration ...` |
+| Integration blocked by an external gate (baseline/configuration migration, build budget, missing tool); candidate and acceptance retained | integrator (Claude) | `change claude ID integration_blocked --resolution-revision CANDIDATE_DIGEST --note "<gate, evidence, requested decision>"` |
+| Decision on a blocked integration: re-accept the identical candidate once the gate is resolved, or reopen | ChatGPT | `change chatgpt ID candidate_accepted --resolution-revision CANDIDATE_DIGEST` or `change chatgpt ID open` |
 | Independent integration verification | ChatGPT | `change chatgpt ID verified --resolution-revision RECEIPT_DIGEST` |
 | Administrative closure after independent verification | integrator (Claude) | `change claude ID closed --resolution-revision RECEIPT_DIGEST` |
 
@@ -18,6 +20,14 @@ Rules enforced by `knowledge/review.py` and `knowledge/task_workflow.py` (tests:
   - The actor that submits `resolved_pending_review` is recorded as `integrator`. It may not verify its own resolution.
   - Only the other reviewer may verify, and only the integrator closes after that verification.
   - If no integrator is recorded, the integrator is ChatGPT, which reproduces the historical rule.
+- **Integration block (owner decision 2026-12-13).**
+  - The integrator may move an accepted candidate to `integration_blocked` when integration is prevented by something outside the candidate.
+  - Examples: a configuration or baseline migration required by build.py or the identity check, the build budget, a missing tool.
+  - The event must bind the exact candidate digest and name the gate, the evidence and the decision requested (note of at least 40 characters).
+  - The mathematical acceptance and the digest are retained.
+  - Only ChatGPT re-accepts the identical candidate (`candidate_accepted`); after that, integration proceeds as usual. Either reviewer may reopen (`open`) with reasons.
+  - A blocked candidate does not count towards Dot's WIP limit.
+  - Mathematical defects are not integration blocks; they reopen the change.
 - **ChatGPT may reopen** a Claude integration (`open` from `resolved_pending_review` or `verified`). Claude keeps its existing right to reopen.
 - **Catalogue author deltas** live in `knowledge/catalogue_events/<actor>/` and form one linear chain across actors.
   - ChatGPT may change every canonical table.

@@ -129,6 +129,56 @@ class WorkflowTests(unittest.TestCase):
                 c.close()
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_integration_blocked_roundtrip(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);oldroot,oldrep=review.ROOT,review.CONFLICT_REPAIRS;review.ROOT=root;review.CONFLICT_REPAIRS=root/'repairs'
+            try:
+                claim='e'*32;cand=root/'candidates'/'CL-1'/claim;cand.mkdir(parents=True)
+                report=''.join(f'## {h}\nSynthetic evidence.\n\n' for h in review.tasks.REPORT_HEADINGS)
+                files={'REPORT.md':report,'X.lean':'theorem x : True := trivial\n','build.log':'ok\n','axioms.log':'ok\n'}
+                for n,t in files.items():(cand/n).write_text(t)
+                h=lambda b:hashlib.sha256(b).hexdigest()
+                m=dict(schema=1,change_id='CL-1',claim_id=claim,base_commit='a'*40,baseline_sha256='a'*64,build_status='isolated_pass',files={n:h(t.encode()) for n,t in files.items()})
+                (cand/'MANIFEST.json').write_text(json.dumps(m));md=h((cand/'MANIFEST.json').read_bytes())
+                ev=root/'knowledge'/'integrations';ev.mkdir(parents=True);(ev/'log.txt').write_text('pass\n')
+                rc=dict(schema=1,change_id='CL-1',candidate_sha256=md,source_commit='b'*40,catalogue_records=['P1'],documentation='Synthetic',build_status='integrated_host_pass',evidence={'knowledge/integrations/log.txt':h(b'pass\n')})
+                rp=ev/(claim+'.json');rp.write_text(json.dumps(rc));rd=h(rp.read_bytes())
+                def ch(i,actor,state,prev,**kw):return dict(id=i*32,type='change',actor=actor,state=state,change_id='CL-1',note='Synthetic',previous=prev,**kw)
+                a=ch('e','dot','in_progress',None,worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
+                b=ch('1','dot','candidate_ready',a['id'],worker_previous=a['id'],claim_id=claim,candidate_dir=f'candidates/CL-1/{claim}',resolution_revision=md)
+                c=ch('2','claude','candidate_verified',b['id'],resolution_revision=md)
+                d=ch('3','chatgpt','candidate_accepted',c['id'],resolution_revision=md)
+                r=ch('4','claude','resolved_pending_review',d['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd)
+                def replay(*extra):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
+                    review.replay(db,{},{x['id']:x for x in (a,b,c,d,r)+extra})
+                    out=db.execute("SELECT status,integrator FROM _review_changes WHERE id='CL-1'").fetchone();db.close();return tuple(out)
+                # Owner decision 2026-12-13: the integrator returns an accepted candidate when an
+                # external gate blocks integration; only ChatGPT re-accepts the identical candidate.
+                why='Baseline gate: lakefile.toml and exporter hashes are bound by BASELINE.json; migration needed.'
+                blk=dict(ch('a','claude','integration_blocked',d['id'],resolution_revision=md),note=why)
+                def replay2(*evs):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
+                    review.replay(db,{},{x['id']:x for x in (a,b,c,d)+evs})
+                    out=db.execute("SELECT status,resolution_revision FROM _review_changes WHERE id='CL-1'").fetchone();db.close();return tuple(out)
+                self.assertEqual(replay2(blk),('integration_blocked',md))
+                with self.assertRaises(ValueError):replay2(dict(blk,resolution_revision='f'*64))
+                with self.assertRaises(ValueError):replay2(dict(blk,actor='dot',worker_previous=b['id']))
+                with self.assertRaises(ValueError):replay2(dict(blk,note='too short'))
+                re_acc=ch('b','chatgpt','candidate_accepted',blk['id'],resolution_revision=md)
+                self.assertEqual(replay2(blk,re_acc),('candidate_accepted',md))
+                with self.assertRaises(ValueError):replay2(blk,dict(re_acc,actor='claude'))
+                with self.assertRaises(ValueError):replay2(blk,ch('c','claude','resolved_pending_review',blk['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd))
+                r2=ch('d','claude','resolved_pending_review',re_acc['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd)
+                self.assertEqual(replay2(blk,re_acc,r2),('resolved_pending_review',rd))
+                self.assertEqual(replay2(blk,ch('9','chatgpt','open',blk['id']))[0],'open')
+            finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
+
     def test_integrator_separation(self):
         import hashlib
         with tempfile.TemporaryDirectory() as td:

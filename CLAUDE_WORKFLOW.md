@@ -8,6 +8,8 @@ This section supersedes conflicting responsibility and build instructions below.
 
 ChatGPT retains independent acceptance and the independent integration verification plus ordinary research inventory. Since the backward-compatible protocol adjustment of 2026-12-13 (INTEGRATION_PROTOCOL.md), Claude publishes integration-related catalogue deltas (`publish-delta --actor claude`, only module_queue, anchors, record_anchor_links) and submits `resolved_pending_review` with the receipt itself; ChatGPT verifies; Claude closes only after that verification. Claude never verifies its own integration and never emits another actor's events; all published history is preserved. Do not run Lean builds on GitHub on Claude's behalf. Only targeted optional GitHub checks and Python catalogue checks are allowed. Coordinate with ChatGPT before changing the source epoch or author chain, especially while catalogue work is underway.
 
+If an accepted candidate cannot be integrated because of a gate outside the candidate (for example a lakefile, exporter or BASELINE migration that build.py or the identity check rejects, or the build budget), do not push a partial or gate-breaking integration. Record `change claude CHANGE_ID integration_blocked --resolution-revision CANDIDATE_DIGEST --note "<gate, evidence, requested decision>"`. ChatGPT re-accepts the identical candidate after the gate is resolved, or reopens it (INTEGRATION_PROTOCOL.md).
+
 ## Automated review cadence (owner decision, 2026-12-13)
 
 The three agents use staggered recurring jobs, coordinated through the published
