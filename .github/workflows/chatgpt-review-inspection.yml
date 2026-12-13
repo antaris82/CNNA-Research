@@ -57,12 +57,12 @@ jobs:
           db.execute("update records set text=? where id=?",(p24.replace('independent integration verification pending.','independent integration verification and administrative closure are recorded (CL-26).'),'P24'))
           cols=[x[1] for x in db.execute('pragma table_info(record_anchor_links)')]
           print('LINKCOLS',cols)
-          assert cols==['record_id','anchor_id','role'],cols
+          assert cols==['record_id','anchor_id','role','reference','locator'],cols
           for suffix in ['uDZ_doubleZero','uDZ_mul','mul_uDZ','uDZ_ne_id','comp_uDZ','gInv_gram']:
               aid='LocalStar.FullLie.'+suffix
               a=db.execute('select * from anchors where anchor_id=?',(aid,)).fetchone()
               assert a and sha(a['path'])==a['source_sha256'] and a['type_hash'] and a['value_hash'],aid
-              db.execute('insert into record_anchor_links(record_id,anchor_id,role) values(?,?,?)',('P83',aid,'curated_anchor'))
+              db.execute('insert into record_anchor_links(record_id,anchor_id,role,reference,locator) values(?,?,?,?,?)',('P83',aid,'curated_anchor',aid,a['path']+':'+str(a['line'])))
           # Do not invent duplicate work: these exact endpoints have no existing task in current catalogue.
           assert not any(re.search(r'Schatten|trace.class|Hilbert.Schmidt.*compact|compact.*Hilbert.Schmidt',o['target'],re.I) for o in obs)
           assert not any(re.search(r'so\(4\)|SkewGauge|longitudinal.*(classical|realization)',o['target'],re.I) for o in obs)
