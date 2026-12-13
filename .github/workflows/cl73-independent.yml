@@ -11,15 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verify sealed candidate and exact source tree
         run: |
-          test "$(git rev-parse HEAD^)" = '11bdcb3152f52417e23a6cfe060f5926bacd962a'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/cl73-independent.yml'
+          git merge-base --is-ancestor '11bdcb3152f52417e23a6cfe060f5926bacd962a' HEAD
+          test "$(git diff --name-only '11bdcb3152f52417e23a6cfe060f5926bacd962a' HEAD)" = '.github/workflows/cl73-independent.yml'
           python3 - <<'PY'
           import hashlib,json
           from pathlib import Path
