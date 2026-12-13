@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "change_id": "CL-80",
+  "claim_id": "883f3a088ae5435ea7de0473ff37b808",
+  "integrator": "claude",
+  "candidate": "candidates/CL-80/883f3a088ae5435ea7de0473ff37b808",
+  "candidate_digest": "443cdd490c04062b450e6499ddbd555d34d488ae3dd027fea47a623536c872b7",
+  "catalogue_records": [
+    "DOT:F202",
+    "DOT:F205",
+    "DOT:F212",
+    "DOT:F214"
+  ],
+  "source_change": {
+    "path": "Foundation/Tree/TreeFoundation/AutomorphismCounterexample.lean",
+    "old_sha256": "b26cad6c4663e019ec8120072511c3a8b40e47de4fad483db68034c5c39f845f",
+    "new_sha256": "8959ce2a66d3c0c9831d8a95f68ee5eb7c2cbb170d43bfb403439f5a51deaab2",
+    "patch": "SOURCE.patch",
+    "kind": "additive: one line 'public import Foundation.WordAlgebra' after the existing import, and the candidate body of TreeAutWordMonoid.lean verbatim (both import lines omitted) plus two comment lines inserted before the closing end of the public section; no existing line changed; the 22 existing anchors keep identical source text, ranges shifted by exactly one line",
+    "placement_note": "As proposed in the candidate report. The module did not previously import Foundation.WordAlgebra (the report's 'existing import' is inaccurate); WordAlgebra does not import this module, so no cycle arises; the only dependent is TreeFoundations."
+  },
+  "validated_tree": {
+    "commit": "5db3059",
+    "note": "Targeted build, endpoint probe and scoped export were run on exactly this integration commit (base main 5e93e9a)."
+  },
+  "evidence_levels": {
+    "11 public cl80 declarations": [
+      "targeted_build",
+      "endpoint_axioms: all 'does not depend on any axioms'",
+      "scoped_export"
+    ],
+    "dependents": "TreeFoundations rebuilt in the same targeted build (34 jobs, exit 0, 0 warnings)"
+  },
+  "host_run": {
+    "toolchain": "Lean 4.35.0 (eb6cafb), Lake 5.0.0-src+eb6cafb",
+    "commands": [
+      "lake build +TreeFoundation.AutomorphismCounterexample +TreeFoundations (34 jobs, exit 0; targeted_build.log)",
+      "lake env lean EndpointProbe.lean (#check and #print axioms for the 11 public declarations, exit 0)",
+      "python3 -I tools/export/prepare_scoped.py generate(module TreeFoundation.AutomorphismCounterexample); lake env lean -DmaxRecDepth=20000 on EnvironmentScoped.lean and DeclMetaScoped.lean (exit 0; SCOPED PROJECT AXIOMS PASS: 52 non-audit constants, 0 audit, 0 Classical.choice; 33 declarations)"
+    ],
+    "build_budget": "owner policy cb1108a: no full build, no lake check, no full environment export, no comparison build"
+  },
+  "baseline": {
+    "historical": "knowledge/host0206/*, knowledge/BASELINE.json and the migration ledger unchanged; no configuration file changed (module already registered)",
+    "environment_overlay": "environment_added.tsv: 12 rows (11 public declarations plus one auxiliary match compiler constant); comparison against host0206 plus overlays for this module: 40 old rows identical, 0 missing, 0 changed, no name clash",
+    "stale_exports": "full exports not regenerated; scoped export replaces them for this module"
+  },
+  "catalogue_delta": "knowledge/catalogue_events/claude/04842e009131412a9ed4e980687bd7c8.json",
+  "identity_report": "revision_identity_report.json against the main 5e93e9a projection: 8816 -> 8827 targets (11 new anchors); only module:TreeFoundation.AutomorphismCounterexample changed revision; 0 release_status changes",
+  "peer_review": "not_peer_reviewed"
+}
