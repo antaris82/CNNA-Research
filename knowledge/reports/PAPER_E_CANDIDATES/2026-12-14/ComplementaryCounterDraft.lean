@@ -48,8 +48,10 @@ private theorem ew_complement_input (r a : Q × Q)
   apply add_left_cancel (a := t)
   rw [hsum]
   have h : t+(𝟙+(𝟙+-t)) = 𝟙+𝟙 := by
-    rw [add_comm t,← add_assoc (𝟙 : Q) (𝟙+-t) t]
-    rw [add_assoc,add_comm (𝟙+-t) t,ew_complement_cancel t]
+    calc
+      t+(𝟙+(𝟙+-t)) = 𝟙+(t+(𝟙+-t)) := by
+        rw [← add_assoc,add_comm t 𝟙,add_assoc]
+      _ = 𝟙+𝟙 := by rw [ew_complement_cancel t]
   exact h.symm
 
 theorem ff_ew_parallel_left_below (r a : Q × Q)
