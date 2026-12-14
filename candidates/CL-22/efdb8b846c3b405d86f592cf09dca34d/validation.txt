@@ -1,0 +1,14 @@
+Run from a clean checkout of 28261f061b249eaa2b1728665ba8ebc67f12d1b9 or reservation 00963224d5ce48ddbb91a0f8d054daeacf7a17e9, with Lean 4.35.0/Lake on PATH. The reservation adds only the claim event. Place the candidate outside registered libraries.
+
+candidate_dir=../cl22
+lean --version
+lake --version
+lake build +Phase3_0137.BranchingResolution +Phase3_0053.FiniteDensity +Rootless_Global.G333InfiniteEdgeEnergyIsometry +Rootless_Global.G336ExplicitEdgeExhaustion
+lake env lean "$candidate_dir/CompletedBranching.lean"
+
+cp "$candidate_dir/CompletedBranching.lean" "$candidate_dir/AxiomProbe.lean"
+sed -nE 's/^(private )?(theorem|inductive|abbrev|def) ([A-Za-z0-9_]+).*/\3/p' "$candidate_dir/CompletedBranching.lean" |
+while read -r name; do
+  printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$candidate_dir/AxiomProbe.lean"
+done
+lake env lean "$candidate_dir/AxiomProbe.lean"
