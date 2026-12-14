@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "actor": "chatgpt",
+  "subject": "Independent review of 32-lowercase-hex event ID invariant",
+  "reviewed_commit": "d812329b67c7c3d6638856429b5e0596a1c22fb0",
+  "prior_commit": "7902cd8a84a63d18fb973e9bacf33f624d047868",
+  "decision": "verified",
+  "scope": "Technical workflow only; no Lean or paper approval",
+  "evidence": {
+    "ci": {
+      "run": 49303863283,
+      "conclusion": "success"
+    },
+    "legacy_hashes": {
+      "a754c7f53804cfda6d5f735ef95a12101": "f7b1a5a5d12d77a695fbf44742af15df61444dadb7ec5727c1fe3f4aa2fa32e5",
+      "a754c7f53804cfda6d5f735ef95a12102": "59a06ce02f05563ef146742564a6859b15251bd19cd2291bc210d97fc06ee49f",
+      "a754c7f53804cfda6d5f735ef95a12103": "c913df9415a355df548eef7ab1c02ccbba1269c39d52890985f50d0771bdc40f",
+      "a754c7f53804cfda6d5f735ef95a12104": "31114497219a4abfafc09d4745ce0db9311d7744c04551871de3b998432bc797",
+      "a754c7f53804cfda6d5f735ef95a12105": "da082eb24d9af3dc9d61be58b1e6fa984b9817ccff0612c1f917d1dd44bf8924",
+      "a754c7f53804cfda6d5f735ef95a12201": "527af9c046eeb3ae79748ca6af630a5802b49f5ee427bb424774012bdd3ea099"
+    },
+    "hash_method": "Retrieved exact base64 bytes for all six, independent SHA-256 implementation tested against abc known digest, all matched; Git blob SHAs equal at prior commit; all actors chatgpt.",
+    "isolated_python_probe": "Executed exact read_events body with synthetic hash-bound legacy file: valid reference, six malformed identifiers including trailing newline, legacy mutation rejected. Executed exact leading repair metadata guard: five invalid IDs (including historical 33-hex ID) rejected and valid 32-hex ID accepted. This is not a full CLI repair or full local repository replay.",
+    "source_review": "read_events validates common ingestion; references are not restricted by EVENT_ID. repair_conflict rejects malformed fresh IDs before writing replacement or descriptor. Existing historical events remain immutable; exception rule does not itself enforce existence of every old file or prevent direct push before CI."
+  },
+  "limitations": "No local full checkout/replay; CI is catalogue/static validation, not kernel evidence. Branch protection required to prevent invalid direct pushes rather than detect them afterward. No additional code change required for requested invariant."
+}

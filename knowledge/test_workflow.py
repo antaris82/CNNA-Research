@@ -253,6 +253,40 @@ class WorkflowTests(unittest.TestCase):
                 self.assertTrue((events/'claude'/(first['id']+'.json')).exists())
                 self.assertTrue((events/'claude'/(second['id']+'.json')).exists())
 
+    def test_event_id_invariant(self):
+        # Published event ids are 32 lowercase hex digits; only the six historical 33-hex ChatGPT
+        # events are accepted, bound to actor and exact file bytes, and still usable as references.
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            old=review.EVENTS;review.EVENTS=Path(td)
+            try:
+                def write(actor,eid,**kw):
+                    d=Path(td)/actor;d.mkdir(exist_ok=True)
+                    e=dict(schema=1,id=eid,actor=actor,type='change',state='open',change_id='CL-1',note='Synthetic',**{'previous':None,**kw})
+                    f=d/(eid+'.json');f.write_text(json.dumps(e));return f
+                def clear():
+                    for d in Path(td).iterdir(): shutil.rmtree(d)
+                write('claude','a'*32);self.assertIn('a'*32,review.read_events());clear()
+                for bad in ('a'*31,'a'*33,'A'*32,'g'+'a'*31,'a'*31+'-'):
+                    write('claude',bad)
+                    with self.assertRaises(ValueError):review.read_events()
+                    clear()
+                legacy='a754c7f53804cfda6d5f735ef95a12201'
+                src=review.KB/'events'/'chatgpt'/(legacy+'.json')
+                (Path(td)/'chatgpt').mkdir();shutil.copy(src,Path(td)/'chatgpt'/src.name)
+                write('claude','b'*32,previous=legacy)
+                events=review.read_events();self.assertEqual(events['b'*32]['previous'],legacy)
+                self.assertIn(legacy,forks.dependencies(events['b'*32]))
+                f=Path(td)/'chatgpt'/src.name;f.write_text(f.read_text()+' ')
+                with self.assertRaises(ValueError):review.read_events()
+                clear()
+                write('chatgpt','a754c7f53804cfda6d5f735ef95a12106')
+                with self.assertRaises(ValueError):review.read_events()
+                clear()
+                self.assertEqual(len(review.LEGACY_EVENT_IDS),6)
+                self.assertTrue(all(len(k)==33 and v[0]=='chatgpt' for k,v in review.LEGACY_EVENT_IDS.items()))
+            finally:review.EVENTS=old
+
     def test_additive_integration_overlay(self):
         with tempfile.TemporaryDirectory() as td:
             header='record\tname\tkind\tmodule\tinternal\tlevelParams\ttypeHash\tvalueHash\ttypeDeps\tvalueDeps\tallTypeDeps\tallValueDeps\n'
