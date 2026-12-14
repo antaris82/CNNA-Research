@@ -1,0 +1,85 @@
+name: P84 independent isolated candidate replay
+on:
+  push:
+    branches: ['chatgpt/review-p84-ec1992ba']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c0a883fd9fe12fb9af218f0d99661d7474b59877'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact candidate and source revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "c0a883fd9fe12fb9af218f0d99661d7474b59877"
+          python3 knowledge/review.py rebuild
+          python3 knowledge/review.py conflicts --assert-clear
+          python3 - <<'PY'
+          import hashlib, json, sqlite3
+          from pathlib import Path
+          with sqlite3.connect('knowledge/RESEARCH.sqlite') as c:
+              c.row_factory=sqlite3.Row
+              r=c.execute("SELECT * FROM _review_changes WHERE id='CR-claude-dc75dce9737f4b9d948b9a7593d026b8'").fetchone()
+              assert r and r['status']=='candidate_ready' and r['author']=='claude' and r['baseline_matches']==1
+              p=Path(r['candidate_dir'])/'MANIFEST.json'
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r['candidate_digest']=='ec1992ba615cfcb2d59381d58241153ed407058bbcdf37309881cd705b462834'
+              m=json.loads(p.read_text())
+              for n,h in m['files'].items():
+                  assert hashlib.sha256((p.parent/n).read_bytes()).hexdigest()==h
+              assert hashlib.sha256(Path('knowledge/BASELINE.json').read_bytes()).hexdigest()==m['baseline_sha256']
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Targeted build and independent axiom probes
+        run: |
+          set -euo pipefail
+          C=candidates/CR-claude-dc75dce9737f4b9d948b9a7593d026b8/ff7f0c967a5e469a82b9fe9751d6fe15/GeneralGeneration.lean
+          E="$RUNNER_TEMP/p84-evidence"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/commit.txt"
+          sha256sum "$C" "$(dirname "$C")/MANIFEST.json" knowledge/BASELINE.json | tee "$E/hashes.txt"
+          lean --version | tee "$E/toolchain.log"
+          lake --version | tee -a "$E/toolchain.log"
+          grep -F 'version 4.35.0' "$E/toolchain.log"
+          lake build +LocalStar.ResponsePLieClassification 2>&1 | tee "$E/build.log"
+          lake env lean "$C" 2>&1 | tee "$E/candidate.log"
+          cp "$C" "$RUNNER_TEMP/P84Probe.lean"
+          for name in tauV tauInv tauInv_tauV tauV_tauInv sumC_tauV sumC_tauInv phiR psiE psiE_center_left psiE_center_right phiR_psiE psiE_phiR psiE_mul psiE_add psiE_smul psiE_zero psiE_comm phiR_mul phiR_comm phiR_add phiR_smul phiR_doubleZero psiE_pCarrier delta_shift incVec_tauInv psiE_rI PFamG lieGen_psiE lieGen_PFamG_pCarrier lieGen_PFamG_iff glMap glInv lieGen_PFamG_gl lieGen_PFamG_four; do
+            printf '\n#print axioms LocalStar.PLieG.%s\n' "$name" >> "$RUNNER_TEMP/P84Probe.lean"
+          done
+          lake env lean "$RUNNER_TEMP/P84Probe.lean" 2>&1 | tee "$E/axioms.log"
+          python3 - "$E" <<'PY'
+          import pathlib,re,sys
+          p=pathlib.Path(sys.argv[1])
+          for n in ('build.log','candidate.log','axioms.log'):
+              s=(p/n).read_text()
+              assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]',s,re.I|re.M), n
+          s=(p/'axioms.log').read_text()
+          a=re.findall(r"^'LocalStar\.PLieG\.([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$",s,re.M)
+          assert len(a)==34 and len({n for n,_ in a})==34, a
+          for n,ax in a:
+              assert set(x.strip() for x in ax.split(',') if x.strip()) <= {'propext','Quot.sound'}, (n,ax)
+          print("P84 independent isolated replay PASS: 34 declaration probes; no full build or integration")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P84-independent-evidence
+          path: ${{ runner.temp }}/p84-evidence
+          if-no-files-found: warn
+          retention-days: 30
