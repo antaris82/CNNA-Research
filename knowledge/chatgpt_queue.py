@@ -32,6 +32,19 @@ def snapshot(c, head):
     conflicts = c.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0]
     unbound = c.execute('SELECT count(*) FROM _review_status WHERE source_matches=0').fetchone()[0]
     out('CNNA_GATE', {'conflicts': conflicts, 'unbound': unbound})
+    # Read-only author preflight: exact canonical row schema, head and task inventory.
+    stamp = c.execute('SELECT base_sha256,head FROM _review_catalogue_head').fetchone()
+    out('CNNA_CATALOGUE_HEAD', {'commit': head, **dict(stamp),
+        'proof_obligations_columns': [r['name'] for r in c.execute('PRAGMA table_info(proof_obligations)')]})
+    for r in c.execute("""SELECT p.*, ch.status AS workflow_status,
+        ch.assignee AS workflow_assignee, ch.author AS workflow_author
+        FROM proof_obligations p LEFT JOIN _review_changes ch ON ch.id=p.id
+        ORDER BY p.id"""):
+        out('CNNA_OBLIGATION', dict(r))
+    for r in c.execute("""SELECT ch.id,ch.status,ch.assignee,ch.author,ch.description,ch.note
+        FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id
+        WHERE p.id IS NULL ORDER BY ch.id"""):
+        out('CNNA_CHANGE_INDEX', dict(r))
     # Conflicted targets and stale evidence must never receive inherited approvals.
     profiles = list(c.execute("""SELECT s.*,r.topic,r.text,r.scope,r.literature
         FROM _review_status s JOIN records r ON s.target_kind='record' AND s.target_id=r.id
