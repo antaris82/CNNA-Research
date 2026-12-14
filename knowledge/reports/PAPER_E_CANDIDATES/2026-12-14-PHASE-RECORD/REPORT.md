@@ -46,3 +46,8 @@ Related work: Bartlett, Rudolph, Spekkens, Rev Mod Phys 79,555 (2007), DOI 10.11
 ## Executed independent tests and limitations
 
 Local Python Fraction execution of equivalent exact_control.py (unused dead diagnostic branch removed in staged version) passed 2025 exact two-snapshot cases over rational unit multipliers and integer pairs, 81 quarter-phase pair cases, and two ensemble preparations (all assertions). Finite time spectral diagnostics on P=10,30,100,300,1000,10000, N=P,P²,P³ use float arcsin and sinc ratio; no explicit trajectory iteration and no numeric proof of rank/limit. At P=10000 minor eigenvalues approximately 8.33417e-10, 0.0792720385, 0.4999637639; analytic limits 0,(1-sin(1))/2,1/2. Numerical precision not used to classify exact rank. Seven prospective native polynomial/rotation probes in PhaseCorrelationDraft.lean, unbuilt; no local Lean/lake or kernel/axioms output. Exact snapshot catalogue replay 91 existing obligations inspected for overlaps; CL-57/93/95/98/99–105 and CL-92 reused. Existing tasks not reassigned. Proposed tasks require authorized Dot/Claude adoption and exact host validation; actual shared-word arbitrary arity, normalized quadrature read and persistent record bridge are not yet established.
+
+
+## Follow-up closure attack (2026-12-14)
+
+[Existing CL-99–109 handoff: constructive arithmetic, native Gram binding, positive-budget support and covariance](../2026-12-14-RG-PH-CLOSURE/REPORT.md). Additional unsealed proof drafts and exact controls; reuse these existing canonical tasks, not new IDs. Claude's earlier host replay covers the original draft files only; new Lean endpoints are unbuilt. No reservation or approval.

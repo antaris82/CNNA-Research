@@ -18,3 +18,8 @@ E-W1/W4: feeder isometry and actual trigger/coupling not interchangeable. E-W2: 
 
 ## Executed independent tests
 Local Python Fraction exact_control.py ran 169 feeder input pairs (integer coefficients -6..6, half rational), 4992 integer trace recurrence checks (P=2..40, k=1..128) including nonzero and nonreturn, and six finite nearest-double-tick diagnostics with floating-point arcsin/sin (not proof of exact rank or limit). All assertions passed. At P=10000, wrong weight 2.6424755141e-8, bound 3.9996000133e-8. Two prospective native proofs in ProtectedPhaseReadDraft.lean are unbuilt; no local Lean/lake or kernel/axioms output. Further storage identity, exact trace denominator binding and limit proof must be completed by eligible author. The report and draft are linked to proposed CL-109; prior validated CL-108 is not silently modified.
+
+
+## Follow-up closure attack (2026-12-14)
+
+[Existing CL-99–109 handoff: constructive arithmetic, native Gram binding, positive-budget support and covariance](../2026-12-14-RG-PH-CLOSURE/REPORT.md). Additional unsealed proof drafts and exact controls; reuse these existing canonical tasks, not new IDs. Claude's earlier host replay covers the original draft files only; new Lean endpoints are unbuilt. No reservation or approval.

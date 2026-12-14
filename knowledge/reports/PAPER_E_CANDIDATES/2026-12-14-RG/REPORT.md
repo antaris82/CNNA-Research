@@ -20,3 +20,8 @@ For a binary stream a_n, set x=sum a_n 2^(-n-1), with explicit rational truncati
 
 ## Validation
 RecordResidualDraft.lean is unbuilt; no lean/lake executable or authenticated local clone in container. Five prospective native theorem probes, no asserted axiom result. Potential elaboration/rewriting issues remain. exact_control.py executed locally with Python Fraction: 1986 vectors, 4 iteration comparisons per vector, 49 block cases, all passed. Tests are exact coefficient arithmetic, not actual Haar evolution. The final printed diagnostics convert exact rational powers to float (p=300 n=p^2 underflows; not an exact zero). results.json preserves values. Formalization tasks require eligible Dot/Claude adoption, targeted build and axiom checks. No proof of event realization, physical RG map, logical universal quantifier, or physical action quantum.
+
+
+## Follow-up closure attack (2026-12-14)
+
+[Existing CL-99–109 handoff: constructive arithmetic, native Gram binding, positive-budget support and covariance](../2026-12-14-RG-PH-CLOSURE/REPORT.md). Additional unsealed proof drafts and exact controls; reuse these existing canonical tasks, not new IDs. Claude's earlier host replay covers the original draft files only; new Lean endpoints are unbuilt. No reservation or approval.
