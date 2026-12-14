@@ -123,3 +123,106 @@ All listed FQNs have prefix LocalStar.Rootless. Links point to the fixed source 
 - [GenesisDRPXorBoundary](https://github.com/antaris82/CNNA-Research/blob/2074c50d90ee7526e2fbd5ac6c2032e004865fe2/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean) (blob `8e47a4f0ec773517452b5722ade8bb926655ed74`): `ff_xor_native_truth_table`, `ff_xor_native_context_free_obstruction`, `ff_xor_native_swap_obstruction`, `ff_xor_native_no_monotone_resolution`, `ff_xor_native_energy_monotone_obstruction`.
 - [FoilMultiChannelChart](https://github.com/antaris82/CNNA-Research/blob/2074c50d90ee7526e2fbd5ac6c2032e004865fe2/PHASE_III/Phase3_0202/FoilMultiChannelChart.lean) (blob `70909da0e81746837780c368962911715db9dc80`): `ff_mc_arm_gram`, `ff_mc_chart_pair`, `ff_mc_arm_chart_reads`.
 - [FoilMultiChannelList](https://github.com/antaris82/CNNA-Research/blob/2074c50d90ee7526e2fbd5ac6c2032e004865fe2/PHASE_III/Phase3_0202/FoilMultiChannelList.lean) (blob `0d0590257631d7a0d5d646f4b9ed82dd4f59dd70`): `ff_mc_arm_list_energy`, `ff_mc_arm_list_read`, `ff_mc_sum_energy_excludes_single`.
+
+## 13. Owner-directed research extensions — autonomous formation of an exclusive event (2026-12-14)
+
+The next research objective is not to impose a Born-weighted selector on the already constructed energy channels, but to determine whether the actual response dynamics can generate a persistent exclusive event autonomously. Both a constructive realization and a sharply scoped no-go result are acceptable research outcomes. The nine extensions below belong to E-W1–E-W9; they are not new completed theorems, canonical P/CL identifiers, or permissions to bypass the existing claim/review protocol. A continuous or infinite carrier is a hypothesis to test, not a necessary consequence of the present results.
+
+### Common specification and acceptance conditions
+
+Start on the native carrier and reuse the generated response operations, actual regional cuts, protected packets and named completion. Specify a global state z (including source, detector, shared/exterior degrees of freedom), an admissible preparation class, a fixed autonomous update F on that class and actual local observables r_i. For a discrete trajectory z_n=F^n z_0, define candidate event evidence from the local response and its persistence; for a continuous realization bind the flow and observations to the native operations first. State whether event evidence is a proposition, a decidable finite certificate, or a limiting statement. If an event is a persistent detector mark, distinguish its energy from the entire source-channel energy. A click need not exhaust the source energy.
+
+For any admissible preparation in the claimed single-event class, the desired endpoint must separately establish:
+
+- At most one: no two distinct channels acquire persistent event records from the same preparation.
+- At least one: a finite witness or a precisely stated limiting event exists; do not infer existence from exclusion. Include dark inputs, no-capture cases, nontermination, simultaneous threshold crossings and ties as explicit scope or counterexamples.
+- Persistence: the recorded label is unchanged by later allowed evolution over the claimed horizon, with its actual local energy/readout condition.
+- Conservation and autonomy: derive the global energy ledger and any compensating exterior overlap; no externally selected operator schedule, hidden winner label, prescribed per-event reset, or unproved autonomous quotient.
+- Calibration and robustness: recover the two axis cases, analyze nonzero superpositions, balanced and signed inputs, perturbations and channel permutations. Separate actual microscopic asymmetry from a priority rule. State if conclusions are universal, generic under a proved notion of genericity, or conditional on a named preparation.
+
+A proof for an arbitrary chosen nonlinear map, threshold selector or stochastic kernel is a comparison/foil unless its structure and parameters are independently derived from native data. Do not equate autonomous dynamics with nonlinearity. Fixed global linear evolution can generate nontrivial local trajectories, but a fixed final linear read with axis calibration still obeys the additive obstruction even on an infinite-dimensional carrier.
+
+### E-W1 — Shared resource and actual interaction geometry
+
+**Open investigation.** Construct or exclude a genuinely shared, finite-capacity resource within the actual response geometry, fed by both calibrated channels. Determine the accessible and exterior subspaces and derive a capacity/energy balance from the existing pairing/projection laws. Test whether a first local change depletes or redistributes the same accessible resource for the other channel. Do not begin with a resource consisting of an exclusive token or with a preselected winner. Reuse ff_drp_reservoir_confined_orthogonal_balance, ff_drp_reservoir_confined_no_depletion, ff_drp_complete_depletion_leakage, ff_foil_race_cells_total_energy, ff_foil_cell_reflect_cross and ff_foil_fresh_prefix_budget. Examine frozen versus fresh exterior modes and compensating overlap; a shared energy bound is not yet a shared interaction.
+
+Target: explicit source-to-resource-to-register maps and a conserved ledger for the *same* evolution on single-axis and superposed inputs, or a counterexample/no-go for a specified class. Test confinement, orthogonality, fixed ready states, zero resource and replenishment. Depends on E-W1's existing calibrated gain and E-W2's actual reads.
+
+### E-W2 — Global versus regional autonomy and hidden information
+
+**Open investigation.** Identify the minimal actual state/read extension that supports autonomous evolution of the coupled interaction. For a proposed read R, prove or refute fibre stability R(x)=R(y) implies R(Fx)=R(Fy) on the admissible class. If it holds, derive the induced step on the image; if not, exhibit explicit same-read/different-future witnesses and identify their missing degrees of freedom. Reuse ff_foil_autonomy_fibre, ff_foil_autonomy_section_iff, ff_foil_autonomy_read_no_factor, ff_drp_sibling_noncross_blind and P57/P112. Compare finite retained reservoir coordinates with tracked exterior tails and compatible continuum realization. No assumption of tensor separability, arbitrary closure or physical Markovianity. Existing CL-50/51 concern narrower actual CP/instrument bridges; link only their exact scope, not the new interaction as already solved.
+
+Target: a native autonomous state/quotient construction with exact read identities, or a fibre counterexample with a precisely stated obstruction and next candidate enlargement.
+
+### E-W3 — Resource budget, normalization and exclusive capacity
+
+**Required proof for the proposed completed normalization claim.** Retain section 3: strict denominator positivity, native inverse/cancellation, completeness, zero-energy exclusion and finite-list counterpart E-W9. Search exact endpoints before opening a canonical task.
+
+**Open investigation.** Derive from the shared interaction a budget and actual event certificate sufficient to imply at most one event. For example, if persistent independent marks require more than half of a conserved accessible capacity each, prove the capacity inequality on all allowed states before inferring exclusion. The threshold/cost is a testable premise until independently derived; do not choose it to obtain XOR. The existing ff_foil_race_no_double_before_total and ff_foil_race_not_both_below_at_total are conditional scalar inequalities, not a proof of first crossing, no ties, or liveness. Reuse ff_foil_fresh_total_bound and actual cell energy identities. Account for residual energy, replenishment and repeated trials.
+
+Target: an actual invariant or sharp obstruction to a resource-only exclusion proof; report separately whether zero, one or multiple events remain possible. Keep normalized source energy fractions distinct from event energy costs and rates.
+
+### E-W4 — Autonomous suppression and response feedback
+
+**Open investigation.** Test whether the event-generating local interaction changes the available coupling to other channels autonomously, without a postulated nonlinear selector. Start with the generated cell reflections, native ready/armed release and protected feeder maps; check the relevant response algebra and the affine-response obstruction ff_affine_response_product_gain_zero / ff_affine_native_bank_head_no_go. Derive a common update for source and detector, with any state-dependent effective behavior explained by the actual global or reduced dynamics. Check that the update for one axis is not a different externally selected word than for the other axis.
+
+Target: a persistent event set for each channel and an invariant that precludes later competing records from the same preparation, or a no-go showing that the actual update remains in the calibrated linear class. Distinguish suppression of further event certificates from suppression of all competing amplitudes. Reuse CL-50 and CL-53 only for their exact reduction/leakage statements. Do not assume nonlinear feedback is necessary or sufficient in advance.
+
+### E-W5 — Existence, exclusivity and persistent first event
+
+**Open investigation; central decision gate.** Compose E-W1–W4 on one actual interaction, not merely on separate models with matching symbols. Use the existing phase-ready/armed and protected-feed results to derive or refute a first event and a stable mark. Formulate explicit predicate Event_i(z_0,n) for evidence at the named step, distinguish first hit from an ongoing old mark, and prove at most one across the entire trial history (not only at one time). Independently prove existence on the admissible non-dark preparation class, including the balanced case. If existence is only asymptotic, distinguish approach to a register from a finite registered event; if a clock or stopping rule is used, derive it rather than selecting a winning channel externally. A simultaneous first hit is a separate case, not an automatic priority choice.
+
+Target: a theorem with existence, uniqueness, persistence, calibration and energy ledger, or a counterexample for each failed condition. Reuse ff_drp_phase_release_round_armed, ff_drp_phase_release_round_old, ff_foil_feeder_protected and ff_drp_calibrated_both_permanent. The old linear nonexclusivity theorem must remain valid; a positive result must explicitly identify which of its hypotheses or output predicates changes.
+
+### E-W6 — Emergent statistical law and identifiability
+
+**Open investigation, downstream of E-W5.** First derive the deterministic count identities for the actual event certificates over repeated preparations or a sustained source, including reset/renewal, simultaneous events and no-event counts. Let N_i(N) count distinct events of label i over N eligible trials and M(N) count eligible events; prove the appropriate denominator convention and ledger before discussing limiting relative frequencies. For a source with no capture loss, the proposed target N_i(N)/N -> E_i/E_total is meaningful only on a specified preparation/trajectory class and with a proved convergence notion. Otherwise distinguish conditional frequencies given capture from unconditional rates per time. For stationary rates, separately define elapsed time and intensity. A stochastic statement requires an independently justified ensemble/measure or ergodic law on actual hidden states; specifying a uniform seed, a Born-distributed initial condition, a proportional hazard or an independent reset is an additional model hypothesis, not a derivation.
+
+Reuse GenesisDRPCountBridge, GenesisDRPSerialCounter, GenesisDRPBatchCount, ff_drp_parallel_count_balance, ff_drp_residue_pair_same_marginal_lists, ff_drp_residue_pair_joint_control, ff_arc_native_harmonic_prefix and ff_arc_common_frequency_dot_fixed. Compare CL-57 only for the existing rotation/equidistribution scope; common frequencies do not imply mixing or independence. Test deterministic resonances, correlated seeds, unequal flux, varying observation windows and quadratic-moment-equivalent ensembles. Seek a proved discrepancy bound, limiting mean rates, and joint counting law as separate endpoints, or show these are underdetermined even given the full proposed event dynamics. Do not conflate mean energy equality with a frequency theorem. No collapse/MC claim.
+
+### E-W7 — Continuous dynamics, discontinuous outcomes and limiting selection
+
+**Open investigation.** Transfer the actual native source/response/observable family to a named compatible continuum carrier with explicit continuity, domain, approximation and tail-modulus assumptions. Compare the finite discrete, completion and infinite-time limits; prove which limits commute with regional projection and record evidence. The following elementary comparison obstruction is a proof target for a bound realization: on a connected preparation space, an everywhere-defined continuous map into the finite discrete label set is constant. Equivalently a continuous map into two disjoint open-and-closed event classes cannot realize both labels on a connected image. Exact positive exclusive records with a continuous two-energy read provide such relatively open classes if their union covers the image. Verify connectedness and continuity in the actual topology before invoking this argument; arbitrary constructive scalar topology is not silently identified with classical connectedness.
+
+Test whether a nonuniform/asymptotic limit, state-dependent first-hit time, threshold boundary or restricted/disconnected admissible state class can evade the comparison obstruction. Continuous evolution can admit discontinuous event labels; the statement is not a no-go for continuous dynamics itself. Examine the native E-W7 sharp energy-distance bound and finite-prefix evidence restrictions. Do not assume the exclusive targets are attracting basins: an isometry preserves distances; prove convergence or loss of local distinguishability in the correct topology instead. Derive boundaries, stability and tie behavior, or a conditional no-go on the actual carrier.
+
+Target: a precise continuum-bound theorem, a counterexample, or an explicit missing native-to-classical bridge. Test a finite-dimensional autonomous countermodel first; necessity of infinitely many degrees of freedom would require excluding the specified finite class, not merely finding a continuous model.
+
+### E-W8 — No-go classification, logical strength and possible escape
+
+**Open investigation.** Organize a hypothesis lattice for additive/affine evolution, fixed final projections, swap covariance, context-free predicates, monotone resolution, finite certificate access, connectedness and continuity. For each existing no-go, record the exact input class, observable, quantifier and conclusion, then test the minimal change permitted by the actual response algebra. Reuse GenesisDRPExclusiveRecord, GenesisDRPXorBoundary, GenesisDRPRecordLogic, GenesisFoilSelectionNoGo, GenesisFoilAutonomy and GenesisDRPAffineResponse. Separate constructive WLPO/MP/LPO (and CL-43's exact LLPO scope if needed) from physical determinism and from algorithmic termination. Do not use a nonconstructive existence proof as a finite observable event. Investigate robust positive-margin events versus exact darkness, including boundary preparations.
+
+Target: a source-bound no-go/escape matrix with proved counterexamples and exact positive realizations where possible; no universal DRP no-go unless its actual quantified class is proved. A priority selector, externally sampled label, state-dependent operator chosen by the target or postselection may serve as a foil but not a derived solution. E-W5 and W7 can feed new hypotheses back into this matrix.
+
+### E-W9 — Many-channel autonomous competition
+
+**Open investigation.** Extend the actual duplicate-free normalized arm/list construction to three channels first, then arbitrary inhabited finite lists under their arity bounds. Use ff_mc_arm_list_energy/read, ff_mc_native_sweep_invariant, ff_mc_native_target_exclusion, ff_foil_cell_reflect_spectator and ff_foil_feeder_protected as separate building blocks, not as evidence of a shared persistent n-register system. Preserve the actual orthogonal readouts, test a common resource and the total ledger, prove at-most-one, liveness and persistence independently. Test equal-weight symmetric inputs, ties, zero/empty/singleton lists, spectator leakage, collective-mode cancellation, all permutations and sweep resonances. The unweighted coefficient sum is not assumed to be invariant under native sweeps; use the actual invariant axis. A two-channel proof is not an n-channel induction without a composition/compatibility theorem.
+
+Target: a concrete three-channel positive realization or scoped counterexample, then an exact finite-list generalization if justified, plus normalized-energy ratios on their positive denominator domain. Only after E-W6 can a many-channel frequency law be considered. Do not identify arms with the complete calibrated persistent two-register writer.
+
+### Dependency order and stop criteria
+
+First complete source/anchor inventory and E-W3's normalization binding; then E-W1/E-W2 (shared geometry and state autonomy), E-W3/E-W4 (budget and feedback), E-W5 (actual exclusivity). In parallel E-W7/E-W8 examine continuum and structural obstructions; E-W9 tests three-arm compatibility early, before claiming generalization. E-W6's statistical target is downstream of actual event definition and liveness. A conditional negative theorem or reproducible counterexample is productive; stop the excluded branch rather than changing the specification without notice. Do not prioritize an imposed frequency fit over the event-existence proof.
+
+The E-W labels are manuscript navigation only. Register new mathematical claims and required proofs with exact source-bound canonical rows after fresh replay; link existing CL-13/13a (real drain), CL-43 (LLPO), CL-50–53 (reduction/instrument/discrimination/leakage), CL-57 (rotation frequency comparison) only when their actual current task targets match. Existing narrower released results must not be blocked by these stronger research extensions; any newly asserted unproved result requires its own revision-bound proof obligation. No reserved task is reassigned. Claude reviews the exact claims; ChatGPT counterchecks; Dot/Claude may attack newly registered unreserved obligations according to the current role protocol. These research specifications are not automatic scheduler reservations.
+
+### Reuse audit for section 13
+
+The following additional source files were located at the inspected snapshot e0c71ddf34dc07980752b50bad3c434ee2c811b0; the displayed declaration names and selected race-budget, feeder and autonomy signatures were inspected. The exact source and kernel dependencies must still be bound during canonical registration. No new Lean execution, independent review, exhaustive catalogue replay or literature validation is claimed for these proposed research targets.
+
+| Source module | Git blob SHA-1 |
+|---|---|
+| GenesisDRPReservoirObstruction (0185) | 4153d77f9dec93284f3f7c1b07ac73434376a9e0 |
+| GenesisDRPReadyCapacity (0185) | 2781d3fcc3a720d20ba17dff4ea9c13b36e7a994 |
+| GenesisDRPPhaseRelease (0185) | 8c90670edf19a29c50775ab9f5069383ef1226d7 |
+| GenesisFoilResidualRace (0190) | 3a1591e1cf3eebd6e6f5e95b6c740347722f048c |
+| GenesisFoilCellMixing (0191) | a8d5f1d596cd6ae3a1a5549126bc08da24e4a5ff |
+| GenesisFoilRaceBudget (0191) | ff2819c4dcd00701151d67e447effd16191364df |
+| GenesisFoilExteriorBudget (0192) | b85b8200daf653fba161d7ecad1c2808e8b03c1f |
+| GenesisDRPAffineResponse (0197) | 7266ae48436a2bbe5c6944dec095f24a68dc9365 |
+| GenesisFoilAutonomy (0198) | 09459372bf184a719ffbc2eadad84abf4e7ac0f0 |
+| GenesisDRPPhaseMeasure (0198) | 8ac36096fb89ccbeec3288ec792c481b06b1ee36 |
+| FoilProtectedFeeder (0201) | 9807e31a3ceca75483c4d481971e0b102c58db0f |
+| FoilMultiChannelCycle (0202) | 1708ecf3368cb481635aa1755d97e3393196a0e2 |
+| GenesisDRPResidualCoupling (0206) | e7f69371a24913db6bc83a0889e7cec8afce71f1 |
+
