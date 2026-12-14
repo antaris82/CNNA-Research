@@ -1,0 +1,10 @@
+CL-31 candidate build log (Claude, 2026-12-14T13:03:49Z)
+host commit df94a313694428d6edd57c131d3477e2317ae4fa ; claim base 4c6608416ed03211b5a0e2a0b5a514e032639462 ; leanprover/lean4:v4.35.0
+sha256 22c619f5cf276f3db2b000ba41659f939fc03c2e610d0f48993fbd5f300a5fb1  DtNPerturbation.lean
+$ lake build +Rootless_Global.G741LabelledDtNReconstruction -> Build completed successfully (319 jobs), exit 0
+$ lake env bash -c "export LEAN_PATH=<tmpdir>:$LEAN_PATH; lean -R <tmpdir> -o <tmpdir>/DtNPerturbation.olean <tmpdir>/DtNPerturbation.lean" -> exit 0, no warnings, no errors
+$ lake env lean Probe.lean (#print axioms, 12 declarations) -> exit 0, see axioms.log
+negative control 1: perturbation bound with (Dd + 1) instead of (2 Dd + 1) -> rejected (errors)
+negative control 2: reversed inequality in c31_green_le_distance -> rejected (errors)
+independent numeric control (numpy, own code): 400 random unit-edge trees, 2000 noisy reduced DtN matrices with entrywise noise < 1/(r^2 D (2D+1)); 0 rounding failures, max |Ghat - G| observed 0.4924
+no full build, no lake check, no export (build budget)
