@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(realpath "${1:?pass the clean Lean checkout}")"
+src="$(realpath "${2:?pass the sealed candidate directory}")"
+out="$(realpath -m "${3:?pass a separate evidence output directory}")"
+mkdir -p "$out"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$repo"
+modules=(NativeRingTactic ThreeSevenNonsquare FiniteCompositionCore SkewSixCertificate SkewObstruction ActualCompositionGram)
+for mod in "${modules[@]}"; do cp "$src/$mod.lean" "$tmp/$mod.lean"; done
+cp "$src/AxiomProbe.lean.txt" "$tmp/Probe.lean"
+
+run() {
+  printf '+ '
+  printf '%q ' "$@"
+  printf '\n'
+  local e=0
+  "$@" || e=$?
+  printf 'exit=%s\n' "$e"
+  return "$e"
+}
+
+{
+  run git rev-parse HEAD
+  run lean --version
+  run lake --version
+  run cat lean-toolchain
+  run sha256sum "$tmp/"*.lean
+  run lake build +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockPairing +Phase3_0100.RankBlockSpan +Phase3_0137.TwoNonSquare +LocalStar.NeighbourShell
+  export LEAN_PATH="$tmp${LEAN_PATH:+:$LEAN_PATH}"
+  for mod in "${modules[@]}"; do
+    run lake env lean --root="$tmp" -o "$tmp/$mod.olean" "$tmp/$mod.lean"
+  done
+} >"$out/build.log" 2>&1
+
+{
+  run lake env lean --root="$tmp" "$tmp/Probe.lean"
+  printf 'probe_commands=%s\n' "$(grep -c '^#print axioms ' "$tmp/Probe.lean")"
+} >"$out/axioms.log" 2>&1
+
+python3 - "$out/axioms.log" "$tmp/Probe.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+probe=open(sys.argv[2]).read()
+reported=re.findall(r"^'[^']+' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",log,re.M)
+want=probe.count('#print axioms ')
+assert len(reported)==want,(len(reported),want)
+for text in reported:
+    names={x.strip() for x in text.split(',') if x.strip()}
+    assert names <= {'propext','Quot.sound'},names
+print(f'{want} declarations, allowed native axioms only')
+PY
