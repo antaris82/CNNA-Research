@@ -1,0 +1,10 @@
+set -eu
+candidate=$(cd "${1:?candidate directory}" && pwd)
+root=$(git -C "$candidate" rev-parse --show-toplevel)
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+cd "$root"
+lean --version
+lake build +Foundation.Algebra
+cp "$candidate/statement_probe.txt" "$run/StatementProbe.lean"
+lake env lean --root="$run" "$run/StatementProbe.lean"
