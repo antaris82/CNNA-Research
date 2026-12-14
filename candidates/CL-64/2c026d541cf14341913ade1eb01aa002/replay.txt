@@ -1,0 +1,13 @@
+Run from repository root with Lean 4.35.0 selected:
+ROOT=$(pwd)
+D="$ROOT/candidates/CL-64/2c026d541cf14341913ade1eb01aa002"
+OUT=$(mktemp -d)
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+lake build +Mathlib.Analysis.Normed.Lp.lpSpace +Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv +Mathlib.Analysis.SpecialFunctions.Complex.Circle +Bridge.ExactScalarPorts LocalStar/+Phase3_0100.CompletedGroup LocalStar/+Phase3_0093.WaveClosedDifference
+lake build +Bridge.InverseHaar.InverseHaarNativeBinding
+export LEAN_PATH="$OUT:$(lake env printenv LEAN_PATH)"
+for m in CayleyBound Dyadic Diagonal Sharp ActualModes ActualCore ActualCompletion IdentifiedFlow; do
+    lean --root="$D" -o "$OUT/$m.olean" "$D/$m.lean" || exit
+done
+lean --root="$D" "$D/Axioms.lean"
+python "$D/countercheck.py"
