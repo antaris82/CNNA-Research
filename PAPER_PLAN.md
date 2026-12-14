@@ -47,6 +47,8 @@ The historical thread IDs and Claude's v0.17 sections are navigation aids, not t
 
 Owner-directed follow-up: section 13 of the linked chain specifies research extensions for E-W1–E-W9, with shared-resource geometry, actual state autonomy, capacity, feedback, liveness/exclusivity, emergent counts, continuum boundaries, scoped no-go classification and multi-channel competition. Prioritize actual event existence and persistence before a statistical law. Reuse existing obligations by exact scope; register missing claims and required proofs through the canonical catalogue. These open extensions are not manuscript releases and do not invalidate narrower proved profiles.
 
+Section 14 restores the temporal-weight/phase-clock and nested detector (inverse-Galton) investigation as a cross-chain component of all nine units. It explicitly reuses the native lag counterexamples and Phase 3.0203 layered energy conservation, distinguishes the compatible classical clock from actual event timing, and tests native symmetric rotation drift against conditional absorption models. Register the existing native theorems and separately scoped missing endpoints through the canonical workflow.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
