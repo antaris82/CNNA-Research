@@ -1,0 +1,544 @@
+diff --git a/PHASE_III/Phase3_0207/CylinderImplicitOrder.lean b/PHASE_III/Phase3_0207/CylinderImplicitOrder.lean
+new file mode 100644
+index 0000000..8dace18
+--- /dev/null
++++ b/PHASE_III/Phase3_0207/CylinderImplicitOrder.lean
+@@ -0,0 +1,258 @@
++import Rootless_Global.G721HaarImplicitDynamics
++import Rootless_Global.G605HaarResponseIndicatorMatrix
++-- CL-35 (claim 3fad769547dc48c5a1f33f8c591dcf79): accepted candidate CylinderImplicitOrder.lean, body verbatim.
++
++open CSR CRing TField TOField ListOps
++
++namespace LocalStar.Rootless
++
++open Energy FTree Ground
++
++private theorem cl35_add_nonnegative {a b : QStar} (ha : 𝟘 ≤ a) (hb : 𝟘 ≤ b) : 𝟘 ≤ a+b := by
++  have hh := add_le_add ha hb
++  rwa [zero_add] at hh
++
++private theorem cl35Lift_cons (q n : TreeN) (f : OmegaCylinderLevelData q n)
++    (w : OmegaCylinderLevel q (TreeN.succ n)) :
++    ∃ v : OmegaCylinderLevel q n, omegaCylinderLevelLift q n f w = f v := by
++  obtain ⟨w, hw⟩ := w
++  cases w with
++  | nil => cases hw
++  | cons c v =>
++    have hv : Word.depth v = n := congrArg List.tail hw
++    exact ⟨⟨v,hv⟩, by
++      change omegaCylinderLevelExtend q n f v = f ⟨v,hv⟩
++      unfold omegaCylinderLevelExtend
++      rw [dite_eq_left hv]⟩
++
++private theorem cl35Lift_add (q n : TreeN) (f g : OmegaCylinderLevelData q n) :
++    omegaCylinderLevelLift q n (fun w => f w + g w) =
++      fun w => omegaCylinderLevelLift q n f w + omegaCylinderLevelLift q n g w := by
++  unfold omegaCylinderLevelLift
++  rw [omegaCylinderLevelExtend_add]
++  rfl
++
++private theorem cl35Lift_nonneg (q n : TreeN) (f : OmegaCylinderLevelData q n)
++    (hf : ∀ w, 𝟘 ≤ f w) (w : OmegaCylinderLevel q (TreeN.succ n)) :
++    𝟘 ≤ omegaCylinderLevelLift q n f w := by
++  obtain ⟨v,h⟩ := cl35Lift_cons q n f w
++  rw [h]
++  exact hf v
++
++private theorem cl35Mean_nonneg (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (f : OmegaCylinderLevelData q (TreeN.succ n)) (hf : ∀ w, 𝟘 ≤ f w) (v : OmegaCylinderLevel q n) :
++    𝟘 ≤ omegaCylinderLevelMean q n f v := by
++  change 𝟘 ≤ inv (natCast q) * FinSum.sumC q (fun c =>
++    omegaCylinderLevelExtend q (TreeN.succ n) f (c::v.val))
++  apply mul_nonneg (le_of_lt (inv_pos hq))
++  apply LocalStar.sumC_nonneg q _
++  intro c
++  have he : Word.depth (c::v.val) = TreeN.succ n := congrArg TreeN.succ v.property
++  unfold omegaCylinderLevelExtend
++  rw [dite_eq_left he]
++  exact hf _
++
++private theorem cl35Mean_const (q n : TreeN) (hq : (𝟘 : QStar) < natCast q) (a : QStar) :
++    omegaCylinderLevelMean q n (fun _ => a) = fun _ => a := by
++  funext v
++  change inv (natCast q) * FinSum.sumC q (fun c =>
++    omegaCylinderLevelExtend q (TreeN.succ n) (fun _ => a) (c::v.val)) = a
++  have hh : FinSum.sumC q (fun c => omegaCylinderLevelExtend q (TreeN.succ n) (fun _ => a) (c::v.val)) =
++      FinSum.sumC q (fun _ => a) := by
++    apply FinSum.sumC_congr
++    intro c
++    have he : Word.depth (c::v.val) = TreeN.succ n := congrArg TreeN.succ v.property
++    unfold omegaCylinderLevelExtend
++    rw [dite_eq_left he]
++  rw [hh, LocalStar.sumC_const, ← mul_assoc, inv_mul_cancel' (ne_zero_of_pos hq), one_mul]
++
++def cl35CylinderMultiplier (q : TreeN) (ρ : TreeN → QStar) :
++    (n : TreeN) → OmegaCylinderLevelData q n → OmegaCylinderLevelData q n
++  | [], f => fun w => ρ [] * f w
++  | _::n, f => omegaCylinderLevelSynth q n (cl35CylinderMultiplier q ρ n (omegaCylinderLevelMean q n f))
++      (fun w => ρ (TreeN.succ n) * omegaCylinderLevelDetail q n f w)
++
++def cl35CylinderRemainder (q : TreeN) (ρ : TreeN → QStar) :
++    (n : TreeN) → OmegaCylinderLevelData q n → OmegaCylinderLevelData q n
++  | [], _ => fun _ => 𝟘
++  | _::n, f =>
++    let m := omegaCylinderLevelMean q n f
++    omegaCylinderLevelLift q n (fun w => cl35CylinderRemainder q ρ n m w +
++      (ρ n + -ρ (TreeN.succ n)) * m w)
++
++theorem cl35_cylinder_mixture (q : TreeN) (ρ : TreeN → QStar) (n : TreeN)
++    (f : OmegaCylinderLevelData q n) :
++    cl35CylinderMultiplier q ρ n f =
++      fun w => ρ n * f w + cl35CylinderRemainder q ρ n f w := by
++  induction n with
++  | nil =>
++    funext w
++    change ρ [] * f w = ρ [] * f w + 𝟘
++    rw [add_zero]
++  | cons c n ih =>
++    cases c
++    let m := omegaCylinderLevelMean q n f
++    change omegaCylinderLevelSynth q n (cl35CylinderMultiplier q ρ n m)
++      (fun w => ρ (TreeN.succ n) * omegaCylinderLevelDetail q n f w) = _
++    rw [ih m]
++    funext w
++    let d := cl35CylinderRemainder q ρ n m
++    let L := omegaCylinderLevelLift q n
++    change L (fun v => ρ n * m v + d v) w +
++        ρ (TreeN.succ n) * (f w + -L m w) =
++      ρ (TreeN.succ n) * f w +
++        L (fun v => d v + (ρ n + -ρ (TreeN.succ n)) * m v) w
++    dsimp only [L]
++    rw [cl35Lift_add q n (fun v => ρ n * m v) d,
++      cl35Lift_add q n d (fun v => (ρ n + -ρ (TreeN.succ n)) * m v),
++      r166LevelLift_scale,r166LevelLift_scale]
++    dsimp only
++    rw [left_distrib, mul_neg, right_distrib, neg_mul]
++    simp only [add_assoc,add_left_comm,add_comm]
++
++theorem cl35_remainder_nonneg (q : TreeN) (hq : (𝟘 : QStar) < natCast q) (ρ : TreeN → QStar)
++    (hm : ∀ n, ρ (TreeN.succ n) ≤ ρ n) (n : TreeN) (f : OmegaCylinderLevelData q n)
++    (hf : ∀ w, 𝟘 ≤ f w) (w : OmegaCylinderLevel q n) :
++    𝟘 ≤ cl35CylinderRemainder q ρ n f w := by
++  induction n with
++  | nil => exact TOField.le_refl _
++  | cons c n ih =>
++    cases c
++    change 𝟘 ≤ omegaCylinderLevelLift q n (fun v =>
++      cl35CylinderRemainder q ρ n (omegaCylinderLevelMean q n f) v +
++        (ρ n + -ρ (TreeN.succ n)) * omegaCylinderLevelMean q n f v) w
++    apply cl35Lift_nonneg
++    intro v
++    exact cl35_add_nonnegative
++      (ih (omegaCylinderLevelMean q n f) (cl35Mean_nonneg q n hq f hf) v)
++      (mul_nonneg (sub_nonneg_of_le (hm n)) (cl35Mean_nonneg q n hq f hf v))
++
++theorem cl35_implicit_cylinder_const (q : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (ρ : TreeN → QStar) (n : TreeN) (a : QStar) :
++    cl35CylinderMultiplier q ρ n (fun _ => a) = fun _ => ρ [] * a := by
++  induction n with
++  | nil => rfl
++  | cons c n ih =>
++    cases c
++    change omegaCylinderLevelSynth q n
++      (cl35CylinderMultiplier q ρ n (omegaCylinderLevelMean q n (fun _ => a)))
++      (fun w => ρ (TreeN.succ n) * omegaCylinderLevelDetail q n (fun _ => a) w) = _
++    unfold omegaCylinderLevelDetail
++    rw [cl35Mean_const q n hq a, ih]
++    funext w
++    obtain ⟨_,h₁⟩ := cl35Lift_cons q n (fun _ => a) w
++    obtain ⟨_,h₂⟩ := cl35Lift_cons q n (fun _ => ρ [] * a) w
++    change omegaCylinderLevelLift q n (fun _ => ρ [] * a) w +
++        ρ (TreeN.succ n) * (a + -omegaCylinderLevelLift q n (fun _ => a) w) = _
++    rw [h₁,h₂,add_neg_cancel,mul_zero,add_zero]
++
++private theorem cl35Pot_level (q n : TreeN) (ρ : TreeN → QStar) (f : OmegaCylinderLevelData q n) :
++    FinPot.Eqv (omegaCylinderLevelPot q n (fun w => ρ n * f w))
++      (omegaHaarLevelMultiplier ρ (omegaCylinderLevelPot q n f)) := by
++  intro w
++  change omegaCylinderLevelExtend q n (fun v => ρ n * f v) w =
++    ρ (Word.depth w) * omegaCylinderLevelExtend q n f w
++  by_cases h : Word.depth w = n
++  · rw [h,r166LevelExtend_scale]
++  · unfold omegaCylinderLevelExtend
++    rw [dite_eq_right h,dite_eq_right h,mul_zero]
++
++theorem cl35_cylinder_multiplier_carrier (q : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (ρ : TreeN → QStar) (n : TreeN) (f : OmegaCylinderLevelData q n) :
++    FinPot.Eqv (omegaCylinderCodePot hq ⟨n,cl35CylinderMultiplier q ρ n f⟩)
++       (omegaHaarLevelMultiplier ρ (omegaCylinderCodePot hq ⟨n,f⟩)) := by
++  induction n with
++  | nil => exact cl35Pot_level q [] ρ f
++  | cons c n ih =>
++    cases c
++    let m := omegaCylinderLevelMean q n f
++    let d := omegaCylinderLevelDetail q n f
++    let D : OmegaCylinderLevelData q (TreeN.succ n) := fun w => ρ (TreeN.succ n)*d w
++    have hd : omegaCylinderLevelMean q n D = fun _ => 𝟘 := by
++      dsimp only [D,d]
++      rw [r166LevelMean_scale,omegaCylinderLevelMean_detail_zero q n hq f]
++      funext w
++      exact mul_zero _
++    have ha := omegaCylinderLevelSynth_mean q n hq (cl35CylinderMultiplier q ρ n m) D hd
++    have hb := omegaCylinderLevelSynth_detail q n hq (cl35CylinderMultiplier q ρ n m) D hd
++    change FinPot.Eqv
++      (omegaHaarWordPot (omegaLevelHaarAnalyze q hq (TreeN.succ n)
++        (omegaCylinderLevelSynth q n (cl35CylinderMultiplier q ρ n m) D))) _
++    intro w
++    change (omegaCylinderCodePot hq ⟨n,omegaCylinderLevelMean q n (omegaCylinderLevelSynth q n (cl35CylinderMultiplier q ρ n m) D)⟩).fn w +
++        (omegaCylinderLevelPot q (TreeN.succ n)
++          (omegaCylinderLevelDetail q n (omegaCylinderLevelSynth q n (cl35CylinderMultiplier q ρ n m) D))).fn w =
++      ρ (Word.depth w) * ((omegaCylinderCodePot hq ⟨n,m⟩).fn w + (omegaCylinderLevelPot q (TreeN.succ n) d).fn w)
++    rw [ha,hb, ih m w, cl35Pot_level q (TreeN.succ n) ρ d w, left_distrib]
++    rfl
++
++theorem cl35_implicit_factor_decreases (t : QStar) (q : TreeN)
++    (ht : 𝟘 ≤ t) (hq : (𝟘 : QStar) < natCast q) (hp : (𝟘 : QStar) ≤ natCast q + -𝟙)
++    (n : TreeN) : r186ImplicitFactor t q (TreeN.succ n) ≤ r186ImplicitFactor t q n := by
++  unfold r186ImplicitFactor
++  apply inv_le_inv (r186ImplicitDen_pos t q n ht hq hp)
++  apply TOField.add_le_add_left
++  apply TOField.mul_le_mul_of_nonneg_left ht
++  cases n with
++  | nil => exact omegaHaarDepthRate_nonneg q hq hp (TreeN.succ TreeN.zero)
++  | cons u n =>
++    cases u
++    change (natCast q + -𝟙) * omegaWordLevelCount q n ≤
++      (natCast q + -𝟙) * (natCast q * omegaWordLevelCount q n)
++    apply TOField.mul_le_mul_of_nonneg_left hp
++    have hq1 : (𝟙 : QStar) ≤ natCast q := le_of_sub_nonneg hp
++    have hh := TOField.mul_le_mul_of_nonneg_right (le_of_lt (omegaCylinderLevelCount_pos q n hq)) hq1
++    rwa [one_mul] at hh
++
++def cl35ImplicitCylinder (q : TreeN) (t : QStar) := cl35CylinderMultiplier q (r186ImplicitFactor t q)
++
++theorem cl35_implicit_nonnegative (q n : TreeN) (t : QStar) (ht : 𝟘 ≤ t)
++    (hq : (𝟘 : QStar) < natCast q) (hp : (𝟘 : QStar) ≤ natCast q + -𝟙)
++    (f : OmegaCylinderLevelData q n) (hf : ∀ w, 𝟘 ≤ f w) (w : OmegaCylinderLevel q n) :
++    𝟘 ≤ cl35ImplicitCylinder q t n f w := by
++  unfold cl35ImplicitCylinder
++  rw [cl35_cylinder_mixture]
++  exact cl35_add_nonnegative (mul_nonneg (r186Implicit_nonneg t q n ht hq hp) (hf w))
++    (cl35_remainder_nonneg q hq _ (cl35_implicit_factor_decreases t q ht hq hp) n f hf w)
++
++theorem cl35_implicit_preserves_constants (q n : TreeN) (t : QStar)
++    (hq : (𝟘 : QStar) < natCast q) (a : QStar) :
++    cl35ImplicitCylinder q t n (fun _ => a) = fun _ => a := by
++  unfold cl35ImplicitCylinder
++  rw [cl35_implicit_cylinder_const q hq]
++  funext w
++  change r186ImplicitFactor t q TreeN.zero * a = a
++  rw [r186Implicit_constant, one_mul]
++
++theorem cl35_implicit_carrier (q n : TreeN) (t : QStar) (hq : (𝟘 : QStar) < natCast q)
++    (f : OmegaCylinderLevelData q n) :
++    FinPot.Eqv (omegaCylinderCodePot hq ⟨n,cl35ImplicitCylinder q t n f⟩)
++       (omegaHaarLevelMultiplier (r186ImplicitFactor t q) (omegaCylinderCodePot hq ⟨n,f⟩)) :=
++  cl35_cylinder_multiplier_carrier q hq (r186ImplicitFactor t q) n f
++
++theorem cl35_cylinder_multiplier_refines (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (ρ : TreeN → QStar) (f : OmegaCylinderLevelData q n) :
++    cl35CylinderMultiplier q ρ (TreeN.succ n) (omegaCylinderLevelLift q n f) =
++      omegaCylinderLevelLift q n (cl35CylinderMultiplier q ρ n f) := by
++  change omegaCylinderLevelSynth q n
++    (cl35CylinderMultiplier q ρ n (omegaCylinderLevelMean q n (omegaCylinderLevelLift q n f)))
++    (fun w => ρ (TreeN.succ n) *
++      omegaCylinderLevelDetail q n (omegaCylinderLevelLift q n f) w) = _
++  unfold omegaCylinderLevelDetail
++  rw [omegaCylinderLevelMean_lift q n hq f]
++  funext w
++  change omegaCylinderLevelLift q n (cl35CylinderMultiplier q ρ n f) w +
++      ρ (TreeN.succ n) * (omegaCylinderLevelLift q n f w + -omegaCylinderLevelLift q n f w) = _
++  rw [add_neg_cancel,mul_zero,add_zero]
++
++theorem cl35_completed_on_cylinders (q n : TreeN) (t : QStar) (ht : 𝟘 ≤ t)
++    (hq : (𝟘 : QStar) < natCast q) (hp : (𝟘 : QStar) ≤ natCast q + -𝟙)
++    (f : OmegaCylinderLevelData q n) :
++    r186ImplicitStep t ht hq hp (Energy.embed (omegaHaarWeightedForm q hq) (omegaCylinderCodePot hq ⟨n,f⟩)) =
++      Energy.embed (omegaHaarWeightedForm q hq) (omegaCylinderCodePot hq ⟨n,cl35ImplicitCylinder q t n f⟩) := by
++  unfold r186ImplicitStep
++  rw [omegaHaarCompletedMultiplier_embed]
++  exact (embed_faithful (omegaHaarWeightedForm_definite q hq) _ _).mpr
++    (FinPot.Eqv.symm (cl35_implicit_carrier q n t hq f))
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0207/CylinderJumpForm.lean b/PHASE_III/Phase3_0207/CylinderJumpForm.lean
+new file mode 100644
+index 0000000..5d9c0a9
+--- /dev/null
++++ b/PHASE_III/Phase3_0207/CylinderJumpForm.lean
+@@ -0,0 +1,274 @@
++import Rootless_Global.G723HaarJumpGradientGeometry
++import Rootless_Global.G605HaarResponseIndicatorMatrix
++-- CL-35 (claim 3fad769547dc48c5a1f33f8c591dcf79): accepted candidate CylinderJumpForm.lean, body verbatim.
++
++open CSR CRing TField TOField ListOps
++
++namespace LocalStar.Rootless
++
++private def cl35Fold {q n : TreeN} (L : List (Word (Child q))) (F : Word (Child q) → QStar) :
++    OmegaCylinderLevelData q n :=
++  fun w => sumL L (fun x => F x * LocalStar.pt x w.val)
++
++private theorem cl35_fold_all (q n : TreeN) (F : Word (Child q) → QStar) :
++    cl35Fold (n := n) (omegaSectorWords q n) F = omegaCylinderLevelRestrict q n F := by
++  funext w
++  have hm := omegaSectorWords_complete q w.val
++  rw [w.property] at hm
++  change sumL (omegaSectorWords q n) (fun x => F x * LocalStar.pt x w.val) = F w.val
++  exact (sumL_congr (fun x _ => by rw [pt_comm])).trans
++    (sumL_mul_pt (omegaSectorWords_nodup q n) hm F)
++
++private theorem cl35_energy_zero_left (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (g : OmegaCylinderLevelData q n) : r165CylinderEnergy q hq n (fun _ => 𝟘) g = 𝟘 := by
++  have h := r166CylinderEnergy_scale q n hq 𝟘 𝟙 (fun _ => 𝟘) g
++  have hf : (fun _ : OmegaCylinderLevel q n => (𝟘 : QStar)*𝟘) = fun _ => 𝟘 := funext fun _ => zero_mul _
++  have hg : (fun w => (𝟙 : QStar) * g w) = g := funext fun _ => one_mul _
++  rw [hf,hg,zero_mul,zero_mul] at h
++  exact h
++
++private theorem cl35_indicator_pt (q n : TreeN) (x : Word (Child q)) (w : OmegaCylinderLevel q n) :
++    r166CylinderIndicator q n x w = LocalStar.pt x w.val := by
++  change r165WordSpike x 𝟙 w.val = LocalStar.pt x w.val
++  by_cases h : w.val = x
++  · rw [r165WordSpike_at _ _ _ h,h,pt_self]
++  · rw [r165WordSpike_off _ _ _ h,pt_ne h]
++
++private theorem cl35_energy_fold (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (L : List (Word (Child q))) (F : Word (Child q) → QStar) (g : OmegaCylinderLevelData q n) :
++    r165CylinderEnergy q hq n (cl35Fold L F) g =
++      sumL L (fun x => F x * r165CylinderEnergy q hq n (r166CylinderIndicator q n x) g) := by
++  induction L with
++  | nil => exact cl35_energy_zero_left q n hq g
++  | cons x L ih =>
++    have h : cl35Fold (n := n) (x::L) F =
++        fun w => F x * r166CylinderIndicator q n x w + cl35Fold L F w := by
++      funext w
++      rw [cl35_indicator_pt]
++      rfl
++    rw [h,r166CylinderEnergy_add_left q n hq (fun w => F x * r166CylinderIndicator q n x w) (cl35Fold L F) g,ih]
++    have hs := r166CylinderEnergy_scale q n hq (F x) 𝟙 (r166CylinderIndicator q n x) g
++    rw [mul_one] at hs
++    have hg : (fun w => (𝟙 : QStar) * g w) = g := funext fun _ => one_mul _
++    rw [hg] at hs
++    rw [hs]
++    rfl
++
++theorem cl35_indicator_expansion (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (F G : Word (Child q) → QStar) :
++    r165CylinderEnergy q hq n (omegaCylinderLevelRestrict q n F) (omegaCylinderLevelRestrict q n G) =
++      sumL (omegaSectorWords q n) (fun a =>
++        sumL (omegaSectorWords q n) (fun b => r166IndicatorMatrix q hq n a b * (F a * G b))) := by
++  let L := omegaSectorWords q n
++  rw [← cl35_fold_all q n F, ← cl35_fold_all q n G, cl35_energy_fold]
++  apply sumL_congr
++  intro a _
++  rw [r166CylinderEnergy_comm, cl35_energy_fold, ← sumL_mul_left]
++  apply sumL_congr
++  intro b _
++  unfold r166IndicatorMatrix
++  rw [r166CylinderEnergy_comm q n hq (r166CylinderIndicator q n b) (r166CylinderIndicator q n a)]
++  simp only [mul_assoc,mul_comm]
++
++private theorem cl35_energy_const_right (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (f : OmegaCylinderLevelData q n) (a : QStar) :
++    r165CylinderEnergy q hq n f (fun _ => a) = 𝟘 := by
++  induction n with
++  | nil => exact r165CylinderEnergy_base q hq f _
++  | cons c n ih =>
++    cases c
++    have hm : omegaCylinderLevelMean q n (fun _ => a) =
++        (fun _ => a : OmegaCylinderLevelData q n) := by
++      have hh := omegaCylinderLevelMean_restrict q n (fun _ => a)
++      rw [show omegaCylinderMean q (fun _ => a) = fun _ => a from by
++        funext w
++        unfold omegaCylinderMean
++        rw [LocalStar.sumC_const,← mul_assoc,inv_mul_cancel' (ne_zero_of_pos hq),one_mul]] at hh
++      exact hh
++    have hd : omegaCylinderLevelDetail q n (fun _ => a) = fun _ => 𝟘 := by
++      unfold omegaCylinderLevelDetail
++      rw [hm]
++      funext w
++      obtain ⟨w, hw⟩ := w
++      cases w with
++      | nil => cases hw
++      | cons c v =>
++        have hv : Word.depth v = n := congrArg List.tail hw
++        change a + -omegaCylinderLevelExtend q n (fun _ => a) v = 𝟘
++        unfold omegaCylinderLevelExtend
++        rw [dite_eq_left hv,add_neg_cancel]
++    change r165CylinderEnergy q hq (TreeN.succ n) f (fun _ => a) = 𝟘
++    rw [r165CylinderEnergy_step q n hq f (fun _ => a),hm,hd,ih (omegaCylinderLevelMean q n f)]
++    unfold omegaCylinderLevelPair omegaCylinderPair
++    rw [← omegaSectorWords_sum]
++    have hz : sumL (omegaSectorWords q (TreeN.succ n)) (fun w =>
++        omegaCylinderLevelExtend q (TreeN.succ n) (omegaCylinderLevelDetail q n f) w *
++        omegaCylinderLevelExtend q (TreeN.succ n) (fun _ => 𝟘) w) = 𝟘 := by
++      apply sumL_eq_zero
++      intro w hw
++      have he := omegaSectorWords_depth q (TreeN.succ n) w hw
++      have hzero : omegaCylinderLevelExtend q (TreeN.succ n) (fun _ => 𝟘) w = 𝟘 := by
++        unfold omegaCylinderLevelExtend
++        rw [dite_eq_left he]
++      rw [hzero,mul_zero]
++    rw [hz,mul_zero,mul_zero,add_zero]
++
++theorem cl35_indicator_rowsum_zero (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (a : Word (Child q)) :
++    sumL (omegaSectorWords q n) (fun b => r166IndicatorMatrix q hq n a b) = 𝟘 := by
++  have h := cl35_energy_fold q n hq (omegaSectorWords q n) (fun _ => 𝟙) (r166CylinderIndicator q n a)
++  rw [cl35_fold_all,r166CylinderEnergy_comm] at h
++  change r165CylinderEnergy q hq n (r166CylinderIndicator q n a) (fun _ => 𝟙) = _ at h
++  rw [cl35_energy_const_right q n hq _ 𝟙] at h
++  refine Eq.trans ?_ h.symm
++  apply sumL_congr
++  intro b _
++  rw [one_mul,r166IndicatorMatrix,r166CylinderEnergy_comm]
++
++def cl35JumpWeight (q n : TreeN) (a b : Word (Child q)) : QStar :=
++  (inv (omegaWordLevelCount q n) * inv (omegaWordLevelCount q n)) * r186JumpKernel a b
++
++private theorem cl35_weight_symm (q n : TreeN) (a b : Word (Child q)) :
++    cl35JumpWeight q n a b = cl35JumpWeight q n b a := by
++  rw [cl35JumpWeight,cl35JumpWeight,r186JumpKernel_symm a b]
++
++private theorem cl35_weight_off (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (a b : Word (Child q)) (ha : Word.depth a = n) (hb : Word.depth b = n)
++    (hne : a ≠ b) : r166IndicatorMatrix q hq n a b = -cl35JumpWeight q n a b := by
++  rw [cl35JumpWeight,r166IndicatorMatrix_offDiagonal q n hq a b ha hb hne]
++  unfold r186JumpKernel
++  rw [ite_eq_right hne,mul_neg]
++
++private theorem cl35_pair_as_one_sided (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (F G : Word (Child q) → QStar) :
++    r165CylinderEnergy q hq n (omegaCylinderLevelRestrict q n F) (omegaCylinderLevelRestrict q n G) =
++      sumL (omegaSectorWords q n) (fun a =>
++        sumL (omegaSectorWords q n) (fun b => cl35JumpWeight q n a b * (F a * r186JumpGrad G a b))) := by
++  rw [cl35_indicator_expansion]
++  apply sumL_congr
++  intro a ha
++  calc
++    _ = sumL (omegaSectorWords q n) (fun b =>
++        r166IndicatorMatrix q hq n a b * (F a * (G b + -G a))) := by
++      have hz : sumL (omegaSectorWords q n) (fun b => r166IndicatorMatrix q hq n a b * (F a * -G a)) = 𝟘 := by
++        rw [sumL_mul_right,cl35_indicator_rowsum_zero q n hq a,zero_mul]
++      have he : ∀ b : Word (Child q), r166IndicatorMatrix q hq n a b * (F a * (G b + -G a)) =
++          r166IndicatorMatrix q hq n a b * (F a * G b) +
++            r166IndicatorMatrix q hq n a b * (F a * -G a) := by
++        intro b
++        rw [left_distrib,left_distrib]
++      simp only [he,sumL_add,hz,add_zero]
++    _ = _ := by
++      apply sumL_congr
++      intro b hb
++      by_cases h : a = b
++      · subst b
++        rw [r186JumpGrad_diagonal,add_neg_cancel,mul_zero,mul_zero,mul_zero]
++      · rw [cl35_weight_off q n hq a b (omegaSectorWords_depth q n a ha) (omegaSectorWords_depth q n b hb) h,
++            r186JumpGrad_skew G a b]
++        unfold r186JumpGrad
++        rw [neg_mul,mul_neg,mul_neg]
++
++def cl35JumpForm (q n : TreeN) (F G : Word (Child q) → QStar) : QStar :=
++  omegaHalfQ * sumL (omegaSectorWords q n) (fun a =>
++    sumL (omegaSectorWords q n) (fun b =>
++      cl35JumpWeight q n a b * (r186JumpGrad F a b * r186JumpGrad G a b)))
++
++theorem cl35_jump_energy (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (F G : Word (Child q) → QStar) :
++    r165CylinderEnergy q hq n (omegaCylinderLevelRestrict q n F) (omegaCylinderLevelRestrict q n G) =
++      cl35JumpForm q n F G := by
++  let L := omegaSectorWords q n
++  let H := fun a b => cl35JumpWeight q n a b * (F a * r186JumpGrad G a b)
++  have he : sumL L (fun a => sumL L (fun b =>
++      cl35JumpWeight q n a b * (r186JumpGrad F a b * r186JumpGrad G a b))) =
++      sumL L (fun a => sumL L (fun b => H a b + H b a)) := by
++    apply sumL_congr
++    intro a _
++    apply sumL_congr
++    intro b _
++    dsimp only [H]
++    rw [cl35_weight_symm q n b a, r186JumpGrad_skew G b a]
++    unfold r186JumpGrad
++    rw [right_distrib, left_distrib, neg_mul, mul_neg, mul_neg, mul_neg]
++  rw [cl35_pair_as_one_sided]
++  unfold cl35JumpForm
++  rw [he]
++  have hs : sumL L (fun a => sumL L (fun b => H a b + H b a)) =
++      sumL L (fun a => sumL L (H a)) + sumL L (fun a => sumL L (H a)) := by
++    simp only [sumL_add]
++    conv => lhs; arg 2; rw [sumL_swap]
++  rw [hs]
++  let S := sumL L (fun a => sumL L (H a))
++  change S = omegaHalfQ * (S + S)
++  have he2 : (𝟙 + 𝟙 : QStar) * S = S+S := by rw [right_distrib,one_mul]
++  rw [← he2, ← mul_assoc]
++  have h2 : (𝟙 : QStar) + 𝟙 ≠ 𝟘 := ne_zero_of_pos (lt_trans zero_lt_one (lt_add_of_pos_right zero_lt_one))
++  unfold omegaHalfQ
++  rw [inv_mul_cancel' h2,one_mul]
++
++private theorem cl35_weight_nonneg (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (hp : (𝟘 : QStar) ≤ natCast q + -𝟙) (a b : Word (Child q)) :
++    𝟘 ≤ cl35JumpWeight q n a b := by
++  unfold cl35JumpWeight
++  apply mul_nonneg (mul_self_nonneg _)
++  by_cases h : a = b
++  · unfold r186JumpKernel
++    rw [ite_eq_left h]
++    exact TOField.le_refl _
++  · have hh := r186JumpKernel_scaled a b h
++    have hv : (𝟘 : QStar) < natCast q + 𝟙 := lt_trans hq (lt_add_of_pos_right zero_lt_one)
++    have hnon : 𝟘 ≤ (natCast q + 𝟙) * r186JumpKernel a b := by
++      rw [hh]
++      have hh := add_le_add (mul_nonneg (le_of_lt hq) (mul_self_nonneg (omegaWordLevelCount q (r165CommonPrefixDepth a b)))) (le_of_lt (zero_lt_one (K := QStar)))
++      rw [zero_add] at hh
++      exact mul_nonneg hp hh
++    have ht := mul_nonneg (le_of_lt (inv_pos hv)) hnon
++    rw [← mul_assoc,inv_mul_cancel' (ne_zero_of_pos hv),one_mul] at ht
++    exact ht
++
++theorem cl35_normal_contraction (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (hp : (𝟘 : QStar) ≤ natCast q + -𝟙) (F : Word (Child q) → QStar) (C : QStar → QStar)
++    (hC : ∀ a b, (C a + -C b)*(C a + -C b) ≤ (a + -b)*(a + -b)) :
++    r165CylinderEnergy q hq n (omegaCylinderLevelRestrict q n (fun w => C (F w)))
++        (omegaCylinderLevelRestrict q n (fun w => C (F w))) ≤
++      r165CylinderEnergy q hq n (omegaCylinderLevelRestrict q n F) (omegaCylinderLevelRestrict q n F) := by
++  rw [cl35_jump_energy,cl35_jump_energy]
++  unfold cl35JumpForm
++  apply TOField.mul_le_mul_of_nonneg_left omegaHalfQ_nonneg
++  apply sumL_le
++  intro a _
++  apply sumL_le
++  intro b _
++  exact TOField.mul_le_mul_of_nonneg_left (cl35_weight_nonneg q n hq hp a b) (hC (F a) (F b))
++
++theorem cl35_jump_energy_refines (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (F G : Word (Child q) → QStar) :
++    cl35JumpForm q (TreeN.succ n) (omegaCylinderLiftOne F) (omegaCylinderLiftOne G) =
++      cl35JumpForm q n F G := by
++  rw [← cl35_jump_energy q _ hq, ← cl35_jump_energy q _ hq,
++    ← omegaCylinderLevelLift_restrict, ← omegaCylinderLevelLift_restrict,
++    r166CylinderEnergy_refine]
++
++theorem cl35_abs_normal_contraction (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (hp : (𝟘 : QStar) ≤ natCast q + -𝟙) (F : Word (Child q) → QStar) (C : QStar → QStar)
++    (hC : ∀ a b, abs (C a + -C b) ≤ abs (a + -b)) :
++    cl35JumpForm q n (fun w => C (F w)) (fun w => C (F w)) ≤ cl35JumpForm q n F F := by
++  rw [← cl35_jump_energy q n hq, ← cl35_jump_energy q n hq]
++  apply cl35_normal_contraction q n hq hp F C
++  intro a b
++  let x := C a + -C b
++  let y := a + -b
++  have h₁ : abs x * abs x ≤ abs y * abs x := mul_le_mul_of_nonneg_right (abs_nonneg x) (hC a b)
++  have h₂ : abs y * abs x ≤ abs y * abs y := mul_le_mul_of_nonneg_left (abs_nonneg y) (hC a b)
++  change x*x ≤ y*y
++  have hh : abs x * abs x ≤ abs y * abs y := le_trans h₁ h₂
++  rwa [← abs_mul,← abs_mul,abs_of_zero_le (mul_self_nonneg x),abs_of_zero_le (mul_self_nonneg y)] at hh
++
++theorem cl35_unit_clamp (q n : TreeN) (hq : (𝟘 : QStar) < natCast q)
++    (hp : (𝟘 : QStar) ≤ natCast q + -𝟙) (F : Word (Child q) → QStar) :
++    cl35JumpForm q n (fun w => Scalar.clampQ 𝟘 𝟙 (F w)) (fun w => Scalar.clampQ 𝟘 𝟙 (F w)) ≤
++      cl35JumpForm q n F F :=
++  cl35_abs_normal_contraction q n hq hp F _ (Scalar.abs_clampQ_sub (le_of_lt zero_lt_one))
++
++end LocalStar.Rootless
