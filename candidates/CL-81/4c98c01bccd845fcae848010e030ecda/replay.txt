@@ -1,0 +1,15 @@
+set -eu
+candidate=$(cd "${1:?candidate directory}" && pwd)
+root=$(git -C "$candidate" rev-parse --show-toplevel)
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+cp "$candidate"/*.lean "$run/"
+cd "$root"
+lean --version
+lake build +Rootless_Ends.H1e7aUndirectedTailAdmissibility +Rootless_Global.G38ConfluentExactSeparation +Rootless_Global.G45ComputedConfluentGeodesic
+export LEAN_PATH="$run${LEAN_PATH:+:$LEAN_PATH}"
+for f in CutRayEdges CutRayDistance ConstructiveCutEscape; do
+  lake env lean --root="$run" -o "$run/$f.olean" "$run/$f.lean"
+done
+lake env lean --root="$run" "$run/BoundProbe.lean"
+lake env lean --root="$run" "$run/AxiomCheck.lean"
