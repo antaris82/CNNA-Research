@@ -38,6 +38,20 @@ ROLES = {'chatgpt': {'initial': {'submitted'}, 'countercheck': {'confirmed', 'ch
          'claude': {'review': {'approved', 'partial', 'changes_requested'}},
          'dot': {'survey': {'observed', 'partial', 'changes_requested'}}}
 PREFIX = '_review_'
+# Event-id invariant (owner/ChatGPT request 2026-12-14): every published event id is 32 lowercase
+# hex digits, as produced by emit(). Enforced in read_events(), the common entry of rebuild, emit,
+# repair and CI, so hand-written or connector-published events are covered too. Closed list of the
+# six historical 33-hex ChatGPT events, each bound to actor and exact file SHA-256; they stay valid
+# as events, references, predecessors and erratum targets and are never renamed.
+EVENT_ID = re.compile(r'[0-9a-f]{32}')
+LEGACY_EVENT_IDS = {
+    'a754c7f53804cfda6d5f735ef95a12101': ('chatgpt', 'f7b1a5a5d12d77a695fbf44742af15df61444dadb7ec5727c1fe3f4aa2fa32e5'),
+    'a754c7f53804cfda6d5f735ef95a12102': ('chatgpt', '59a06ce02f05563ef146742564a6859b15251bd19cd2291bc210d97fc06ee49f'),
+    'a754c7f53804cfda6d5f735ef95a12103': ('chatgpt', 'c913df9415a355df548eef7ab1c02ccbba1269c39d52890985f50d0771bdc40f'),
+    'a754c7f53804cfda6d5f735ef95a12104': ('chatgpt', '31114497219a4abfafc09d4745ce0db9311d7744c04551871de3b998432bc797'),
+    'a754c7f53804cfda6d5f735ef95a12105': ('chatgpt', 'da082eb24d9af3dc9d61be58b1e6fa984b9817ccff0612c1f917d1dd44bf8924'),
+    'a754c7f53804cfda6d5f735ef95a12201': ('chatgpt', '527af9c046eeb3ae79748ca6af630a5802b49f5ee427bb424774012bdd3ea099'),
+}
 # Owner decision 2026-12-14: published event notes must be correctable without rewriting
 # history. An erratum is an append-only event of the original actor that supersedes only the
 # note text of one earlier event; state, revisions, digests and receipts are not touchable.
@@ -198,6 +212,8 @@ def read_events():
     for p in sorted(EVENTS.rglob('*.json')):
         e = json.loads(p.read_text()); eid = e['id']
         require(eid == p.stem and e['actor'] == p.parent.name, f'event path mismatch: {p}')
+        legacy = LEGACY_EVENT_IDS.get(eid)
+        require(EVENT_ID.fullmatch(eid) or (legacy and legacy == (e['actor'], sha(p))), f'invalid event id {eid!r}: 32 lowercase hex required')
         require(eid not in out, f'duplicate event {eid}')
         require(e['actor'] in ROLES and e['schema'] == 1, f'invalid event {eid}')
         require(isinstance(e.get('note'), str) and e['note'].strip(), f'missing evidence note {eid}')

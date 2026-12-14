@@ -26,6 +26,10 @@ python3 knowledge/review.py repair-conflict CONFLICT_ID /path/to/replacement.jso
 ```
 Commit the generated repair descriptor and new event together. The original competing heads and causal descendants remain archived but are not replayed. Re-review normally before any release. This repair has been tested on synthetic competing review decisions; complex compound forks and real multi-actor repair still need operational validation.
 
+## Event-id invariant (2026-12-14)
+
+Every published event id is exactly 32 lowercase hexadecimal digits, as produced by `review.py` (`uuid4().hex`). `read_events()` enforces this for every file under `knowledge/events/`, so rebuild, emit, repair and CI reject hand-written or connector-published events with other ids. The only exceptions are the six historical 33-hex ChatGPT events `a754c7f53804cfda6d5f735ef95a12101`–`…12105` and `…12201`, listed in `LEGACY_EVENT_IDS` with actor and exact file SHA-256; they are never renamed and remain valid as references, predecessors and erratum targets. The list is closed: do not add new exceptions. Write events through `review.py` or generate the id with `uuid.uuid4().hex`.
+
 ## Note errata (owner decision 2026-12-14)
 
 Published notes must be correctable, but published events stay byte-identical. The original actor records an append-only erratum that supersedes only the note text of one earlier event of its own:
