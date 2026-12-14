@@ -1,0 +1,873 @@
+diff --git a/PHASE_III/Phase3_0212/C68Drain.lean b/PHASE_III/Phase3_0212/C68Drain.lean
+new file mode 100644
+index 0000000..413dd56
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68Drain.lean
+@@ -0,0 +1,109 @@
++import Phase3_0212.C68GreedyGeometry
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68Drain.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField ListOps
++open TreeN (PathLE PathLT)
++
++namespace LocalStar.SComplex
++open FTree Ground Energy
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++local notation "ℓ" => LocalStar.countL
++
++def c68Load (L : List (C68Mass b)) (g : W → QStar) : QStar :=
++  sumL L (fun x => x.mass * g x.vertex)
++
++def c68Remainder (x : C68Mass b) (w : QStar) : List (C68Mass b) :=
++  if h : w < x.mass then
++    [⟨x.vertex,x.mass + -w,by
++      have hh := add_lt_add_right (-w) h
++      rw [add_neg_cancel] at hh
++      exact hh⟩]
++  else []
++
++theorem c68_remainder_load (x : C68Mass b) (w : QStar) (hw : w ≤ x.mass) (g : W → QStar) :
++    c68Load (c68Remainder x w) g = (x.mass + -w) * g x.vertex := by
++  unfold c68Remainder
++  by_cases h : w < x.mass
++  · rw [dite_eq_left h]
++    change (x.mass + -w) * g x.vertex + 𝟘 = _
++    rw [add_zero]
++  · rw [dite_eq_right h,le_antisymm hw (le_of_not_lt h),add_neg_cancel,zero_mul]
++    rfl
++
++theorem c68_remainder_vertex (x t : C68Mass b) (w : QStar) (h : InL t (c68Remainder x w)) :
++    t.vertex = x.vertex := by
++  unfold c68Remainder at h
++  split at h
++  · rcases h with rfl | h
++    · rfl
++    · exact h.elim
++  · exact h.elim
++
++theorem c68_remainder_count (x : C68Mass b) (w : QStar) :
++    PathLE (ℓ (c68Remainder x w)) TreeN.one := by
++  unfold c68Remainder
++  split
++  · exact TreeN.le_refl _
++  · exact TreeN.zero_le _
++
++def c68Drain (a : List (C68Mass b)) (x : C68Mass b) (z : List (C68Mass b)) (w : QStar) :
++    List (C68Mass b) := appL a (appL (c68Remainder x w) z)
++
++theorem c68_drain_load (a : List (C68Mass b)) (x : C68Mass b) (z : List (C68Mass b))
++    (w : QStar) (hw : w ≤ x.mass) (g : W → QStar) :
++    w*g x.vertex + c68Load (c68Drain a x z w) g = c68Load (appL a (x::z)) g := by
++  unfold c68Drain c68Load
++  rw [sumL_appL,sumL_appL,sumL_appL]
++  change w * g x.vertex + (c68Load a g + (c68Load (c68Remainder x w) g + c68Load z g)) =
++    c68Load a g + (x.mass * g x.vertex + c68Load z g)
++  have ha : w + (x.mass + -w) = x.mass := by rw [add_left_comm,add_neg_cancel,add_zero]
++  rw [c68_remainder_load x w hw g,add_left_comm (w * g x.vertex) (c68Load a g),
++    ← add_assoc (w * g x.vertex),← right_distrib,ha]
++
++theorem c68_drain_count (a : List (C68Mass b)) (x : C68Mass b) (z : List (C68Mass b)) (w : QStar) :
++    PathLE (ℓ (c68Drain a x z w)) (ℓ (appL a (x::z))) := by
++  unfold c68Drain
++  rw [LocalStar.countL_appL,LocalStar.countL_appL,LocalStar.countL_appL]
++  exact TreeN.add_le_add_left _ (TreeN.add_le_add_right _ (c68_remainder_count x w))
++
++theorem c68_drain_strict_count (a : List (C68Mass b)) (x : C68Mass b) (z : List (C68Mass b)) :
++    PathLT (ℓ (c68Drain a x z x.mass)) (ℓ (appL a (x::z))) := by
++  unfold c68Drain c68Remainder
++  rw [dite_eq_right (TOField.lt_irrefl _),LocalStar.countL_appL,LocalStar.countL_appL]
++  change PathLT (ℓ a + ℓ z) (ℓ (appL a (x::z)))
++  rw [LocalStar.countL_appL]
++  exact TreeN.add_lt_add_left _ (TreeN.lt_succ_self _)
++
++theorem c68_drain_old_vertex (a : List (C68Mass b)) (x : C68Mass b) (z : List (C68Mass b))
++    (w : QStar) (t : C68Mass b) (h : InL t (c68Drain a x z w)) :
++    ∃ u, InL u (appL a (x::z)) ∧ u.vertex = t.vertex := by
++  rcases inL_appL_cases a _ h with h | h
++  · exact ⟨t,inL_appL_left _ h,rfl⟩
++  · rcases inL_appL_cases (c68Remainder x w) z h with h | h
++    · exact ⟨x,inL_appL_right _ (Or.inl rfl),(c68_remainder_vertex x t w h).symm⟩
++    · exact ⟨t,inL_appL_right _ (Or.inr h),rfl⟩
++
++def c68Minimum (x y : QStar) : QStar := if x ≤ y then x else y
++
++theorem c68_minimum_spec (x y : QStar) (hx : 𝟘 < x) (hy : 𝟘 < y) :
++    𝟘 < c68Minimum x y ∧ c68Minimum x y ≤ x ∧ c68Minimum x y ≤ y ∧
++      (c68Minimum x y = x ∨ c68Minimum x y = y) := by
++  unfold c68Minimum
++  by_cases h : x ≤ y
++  · rw [ite_eq_left h]
++    exact ⟨hx,TOField.le_refl _,h,Or.inl rfl⟩
++  · rw [ite_eq_right h]
++    exact ⟨hy,le_of_lt h,TOField.le_refl _,Or.inr rfl⟩
++
++theorem c68_load_total_pos (L : List (C68Mass b)) (h : L ≠ []) :
++    𝟘 < c68Load L (fun _ => 𝟙) := by
++  cases L with
++  | nil => exact (h rfl).elim
++  | cons x L =>
++    unfold c68Load
++    rw [sumL_congr (g := fun t => t.mass) (fun t _ => mul_one t.mass)]
++    exact sumL_pos (fun t _ => le_of_lt t.pos) (Or.inl rfl) (Ne.symm (ne_of_lt x.pos))
++
++end LocalStar.SComplex
++
+diff --git a/PHASE_III/Phase3_0212/C68GreedyGeometry.lean b/PHASE_III/Phase3_0212/C68GreedyGeometry.lean
+new file mode 100644
+index 0000000..94933be
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68GreedyGeometry.lean
+@@ -0,0 +1,113 @@
++import Phase3_0212.C68Transport
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68GreedyGeometry.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField ListOps TreeN
++namespace LocalStar.SComplex
++open FTree Ground Energy
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++
++structure C68Mass (b : TreeN) where
++  vertex : Word (Child b)
++  mass : QStar
++  pos : 𝟘 < mass
++
++def c68Desc (e u : W) : Prop := ∃ s : W, u = appL s e
++
++theorem c68_desc_trans {e u v : W} (h : c68Desc e u) (g : c68Desc u v) : c68Desc e v := by
++  obtain ⟨s,rfl⟩ := h
++  obtain ⟨t,rfl⟩ := g
++  exact ⟨appL t s,(appL_assoc t s e).symm⟩
++
++theorem c68_comparable (l m : W) {e f : W} (h : appL l e = appL m f) :
++    c68Desc e f ∨ c68Desc f e := by
++  induction l generalizing m with
++  | nil => exact Or.inr ⟨m,h⟩
++  | cons c l ih =>
++    cases m with
++    | nil => exact Or.inl ⟨c::l,h.symm⟩
++    | cons d m => exact ih m (List.cons.inj h).2
++
++theorem c68_desc_laminar {e f u : W} (he : c68Desc e u) (hf : c68Desc f u) :
++    c68Desc e f ∨ c68Desc f e := by
++  obtain ⟨l,hl⟩ := he
++  obtain ⟨m,hm⟩ := hf
++  exact c68_comparable l m (hl.symm.trans hm)
++
++theorem c68_desc_len {e u : W} (h : c68Desc e u) : PathLE (LocalStar.countL e) (LocalStar.countL u) := by
++  obtain ⟨s,rfl⟩ := h
++  rw [LocalStar.countL_appL,TreeN.add_comm]
++  exact TreeN.le_add _ _
++
++theorem c68_desc_len_eq {e u : W} (h : c68Desc e u)
++    (d : LocalStar.countL e = LocalStar.countL u) : e = u := by
++  obtain ⟨s,rfl⟩ := h
++  cases s with
++  | nil => rfl
++  | cons c s =>
++    rw [LocalStar.countL_appL,TreeN.add_comm] at d
++    have hh : PathLE (LocalStar.countL e + LocalStar.countL (c::s)) (LocalStar.countL e) := by
++      rw [← d]; exact TreeN.le_refl _
++    exact (TreeN.not_lt_of_le hh (TreeN.lt_add_succ _ _)).elim
++
++theorem c68_inL_mem {α : Type} (x : α) (l : List α) : InL x l ↔ x ∈ l := by
++  induction l with
++  | nil => exact ⟨False.elim,List.not_mem_nil⟩
++  | cons a l ih =>
++    rw [List.mem_cons]
++    exact ⟨fun h => h.elim Or.inl (fun h => Or.inr (ih.mp h)),
++      fun h => h.elim Or.inl (fun h => Or.inr (ih.mpr h))⟩
++
++def c68DescB (e u : W) : Bool := memB e ([] :: sufs u)
++
++theorem c68_descB_iff (e u : W) : c68DescB e u = true ↔ c68Desc e u := by
++  rw [c68DescB,memB_iff]
++  constructor
++  · intro h
++    rcases h with rfl | h
++    · exact ⟨u,(appL_nil u).symm⟩
++    · exact ((mem_sufs e u).mp h).2
++  · intro h
++    by_cases hz : e = []
++    · exact Or.inl hz
++    · exact Or.inr ((mem_sufs e u).mpr ⟨hz,h⟩)
++
++def c68Mixed (L R : List (C68Mass b)) (e : W) : Bool :=
++  (L.any (fun t => c68DescB e t.vertex)) && (R.any (fun t => c68DescB e t.vertex))
++
++theorem c68_mixed_iff (L R : List (C68Mass b)) (e : W) :
++    c68Mixed L R e = true ↔
++      (∃ t, InL t L ∧ c68Desc e t.vertex) ∧ (∃ t, InL t R ∧ c68Desc e t.vertex) := by
++  simp only [c68Mixed,Bool.and_eq_true,List.any_eq_true,c68_descB_iff,c68_inL_mem]
++
++def c68Stations (L : List (C68Mass b)) : List W :=
++  [] :: bindL (fun t => sufs t.vertex) L
++
++theorem c68_station_mem {L : List (C68Mass b)} {e : W} {t : C68Mass b}
++    (ht : InL t L) (he : c68Desc e t.vertex) : InL e (c68Stations L) := by
++  by_cases hz : e = []
++  · exact Or.inl hz
++  · exact Or.inr ((inL_bindL_iff _ _ _).mpr ⟨t,ht,(mem_sufs e t.vertex).mpr ⟨hz,he⟩⟩)
++
++theorem c68_root_mixed (L R : List (C68Mass b)) (hL : L ≠ []) (hR : R ≠ []) :
++    c68Mixed L R [] = true := by
++  apply (c68_mixed_iff _ _ _).mpr
++  constructor
++  · cases L with
++    | nil => exact (hL rfl).elim
++    | cons t ts => exact ⟨t,Or.inl rfl,t.vertex,(appL_nil _).symm⟩
++  · cases R with
++    | nil => exact (hR rfl).elim
++    | cons t ts => exact ⟨t,Or.inl rfl,t.vertex,(appL_nil _).symm⟩
++
++theorem c68_separating_cut_deeper {s e x y : W}
++    (hs : c68Desc s x) (ht : c68Desc s y) (hx : c68Desc e x) (hy : ¬ c68Desc e y) :
++    PathLT (LocalStar.countL s) (LocalStar.countL e) := by
++  rcases c68_desc_laminar hs hx with hl | hr
++  · rcases TreeN.eq_or_lt_of_le (c68_desc_len hl) with he | h
++    · have hse := c68_desc_len_eq hl he
++      exact (hy (hse ▸ ht)).elim
++    · exact h
++  · exact (hy (c68_desc_trans hr ht)).elim
++
++end LocalStar.SComplex
+diff --git a/PHASE_III/Phase3_0212/C68Matcher.lean b/PHASE_III/Phase3_0212/C68Matcher.lean
+new file mode 100644
+index 0000000..50b9718
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68Matcher.lean
+@@ -0,0 +1,199 @@
++import Phase3_0212.C68Drain
++import Phase3_0212.C68Selector
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68Matcher.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField ListOps
++open TreeN (PathLE PathLT)
++
++namespace LocalStar.SComplex
++open FTree Ground Energy
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++local notation "ℓ" => LocalStar.countL
++
++structure C68Matching (L R : List (C68Mass b)) (ls : List (C68Packet b)) : Prop where
++  nonneg : ∀ t, InL t ls → 𝟘 ≤ t.mass
++  src_old : ∀ t, InL t ls → ∃ x, InL x L ∧ x.vertex = t.src
++  dst_old : ∀ t, InL t ls → ∃ y, InL y R ∧ y.vertex = t.dst
++  source : ∀ v, c68Marginal C68Packet.src ls v = c68Load L (fun x => pt x v)
++  target : ∀ v, c68Marginal C68Packet.dst ls v = c68Load R (fun x => pt x v)
++  noCounterflow : c68NoCounterflow ls
++
++theorem c68_empty_matches : C68Matching ([] : List (C68Mass b)) [] [] where
++  nonneg := fun _ h => h.elim
++  src_old := fun _ h => h.elim
++  dst_old := fun _ h => h.elim
++  source := fun _ => rfl
++  target := fun _ => rfl
++  noCounterflow := fun _ => Or.inl (fun _ h => h.elim)
++
++theorem c68_load_total_zero {L : List (C68Mass b)} (h : c68Load L (fun _ => 𝟙) = 𝟘) : L = [] := by
++  by_cases hn : L = []
++  · exact hn
++  · have hp := c68_load_total_pos L hn
++    rw [h] at hp
++    exact (TOField.lt_irrefl _ hp).elim
++
++private theorem c68_neg_nonpos (w : QStar) (hw : 𝟘 ≤ w) : -w ≤ 𝟘 := by
++  change Nonneg (𝟘 + -(-w))
++  rw [zero_add,neg_neg]
++  exact nonneg_of_zero_le hw
++
++theorem c68_tail_no_counterflow {L R : List (C68Mass b)} {ls : List (C68Packet b)}
++    {x y : W} {w : QStar} (hw : 𝟘 ≤ w) (r : C68Matching L R ls)
++    (hy : ∀ e, c68Desc e x → ¬ c68Desc e y → ∀ t, InL t R → ¬ c68Desc e t.vertex)
++    (hx : ∀ e, c68Desc e y → ¬ c68Desc e x → ∀ t, InL t L → ¬ c68Desc e t.vertex) :
++    c68NoCounterflow (⟨x,y,w⟩::ls) := by
++  intro e
++  letI (u : W) : Decidable (InL e (sufs u)) :=
++    decidable_of_iff (memB e (sufs u) = true) (memB_iff e (sufs u))
++  by_cases hs : InL e (sufs x)
++  · by_cases ht : InL e (sufs y)
++    · have he : c68Signed (⟨x,y,w⟩ : C68Packet b) e = 𝟘 := by
++        change w * (ecoord x e + -ecoord y e) = _
++        rw [ecoord_mem hs,ecoord_mem ht,add_neg_cancel,mul_zero]
++      rcases r.noCounterflow e with h | h
++      · exact Or.inl (fun t ht => ht.elim (fun h => h.symm ▸ (he.symm ▸ le_refl _)) (h t))
++      · exact Or.inr (fun t ht => ht.elim (fun h => h.symm ▸ (he.symm ▸ le_refl _)) (h t))
++    · have hu : c68Desc e x := ((mem_sufs e x).mp hs).2
++      have hv : ¬ c68Desc e y := fun h => ht ((mem_sufs e y).mpr ⟨((mem_sufs e x).mp hs).1,h⟩)
++      apply Or.inl
++      intro t hm
++      rcases hm with he | hm
++      · subst t
++        change 𝟘 ≤ w * (ecoord x e + -ecoord y e)
++        rw [ecoord_mem hs,ecoord_not_mem ht,neg_zero,add_zero,mul_one]
++        exact hw
++      · obtain ⟨v,hv',he⟩ := r.dst_old t hm
++        have hn : ecoord t.dst e = 𝟘 := ecoord_not_mem (fun h => hy e hu hv v hv'
++          (he.symm ▸ ((mem_sufs e t.dst).mp h).2))
++        rw [c68Signed,hn,neg_zero,add_zero]
++        exact mul_nonneg (r.nonneg t hm) (ind_nonneg _)
++  · by_cases ht : InL e (sufs y)
++    · have hv : c68Desc e y := ((mem_sufs e y).mp ht).2
++      have hu : ¬ c68Desc e x := fun h => hs ((mem_sufs e x).mpr ⟨((mem_sufs e y).mp ht).1,h⟩)
++      apply Or.inr
++      intro t hm
++      rcases hm with he | hm
++      · subst t
++        change w * (ecoord x e + -ecoord y e) ≤ 𝟘
++        rw [ecoord_not_mem hs,ecoord_mem ht,zero_add,mul_neg,mul_one]
++        exact c68_neg_nonpos _ hw
++      · obtain ⟨v,hv',he⟩ := r.src_old t hm
++        have hn : ecoord t.src e = 𝟘 := ecoord_not_mem (fun h => hx e hv hu v hv'
++          (he.symm ▸ ((mem_sufs e t.src).mp h).2))
++        rw [c68Signed,hn,zero_add,mul_neg]
++        exact c68_neg_nonpos _ (mul_nonneg (r.nonneg t hm) (ind_nonneg _))
++    · have he : c68Signed (⟨x,y,w⟩ : C68Packet b) e = 𝟘 := by
++        change w * (ecoord x e + -ecoord y e) = _
++        rw [ecoord_not_mem hs,ecoord_not_mem ht,add_neg_cancel,mul_zero]
++      rcases r.noCounterflow e with h | h
++      · exact Or.inl (fun t ht => ht.elim (fun h => h.symm ▸ (he.symm ▸ le_refl _)) (h t))
++      · exact Or.inr (fun t ht => ht.elim (fun h => h.symm ▸ (he.symm ▸ le_refl _)) (h t))
++
++
++def c68Solve : TreeN → List (C68Mass b) → List (C68Mass b) → List (C68Packet b)
++  | [],_,_ => []
++  | _::fuel,L,R =>
++    match c68Choose L R with
++    | none => []
++    | some (x,y) =>
++      let w := c68Minimum x.atom.mass y.atom.mass
++      ⟨x.atom.vertex,y.atom.vertex,w⟩ ::
++        c68Solve fuel (c68Drain x.pre x.atom x.suf w) (c68Drain y.pre y.atom y.suf w)
++
++theorem c68_solve_nil (fuel : TreeN) : c68Solve (b := b) fuel [] [] = [] := by
++  cases fuel <;> rfl
++
++theorem c68_match_with_fuel (fuel : TreeN) (L R : List (C68Mass b))
++    (hfuel : PathLE (ℓ L + ℓ R) fuel)
++    (htotal : c68Load L (fun _ => 𝟙) = c68Load R (fun _ => 𝟙)) :
++    C68Matching L R (c68Solve fuel L R) := by
++  induction fuel generalizing L R with
++  | nil =>
++    cases L with
++    | nil =>
++      have hr := c68_load_total_zero htotal.symm
++      subst R
++      rw [c68_solve_nil]; exact c68_empty_matches
++    | cons x L => cases hfuel
++  | cons c fuel ih =>
++    cases c
++    by_cases hL : L = []
++    · subst L
++      have hr := c68_load_total_zero htotal.symm
++      subst R
++      rw [c68_solve_nil]; exact c68_empty_matches
++    by_cases hR : R = []
++    · subst R
++      have hl := c68_load_total_zero htotal
++      subst L
++      rw [c68_solve_nil]; exact c68_empty_matches
++    obtain ⟨sx,sy,hchoose,hRight,hLeft⟩ := c68_choose_correct L R hL hR
++    have hx := c68_slot_mem sx
++    have hy := c68_slot_mem sy
++    obtain ⟨a,x,z,ha⟩ := sx
++    obtain ⟨d,y,k,hk⟩ := sy
++    subst L
++    subst R
++    let w := c68Minimum x.mass y.mass
++    let L' := c68Drain a x z w
++    let R' := c68Drain d y k w
++    obtain ⟨hw,hxw,hyw,hsmall⟩ := c68_minimum_spec x.mass y.mass x.pos y.pos
++    have hbound : PathLT (ℓ L' + ℓ R') (ℓ (appL a (x::z)) + ℓ (appL d (y::k))) := by
++      rcases hsmall with hs | hs
++      · have hl : PathLT (ℓ L') (ℓ (appL a (x::z))) := by
++          change PathLT (ℓ (c68Drain a x z w)) _
++          rw [show w = x.mass from hs]
++          exact c68_drain_strict_count a x z
++        exact TreeN.lt_of_lt_of_le (TreeN.add_lt_add_right _ hl)
++          (TreeN.add_le_add_left _ (c68_drain_count d y k w))
++      · have hr : PathLT (ℓ R') (ℓ (appL d (y::k))) := by
++          change PathLT (ℓ (c68Drain d y k w)) _
++          rw [show w = y.mass from hs]
++          exact c68_drain_strict_count d y k
++        exact TreeN.lt_of_le_of_lt (TreeN.add_le_add_right _ (c68_drain_count a x z w))
++          (TreeN.add_lt_add_left _ hr)
++    have hrem : c68Load L' (fun _ => 𝟙) = c68Load R' (fun _ => 𝟙) := by
++      have sx := c68_drain_load a x z w hxw (fun _ => 𝟙)
++      have sy := c68_drain_load d y k w hyw (fun _ => 𝟙)
++      change w*𝟙 + c68Load L' _ = _ at sx
++      change w*𝟙 + c68Load R' _ = _ at sy
++      exact add_left_cancel (sx.trans (htotal.trans sy.symm))
++    let ls := c68Solve fuel L' R'
++    have r : C68Matching L' R' ls := ih L' R' (TreeN.le_of_lt_succ (TreeN.lt_of_lt_of_le hbound hfuel)) hrem
++    rw [c68Solve,hchoose]
++    change C68Matching _ _ (⟨x.vertex,y.vertex,w⟩::ls)
++    refine ⟨?_,?_,?_,?_,?_,?_⟩
++    · intro t hm
++      exact hm.elim (fun he => he.symm ▸ le_of_lt hw) (r.nonneg t)
++    · intro t hm
++      rcases hm with rfl | hm
++      · exact ⟨x,hx,rfl⟩
++      · obtain ⟨u,hu,he⟩ := r.src_old t hm
++        obtain ⟨v,hv,he'⟩ := c68_drain_old_vertex a x z w u hu
++        exact ⟨v,hv,he'.trans he⟩
++    · intro t hm
++      rcases hm with rfl | hm
++      · exact ⟨y,hy,rfl⟩
++      · obtain ⟨u,hu,he⟩ := r.dst_old t hm
++        obtain ⟨v,hv,he'⟩ := c68_drain_old_vertex d y k w u hu
++        exact ⟨v,hv,he'.trans he⟩
++    · intro v
++      change w * pt x.vertex v + c68Marginal C68Packet.src ls v = _
++      rw [r.source]
++      exact c68_drain_load a x z w hxw (fun u => pt u v)
++    · intro v
++      change w * pt y.vertex v + c68Marginal C68Packet.dst ls v = _
++      rw [r.target]
++      exact c68_drain_load d y k w hyw (fun u => pt u v)
++    · apply c68_tail_no_counterflow (le_of_lt hw) r
++      · intro e he hf t ht hte
++        obtain ⟨v,hv,hh⟩ := c68_drain_old_vertex d y k w t ht
++        exact hRight e he hf v hv (hh.symm ▸ hte)
++      · intro e he hf t ht hte
++        obtain ⟨v,hv,hh⟩ := c68_drain_old_vertex a x z w t ht
++        exact hLeft e he hf v hv (hh.symm ▸ hte)
++
++end LocalStar.SComplex
++
+diff --git a/PHASE_III/Phase3_0212/C68Optimal.lean b/PHASE_III/Phase3_0212/C68Optimal.lean
+new file mode 100644
+index 0000000..e0b94fa
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68Optimal.lean
+@@ -0,0 +1,113 @@
++import Phase3_0212.C68Matcher
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68Optimal.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField ListOps
++open TreeN (PathLE PathLT)
++
++namespace LocalStar.SComplex
++open FTree Ground
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++local notation "ℓ" => LocalStar.countL
++
++def c68MassList (f : W → QStar) : List W → List (C68Mass b)
++  | [] => []
++  | v::vs => if h : 𝟘 < f v then ⟨v,f v,h⟩ :: c68MassList f vs else c68MassList f vs
++
++theorem c68_mass_list_load (f : W → QStar) (hf : ∀ v, 𝟘 ≤ f v) (L : List W) (g : W → QStar) :
++    c68Load (c68MassList f L) g = sumL L (fun v => f v * g v) := by
++  induction L with
++  | nil => rfl
++  | cons v L ih =>
++    rw [c68MassList]
++    by_cases h : 𝟘 < f v
++    · rw [dite_eq_left h]
++      change f v * g v + c68Load (c68MassList f L) g = f v * g v + _
++      rw [ih]
++    · rw [dite_eq_right h,ih]
++      change _ = f v * g v + _
++      rw [le_antisymm (le_of_not_lt h) (hf v),zero_mul,zero_add]
++
++theorem c68_mass_list_location (f : W → QStar) (L : List W) {x : C68Mass b}
++    (h : InL x (c68MassList f L)) : InL x.vertex L := by
++  induction L with
++  | nil => exact h.elim
++  | cons v L ih =>
++    rw [c68MassList] at h
++    split at h
++    · exact h.elim (fun e => e.symm ▸ Or.inl rfl) (fun ht => Or.inr (ih ht))
++    · exact Or.inr (ih h)
++
++def c68Atoms (p : BaryPt b) : List (C68Mass b) :=
++  c68MassList p.coef.fn (dedupL p.coef.supp)
++
++theorem c68_atoms_total (p : BaryPt b) : c68Load (c68Atoms p) (fun _ => 𝟙) = 𝟙 := by
++  unfold c68Atoms
++  rw [c68_mass_list_load _ p.nonneg]
++  exact (sumL_congr (fun _ _ => mul_one _)).trans p.total_one
++
++theorem c68_atoms_marginal (p : BaryPt b) (v : W) :
++    c68Load (c68Atoms p) (fun u => pt u v) = p.coef.fn v := by
++  unfold c68Atoms
++  rw [c68_mass_list_load _ p.nonneg]
++  rw [sumL_congr (g := fun u => p.coef.fn u * pt v u) (fun u _ => by rw [pt_comm u v])]
++  letI : Decidable (InL v (dedupL p.coef.supp)) :=
++    decidable_of_iff (memB v (dedupL p.coef.supp) = true) (memB_iff v (dedupL p.coef.supp))
++  by_cases h : InL v (dedupL p.coef.supp)
++  · exact sumL_mul_pt (nodup_dedupL _) h _
++  · rw [sumL_congr (g := fun u => pt v u * p.coef.fn u) (fun _ _ => mul_comm _ _),
++      sumL_pt_not_mem (nodup_dedupL _) h]
++    exact (p.coef.vanish v (fun hv => h ((mem_dedupL _ _).mpr hv))).symm
++
++def c68OptimalPackets (p q : BaryPt b) : List (C68Packet b) :=
++  c68Solve (ℓ (c68Atoms p) + ℓ (c68Atoms q)) (c68Atoms p) (c68Atoms q)
++
++theorem c68_optimal_matching (p q : BaryPt b) :
++    C68Matching (c68Atoms p) (c68Atoms q) (c68OptimalPackets p q) :=
++  c68_match_with_fuel _ _ _ (TreeN.le_refl _) ((c68_atoms_total p).trans (c68_atoms_total q).symm)
++
++def c68OptimalPlan (p q : BaryPt b) : C68Plan p q where
++  packets := c68OptimalPackets p q
++  nonneg := (c68_optimal_matching p q).nonneg
++  source := fun v => (c68_atoms_marginal p v).symm.trans ((c68_optimal_matching p q).source v).symm
++  target := fun v => (c68_atoms_marginal q v).symm.trans ((c68_optimal_matching p q).target v).symm
++
++theorem c68_optimal_endpoint_support (p q : BaryPt b) {t : C68Packet b}
++    (h : InL t (c68OptimalPackets p q)) :
++    InL t.src p.coef.supp ∧ InL t.dst q.coef.supp := by
++  obtain ⟨a,ha,hs⟩ := (c68_optimal_matching p q).src_old t h
++  obtain ⟨d,hd,ht⟩ := (c68_optimal_matching p q).dst_old t h
++  exact ⟨hs ▸ (mem_dedupL _ _).mp (c68_mass_list_location _ _ ha),
++    ht ▸ (mem_dedupL _ _).mp (c68_mass_list_location _ _ hd)⟩
++
++
++theorem c68_optimal_cut_exact (p q : BaryPt b) (e : W) :
++    abs (realize p e + -realize q e) =
++      sumL (c68OptimalPlan p q).packets (fun t => abs (c68Signed t e)) :=
++  c68_cut_exact (c68OptimalPlan p q) (c68_optimal_matching p q).noCounterflow e
++
++theorem c68_optimal_exact (p q : BaryPt b) :
++    c68Cost (c68OptimalPlan p q).packets = bdist p q :=
++  (c68_exact_of_no_counterflow (c68OptimalPlan p q) (c68_optimal_matching p q).noCounterflow).symm
++
++theorem c68_optimal_least (p q : BaryPt b) (r : C68Plan p q) :
++    c68Cost (c68OptimalPlan p q).packets ≤ c68Cost r.packets := by
++  rw [c68_optimal_exact]
++  exact c68_cost_lower r
++
++theorem c68_solve_count (fuel : TreeN) (L R : List (C68Mass b)) :
++    PathLE (ℓ (c68Solve fuel L R)) fuel := by
++  induction fuel generalizing L R with
++  | nil => exact TreeN.le_refl _
++  | cons c fuel ih =>
++    rw [c68Solve]
++    cases c68Choose L R with
++    | none => exact TreeN.zero_le _
++    | some s => exact TreeN.PathLE.succ_le _ _ (ih _ _)
++
++theorem c68_optimal_packet_count (p q : BaryPt b) :
++    PathLE (ℓ (c68OptimalPackets p q)) (ℓ (c68Atoms p) + ℓ (c68Atoms q)) :=
++  c68_solve_count _ _ _
++
++end LocalStar.SComplex
++
+diff --git a/PHASE_III/Phase3_0212/C68Selector.lean b/PHASE_III/Phase3_0212/C68Selector.lean
+new file mode 100644
+index 0000000..1d2e653
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68Selector.lean
+@@ -0,0 +1,151 @@
++import Phase3_0212.C68GreedyGeometry
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68Selector.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField ListOps
++open TreeN (PathLE PathLT)
++
++namespace LocalStar.SComplex
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++local notation "ℓ" => LocalStar.countL
++
++def c68Best {ι : Type} (f : ι → TreeN) (g : ι → Bool) : List ι → Option ι
++  | [] => none
++  | a::as =>
++    match c68Best f g as with
++    | none => if g a then some a else none
++    | some t => if g a && decide (PathLE (f t) (f a)) then some a else some t
++
++theorem c68_best_spec {ι : Type} (f : ι → TreeN) (g : ι → Bool) (L : List ι) :
++    match c68Best f g L with
++    | none => ∀ x, InL x L → g x ≠ true
++    | some t => InL t L ∧ g t = true ∧ ∀ x, InL x L → g x = true → PathLE (f x) (f t) := by
++  induction L with
++  | nil => exact fun _ h => h.elim
++  | cons a L ih =>
++    rw [c68Best]
++    cases he : c68Best f g L with
++    | none =>
++      rw [he] at ih
++      change ∀ x, InL x L → g x ≠ true at ih
++      by_cases hg : g a = true
++      · simp only [hg,ite_true]
++        refine ⟨Or.inl rfl,trivial,?_⟩
++        intro u hu hb
++        exact hu.elim (fun h => h.symm ▸ TreeN.le_refl _) (fun h => (ih u h hb).elim)
++      · rw [ite_eq_right hg]
++        intro u hu hb
++        exact hu.elim (fun h => hg (h ▸ hb)) (fun h => ih u h hb)
++    | some t =>
++      rw [he] at ih
++      change InL t L ∧ g t = true ∧ (∀ x, InL x L → g x = true → PathLE (f x) (f t)) at ih
++      change match (if (g a && decide (PathLE (f t) (f a))) = true then some a else some t) with
++      | none => ∀ x, InL x (a::L) → g x ≠ true
++      | some v => InL v (a::L) ∧ g v = true ∧ ∀ x, InL x (a::L) → g x = true → PathLE (f x) (f v)
++      by_cases hh : (g a && decide (PathLE (f t) (f a))) = true
++      · rw [ite_eq_left hh]
++        rw [Bool.and_eq_true] at hh
++        obtain ⟨hg,ht⟩ := hh
++        refine ⟨Or.inl rfl,hg,?_⟩
++        intro u hu hb
++        exact hu.elim (fun h => h.symm ▸ TreeN.le_refl _)
++          (fun h => TreeN.le_trans (ih.2.2 u h hb) (of_decide_eq_true ht))
++      · rw [ite_eq_right hh]
++        refine ⟨Or.inr ih.1,ih.2.1,?_⟩
++        intro u hu hb
++        rcases hu with rfl | hu
++        · rcases TreeN.le_or_lt (f u) (f t) with h | h
++          · exact h
++          · exact (hh (by rw [Bool.and_eq_true]; exact ⟨hb,decide_eq_true (TreeN.le_of_lt h)⟩)).elim
++        · exact ih.2.2 u hu hb
++
++structure C68Slot (L : List (C68Mass b)) where
++  pre : List (C68Mass b)
++  atom : C68Mass b
++  suf : List (C68Mass b)
++  eq_list : L = appL pre (atom::suf)
++
++theorem c68_slot_mem {L : List (C68Mass b)} (s : C68Slot L) : InL s.atom L := by
++  exact (congrArg (InL s.atom) s.eq_list).mpr (inL_appL_right _ (Or.inl rfl))
++
++def c68FindSlot (g : C68Mass b → Bool) : (L : List (C68Mass b)) → Option (C68Slot L)
++  | [] => none
++  | a::as =>
++    if g a then some ⟨[],a,as,rfl⟩
++    else (c68FindSlot g as).map (fun s =>
++      ⟨a::s.pre,s.atom,s.suf,congrArg (List.cons a) s.eq_list⟩)
++
++theorem c68_find_slot_spec (g : C68Mass b → Bool) (L : List (C68Mass b)) :
++    match c68FindSlot g L with
++    | none => ∀ x, InL x L → g x ≠ true
++    | some t => g t.atom = true := by
++  induction L with
++  | nil => exact fun _ h => h.elim
++  | cons a L ih =>
++    rw [c68FindSlot]
++    by_cases h : g a = true
++    · rw [ite_eq_left h]; exact h
++    · rw [ite_eq_right h]
++      cases he : c68FindSlot g L with
++      | none =>
++        rw [he] at ih
++        intro x hx hh
++        exact hx.elim (fun hx => h (hx ▸ hh)) (fun hx => ih x hx hh)
++      | some x =>
++        rw [he] at ih
++        exact ih
++
++def c68Choose (L R : List (C68Mass b)) : Option (C68Slot L × C68Slot R) := do
++  let e ← c68Best LocalStar.countL (c68Mixed L R) (c68Stations L)
++  let x ← c68FindSlot (fun t => c68DescB e t.vertex) L
++  let y ← c68FindSlot (fun t => c68DescB e t.vertex) R
++  pure (x,y)
++
++theorem c68_choose_correct (L R : List (C68Mass b)) (hL : L ≠ []) (hR : R ≠ []) :
++    ∃ (x : C68Slot L) (y : C68Slot R), c68Choose L R = some (x,y) ∧
++      (∀ e, c68Desc e x.atom.vertex → ¬ c68Desc e y.atom.vertex → ∀ t, InL t R → ¬ c68Desc e t.vertex) ∧
++      (∀ e, c68Desc e y.atom.vertex → ¬ c68Desc e x.atom.vertex → ∀ t, InL t L → ¬ c68Desc e t.vertex) := by
++  have hb := c68_best_spec LocalStar.countL (c68Mixed L R) (c68Stations L)
++  cases eq : c68Best LocalStar.countL (c68Mixed L R) (c68Stations L) with
++  | none =>
++    rw [eq] at hb
++    exact (hb [] (Or.inl rfl) (c68_root_mixed L R hL hR)).elim
++  | some s =>
++    rw [eq] at hb
++    obtain ⟨_,hs,hm⟩ := hb
++    obtain ⟨⟨u,hu,hu'⟩,⟨v,hv,hv'⟩⟩ := (c68_mixed_iff _ _ _).mp hs
++    have hl := c68_find_slot_spec (fun t => c68DescB s t.vertex) L
++    have hr := c68_find_slot_spec (fun t => c68DescB s t.vertex) R
++    cases ex : c68FindSlot (fun t => c68DescB s t.vertex) L with
++    | none =>
++      rw [ex] at hl
++      exact (hl u hu ((c68_descB_iff _ _).mpr hu')).elim
++    | some x =>
++      rw [ex] at hl
++      cases ey : c68FindSlot (fun t => c68DescB s t.vertex) R with
++      | none =>
++        rw [ey] at hr
++        exact (hr v hv ((c68_descB_iff _ _).mpr hv')).elim
++      | some y =>
++        rw [ey] at hr
++        have hxs := (c68_descB_iff _ _).mp hl
++        have hys := (c68_descB_iff _ _).mp hr
++        refine ⟨x,y,?_,?_,?_⟩
++        · unfold c68Choose
++          rw [eq]
++          change (c68FindSlot (fun t => c68DescB s t.vertex) L).bind _ = _
++          rw [ex]
++          change (c68FindSlot (fun t => c68DescB s t.vertex) R).bind _ = _
++          rw [ey]
++          rfl
++        · intro e he hf t ht hte
++          have hh := hm e (c68_station_mem (c68_slot_mem x) he)
++            ((c68_mixed_iff _ _ _).mpr ⟨⟨x.atom,c68_slot_mem x,he⟩,⟨t,ht,hte⟩⟩)
++          exact TreeN.not_lt_of_le hh (c68_separating_cut_deeper hxs hys he hf)
++        · intro e he hf t ht hte
++          have hh := hm e (c68_station_mem ht hte)
++            ((c68_mixed_iff _ _ _).mpr ⟨⟨t,ht,hte⟩,⟨y.atom,c68_slot_mem y,he⟩⟩)
++          exact TreeN.not_lt_of_le hh (c68_separating_cut_deeper hys hxs he hf)
++
++end LocalStar.SComplex
++
+diff --git a/PHASE_III/Phase3_0212/C68Transport.lean b/PHASE_III/Phase3_0212/C68Transport.lean
+new file mode 100644
+index 0000000..cc9530c
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C68Transport.lean
+@@ -0,0 +1,152 @@
++import LocalStar.BarycentricMetric
++-- CL-68 (claim 22f59348047648a5a1f1d8d9f9acc767): accepted candidate C68Transport.lean, body verbatim.
++
++open CSR CRing TField TOField ListOps
++
++namespace LocalStar.SComplex
++open FTree Ground Energy EdgeL1
++
++variable {b : TreeN}
++local notation "W" => Word (Child b)
++
++structure C68Packet (b : TreeN) where
++  src : Word (Child b)
++  dst : Word (Child b)
++  mass : QStar
++
++def c68Marginal (atVertex : C68Packet b → W) (ls : List (C68Packet b)) (v : W) : QStar :=
++  sumL ls (fun t => t.mass * pt (atVertex t) v)
++
++structure C68Plan (p q : BaryPt b) where
++  packets : List (C68Packet b)
++  nonneg : ∀ t, InL t packets → 𝟘 ≤ t.mass
++  source : ∀ v, p.coef.fn v = c68Marginal C68Packet.src packets v
++  target : ∀ v, q.coef.fn v = c68Marginal C68Packet.dst packets v
++
++def c68Cost (ls : List (C68Packet b)) : QStar :=
++  sumL ls (fun t => t.mass * globalR t.src t.dst)
++
++def c68Signed (t : C68Packet b) (e : W) : QStar :=
++  t.mass * (ecoord t.src e + -ecoord t.dst e)
++
++def c68Vertices (p q : BaryPt b) (ls : List (C68Packet b)) : List W :=
++  appL (appL p.coef.supp q.coef.supp) (appL (mapL C68Packet.src ls) (mapL C68Packet.dst ls))
++
++def c68Hull (p q : BaryPt b) (ls : List (C68Packet b)) : List W :=
++  edgeCarrier (c68Vertices p q ls)
++
++theorem c68_sum_marginal (atVertex : C68Packet b → W) (ls : List (C68Packet b))
++    (p : BaryPt b) (hm : ∀ v, p.coef.fn v = c68Marginal atVertex ls v) (g : W → QStar) :
++    sumL (dedupL (mapL atVertex ls)) (fun v => p.coef.fn v * g v) =
++      sumL ls (fun t => t.mass * g (atVertex t)) := by
++  let L := dedupL (mapL atVertex ls)
++  calc
++    _ = sumL L (fun v => sumL ls (fun t => t.mass * (pt (atVertex t) v * g v))) := by
++      apply sumL_congr
++      intro v _
++      rw [hm v,c68Marginal,← sumL_mul_right]
++      exact sumL_congr (fun t _ => mul_assoc _ _ _)
++    _ = sumL ls (fun t => t.mass * g (atVertex t)) := by
++      rw [sumL_swap]
++      apply sumL_congr
++      intro t ht
++      rw [sumL_mul_left,sumL_pt_mem (nodup_dedupL _)]
++      exact (mem_dedupL _ _).mpr (inL_mapL _ ht)
++
++theorem c68_realize_marginal (atVertex : C68Packet b → W) (ls : List (C68Packet b))
++    (p : BaryPt b) (hm : ∀ v, p.coef.fn v = c68Marginal atVertex ls v) (e : W) :
++    realize p e = sumL ls (fun t => t.mass * ecoord (atVertex t) e) := by
++  have hz : ∀ v, ¬ InL v (dedupL (mapL atVertex ls)) → p.coef.fn v = 𝟘 := by
++    intro v hv
++    rw [hm v,c68Marginal]
++    apply sumL_eq_zero
++    intro t ht
++    rw [pt_ne,mul_zero]
++    intro he
++    exact hv ((mem_dedupL _ _).mpr (he ▸ inL_mapL atVertex ht))
++  rw [realize_witness p (nodup_dedupL _) hz e]
++  exact c68_sum_marginal atVertex ls p hm _
++
++theorem c68_signed_sum {p q : BaryPt b} (r : C68Plan p q) (e : W) :
++    realize p e + -realize q e = sumL r.packets (fun t => c68Signed t e) := by
++  rw [c68_realize_marginal _ _ p r.source,c68_realize_marginal _ _ q r.target,← sumL_sub]
++  apply sumL_congr
++  intro t _
++  rw [c68Signed,left_distrib,mul_neg]
++
++theorem c68_hull_bdist (p q : BaryPt b) (ls : List (C68Packet b)) :
++    bdist p q = sumL (c68Hull p q ls) (fun e => abs (realize p e + -realize q e)) := by
++  apply bdist_witness p q (Green.nodup_nubL _)
++  · intro e he
++    apply (realizePot p).vanish
++    intro hm
++    obtain ⟨v,hv,he'⟩ := (inL_bindL_iff sufs _ e).mp hm
++    exact he (mem_edgeCarrier (inL_appL_left _ (inL_appL_left _ hv)) he')
++  · intro e he
++    apply (realizePot q).vanish
++    intro hm
++    obtain ⟨v,hv,he'⟩ := (inL_bindL_iff sufs _ e).mp hm
++    exact he (mem_edgeCarrier (inL_appL_left _ (inL_appL_right _ hv)) he')
++
++theorem c68_hull_cost {p q : BaryPt b} (r : C68Plan p q) :
++    c68Cost r.packets = sumL (c68Hull p q r.packets) (fun e => sumL r.packets (fun t => abs (c68Signed t e))) := by
++  unfold c68Cost
++  rw [sumL_swap]
++  apply sumL_congr
++  intro t ht
++  have hs : InL t.src (c68Vertices p q r.packets) :=
++    inL_appL_right _ (inL_appL_left _ (inL_mapL C68Packet.src ht))
++  have hd : InL t.dst (c68Vertices p q r.packets) :=
++    inL_appL_right _ (inL_appL_right _ (inL_mapL C68Packet.dst ht))
++  rw [globalR_coord_sum hs hd,← sumL_mul_left]
++  apply sumL_congr
++  intro e _
++  rw [c68Signed,abs_mul,abs_of_zero_le (r.nonneg t ht)]
++  change t.mass * (dcoord t.dst t.src e * dcoord t.dst t.src e) =
++    t.mass * abs (ind (memB e (sufs t.src)) + -ind (memB e (sufs t.dst)))
++  rw [abs_ind_sub]
++  rfl
++
++theorem c68_abs_sum_le {ι : Type} (ls : List ι) (f : ι → QStar) :
++    abs (sumL ls f) ≤ sumL ls (fun j => abs (f j)) := by
++  induction ls with
++  | nil => exact le_of_eq abs_zero
++  | cons j ls ih =>
++    exact le_trans (abs_add _ _) (add_le_add_left _ ih)
++
++theorem c68_cost_lower {p q : BaryPt b} (r : C68Plan p q) :
++    bdist p q ≤ c68Cost r.packets := by
++  rw [c68_hull_bdist p q r.packets,c68_hull_cost r]
++  apply sumL_le
++  intro e _
++  rw [c68_signed_sum r]
++  exact c68_abs_sum_le _ _
++
++def c68NoCounterflow (ls : List (C68Packet b)) : Prop :=
++  ∀ e : W, (∀ t, InL t ls → 𝟘 ≤ c68Signed t e) ∨ (∀ t, InL t ls → c68Signed t e ≤ 𝟘)
++
++theorem c68_cut_exact {p q : BaryPt b} (r : C68Plan p q)
++    (h : c68NoCounterflow r.packets) (e : W) :
++    abs (realize p e + -realize q e) = sumL r.packets (fun t => abs (c68Signed t e)) := by
++  rw [c68_signed_sum r]
++  rcases h e with hp | hn
++  · rw [abs_of_zero_le (sumL_nonneg hp)]
++    exact sumL_congr (fun t ht => (abs_of_zero_le (hp t ht)).symm)
++  · have hh : ∀ t, InL t r.packets → Nonneg (-(c68Signed t e)) := by
++      intro t ht
++      have he := hn t ht
++      change Nonneg (𝟘 + -c68Signed t e) at he
++      rwa [zero_add] at he
++    have hs : Nonneg (-(sumL r.packets (fun t => c68Signed t e))) := by
++      rw [← sumL_neg]
++      exact nonneg_of_zero_le (sumL_nonneg (fun t ht => zero_le_of_nonneg (hh t ht)))
++    rw [abs_of_nonpos hs,← sumL_neg]
++    exact sumL_congr (fun t ht => (abs_of_nonpos (hh t ht)).symm)
++
++theorem c68_exact_of_no_counterflow {p q : BaryPt b} (r : C68Plan p q)
++    (h : c68NoCounterflow r.packets) : bdist p q = c68Cost r.packets := by
++  rw [c68_hull_bdist p q r.packets,c68_hull_cost r]
++  exact sumL_congr (fun e _ => c68_cut_exact r h e)
++
++end LocalStar.SComplex
++

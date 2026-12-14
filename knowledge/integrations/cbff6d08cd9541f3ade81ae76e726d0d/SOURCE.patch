@@ -1,0 +1,958 @@
+diff --git a/PHASE_III/Phase3_0212/C45FinitePacket.lean b/PHASE_III/Phase3_0212/C45FinitePacket.lean
+new file mode 100644
+index 0000000..9e01320
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C45FinitePacket.lean
+@@ -0,0 +1,71 @@
++import Phase3_0212.C45Parking
++-- CL-45 (claim cbff6d08cd9541f3ade81ae76e726d0d): accepted candidate C45FinitePacket.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TreeR
++namespace LocalStar.Rootless
++
++local notation "W" => R248Word TreeN.zero
++local notation "N" => OmegaNode TreeN.zero
++local notation "ℓ" => LocalStar.countL
++
++def c45Max (x y : TreeN) : TreeN := if TreeN.PathLE x y then y else x
++
++theorem c45_le_max_left (x y : TreeN) : TreeN.PathLE x (c45Max x y) := by
++  unfold c45Max
++  by_cases h : TreeN.PathLE x y
++  · rw [ite_eq_left h]; exact h
++  · rw [ite_eq_right h]; exact TreeN.le_refl x
++
++theorem c45_le_max_right (x y : TreeN) : TreeN.PathLE y (c45Max x y) := by
++  unfold c45Max
++  by_cases h : TreeN.PathLE x y
++  · rw [ite_eq_left h]; exact TreeN.le_refl y
++  · rw [ite_eq_right h]
++    rcases TreeN.le_or_lt x y with h' | h'
++    · exact (h h').elim
++    · exact TreeN.le_of_lt h'
++
++def c45Bound {ι : Type} (src dst : ι → W) : List ι → TreeN
++  | [] => TreeN.zero
++  | i::is => c45Max (c45Max (ℓ (src i)) (ℓ (dst i))) (c45Bound src dst is)
++
++theorem c45_bound_depth {ι : Type} (src dst : ι → W) (ls : List ι) (i : ι) (hi : i ∈ ls) :
++    TreeN.PathLE (ℓ (src i)) (c45Bound src dst ls) ∧
++    TreeN.PathLE (ℓ (dst i)) (c45Bound src dst ls) := by
++  induction ls with
++  | nil => exact (List.not_mem_nil hi).elim
++  | cons j ls ih =>
++    rcases List.mem_cons.mp hi with rfl | hi
++    · exact ⟨TreeN.le_trans (c45_le_max_left _ _) (c45_le_max_left _ _),
++        TreeN.le_trans (c45_le_max_right _ _) (c45_le_max_left _ _)⟩
++    · exact ⟨TreeN.le_trans (ih hi).1 (c45_le_max_right _ _),
++        TreeN.le_trans (ih hi).2 (c45_le_max_right _ _)⟩
++
++section
++variable {ι : Type} [DecidableEq ι]
++
++def c45AutoCuts (o : N) (src dst : ι → W) (ls : List ι) : List OmegaHaarAnchorIndex :=
++  c45PacketCuts o (c45Bound src dst ls) src dst ls
++
++theorem c45_auto_bound (o : N) (src dst : ι → W) (ls : List ι) (all : ∀ i, i ∈ ls) :
++    TreeN.PathLE (ℓ (c45AutoCuts o src dst ls))
++      ((ℓ ls * c45Cost (c45Bound src dst ls)) * ℓ CNNAExterior.descent + ℓ ls * TreeN.two) :=
++  c45_packet_count o _ _ _ _
++    (fun i => (c45_bound_depth src dst ls i (all i)).1)
++    (fun i => (c45_bound_depth src dst ls i (all i)).2)
++
++theorem c45_auto_exact (p o : N) (src dst : ι → W) (ls : List ι)
++    (nd : ls.Nodup) (all : ∀ i, i ∈ ls)
++    (sa : ∀ i j, j ≠ i → ffIncomparable (src j) (src i))
++    (ta : ∀ i j, j ≠ i → ffIncomparable (dst j) (dst i))
++    (rows : List (ι × TreeR QStar)) :
++    p3exRunCuts p (c45AutoCuts o src dst ls) (ffCombination p rows (fun i => ffModeAt p o (src i))) =
++      ffCombination p rows (fun i => ffModeAt p o (dst i)) :=
++  c45_packet_exact p o _ _ _ _ nd all
++    (fun i => (c45_bound_depth src dst ls i (all i)).1)
++    (fun i => (c45_bound_depth src dst ls i (all i)).2) sa ta rows
++
++end
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0212/C45Level.lean b/PHASE_III/Phase3_0212/C45Level.lean
+new file mode 100644
+index 0000000..7bfa2d0
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C45Level.lean
+@@ -0,0 +1,182 @@
++import Phase3_0212.C45Parking
++import Rootless_Global.G266PrimitiveSectorLevels
++import TreeAnalysis.DyadicPrecision
++-- CL-45 (claim cbff6d08cd9541f3ade81ae76e726d0d): accepted candidate C45Level.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open ListOps CSR CRing TField TreeR
++namespace LocalStar.Rootless
++
++local notation "W" => R248Word TreeN.zero
++local notation "N" => OmegaNode TreeN.zero
++local notation "ℓ" => LocalStar.countL
++
++private theorem c45_mem_iff {α : Type} (x : α) (xs : List α) : x ∈ xs ↔ InL x xs := by
++  induction xs with
++  | nil => exact ⟨List.not_mem_nil,False.elim⟩
++  | cons h t ih =>
++    rw [List.mem_cons]
++    exact ⟨fun h => h.elim Or.inl (fun h => Or.inr (ih.mp h)),
++      fun h => h.elim Or.inl (fun h => Or.inr (ih.mpr h))⟩
++
++private theorem c45_nodup_of_native {α : Type} {xs : List α} (h : NodupL xs) : xs.Nodup := by
++  induction xs with
++  | nil => exact List.nodup_nil
++  | cons a xs ih =>
++    exact List.nodup_cons.mpr ⟨fun e => h.1 ((c45_mem_iff _ _).mp e), ih h.2⟩
++
++abbrev C45Level (n : TreeN) := {w : W // ℓ w = n}
++
++theorem c45_count_depth (w : W) : ℓ w = Word.depth w := by
++  induction w with
++  | nil => rfl
++  | cons c w ih => exact congrArg TreeN.succ ih
++
++def c45LevelWords (n : TreeN) : List W := omegaSectorWords (r248Arity TreeN.zero) n
++
++theorem c45_level_mem (n : TreeN) (w : W) : w ∈ c45LevelWords n ↔ ℓ w = n := by
++  rw [c45_mem_iff,c45_count_depth]
++  constructor
++  · exact omegaSectorWords_depth _ n w
++  · intro h
++    rw [← h]
++    exact omegaSectorWords_complete _ w
++
++def c45LevelLanes (n : TreeN) : List (C45Level n) :=
++  (c45LevelWords n).pmap (fun w h => ⟨w,h⟩) (fun w h => (c45_level_mem n w).mp h)
++
++theorem c45_level_nodup (n : TreeN) : (c45LevelLanes n).Nodup := by
++  unfold c45LevelLanes
++  have hn : (c45LevelWords n).Nodup := c45_nodup_of_native (omegaSectorWords_nodup _ n)
++  refine hn.pmap _ ?_
++  intro x hx y hy h he
++  exact h (congrArg Subtype.val he)
++
++theorem c45_level_complete (n : TreeN) (i : C45Level n) : i ∈ c45LevelLanes n := by
++  unfold c45LevelLanes
++  exact List.mem_pmap.mpr ⟨i.val,(c45_level_mem n i.val).mpr i.property,Subtype.ext rfl⟩
++
++private theorem c45_count_mapL {α β : Type} (f : α → β) (ls : List α) :
++    ℓ (mapL f ls) = ℓ ls := by
++  induction ls with
++  | nil => rfl
++  | cons h t ih => exact congrArg TreeN.succ ih
++
++private theorem c45_count_pmap {α β : Type} {P : α → Prop} (f : ∀ a, P a → β) (ls : List α)
++    (h : ∀ a ∈ ls, P a) : ℓ (ls.pmap f h) = ℓ ls := by
++  induction ls with
++  | nil => rfl
++  | cons x ls ih => exact congrArg TreeN.succ (ih (fun a ha => h a (List.mem_cons_of_mem _ ha)))
++
++theorem c45_level_word_count (n : TreeN) : ℓ (c45LevelWords n) = twoPow n := by
++  induction n with
++  | nil => rfl
++  | cons c n ih =>
++    change ℓ (appL (mapL (fun w => p3daBinaryChild::w) (c45LevelWords n))
++      (appL (mapL (fun w => cnnaBinaryOne::w) (c45LevelWords n)) [])) = twoPow n + twoPow n
++    rw [appL_nil,LocalStar.countL_appL,c45_count_mapL,c45_count_mapL,ih]
++
++theorem c45_level_count (n : TreeN) : ℓ (c45LevelLanes n) = twoPow n := by
++  rw [c45LevelLanes,c45_count_pmap,c45_level_word_count]
++
++def c45LevelTarget (s : W) {n : TreeN} (w : C45Level n) : W := appL w.val s
++
++theorem c45_level_target_depth (s : W) {n : TreeN} (w : C45Level n) :
++    ℓ (c45LevelTarget s w) = n + ℓ s := by
++  rw [c45LevelTarget,LocalStar.countL_appL,w.property]
++
++theorem c45_level_source_antichain {n : TreeN} {i j : C45Level n} (h : j ≠ i) :
++    ffIncomparable j.val i.val :=
++  c45_incomp_eqdepth (j.property.trans i.property.symm) (fun e => h (Subtype.ext e))
++
++theorem c45_level_target_antichain (s : W) {n : TreeN} {i j : C45Level n} (h : j ≠ i) :
++    ffIncomparable (c45LevelTarget s j) (c45LevelTarget s i) :=
++  c45_incomp_eqdepth ((c45_level_target_depth s j).trans (c45_level_target_depth s i).symm)
++    (fun e => h (Subtype.ext (WordAlg.appL_right_cancel e)))
++
++def c45LevelMoves (n : TreeN) (s : W) : List (C45Level n × FFHop) :=
++  c45MoveList (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++
++def c45LevelCuts (o : N) (n : TreeN) (s : W) : List OmegaHaarAnchorIndex :=
++  c45PacketCuts o (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++
++private theorem c45_source_depth_le (n : TreeN) (s : W) (w : C45Level n) :
++    TreeN.PathLE (ℓ w.val) (n + ℓ s) := by
++  rw [w.property]
++  exact TreeN.le_add _ _
++
++private theorem c45_target_depth_le (n : TreeN) (s : W) (w : C45Level n) :
++    TreeN.PathLE (ℓ (c45LevelTarget s w)) (n + ℓ s) := by
++  rw [c45_level_target_depth]
++  exact TreeN.le_refl _
++
++
++theorem c45_level_safe (o : N) (n : TreeN) (s : W) :
++    FFRouteSafe (fun i : C45Level n => i.val) (c45LevelMoves n s) ∧
++    ffRouteFinal (fun i : C45Level n => i.val) (c45LevelMoves n s) = c45LevelTarget s :=
++  c45_move_safe o (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++    (c45_level_nodup n) (c45_level_complete n) (c45_source_depth_le n s) (c45_target_depth_le n s)
++    (fun _ _ => c45_level_source_antichain) (fun _ _ => c45_level_target_antichain s)
++
++theorem c45_level_move_count (n : TreeN) (s : W) :
++    TreeN.PathLE (ℓ (c45LevelMoves n s)) (twoPow n * c45Cost (n + ℓ s)) := by
++  have h := c45_move_count (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++    (c45_source_depth_le n s) (c45_target_depth_le n s)
++  rw [c45_level_count] at h
++  exact h
++
++
++def c45LevelCost (n : TreeN) (s : W) : TreeN :=
++  let D := n + ℓ s
++  (ℓ s + TreeN.two) + ((D + TreeN.two) + (D + TreeN.two)) + TreeN.two
++
++private theorem c45_level_source_extension (n : TreeN) (s : W) (w : C45Level n) :
++    ℓ (c45Ext (n + ℓ s) w.val false) = ℓ s + TreeN.two := by
++  have h := c45_ext_count _ w.val false (c45_source_depth_le n s w)
++  have e : (n + ℓ s) + TreeN.two = (ℓ s + TreeN.two) + n := by
++    rw [TreeN.add_assoc,TreeN.add_comm n (ℓ s + TreeN.two)]
++  rw [w.property,e] at h
++  exact TreeN.add_right_cancel h
++
++private theorem c45_level_target_extension (n : TreeN) (s : W) (w : C45Level n) :
++    ℓ (c45Ext (n + ℓ s) (c45LevelTarget s w) true) = TreeN.two := by
++  have h := c45_ext_count _ (c45LevelTarget s w) true (c45_target_depth_le n s w)
++  rw [c45_level_target_depth,TreeN.add_comm (n + ℓ s) TreeN.two] at h
++  exact TreeN.add_right_cancel h
++
++theorem c45_level_sharp_window_count (n : TreeN) (s : W) :
++    TreeN.PathLE (ℓ (c45LevelMoves n s)) (twoPow n * c45LevelCost n s) := by
++  have h := c45_move_count_by_phase (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++    (c45_source_depth_le n s) (c45_target_depth_le n s) (ℓ s + TreeN.two) TreeN.two
++    (fun i => (c45_level_source_extension n s i).symm ▸ TreeN.le_refl _)
++    (fun i => (c45_level_target_extension n s i).symm ▸ TreeN.le_refl _)
++  rw [c45_level_count] at h
++  exact h
++
++
++theorem c45_unit_level_cost (n : TreeN) (c : Child (r248Arity TreeN.zero)) :
++    c45LevelCost n [c] = n + n +
++      (TreeN.succ TreeN.two + TreeN.succ TreeN.two + TreeN.succ TreeN.two + TreeN.two) := by
++  change (TreeN.one + TreeN.two) +
++      (((n + TreeN.one) + TreeN.two) + ((n + TreeN.one) + TreeN.two)) + TreeN.two = _
++  rw [TreeN.add_assoc n,TreeN.add_assoc n]
++  rw [show TreeN.one + TreeN.two = TreeN.succ TreeN.two from rfl]
++  simp only [TreeN.add_assoc,TreeN.add_comm,TreeN.add_left_comm]
++
++theorem c45_level_cut_count (o : N) (n : TreeN) (s : W) :
++    TreeN.PathLE (ℓ (c45LevelCuts o n s))
++      ((twoPow n * c45LevelCost n s) * ℓ CNNAExterior.descent + twoPow n * TreeN.two) := by
++  have h := ff_compile_exact_count o Subtype.val (c45LevelMoves n s) (c45LevelLanes n)
++  rw [c45_level_count] at h
++  refine TreeN.le_trans h (TreeN.add_le_add_right _ ?_)
++  rw [TreeN.mul_comm (ℓ (c45LevelMoves n s)),TreeN.mul_comm (twoPow n * c45LevelCost n s)]
++  exact TreeN.mul_le_mul_left _ (c45_level_sharp_window_count n s)
++
++theorem c45_level_exact (p o : N) (n : TreeN) (s : W) (rows : List (C45Level n × TreeR QStar)) :
++    p3exRunCuts p (c45LevelCuts o n s) (ffCombination p rows (fun i => ffModeAt p o i.val)) =
++      ffCombination p rows (fun i => ffModeAt p o (c45LevelTarget s i)) :=
++  c45_packet_exact p o (n + ℓ s) Subtype.val (c45LevelTarget s) (c45LevelLanes n)
++    (c45_level_nodup n) (c45_level_complete n) (c45_source_depth_le n s) (c45_target_depth_le n s)
++    (fun _ _ => c45_level_source_antichain) (fun _ _ => c45_level_target_antichain s) rows
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0212/C45Parking.lean b/PHASE_III/Phase3_0212/C45Parking.lean
+new file mode 100644
+index 0000000..2445024
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C45Parking.lean
+@@ -0,0 +1,365 @@
++import Phase3_0212.C45Sweep
++-- CL-45 (claim cbff6d08cd9541f3ade81ae76e726d0d): accepted candidate C45Parking.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open ListOps CSR CRing TField TreeR
++namespace LocalStar.Rootless
++
++local notation "W" => R248Word TreeN.zero
++local notation "N" => OmegaNode TreeN.zero
++local notation "ℓ" => LocalStar.countL
++local notation "c₀" => p3daBinaryChild
++local notation "c₁" => cnnaBinaryOne
++
++def c45Gap : TreeN → TreeN → TreeN
++  | [],d => d
++  | _::_,[] => []
++  | _::s,_::d => c45Gap s d
++
++theorem c45_gap_exact {s d : TreeN} (h : TreeN.PathLE s d) : s + c45Gap s d = d := by
++  induction h with
++  | zero_le d => rfl
++  | succ_le c e h ih =>
++    cases c
++    cases e
++    exact congrArg TreeN.succ ih
++
++def c45Zeros : TreeN → W
++  | [] => []
++  | _::n => c₀::c45Zeros n
++
++theorem c45_zeros_count (n : TreeN) : ℓ (c45Zeros n) = n := by
++  induction n with
++  | nil => rfl
++  | cons c n ih => cases c; exact congrArg TreeN.succ ih
++
++def c45Pad (D : TreeN) (v : W) : W := c45Zeros (c45Gap (ℓ v) D)
++def c45Branch (D : TreeN) (v : W) (b : Bool) : W := ffBelow (appL (c45Pad D v) v) b
++def c45Ext (D : TreeN) (v : W) (b : Bool) : W := c₀ :: ffBelow (c45Pad D v) b
++def c45Park (D : TreeN) (v : W) (b : Bool) : W := appL (c45Ext D v b) v
++
++theorem c45_park_cons (D : TreeN) (v : W) (b : Bool) :
++    c45Park D v b = c₀ :: c45Branch D v b := by cases b <;> rfl
++
++theorem c45_branch_depth (D : TreeN) (v : W) (b : Bool) (h : TreeN.PathLE (ℓ v) D) :
++    ℓ (c45Branch D v b) = TreeN.succ D := by
++  change TreeN.succ (ℓ (appL (c45Pad D v) v)) = _
++  rw [LocalStar.countL_appL,c45Pad,c45_zeros_count,TreeN.add_comm,c45_gap_exact h]
++
++theorem c45_park_depth (D : TreeN) (v : W) (b : Bool) (h : TreeN.PathLE (ℓ v) D) :
++    ℓ (c45Park D v b) = D + TreeN.two := by
++  rw [c45_park_cons]
++  change TreeN.succ (ℓ (c45Branch D v b)) = _
++  rw [c45_branch_depth D v b h]
++  change TreeN.succ (TreeN.succ D) = D + (TreeN.one + TreeN.one)
++  rw [← TreeN.add_assoc,TreeN.add_one,TreeN.add_one]
++
++theorem c45_branch_suffix (D : TreeN) (v : W) (b : Bool) : c45Suffix v (c45Branch D v b) :=
++  ⟨ffBelow (c45Pad D v) b,by cases b <;> rfl⟩
++
++theorem c45_park_suffix (D : TreeN) (v : W) (b : Bool) : c45Suffix v (c45Park D v b) :=
++  ⟨c45Ext D v b,rfl⟩
++
++theorem c45_branch_incomp (o : N) (D : TreeN) {x y : W} {a b : Bool} (h : ffIncomparable x y) :
++    ffIncomparable (c45Branch D x a) (c45Branch D y b) :=
++  c45_incomp_extend o h (c45_branch_suffix D x a) (c45_branch_suffix D y b)
++
++theorem c45_marker_ne : c₀ ≠ c₁ := by
++  intro h
++  exact nomatch congrArg Child.idx h
++
++theorem c45_branch_cross (D : TreeN) (x y : W) (a b : Bool)
++    (hx : TreeN.PathLE (ℓ x) D) (hy : TreeN.PathLE (ℓ y) D) (hab : a ≠ b) :
++    ffIncomparable (c45Branch D x a) (c45Branch D y b) := by
++  apply c45_incomp_eqdepth ((c45_branch_depth D x a hx).trans (c45_branch_depth D y b hy).symm)
++  intro h
++  cases a <;> cases b
++  · exact hab rfl
++  · exact c45_marker_ne (List.cons.inj h).1
++  · exact c45_marker_ne (List.cons.inj h).1.symm
++  · exact hab rfl
++
++theorem c45_ext_bound (D : TreeN) (v : W) (b : Bool) (h : TreeN.PathLE (ℓ v) D) :
++    TreeN.PathLE (ℓ (c45Ext D v b)) (D + TreeN.two) := by
++  have he := c45_park_depth D v b h
++  rw [c45Park,LocalStar.countL_appL] at he
++  rw [← he]
++  exact TreeN.le_add _ _
++
++theorem c45_park_quiet (o : N) (D : TreeN) {x y station : W} {a b : Bool}
++    (hx : TreeN.PathLE (ℓ x) D) (hy : TreeN.PathLE (ℓ y) D)
++    (disj : ffIncomparable (c45Branch D y b) (c45Branch D x a))
++    (hs : c45Suffix station (c45Park D x a))
++    (ht : TreeN.PathLT (ℓ station) (ℓ (c45Park D x a))) :
++    c45Quiet (c45Park D y b) station := by
++  rcases TreeN.le_or_lt (ℓ station) D with h | h
++  · exact Or.inr (by rw [c45_park_depth D y b hy]; exact TreeN.add_le_add_right _ h)
++  · have hb := c45_branch_depth D x a hx
++    rw [c45_park_cons] at ht
++    change TreeN.PathLT (ℓ station) (TreeN.succ (ℓ (c45Branch D x a))) at ht
++    have hu := TreeN.le_of_lt_succ ht
++    have hl : TreeN.PathLE (ℓ (c45Branch D x a)) (ℓ station) := by
++      rw [hb]
++      exact TreeN.succ_le_of_lt h
++    have he := TreeN.le_antisymm hu hl
++    have ha : c45Suffix (c45Branch D x a) (c45Park D x a) :=
++      ⟨[c₀],c45_park_cons D x a⟩
++    have hd : c45Suffix (c45Branch D y b) (c45Park D y b) :=
++      ⟨[c₀],c45_park_cons D y b⟩
++    rcases c45_suffix_laminar o hs ha with hs' | hs'
++    · have eq := c45_suffix_eq_of_depth hs' he
++      rw [eq]
++      exact Or.inl (c45_incomp_extend o disj hd (c45_suffix_refl _))
++    · have eq := c45_suffix_eq_of_depth hs' he.symm
++      rw [← eq]
++      exact Or.inl (c45_incomp_extend o disj hd (c45_suffix_refl _))
++
++
++structure C45Split where
++  left : W
++  right : W
++  anchor : W
++
++def c45Split : W → W → C45Split
++  | c::xs,d::ys =>
++    if c::xs = d::ys then ⟨[],[],c::xs⟩ else
++      let r := c45Split xs ys
++      ⟨c::r.left,d::r.right,r.anchor⟩
++  | xs,ys => ⟨xs,ys,[]⟩
++
++theorem c45_split_exact (x y : W) :
++    let s := c45Split x y
++    appL s.left s.anchor = x ∧ appL s.right s.anchor = y := by
++  induction x generalizing y with
++  | nil => exact ⟨rfl,appL_nil y⟩
++  | cons c x ih =>
++    cases y with
++    | nil => exact ⟨appL_nil _,rfl⟩
++    | cons d y =>
++      rw [c45Split]
++      by_cases h : c::x = d::y
++      · rw [ite_eq_left h]
++        exact ⟨rfl,h⟩
++      · rw [ite_eq_right h]
++        exact ⟨congrArg (List.cons c) (ih y).1,congrArg (List.cons d) (ih y).2⟩
++
++theorem c45_split_turn (x y : W) (h : ℓ x = ℓ y) :
++    let s := c45Split x y
++    (s.left = [] ∧ s.right = []) ∨
++      ∃ (a b : Child (r248Arity TreeN.zero)) (p q : W),
++        s.left = appL p [a] ∧ s.right = appL q [b] ∧ a ≠ b := by
++  induction x generalizing y with
++  | nil =>
++    cases y with
++    | nil => exact Or.inl ⟨rfl,rfl⟩
++    | cons d y => cases h
++  | cons c x ih =>
++    cases y with
++    | nil => cases h
++    | cons d y =>
++      rw [c45Split]
++      by_cases h' : c::x = d::y
++      · rw [ite_eq_left h']
++        exact Or.inl ⟨rfl,rfl⟩
++      · rw [ite_eq_right h']
++        have hh : ℓ x = ℓ y := TreeN.succ_injective h
++        rcases ih y hh with ⟨hl,hr⟩ | ⟨a,b,p,q,ha,hb,hn⟩
++        · have e := c45_split_exact x y
++          have e₁ : (c45Split x y).anchor = x := by have hh := e.1; rw [hl] at hh; exact hh
++          have e₂ : (c45Split x y).anchor = y := by have hh := e.2; rw [hr] at hh; exact hh
++          have hcd : c ≠ d := fun hcd => h' (hcd ▸ congrArg (List.cons c) (e₁.symm.trans e₂))
++          refine Or.inr ⟨c,d,[],[],?_,?_,hcd⟩
++          · exact congrArg (List.cons c) hl
++          · exact congrArg (List.cons d) hr
++        · exact Or.inr ⟨a,b,c::p,d::q,congrArg (List.cons c) ha,congrArg (List.cons d) hb,hn⟩
++
++def c45MiddleSplit (D : TreeN) (x y : W) : C45Split :=
++  c45Split (c45Park D x false) (c45Park D y true)
++
++
++theorem c45_middle_turn (D : TreeN) (x y : W)
++    (hx : TreeN.PathLE (ℓ x) D) (hy : TreeN.PathLE (ℓ y) D) :
++    let s := c45MiddleSplit D x y
++    ∃ (a b : Child (r248Arity TreeN.zero)) (p q : W),
++      s.left = appL p [a] ∧ s.right = appL q [b] ∧ a ≠ b := by
++  let s := c45MiddleSplit D x y
++  have hh := (c45_park_depth D x false hx).trans (c45_park_depth D y true hy).symm
++  have he := c45_split_exact (c45Park D x false) (c45Park D y true)
++  change appL s.left s.anchor = c45Park D x false ∧ appL s.right s.anchor = c45Park D y true at he
++  rcases c45_split_turn (c45Park D x false) (c45Park D y true) hh with ⟨hl,hr⟩ | h
++  · change s.left = [] at hl
++    change s.right = [] at hr
++    rw [hl,hr] at he
++    have ep : c45Park D x false = c45Park D y true := he.1.symm.trans he.2
++    have hne := c45_branch_cross D x y false true hx hy (by decide)
++    have hc := List.cons.inj ((c45_park_cons D x false).symm.trans (ep.trans (c45_park_cons D y true)))
++    have hn : c45Branch D x false = c45Branch D y true := hc.2
++    exact (hne.1 ⟨[],hn⟩).elim
++  · exact h
++
++def c45Middle (D : TreeN) (x y : W) : List FFHop :=
++  let s := c45MiddleSplit D x y
++  c45Up s.left s.anchor ++ c45Down s.right s.anchor
++
++theorem c45_middle_trail (D : TreeN) (x y : W) :
++    C45Trail (c45Park D x false) (c45Park D y true) (c45Middle D x y) := by
++  let s := c45MiddleSplit D x y
++  have he := c45_split_exact (c45Park D x false) (c45Park D y true)
++  change appL s.left s.anchor = c45Park D x false ∧ appL s.right s.anchor = c45Park D y true at he
++  have hh := c45_trail_append (c45_up_trail s.left s.anchor) (c45_down_trail s.right s.anchor)
++  rw [he.1,he.2] at hh
++  exact hh
++
++theorem c45_middle_station (D : TreeN) (x y : W) {m : FFHop} (h : m ∈ c45Middle D x y) :
++    (c45Suffix m.station (c45Park D x false) ∧ TreeN.PathLT (ℓ m.station) (ℓ (c45Park D x false))) ∨
++    (c45Suffix m.station (c45Park D y true) ∧ TreeN.PathLT (ℓ m.station) (ℓ (c45Park D y true))) := by
++  let s := c45MiddleSplit D x y
++  have he := c45_split_exact (c45Park D x false) (c45Park D y true)
++  change appL s.left s.anchor = c45Park D x false ∧ appL s.right s.anchor = c45Park D y true at he
++  change m ∈ c45Up s.left s.anchor ++ c45Down s.right s.anchor at h
++  rcases List.mem_append.mp h with h | h
++  · have hs := (c45_up_station h).2
++    rw [he.1] at hs
++    exact Or.inl hs
++  · have hs := (c45_down_station h).2
++    rw [he.2] at hs
++    exact Or.inr hs
++
++theorem c45_middle_bound (D : TreeN) (x y : W)
++    (hx : TreeN.PathLE (ℓ x) D) (hy : TreeN.PathLE (ℓ y) D) :
++    TreeN.PathLE (ℓ (c45Middle D x y)) ((D + TreeN.two) + (D + TreeN.two)) := by
++  let s := c45MiddleSplit D x y
++  have he := c45_split_exact (c45Park D x false) (c45Park D y true)
++  change appL s.left s.anchor = c45Park D x false ∧ appL s.right s.anchor = c45Park D y true at he
++  have hl : TreeN.PathLE (ℓ s.left) (D + TreeN.two) := by
++    rw [← c45_park_depth D x false hx,← he.1,LocalStar.countL_appL]
++    exact TreeN.le_add _ _
++  have hr : TreeN.PathLE (ℓ s.right) (D + TreeN.two) := by
++    rw [← c45_park_depth D y true hy,← he.2,LocalStar.countL_appL]
++    exact TreeN.le_add _ _
++  change TreeN.PathLE (ℓ (c45Up s.left s.anchor ++ c45Down s.right s.anchor)) _
++  rw [p3ps_count_append,c45_up_count,c45_down_count]
++  exact TreeN.le_trans (TreeN.add_le_add_right _ hl) (TreeN.add_le_add_left _ hr)
++
++
++theorem c45_reflections_per_hop :
++    ℓ CNNAExterior.descent =
++      let t := TreeN.succ TreeN.two
++      t+t+t+t+t := rfl
++
++section
++variable {ι : Type} [DecidableEq ι]
++
++def c45MoveList (D : TreeN) (src dst : ι → W) (ls : List ι) : List (ι × FFHop) :=
++  (c45Sweep (fun i => c45Down (c45Ext D (src i) false) (src i)) ls ++
++   c45Sweep (fun i => c45Middle D (src i) (dst i)) ls) ++
++   c45Sweep (fun i => c45Up (c45Ext D (dst i) true) (dst i)) ls
++
++theorem c45_move_safe (o : N) (D : TreeN) (src dst : ι → W) (ls : List ι)
++    (nd : ls.Nodup) (complete : ∀ i, i ∈ ls)
++    (bs : ∀ i, TreeN.PathLE (ℓ (src i)) D) (bt : ∀ i, TreeN.PathLE (ℓ (dst i)) D)
++    (sa : ∀ i j, j ≠ i → ffIncomparable (src j) (src i))
++    (ta : ∀ i j, j ≠ i → ffIncomparable (dst j) (dst i)) :
++    FFRouteSafe src (c45MoveList D src dst ls) ∧ ffRouteFinal src (c45MoveList D src dst ls) = dst := by
++  let src' := fun i => c45Park D (src i) false
++  let dst' := fun i => c45Park D (dst i) true
++  obtain ⟨hs,es⟩ := c45_sweep_complete src src'
++    (fun i => c45Down (c45Ext D (src i) false) (src i)) ls nd complete (fun i => c45_down_trail _ _)
++    (by
++      intro i j ne m hm
++      have h := (c45_down_station hm).1
++      exact ⟨Or.inl (c45_incomp_extend o (sa i j ne) (c45_suffix_refl _) h),
++        Or.inl (c45_incomp_extend o (sa i j ne) (c45_park_suffix _ _ _) h)⟩)
++  obtain ⟨hm,em⟩ := c45_sweep_complete src' dst'
++    (fun i => c45Middle D (src i) (dst i)) ls nd complete (fun i => c45_middle_trail _ _ _)
++    (by
++      intro i j ne m h
++      rcases c45_middle_station D (src i) (dst i) h with ⟨hs,ht⟩ | ⟨hs,ht⟩
++      · exact ⟨c45_park_quiet o D (bs i) (bs j) (c45_branch_incomp o D (sa i j ne)) hs ht,
++          c45_park_quiet o D (bs i) (bt j) (c45_branch_cross D _ _ true false (bt j) (bs i) (by decide)) hs ht⟩
++      · exact ⟨c45_park_quiet o D (bt i) (bs j) (c45_branch_cross D _ _ false true (bs j) (bt i) (by decide)) hs ht,
++          c45_park_quiet o D (bt i) (bt j) (c45_branch_incomp o D (ta i j ne)) hs ht⟩)
++  obtain ⟨ht,et⟩ := c45_sweep_complete dst' dst
++    (fun i => c45Up (c45Ext D (dst i) true) (dst i)) ls nd complete (fun i => c45_up_trail _ _)
++    (by
++      intro i j ne m hm
++      have h := (c45_up_station hm).1
++      exact ⟨Or.inl (c45_incomp_extend o (ta i j ne) (c45_park_suffix _ _ _) h),
++        Or.inl (c45_incomp_extend o (ta i j ne) (c45_suffix_refl _) h)⟩)
++  unfold c45MoveList
++  have hs' := c45_safe_append hs (es.symm ▸ hm)
++  have he := (c45_final_append src _ _).trans (by rw [es,em])
++  exact ⟨c45_safe_append hs' (he.symm ▸ ht), (c45_final_append src _ _).trans (by rw [he,et])⟩
++
++def c45Cost (D : TreeN) : TreeN :=
++  let k := D + TreeN.two
++  k + (k+k) + k
++
++
++theorem c45_ext_count (D : TreeN) (v : W) (b : Bool) (h : TreeN.PathLE (ℓ v) D) :
++    ℓ (c45Ext D v b) + ℓ v = D + TreeN.two := by
++  have he := c45_park_depth D v b h
++  rw [c45Park,LocalStar.countL_appL] at he
++  exact he
++
++omit [DecidableEq ι] in
++theorem c45_move_count_by_phase (D : TreeN) (src dst : ι → W) (ls : List ι)
++    (bs : ∀ i, TreeN.PathLE (ℓ (src i)) D) (bt : ∀ i, TreeN.PathLE (ℓ (dst i)) D)
++    (s t : TreeN)
++    (hs' : ∀ i, TreeN.PathLE (ℓ (c45Ext D (src i) false)) s)
++    (ht' : ∀ i, TreeN.PathLE (ℓ (c45Ext D (dst i) true)) t) :
++    TreeN.PathLE (ℓ (c45MoveList D src dst ls))
++      (ℓ ls * (s + ((D + TreeN.two) + (D + TreeN.two)) + t)) := by
++  let k := D + TreeN.two
++  have hs := c45_sweep_bound (fun i => c45Down (c45Ext D (src i) false) (src i)) ls s
++    (fun i => (c45_down_count _ _).symm ▸ hs' i)
++  have hm := c45_sweep_bound (fun i => c45Middle D (src i) (dst i)) ls (k+k)
++    (fun i => c45_middle_bound D (src i) (dst i) (bs i) (bt i))
++  have ht := c45_sweep_bound (fun i => c45Up (c45Ext D (dst i) true) (dst i)) ls t
++    (fun i => (c45_up_count _ _).symm ▸ ht' i)
++  unfold c45MoveList
++  rw [p3ps_count_append,p3ps_count_append,TreeN.left_distrib,TreeN.left_distrib]
++  exact TreeN.le_trans (TreeN.add_le_add_right _ (TreeN.le_trans
++    (TreeN.add_le_add_right _ hs) (TreeN.add_le_add_left _ hm))) (TreeN.add_le_add_left _ ht)
++
++omit [DecidableEq ι] in
++theorem c45_move_count (D : TreeN) (src dst : ι → W) (ls : List ι)
++    (bs : ∀ i, TreeN.PathLE (ℓ (src i)) D) (bt : ∀ i, TreeN.PathLE (ℓ (dst i)) D) :
++    TreeN.PathLE (ℓ (c45MoveList D src dst ls)) (ℓ ls * c45Cost D) :=
++  c45_move_count_by_phase D src dst ls bs bt _ _
++    (fun i => c45_ext_bound D (src i) false (bs i))
++    (fun i => c45_ext_bound D (dst i) true (bt i))
++
++def c45PacketCuts (o : N) (D : TreeN) (src dst : ι → W) (ls : List ι) : List OmegaHaarAnchorIndex :=
++  ffCompileExact o src (c45MoveList D src dst ls) ls
++
++theorem c45_packet_count (o : N) (D : TreeN) (src dst : ι → W) (ls : List ι)
++    (bs : ∀ i, TreeN.PathLE (ℓ (src i)) D) (bt : ∀ i, TreeN.PathLE (ℓ (dst i)) D) :
++    TreeN.PathLE (ℓ (c45PacketCuts o D src dst ls))
++      ((ℓ ls * c45Cost D) * ℓ CNNAExterior.descent + ℓ ls * TreeN.two) := by
++  refine TreeN.le_trans (ff_compile_exact_count o _ _ _) (TreeN.add_le_add_right _ ?_)
++  rw [TreeN.mul_comm (ℓ (c45MoveList D src dst ls)),TreeN.mul_comm (ℓ ls * c45Cost D)]
++  exact TreeN.mul_le_mul_left _ (c45_move_count D src dst ls bs bt)
++
++theorem c45_packet_exact (p o : N) (D : TreeN) (src dst : ι → W) (ls : List ι)
++    (nd : ls.Nodup) (complete : ∀ i, i ∈ ls)
++    (bs : ∀ i, TreeN.PathLE (ℓ (src i)) D) (bt : ∀ i, TreeN.PathLE (ℓ (dst i)) D)
++    (sa : ∀ i j, j ≠ i → ffIncomparable (src j) (src i))
++    (ta : ∀ i j, j ≠ i → ffIncomparable (dst j) (dst i))
++    (rows : List (ι × TreeR QStar)) :
++    p3exRunCuts p (c45PacketCuts o D src dst ls)
++      (ffCombination p rows (fun i => ffModeAt p o (src i))) =
++      ffCombination p rows (fun i => ffModeAt p o (dst i)) := by
++  obtain ⟨h,e⟩ := c45_move_safe o D src dst ls nd complete bs bt sa ta
++  have ts : ls.Pairwise (fun i j => ffIncomparable (dst i) (dst j)) :=
++    nd.imp (fun ne => ta _ _ ne)
++  have te : ls.Pairwise (fun i j => ffIncomparable
++      (ffRouteFinal src (c45MoveList D src dst ls) i)
++      (ffRouteFinal src (c45MoveList D src dst ls) j)) := by rw [e]; exact ts
++  have hc := ff_compile_calculated p o src _ h ls te rows (fun t _ => complete t.1)
++  rw [e] at hc
++  exact hc
++
++end
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0212/C45Sweep.lean b/PHASE_III/Phase3_0212/C45Sweep.lean
+new file mode 100644
+index 0000000..0991a94
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C45Sweep.lean
+@@ -0,0 +1,156 @@
++import Phase3_0212.C45Trail
++-- CL-45 (claim cbff6d08cd9541f3ade81ae76e726d0d): accepted candidate C45Sweep.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open ListOps
++
++namespace LocalStar.Rootless
++
++local notation "W" => R248Word TreeN.zero
++local notation "ℓ" => LocalStar.countL
++
++def c45Quiet (w v : W) : Prop :=
++  ffIncomparable w v ∨ TreeN.PathLE (ℓ v + TreeN.two) (ℓ w)
++
++theorem c45_hop_to_suffix (m : FFHop) : c45Suffix m.station m.to := by
++  obtain ⟨v,b,u⟩ := m
++  cases u
++  · cases b
++    · exact ⟨[p3daBinaryChild],rfl⟩
++    · exact ⟨[cnnaBinaryOne],rfl⟩
++  · exact c45_suffix_refl v
++
++theorem c45_hop_to_shallow (m : FFHop) :
++    TreeN.PathLT (ℓ m.to) (ℓ m.station + TreeN.two) := by
++  obtain ⟨v,b,u⟩ := m
++  have h : ℓ v + TreeN.two = TreeN.succ (TreeN.succ (ℓ v)) := by
++    change ℓ v + (TreeN.one + TreeN.one) = _
++    rw [← TreeN.add_assoc,TreeN.add_one,TreeN.add_one]
++  cases u
++  · change TreeN.PathLT (TreeN.succ (ℓ v)) (ℓ v + TreeN.two)
++    rw [h]
++    exact TreeN.lt_succ_self _
++  · change TreeN.PathLT (ℓ v) (ℓ v + TreeN.two)
++    rw [h]
++    exact TreeN.lt_trans (TreeN.lt_succ_self _) (TreeN.lt_succ_self _)
++
++theorem c45_quiet_prevents_collision (m : FFHop) (w : W) (h : c45Quiet w m.station) :
++    w ≠ m.to := by
++  intro e
++  subst w
++  exact h.elim (fun h => h.1 (c45_hop_to_suffix m)) (fun h => TreeN.not_lt_of_le h (c45_hop_to_shallow m))
++
++section
++variable {ι : Type} [DecidableEq ι]
++
++theorem c45_next_self (pos : ι → W) (i : ι) (m : FFHop) :
++    ffRouteNext pos (i,m) i = m.to := by
++  rw [ffRouteNext,ite_eq_left rfl]
++
++theorem c45_next_other (pos : ι → W) {i j : ι} (h : j ≠ i) (m : FFHop) :
++    ffRouteNext pos (i,m) j = pos j := by
++  rw [ffRouteNext,ite_eq_right h]
++
++theorem c45_tag_trail (pos : ι → W) (i : ι) {x y : W} {ms : List FFHop}
++    (h : C45Trail x y ms) (hpos : pos i = x)
++    (quiet : ∀ j, j ≠ i → ∀ m ∈ ms, c45Quiet (pos j) m.station) :
++    let route := ms.map (fun m => (i,m))
++    FFRouteSafe pos route ∧
++      ffRouteFinal pos route i = y ∧
++      ∀ j, j ≠ i → ffRouteFinal pos route j = pos j := by
++  induction h generalizing pos with
++  | nil v => exact ⟨FFRouteSafe.nil pos,hpos,fun _ _ => rfl⟩
++  | @cons m z ms hh ih =>
++    let pos' := ffRouteNext pos (i,m)
++    have hq : ∀ j, j ≠ i → ∀ k ∈ ms, c45Quiet (pos' j) k.station := by
++      intro j hj k hk
++      rw [show pos' j = pos j from c45_next_other pos hj m]
++      exact quiet j hj k (List.mem_cons_of_mem _ hk)
++    obtain ⟨rs,ra,rb⟩ := ih pos' (c45_next_self pos i m) hq
++    refine ⟨FFRouteSafe.cons pos (i,m) _ hpos
++      (fun j hj => quiet j hj m (List.mem_cons_self ..)) rs,ra,?_⟩
++    intro j hj
++    exact (rb j hj).trans (c45_next_other pos hj m)
++
++theorem c45_final_append (pos : ι → W) (xs ys : List (ι × FFHop)) :
++    ffRouteFinal pos (xs++ys) = ffRouteFinal (ffRouteFinal pos xs) ys := by
++  rw [ffRouteFinal,List.foldl_append]
++  rfl
++
++theorem c45_safe_append {pos : ι → W} {xs ys : List (ι × FFHop)}
++    (h : FFRouteSafe pos xs) (g : FFRouteSafe (ffRouteFinal pos xs) ys) :
++    FFRouteSafe pos (xs++ys) := by
++  induction h with
++  | nil pos => exact g
++  | cons pos m ms ha hq hs ih => exact FFRouteSafe.cons pos m (ms++ys) ha hq (ih g)
++
++def c45Sweep (paths : ι → List FFHop) : List ι → List (ι × FFHop)
++  | [] => []
++  | i::is => (paths i).map (fun h => (i,h)) ++ c45Sweep paths is
++
++theorem c45_sweep (src dst : ι → W) (paths : ι → List FFHop) (ls : List ι)
++    (hnd : ls.Nodup) (pos : ι → W)
++    (unfinished : ∀ i, i ∈ ls → pos i = src i)
++    (finished : ∀ i, i ∉ ls → pos i = dst i)
++    (trail : ∀ i, C45Trail (src i) (dst i) (paths i))
++    (quiet : ∀ i j, j ≠ i → ∀ m ∈ paths i,
++      c45Quiet (src j) m.station ∧ c45Quiet (dst j) m.station) :
++    FFRouteSafe pos (c45Sweep paths ls) ∧ ffRouteFinal pos (c45Sweep paths ls) = dst := by
++  induction ls generalizing pos with
++  | nil =>
++    exact ⟨FFRouteSafe.nil pos,funext (fun j => finished j List.not_mem_nil)⟩
++  | cons i ls ih =>
++    obtain ⟨hin,hndt⟩ := List.nodup_cons.mp hnd
++    let stage := (paths i).map (fun m => (i,m))
++    let pos' := ffRouteFinal pos stage
++    have q : ∀ j, j ≠ i → ∀ m ∈ paths i, c45Quiet (pos j) m.station := by
++      intro j hj m hm
++      by_cases hjm : j ∈ i::ls
++      · rw [unfinished j hjm]
++        exact (quiet i j hj m hm).1
++      · rw [finished j hjm]
++        exact (quiet i j hj m hm).2
++    obtain ⟨hs,hi,hj⟩ := c45_tag_trail pos i (trail i) (unfinished i (List.mem_cons_self ..)) q
++    have hu : ∀ j, j ∈ ls → pos' j = src j := by
++      intro j hjm
++      have ne : j ≠ i := fun e => hin (e ▸ hjm)
++      exact (hj j ne).trans (unfinished j (List.mem_cons_of_mem _ hjm))
++    have hf : ∀ j, j ∉ ls → pos' j = dst j := by
++      intro j hjm
++      by_cases he : j = i
++      · subst j
++        exact hi
++      · have ho : j ∉ i::ls := fun h => (List.mem_cons.mp h).elim he hjm
++        exact (hj j he).trans (finished j ho)
++    obtain ⟨ht,he⟩ := ih hndt pos' hu hf
++    exact ⟨c45_safe_append hs ht,(c45_final_append pos stage _).trans he⟩
++
++theorem c45_sweep_complete (src dst : ι → W) (paths : ι → List FFHop) (ls : List ι)
++    (hnd : ls.Nodup) (complete : ∀ i, i ∈ ls)
++    (trail : ∀ i, C45Trail (src i) (dst i) (paths i))
++    (quiet : ∀ i j, j ≠ i → ∀ m ∈ paths i,
++      c45Quiet (src j) m.station ∧ c45Quiet (dst j) m.station) :
++    FFRouteSafe src (c45Sweep paths ls) ∧ ffRouteFinal src (c45Sweep paths ls) = dst :=
++  c45_sweep src dst paths ls hnd src (fun _ _ => rfl)
++    (fun i h => (h (complete i)).elim) trail quiet
++
++theorem c45_count_map {α β : Type} (f : α → β) (ls : List α) :
++    ℓ (ls.map f) = ℓ ls := by
++  induction ls with
++  | nil => rfl
++  | cons h t ih => exact congrArg TreeN.succ ih
++
++omit [DecidableEq ι] in
++theorem c45_sweep_bound (paths : ι → List FFHop) (ls : List ι) (k : TreeN)
++    (h : ∀ i, TreeN.PathLE (ℓ (paths i)) k) :
++    TreeN.PathLE (ℓ (c45Sweep paths ls)) (ℓ ls * k) := by
++  induction ls with
++  | nil => exact TreeN.zero_le _
++  | cons i ls ih =>
++    rw [c45Sweep,p3ps_count_append,c45_count_map]
++    change TreeN.PathLE (ℓ (paths i) + ℓ (c45Sweep paths ls)) (k + ℓ ls * k)
++    exact TreeN.le_trans (TreeN.add_le_add_right _ (h i)) (TreeN.add_le_add_left _ ih)
++
++end
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0212/C45Trail.lean b/PHASE_III/Phase3_0212/C45Trail.lean
+new file mode 100644
+index 0000000..2223c55
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C45Trail.lean
+@@ -0,0 +1,154 @@
++import Phase3_0154.ExteriorComputablePhases
++-- CL-45 (claim cbff6d08cd9541f3ade81ae76e726d0d): accepted candidate C45Trail.lean, body verbatim.
++
++open CSR CRing TField TreeR ListOps
++
++namespace LocalStar.Rootless
++
++local notation "W" => R248Word TreeN.zero
++local notation "N" => OmegaNode TreeN.zero
++local notation "ℓ" => LocalStar.countL
++local notation "c₀" => p3daBinaryChild
++local notation "c₁" => cnnaBinaryOne
++
++def c45Suffix (v w : W) : Prop := ∃ s : W, w = appL s v
++
++theorem c45_suffix_refl (v : W) : c45Suffix v v := ⟨[],rfl⟩
++
++theorem c45_suffix_trans {u v w : W} (h : c45Suffix u v) (g : c45Suffix v w) : c45Suffix u w := by
++  obtain ⟨s,rfl⟩ := h
++  obtain ⟨t,rfl⟩ := g
++  exact ⟨appL t s,(appL_assoc t s u).symm⟩
++
++theorem c45_suffix_depth {u v : W} (h : c45Suffix u v) : TreeN.PathLE (ℓ u) (ℓ v) := by
++  obtain ⟨s,rfl⟩ := h
++  rw [LocalStar.countL_appL, TreeN.add_comm]
++  exact TreeN.le_add _ _
++
++theorem c45_suffix_eq_of_depth {u v : W} (h : c45Suffix u v) (d : ℓ u = ℓ v) : u = v := by
++  obtain ⟨s,rfl⟩ := h
++  cases s with
++  | nil => rfl
++  | cons c s =>
++    rw [LocalStar.countL_appL, TreeN.add_comm] at d
++    have hle : TreeN.PathLE (ℓ u + ℓ (c::s)) (ℓ u) := by rw [← d]; exact TreeN.le_refl _
++    exact (TreeN.not_lt_of_le hle (TreeN.lt_add_succ _ _)).elim
++
++theorem c45_suffix_laminar (o : N) {u v w : W} (h : c45Suffix u w) (g : c45Suffix v w) :
++    c45Suffix u v ∨ c45Suffix v u := by
++  have he := omegaSelectedCone_iff_suffix TreeN.zero o u w
++  have ge := omegaSelectedCone_iff_suffix TreeN.zero o v w
++  rcases omegaSelectedCone_overlap_comparable TreeN.zero o u v
++    (omegaSelectedWordNode TreeN.zero o w) (he.mpr h) (ge.mpr g) with h | h
++  · exact Or.inr h
++  · exact Or.inl h
++
++theorem c45_incomp_extend (o : N) {u v u' v' : W} (h : ffIncomparable u v)
++    (hu : c45Suffix u u') (hv : c45Suffix v v') : ffIncomparable u' v' := by
++  constructor
++  · intro hu'
++    rcases c45_suffix_laminar o hu (c45_suffix_trans hv hu') with h' | h'
++    · exact h.2 h'
++    · exact h.1 h'
++  · intro hv'
++    rcases c45_suffix_laminar o (c45_suffix_trans hu hv') hv with h' | h'
++    · exact h.2 h'
++    · exact h.1 h'
++
++theorem c45_incomp_eqdepth {u v : W} (d : ℓ u = ℓ v) (h : u ≠ v) : ffIncomparable u v :=
++  ⟨fun g => h (c45_suffix_eq_of_depth g d.symm).symm, fun g => h (c45_suffix_eq_of_depth g d)⟩
++
++local notation "L" => Child (r248Arity TreeN.zero)
++
++theorem c45_letter_cases (c : L) : c = c₀ ∨ c = c₁ := by
++  cases Child.zeroOrShift UnitChild.only c with
++  | zero h => exact Or.inl h
++  | shifted j h =>
++    cases Child.zeroOrShift UnitChild.only j with
++    | zero hj => exact Or.inr (h.trans (congrArg (Child.shift UnitChild.only) hj))
++    | shifted k _ => exact (Child.zero_empty k).elim
++
++def c45Bit (c : L) : Bool := decide (c = c₁)
++
++theorem c45_below_cons (x : L) (v : W) : ffBelow v (c45Bit x) = x::v := by
++  rcases c45_letter_cases x with rfl | rfl <;> rfl
++
++inductive C45Trail : W → W → List FFHop → Prop
++  | nil (v : W) : C45Trail v v []
++  | cons (h : FFHop) {z : W} {ms : List FFHop} :
++      C45Trail h.to z ms → C45Trail h.from z (h::ms)
++
++theorem c45_trail_append {u v w : W} {xs ys : List FFHop}
++    (h : C45Trail u v xs) (g : C45Trail v w ys) : C45Trail u w (xs++ys) := by
++  induction h with
++  | nil => exact g
++  | cons h ht ih => exact C45Trail.cons h (ih g)
++
++def c45Down : W → W → List FFHop
++  | [], _ => []
++  | c::s, v => c45Down s v ++ [⟨appL s v,c45Bit c,false⟩]
++
++def c45Up : W → W → List FFHop
++  | [], _ => []
++  | c::s, v => ⟨appL s v,c45Bit c,true⟩ :: c45Up s v
++
++theorem c45_down_trail (s v : W) : C45Trail v (appL s v) (c45Down s v) := by
++  induction s with
++  | nil => exact C45Trail.nil v
++  | cons c s ih =>
++    let h : FFHop := ⟨appL s v,c45Bit c,false⟩
++    have hh := C45Trail.cons h (C45Trail.nil h.to)
++    change C45Trail (appL s v) (ffBelow (appL s v) (c45Bit c)) [h] at hh
++    rw [c45_below_cons] at hh
++    exact c45_trail_append ih hh
++
++theorem c45_up_trail (s v : W) : C45Trail (appL s v) v (c45Up s v) := by
++  induction s with
++  | nil => exact C45Trail.nil v
++  | cons c s ih =>
++    let h : FFHop := ⟨appL s v,c45Bit c,true⟩
++    have hh := C45Trail.cons h ih
++    change C45Trail (ffBelow (appL s v) (c45Bit c)) v (h::c45Up s v) at hh
++    rw [c45_below_cons] at hh
++    exact hh
++
++theorem c45_down_count (s v : W) : ℓ (c45Down s v) = ℓ s := by
++  induction s with
++  | nil => rfl
++  | cons c s ih =>
++    rw [c45Down,p3ps_count_append,ih]
++    exact TreeN.add_one _
++
++theorem c45_up_count (s v : W) : ℓ (c45Up s v) = ℓ s := by
++  induction s with
++  | nil => rfl
++  | cons c s ih => exact congrArg TreeN.succ ih
++
++theorem c45_down_station {s v : W} {m : FFHop} (h : m ∈ c45Down s v) :
++    c45Suffix v m.station ∧ c45Suffix m.station (appL s v) ∧
++      TreeN.PathLT (ℓ m.station) (ℓ (appL s v)) := by
++  induction s with
++  | nil => exact (List.not_mem_nil h).elim
++  | cons c s ih =>
++    rw [c45Down,List.mem_append] at h
++    rcases h with h | h
++    · obtain ⟨h₁,h₂,h₃⟩ := ih h
++      exact ⟨h₁,c45_suffix_trans h₂ ⟨[c],rfl⟩,TreeN.lt_trans h₃ (TreeN.lt_succ_self _)⟩
++    · have he := List.mem_singleton.mp h
++      subst m
++      exact ⟨⟨s,rfl⟩,⟨[c],rfl⟩,TreeN.lt_succ_self _⟩
++
++theorem c45_up_station {s v : W} {m : FFHop} (h : m ∈ c45Up s v) :
++    c45Suffix v m.station ∧ c45Suffix m.station (appL s v) ∧
++      TreeN.PathLT (ℓ m.station) (ℓ (appL s v)) := by
++  induction s with
++  | nil => exact (List.not_mem_nil h).elim
++  | cons c s ih =>
++    rw [c45Up,List.mem_cons] at h
++    rcases h with rfl | h
++    · exact ⟨⟨s,rfl⟩,⟨[c],rfl⟩,TreeN.lt_succ_self _⟩
++    · obtain ⟨h₁,h₂,h₃⟩ := ih h
++      exact ⟨h₁,c45_suffix_trans h₂ ⟨[c],rfl⟩,TreeN.lt_trans h₃ (TreeN.lt_succ_self _)⟩
++
++end LocalStar.Rootless
++

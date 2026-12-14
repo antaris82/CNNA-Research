@@ -1,0 +1,362 @@
+diff --git a/PHASE_III/Phase3_0212/ConstructiveCutEscape.lean b/PHASE_III/Phase3_0212/ConstructiveCutEscape.lean
+new file mode 100644
+index 0000000..6dce3c2
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/ConstructiveCutEscape.lean
+@@ -0,0 +1,91 @@
++import Phase3_0212.CutRayDistance
++-- CL-81 (claim 4c98c01bccd845fcae848010e030ecda): accepted candidate ConstructiveCutEscape.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open ListOps
++namespace LocalStar.Rootless
++
++def cutRayEscapeBound (r : CutRay0) : List CutRayNode → TreeN
++  | [] => TreeN.zero
++  | v :: vs =>
++    TreeN.succ (omegaComputedDistance (r.vertex TreeN.zero) v + cutRayEscapeBound r vs)
++
++theorem cutRayEscapeBound_eq_of_origin (r s : CutRay0)
++    (h : r.vertex TreeN.zero = s.vertex TreeN.zero) (vs : List CutRayNode) :
++    cutRayEscapeBound r vs = cutRayEscapeBound s vs := by
++  induction vs with
++  | nil => rfl
++  | cons v vs ih =>
++    rw [cutRayEscapeBound, cutRayEscapeBound, h, ih]
++
++theorem cutRayEscapeBound_gt (r : CutRay0) (vs : List CutRayNode) (v : CutRayNode)
++    (hv : InL v vs) :
++    TreeN.PathLT (omegaComputedDistance (r.vertex TreeN.zero) v) (cutRayEscapeBound r vs) := by
++  induction vs with
++  | nil => exact hv.elim
++  | cons w ws ih =>
++    cases hv with
++    | inl he =>
++      subst v
++      change TreeN.PathLT (omegaComputedDistance (r.vertex TreeN.zero) w)
++        (TreeN.succ (omegaComputedDistance (r.vertex TreeN.zero) w + cutRayEscapeBound r ws))
++      exact TreeN.lt_succ_of_le (TreeN.le_add _ _)
++    | inr ht =>
++      apply TreeN.lt_trans (ih ht)
++      change TreeN.PathLT (cutRayEscapeBound r ws)
++        (TreeN.succ (omegaComputedDistance (r.vertex TreeN.zero) w + cutRayEscapeBound r ws))
++      rw [TreeN.add_comm (omegaComputedDistance (r.vertex TreeN.zero) w) (cutRayEscapeBound r ws)]
++      exact TreeN.lt_succ_of_le (TreeN.le_add _ _)
++
++theorem cutRay_tail_avoids (r : CutRay0) (vs : List CutRayNode) (k : TreeN) :
++    ¬ InL (r.vertex (cutRayEscapeBound r vs + k)) vs := by
++  intro hv
++  let n := cutRayEscapeBound r vs + k
++  have hd := cutRay_index_le_distance r n
++  have hb := cutRayEscapeBound_gt r vs (r.vertex n) hv
++  have hn : TreeN.PathLE (cutRayEscapeBound r vs) n := TreeN.le_add _ _
++  exact TreeN.lt_irrefl _ (TreeN.lt_of_lt_of_le hb (TreeN.le_trans hn hd))
++
++theorem cutRay_reach_adjacent {axis : TreeN} (vs : List (OmegaNode axis))
++    {u v : OmegaNode axis} (adj : OmegaPrimitiveAdjacent axis u v)
++    (hu : ¬ InL u vs) (hv : ¬ InL v vs) : OmegaFiniteCutReach axis vs u v := by
++  rcases (omegaPrimitiveAdjacent_iff_step axis u v).mp adj with hef | heb
++  · obtain ⟨c,he⟩ := hef
++    subst v
++    exact OmegaFiniteCutReach.forward u c hu hv
++  · obtain ⟨c,he⟩ := heb
++    subst u
++    exact OmegaFiniteCutReach.reverse (OmegaFiniteCutReach.forward v c hv hu)
++
++theorem cutRay_tail_reach (r : CutRay0) (vs : List CutRayNode) (k : TreeN) :
++    OmegaFiniteCutReach TreeN.zero vs (r.vertex (cutRayEscapeBound r vs))
++      (r.vertex (cutRayEscapeBound r vs + k)) := by
++  let b := cutRayEscapeBound r vs
++  change OmegaFiniteCutReach TreeN.zero vs (r.vertex b) (r.vertex (b + k))
++  induction k with
++  | nil =>
++    change OmegaFiniteCutReach TreeN.zero vs (r.vertex b) (r.vertex (b + TreeN.zero))
++    have h := cutRay_tail_avoids r vs TreeN.zero
++    change ¬ InL (r.vertex (b + TreeN.zero)) vs at h
++    rw [TreeN.add_zero] at h ⊢
++    exact OmegaFiniteCutReach.refl _ h
++  | cons c k ih =>
++    cases c
++    have hh := cutRay_tail_avoids r vs (TreeN.succ k)
++    change ¬ InL (r.vertex (b + TreeN.succ k)) vs at hh
++    change OmegaFiniteCutReach TreeN.zero vs (r.vertex b) (r.vertex (b + TreeN.succ k))
++    rw [TreeN.add_succ] at hh ⊢
++    exact OmegaFiniteCutReach.trans ih
++      (cutRay_reach_adjacent vs (r.adjacent (b+k)) (cutRay_tail_avoids r vs k) hh)
++
++theorem cutRay_tails_connected (r : CutRay0) (vs : List CutRayNode) (k l : TreeN) :
++    OmegaFiniteCutReach TreeN.zero vs
++      (r.vertex (cutRayEscapeBound r vs + k)) (r.vertex (cutRayEscapeBound r vs + l)) :=
++  OmegaFiniteCutReach.trans (OmegaFiniteCutReach.reverse (cutRay_tail_reach r vs k))
++    (cutRay_tail_reach r vs l)
++
++theorem omegaUndirectedRay_admissible_constructive_zero (r : CutRay0) :
++    OmegaUndirectedTailAdmissible r := by
++  intro vs
++  exact ⟨cutRayEscapeBound r vs, cutRay_tail_avoids r vs, cutRay_tails_connected r vs⟩
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/CutRayDistance.lean b/PHASE_III/Phase3_0212/CutRayDistance.lean
+new file mode 100644
+index 0000000..c7adc68
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CutRayDistance.lean
+@@ -0,0 +1,129 @@
++import Phase3_0212.CutRayEdges
++import Rootless_Global.G45ComputedConfluentGeodesic
++import Foundation.Algebra
++-- CL-81 (claim 4c98c01bccd845fcae848010e030ecda): accepted candidate CutRayDistance.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open ListOps CSR CRing TField TOField
++namespace LocalStar.Rootless
++
++abbrev CutRay0 := OmegaUndirectedSimpleRay TreeN.zero
++abbrev CutRayNode := OmegaNode TreeN.zero
++private abbrev CutRayEdge0 := OmegaOrientedEdge TreeN.zero
++
++def cutRayPrefixEdges (r : CutRay0) : TreeN → List CutRayEdge0
++  | [] => []
++  | _ :: n => cutRayEdge r n :: cutRayPrefixEdges r n
++
++theorem cutRayPrefixEdges_count (r : CutRay0) (n : TreeN) :
++    countL (cutRayPrefixEdges r n) = n := by
++  induction n with
++  | nil => rfl
++  | cons c n ih =>
++    cases c
++    change TreeN.succ (countL (cutRayPrefixEdges r n)) = TreeN.succ n
++    rw [ih]
++
++theorem cutRayPrefixEdges_mem (r : CutRay0) (n : TreeN) (e : CutRayEdge0) :
++    InL e (cutRayPrefixEdges r n) ↔
++      ∃ i : TreeN, TreeN.PathLT i n ∧ e = cutRayEdge r i := by
++  induction n with
++  | nil =>
++    constructor
++    · intro h
++      exact h.elim
++    · intro ⟨i,hi,_⟩
++      exact (TreeN.not_lt_zero i hi).elim
++  | cons c n ih =>
++    cases c
++    change (e = cutRayEdge r n ∨ InL e (cutRayPrefixEdges r n)) ↔
++      ∃ i : TreeN, TreeN.PathLT i (TreeN.succ n) ∧ e = cutRayEdge r i
++    constructor
++    · intro h
++      cases h with
++      | inl he => exact ⟨n, TreeN.lt_succ_self n, he⟩
++      | inr ht =>
++        obtain ⟨i, hi, he⟩ := ih.mp ht
++        exact ⟨i, TreeN.lt_trans hi (TreeN.lt_succ_self n), he⟩
++    · intro ⟨i,hi,he⟩
++      have hle : TreeN.PathLE i n := TreeN.le_of_lt_succ hi
++      cases TreeN.compare i n with
++      | lt hlt => exact Or.inr (ih.mpr ⟨i,hlt,he⟩)
++      | eq heq => exact Or.inl (heq ▸ he)
++      | gt hgt => exact (TreeN.lt_irrefl _ (TreeN.lt_of_lt_of_le hgt hle)).elim
++
++theorem cutRayPrefixEdges_nodup (r : CutRay0) (n : TreeN) :
++    NodupL (cutRayPrefixEdges r n) := by
++  induction n with
++  | nil => trivial
++  | cons c n ih =>
++    cases c
++    refine ⟨?_,ih⟩
++    intro ht
++    obtain ⟨i,hi,he⟩ := (cutRayPrefixEdges_mem r n (cutRayEdge r n)).mp ht
++    exact TreeN.lt_irrefl _ ((cutRayEdge_injective r he).symm ▸ hi)
++
++theorem cutRayPrefixEdges_in_geodesic (r : CutRay0) (n : TreeN)
++    (e : CutRayEdge0) (he : InL e (cutRayPrefixEdges r n)) :
++    let p := omegaComputedConfluentPath (r.vertex TreeN.zero) (r.vertex n)
++    InL e (appL (omegaUpEdges (r.vertex TreeN.zero) p.leftLength)
++      (omegaUpEdges (r.vertex n) p.rightLength)) := by
++  let p := omegaComputedConfluentPath (r.vertex TreeN.zero) (r.vertex n)
++  obtain ⟨i,hi,heq⟩ := (cutRayPrefixEdges_mem r n e).mp he
++  subst e
++  exact omegaConfluentPath_separating_edge_on_path _ _ p _ (cutRayEdge_separates_prefix r i n hi)
++
++private theorem cutRay_count_append {α : Type} (l m : List α) :
++    countL (appL l m) = countL l + countL m := by
++  induction l with
++  | nil => rfl
++  | cons a l ih =>
++    change TreeN.succ (countL (appL l m)) = TreeN.succ (countL l + countL m)
++    rw [ih]
++
++private theorem cutRay_sum_ones (l : List CutRayEdge0) :
++    sumL l (fun _ => (𝟙 : QStar)) = natCast (countL l) := by
++  induction l with
++  | nil => rfl
++  | cons a l ih =>
++    change 𝟙 + sumL l (fun _ => (𝟙 : QStar)) = natCast (TreeN.one + countL l)
++    rw [ih, natCast_add, natCast_one]
++
++private theorem cutRay_count_mono {l m : List CutRayEdge0} (hl : NodupL l) (hm : NodupL m)
++    (hsub : ∀ e, InL e l → InL e m) : TreeN.PathLE (countL l) (countL m) := by
++  let f : CutRayEdge0 → QStar := fun e => ind (memB e l)
++  have he : sumL l (fun _ => (𝟙 : QStar)) = sumL m f := by
++    calc
++      _ = sumL l f := by
++        apply sumL_congr
++        intro e h
++        change 𝟙 = ind (K := QStar) (memB e l)
++        rw [memB_true h, ind_true]
++      _ = _ := sumL_sub_carrier hl hm hsub (fun e _ h => by
++        change ind (K := QStar) (memB e l) = 𝟘
++        rw [memB_false h, ind_false])
++  apply TreeQ.pathLE_of_natCast_le (α := ChildOmega)
++  rw [← cutRay_sum_ones l, ← cutRay_sum_ones m, he]
++  apply sumL_le
++  intro e _
++  change ind (K := QStar) (memB e l) ≤ 𝟙
++  cases h : memB e l with
++  | false => rw [ind_false]; exact le_of_lt zero_lt_one
++  | true => rw [ind_true]; exact le_refl _
++
++theorem cutRay_index_le_distance (r : CutRay0) (n : TreeN) :
++    TreeN.PathLE n (omegaComputedDistance (r.vertex TreeN.zero) (r.vertex n)) := by
++  let u := r.vertex TreeN.zero
++  let v := r.vertex n
++  let p := omegaComputedConfluentPath u v
++  let es := appL (omegaUpEdges u p.leftLength) (omegaUpEdges v p.rightLength)
++  have h := cutRay_count_mono (cutRayPrefixEdges_nodup r n)
++    (omegaConfluentPath_edges_nodup u v p) (cutRayPrefixEdges_in_geodesic r n)
++  rw [cutRayPrefixEdges_count] at h
++  change TreeN.PathLE n (countL es) at h
++  have he : countL es = omegaComputedDistance u v := by
++    unfold es
++    rw [cutRay_count_append, omegaUpEdges_count, omegaUpEdges_count]
++    rfl
++  rwa [he] at h
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/CutRayEdges.lean b/PHASE_III/Phase3_0212/CutRayEdges.lean
+new file mode 100644
+index 0000000..b5268d1
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CutRayEdges.lean
+@@ -0,0 +1,124 @@
++import Rootless_Ends.H1e7aUndirectedTailAdmissibility
++import Rootless_Global.G38ConfluentExactSeparation
++-- CL-81 (claim 4c98c01bccd845fcae848010e030ecda): accepted candidate CutRayEdges.lean, body verbatim.
++
++open ListOps
++
++namespace LocalStar.Rootless
++
++def cutRayEdge {axis : TreeN} (r : OmegaUndirectedSimpleRay axis)
++    (n : TreeN) : OmegaOrientedEdge axis :=
++  let u := r.vertex n
++  let v := r.vertex (TreeN.succ n)
++  letI : DecidableEq (OmegaNode axis) := omegaNodeDecEq axis
++  if omegaParent axis u = v then (v, omegaIncoming axis u)
++  else (u, omegaIncoming axis v)
++
++theorem cutRayEdge_incident {axis : TreeN} (r : OmegaUndirectedSimpleRay axis)
++    (n : TreeN) :
++    let e := cutRayEdge r n
++    (e.1 = r.vertex n ∧ omegaStep axis e.1 e.2 = r.vertex (TreeN.succ n)) ∨
++    (e.1 = r.vertex (TreeN.succ n) ∧ omegaStep axis e.1 e.2 = r.vertex n) := by
++  let u := r.vertex n
++  let v := r.vertex (TreeN.succ n)
++  letI : DecidableEq (OmegaNode axis) := omegaNodeDecEq axis
++  by_cases h : omegaParent axis u = v
++  · right
++    unfold cutRayEdge
++    rw [ite_eq_left h]
++    refine ⟨rfl, ?_⟩
++    change omegaStep axis v (omegaIncoming axis u) = u
++    rw [← h, omegaStep_parent]
++  · left
++    unfold cutRayEdge
++    rw [ite_eq_right h]
++    have hv : omegaParent axis v = u := (r.adjacent n).resolve_left h
++    refine ⟨rfl, ?_⟩
++    change omegaStep axis u (omegaIncoming axis v) = v
++    rw [← hv, omegaStep_parent]
++
++theorem cutRayEdge_injective {axis : TreeN} (r : OmegaUndirectedSimpleRay axis)
++    {i j : TreeN} (h : cutRayEdge r i = cutRayEdge r j) : i = j := by
++  have hi := cutRayEdge_incident r i
++  have hj := cutRayEdge_incident r j
++  change _ ∨ _ at hi hj
++  rw [h] at hi
++  rcases hi with hi | hi <;> rcases hj with hj | hj
++  · exact r.injective (hi.1.symm.trans hj.1)
++  · have h₁ : i = TreeN.succ j := r.injective (hi.1.symm.trans hj.1)
++    have h₂ : TreeN.succ i = j := r.injective (hi.2.symm.trans hj.2)
++    exact (omegaTreeN_ne_succ_succ i (h₁.trans (congrArg TreeN.succ h₂.symm))).elim
++  · have h₁ : i = TreeN.succ j := r.injective (hi.2.symm.trans hj.2)
++    have h₂ : TreeN.succ i = j := r.injective (hi.1.symm.trans hj.1)
++    exact (omegaTreeN_ne_succ_succ i (h₁.trans (congrArg TreeN.succ h₂.symm))).elim
++  · exact r.injective (hi.2.symm.trans hj.2)
++
++private abbrev CutNode := OmegaNode TreeN.zero
++private abbrev Edge := OmegaOrientedEdge TreeN.zero
++private abbrev Ray0 := OmegaUndirectedSimpleRay TreeN.zero
++
++private def CutSide (e : Edge) (v : CutNode) : Prop :=
++  OmegaInCone TreeN.zero (omegaStep TreeN.zero e.1 e.2) v
++
++private theorem cutRayEdge_avoid_step (r : Ray0) (e : Edge) (j : TreeN)
++    (hj : cutRayEdge r j ≠ e) :
++    CutSide e (r.vertex j) ↔ CutSide e (r.vertex (TreeN.succ j)) := by
++  let f := cutRayEdge r j
++  have hp := omegaParent_step TreeN.zero f.1 f.2
++  have hc := omegaIncoming_step TreeN.zero f.1 f.2
++  have hd : (omegaParent TreeN.zero (omegaStep TreeN.zero f.1 f.2),
++      omegaIncoming TreeN.zero (omegaStep TreeN.zero f.1 f.2)) ≠ e := by
++    rw [hp, hc]
++    exact hj
++  have h := omegaCone_parent_iff_away_from_edge e (omegaStep TreeN.zero f.1 f.2) hd
++  rw [hp] at h
++  rcases cutRayEdge_incident r j with p | p
++  · rw [p.2, p.1] at h
++    exact h.symm
++  · rw [p.2, p.1] at h
++    exact h
++
++private theorem cutRayEdge_avoid_segment (r : Ray0) (e : Edge) (a : TreeN)
++    (n : TreeN) (h : ∀ k, TreeN.PathLT k n → cutRayEdge r (a + k) ≠ e) :
++    CutSide e (r.vertex a) ↔ CutSide e (r.vertex (a + n)) := by
++  induction n with
++  | nil =>
++    change CutSide e (r.vertex a) ↔ CutSide e (r.vertex (a + TreeN.zero))
++    rw [TreeN.add_zero]
++  | cons c n ih =>
++    cases c
++    change CutSide e (r.vertex a) ↔ CutSide e (r.vertex (a + TreeN.succ n))
++    rw [TreeN.add_succ]
++    exact (ih (fun k hk => h k (TreeN.lt_trans hk (TreeN.lt_succ_self n)))).trans
++      (cutRayEdge_avoid_step r e (a+n) (h n (TreeN.lt_succ_self n)))
++
++theorem cutRayEdge_separates_prefix (r : Ray0) (i n : TreeN) (hi : TreeN.PathLT i n) :
++    let e := cutRayEdge r i
++    omegaEdgeSeparatesTerminals e.1 e.2 (r.vertex TreeN.zero) (r.vertex n) := by
++  let e := cutRayEdge r i
++  have hpre : CutSide e (r.vertex TreeN.zero) ↔ CutSide e (r.vertex i) := by
++    have h := cutRayEdge_avoid_segment r e TreeN.zero i (fun k hk he => by
++      rw [TreeN.zero_add] at he
++      exact TreeN.lt_irrefl _ ((cutRayEdge_injective r he) ▸ hk))
++    rwa [TreeN.zero_add] at h
++  obtain ⟨m, hm⟩ := TreeN.exists_of_le (TreeN.succ_le_of_lt hi)
++  have hpost : CutSide e (r.vertex (TreeN.succ i)) ↔ CutSide e (r.vertex n) := by
++    rw [hm]
++    apply cutRayEdge_avoid_segment
++    intro k _ hEq
++    have hii : TreeN.PathLT i (TreeN.succ i + k) :=
++      TreeN.lt_of_lt_of_le (TreeN.lt_succ_self i) (TreeN.le_add _ _)
++    exact TreeN.lt_irrefl _ ((cutRayEdge_injective r hEq) ▸ hii)
++  have hin : CutSide e (omegaStep TreeN.zero e.1 e.2) := ⟨[], rfl⟩
++  have hout : ¬ CutSide e e.1 := omega_not_inCone_child_parent TreeN.zero e.1 e.2
++  rcases cutRayEdge_incident r i with p | p
++  · change e.1 = r.vertex i ∧ omegaStep TreeN.zero e.1 e.2 = r.vertex (TreeN.succ i) at p
++    rw [p.1] at hout
++    rw [p.2] at hin
++    exact Or.inl ⟨fun h => hout (hpre.mp h), hpost.mp hin⟩
++  · change e.1 = r.vertex (TreeN.succ i) ∧ omegaStep TreeN.zero e.1 e.2 = r.vertex i at p
++    rw [p.1] at hout
++    rw [p.2] at hin
++    exact Or.inr ⟨hpre.mpr hin, fun h => hout (hpost.mpr h)⟩
++
++end LocalStar.Rootless

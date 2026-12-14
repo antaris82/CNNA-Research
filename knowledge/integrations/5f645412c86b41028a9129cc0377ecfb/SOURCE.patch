@@ -1,0 +1,752 @@
+diff --git a/PHASE_III/Phase3_0212/SiblingBinary.lean b/PHASE_III/Phase3_0212/SiblingBinary.lean
+new file mode 100644
+index 0000000..0ce3a1a
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/SiblingBinary.lean
+@@ -0,0 +1,93 @@
++import Phase3_0212.SiblingInteraction
++-- CL-93 (claim 5f645412c86b41028a9129cc0377ecfb): accepted candidate SiblingBinary.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "W" => ffEWSiblingDark
++local notation "V" => ffMCSibV
++local notation "L" => ffGapAdjacent
++
++theorem ff_ew_sibling_binary_generator_dark_read (p : N)
++    (i j : Child (r248Arity o)) (h : i ≠ j) :
++    let l := L o
++    let s := ffAngleEnergyQ l
++    B p (W p o i) (ffEWSiblingGenBracket p o i j (W p o j)) =
++      ofQ (s*s + -((l*l)*(l*l))) := by
++  dsimp only
++  have hg : ofQ (-inv (r249M o)) = -(𝟙 : F) := by
++    rw [show r249M o = (𝟙 : QStar) from natCast_one, inv_one, ofQ_neg, ofQ_one]
++  rw [ff_ew_sibling_gen_bracket_actual p o i j h]
++  simp only [omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_scale_right,
++    ff_ew_sibling_dark_visible_zero, mul_zero, zero_add]
++  rw [ff_ew_sibling_dark_diag, ff_ew_sibling_dark_diag, ff_ew_sibling_dark_gram p o i j h, hg]
++  simp only [ofQ_add, ofQ_neg, ofQ_mul]
++  let a := PE.var o
++  let b := PE.var TreeN.one
++  have hc : polyCheck
++    (-((b*(-PE.one))*b) + -(-((-(a*a*(-PE.one))*(-PE.one))*(-(a*a*(-PE.one))))))
++    (b*b + -((a*a)*(a*a))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [ofQ (L o),ofQ (ffAngleEnergyQ (L o))]) hc
++
++private theorem ff_ew_sibling_binary_generator_dark_read_pos :
++    let l := L o
++    let s := ffAngleEnergyQ l
++    (𝟘 : QStar) < s*s + -((l*l)*(l*l)) := by
++  dsimp only
++  let r := inv (r249P o)
++  let a := L o
++  have hp : r249P o = (𝟙 : QStar) + 𝟙 := by
++    change natCast (TreeN.one + TreeN.one) = _
++    rw [natCast_add, natCast_one]
++  have hP : (𝟙 : QStar) < r249P o := by
++    rw [hp]
++    exact lt_add_of_pos_right (x := (𝟙 : QStar)) zero_lt_one
++  have hPp : (𝟘 : QStar) < r249P o := lt_trans zero_lt_one hP
++  have hr : (𝟘 : QStar) < r := inv_pos hPp
++  have hunit : r * r249P o = 𝟙 := inv_mul_cancel' (LocalStar.ne_zero_of_pos hPp)
++  have hr1 : r < (𝟙 : QStar) := by
++    have hh := mul_lt_mul_of_pos_left hr hP
++    rwa [mul_one, hunit] at hh
++  have ha : a = (r*r)*r := by
++    change L o = _
++    rw [ff_foil_adjacent_native_lambda, show r249M o = (𝟙 : QStar) from natCast_one, one_mul]
++  have hap : (𝟘 : QStar) < a := ha.symm ▸ mul_pos (mul_pos hr hr) hr
++  have hs : a * r249P o < (𝟙 : QStar) := by
++    rw [ha, mul_assoc (r*r), hunit, mul_one]
++    have hh := mul_lt_mul_of_pos_left hr hr1
++    rw [mul_one] at hh
++    exact lt_trans hh hr1
++  have hh : (𝟘 : QStar) < 𝟙 + -(a * r249P o) := by
++    have he := add_lt_add_right (-(a*r249P o)) hs
++    rwa [add_neg_cancel] at he
++  have hfactor : ffAngleEnergyQ a * ffAngleEnergyQ a + -((a*a)*(a*a)) =
++      (a*a) * (𝟙 + -(a * r249P o)) := by
++    rw [hp, ffAngleEnergyQ]
++    let t := PE.var o
++    have hcert : polyCheck
++      (((PE.one + -t)*t)*((PE.one + -t)*t) + -((t*t)*(t*t)))
++      ((t*t)*(PE.one + -(t*(PE.one+PE.one)))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [a]) hcert
++  change (𝟘 : QStar) < ffAngleEnergyQ a * ffAngleEnergyQ a + -((a*a)*(a*a))
++  rw [hfactor]
++  exact mul_pos (mul_pos hap hap) hh
++
++theorem ff_ew_sibling_binary_generator_not_commute_on_dark (p : N)
++    (i j : Child (r248Arity o)) (h : i ≠ j) :
++    ffEWSiblingGenBracket p o i j (W p o j) ≠ Z p := by
++  intro hz
++  have hh := ff_ew_sibling_binary_generator_dark_read p i j h
++  dsimp only at hh
++  rw [hz, omegaHaarCompletion_pair_zero_right] at hh
++  exact LocalStar.ne_zero_of_pos ff_ew_sibling_binary_generator_dark_read_pos
++    (ofQ_injective (hh.symm.trans ofQ_zero.symm))
++
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/SiblingCoupling.lean b/PHASE_III/Phase3_0212/SiblingCoupling.lean
+new file mode 100644
+index 0000000..65d0ec0
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/SiblingCoupling.lean
+@@ -0,0 +1,148 @@
++import Phase3_0202.FoilMultiChannelSpectrum
++import Phase3_0201.FoilO4GlobalClock
++-- CL-93 (claim 5f645412c86b41028a9129cc0377ecfb): accepted candidate SiblingCoupling.lean, body verbatim.
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "Z" => omegaHaarCompletion_zero
++local notation "K" => omegaHaarCompletion_commutator
++local notation "E" => omegaHaarCompletion_energy
++local notation "V" => ffMCSibV
++local notation "L" => ffGapAdjacent
++
++def ffEWSiblingCompression (p : N) (k : TreeN) (i : Child (r248Arity k)) (x : H p) : H p :=
++    omegaHaarAngle p (r249Base p k) (ffMCSibCut p k i) x
++
++def ffEWSiblingCrossQ (k : TreeN) : QStar :=
++    -((inv (r249P k)*inv (r249P k))*inv (r249P k))
++
++theorem ff_ew_sibling_cross_coefficient (k : TreeN) :
++    L k * (-inv (r249M k)) = ffEWSiblingCrossQ k := by
++  rw [mul_neg,ffEWSiblingCrossQ]
++  apply congrArg Neg.neg
++  rw [ff_foil_adjacent_native_lambda]
++  calc
++    _ = (inv (r249P k)*inv (r249P k)) *
++        (inv (r249P k)*(inv (r249M k)*r249M k)) := by
++      let a := PE.var o
++      let b := PE.var TreeN.one
++      let d := PE.var (TreeN.succ TreeN.one)
++      have h : polyCheck (((a*a)*(b*a))*d) ((a*a)*(a*(d*b))) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [inv (r249P k),r249M k,inv (r249M k)]) h
++    _ = _ := by
++      rw [inv_mul_cancel' (show r249M k ≠ 𝟘 from TField.natCast_succ_ne_zero k),mul_one]
++
++theorem ff_ew_sibling_compression_self (p : N) (k : TreeN)
++    (i : Child (r248Arity k)) :
++    ffEWSiblingCompression p k i (V p k i) = S p (ofQ (L k)) (V p k i) := by
++  unfold ffEWSiblingCompression omegaHaarAngle
++  rw [r249_eval_fixed,ff_mc_sibling_compressed,r249_amp_selected,mul_one]
++
++theorem ff_ew_sibling_compression_cross (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    ffEWSiblingCompression p k i (V p k j) =
++      S p (ofQ (ffEWSiblingCrossQ k)) (V p k i) := by
++  unfold ffEWSiblingCompression omegaHaarAngle
++  rw [r249_eval_fixed,ff_mc_sibling_compressed,r249_amp_other k j i h,ff_ew_sibling_cross_coefficient]
++
++theorem ff_ew_sibling_compression_scale (p : N) (k : TreeN)
++    (i : Child (r248Arity k)) (a : F) (x : H p) :
++    ffEWSiblingCompression p k i (S p a x) = S p a (ffEWSiblingCompression p k i x) := by
++  unfold ffEWSiblingCompression omegaHaarAngle
++  rw [omegaHaarCompletion_reminimize_scale,omegaHaarCompletion_reminimize_scale,
++    omegaHaarCompletion_reminimize_scale]
++
++theorem ff_ew_sibling_visible_gram (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    B p (V p k i) (V p k j) = ofQ (-inv (r249M k)) := by
++  change B p (r249Block p k [] (r249Amplitude k i)) (r249Eval p k [] j) = _
++  rw [r249_eval_pair p k [] j _ (r249_amp_balanced k i),
++      r249_amp_other k i j (Ne.symm h)]
++
++theorem ff_ew_sibling_order_reads (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    B p (V p k i) (ffEWSiblingCompression p k i
++      (ffEWSiblingCompression p k j (V p k j))) =
++        ofQ (L k) * ofQ (ffEWSiblingCrossQ k) ∧
++    B p (V p k i) (ffEWSiblingCompression p k j
++      (ffEWSiblingCompression p k i (V p k j))) =
++        (ofQ (ffEWSiblingCrossQ k)*ofQ (ffEWSiblingCrossQ k)) *
++          ofQ (-inv (r249M k)) := by
++  constructor
++  · rw [ff_ew_sibling_compression_self,ff_ew_sibling_compression_scale,
++      ff_ew_sibling_compression_cross p k i j h,
++      omegaHaarCompletion_scale_mul,omegaHaarCompletion_pair_scale_right,
++      r249_eval_unit,mul_one]
++  · rw [ff_ew_sibling_compression_cross p k i j h,ff_ew_sibling_compression_scale,
++      ff_ew_sibling_compression_cross p k j i (Ne.symm h),
++      omegaHaarCompletion_scale_mul,omegaHaarCompletion_pair_scale_right,
++      ff_ew_sibling_visible_gram p k i j h]
++
++theorem ff_ew_sibling_eta_eval (p : N) (k : TreeN) (i : Child (r248Arity k)) :
++    r249Eta p k [i] = V p k i := by
++  rw [r249_eta_cons]
++  change A p (S p _ (Z p)) (V p k i) = V p k i
++  rw [omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_zero_add]
++
++theorem ff_ew_sibling_generator_dark (p : N) (k : TreeN) (i : Child (r248Arity k)) :
++    P p (r249Base p k) (K p (r249Base p k) (ffMCSibCut p k i) (V p k i)) = Z p := by
++  unfold omegaHaarCompletion_commutator
++  rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_idem,
++      r249_eval_fixed p k [] i]
++  exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++
++theorem ff_ew_sibling_generator_cross (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    K p (r249Base p k) (ffMCSibCut p k i) (V p k j) =
++      S p (ofQ (-inv (r249M k)))
++        (K p (r249Base p k) (ffMCSibCut p k i) (V p k i)) := by
++  let d := K p (r249Base p k) (ffMCSibCut p k i) (V p k i)
++  have hz : B p d (V p k j) = 𝟘 := by
++    calc
++      _ = B p d (P p (r249Base p k) (V p k j)) :=
++        congrArg (B p d) (r249_eval_fixed p k [] j).symm
++      _ = B p (P p (r249Base p k) d) (V p k j) :=
++        (omegaHaarCompletion_reminimize_selfAdjoint p (r249Base p k) d (V p k j)).symm
++      _ = 𝟘 := by
++        change B p (P p (r249Base p k)
++          (K p (r249Base p k) (ffMCSibCut p k i) (V p k i))) (V p k j) = _
++        rw [ff_ew_sibling_generator_dark,omegaHaarCompletion_pair_zero_left]
++  have hk := ff_o4_global_commutator_two_modes p k i (V p k j)
++  change K p (r249Base p k) (ffMCSibCut p k i) (V p k j) =
++    D p (S p (B p (r249Eta p k [i]) (V p k j))
++      (K p (r249Base p k) (ffMCSibCut p k i) (r249Eta p k [i])))
++      (S p (B p (K p (r249Base p k) (ffMCSibCut p k i) (r249Eta p k [i])) (V p k j))
++        (r249Eta p k [i])) at hk
++  rw [ff_ew_sibling_eta_eval] at hk
++  change K p (r249Base p k) (ffMCSibCut p k i) (V p k j) =
++    D p (S p (B p (V p k i) (V p k j)) d) (S p (B p d (V p k j)) (V p k i)) at hk
++  rw [hk,ff_ew_sibling_visible_gram p k i j h,hz,omegaHaarCompletion_scale_zero]
++  apply omegaHaarCompletion_pair_ext p
++  intro t
++  rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++      neg_zero,add_zero]
++
++theorem ff_ew_sibling_generator_cross_energy (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    E p (K p (r249Base p k) (ffMCSibCut p k i) (V p k j)) =
++      (ofQ (-inv (r249M k))*ofQ (-inv (r249M k))) *
++        ofQ (ffAngleEnergyQ (L k)) := by
++  have he := (ff_o4_visible_unit_attains p k i).2
++  change E p (K p (r249Base p k) (ffMCSibCut p k i) (r249Eta p k [i])) =
++    ofQ (ffAngleEnergyQ (L k)) at he
++  rw [ff_ew_sibling_eta_eval] at he
++  rw [ff_ew_sibling_generator_cross p k i j h,omegaHaarCompletion_energy_scale,he]
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0212/SiblingDarkGram.lean b/PHASE_III/Phase3_0212/SiblingDarkGram.lean
+new file mode 100644
+index 0000000..cd68616
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/SiblingDarkGram.lean
+@@ -0,0 +1,157 @@
++import Phase3_0212.SiblingCoupling
++-- CL-93 (claim 5f645412c86b41028a9129cc0377ecfb): accepted candidate SiblingDarkGram.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "E" => omegaHaarCompletion_energy
++local notation "V" => ffMCSibV
++local notation "C" => ffEWSiblingCompression
++local notation "A" => ffMCSibCut
++local notation "q" => r249Base
++local notation "L" => ffGapAdjacent
++
++abbrev ffEWSiblingGen (p : N) (k : TreeN) (i : Child (r248Arity k)) :=
++    omegaHaarCompletion_commutator p (q p k) (A p k i)
++
++abbrev ffEWSiblingDark (p : N) (k : TreeN) (i : Child (r248Arity k)) :=
++    ffEWSiblingGen p k i (V p k i)
++
++theorem ff_ew_sibling_actual_disjoint (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    R251EdgeDisjoint (A p k i) (A p k j) :=
++  p3gp_sibling_disjoint p (TreeN.succ k) (TreeN.succ k) i.idx j.idx
++    (fun h' => h (Child.ext h'))
++
++theorem ff_ew_sibling_ancestral_compressed_fixed (p : N) (k : TreeN)
++    (i : Child (r248Arity k)) (x : H p) :
++    P p (q p k) (C p k i x) = C p k i x :=
++  omegaHaarAngle_fixed_range p _ _ x
++
++theorem ff_ew_sibling_dark_split (p : N) (k : TreeN) (i : Child (r248Arity k)) :
++    ffEWSiblingDark p k i = D p (C p k i (V p k i)) (P p (A p k i) (V p k i)) := by
++  unfold ffEWSiblingDark ffEWSiblingGen ffEWSiblingCompression omegaHaarCompletion_commutator omegaHaarAngle
++  rw [r249_eval_fixed p k [] i]
++
++theorem ff_ew_sibling_dark_visible_zero (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) :
++    B p (ffEWSiblingDark p k i) (V p k j) = 𝟘 := by
++  calc
++    _ = B p (ffEWSiblingDark p k i) (P p (q p k) (V p k j)) :=
++      congrArg (B p (ffEWSiblingDark p k i)) (r249_eval_fixed p k [] j).symm
++    _ = B p (P p (q p k) (ffEWSiblingDark p k i)) (V p k j) :=
++      (omegaHaarCompletion_reminimize_selfAdjoint p _ _ _).symm
++    _ = 𝟘 := by
++      rw [ff_ew_sibling_generator_dark, omegaHaarCompletion_pair_zero_left]
++
++private theorem ff_ew_sibling_projected_pair (p : N) (k : TreeN)
++    (x y : H p) (hx : P p (q p k) x = x) :
++    B p x y = B p x (P p (q p k) y) := by
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint, hx]
++
++theorem ff_ew_sibling_dark_gram (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    B p (ffEWSiblingDark p k i) (ffEWSiblingDark p k j) =
++      -((ofQ (L k) * ofQ (L k)) * ofQ (-inv (r249M k))) := by
++  let xi := V p k i
++  let xj := V p k j
++  let ci := C p k i xi
++  let cj := C p k j xj
++  let ai := P p (A p k i) xi
++  let aj := P p (A p k j) xj
++  have hd : B p ai aj = 𝟘 :=
++    omegaHaarCompletion_reminimize_disjoint_pair_zero p _ _ _ _ (ff_ew_sibling_actual_disjoint p k i j h)
++  have hc : P p (q p k) ai = ci ∧ P p (q p k) aj = cj := by
++    constructor
++    · change _ = omegaHaarAngle p (q p k) (A p k i) xi
++      unfold omegaHaarAngle
++      rw [r249_eval_fixed p k [] i]
++    · change _ = omegaHaarAngle p (q p k) (A p k j) xj
++      unfold omegaHaarAngle
++      rw [r249_eval_fixed p k [] j]
++  have hi : B p ci aj = B p ci cj := by
++    rw [← hc.2]
++    exact ff_ew_sibling_projected_pair p k ci aj
++      (ff_ew_sibling_ancestral_compressed_fixed p k i xi)
++  have hj : B p ai cj = B p ci cj := by
++    rw [omegaHaarCompletion_pair_comm p ai cj, omegaHaarCompletion_pair_comm p ci cj, ← hc.1]
++    exact ff_ew_sibling_projected_pair p k cj ai
++      (ff_ew_sibling_ancestral_compressed_fixed p k j xj)
++  have hcc : B p ci cj = (ofQ (L k) * ofQ (L k)) * ofQ (-inv (r249M k)) := by
++    change B p (C p k i xi) (C p k j xj) = _
++    rw [ff_ew_sibling_compression_self, ff_ew_sibling_compression_self,
++      omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_scale_right,
++      ff_ew_sibling_visible_gram p k i j h, mul_assoc]
++  rw [ff_ew_sibling_dark_split, ff_ew_sibling_dark_split]
++  change B p (D p ci ai) (D p cj aj) = _
++  rw [omegaHaarCompletion_pair_difference_left, omegaHaarCompletion_pair_difference_right,
++    omegaHaarCompletion_pair_difference_right, hi, hj, hd, neg_zero, add_zero, add_neg_cancel, zero_add, hcc]
++
++theorem ff_ew_sibling_dark_diag (p : N) (k : TreeN) (i : Child (r248Arity k)) :
++    B p (ffEWSiblingDark p k i) (ffEWSiblingDark p k i) = ofQ (ffAngleEnergyQ (L k)) := by
++  rw [omegaHaarCompletion_pair_self]
++  have h := (ff_o4_visible_unit_attains p k i).2
++  change E p (ffEWSiblingGen p k i (r249Eta p k [i])) =
++    ofQ (ffAngleEnergyQ (L k)) at h
++  rwa [ff_ew_sibling_eta_eval] at h
++
++theorem ff_ew_sibling_gen_rank_two (p : N) (k : TreeN)
++    (i : Child (r248Arity k)) (x : H p) :
++    ffEWSiblingGen p k i x =
++      D p (S p (B p (V p k i) x) (ffEWSiblingDark p k i))
++          (S p (B p (ffEWSiblingDark p k i) x) (V p k i)) := by
++  have h := ff_o4_global_commutator_two_modes p k i x
++  change ffEWSiblingGen p k i x =
++    D p (S p (B p (r249Eta p k [i]) x) (ffEWSiblingGen p k i (r249Eta p k [i])))
++      (S p (B p (ffEWSiblingGen p k i (r249Eta p k [i])) x) (r249Eta p k [i])) at h
++  rwa [ff_ew_sibling_eta_eval] at h
++
++private theorem ff_ew_sibling_diff_zero_right (p : N) (x : H p) : D p x (Z p) = x := by
++  apply omegaHaarCompletion_pair_ext p
++  intro t
++  rw [omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_zero_right,
++    neg_zero, add_zero]
++
++theorem ff_ew_sibling_gen_on_dark (p : N) (k : TreeN) (i j : Child (r248Arity k)) :
++    ffEWSiblingGen p k i (ffEWSiblingDark p k j) =
++      S p (-(B p (ffEWSiblingDark p k i) (ffEWSiblingDark p k j))) (V p k i) := by
++  rw [ff_ew_sibling_gen_rank_two,
++    omegaHaarCompletion_pair_comm p (V p k i), ff_ew_sibling_dark_visible_zero,
++    omegaHaarCompletion_scale_zero]
++  apply omegaHaarCompletion_pair_ext p
++  intro t
++  rw [omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_zero_right,
++    zero_add, omegaHaarCompletion_pair_scale_right, omegaHaarCompletion_pair_scale_right, neg_mul]
++
++abbrev ffEWSiblingGenBracket (p : N) (k : TreeN) (i j : Child (r248Arity k)) (x : H p) : H p :=
++    omegaHaarOperatorBracket p (ffEWSiblingGen p k i) (ffEWSiblingGen p k j) x
++
++theorem ff_ew_sibling_gen_bracket_visible (p : N) (k : TreeN)
++    (i j m : Child (r248Arity k)) :
++    let d := B p (ffEWSiblingDark p k i) (ffEWSiblingDark p k j)
++    ffEWSiblingGenBracket p k i j (V p k m) =
++      D p (S p (B p (V p k j) (V p k m) * (-d)) (V p k i))
++        (S p (B p (V p k i) (V p k m) * (-d)) (V p k j)) := by
++  have hv (a : Child (r248Arity k)) :
++      ffEWSiblingGen p k a (V p k m) =
++        S p (B p (V p k a) (V p k m)) (ffEWSiblingDark p k a) := by
++    rw [ff_ew_sibling_gen_rank_two, ff_ew_sibling_dark_visible_zero, omegaHaarCompletion_scale_zero,
++      ff_ew_sibling_diff_zero_right]
++  have hscale (a : Child (r248Arity k)) (t : F) (x : H p) :
++      ffEWSiblingGen p k a (S p t x) = S p t (ffEWSiblingGen p k a x) :=
++    omegaHaarSkewOperator_scale p _ (omegaHaarSkewOperator_commutator p _ _) x t
++  dsimp only [ffEWSiblingGenBracket, omegaHaarOperatorBracket]
++  rw [hv j, hv i, hscale, hscale, ff_ew_sibling_gen_on_dark, ff_ew_sibling_gen_on_dark,
++    omegaHaarCompletion_scale_mul, omegaHaarCompletion_scale_mul,
++    omegaHaarCompletion_pair_comm p (ffEWSiblingDark p k j) (ffEWSiblingDark p k i)]
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/SiblingInteraction.lean b/PHASE_III/Phase3_0212/SiblingInteraction.lean
+new file mode 100644
+index 0000000..7c03f96
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/SiblingInteraction.lean
+@@ -0,0 +1,152 @@
++import Phase3_0212.SiblingOrder
++-- CL-93 (claim 5f645412c86b41028a9129cc0377ecfb): accepted candidate SiblingInteraction.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "Z" => omegaHaarCompletion_zero
++local notation "E" => omegaHaarCompletion_energy
++local notation "V" => ffMCSibV
++local notation "W" => ffEWSiblingDark
++local notation "K" => ffEWSiblingGen
++local notation "L" => ffGapAdjacent
++
++theorem ff_ew_sibling_gen_product (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) (x : H p) :
++    let g := ofQ (-inv (r249M k))
++    let δ := B p (W p k i) (W p k j)
++    K p k i (K p k j x) =
++      D p (S p (B p (V p k j) x * (-δ)) (V p k i))
++          (S p (B p (W p k j) x * g) (W p k i)) := by
++  dsimp only
++  have hs : OmegaHaarSkewOperator p (K p k i) :=
++    omegaHaarSkewOperator_commutator p _ _
++  have hcross : K p k i (V p k j) = S p (ofQ (-inv (r249M k))) (W p k i) :=
++    ff_ew_sibling_generator_cross p k i j h
++  rw [ff_ew_sibling_gen_rank_two p k j x, omegaHaarSkewOperator_difference p _ hs,
++    omegaHaarSkewOperator_scale p _ hs, omegaHaarSkewOperator_scale p _ hs,
++    ff_ew_sibling_gen_on_dark, hcross,
++    omegaHaarCompletion_scale_mul, omegaHaarCompletion_scale_mul]
++
++theorem ff_ew_sibling_gen_bracket_actual (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) (x : H p) :
++    let g := ofQ (-inv (r249M k))
++    let δ := -((ofQ (L k) * ofQ (L k)) * g)
++    ffEWSiblingGenBracket p k i j x =
++      D p
++        (D p (S p (B p (V p k j) x * (-δ)) (V p k i))
++             (S p (B p (W p k j) x * g) (W p k i)))
++        (D p (S p (B p (V p k i) x * (-δ)) (V p k j))
++             (S p (B p (W p k i) x * g) (W p k j))) := by
++  dsimp only [ffEWSiblingGenBracket, omegaHaarOperatorBracket]
++  rw [ff_ew_sibling_gen_product p k i j h, ff_ew_sibling_gen_product p k j i (Ne.symm h),
++    ff_ew_sibling_dark_gram p k i j h, ff_ew_sibling_dark_gram p k j i (Ne.symm h)]
++
++theorem ff_ew_sibling_bracket_order_read (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    let g := ofQ (-inv (r249M k))
++    B p (V p k i) (ffEWSiblingGenBracket p k i j (V p k j)) =
++      (ofQ (L k) * ofQ (L k) * g) * (𝟙 + -(g*g)) := by
++  dsimp only
++  rw [ff_ew_sibling_gen_bracket_visible,
++    omegaHaarCompletion_pair_difference_right,
++    omegaHaarCompletion_pair_scale_right, omegaHaarCompletion_pair_scale_right,
++    r249_eval_unit, r249_eval_unit, ff_ew_sibling_visible_gram p k i j h,
++    ff_ew_sibling_dark_gram p k i j h, neg_neg, one_mul, mul_one]
++  let a := PE.var TreeN.zero
++  let b := PE.var TreeN.one
++  have hcert : polyCheck (a + -((b*a)*b)) (a*(PE.one + -(b*b))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [(ofQ (L k) * ofQ (L k)) * ofQ (-inv (r249M k)),
++    ofQ (-inv (r249M k))]) hcert
++
++theorem ff_ew_sibling_bracket_nonzero (p : N) (k : TreeN)
++    (hk : TreeN.PathLT TreeN.zero k) (i j : Child (r248Arity k)) (h : i ≠ j) :
++    ffEWSiblingGenBracket p k i j (V p k j) ≠ Z p := by
++  intro he
++  have hr := ff_ew_sibling_bracket_order_read p k i j h
++  dsimp only at hr
++  rw [he, omegaHaarCompletion_pair_zero_right] at hr
++  exact ff_ew_sibling_order_scalar_ne_zero k hk hr.symm
++
++def ffEWSiblingGramVisible (k : TreeN) (i j : Child (r248Arity k)) : F :=
++    if i = j then 𝟙 else ofQ (-inv (r249M k))
++
++def ffEWSiblingGramDark (k : TreeN) (i j : Child (r248Arity k)) : F :=
++    if i = j then ofQ (ffAngleEnergyQ (L k))
++    else -((ofQ (L k) * ofQ (L k)) * ofQ (-inv (r249M k)))
++
++theorem ff_ew_sibling_visible_entries (p : N) (k : TreeN) (i j : Child (r248Arity k)) :
++    B p (V p k i) (V p k j) = ffEWSiblingGramVisible k i j := by
++  unfold ffEWSiblingGramVisible
++  by_cases h : i = j
++  · subst j
++    rw [ite_eq_left rfl]
++    exact r249_eval_unit p _ [] _
++  · rw [ite_eq_right h]
++    exact ff_ew_sibling_visible_gram p k i j h
++
++theorem ff_ew_sibling_dark_entries (p : N) (k : TreeN) (i j : Child (r248Arity k)) :
++    B p (W p k i) (W p k j) = ffEWSiblingGramDark k i j := by
++  unfold ffEWSiblingGramDark
++  by_cases h : i = j
++  · subst j
++    rw [ite_eq_left rfl]
++    exact ff_ew_sibling_dark_diag p k i
++  · rw [ite_eq_right h]
++    exact ff_ew_sibling_dark_gram p k i j h
++
++private theorem ff_ew_sibling_triple_energy_calc (p : N)
++    (x y z : H p) (a b c s t : F)
++    (hx : B p x x = s) (hy : B p y y = s) (hz : B p z z = s)
++    (hxy : B p x y = t) (hxz : B p x z = t) (hyz : B p y z = t) :
++    E p (A p (S p a x) (A p (S p b y) (S p c z))) =
++      s * (a*a + (b*b + c*c)) + (𝟙 + 𝟙) * t * (a*b + (a*c + b*c)) := by
++  rw [← omegaHaarCompletion_pair_self]
++  have hyx : B p y x = t := (omegaHaarCompletion_pair_comm p _ _).trans hxy
++  have hzx : B p z x = t := (omegaHaarCompletion_pair_comm p _ _).trans hxz
++  have hzy : B p z y = t := (omegaHaarCompletion_pair_comm p _ _).trans hyz
++  simp only [omegaHaarCompletion_pair_add_left, omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_scale_right,
++    hx, hy, hz, hxy, hxz, hyz, hyx, hzx, hzy]
++  let h := PE.var TreeN.zero
++  let d := PE.var TreeN.one
++  let x := PE.var TreeN.two
++  let y := PE.var (TreeN.succ TreeN.two)
++  let z := PE.var (TreeN.succ (TreeN.succ TreeN.two))
++  have he : polyCheck
++    (x*(x*h + (y*d + z*d)) + (y*(x*d + (y*h + z*d)) + z*(x*d + (y*d + z*h))))
++    (h*(x*x + (y*y + z*z)) + (PE.one+PE.one)*d*(x*y + (x*z + y*z))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [s,t,a,b,c]) he
++
++theorem ff_ew_sibling_triple_visible_energy (p : N) (k : TreeN)
++    (i j m : Child (r248Arity k)) (hij : i ≠ j) (him : i ≠ m) (hjm : j ≠ m)
++    (a b c : F) :
++    E p (A p (S p a (V p k i)) (A p (S p b (V p k j)) (S p c (V p k m)))) =
++      (a*a + (b*b + c*c)) + (𝟙 + 𝟙) * ofQ (-inv (r249M k)) * (a*b + (a*c + b*c)) := by
++  rw [← one_mul (a*a + (b*b + c*c))]
++  exact ff_ew_sibling_triple_energy_calc p _ _ _ a b c 𝟙 _
++    (r249_eval_unit p _ [] _) (r249_eval_unit p _ [] _) (r249_eval_unit p _ [] _)
++    (ff_ew_sibling_visible_gram p k i j hij) (ff_ew_sibling_visible_gram p k i m him)
++    (ff_ew_sibling_visible_gram p k j m hjm)
++
++theorem ff_ew_sibling_triple_dark_energy (p : N) (k : TreeN)
++    (i j m : Child (r248Arity k)) (hij : i ≠ j) (him : i ≠ m) (hjm : j ≠ m)
++    (a b c : F) :
++    let δ := -((ofQ (L k) * ofQ (L k)) * ofQ (-inv (r249M k)))
++    E p (A p (S p a (W p k i)) (A p (S p b (W p k j)) (S p c (W p k m)))) =
++      ofQ (ffAngleEnergyQ (L k)) * (a*a + (b*b + c*c)) +
++        (𝟙 + 𝟙) * δ * (a*b + (a*c + b*c)) :=
++  ff_ew_sibling_triple_energy_calc p _ _ _ a b c _ _
++    (ff_ew_sibling_dark_diag p k i) (ff_ew_sibling_dark_diag p k j) (ff_ew_sibling_dark_diag p k m)
++    (ff_ew_sibling_dark_gram p k i j hij) (ff_ew_sibling_dark_gram p k i m him)
++    (ff_ew_sibling_dark_gram p k j m hjm)
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/SiblingOrder.lean b/PHASE_III/Phase3_0212/SiblingOrder.lean
+new file mode 100644
+index 0000000..fd70f98
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/SiblingOrder.lean
+@@ -0,0 +1,172 @@
++import Phase3_0212.SiblingDarkGram
++-- CL-93 (claim 5f645412c86b41028a9129cc0377ecfb): accepted candidate SiblingOrder.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "V" => ffMCSibV
++local notation "C" => ffEWSiblingCompression
++local notation "A" => ffMCSibCut
++local notation "q" => r249Base
++local notation "L" => ffGapAdjacent
++local notation "g" k => ofQ (-inv (r249M k))
++
++theorem ff_ew_sibling_gen_projected (p : N) (k : TreeN)
++    (i : Child (r248Arity k)) (x : H p) :
++    P p (q p k) (ffEWSiblingGen p k i x) =
++      D p (Z p) (S p (B p (ffEWSiblingDark p k i) x) (V p k i)) := by
++  rw [ff_ew_sibling_gen_rank_two, omegaHaarCompletion_reminimize_difference,
++    omegaHaarCompletion_reminimize_scale, omegaHaarCompletion_reminimize_scale,
++    ff_ew_sibling_generator_dark, r249_eval_fixed p k [] i, omegaHaarCompletion_scale_zeroVector]
++
++theorem ff_ew_sibling_compression_product (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) (x : H p) :
++    C p k i (C p k j x) =
++      S p ((ofQ (L k) * ofQ (L k) * (g k)) * B p (V p k j) x) (V p k i) := by
++  let y := P p (A p k j) (P p (q p k) x)
++  have hy : P p (q p k) y = C p k j x := rfl
++  have he : P p (A p k i) y = Z p :=
++    omegaHaarCompletion_reminimize_disjoint_zero p _ _ _ (ff_ew_sibling_actual_disjoint p k i j h)
++  have hq := ff_ew_sibling_gen_projected p k i y
++  have hl : P p (q p k) (ffEWSiblingGen p k i y) = D p (Z p) (C p k i (C p k j x)) := by
++    unfold ffEWSiblingGen omegaHaarCompletion_commutator
++    rw [omegaHaarCompletion_reminimize_difference, omegaHaarCompletion_reminimize_idem, he,
++      omegaHaarCompletion_reminimize_zero, hy]
++    change D p (Z p) (P p (q p k) (P p (A p k i) (C p k j x))) =
++      D p (Z p) (C p k i (C p k j x))
++    have hr : C p k i (C p k j x) = P p (q p k) (P p (A p k i) (C p k j x)) := by
++      change P p (q p k) (P p (A p k i) (P p (q p k) (C p k j x))) = _
++      rw [ff_ew_sibling_ancestral_compressed_fixed]
++    rw [hr]
++  have hc : B p (V p k i) y = B p (C p k j (V p k i)) x := by
++    calc
++      _ = B p (P p (q p k) (V p k i)) y :=
++        congrArg (fun v => B p v y) (r249_eval_fixed p k [] i).symm
++      _ = B p (V p k i) (C p k j x) :=
++        omegaHaarCompletion_reminimize_selfAdjoint p _ _ _
++      _ = _ := (omegaHaarAngle_selfAdjoint p _ _ _ _).symm
++  have hs : B p (ffEWSiblingDark p k i) y =
++      (ofQ (L k) * ofQ (L k) * (g k)) * B p (V p k j) x := by
++    have hz : B p (P p (A p k i) (V p k i)) y = 𝟘 :=
++      omegaHaarCompletion_reminimize_disjoint_pair_zero p _ _ _ _
++        (ff_ew_sibling_actual_disjoint p k i j h)
++    rw [ff_ew_sibling_dark_split, omegaHaarCompletion_pair_difference_left, hz, neg_zero, add_zero,
++      ff_ew_sibling_compression_self, omegaHaarCompletion_pair_scale_left, hc,
++      ff_ew_sibling_compression_cross p k j i (Ne.symm h), omegaHaarCompletion_pair_scale_left,
++      ← ff_ew_sibling_cross_coefficient, ofQ_mul]
++    rw [← mul_assoc, ← mul_assoc]
++  rw [hl, hs] at hq
++  apply omegaHaarCompletion_pair_ext p
++  intro t
++  have hp := congrArg (B p t) hq
++  simp only [omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_zero_right, zero_add] at hp
++  have hh := congrArg Neg.neg hp
++  rwa [neg_neg, neg_neg] at hh
++
++theorem ff_ew_sibling_order_read_difference (p : N) (k : TreeN)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    B p (V p k i) (D p (C p k i (C p k j (V p k j))) (C p k j (C p k i (V p k j)))) =
++      (ofQ (L k) * ofQ (L k) * (g k)) * (𝟙 + -((g k) * (g k))) := by
++  rw [omegaHaarCompletion_pair_difference_right, (ff_ew_sibling_order_reads p k i j h).1,
++    (ff_ew_sibling_order_reads p k i j h).2, ← ff_ew_sibling_cross_coefficient, ofQ_mul]
++  let a := PE.var TreeN.zero
++  let b := PE.var TreeN.one
++  have hcert : polyCheck (a*(a*b) + -(((a*b)*(a*b))*b))
++    (((a*a)*b)*(PE.one + -(b*b))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [ofQ (L k), g k]) hcert
++
++theorem ff_ew_sibling_order_scalar_ne_zero (k : TreeN) (hk : TreeN.PathLT TreeN.zero k) :
++    (ofQ (L k) * ofQ (L k) * (g k)) * (𝟙 + -((g k) * (g k))) ≠ 𝟘 := by
++  have hM : (𝟙 : QStar) < r249M k := by
++    rw [← natCast_one]
++    exact natCast_lt (TreeN.PathLT.succ_lt UnitChild.only UnitChild.only hk)
++  have hMp : (𝟘 : QStar) < r249M k := lt_trans zero_lt_one hM
++  have hPp : (𝟘 : QStar) < r249P k := natCast_pos (TreeN.zero_lt_succ _)
++  have hlpos : (𝟘 : QStar) < L k := by
++    rw [ff_foil_adjacent_native_lambda]
++    exact mul_pos (mul_pos (inv_pos hPp) (inv_pos hPp)) (mul_pos hMp (inv_pos hPp))
++  have hr : (𝟘 : QStar) < inv (r249M k) := inv_pos hMp
++  have hr1 : inv (r249M k) < (𝟙 : QStar) := by
++    have hh := mul_lt_mul_of_pos_left hr hM
++    rw [mul_one, inv_mul_cancel' (LocalStar.ne_zero_of_pos hMp)] at hh
++    exact hh
++  have hsq : inv (r249M k) * inv (r249M k) < (𝟙 : QStar) := by
++    have hh := mul_lt_mul_of_pos_left hr hr1
++    rw [mul_one] at hh
++    exact lt_trans hh hr1
++  have hgsq : -inv (r249M k) * -inv (r249M k) < (𝟙 : QStar) := by
++    rwa [neg_mul, mul_neg, neg_neg]
++  have hc : (𝟘 : QStar) < 𝟙 + -(-inv (r249M k) * -inv (r249M k)) := by
++    have hh := add_lt_add_right (-(-inv (r249M k) * -inv (r249M k))) hgsq
++    rwa [add_neg_cancel] at hh
++  have he : (ofQ (L k) * ofQ (L k) * (g k)) * (𝟙 + -((g k) * (g k))) =
++      ofQ ((L k * L k * -inv (r249M k)) *
++        (𝟙 + -(-inv (r249M k) * -inv (r249M k)))) := by
++    simp only [ofQ_mul, ofQ_add, ofQ_one, ofQ_neg]
++  rw [he]
++  intro hz
++  have hn := LocalStar.ne_zero_of_pos (mul_pos (mul_pos (mul_pos hlpos hlpos) hr) hc)
++  apply hn
++  have hq := ofQ_injective (hz.trans ofQ_zero.symm)
++  rw [mul_neg, neg_mul] at hq
++  have hh := congrArg Neg.neg hq
++  rwa [neg_neg, neg_zero] at hh
++
++theorem ff_ew_sibling_compression_not_commute (p : N) (k : TreeN) (hk : TreeN.PathLT TreeN.zero k)
++    (i j : Child (r248Arity k)) (h : i ≠ j) :
++    C p k i (C p k j (V p k j)) ≠ C p k j (C p k i (V p k j)) := by
++  intro he
++  have hh := ff_ew_sibling_order_read_difference p k i j h
++  have hz : D p (C p k i (C p k j (V p k j))) (C p k j (C p k i (V p k j))) = Z p :=
++    (omegaHaarCompletion_difference_zero_iff p _ _).mpr he
++  rw [hz, omegaHaarCompletion_pair_zero_right] at hh
++  exact ff_ew_sibling_order_scalar_ne_zero k hk hh.symm
++
++theorem ff_ew_sibling_binary_visible_neg (p : N)
++    (i j : Child (r248Arity TreeN.zero)) (h : i ≠ j) :
++    V p TreeN.zero j = S p (-(𝟙 : F)) (V p TreeN.zero i) := by
++  let e := V p TreeN.zero i
++  let f := V p TreeN.zero j
++  let v := S p (-(𝟙 : F)) e
++  have he : B p e e = 𝟙 := r249_eval_unit p _ [] _
++  have hf : B p f f = 𝟙 := r249_eval_unit p _ [] _
++  have hg : B p e f = -(𝟙 : F) := by
++    change B p (V p TreeN.zero i) (V p TreeN.zero j) = _
++    rw [ff_ew_sibling_visible_gram p _ i j h,
++      show r249M TreeN.zero = (𝟙 : QStar) from natCast_one, inv_one, ofQ_neg, ofQ_one]
++  have hv : B p v v = 𝟙 := by
++    change B p (S p (-(𝟙 : F)) e) (S p (-(𝟙 : F)) e) = _
++    rw [omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_scale_right,
++      he, mul_one, neg_mul, mul_neg, mul_one, neg_neg]
++  have hvf : B p v f = 𝟙 := by
++    change B p (S p (-(𝟙 : F)) e) f = _
++    rw [omegaHaarCompletion_pair_scale_left, hg, neg_mul, mul_neg, mul_one, neg_neg]
++  have hfv : B p f v = 𝟙 := (omegaHaarCompletion_pair_comm p _ _).trans hvf
++  apply (omegaHaarCompletion_difference_zero_iff p f v).mp
++  apply (omegaHaarCompletion_pair_definite p _).mp
++  rw [omegaHaarCompletion_pair_difference_left, omegaHaarCompletion_pair_difference_right,
++    omegaHaarCompletion_pair_difference_right, hf, hv, hvf, hfv, add_neg_cancel]
++
++theorem ff_ew_sibling_binary_compression_commute (p : N)
++    (i j : Child (r248Arity TreeN.zero)) (x : H p) :
++    C p TreeN.zero i (C p TreeN.zero j x) = C p TreeN.zero j (C p TreeN.zero i x) := by
++  by_cases h : i = j
++  · subst j
++    rfl
++  · rw [ff_ew_sibling_compression_product p _ i j h,
++        ff_ew_sibling_compression_product p _ j i (Ne.symm h),
++        ff_ew_sibling_binary_visible_neg p i j h,
++        omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_scale_mul]
++    rw [neg_mul (𝟙 : F), one_mul, mul_neg, mul_neg, mul_one]
++
++
++end LocalStar.Rootless
