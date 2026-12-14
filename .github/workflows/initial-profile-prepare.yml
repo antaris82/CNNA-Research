@@ -1,0 +1,26 @@
+name: Initial profile batch preparation
+on:
+  push:
+    branches: ['chatgpt/initial-profile-batch-199e1c9']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare and validate catalogue revision batch
+        run: |
+          set -euo pipefail
+          git show HEAD:initial_profile_input.json > "$RUNNER_TEMP/initial_profile_input.json"
+          git show HEAD:initial_profile_prepare.py > "$RUNNER_TEMP/initial_profile_prepare.py"
+          git checkout --detach 199e1c9a964731883d566eca0739891ac4d7222c
+          cp "$RUNNER_TEMP/initial_profile_input.json" .
+          python3 "$RUNNER_TEMP/initial_profile_prepare.py"
