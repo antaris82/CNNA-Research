@@ -1,0 +1,17 @@
+import GlobalJNonmembership
+open CNNAComparison
+#print axioms FiniteResponseRealization
+#print axioms finiteResponseAlgebra
+#print axioms finiteResponse_adjoint_of_native_pair
+#print axioms finiteResponse_project_star
+#print axioms finiteResponse_perp_interface
+#print axioms finiteResponse_common_skew_range
+#print axioms finiteResponse_skew_rank
+#print axioms finiteResponse_mem_global_iff
+#print axioms globalJ_native_even_to_odd
+#print axioms globalJ_real_star
+#print axioms globalJ_distance_finiteResponse
+#print axioms globalJ_opNorm_eq_one
+#print axioms globalJ_not_finiteResponse
+#print axioms globalJ_not_normClosure
+#print axioms globalJ_not_globalResponse_normClosure
