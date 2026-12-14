@@ -1104,6 +1104,14 @@ import ResearchAudit.SectorConsolidation
 import Phase3_0153.CrossingResidual
 import TreeNumbers.OrderFreeNatCast
 import LocalStar.ResponsePLieGeneral
+import Phase3_0137.CompletedBranching
+import Phase3_0183.GenesisDRPExactRealDrain
+import Phase3_0207.CylinderJumpForm
+import Phase3_0207.CylinderImplicitOrder
+import Phase3_0208.ConstructiveWindow
+import Phase3_0208.ExhaustionMetastability
+import Phase3_0209.PairLLPO
+import Phase3_0209.CalibratedPairLLPO
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3616,7 +3624,15 @@ def exportProjectModules : Array Name := #[
   `ConsolidatedR68.PinnedLimitRepresentationCriterion,
   `Phase3_0153.CrossingResidual,
   `TreeNumbers.OrderFreeNatCast,
-  `LocalStar.ResponsePLieGeneral
+  `LocalStar.ResponsePLieGeneral,
+  `Phase3_0137.CompletedBranching,
+  `Phase3_0183.GenesisDRPExactRealDrain,
+  `Phase3_0207.CylinderJumpForm,
+  `Phase3_0207.CylinderImplicitOrder,
+  `Phase3_0208.ConstructiveWindow,
+  `Phase3_0208.ExhaustionMetastability,
+  `Phase3_0209.PairLLPO,
+  `Phase3_0209.CalibratedPairLLPO
 ]
 
 def exportKindOf : ConstantInfo → String
