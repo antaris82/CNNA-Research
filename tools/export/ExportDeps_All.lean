@@ -1120,6 +1120,10 @@ import Phase3_0210.ArchLeastClient
 import Phase3_0210.ZeroNumeratorAlphabet
 import Phase3_0117.FiniteResponseWordSpan
 import Phase3_0186.GenesisDRPNontrivialHomometry
+import Phase3_0211.A01FiniteGram
+import Phase3_0211.A01ActualR249
+import Phase3_0211.A01FiniteWitness
+import Phase3_0211.A01BinaryCalibration
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3648,7 +3652,11 @@ def exportProjectModules : Array Name := #[
   `Phase3_0210.ArchLeastClient,
   `Phase3_0210.ZeroNumeratorAlphabet,
   `Phase3_0117.FiniteResponseWordSpan,
-  `Phase3_0186.GenesisDRPNontrivialHomometry
+  `Phase3_0186.GenesisDRPNontrivialHomometry,
+  `Phase3_0211.A01FiniteGram,
+  `Phase3_0211.A01ActualR249,
+  `Phase3_0211.A01FiniteWitness,
+  `Phase3_0211.A01BinaryCalibration
 ]
 
 def exportKindOf : ConstantInfo → String
