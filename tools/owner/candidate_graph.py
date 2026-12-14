@@ -15,11 +15,12 @@ def main():
            if hashlib.sha256(open(os.path.join(d, f), 'rb').read()).hexdigest() != h]
     print('VERIFY', 'ok' if got == digest and not bad else 'FAIL',
           'manifest_sha256=' + got, 'expected=' + digest, 'bad_files=' + ','.join(bad))
-    mods = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.lean'))
+    files = sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs if f.endswith('.lean'))
+    mods = [f[:-5].replace(os.sep, '.') for f in files]
     imp = {}
     for mo in mods:
         imp[mo] = [x for x in re.findall(r'^\s*(?:public\s+)?import\s+(\S+)',
-                                          open(os.path.join(d, mo + '.lean'), encoding='utf-8').read(), re.M)]
+                                          open(os.path.join(d, mo.replace('.', os.sep) + '.lean'), encoding='utf-8').read(), re.M)]
     order, seen = [], set()
     def visit(x, stack=()):
         if x in seen: return

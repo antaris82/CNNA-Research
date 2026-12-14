@@ -42,7 +42,7 @@ while IFS=$'\t' read -r CHANGE CDIR DIGEST; do
   VERIFY=$(echo "$GRAPH" | awk '$1=="VERIFY"{print $2}')
   ORDER=$(echo "$GRAPH" | awk '$1=="ORDER"{print $2}')
   PRE=$(echo "$GRAPH" | awk '$1=="PREREQ"{print $2}')
-  for m in $ORDER; do cp "$CDIR/$m.lean" "$W/"; done
+  for m in $ORDER; do f="${m//.//}.lean"; mkdir -p "$W/$(dirname "$f")"; cp "$CDIR/$f" "$W/$f"; done
   PRE_EXIT=0; MOD_RESULTS=""; ALL_MOD=0; AX_EXIT=-1
   if [ "$VERIFY" = ok ]; then
     echo "\$ (cd $BRIDGE && lake build $(echo $PRE))" >> "$LOG"
@@ -50,7 +50,7 @@ while IFS=$'\t' read -r CHANGE CDIR DIGEST; do
     echo "prereq_exit=$PRE_EXIT" | tee -a "$LOG"
     if [ $PRE_EXIT = 0 ]; then
       for m in $ORDER; do
-        (cd "$BRIDGE" && lake env bash -c 'export LEAN_PATH="$1:$LEAN_PATH"; lean -R "$1" -o "$1/$2.olean" "$1/$2.lean"' _ "$W" "$m") >> "$LOG" 2>&1
+        (cd "$BRIDGE" && lake env bash -c 'export LEAN_PATH="$1:$LEAN_PATH"; lean -R "$1" -o "$1/$2.olean" "$1/$2.lean"' _ "$W" "${m//.//}") >> "$LOG" 2>&1
         e=$?; echo "module $m exit=$e" | tee -a "$LOG"; MOD_RESULTS="$MOD_RESULTS\"$m\":$e,"; [ $e = 0 ] || ALL_MOD=1
       done
       if [ $ALL_MOD = 0 ]; then
