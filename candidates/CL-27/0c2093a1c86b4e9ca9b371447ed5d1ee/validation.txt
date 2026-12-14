@@ -1,0 +1,15 @@
+Pinned Lean 4.35.0, Lake 5.0.0-src+eb6cafb. Exact clean source checkout:
+  7da5fcdd9b1ad688b1db770f94627c9b76a9177a
+The reservation adds only the Dot event to the source base b033ca6d34da5441f37d35e502c0853281900fe8.
+
+Run the dependency command in dependencies.log from the repository root.
+Set CL27_TMP to a temporary directory outside the registered import graph.
+Copy the nine sealed .lean files there, and copy EndpointProbe.lean.txt as Probe.lean.
+Byte-compare the nine copied files with the sealed sources.
+Invoke the commands in build.log in order; expose the scratch imports in each call:
+  lake env bash -c 'export LEAN_PATH="$CL27_TMP:$LEAN_PATH"; lean -R "$CL27_TMP" -o "$CL27_TMP/$1.olean" "$CL27_TMP/$1.lean"' bash <module>
+Finish with:
+  lake env bash -c 'export LEAN_PATH="$CL27_TMP:$LEAN_PATH"; lean -R "$CL27_TMP" "$CL27_TMP/Probe.lean"'
+  python3 <candidate-dir>/countercheck.py
+
+Actual final outcomes: 928 dependency jobs, nine isolated modules and the endpoint probe all exited 0; 110 declarations (99 candidate, eleven reused); propext and Quot.sound only.
