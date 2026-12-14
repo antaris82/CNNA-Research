@@ -1118,6 +1118,8 @@ import Phase3_0210.CompressedLeakageRecord
 import Phase3_0210.ArchLeastBound
 import Phase3_0210.ArchLeastClient
 import Phase3_0210.ZeroNumeratorAlphabet
+import Phase3_0117.FiniteResponseWordSpan
+import Phase3_0186.GenesisDRPNontrivialHomometry
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3644,7 +3646,9 @@ def exportProjectModules : Array Name := #[
   `Phase3_0210.CompressedLeakageRecord,
   `Phase3_0210.ArchLeastBound,
   `Phase3_0210.ArchLeastClient,
-  `Phase3_0210.ZeroNumeratorAlphabet
+  `Phase3_0210.ZeroNumeratorAlphabet,
+  `Phase3_0117.FiniteResponseWordSpan,
+  `Phase3_0186.GenesisDRPNontrivialHomometry
 ]
 
 def exportKindOf : ConstantInfo → String
