@@ -1103,6 +1103,7 @@ import ConsolidatedR68.PinnedLimitRepresentationCriterion
 import ResearchAudit.SectorConsolidation
 import Phase3_0153.CrossingResidual
 import TreeNumbers.OrderFreeNatCast
+import LocalStar.ResponsePLieGeneral
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3614,7 +3615,8 @@ def exportProjectModules : Array Name := #[
   `ConsolidatedR87.MetricComplexRoot,
   `ConsolidatedR68.PinnedLimitRepresentationCriterion,
   `Phase3_0153.CrossingResidual,
-  `TreeNumbers.OrderFreeNatCast
+  `TreeNumbers.OrderFreeNatCast,
+  `LocalStar.ResponsePLieGeneral
 ]
 
 def exportKindOf : ConstantInfo → String
