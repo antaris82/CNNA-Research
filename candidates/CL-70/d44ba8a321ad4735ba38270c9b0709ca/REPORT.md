@@ -1,0 +1,33 @@
+## Statement and scope
+
+CL-70 / P86, native Lean 4.35.0. Claim d44ba8a321ad4735ba38270c9b0709ca was reserved at d73a1ef300c795bdacdcaca7aa0954dc3f6e2271 on source 82f54be65d3448ca2be98fe0649c104117fad949. Reservation adds only the Dot event. Historical baseline SHA-256 1f07bac1271dc8b8d89ec06f64ef4cb362338f1987fd314c8e98ad4db4273fe9.
+
+Two native binary sign-list pairs of lengths nine and twelve have identical slotwise squares and identical actual autocorrelation \(\langle x,U^n x\rangle\) for every nonnegative native lag \(n\), on the same named Ω-Response carrier and at every allowed input site. For the actual binary/ternary coupling at any binary site, the fixed first-bank-mode readout after five global steps measures the **fourth nonzero incoming pulse**. For either pair its amplitudes are \(157/256\) and \(-227/256\); the latter minus the former in squared readout energy is \(105/256>0\). Consequently no function of the full initial signed-lag sequence and the complete slotwise square list predicts this later fixed readout energy for all sign-list sources in that same coupling.
+
+Nine entries exclude global sign and reversal combinations and strictly positive zero-padded shifts in either direction; a signed cyclic rotation by three is explicitly shown as a positive control. Twelve entries exclude all cyclic shifts with sign and/or reversal, by checking in the doubled sign word; the concrete exclusion of any amplitude-list cyclic split is transported through the injective sign chart. No assertion of minimal length, norm-one rational input, Fourier representation, event selection or DRP for rates.
+
+## Reuse and dependencies
+
+The sequences and comparison values were recorded in P86 in knowledge/reports/OPEN_PROBLEMS_REVIEW.md. Reviewed Phase3_0186.GenesisDRPHomometric and GenesisDRPFivePulse, plus Phase3_0183.GenesisDRPStationaryPort. The existing `ff_drp_lag_all_train` transports the actual pairing to `ffDRPTrainPair` and `ffDRPZeroPad`; the earlier all-lag witness `[a,b,-a]` vs. `[a,-b,-a]` is negative reversal. The current proof retains the actual drive, fixed readout, and coefficients from `ff_drp_train_at_mouth`, `ff_drp_autonomous_round` (the same recurrence used by `ff_drp_run_train`), `ff_drp_fixed_readout`, and `ff_drp_binary_ternary_coeffs`. A fifth input entry keeps the train nonempty at the last readout step; it does not affect the fourth emitted coefficient. No new dynamical map or autocorrelation algorithm is introduced. List sign labels are Bool, lags TreeN, scalar calculations QStar and embedding TreeR.ofQ. Use the existing dyadic `eps`, `twoPow` and rescaling laws; only small exact kernel arithmetic decisions remain.
+
+## Derivation and countercheck
+
+For either pair, expand the existing padded pair to the finite nonzero lag range and use a rational equality at each surviving lag. Padding covers the entire second word past the last lag, so each tail vanishes; no sampling assumption. The independent all-lag correlation tables appear in countercheck.log. Cyclic exclusion uses the native list infix relation in \(x++x\), its exact decidable check, and injectivity of the signed embedding, not an experiment on a finite sample of rotations.
+
+At the actual port start with an empty bank and zero internal coordinate. With \(c=-3/4\) and \(d=7/32\), the transitions are \(t^+=-2a+ct\) and \(e=ca+dt\). For the common first three pulses \((1,-1,-1)\), \(t_3=-5/8\). The fourth signs differ. Hence the common hidden contribution is \(-35/256\) and the two direct contributions are \(+192/256\) and \(-192/256\). The energy proof factors the difference of the two squares, using the existing scalar distributive laws and scale \(4\,\mathrm{eps}(2)=1\) instead of asking the kernel to multiply large unreduced unary fractions. The evidence includes a separate Python Fraction computation of both full lag sequences, all signed/reversed cyclic shifts and both readouts. It is not used as a Lean proof.
+
+## Primary sources
+
+A. L. Patterson, *Ambiguities in the X-Ray Analysis of Crystal Structures*, Phys. Rev. 65 (1944), 195–201, [original publisher abstract and DOI](https://doi.org/10.1103/PhysRev.65.195). The publisher's abstract defines homometric noncongruent periodic point sets by identical vector distance sets. Here the exact invariant is the signed **aperiodic** autocorrelation of finite lists and an actual detector evolution is already defined. Patterson supplies terminology and the distinction between equal two-point data and equal structure, not the dynamical counterexample. M. H. Hayes, *The Reconstruction of a Multidimensional Sequence from the Phase or Magnitude of Its Fourier Transform*, IEEE TASSP 30(2) (1982), 140–154, [DOI](https://doi.org/10.1109/TASSP.1982.1163863); indexed original excerpt around Eq. (22) relates squared Fourier magnitude to autocorrelation. No Fourier theorem is imported or claimed; equal autocorrelation and detector discrimination are proved directly on Ω.
+
+## Implementation and build evidence
+
+Single isolated source PulseHomometry.lean. Main endpoints: cl70_actual_all_lags_9, cl70_actual_all_lags_12, cl70_twelve_not_cyclic_up_to_sign_or_reversal, cl70_read_nine_exact, cl70_read_twelve_exact, cl70_actual_energy_gap_nine, cl70_actual_energy_gap_twelve, cl70_no_lag_and_slot_energy_predictor. The first arithmetic scratch attempt hit a resource limit with unreduced rational evaluation; the revised proof uses small fractions plus algebraic dyadic rescaling. Lean 4.35.0 completed all 1083 targeted dependency jobs. An intervening unrelated CL-43 review event changed no source or configuration; after authenticated fast-forward, the cached dependency build, fresh isolated check and 52 declaration probes (27 public, 25 private) passed on b6f3123. Axioms only propext and Quot.sound. Draft rewrite matching was fixed by explicitly instantiating the actual five-fold step and identifying the read mode as the successor of zero. See dependencies.log, build.log, axioms.log and validation.txt for exact commands and exits.
+
+## Result and remaining obligations
+
+Resolved as an isolated candidate for the exact stated finite witnesses and predictor obstruction. No broader phase-retrieval classification, no distinction for arbitrary monitoring laws, and no implication for a single physical detector event. No newly required child was discovered.
+
+## Integration and paper placement
+
+Register only after independent verification and acceptance, e.g. as Phase3_0186.GenesisDRPNontrivialHomometry. Link native actual all-lag and fixed readout gap endpoints to P86, with unchanged caveats about five global steps, nine-pulse cyclic positive control, and no stochastic interpretation. No production modification in this submission.

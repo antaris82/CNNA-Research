@@ -1,0 +1,18 @@
+Pinned Lean 4.35.0, Lake 5.0.0-src+eb6cafb.
+Initial target build at the reserved source d73a1ef300c795bdacdcaca7aa0954dc3f6e2271; 1083 jobs completed with exit 0.
+Fast-forward to b6f312379fd44a6ebf62807aacd16b661fbf79d1 added only Claude's CL-43 review event (ac945e0703ef4f14989aa00af48be1f0), verified byte-identical production/config paths and unchanged CL-70 active claim. Dependency targets replayed, isolated candidate and axiom probe run on that latest checkout.
+
+From repository root, run:
+  lake build +Phase3_0186.GenesisDRPHomometric +TreeAnalysis.DyadicPrecision
+  tmp=$(mktemp -d)
+  cp <candidate-dir>/PulseHomometry.lean "$tmp/"
+  cmp <candidate-dir>/PulseHomometry.lean "$tmp/PulseHomometry.lean"
+  lake env lean -R "$tmp" -o "$tmp/PulseHomometry.olean" "$tmp/PulseHomometry.lean"
+  cp "$tmp/PulseHomometry.lean" "$tmp/AxiomProbe.lean"
+  sed -nE 's/^(private )?(theorem|def) ([A-Za-z0-9_]+).*/\3/p' "$tmp/PulseHomometry.lean" |
+    while read -r name; do printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$tmp/AxiomProbe.lean"; done
+  lake env lean -R "$tmp" "$tmp/AxiomProbe.lean"
+  python3 <candidate-dir>/countercheck.py
+
+Actual final outcomes: targeted build, isolated candidate, declaration-by-declaration probe and independent exact countercheck all exited 0.
+Axioms: 52 declarations, 27 public and 25 private; only propext and Quot.sound. No new registered module, no total build.
