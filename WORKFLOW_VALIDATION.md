@@ -26,6 +26,15 @@ python3 knowledge/review.py repair-conflict CONFLICT_ID /path/to/replacement.jso
 ```
 Commit the generated repair descriptor and new event together. The original competing heads and causal descendants remain archived but are not replayed. Re-review normally before any release. This repair has been tested on synthetic competing review decisions; complex compound forks and real multi-actor repair still need operational validation.
 
+## Note errata (owner decision 2026-12-14)
+
+Published notes must be correctable, but published events stay byte-identical. The original actor records an append-only erratum that supersedes only the note text of one earlier event of its own:
+```sh
+python3 knowledge/review.py erratum ACTOR EVENT_ID --note "Complete corrected note" --reason "What was wrong"
+python3 knowledge/review.py notes
+```
+Replay accepts an erratum only with type `erratum`, state `recorded`, a non-empty reason and no further decision fields; the target must be an active, published, non-erratum event of the same actor. An erratum cannot change state, revision, candidate digest, receipt, approval or any reference; those keep their own workflows. Repeated corrections of one event chain through `previous`; two errata with the same predecessor are an ordinary quarantined fork. `_review_event_notes` lists original note, corrected note, erratum id, reason and chain length. If the corrected event is the latest event of a change, the change note and the generated change list show the corrected text with the visible prefix `[corrected by erratum <id>; original note kept in event <event>]`. The owner instructs an actor to correct; the owner does not write events under an agent's name.
+
 ## Catalogue identities, generation 2 (whole catalogue, 2026-12-13)
 
 `knowledge/review_scopes.json` generation 2 activates `review_identity._apply_scopes_v2` for every target. Identity states *which content and which documented dependencies are bound*; it is never an approval. The mode and binding completeness of each target are in the projection table `_review_identity`.

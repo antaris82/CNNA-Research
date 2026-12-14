@@ -153,6 +153,46 @@ class WorkflowTests(unittest.TestCase):
                 c.close()
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_erratum_append_only(self):
+        # Owner decision 2026-12-14: a published note is corrected by an append-only erratum of
+        # the original actor; the original event stays unchanged and visible.
+        with tempfile.TemporaryDirectory() as td:
+            old=review.CONFLICT_REPAIRS;review.CONFLICT_REPAIRS=Path(td)
+            try:
+                claim=dict(id='a'*32,type='change',actor='dot',state='in_progress',change_id='CL-1',note='Synthetic awkward note',previous=None,worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
+                def erratum(i,actor='dot',previous=None,target=claim['id'],**kw):
+                    return dict(id=i,type='erratum',actor=actor,state='recorded',target_event=target,previous=previous,note='Synthetic corrected note '+i[0],reason='Synthetic reason',**kw)
+                def replay(*es):
+                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
+                    events={x['id']:x for x in (claim,)+es}
+                    review.replay(db,{},events)
+                    note=db.execute("SELECT note FROM _review_changes WHERE id='CL-1'").fetchone()[0]
+                    notes=[tuple(r) for r in db.execute('SELECT event_id,original_note,corrected_by,corrections FROM _review_event_notes')]
+                    payload=json.loads(db.execute('SELECT payload FROM _review_events WHERE id=?',(claim['id'],)).fetchone()[0])
+                    conflicts=db.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0]
+                    db.close();return note,notes,payload,conflicts
+                first=erratum('b'*32)
+                note,notes,payload,conflicts=replay(first)
+                self.assertTrue(note.startswith('[corrected by erratum '+first['id']) and note.endswith('Synthetic corrected note b'))
+                self.assertEqual(notes,[(claim['id'],'Synthetic awkward note',first['id'],1)])
+                self.assertEqual(payload['note'],'Synthetic awkward note')
+                self.assertEqual(conflicts,0)
+                second=erratum('c'*32,previous=first['id'])
+                note,notes,_,_=replay(first,second)
+                self.assertTrue(note.endswith('Synthetic corrected note c'));self.assertEqual(notes[0][2:],(second['id'],2))
+                # Parallel errata on one event are a quarantined fork; nothing is corrected.
+                note,notes,_,conflicts=replay(first,erratum('d'*32))
+                self.assertEqual((note,notes,conflicts),('Synthetic awkward note',[],1))
+                # Foreign actor, decision fields, and errata on errata are rejected.
+                for bad in (erratum('e'*32,actor='claude'),erratum('e'*32,state_change='closed'),erratum('e'*32,target=first['id'])):
+                    extra=(first,) if bad['target_event']==first['id'] else ()
+                    with self.assertRaises(ValueError):replay(*extra,bad)
+                bad=erratum('e'*32);bad['state']='closed'
+                with self.assertRaises(ValueError):replay(bad)
+            finally:review.CONFLICT_REPAIRS=old
+
     def test_additive_integration_overlay(self):
         with tempfile.TemporaryDirectory() as td:
             header='record\tname\tkind\tmodule\tinternal\tlevelParams\ttypeHash\tvalueHash\ttypeDeps\tvalueDeps\tallTypeDeps\tallValueDeps\n'

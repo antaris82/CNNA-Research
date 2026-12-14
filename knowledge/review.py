@@ -37,6 +37,10 @@ ROLES = {'chatgpt': {'initial': {'submitted'}, 'countercheck': {'confirmed', 'ch
          'claude': {'review': {'approved', 'partial', 'changes_requested'}},
          'dot': {'survey': {'observed', 'partial', 'changes_requested'}}}
 PREFIX = '_review_'
+# Owner decision 2026-12-14: published event notes must be correctable without rewriting
+# history. An erratum is an append-only event of the original actor that supersedes only the
+# note text of one earlier event; state, revisions, digests and receipts are not touchable.
+ERRATUM_KEYS = {'type','actor','state','target_event','previous','note','reason','schema','id','created_utc'}
 
 
 def require(ok, message):
@@ -213,8 +217,9 @@ def replay(c, ent, events):
     active, conflicts, blocked_targets, blocked_changes, worker_blocked = forks.partition(events, CONFLICT_REPAIRS)
     pending = dict(active)
     worker_head=None
+    errata_head={}
     while pending:
-        ready = [i for i,e in pending.items() if all(not e.get(k) or e[k] in history for k in ('previous','approval','submission','worker_previous')) and all(k in history for k in e.get('blocking_dependencies',[]))]
+        ready = [i for i,e in pending.items() if all(not e.get(k) or e[k] in history for k in forks.REFS) and all(k in history for k in e.get('blocking_dependencies',[]))]
         require(ready, 'missing event reference or cycle: ' + ', '.join(sorted(pending)[:5]))
         for eid in sorted(ready):
             e = pending.pop(eid); actor=e['actor']; typ=e['type']; state=e['state']
@@ -248,6 +253,13 @@ def replay(c, ent, events):
                 tasks.init_change(changes[cid])
             elif typ == 'followup_change':
                 tasks.followup(changes,e)
+            elif typ == 'erratum':
+                require(set(e)<=ERRATUM_KEYS and state=='recorded' and isinstance(e.get('reason'),str) and e['reason'].strip(), 'invalid erratum: only a corrected note and a reason may be recorded')
+                target=history.get(e.get('target_event'))
+                require(target is not None and target['type']!='erratum', 'erratum must name a published non-erratum event')
+                require(target['actor']==actor, 'only the original actor may correct an event note')
+                require(errata_head.get(e['target_event'])==e.get('previous'), 'conflicting errata for one event')
+                errata_head[e['target_event']]=eid
             elif typ == 'change':
                 cid=e['change_id']; old=changes.get(cid)
                 require(old is not None, f'unknown change {cid}')
@@ -275,6 +287,15 @@ def replay(c, ent, events):
             else:
                 raise ValueError(f'unknown event type {typ}')
             history[eid]=e
+    # Corrected notes are shown with a visible marker; the original stays in _review_events.
+    c.execute('CREATE TABLE _review_event_notes (event_id TEXT PRIMARY KEY, actor TEXT, original_note TEXT, corrected_note TEXT, corrected_by TEXT, reason TEXT, corrections INTEGER)')
+    for target,head in sorted(errata_head.items()):
+        x=history[head];n=1;p=x
+        while p.get('previous'): p=history[p['previous']];n+=1
+        c.execute('INSERT INTO _review_event_notes VALUES (?,?,?,?,?,?,?)',(target,x['actor'],history[target]['note'],x['note'],head,x['reason'],n))
+    for v in changes.values():
+        head=errata_head.get(v['latest'])
+        if head: v['note']=f"[corrected by erratum {head}; original note kept in event {v['latest']}] {history[head]['note']}"
     c.execute('CREATE TABLE _review_events (id TEXT PRIMARY KEY, actor TEXT, type TEXT, payload TEXT)')
     c.executemany('INSERT INTO _review_events VALUES (?,?,?,?)', [(i,e['actor'],e['type'],canonical(e)) for i,e in sorted(events.items())])
     c.execute('CREATE TABLE _review_conflicts (id TEXT PRIMARY KEY, payload TEXT)')
@@ -440,12 +461,14 @@ def main():
     s=sub.add_parser('followup');s.add_argument('actor',choices=['dot','claude']);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
     s=sub.add_parser('dot-queue');s.add_argument('--limit',type=int,default=30)
     s=sub.add_parser('conflicts');s.add_argument('--assert-clear',action='store_true')
+    s=sub.add_parser('erratum');s.add_argument('actor',choices=ROLES);s.add_argument('event');s.add_argument('--note',required=True,help='complete corrected note text');s.add_argument('--reason',required=True)
+    s=sub.add_parser('notes')
     s=sub.add_parser('repair-conflict');s.add_argument('id');s.add_argument('replacement',type=Path);s.add_argument('--note',required=True)
     a=p.parse_args()
     if a.cmd=='rebuild':rebuild();return
     if a.cmd=='repair-conflict':repair_conflict(a.id,a.replacement,a.note);return
     if a.cmd=='publish-delta':publish_delta(a.edited_database,a.note,a.table,a.actor);return
-    if a.cmd in ('review','change','open-change','followup'):rebuild()
+    if a.cmd in ('review','change','open-change','followup','erratum'):rebuild()
     require(DB.exists(),'run review.py rebuild first')
     c=sqlite3.connect(DB);c.row_factory=sqlite3.Row
     if a.cmd=='status':
@@ -472,6 +495,15 @@ def main():
             if r['id'] in assigned: r['owner_assignment']=assigned[r['id']]
         out.sort(key=lambda r:(0 if r['status']=='in_progress' else 1 if r['id'] in assigned else 2 if r.get('layer')=='NATIVE' else 3, assigned.get(r['id'],{}).get('priority',0), r['id']))
         out=out[:a.limit]
+    elif a.cmd=='notes':out=rows(c,'SELECT * FROM _review_event_notes ORDER BY event_id')
+    elif a.cmd=='erratum':
+        active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
+        target=active.get(a.event)
+        require(target is not None and target['type']!='erratum','erratum must name an active published non-erratum event')
+        require(target['actor']==a.actor,'only the original actor may correct an event note')
+        es=[e for e in active.values() if e['type']=='erratum' and e['target_event']==a.event]
+        heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'erratum fork')
+        c.close();emit(dict(type='erratum',actor=a.actor,state='recorded',target_event=a.event,previous=next(iter(heads),None),note=a.note,reason=a.reason));return
     elif a.cmd=='open-change':
         r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision,'stale target')
         c.close();emit(dict(type='open_change',actor=a.actor,state='open',target_kind=a.kind,target_id=a.id,revision=a.revision,note=a.note));return

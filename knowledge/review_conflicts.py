@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 
-REFS = ('previous','approval','submission','worker_previous')
+REFS = ('previous','approval','submission','worker_previous','target_event')
 
 
 def require(ok,message):
@@ -23,6 +23,9 @@ def slots(e):
     elif t in ('change','followup_change'):
         out.append(('change',e['change_id'],p))
         if e['actor']=='dot': out.append(('dot_worker',e.get('worker_previous')))
+    elif t=='erratum':
+        # One correction chain per published event; parallel errata are a fork.
+        out.append(('erratum',e['target_event'],p))
     return out
 
 
