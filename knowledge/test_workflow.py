@@ -193,6 +193,66 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaises(ValueError):replay(bad)
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_erratum_repair_cli_and_projection(self):
+        # Exercise the actual repair command and read-only note projection, not
+        # only direct construction of a valid repair descriptor.
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        import io
+        import review_notes
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); events=root/'events'; repairs=root/'repairs'; db=root/'db.sqlite'
+            rev='a'*64
+            target=dict(schema=1,id='a'*32,type='open_change',actor='claude',state='open',
+                        target_kind='record',target_id='P30',revision=rev,note='Original note')
+            def correction(i,actor='claude',**kw):
+                e=dict(schema=1,id=i,type='erratum',actor=actor,state='recorded',
+                       target_event=target['id'],previous=None,note='Corrected note',reason='Reason')
+                e.update(kw);return e
+            first=correction('b'*32);second=correction('c'*32)
+            def put(e):
+                p=events/e['actor']/(e['id']+'.json');p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text(json.dumps(e));return p
+            original=put(target);original_bytes=original.read_bytes()
+            put(first);put(second)
+            def rebuild():
+                if db.exists():db.unlink()
+                with sqlite3.connect(db) as c:
+                    c.row_factory=sqlite3.Row
+                    c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    c.execute("INSERT INTO records VALUES ('P30','problem_profile')")
+                    review.replay(c,{},review.read_events())
+            with patch.multiple(review,ROOT=root,DB=db,EVENTS=events,CONFLICT_REPAIRS=repairs,rebuild=rebuild):
+                rebuild()
+                _,groups,_,_,_=forks.partition(review.read_events(),repairs)
+                self.assertEqual(len(groups),1);group=groups[0]
+                replacement=root/'replacement.json'
+                for bad in (correction('d'*32,actor='chatgpt'),correction('d'*32,state='closed'),
+                            correction('d'*32,resolution_revision=rev),correction('d'*32,reason='')):
+                    replacement.write_text(json.dumps(bad))
+                    with self.assertRaises(ValueError):
+                        review.repair_conflict(group['id'],replacement,'Repair note fork')
+                    self.assertFalse((repairs/(group['id']+'.json')).exists())
+                good=correction('d'*32);replacement.write_text(json.dumps(good))
+                with redirect_stdout(io.StringIO()):
+                    review.repair_conflict(group['id'],replacement,'Repair note fork')
+                with sqlite3.connect(db) as c:
+                    c.row_factory=sqlite3.Row
+                    self.assertEqual(c.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0],0)
+                    cid='CR-claude-'+target['id']
+                    row=c.execute('SELECT status,latest,resolution_revision FROM _review_changes WHERE id=?',(cid,)).fetchone()
+                    self.assertEqual(tuple(row),('open',target['id'],None))
+                    notes=review_notes.for_target(c,'record','P30')
+                    self.assertEqual(len(notes),1)
+                    self.assertEqual((notes[0]['original_note'],notes[0]['corrected_note'],notes[0]['corrected_by']),('Original note','Corrected note',good['id']))
+                    self.assertIn(good['id'],notes[0]['marker'])
+                    self.assertEqual(review_notes.for_change(review_notes.all_notes(c),cid),notes)
+                    self.assertEqual(review_notes.for_target(c,'record','P31'),[])
+                    self.assertEqual(c.execute('SELECT count(*) FROM _review_events').fetchone()[0],4)
+                self.assertEqual(original.read_bytes(),original_bytes)
+                self.assertTrue((events/'claude'/(first['id']+'.json')).exists())
+                self.assertTrue((events/'claude'/(second['id']+'.json')).exists())
+
     def test_additive_integration_overlay(self):
         with tempfile.TemporaryDirectory() as td:
             header='record\tname\tkind\tmodule\tinternal\tlevelParams\ttypeHash\tvalueHash\ttypeDeps\tvalueDeps\tallTypeDeps\tallValueDeps\n'

@@ -19,6 +19,7 @@ import config_migrations
 import paper_scope
 import review_identity
 import review_conflicts as forks
+import review_notes
 
 KB = Path(__file__).resolve().parent
 ROOT = KB.parent
@@ -431,6 +432,11 @@ def repair_conflict(group_id,replacement_path,note):
             require(e['state'] in {'submitted','partial','changes_requested','observed'},'repair may not grant a release/approval')
             row=c.execute('SELECT revision,source_matches FROM _review_status WHERE target_kind=? AND target_id=?',(e['target_kind'],e['target_id'])).fetchone()
             require(row and row[0]==e['revision'] and row[1],'replacement review must bind current target')
+        elif e['type']=='erratum':
+            require(set(e)<=ERRATUM_KEYS and e['state']=='recorded' and isinstance(e.get('reason'),str) and e['reason'].strip(), 'invalid erratum replacement')
+            active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
+            target=active.get(e.get('target_event'))
+            require(target is not None and target['type']!='erratum' and target['actor']==e['actor'], 'erratum replacement requires the original actor and active non-erratum target')
         else:
             require(e['type'] in {'change','followup_change'} and e['state'] in {'open','partial','blocked','in_progress'},'repair may not accept or close a candidate')
             if e['state']=='in_progress':
@@ -474,10 +480,15 @@ def main():
     if a.cmd=='status':
         out=rows(c,'SELECT * FROM _review_publication_status WHERE target_kind=? AND target_id=?',(a.kind,a.id))
         for r in out:
+            r['event_note_errata']=review_notes.for_target(c,a.kind,a.id)
             if a.kind=='record':
                 r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target,p.link_role,p.scope_reason FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
     elif a.cmd=='queue':out=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND release_status=? ORDER BY target_id LIMIT ?',(a.kind,a.status,a.limit))
-    elif a.cmd=='changes':out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
+    elif a.cmd=='changes':
+        out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
+        notes=review_notes.all_notes(c)
+        for r in out:
+            r['event_note_errata']=review_notes.for_change(notes,r['id'])
     elif a.cmd=='conflicts':
         out=[json.loads(r[0]) for r in c.execute('SELECT payload FROM _review_conflicts ORDER BY id')]
         if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
@@ -495,7 +506,7 @@ def main():
             if r['id'] in assigned: r['owner_assignment']=assigned[r['id']]
         out.sort(key=lambda r:(0 if r['status']=='in_progress' else 1 if r['id'] in assigned else 2 if r.get('layer')=='NATIVE' else 3, assigned.get(r['id'],{}).get('priority',0), r['id']))
         out=out[:a.limit]
-    elif a.cmd=='notes':out=rows(c,'SELECT * FROM _review_event_notes ORDER BY event_id')
+    elif a.cmd=='notes':out=review_notes.all_notes(c)
     elif a.cmd=='erratum':
         active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
         target=active.get(a.event)
