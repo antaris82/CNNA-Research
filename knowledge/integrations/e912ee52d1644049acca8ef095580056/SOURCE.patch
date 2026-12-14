@@ -1,0 +1,323 @@
+diff --git a/PHASE_III/Phase3_0210/CompressedLeakage.lean b/PHASE_III/Phase3_0210/CompressedLeakage.lean
+new file mode 100644
+index 0000000..64bfc5a
+--- /dev/null
++++ b/PHASE_III/Phase3_0210/CompressedLeakage.lean
+@@ -0,0 +1,160 @@
++import Phase3_0001.Reduction
++import TreeAnalysis.SupremumScope
++-- CL-53 (claim e912ee52d1644049acca8ef095580056): accepted candidate C53Leakage.lean, body verbatim.
++
++open CSR CRing TField TreeR
++namespace LocalStar.Rootless
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "U" => omegaHaarCompletion_responseStep
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "E" => omegaHaarCompletion_energy
++local notation "D" => omegaHaarCompletion_difference
++local notation "C" => omegaHaarCompletion_commutator
++local notation "R" => omegaHaarCompletion_reflection
++local notation "τ" => omegaRealTwo
++
++def c53Defect (p : N) (a d : OmegaHaarAnchorIndex) (x : V p) : F :=
++  E p x + -E p (P p a (U p a d x))
++
++def c53Exterior (p : N) (a d : OmegaHaarAnchorIndex) (x : V p) : V p :=
++  D p (U p a d x) (P p a (U p a d x))
++
++theorem c53_energy_split (p : N) (a d : OmegaHaarAnchorIndex) (x : V p) :
++    c53Defect p a d x = E p (c53Exterior p a d x) := by
++  have he := p3_projection_energy_split p (P p a)
++    (omegaHaarCompletion_reminimize_selfAdjoint p a)
++    (omegaHaarCompletion_reminimize_idem p a) (U p a d x)
++  rw [omegaHaarCompletion_responseStep_energy] at he
++  unfold c53Defect c53Exterior
++  rw [← he,add_right_comm,add_neg_cancel,zero_add]
++
++
++theorem c53_exterior_dark (p : N) (a d : OmegaHaarAnchorIndex) (x : V p) :
++    P p a (c53Exterior p a d x) = omegaHaarCompletion_zero p := by
++  unfold c53Exterior
++  rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_idem]
++  exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++
++theorem c53_exterior_commutator (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) : c53Exterior p a d x = S p τ (C p a d x) := by
++  apply omegaHaarCompletion_pair_ext p
++  intro z
++  unfold c53Exterior omegaHaarCompletion_responseStep omegaHaarCompletion_commutator
++  rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_reminimize_reflection,
++    omegaHaarCompletion_pair_reflection_right p a,omegaRealTwo_mul_eq_add,
++    add_right_comm (_ + _) (-B p z (R p d x)),
++    add_assoc (B p z (P p a (R p d x))) (B p z (P p a (R p d x)))
++      (-B p z (P p a (R p d x))),add_neg_cancel,add_zero,
++    omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_difference_right,hx]
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint p a z,
++    omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_pair_reflection_right,
++    omegaHaarCompletion_reminimize_selfAdjoint p a z,
++    omegaHaarCompletion_reminimize_selfAdjoint p a z x,hx,
++    add_sub_add_right,← mul_neg,← left_distrib]
++
++theorem c53_defect_commutator (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) : c53Defect p a d x = (τ*τ) * E p (C p a d x) := by
++  rw [c53_energy_split,c53_exterior_commutator p a d x hx,omegaHaarCompletion_energy_scale]
++
++
++theorem c53_reversal_exterior_vector (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) :
++    D p (U p a d x) (U p d a x) = S p τ (c53Exterior p a d x) := by
++  rw [c53_exterior_commutator p a d x hx,omegaHaarCompletion_scale_mul,
++    omegaHaarCompletion_responseStep_antisym]
++
++theorem c53_same_regional_readout (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) : P p a (U p a d x) = P p a (U p d a x) := by
++  apply (omegaHaarCompletion_difference_zero_iff p _ _).mp
++  rw [← omegaHaarCompletion_reminimize_difference,c53_reversal_exterior_vector p a d x hx,
++    omegaHaarCompletion_reminimize_scale,c53_exterior_dark,omegaHaarCompletion_scale_zeroVector]
++
++theorem c53_reversal_defect (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) :
++    E p (D p (U p a d x) (U p d a x)) = (τ*τ) * c53Defect p a d x := by
++  rw [omegaHaarCompletion_responseStep_antisym,omegaHaarCompletion_energy_scale,
++    c53_defect_commutator p a d x hx,mul_assoc]
++
++
++
++theorem c53_no_loss_iff_same_order (p : N) (a d : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = x) : c53Defect p a d x = 𝟘 ↔ U p a d x = U p d a x := by
++  rw [c53_energy_split,← omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_definite,
++    c53_exterior_commutator p a d x hx,omegaHaarCompletion_responseStep_reverse_eq_iff]
++  constructor
++  · intro hs
++    apply (omegaHaarCompletion_scale_four_zero_iff p (C p a d x)).mp
++    rw [← omegaHaarCompletion_scale_mul,hs,omegaHaarCompletion_scale_zeroVector]
++  · intro hs
++    rw [hs,omegaHaarCompletion_scale_zeroVector]
++
++theorem c53_identical_dark_defect (p : N) (a : OmegaHaarAnchorIndex) (x : V p)
++    (hx : P p a x = omegaHaarCompletion_zero p) : c53Defect p a a x = E p x := by
++  unfold c53Defect omegaHaarCompletion_responseStep
++  rw [omegaHaarCompletion_reflection_involution,hx,
++    ← omegaHaarCompletion_pair_self p (omegaHaarCompletion_zero p),
++    omegaHaarCompletion_pair_zero_left,neg_zero,add_zero]
++
++theorem c53_angle_scale (p : N) (a d : OmegaHaarAnchorIndex) (l t : F) (x : V p)
++    (h : OmegaHaarAngleMode p a d l x) : OmegaHaarAngleMode p a d l (S p t x) := by
++  constructor
++  · rw [omegaHaarCompletion_reminimize_scale,h.1]
++  · have hs : omegaHaarAngle p a d (S p t x) = S p t (omegaHaarAngle p a d x) := by
++      unfold omegaHaarAngle
++      simp only [omegaHaarCompletion_reminimize_scale]
++    rw [hs,h.2,omegaHaarCompletion_scale_mul,omegaHaarCompletion_scale_mul,mul_comm]
++
++def c53Leak (p : N) (b d : TreeN) (c : Child (r248Arity b)) (w : R248Word b) (t : F) : F :=
++  c53Defect p (r249Base p b) (r249Deep p b d (c::w)) (S p t (r249Eta p b (c::w)))
++
++def c53Gain (p : N) (b d : TreeN) (c : Child (r248Arity b)) (w : R248Word b) : F :=
++  c53Defect p (r249Base p b) (r249Deep p b d (c::w)) (r249Eta p b (c::w))
++
++
++theorem c53_gain_formula (p : N) (b d : TreeN) (h : TreeN.PathLE b d)
++    (c : Child (r248Arity b)) (w : R248Word b) :
++    let l := TreeR.ofQ (r249Lambda b d (Word.depth (c::w)))
++    c53Gain p b d c w = ((τ*τ)*((𝟙 + -l)*l))*E p (r249Eta p b (c::w)) :=
++  p3_sector_mode_defect p _ _ _ _ (r249_eta_angleMode p b d h (c::w))
++
++theorem c53_gain_positive (p : N) (b d : TreeN) (h : TreeN.PathLT b d)
++    (c : Child (r248Arity b)) (w : R248Word b) : 𝟘 < c53Gain p b d c w :=
++  p3_path_strict_loss p b d h c w
++
++theorem c53_leak_formula (p : N) (b d : TreeN) (h : TreeN.PathLE b d)
++    (c : Child (r248Arity b)) (w : R248Word b) (t : F) :
++    c53Leak p b d c w t = c53Gain p b d c w * (t*t) := by
++  have ha := r249_eta_angleMode p b d h (c::w)
++  have hs := c53_angle_scale p _ _ _ t _ ha
++  unfold c53Leak c53Gain c53Defect
++  rw [p3_sector_mode_defect p _ _ _ _ hs,p3_sector_mode_defect p _ _ _ _ ha,
++    omegaHaarCompletion_energy_scale]
++  rw [mul_left_comm _ (t*t),mul_comm (t*t)]
++
++
++theorem c53_actual_dark_boundary (p : N) (b d : TreeN) (h : TreeN.PathLT b d)
++    (c : Child (r248Arity b)) (w : R248Word b) :
++    ∃ x : V p, P p (r249Base p b) x = omegaHaarCompletion_zero p ∧
++      𝟘 < c53Defect p (r249Base p b) (r249Base p b) x ∧
++      C p (r249Base p b) (r249Base p b) x = omegaHaarCompletion_zero p := by
++  let a := r249Base p b
++  let f := r249Deep p b d (c::w)
++  let u := r249Eta p b (c::w)
++  let x := c53Exterior p a f u
++  have hx := c53_exterior_dark p a f u
++  refine ⟨x,hx,?_,?_⟩
++  · rw [c53_identical_dark_defect p a x hx]
++    have z := c53_gain_positive p b d h c w
++    change 𝟘 < c53Defect p a f u at z
++    rw [c53_energy_split] at z
++    exact z
++  · unfold omegaHaarCompletion_commutator
++    exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0210/CompressedLeakageDecisions.lean b/PHASE_III/Phase3_0210/CompressedLeakageDecisions.lean
+new file mode 100644
+index 0000000..bb4887a
+--- /dev/null
++++ b/PHASE_III/Phase3_0210/CompressedLeakageDecisions.lean
+@@ -0,0 +1,125 @@
++import Phase3_0210.CompressedLeakage
++-- CL-53 (claim e912ee52d1644049acca8ef095580056): accepted candidate C53Decisions.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TreeR
++namespace LocalStar.Rootless
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "F" => TreeR QStar
++
++theorem c53_scalar_wlpo : (∀ x : F, x = 𝟘 ∨ x ≠ 𝟘) ↔ TreeR.WLPO := by
++  constructor
++  · intro hd t
++    rcases hd (TreeR.markovReal QStar t) with hz | hn
++    · exact Or.inl (TreeR.none_of_markovReal_eq_zero hz)
++    · exact Or.inr (fun ha => hn (TreeR.markovReal_eq_zero_of_none ha))
++  · intro hd x
++    obtain ⟨s, hs, e⟩ := TreeR.exists_regular_rep x
++    subst e
++    rcases hd (TreeR.gapTest s) with hz | hn
++    · exact Or.inl (TreeR.eq_zero_of_no_gap hs hz)
++    · refine Or.inr (fun he => hn fun i => TreeR.bool_false_of_ne_true ?_)
++      exact fun hi => TreeR.ne_of_apart (TreeR.apart_of_gap hs hi) he
++
++section
++variable (p : N) (b d : TreeN) (h : TreeN.PathLT b d)
++variable (c : Child (r248Arity b)) (w : R248Word b)
++include h
++
++theorem c53_leak_zero (t : F) :
++    c53Leak p b d c w t = 𝟘 ↔ t = 𝟘 := by
++  rw [c53_leak_formula p b d (TreeN.le_of_lt h)]
++  constructor
++  · intro he
++    have hn : c53Gain p b d c w ≠ 𝟘 := TreeR.ne_of_apart (Or.inr (c53_gain_positive p b d h c w))
++    exact TreeR.eq_of_not_not_eq (fun ht => TreeR.mul_ne_zero' hn (TreeR.mul_ne_zero' ht ht) he)
++  · intro he
++    rw [he,zero_mul,mul_zero]
++
++theorem c53_leak_positive (t : F) :
++    𝟘 < c53Leak p b d c w t ↔ TreeR.RApart t 𝟘 := by
++  have hn : 𝟘 ≤ c53Leak p b d c w t := by
++    unfold c53Leak
++    rw [c53_energy_split]
++    exact omegaHaarCompletion_energy_nonneg _ _
++  rw [c53_leak_formula p b d (TreeN.le_of_lt h)] at hn ⊢
++  constructor
++  · intro ht
++    exact TreeR.apart_of_apart_mul_left (TreeR.apart_of_apart_mul_right (Or.inr ht))
++  · intro ht
++    have hk : TreeR.RApart (c53Gain p b d c w) 𝟘 := Or.inr (c53_gain_positive p b d h c w)
++    rcases TreeR.apart_mul hk (TreeR.apart_mul ht ht) with hl | hp
++    · exact (TreeR.not_lt_of_le hn hl).elim
++    · exact hp
++
++
++theorem c53_rational_leak_decidable (q : QStar) :
++    c53Leak p b d c w (TreeR.ofQ q) = 𝟘 ∨ 𝟘 < c53Leak p b d c w (TreeR.ofQ q) := by
++  cases decEqK q 𝟘 with
++  | isTrue hz =>
++    exact Or.inl ((c53_leak_zero p b d h c w _).mpr (by rw [hz,TreeR.ofQ_zero]))
++  | isFalse hn =>
++    apply Or.inr
++    apply (c53_leak_positive p b d h c w _).mpr
++    rw [← TreeR.ofQ_zero]
++    rcases TOField.lt_or_le q 𝟘 with ht | ht
++    · exact Or.inl (TreeR.ofQ_lt_ofQ ht)
++    · exact Or.inr (TreeR.ofQ_lt_ofQ (TOField.lt_of_le_of_ne ht (Ne.symm hn)))
++
++theorem c53_leak_wlpo :
++    (∀ t : F, c53Leak p b d c w t = 𝟘 ∨ c53Leak p b d c w t ≠ 𝟘) ↔ TreeR.WLPO := by
++  apply Iff.trans _ c53_scalar_wlpo
++  constructor
++  · intro hd t
++    have he := c53_leak_zero p b d h c w t
++    exact (hd t).elim (fun hz => Or.inl (he.mp hz)) (fun hn => Or.inr (fun h => hn (he.mpr h)))
++  · intro hd t
++    have he := c53_leak_zero p b d h c w t
++    exact (hd t).elim (fun hz => Or.inl (he.mpr hz)) (fun hn => Or.inr (fun h => hn (he.mp h)))
++
++theorem c53_leak_markov :
++    (∀ t : F, c53Leak p b d c w t ≠ 𝟘 → 𝟘 < c53Leak p b d c w t) ↔ TreeR.MarkovPrinciple := by
++  apply Iff.trans _ (TreeR.neImpliesApart_iff_markov (K := QStar))
++  constructor
++  · intro hd t hn
++    exact (c53_leak_positive p b d h c w t).mp
++      (hd t (fun hz => hn ((c53_leak_zero p b d h c w t).mp hz)))
++  · intro hd t hn
++    exact (c53_leak_positive p b d h c w t).mpr
++      (hd t (fun hz => hn ((c53_leak_zero p b d h c w t).mpr hz)))
++
++theorem c53_leak_lpo :
++    (∀ t : F, c53Leak p b d c w t = 𝟘 ∨ 𝟘 < c53Leak p b d c w t) ↔ TreeR.LPO := by
++  apply Iff.trans _ (TreeR.zeroOrApart_iff_lpo (K := QStar))
++  constructor
++  · intro hd t
++    exact (hd t).elim (fun hz => Or.inl ((c53_leak_zero p b d h c w t).mp hz))
++      (fun hp => Or.inr ((c53_leak_positive p b d h c w t).mp hp))
++  · intro hd t
++    exact (hd t).elim (fun hz => Or.inl ((c53_leak_zero p b d h c w t).mpr hz))
++      (fun hp => Or.inr ((c53_leak_positive p b d h c w t).mpr hp))
++
++end
++
++theorem c53_lpo_all_initially_regional (p : N) (b d : TreeN) (h : TreeN.PathLT b d)
++    (c : Child (r248Arity b)) (w : R248Word b) :
++    (∀ a f x, omegaHaarCompletion_reminimize p a x = x →
++      c53Defect p a f x = 𝟘 ∨ 𝟘 < c53Defect p a f x) ↔ TreeR.LPO := by
++  constructor
++  · intro all
++    apply (c53_leak_lpo p b d h c w).mp
++    intro t
++    have hm := r249_eta_angleMode p b d (TreeN.le_of_lt h) (c::w)
++    exact all _ _ _ (c53_angle_scale p _ _ _ t _ hm).1
++  · intro hl a f x _
++    have hd := (TreeR.zeroOrApart_iff_lpo (K := QStar)).mpr hl (c53Defect p a f x)
++    rcases hd with hz | hn | hp
++    · exact Or.inl hz
++    · have hnn : 𝟘 ≤ c53Defect p a f x := by
++        rw [c53_energy_split]
++        exact omegaHaarCompletion_energy_nonneg _ _
++      exact (TreeR.not_lt_of_le hnn hn).elim
++    · exact Or.inr hp
++
++end LocalStar.Rootless
++
+diff --git a/PHASE_III/Phase3_0210/CompressedLeakageRecord.lean b/PHASE_III/Phase3_0210/CompressedLeakageRecord.lean
+new file mode 100644
+index 0000000..6fa6020
+--- /dev/null
++++ b/PHASE_III/Phase3_0210/CompressedLeakageRecord.lean
+@@ -0,0 +1,20 @@
++import Phase3_0210.CompressedLeakageDecisions
++import Phase3_0198.GenesisDRPRecordLogic
++-- CL-53 (claim e912ee52d1644049acca8ef095580056): accepted candidate C53RecordBridge.lean, body verbatim (intra-candidate import renamed to the integrated module name).
++
++open CSR CRing TreeR
++namespace LocalStar.Rootless
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "F" => TreeR QStar
++
++theorem c53_record_predicates (p : N) (b d : TreeN) (h : TreeN.PathLT b d)
++    (c : Child (r248Arity b)) (w : R248Word b) (g : FFLateralSite) (hg : g.arity = TreeN.zero)
++    (n : TreeN) (t : F) :
++    (c53Leak p b d c w t = 𝟘 ↔ ffDRPLogicalRecord p g n t = 𝟘) ∧
++    (𝟘 < c53Leak p b d c w t ↔ 𝟘 < ffDRPLogicalRecord p g n t) :=
++  ⟨(c53_leak_zero p b d h c w t).trans (ff_logic_record_zero_iff p g hg n t).symm,
++    (c53_leak_positive p b d h c w t).trans (ff_logic_record_positive_iff p g hg n t).symm⟩
++
++end LocalStar.Rootless
++

@@ -1112,6 +1112,12 @@ import Phase3_0208.ConstructiveWindow
 import Phase3_0208.ExhaustionMetastability
 import Phase3_0209.PairLLPO
 import Phase3_0209.CalibratedPairLLPO
+import Phase3_0210.CompressedLeakage
+import Phase3_0210.CompressedLeakageDecisions
+import Phase3_0210.CompressedLeakageRecord
+import Phase3_0210.ArchLeastBound
+import Phase3_0210.ArchLeastClient
+import Phase3_0210.ZeroNumeratorAlphabet
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3632,7 +3638,13 @@ def exportProjectModules : Array Name := #[
   `Phase3_0208.ConstructiveWindow,
   `Phase3_0208.ExhaustionMetastability,
   `Phase3_0209.PairLLPO,
-  `Phase3_0209.CalibratedPairLLPO
+  `Phase3_0209.CalibratedPairLLPO,
+  `Phase3_0210.CompressedLeakage,
+  `Phase3_0210.CompressedLeakageDecisions,
+  `Phase3_0210.CompressedLeakageRecord,
+  `Phase3_0210.ArchLeastBound,
+  `Phase3_0210.ArchLeastClient,
+  `Phase3_0210.ZeroNumeratorAlphabet
 ]
 
 def exportKindOf : ConstantInfo → String
