@@ -1,0 +1,21 @@
+set -eu
+candidate=$(cd "${1:?candidate directory}" && pwd)
+root=$(git -C "$candidate" rev-parse --show-toplevel)
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+cp -R "$candidate/CL89" "$run/CL89"
+cd "$root/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+set -x
+git rev-parse HEAD
+lean --version
+lake -q build Bridge.RealEvaluation Bridge.FiniteIndexPort Phase3_0137.BranchingResolution
+echo 'registered target replay exit=0'
+export LEAN_PATH="$run${LEAN_PATH:+:$LEAN_PATH}"
+for m in Channel Harmonic Quantitative Words Closure Projection Edge Selected Native NativeConverse Limit WordAlgebra Application
+do
+  lake env lean --root="$run" -o "$run/CL89/$m.olean" "$run/CL89/$m.lean"
+  echo "isolated module $m exit=0"
+done
+cp "$candidate/AxiomCheck.lean" "$run/AxiomCheck.lean"
+lake env lean --root="$run" "$run/AxiomCheck.lean"
+echo 'axiom query exit=0'
