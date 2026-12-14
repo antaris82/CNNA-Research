@@ -1,0 +1,95 @@
+name: Independent isolated candidate review (validation branch only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/reviewer-isolated-20261214.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    name: ChatGPT independent targeted kernel replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '4cc8a3d0ed5d4a07c97c861418c0ebc4e80e44a3'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact candidates and prepare temporary probes
+        run: |
+          set -euo pipefail
+          python3 knowledge/review.py rebuild
+          python3 knowledge/review.py conflicts --assert-clear
+          mkdir -p "$RUNNER_TEMP/cnna-independent"
+          python3 - <<'PY'
+          import hashlib, json, os, re, sqlite3
+          from pathlib import Path
+          spec = [["CL-74","candidates/CL-74/93f84dc92ea24f49805d4023a2707fd2","TripodIsospectral.lean","cbcb92e7b9b67c50d9293667c8e002a2227b1a59b23f0c99e241f5015b337461",16],["CL-90","candidates/CL-90/dff25e69b7f14ba9b880fb223c69cf54","PassiveLayerSupport.lean","b341dba05fbc1ae6598cd461545da3714fa07035acac7060a876cfdc08eb5ec5",13],["CL-92","candidates/CL-92/081e924926c64561877073143c4eb8a2","EnergyHistoryLag.lean","aa3b6d85807154b97068ea995d1bb50a48878724de804a87594cd23452f7a978",5]]
+          out = Path(os.environ["RUNNER_TEMP"])/"cnna-independent"
+          digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+              db.row_factory=sqlite3.Row
+              for cid, directory, source, expected, num in spec:
+                  row=db.execute("SELECT * FROM _review_changes WHERE id=?", (cid,)).fetchone()
+                  assert row and row["status"]=="candidate_ready" and row["author"]=="claude", cid
+                  assert row["baseline_matches"]==1 and row["candidate_dir"]==directory and row["candidate_digest"]==expected, cid
+                  p=Path(directory)
+                  m=json.loads((p/"MANIFEST.json").read_text())
+                  assert digest(p/"MANIFEST.json")==expected, cid
+                  assert digest(Path("knowledge/BASELINE.json"))==m["baseline_sha256"], cid
+                  assert all(digest(p/n)==h for n,h in m["files"].items()), cid
+                  names=re.findall(r"^'([^']+)' (?:depends on axioms|does not depend on any axioms)", (p/"axioms.log").read_text(), re.M)
+                  assert len(names)==num and len(set(names))==num, (cid,names)
+                  (out/(cid.replace("-","")+"Probe.lean")).write_text((p/source).read_text()+"\n"+"\n".join("#print axioms "+n for n in names)+"\n")
+                  (out/(cid+".names.json")).write_text(json.dumps(names))
+                  print("REVIEW_INPUT",cid,expected,digest(p/source),num)
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Targeted dependencies and fresh candidate kernel replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cnna-independent"
+          git rev-parse HEAD | tee "$E/commit.txt"
+          lean --version | tee "$E/toolchain.log"
+          grep -F 'version 4.35.0' "$E/toolchain.log"
+          lake build +Rootless_Global.G741LabelledDtNReconstruction +LocalStar.PolyIdentity +Phase3_0203.FoilLayeredEnergy +Phase3_0184.GenesisDRPProtectedBridge 2>&1 | tee "$E/build.log"
+          for id in CL74 CL90 CL92; do
+            lake env lean "$E/${id}Probe.lean" 2>&1 | tee "$E/${id}.log"
+          done
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"cnna-independent"
+          for cid in ("CL-74","CL-90","CL-92"):
+              names=json.loads((p/(cid+".names.json")).read_text())
+              s=(p/(cid.replace("-","")+".log")).read_text()
+              assert not re.search(r"sorryAx|declaration uses.*sorry|^error[:(]",s,re.I|re.M),cid
+              got={}
+              for line in s.splitlines():
+                  m=re.fullmatch(r"'([^']+)' depends on axioms: \[([^\]]*)\]",line)
+                  if m: got[m[1]]={x.strip() for x in m[2].split(",") if x.strip()}
+                  m=re.fullmatch(r"'([^']+)' does not depend on any axioms",line)
+                  if m: got[m[1]]=set()
+              assert set(got)==set(names), (cid,got,names)
+              assert all(x<={"propext","Quot.sound"} for x in got.values()), (cid,got)
+              print("INDEPENDENT_ISOLATED_PASS",cid,len(names))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-isolated-evidence
+          path: ${{ runner.temp }}/cnna-independent
+          retention-days: 30
