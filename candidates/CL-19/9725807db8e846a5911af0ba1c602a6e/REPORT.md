@@ -1,0 +1,33 @@
+# CL-19 / P17: native quantitative separation, real WOT and SOT
+
+## Statement and scope
+
+Claim `9725807db8e846a5911af0ba1c602a6e`, baseline `486040549043621385064b1c07013daa441572f8`. For arbitrary named Ω energy anchor (p) and root (o), let (R) be the binary cone at (o), (R^perp) its edge-disjoint complement in the native anchor grammar, and (B) the ternary supersector projection at (o). Let (e_0,e_1,e_2) be the actual native edge units. For every native (A) in the region-union algebra, the squared energy of ((B-A)e_2) is at least (8/81). This native assertion uses the project's TreeR/TreeQ arithmetic, not Mathlib.
+
+Classically, complete the real-evaluated energy carrier using the pinned CL-86 carrier port. The native quotient response algebra is realized faithfully by real bounded linear operators on that same completed Hilbert carrier, with compatible action, multiplication, addition, real scaling, unit and adjoint. The exact weak relative algebra is the intersection of the WOT closure of the whole represented native algebra and the commutant of the WOT-closed represented binary-region algebra. (B) is in this relative algebra, but outside even the WOT and SOT closures of the represented union (Rcup R^perp). For any operator in either union closure the lower bounds are (8/81) on the squared difference applied to the actual right edge, and (2sqrt{2}/9) on operator norm. In particular the WOT-closed complement is strictly smaller than the relative commutant. These are lower bounds, not asserted optimal distances.
+
+## Reuse and dependencies
+
+G724 provides `r187UnionAlgebra_cross_zero` and `r187Supersector_commutes`; G699 provides `r183RootProjectorEntry`; G715 supplies edge omissions and complementary commutation. G593 provides the finite edge projection in the actual named energy completion, its self-adjointness, idempotence and coefficient formula. G691/G692 supply native quotient equality, multiplication and linearity, and the adjoint law. `knowledge/reports/ProblemReview02.md`, P17, already states the analytic two-coefficient observation. The additions here are native finite Pythagoras and exact native lower bound, a faithful real operator representation of the specific R181 quotient, and formal WOT/SOT transfer. Reused the published, sealed CL-86 `OmegaRealCarrier.lean` unmodified as an isolated import (SHA-256 `6b1aba2e0b88ca10d82f6598d40b945de02e48502e622fa0e08b4821c3151618`, claim `9a234129bfb14c6cb05479a8611f76e4`). Its precise use is the inner-product completion, not the CL-86 shift result. No production module or sealed candidate was changed.
+
+## Derivation and countercheck
+
+Both coefficients ⟨(e_i,B e_2⟩), (i=0,1), are (-2/9); those for each union operator vanish by root-edge omissions. The two-edge coordinate projection has energy equal to the sum of those two coordinate squares. Self-adjointness and idempotence identify the remaining energy exactly as the energy of the residual. This gives the native (8/81) estimate without choosing an entire orthonormal basis. The classical operator representation extends each native contractive sector projection from the dense specified energy carrier. The expression recursion then respects the native quotient by equality on the dense image. Self-adjointness and multiplication are transported on that image, not postulated.
+
+The native inequality for two arbitrary edge coefficients extends to the Hilbert completion by density and continuity. The WOT-closed common kernel of the two separating coefficients contains the entire represented union. SOT is stronger than WOT: the identity from pointwise operator convergence to the WOT is continuous, so this also bounds the SOT closure. For the commutant transport, multiplication by a fixed operator is separately WOT-continuous. Preserving both coefficients is necessary for the (8/81) proof: using only one would give (4/81). `countercheck.py` independently checks the finite compression formula and rational residual-energy identity; it is not evidence that any finite comparison operator implements the full native algebra.
+
+## Primary sources
+
+H. Casini, M. Huerta, J. M. Magán and D. Pontello, *Entropic order parameters for the phases of QFT*, JHEP 04 (2021) 277, DOI [10.1007/JHEP04(2021)277](https://doi.org/10.1007/JHEP04(2021)277). Checked the [original preprint](https://arxiv.org/pdf/2008.11748), Sec. 2 and Eqs. (2.7), (2.34), for the distinction between locally generated algebras and commutants, and a relativistic example of strict inclusion. Their spacetime nets, topological regions, dual algebra and quantum-field observables are not constructed here. The present complement uses edge-disjoint cuts, and the ambient representation is the real named Ω energy completion. The proof does not invoke von Neumann's bicommutant theorem or identify these closures with a relativistic net.
+
+## Implementation and build evidence
+
+`NativeEdgeGap.lean`: actual coefficients, native finite Pythagoras and exact native rational bound. `ResponseRepresentation.lean`: faithful real bounded representation, exact sector transport and *-operations. `OperatorGap.lean`: specified relative closed algebra, WOT/SOT separation and quantitative bounds. Isolated Lean 4.35.0 replay, exact commands and statuses in `build.log`, endpoint diagnostics in `axioms.log`. Native endpoints use only `propext` and `Quot.sound`; classical endpoints also use `Classical.choice`. No `sorryAx`, no warnings on the final candidate replay. Early draft issues involved native indicator orientation and bounded-operator API coercions; these were corrected before final replay.
+
+## Result and remaining obligations
+
+**Solved in the stated native/real comparison sense, pending independent verification.** The full compatible *-representation used by P17 is built here, not assumed. Native G724 alone did not imply the closed-operator conclusion. No separate child duty was identified: complex/common-(J) closure/licensing questions in the broader program are not part of this real comparison and remain under CL-23. There is no claim of general complex Hilbert representation, relativistic Haag duality, or sharp operator distance.
+
+## Integration and paper placement
+
+D2 / P17, with the native two-coefficient result kept independent of Mathlib. Integrate the common real-carrier port from the sealed CL-86 attempt only once, coordinating both attempts if still unintegrated, and bind the final imports against the integration tree. The proposed comparison modules are not production imports. Independent review must rerun the pinned inputs and check the distinction between strict relative algebra inclusion and the stronger fact that the witness also lies outside the closed union.

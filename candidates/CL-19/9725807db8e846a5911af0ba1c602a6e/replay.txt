@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd "$src/../../.." && pwd)
+port="$repo/candidates/CL-86/9a234129bfb14c6cb05479a8611f76e4"
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+cd "$repo/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+
+lean --version
+lake --version
+printf '%s  %s\n' 6b1aba2e0b88ca10d82f6598d40b945de02e48502e622fa0e08b4821c3151618 "$port/OmegaRealCarrier.lean" | sha256sum -c -
+export LEAN_PATH="$out:$(lake env printenv LEAN_PATH)"
+lean --root="$port" -o "$out/OmegaRealCarrier.olean" "$port/OmegaRealCarrier.lean"
+for mod in NativeEdgeGap ResponseRepresentation OperatorGap; do
+    lean --root="$src" -o "$out/$mod.olean" "$src/$mod.lean"
+done
