@@ -32,3 +32,18 @@ Independent numeric/exact control (own code, not the staged `exact_control.py` s
 ## Limits
 
 Compile checks of drafts, not sealed candidates: no MANIFEST, no negative controls, no isolated `lean -o`. The report-level analytic statements (spectra, window limits, trace recurrence, positive-budget extraction) are not yet in Lean; the drafts prove only the listed algebraic endpoints. Physical readings (record, event, Born weights, RG) remain hypotheses, as the reports state.
+
+## Addendum: closure drafts of 916b8f4 (`2026-12-14-RG-PH-CLOSURE/`)
+
+Host Lean 4.35.0 at main 916b8f4; `lake build +Phase3_0203.FoilSiblingChartEnergy +Phase3_0203.FoilThermalTurn +Phase3_0200.FoilDecisionTransfer +Foundation.RealListSums +TreeAnalysis.ApartnessStrength +Phase3_0200.FoilNativeFlow +RESEARCH_R240_ROTATION_ORDERS.R240_RotationOrders`: 1112 jobs, exit 0. Unmodified temporary copies, `lake env lean`:
+
+| Draft (sha256 prefix) | exit | errors / warnings | `#print axioms` |
+|---|---|---|---|
+| `GramRankClosureDraft.lean` (328b9814fa57ac08) | 0 | 0 / 0 | 7× [propext, Quot.sound], 1× [Quot.sound] |
+| `PositiveBudgetDraft.lean` (5ed8986a4cb1bb86) | 0 | 0 / 4 (deprecated `if_pos`/`if_neg`; use `ite_eq_left`/`ite_eq_right`) | 2× [propext, Quot.sound], 2× [Quot.sound] |
+| `TraceArithmeticDraft.lean` (fa9d79014e1ec35e) | 0 | 0 / 0 | 4× [propext, Quot.sound], 7× [propext] |
+| `PhaseCorrelationClosureDraft.lean` (3cf1e6fa72a3a288) | **1** | **1** / 0 | det polynomial [propext, Quot.sound]; `ff_ew_feeder_total_energy_poly` **[sorryAx, Quot.sound]** |
+
+The one error is a name clash: in `ff_ew_feeder_total_energy_poly` the parameter `h : F` is shadowed by `have h : polyCheck … = true`, so `lookup [x,y,h]` receives the proof. Renaming the `have` to `hc` (and the final argument) compiles with exit 0 and both theorems [propext, Quot.sound]; the fix is supplied as a patch, the staged file is left unchanged. `by_cases` in `ffEWFirstAbove` uses the decidable QStar order (no `Classical.choice` in the axiom profile).
+
+Countercheck: even witness `au + dv = 1 − s³ + s³`, odd witness `a·u₀ + P·v₀ = 1` and the cube lift `(1−t)(1+t+t²) + t³ = 1` (kernel-checked as polynomials); the mirror obstruction `x² = y²`, `x² + y² = 1` ⇒ `(2x)² = 2` ⇒ `U² = 2d^{2n}` divisible by d, contradicting the squared Bézout identity, is correct and avoids the eighth-power route. `ff_ew_trace_mirror_exclusion` is conditional (unit of the power, trace embedding, Bézout and nonunit d as hypotheses), as the report states. Positive-budget extraction via `lt_cotrans` is constructive and Prop-valued, as stated. Own exact control: Bézout witnesses for P = 2..2000 (both parities, d ≥ 2, `a/d = τ`) and `U_k² ≢ 0 (mod d)` for k = 1..39: 80959 checks, 0 failures.
