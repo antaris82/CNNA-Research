@@ -1,0 +1,14 @@
+Run from a clean checkout of e4f939a7d577323d935755de71b04406a98c2de2 or reservation a1b76b710ba46fa3296a0cc6851ae2df559b9ca9, with Lean 4.35.0/Lake on PATH. The reservation adds only the claim event. Place the candidate outside registered libraries.
+
+candidate_dir=../cl21
+lean --version
+lake --version
+lake build +Phase3_0105.Trace +Phase3_0117.WordBudget
+lake env lean "$candidate_dir/FiniteResponseWordSpan.lean"
+
+cp "$candidate_dir/FiniteResponseWordSpan.lean" "$candidate_dir/AxiomProbe.lean"
+sed -nE 's/^(private )?(theorem|inductive|def) ([A-Za-z0-9_]+).*/\3/p' "$candidate_dir/FiniteResponseWordSpan.lean" |
+while read -r name; do
+  printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$candidate_dir/AxiomProbe.lean"
+done
+lake env lean "$candidate_dir/AxiomProbe.lean"
