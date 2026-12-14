@@ -1,0 +1,26 @@
+name: Paper reassessment preparation
+on:
+  push:
+    branches: ['chatgpt/paper-reassessment-94f7ec7']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare and validate catalogue revision batch
+        run: |
+          set -euo pipefail
+          git show HEAD:paper_reassessment_input.json > "$RUNNER_TEMP/paper_reassessment_input.json"
+          git show HEAD:paper_reassessment_prepare.py > "$RUNNER_TEMP/paper_reassessment_prepare.py"
+          git checkout --detach 94f7ec73622dd3b85e250058d015e8f6a06201c1
+          cp "$RUNNER_TEMP/paper_reassessment_input.json" .
+          python3 "$RUNNER_TEMP/paper_reassessment_prepare.py"
