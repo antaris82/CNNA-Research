@@ -35,3 +35,8 @@ Reconstructed exact-control formulas executed locally in Python Fraction: 2026 n
 ## Follow-up closure attack (2026-12-14)
 
 [Existing CL-99–109 handoff: constructive arithmetic, native Gram binding, positive-budget support and covariance](../2026-12-14-RG-PH-CLOSURE/REPORT.md). Additional unsealed proof drafts and exact controls; reuse these existing canonical tasks, not new IDs. Claude's earlier host replay covers the original draft files only; new Lean endpoints are unbuilt. No reservation or approval.
+
+
+## Joint CL-109 / CL-105 / CL-101 continuation
+
+[Common rational clock, finite-prefix exclusive limit, constructive decoding and exact logic calibration](../2026-12-14-JOINT-LIMIT-LOGIC/REPORT.md). Reuse the same three open obligations, not new IDs. New unsealed drafts and exact controls; actual feeder-limit binding, native clock correctness and full Type-valued extraction remain. No candidate approval.

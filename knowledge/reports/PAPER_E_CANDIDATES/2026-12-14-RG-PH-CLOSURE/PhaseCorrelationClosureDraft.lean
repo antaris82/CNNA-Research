@@ -27,8 +27,8 @@ theorem ff_ew_feeder_total_energy_poly (x y h : F) :
     let px := PE.var TreeN.zero
     let py := PE.var (TreeN.succ (TreeN.zero))
     let ph := PE.var (TreeN.succ (TreeN.succ (TreeN.zero)))
-    have h : polyCheck ((ph*(px+py))*(ph*(px+py))+(ph*(px+ -py))*(ph*(px+ -py))) ((ph*ph+ph*ph)*(px*px+py*py)) = true := by decide +kernel
-    exact polyCheck_sound (ρ := lookup [x,y,h]) h
+    have hc : polyCheck ((ph*(px+py))*(ph*(px+py))+(ph*(px+ -py))*(ph*(px+ -py))) ((ph*ph+ph*ph)*(px*px+py*py)) = true := by decide +kernel
+    exact polyCheck_sound (ρ := lookup [x,y,h]) hc
 
 end LocalStar.Rootless
 

@@ -40,3 +40,8 @@ CL-107: for unit relative multiplier w and N>=1, |1-F_N| ≤ (N-1)|1-w|/2 by |1-
 
 ## Executed independent tests (new)
 Local Python Fraction and SymPy exact controls, exact_control.py: 3 symbolic polynomial identities (even, odd, lift); 511 arities P=2..512 with explicit Bezout witness, 32704 integer recurrence steps, 36 actual balanced basis vectors full-frame identities, 240 orthogonal splitting cases, 1004 omitted-subset eigen/energy cases, 3586 rational scan cases with adversarial endpoint errors, 1568 exact actual-double-cos ledger steps. All assertions passed. Additional independent SymPy check of complex determinant, Bezout square expansion and feeder energy polynomial passed. These tests are not Lean compilation, actual event simulation or host replay. The four original host-checked drafts remain unchanged. No external scholarly novelty or physical measurement claim; this round uses elementary algebra and exact native source definitions. Prioritize eligible author CL-109 then CL-103 and CL-105. All eleven tasks still open until full formal obligations and review gates are met.
+
+
+## Joint CL-109 / CL-105 / CL-101 continuation
+
+[Common rational clock, finite-prefix exclusive limit, constructive decoding and exact logic calibration](../2026-12-14-JOINT-LIMIT-LOGIC/REPORT.md). Reuse the same three open obligations, not new IDs. New unsealed drafts and exact controls; actual feeder-limit binding, native clock correctness and full Type-valued extraction remain. No candidate approval.
