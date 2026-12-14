@@ -1,0 +1,37 @@
+# CL-72 / P90: exact Gram completion and a primitive one-cross gap
+
+## Statement and scope
+
+Baseline `f2f4e262c1f3c56686a0521e2b071aff7e3f2683`; reservation `4b4b0a862506400ea3f558cf1252ba8b`. This is a partial solution in the classical comparison layer. Use the actual named Ω-Haar energy completion at any anchor and the native `ffWordReadyInput`, `ffWordNativeProduct`, `ffBufferRead` and `ffWordBankMode`. Take three distinct arms, two unit source preparations with overlap (0≤s<1), one fixed unit rest control, and a word with at least one source factor. The success vectors have energy 1 and overlap (t=s^m) (where (m) counts source factors). The ready inputs each have energy 3, with mutual pairing (2+s).
+
+Write (alpha=(1-s)/(1-t)). There is a pairing-preserving map of the actual carrier with visible outputs (sqrt{alpha},u), (sqrt{alpha},v) and a single common flag (f) in the source arm, invisible in the target arm, of energy (3-alpha). The construction uses general rank-one Householder maps; they are not established as primitive cut reflections. Visible energy is (alpha), or fraction (alpha/3) of input energy, not an event probability.
+
+For primitive words all of whose letters commute with the target cut, equal initial target reads cannot develop distinct target reads; common gain to distinct unit target states is zero. For a primitive word with one crossed R249 base reflection relative to the specified deep target (strictly increasing arity index `TreeN.PathLT b d`) and otherwise target-commuting letters, common gain satisfies (lambda^2≤(8/9)alpha). The actual-word corollary assumes that this R249 deep cut is the native success cut. Neither the sharp value within the one-cross class nor the existence or nonexistence of unrestricted primitive realizations or approximations is asserted.
+
+## Reuse and dependencies
+
+The existing P90 entry in `knowledge/reports/OPEN_PROBLEMS_REVIEW.md` already contains the Gram algebra and geometric bound; `Phase3_0196.GenesisDRPWordDistance` gives the native bound and exact pairings (`ff_wd_native_word_attenuation`, `ff_wd_attenuation_geometric`, `ff_wd_ready_input_pair`, `ff_wd_native_pair`). `ff_wb_native_product_energy` and `ff_buffer_arm_gram` give actual unit vectors. What was missing there was an explicit actual flag, an ambient extension, and primitive attainability. `Phase3_0152.PrimitiveWordSupport` provides the actual finite cut word `p3psWord`; `Phase3_0153.CrossingResidual` provides the integrated CL-48 bound `cl48_dark_deep_retained_upper`. The real evaluation bridge is `Bridge.RealEvaluation`. CL-83 concerns distance from a unit target vector, not the equal-gain preparation pair.
+
+## Derivation and countercheck
+
+At saturation ( alpha(1-t)=1-s). The two output Gram diagonals are (alpha+(3-alpha)=3), and the off-diagonal is (alpha t+3-alpha=2+s). The flag uses the depth-zero bank mode of the left source arm and is orthogonal to the target success vectors by the native other-arm identity. One general Householder sends the first ready vector to its proposed output. The difference between the transformed second vector and its proposed output is then perpendicular to the first output by equality of the off-diagonal Gram term. A second Householder sends the transformed second vector to its output and fixes the first. The zero-difference branches are valid as identity cases.
+
+For any pairing-preserving map with the required equal-gain readout, the squared output difference splits into visible part (2lambda^2(1-t)) and residual energy. The conserved input difference has energy (2(1-s)). The exact saturation condition is therefore equivalent to zero residual on the evolved difference. For one crossed R249 reflection, the prefix carries the initially dark difference to another dark difference without changing its energy, CL-48 bounds the visible energy just after the crossing, and the commuting suffix preserves that visible energy. For (s<1) and (t≤s) this gives a strict loss relative to the ambient optimum.
+
+`countercheck.py` makes exact rational checks of the Gram identities and bounds. It also checks a two-dimensional comparison where alternating two orthogonal reflections gives retained fractions (9/25) and (576/625) after one and two crossings, respectively. This is not an Ω realization. It rules out extending the numerical one-cross bound just by iterating the one-cross estimate on an already partially lit intermediate vector.
+
+## Primary sources
+
+A. Chefles and S. M. Barnett, “Quantum state separation, unambiguous discrimination and exact cloning,” *J. Phys. A: Math. Gen.* **31**, 10097 (1998), DOI [10.1088/0305-4470/31/50/007](https://doi.org/10.1088/0305-4470/31/50/007). Checked original [arXiv:quant-ph/9808018, Eqs. (3)–(5), (9)–(17)](https://arxiv.org/pdf/quant-ph/9808018): unit-norm Kraus setting, overlap ratio, matching phases for saturation, and identical normalized failure states at optimum. For our real positive overlaps, the normalized ready-pair overlap is ((2+s)/3), so inserting that overlap into their unit-input ratio corresponds algebraically to (alpha/3). Their operations do not impose Ω primitive cut grammar. This is not a novelty claim for the ratio or an import of their event interpretation.
+
+## Implementation and build evidence
+
+Three isolated modules: `AmbientIsometry.lean` (pair-preserving Householder construction), `ActualBank.lean` (actual Gram completion), `PrimitiveGap.lean` (primitive restrictions and exact saturation test). No source or production import changes. Dependency build in `CONTINUUM_RESEARCH/MATHLIB_BRIDGE`: `lake build +Bridge.RealEvaluation +Phase3_0196.GenesisDRPWordDistance +Phase3_0153.CrossingResidual +Phase3_0152.PrimitiveWordSupport +Mathlib.Analysis.SpecialFunctions.Sqrt`; exit 0, 3188 jobs. Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`), Lake 5.0.0-src+eb6cafb, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. `build.log` records the isolated replay commands and statuses, `axioms.log` the endpoint outputs. Draft failures (Pythagoras rewrite direction and definitional equality of differently constructed native rational constants) were corrected before final replay; the latter was replaced with rational evaluation.
+
+## Result and remaining obligations
+
+**Partial.** Equality on the actual carrier with an explicit existing flag is proved in the classical ambient layer. Zero gain for commuting words and the one-cross gap are proved for the specified primitive class. The next step is to determine if the actual Ω primitive words with multiple noncommuting cuts can transport the signed preparation difference entirely into the success cut with the specified shape, while the mean gives compatible equal-gain readouts, or prove an obstruction; for approximation, estimate both errors together. This is the remaining part of CL-72 itself, not a new duplicated child. A single-cross inequality cannot justify unrestricted exclusion.
+
+## Integration and paper placement
+
+D2 / P90 comparison only, adjacent to the existing native attenuation theorem and separate from any physical event law. No proposed native production insertion or independent acceptance. To integrate the partial results later, choose candidate placement in the real comparison import graph, repeat the pinned build and independent review, and retain the distinction between ambient attainability and primitive synthesis in the paper.
