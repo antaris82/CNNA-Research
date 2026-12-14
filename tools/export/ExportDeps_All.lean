@@ -1124,6 +1124,26 @@ import Phase3_0211.A01FiniteGram
 import Phase3_0211.A01ActualR249
 import Phase3_0211.A01FiniteWitness
 import Phase3_0211.A01BinaryCalibration
+import Phase3_0212.C45Trail
+import Phase3_0212.C45Sweep
+import Phase3_0212.C45Parking
+import Phase3_0212.C45Level
+import Phase3_0212.C45FinitePacket
+import Phase3_0212.PaddingDefect
+import Phase3_0212.C68Transport
+import Phase3_0212.C68GreedyGeometry
+import Phase3_0212.C68Drain
+import Phase3_0212.C68Selector
+import Phase3_0212.C68Matcher
+import Phase3_0212.C68Optimal
+import Phase3_0212.CutRayEdges
+import Phase3_0212.CutRayDistance
+import Phase3_0212.ConstructiveCutEscape
+import Phase3_0212.SiblingCoupling
+import Phase3_0212.SiblingDarkGram
+import Phase3_0212.SiblingOrder
+import Phase3_0212.SiblingInteraction
+import Phase3_0212.SiblingBinary
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3656,7 +3676,27 @@ def exportProjectModules : Array Name := #[
   `Phase3_0211.A01FiniteGram,
   `Phase3_0211.A01ActualR249,
   `Phase3_0211.A01FiniteWitness,
-  `Phase3_0211.A01BinaryCalibration
+  `Phase3_0211.A01BinaryCalibration,
+  `Phase3_0212.C45Trail,
+  `Phase3_0212.C45Sweep,
+  `Phase3_0212.C45Parking,
+  `Phase3_0212.C45Level,
+  `Phase3_0212.C45FinitePacket,
+  `Phase3_0212.PaddingDefect,
+  `Phase3_0212.C68Transport,
+  `Phase3_0212.C68GreedyGeometry,
+  `Phase3_0212.C68Drain,
+  `Phase3_0212.C68Selector,
+  `Phase3_0212.C68Matcher,
+  `Phase3_0212.C68Optimal,
+  `Phase3_0212.CutRayEdges,
+  `Phase3_0212.CutRayDistance,
+  `Phase3_0212.ConstructiveCutEscape,
+  `Phase3_0212.SiblingCoupling,
+  `Phase3_0212.SiblingDarkGram,
+  `Phase3_0212.SiblingOrder,
+  `Phase3_0212.SiblingInteraction,
+  `Phase3_0212.SiblingBinary
 ]
 
 def exportKindOf : ConstantInfo → String
