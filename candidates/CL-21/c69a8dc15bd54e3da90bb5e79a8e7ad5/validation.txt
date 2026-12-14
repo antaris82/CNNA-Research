@@ -1,0 +1,23 @@
+Run from a clean checkout of 4731140cac7afaba5fd51cb9c884e2ccc83a0943 or reservation b7903e683d39bbcda5d261f901c6c574354bd9a0, with pinned Lean 4.35.0/Lake on PATH. The reservation adds only the claim event. Place the candidate outside registered libraries.
+
+candidate_dir=../cl21fix/run
+lean --version
+lake --version
+lake build +Phase3_0105.Trace +Phase3_0117.WordBudget +TreeAnalysis.DyadicPrecision
+lake env lean "$candidate_dir/FiniteResponseWordSpan.lean"
+
+cp "$candidate_dir/FiniteResponseWordSpan.lean" "$candidate_dir/AxiomProbe.lean"
+sed -nE 's/^(private )?(theorem|inductive|def) ([A-Za-z0-9_]+).*/\3/p' "$candidate_dir/FiniteResponseWordSpan.lean" |
+while read -r name; do
+  printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$candidate_dir/AxiomProbe.lean"
+done
+printf '\n#print axioms twoPow\n' >> "$candidate_dir/AxiomProbe.lean"
+lake env lean "$candidate_dir/AxiomProbe.lean"
+
+Actual tool versions:
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
+
+Actual results: targeted dependency build exit 0 (969 jobs); isolated file exit 0 (no diagnostics); axiom probe exit 0 (33 candidate declarations, 15 public and 18 private, plus canonical twoPow). Only propext and Quot.sound appeared. Candidate and isolated copied source byte-identical.
+c53974b37435abcd9e1f1f8afe893a68583a96c8787b96c405a06cf762b95358  candidates/CL-21/c69a8dc15bd54e3da90bb5e79a8e7ad5/FiniteResponseWordSpan.lean
+c53974b37435abcd9e1f1f8afe893a68583a96c8787b96c405a06cf762b95358  ../cl21fix/run/FiniteResponseWordSpan.lean
