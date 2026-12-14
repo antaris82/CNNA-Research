@@ -71,3 +71,8 @@ Catalogue review, formal completion and manuscript selection are separate. A rev
 ### Required proof versus open extension (independent review correction)
 
 A task that is necessary to establish an asserted claim is a `required_proof`. A strictly stronger or separate research target expressly excluded from the exact profile may instead be an `open_extension`. In `paper_scope.json` the latter is an explicit revision-bound `extensions` entry with its exact Change List target and a nonempty scope reason. These tasks remain in the Change List, visible in profile status, and are not closed by the classification. They do not block release of the narrower proved theorem. Unclassified links block by default; a stale profile revision, altered target statement, missing task, or direct review correction cannot be exempted. Never classify an analytical assertion within the actual claimed scope as an extension merely to obtain release. Both reviewers must check the distinction. An OPEN target may be documented as research context but cannot be copied into a manuscript as a completed theorem. P45/CL-42, P48/CL-13/CL-13a and P49/CL-45 are the first corrected examples.
+
+
+### Owner-directed cross-paper geometric feedback programme
+
+[GF1–5 research handoff](knowledge/reports/GEOMETRIC_FEEDBACK_CANDIDATES/2026-12-14/REPORT.md) (proposed CL-110–114) connects native Green dipoles/cut-flux, pulled detector feedback, mass-like rate and transport criteria, and conditional weighted geometry deformation. Use D1/D2/C/E rather than assert a new physical theory. Prior Born-weight structure is a foundation of E; actual event counts remain open. No gravitational dynamics or physical mass claimed; explicit comparison assumptions and no-go tests are integral to the programme.
