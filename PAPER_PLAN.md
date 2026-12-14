@@ -41,6 +41,10 @@ Target length is provisional; completeness of the selected proof chain matters m
 
 The historical thread IDs and Claude's v0.17 sections are navigation aids, not the proof dependency graph. Each companion cites A/F0 and a fixed artefact; cross-references do not assert common domains or identical operators.
 
+### Paper E — energy-weighted channel construction chain (owner direction, 2026-12-14)
+
+[From Reversible Response Dynamics to Energy-Weighted Channels: The Boundary of Exclusive Event Formation](knowledge/reports/PAPER_E_ENERGY_WEIGHTED_CHANNELS.md) is the dedicated manuscript-chain draft and registration specification. It connects the actual calibrated two-register response, gain and completeness, normalized energy fractions (explicit analytical endpoints pending exact native binding), rigidity, persistent nonexclusivity, ensemble counterexample, sharp exclusive-shell distance, constructive selection boundaries and the separate finite-list arm construction. Reuse the existing P10/P46/P56–P63/P112 profiles where exact; register missing scopes and proof obligations through the canonical workflow before release. This is not a claim of completed physical detector dynamics, Born statistics, or external review.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
