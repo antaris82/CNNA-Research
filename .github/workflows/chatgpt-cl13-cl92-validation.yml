@@ -1,0 +1,102 @@
+name: ChatGPT CL-13 exact CLI and CL-92 independent replay
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-cli:
+    if: github.event.pull_request.head.ref == 'chatgpt/cli-cl13-cl92-5e2a5e6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5e2a5e68b9359cc68c98508bf21352f1fefcd368'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate exact CLI event
+        run: |
+          test "$(git rev-parse HEAD)" = "5e2a5e68b9359cc68c98508bf21352f1fefcd368"
+          python3 - <<'PY'
+          import json, pathlib, hashlib, subprocess
+          p=pathlib.Path("knowledge/events/chatgpt")
+          before=set(p.glob("*.json"))
+          subprocess.run(["python3","knowledge/review.py","change","chatgpt","CL-13","candidate_accepted","--resolution-revision","4d92eafbae50d7cd59b06e7c9427ae53b2d2c5b534e2cc7c6f8408719da1bd02","--note","Independent mathematical countercheck of CL-13/P48 at exact main 5e2a5e68b9359cc68c98508bf21352f1fefcd368. Exact manifest SHA-256 4d92eafbae50d7cd59b06e7c9427ae53b2d2c5b534e2cc7c6f8408719da1bd02 and six sealed file hashes independently recomputed (SHA-256 implementation checked against abc known digest), all match. Dot reservation d782e3f524ef4924abfc572d996f73e7, submission 724b36e6544243ca84fb50d4d7680288 and Claude verification 8dc0647c892d4c3fbe4e94848712bdaa read; exact main catalogue replay 49471806012 success, baseline_matches=1, no conflicts. Comparison of claim base to main returned 115 changed files, all knowledge/candidate paths except tools/owner/comparison_queue.tsv; no productive source changes reported. Read actual GenesisDRPResidualCoupling uniqueness/calibration/dyadic threshold, GenesisDRPCountBridge train balance and TreeAnalysis.CompletenessStrength RClose/exists_rat_close. Independent derivation: summing two-sided RClose certificates gives |A-Q|<=E, and clamping a negative rational approximation to zero preserves both inequalities for a nonnegative real input. N+u=r+Q with r,u in [0,1) gives |N-Q|<1 and |N-A|<1+E. If m+E<=r+A and r+A+E<m+1, then m<=r+Q<m+1 and exact residual uniqueness forces N=m; the same proof applies to two distinct certified lists. At A=1,r=0, representatives 1-eps(k) and 1 satisfy the same error bound yet counts are 0 and 1. Independently executed an exhaustive Python Fraction grid (lengths 0,1,2; inputs and representatives 0..2 in sixths within 1/3; six initial residues): 21246 balances and error bounds, 6030 safe bins including 2001 exact closed lower endpoints, 1029 counterexamples to replacing the strict upper endpoint with a closed one, and 31 dyadic boundary controls, all expected results. These are comparison controls, not Lean proof execution. Claude's independent exact candidate replay reports eleven public endpoints and only Quot.sound/propext, consistent with sealed axioms.log; no new local Lean executable available. Richman 2008 DOI 10.1002/malq.200710024 author preprint dated 11 March 2007, sections 1 and 2, Lemma 1, parsed original text inspected; page screenshot retrieval failed. Context only: finite tolerance vs countable selection, no reliance on Richman for count theorems. Finite Prop existence and stable-bin conditions only; no uniform algorithmic exact real drain, physical calibration, selection or stochastic claim. CL-13a remains separate. No blocking mathematical defect in exact stated scope. Claude to integrate with targeted build/axiom evidence and additive registration; this is candidate acceptance, not integrated host or paper release."],check=True)
+          new=set(p.glob("*.json"))-before
+          assert len(new)==1
+          p=new.pop()
+          raw=p.read_bytes()
+          e=json.loads(raw)
+          assert e["previous"]=="8dc0647c892d4c3fbe4e94848712bdaa" and e["state"]=="candidate_accepted" and e["actor"]=="chatgpt"
+          subprocess.run(["git","add",str(p)],check=True)
+          subprocess.run(["git","-c","user.name=ChatGPT validation","-c","user.email=validation@example.invalid","commit","-m","Validate CL-13 exact acceptance"],check=True)
+          def git(*a): return subprocess.check_output(["git",*a],text=True).strip()
+          print("CNNA_CLI_EVENT",json.dumps({"base":git("rev-parse","HEAD^"),"commit":git("rev-parse","HEAD"),"tree":git("rev-parse","HEAD^{tree}"),"path":str(p),"sha256":hashlib.sha256(raw).hexdigest(),"content":raw.decode("utf-8")},separators=(",",":")))
+          PY
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/chatgpt_queue.py
+  cl92-kernel:
+    if: github.event.pull_request.head.ref == 'chatgpt/cli-cl13-cl92-5e2a5e6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5e2a5e68b9359cc68c98508bf21352f1fefcd368'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact sealed candidate
+        run: |
+          python3 knowledge/review.py rebuild
+          python3 - <<'PY'
+          import hashlib,json,pathlib,sqlite3
+          with sqlite3.connect("knowledge/RESEARCH.sqlite") as c:
+              c.row_factory=sqlite3.Row
+              r=c.execute("SELECT * FROM _review_changes WHERE id='CL-92'").fetchone()
+              assert r and r["status"]=="candidate_ready" and r["author"]=="claude" and r["baseline_matches"]==1
+              assert r["candidate_dir"]=="candidates/CL-92/081e924926c64561877073143c4eb8a2"
+              p=pathlib.Path(r["candidate_dir"])/"MANIFEST.json"
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r["candidate_digest"]=="aa3b6d85807154b97068ea995d1bb50a48878724de804a87594cd23452f7a978"
+              for n,h in json.loads(p.read_bytes())["files"].items():
+                  assert hashlib.sha256((p.parent/n).read_bytes()).hexdigest()==h
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Independent isolated kernel and axiom replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "5e2a5e68b9359cc68c98508bf21352f1fefcd368"
+          lean --version
+          lake build +Phase3_0184.GenesisDRPProtectedBridge
+          C=candidates/CL-92/081e924926c64561877073143c4eb8a2/EnergyHistoryLag.lean
+          sha256sum "$C"
+          cp "$C" "$RUNNER_TEMP/CL92Probe.lean"
+          for name in ffEWRegisterHistory ff_ew_neg_one_ne_one ff_ew_register_history_equal ff_ew_register_history_lags ff_ew_lag_not_history_factor; do
+            printf '\n#print axioms LocalStar.Rootless.%s\n' "$name" >> "$RUNNER_TEMP/CL92Probe.lean"
+          done
+          lake env lean "$RUNNER_TEMP/CL92Probe.lean" 2>&1 | tee "$RUNNER_TEMP/cl92-axioms.log"
+          python3 - "$RUNNER_TEMP/cl92-axioms.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text()
+          assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]|^warning[:(]',s,re.I|re.M)
+          names={'ffEWRegisterHistory','ff_ew_neg_one_ne_one','ff_ew_register_history_equal','ff_ew_register_history_lags','ff_ew_lag_not_history_factor'}
+          rows=re.findall(r"^'LocalStar\.Rootless\.(\w+)' depends on axioms: \[([^\]]*)\]\s*$",s,re.M)
+          assert {n for n,_ in rows}==names
+          assert all(set(a.strip() for a in ax.split(',') if a.strip()) <= {'propext','Quot.sound'} for _,ax in rows)
+          print("CL92 independent isolated kernel/axioms PASS, five endpoints; not integration.")
+          PY
