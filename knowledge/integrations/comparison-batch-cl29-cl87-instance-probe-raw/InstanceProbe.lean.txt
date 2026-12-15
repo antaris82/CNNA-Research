@@ -1,0 +1,16 @@
+import Lean
+import Bridge.InverseHaar.OmegaRealExamples
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    let s := n.toString
+    if (s.splitOn "InverseHaar.inst").length > 1 && !((s.splitOn "._proof").length > 1) then
+      let mod := (env.getModuleIdxFor? n).map (fun i => env.header.moduleNames[i.toNat]!)
+      let axs ← Lean.collectAxioms n
+      out := out.push s!"{s}\t{mod}\t{axs.toList}"
+  for l in out.qsort (· < ·) do IO.println l
+#print axioms CNNAComparison.InverseHaar.instFactLeENNRealOfNat_bridge
+#print axioms CNNAComparison.InverseHaar.instFintypeChild_bridge
+#print axioms CNNAComparison.InverseHaar.instFintypeChild_bridge_1
