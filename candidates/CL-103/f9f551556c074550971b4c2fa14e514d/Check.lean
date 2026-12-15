@@ -1,0 +1,30 @@
+import C103Ledger
+
+#print axioms LocalStar.Rootless.c103_enum_depth
+#print axioms LocalStar.Rootless.c103_full_collective_zero
+#print axioms LocalStar.Rootless.c103_chart_translate
+#print axioms LocalStar.Rootless.c103_full_resolution
+#print axioms LocalStar.Rootless.c103_actual_cut_effects
+#print axioms LocalStar.Rootless.c103_deficit
+#print axioms LocalStar.Rootless.c103_scale_inverse_square_poly
+#print axioms LocalStar.Rootless.c103_scale_collective_poly
+#print axioms LocalStar.Rootless.c103_actual_chart_zero_row
+#print axioms LocalStar.Rootless.c103_list_count_q
+#print axioms LocalStar.Rootless.c103_actual_chart_zero_coefficients
+#print axioms LocalStar.Rootless.c103_scaled_sibling_contrast
+#print axioms LocalStar.Rootless.c103_scaled_sibling_collective
+#print axioms LocalStar.Rootless.c103_r249_full_read_energy
+#print axioms LocalStar.Rootless.c103_sibling_chart_exterior_read
+#print axioms LocalStar.Rootless.c103_omitted_scale
+#print axioms LocalStar.Rootless.c103_omitted_scaled_cut_on_sibling
+#print axioms LocalStar.Rootless.c103_weight_nonneg
+#print axioms LocalStar.Rootless.c103_weight_sum
+#print axioms LocalStar.Rootless.c103_collective_inner
+#print axioms LocalStar.Rootless.c103_collective_outer
+#print axioms LocalStar.Rootless.c103_collective_energy
+#print axioms LocalStar.Rootless.c103_singleton_effect
+#print axioms LocalStar.Rootless.c103_proper_effect_collective
+#print axioms LocalStar.Rootless.c103_effect_contrast
+#print axioms LocalStar.Rootless.c103ScaledCuts
+#print axioms LocalStar.Rootless.c103Effects
+#print axioms LocalStar.Rootless.c103Weight

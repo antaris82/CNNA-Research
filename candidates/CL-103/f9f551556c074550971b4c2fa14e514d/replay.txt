@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = 88ced57ca843661d2501541a4e89548e65488737
+git rev-parse HEAD
+lake env lean --version
+lake build +Phase3_0203.FoilSiblingChartEnergy +Phase3_0200.FoilRegionalNative >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in C103Gram C103Frame C103Ledger; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+a=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+assert set(a)==expected, (set(a),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for name,axs in a.items():
+    assert set(s.strip() for s in axs.split(',') if s.strip()) <= {'propext','Quot.sound'}, (name,axs)
+print(f'{len(a)} public endpoint axiom probes: native axioms only')
+PY
+python3 "$candidate/countercheck.py"
