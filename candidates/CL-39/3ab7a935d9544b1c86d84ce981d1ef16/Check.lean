@@ -1,0 +1,23 @@
+import HolonomyCarrier
+
+#print axioms CNNAComparison.holonomyExternalEdge
+#print axioms CNNAComparison.holonomy_external_edge_injective
+#print axioms CNNAComparison.holonomy_reference_edges
+#print axioms CNNAComparison.holonomy_reference_orthogonal
+#print axioms CNNAComparison.holonomy_marked_frame_with_actual_reference
+#print axioms CNNAComparison.holonomyPhase
+#print axioms CNNAComparison.holonomy_phase_normSq
+#print axioms CNNAComparison.holonomyPhaseTransport
+#print axioms CNNAComparison.holonomy_transport_commutes_J
+#print axioms CNNAComparison.holonomy_transport_fixed_reference
+#print axioms CNNAComparison.holonomyBalancedPacket
+#print axioms CNNAComparison.holonomyPacketPair
+#print axioms CNNAComparison.holonomy_balanced_pair_formula
+#print axioms CNNAComparison.holonomy_relative_contrast
+#print axioms CNNAComparison.holonomy_relative_contrast_pos
+#print axioms CNNAComparison.holonomyComplexChart
+#print axioms CNNAComparison.holonomy_chart_pair
+#print axioms CNNAComparison.holonomy_chart_injective
+#print axioms CNNAComparison.holonomy_phase_moves
+#print axioms CNNAComparison.holonomy_native_active_coordinates
+#print axioms CNNAComparison.holonomy_marked_relative_contrast

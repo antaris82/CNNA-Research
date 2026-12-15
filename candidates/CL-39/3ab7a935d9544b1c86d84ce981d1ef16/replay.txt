@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = f1bb7c513b2b7aa1d8308a12d3f6b9b98323bb32
+git rev-parse HEAD
+cd "$(git rev-parse --show-toplevel)/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+lake env lean --version
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+lake build +Bridge.RealEvaluation +Bridge.FiniteIndexPort +Rootless_Global.G656HaarMarkedHolonomyFrame \
+  +Rootless_Global.G689HaarHolonomyEndpoint +Rootless_Global.G593HaarFiniteEdgeProjection \
+  +Mathlib.Analysis.InnerProductSpace.l2Space +Mathlib.Analysis.SpecialFunctions.Sqrt >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in HolonomyReference HolonomyContrast HolonomyCarrier; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean "$candidate/Check.lean" >"$out/axioms.log"
+echo "Public endpoint axiom probes: exit 0"
+python3 "$candidate/exact_control.py"
