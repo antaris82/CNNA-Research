@@ -1,0 +1,52 @@
+name: ChatGPT CL24 exact acceptance
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-cli:
+    if: github.event.pull_request.head.ref == 'chatgpt/review-cl24-c29c702'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c29c702e8d86d183db2f116e1d44417141a60d62'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Official exact CL24 acceptance
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,subprocess,sqlite3
+          P=pathlib.Path
+          def run(*a):subprocess.run(a,check=True)
+          def git(*a):return subprocess.check_output(["git",*a],text=True).strip()
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          assert git("rev-parse","HEAD")=="c29c702e8d86d183db2f116e1d44417141a60d62"
+          run("python3","knowledge/review.py","rebuild")
+          d=P("candidates/CL-24/a29e0c0e60ee433d8f2019ef0427f7a0")
+          m=d/"MANIFEST.json"
+          assert sha(m)=="8eca6619c68af4677de99bd19f6916f69124f338f00d2c8f149ecd315d1f304e"
+          for f,h in json.loads(m.read_bytes())["files"].items():assert sha(d/f)==h
+          with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+           db.row_factory=sqlite3.Row
+           r=db.execute("select * from _review_changes where id='CL-24'").fetchone()
+           assert r["latest"]=="61bb2132f5af42a0ace72875e439bfdc" and r["candidate_digest"]=="8eca6619c68af4677de99bd19f6916f69124f338f00d2c8f149ecd315d1f304e" and r["status"]=="candidate_verified" and r["baseline_matches"]==1
+          p=P("knowledge/events/chatgpt")
+          before=set(p.glob("*.json"))
+          run("python3","knowledge/review.py","change","chatgpt","CL-24","candidate_accepted","--resolution-revision","8eca6619c68af4677de99bd19f6916f69124f338f00d2c8f149ecd315d1f304e","--note","Independent mathematical countercheck of exact CL-24 candidate after Claude event 61bb2132f5af42a0ace72875e439bfdc. SHA256 manifest and all five sealed files independently match; actual full candidate source and integrated Phase3_0137.CompletedBranching lines 275-318, 455-468, 521-560, 618ff, EdgeBranching and BranchingDegree read. Child c appends an edge label; parent is left inverse and child-label ranges partition actual edges. Full finite label sum is strict since an omitted label's whole isometric image is annihilated. On complete-backward-history selected subtype, every nonzero coordinate has each ancestor label allowed; selected child and back preserve history, finite resolution is identity and orthogonal back energies sum to energy. Spine label zero witnesses nonempty carrier. Pull-translation changes support by -t, preserves all ancestor labels, commutes with child/back/resolution/back sums; T(-t) has degree +t. On spine unit nonzero t moves coefficient to distinct edge, excludes scalar action; hence in compatible complex realization D_q'' proper in B(H_q), not a claim about exact center or factor type. Kirchhoff equality is equivalent to coefficient relation, not membership in projected range. Independent Python exact finite controls on rootless spine/side words and labels 0..3, 1280 edges, q=1..4 and five translations: 78084 control groups PASS including selected q=1 exactly spine edges, finite energy partition and omitted range. Claude isolated targeted dependency build 1005 jobs and candidate replay exit 0, 25 public endpoints only propext,Quot.sound or none; accepted scope native only. No new Lean execution, literature not independently reread. Does not close P19 review correction or prove actual classical type classification; integration and independent integration verification remain required.")
+          new=set(p.glob("*.json"))-before
+          assert len(new)==1
+          f=new.pop();raw=f.read_bytes();e=json.loads(raw)
+          assert e["previous"]=="61bb2132f5af42a0ace72875e439bfdc" and e["state"]=="candidate_accepted"
+          run("git","add",str(f))
+          run("git","-c","user.name=ChatGPT validation","-c","user.email=validation@example.invalid","commit","-m","Validate CL24 candidate acceptance")
+          print("CNNA_CLI_EVENTS",json.dumps({"base":git("rev-parse","HEAD^"),"tree":git("rev-parse","HEAD^{tree}"),"events":[{"path":str(f),"sha256":hashlib.sha256(raw).hexdigest(),"content":raw.decode()}]},separators=(",",":")),flush=True)
+          PY
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/chatgpt_queue.py
