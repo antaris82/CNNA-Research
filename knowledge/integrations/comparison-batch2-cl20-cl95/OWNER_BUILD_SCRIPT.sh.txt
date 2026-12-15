@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Owner-host integration build for comparison batch 2 (CL-20, CL-21a, CL-21b, CL-33, CL-39, CL-47, CL-55,
+# CL-58, CL-65, CL-75, CL-76, CL-86, CL-95; 55 Bridge modules). Run from the root of the clone:
+#   bash COMPARISON_BATCH2_INTEGRATION_BUILD.sh
+# Writes ~/comparison_batch2_integration_logs.tar.gz. Checks out the integration commit detached, builds,
+# dumps the axioms of every non-internal constant of the 55 new modules (no name list, so no guessing of
+# auto-generated instance names) and returns to main. Changes no tracked file.
+set -u
+EXPECT=9474661778e77c31347afb548b6fbd01127a3abd
+OUTD="$HOME/comparison_batch2_integration_logs"; rm -rf "$OUTD"; mkdir -p "$OUTD"
+REPO="$(pwd)"
+{ git fetch -q origin integration/comparison-batch-2 && git checkout -q --detach $EXPECT
+  echo "HEAD=$(git rev-parse HEAD) expected=$EXPECT"; echo "porcelain:"; git status --porcelain | head -5
+  lean --version; lake --version; } > "$OUTD/00_checkout.log" 2>&1
+( lake build +ConsolidatedR73.HilbertBridges +Phase3_0006.ChainHilbert +Phase3_0054.GlobalProjectorMap +Phase3_0059.AmbientShiftLaws +Phase3_0093.DynamicSchur +Phase3_0098.GreenInformation +Phase3_0099.ActionContinuant +Phase3_0100.GlobalCommutant +Phase3_0117.FiniteResponseWordSpan +Phase3_0117.WordBudget +Phase3_0151.SideChildHidden +Phase3_0152.PrimitiveSeedTotality +Phase3_0154.ExteriorPackets +Phase3_0181.GenesisComplementReconstruction +Phase3_0182.GenesisCofinalComplements +Phase3_0182.GenesisPrimitiveHistoryCapacity +Phase3_0202.FoilMultiChannelSpectrum +Phase3_0203.FoilSiblingChartEnergy +Rootless_Ends.H1e5aBackwardRaySimple +Rootless_Global.G557HaarCompletionModuleLaws +Rootless_Global.G656HaarMarkedHolonomyFrame +Rootless_Global.G689HaarHolonomyEndpoint +Rootless_Global.G704HaarPointFormBound +Rootless_Global.G730HaarWordRotationObstruction +Rootless_Global.G731HaarRotationIntertwining; echo "exit=$?" ) > "$OUTD/01_native_build.log" 2>&1
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+( lake exe cache get; echo "exit=$?" ) > "$OUTD/02_mathlib_cache.log" 2>&1
+( lake build +Bridge.SectorIndependence.SectorIndependence +Bridge.ResponseSkew.FiniteResponseSkew +Bridge.ResponseSkew.GlobalJNonmembership +Bridge.StableWordBudget.StableWordBudget +Bridge.FixedRayCapacity.FixedRayCapacity +Bridge.Holonomy.HolonomyCarrier +Bridge.Holonomy.HolonomyContrast +Bridge.Holonomy.HolonomyReference +Bridge.HistoryPrefix.HistoryAndPrefix +Bridge.StrongClosure.BoundedPlaneTrotter +Bridge.StrongClosure.BoundedThreePlaneExtension +Bridge.StrongClosure.BoundedWedgeExtension +Bridge.StrongClosure.NativeHaarInfiniteCarrier +Bridge.StrongClosure.NativeOrbitWedgeControl +Bridge.StrongClosure.NativeOrbitWedgeDense +Bridge.StrongClosure.NativeStrongClosure +Bridge.StrongClosure.NativeStrongClosureLower +Bridge.StrongClosure.NativeTernarySO3 +Bridge.StrongClosure.PrimitiveActualThreePlane +Bridge.StrongClosure.PrimitiveCircleDensity +Bridge.StrongClosure.PrimitiveControlClosure +Bridge.StrongClosure.PrimitiveFiniteFrames +Bridge.StrongClosure.PrimitiveInvolutionWords +Bridge.StrongClosure.PrimitiveNativeComparison +Bridge.StrongClosure.PrimitiveNativeNormCircle +Bridge.StrongClosure.PrimitiveNormCircle +Bridge.StrongClosure.PrimitiveOrbitDense +Bridge.StrongClosure.PrimitivePlaneAction +Bridge.StrongClosure.PrimitivePlaneClosure +Bridge.StrongClosure.PrimitivePlaneExponential +Bridge.StrongClosure.PrimitiveStrongTopology +Bridge.StrongClosure.PrimitiveThreeGeneratorSpan +Bridge.StrongClosure.PrimitiveThreeModeSeed +Bridge.StrongClosure.ResponseEulerFactor +Bridge.StrongClosure.ResponseFrameLift +Bridge.StrongClosure.ResponseFrameUniqueness +Bridge.StrongClosure.ResponseFrameUnitary +Bridge.StrongClosure.ResponseMirrorPairControl +Bridge.StrongClosure.ResponseProbeTopology +Bridge.StrongClosure.ResponseWedgeGrowth +Bridge.MarkedForm.ActualMarkedResponse +Bridge.MarkedForm.MarkedFormStabilizer +Bridge.MarkedForm.MarkedResponseTransport +Bridge.ContinuantResonance.ContinuantResonance +Bridge.DynamicSchur.DynamicSchurBridge +Bridge.AdaptiveCut.AdaptiveOptimum +Bridge.PairDefect.FiniteShiftDefect +Bridge.PairDefect.OmegaPairDefect +Bridge.PairDefect.OmegaPairHilbert +Bridge.PairDefect.OmegaRealCarrier +Bridge.SiblingBeat.ActualSiblingBoundary +Bridge.SiblingBeat.ActualSiblingList +Bridge.SiblingBeat.ActualSiblingPair +Bridge.SiblingBeat.SiblingBeat +Bridge.SiblingBeat.SiblingSpectrumEvaluation; echo "exit=$?" ) > "$OUTD/03_bridge_integration_build.log" 2>&1
+P="$(mktemp -d)/AxiomDump.lean"
+cat > "$P" <<'LEAN'
+import Lean
+import Bridge.SectorIndependence.SectorIndependence
+import Bridge.ResponseSkew.FiniteResponseSkew
+import Bridge.ResponseSkew.GlobalJNonmembership
+import Bridge.StableWordBudget.StableWordBudget
+import Bridge.FixedRayCapacity.FixedRayCapacity
+import Bridge.Holonomy.HolonomyCarrier
+import Bridge.Holonomy.HolonomyContrast
+import Bridge.Holonomy.HolonomyReference
+import Bridge.HistoryPrefix.HistoryAndPrefix
+import Bridge.StrongClosure.BoundedPlaneTrotter
+import Bridge.StrongClosure.BoundedThreePlaneExtension
+import Bridge.StrongClosure.BoundedWedgeExtension
+import Bridge.StrongClosure.NativeHaarInfiniteCarrier
+import Bridge.StrongClosure.NativeOrbitWedgeControl
+import Bridge.StrongClosure.NativeOrbitWedgeDense
+import Bridge.StrongClosure.NativeStrongClosure
+import Bridge.StrongClosure.NativeStrongClosureLower
+import Bridge.StrongClosure.NativeTernarySO3
+import Bridge.StrongClosure.PrimitiveActualThreePlane
+import Bridge.StrongClosure.PrimitiveCircleDensity
+import Bridge.StrongClosure.PrimitiveControlClosure
+import Bridge.StrongClosure.PrimitiveFiniteFrames
+import Bridge.StrongClosure.PrimitiveInvolutionWords
+import Bridge.StrongClosure.PrimitiveNativeComparison
+import Bridge.StrongClosure.PrimitiveNativeNormCircle
+import Bridge.StrongClosure.PrimitiveNormCircle
+import Bridge.StrongClosure.PrimitiveOrbitDense
+import Bridge.StrongClosure.PrimitivePlaneAction
+import Bridge.StrongClosure.PrimitivePlaneClosure
+import Bridge.StrongClosure.PrimitivePlaneExponential
+import Bridge.StrongClosure.PrimitiveStrongTopology
+import Bridge.StrongClosure.PrimitiveThreeGeneratorSpan
+import Bridge.StrongClosure.PrimitiveThreeModeSeed
+import Bridge.StrongClosure.ResponseEulerFactor
+import Bridge.StrongClosure.ResponseFrameLift
+import Bridge.StrongClosure.ResponseFrameUniqueness
+import Bridge.StrongClosure.ResponseFrameUnitary
+import Bridge.StrongClosure.ResponseMirrorPairControl
+import Bridge.StrongClosure.ResponseProbeTopology
+import Bridge.StrongClosure.ResponseWedgeGrowth
+import Bridge.MarkedForm.ActualMarkedResponse
+import Bridge.MarkedForm.MarkedFormStabilizer
+import Bridge.MarkedForm.MarkedResponseTransport
+import Bridge.ContinuantResonance.ContinuantResonance
+import Bridge.DynamicSchur.DynamicSchurBridge
+import Bridge.AdaptiveCut.AdaptiveOptimum
+import Bridge.PairDefect.FiniteShiftDefect
+import Bridge.PairDefect.OmegaPairDefect
+import Bridge.PairDefect.OmegaPairHilbert
+import Bridge.PairDefect.OmegaRealCarrier
+import Bridge.SiblingBeat.ActualSiblingBoundary
+import Bridge.SiblingBeat.ActualSiblingList
+import Bridge.SiblingBeat.ActualSiblingPair
+import Bridge.SiblingBeat.SiblingBeat
+import Bridge.SiblingBeat.SiblingSpectrumEvaluation
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Bridge.SectorIndependence.SectorIndependence, `Bridge.ResponseSkew.FiniteResponseSkew, `Bridge.ResponseSkew.GlobalJNonmembership, `Bridge.StableWordBudget.StableWordBudget, `Bridge.FixedRayCapacity.FixedRayCapacity, `Bridge.Holonomy.HolonomyCarrier, `Bridge.Holonomy.HolonomyContrast, `Bridge.Holonomy.HolonomyReference, `Bridge.HistoryPrefix.HistoryAndPrefix, `Bridge.StrongClosure.BoundedPlaneTrotter, `Bridge.StrongClosure.BoundedThreePlaneExtension, `Bridge.StrongClosure.BoundedWedgeExtension, `Bridge.StrongClosure.NativeHaarInfiniteCarrier, `Bridge.StrongClosure.NativeOrbitWedgeControl, `Bridge.StrongClosure.NativeOrbitWedgeDense, `Bridge.StrongClosure.NativeStrongClosure, `Bridge.StrongClosure.NativeStrongClosureLower, `Bridge.StrongClosure.NativeTernarySO3, `Bridge.StrongClosure.PrimitiveActualThreePlane, `Bridge.StrongClosure.PrimitiveCircleDensity, `Bridge.StrongClosure.PrimitiveControlClosure, `Bridge.StrongClosure.PrimitiveFiniteFrames, `Bridge.StrongClosure.PrimitiveInvolutionWords, `Bridge.StrongClosure.PrimitiveNativeComparison, `Bridge.StrongClosure.PrimitiveNativeNormCircle, `Bridge.StrongClosure.PrimitiveNormCircle, `Bridge.StrongClosure.PrimitiveOrbitDense, `Bridge.StrongClosure.PrimitivePlaneAction, `Bridge.StrongClosure.PrimitivePlaneClosure, `Bridge.StrongClosure.PrimitivePlaneExponential, `Bridge.StrongClosure.PrimitiveStrongTopology, `Bridge.StrongClosure.PrimitiveThreeGeneratorSpan, `Bridge.StrongClosure.PrimitiveThreeModeSeed, `Bridge.StrongClosure.ResponseEulerFactor, `Bridge.StrongClosure.ResponseFrameLift, `Bridge.StrongClosure.ResponseFrameUniqueness, `Bridge.StrongClosure.ResponseFrameUnitary, `Bridge.StrongClosure.ResponseMirrorPairControl, `Bridge.StrongClosure.ResponseProbeTopology, `Bridge.StrongClosure.ResponseWedgeGrowth, `Bridge.MarkedForm.ActualMarkedResponse, `Bridge.MarkedForm.MarkedFormStabilizer, `Bridge.MarkedForm.MarkedResponseTransport, `Bridge.ContinuantResonance.ContinuantResonance, `Bridge.DynamicSchur.DynamicSchurBridge, `Bridge.AdaptiveCut.AdaptiveOptimum, `Bridge.PairDefect.FiniteShiftDefect, `Bridge.PairDefect.OmegaPairDefect, `Bridge.PairDefect.OmegaPairHilbert, `Bridge.PairDefect.OmegaRealCarrier, `Bridge.SiblingBeat.ActualSiblingBoundary, `Bridge.SiblingBeat.ActualSiblingList, `Bridge.SiblingBeat.ActualSiblingPair, `Bridge.SiblingBeat.SiblingBeat, `Bridge.SiblingBeat.SiblingSpectrumEvaluation]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m && !n.isInternal then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
+LEAN
+cp "$P" "$OUTD/AxiomDump.lean.txt"
+( lake env lean "$P"; echo "exit=$?" ) > "$OUTD/04_axiom_dump.log" 2>&1
+cd "$REPO"
+( git ls-tree -r HEAD --name-only | grep '^CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/' | grep -E '/(SectorIndependence|ResponseSkew|StableWordBudget|FixedRayCapacity|Holonomy|HistoryPrefix|StrongClosure|MarkedForm|ContinuantResonance|DynamicSchur|AdaptiveCut|PairDefect|SiblingBeat)/' | xargs sha256sum ) > "$OUTD/05_source_hashes.txt"
+git checkout -q main 2>/dev/null || true
+tar -czf "$HOME/comparison_batch2_integration_logs.tar.gz" -C "$HOME" comparison_batch2_integration_logs
+echo "Fertig. Bitte schicke ~/comparison_batch2_integration_logs.tar.gz"
+grep -h "exit=" "$OUTD"/0*.log
+grep -h "^COUNT" "$OUTD/04_axiom_dump.log"
