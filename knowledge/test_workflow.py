@@ -153,6 +153,82 @@ class WorkflowTests(unittest.TestCase):
                 c.close()
             finally:review.CONFLICT_REPAIRS=old
 
+    def test_followup_scope_extension_replay(self):
+        # The original creation event remains immutable; an addition shares
+        # the ordinary change predecessor, and cannot change state/claim/scope
+        # of an already claimed or sealed task.
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td, patch.object(review,'CONFLICT_REPAIRS',Path(td)):
+            parent=dict(id='a'*32,type='change',actor='claude',state='in_progress',
+                        change_id='CL-1',note='Parent claim',previous=None,
+                        base_commit='a'*40,claim_baseline='a'*64)
+            child=dict(id='b'*32,type='followup_change',actor='claude',state='open',
+                       change_id='CL-1',note='Original comparison obligation',
+                       previous=parent['id'],claim_id=parent['id'],blocking=False)
+            cid='CR-claude-'+child['id']
+            add=dict(id='c'*32,type='change',actor='chatgpt',state='open',
+                     change_id=cid,note='Additional weak limit',previous=child['id'],
+                     scope_extension_reason='Owner requests additional scope')
+            def replay(*events):
+                with sqlite3.connect(':memory:') as db:
+                    db.row_factory=sqlite3.Row
+                    db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                    db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','Parent')")
+                    review.replay(db,{},{e['id']:e for e in (parent,child)+events})
+                    row=dict(db.execute('SELECT * FROM _review_changes WHERE id=?',(cid,)).fetchone())
+                    original=json.loads(db.execute('SELECT payload FROM _review_events WHERE id=?',(child['id'],)).fetchone()[0])
+                    conflicts=db.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0]
+                    return row,original,conflicts
+            row,original,conflicts=replay(add)
+            self.assertEqual(original,child)
+            self.assertEqual(conflicts,0)
+            self.assertEqual((row['status'],row['latest'],row['parent_id'],row['blocking']),
+                             ('open',add['id'],'CL-1',0))
+            self.assertIsNone(row['claim_id'])
+            self.assertTrue(row['description'].startswith(child['note']))
+            self.assertIn(add['note'],row['description'])
+            add2=dict(add,id='d'*32,actor='claude',previous=add['id'],note='Additional energy measure')
+            row,_,_=replay(add,add2)
+            self.assertIn(add['note'],row['description'])
+            self.assertTrue(row['description'].endswith(add2['note']))
+            claim=dict(id='e'*32,type='change',actor='dot',state='in_progress',
+                       change_id=cid,note='Claim',previous=add2['id'],
+                       worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
+            row,_,_=replay(add,add2,claim)
+            self.assertEqual(row['status'],'in_progress')
+            self.assertIn(add2['note'],row['description'])
+            with self.assertRaisesRegex(ValueError,'never-claimed'):
+                replay(add,add2,claim,dict(add,id='f'*32,previous=claim['id']))
+            for bad in (dict(add,state='closed'),dict(add,actor='dot'),
+                        dict(add,resolution_revision='a'*64),
+                        dict(add,scope_extension_reason=''),dict(add,note=''),
+                        dict(add,change_id='CL-1',previous=child['id'])):
+                with self.assertRaises(ValueError):replay(bad)
+            # Concurrent claim and extension are competing siblings, never
+            # silently rebased. The original follow-up still exists.
+            concurrent=dict(claim,previous=child['id'])
+            row,original,conflicts=replay(add,concurrent)
+            self.assertEqual((row['status'],conflicts),('conflict',1))
+            self.assertEqual(original,child)
+
+    def test_followup_scope_extension_cli(self):
+        from unittest.mock import patch
+        import sys
+        with tempfile.TemporaryDirectory() as td:
+            db=Path(td)/'queue.sqlite'
+            cid='CR-claude-'+'a'*32
+            with sqlite3.connect(db) as c:
+                c.execute('CREATE TABLE _review_changes(id,status,parent_id,latest,description,note)')
+                c.execute('INSERT INTO _review_changes VALUES (?,?,?,?,?,?)',
+                          (cid,'open','CL-1','a'*32,'Original','Original'))
+            with patch.multiple(review,DB=db,rebuild=lambda:None), patch.object(review,'emit') as emit:
+                with patch.object(sys,'argv',['review.py','extend-followup','chatgpt',cid,
+                                              '--note','Extra target','--reason','Owner request']):
+                    review.main()
+                self.assertEqual(emit.call_args.args[0],
+                    dict(type='change',actor='chatgpt',change_id=cid,state='open',
+                         note='Extra target',previous='a'*32,scope_extension_reason='Owner request'))
+
     def test_erratum_append_only(self):
         # Owner decision 2026-12-14: a published note is corrected by an append-only erratum of
         # the original actor; the original event stays unchanged and visible.
