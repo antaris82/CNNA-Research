@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Follow-up probe for COMPARISON_BATCH_INTEGRATION_BUILD.sh (integration commit 35bb12ab).
+# The first run failed only because three auto-generated names of anonymous `local instance`s were
+# taken from the flat candidate modules (suffix _omegaReal...); after integration Lean 4.35 derives
+# the suffix from the module root (`Bridge` -> _bridge, _bridge_1). This probe lists every
+# auto-named instance of CNNAComparison.InverseHaar with its module and axioms, and prints axioms
+# for the predicted names. No build (uses the oleans of the previous run), no tracked file changed.
+# Usage, from the root of the clone:  bash COMPARISON_BATCH_INSTANCE_PROBE.sh
+set -u
+EXPECT=35bb12ab51a00090812cade13c71fc30998b6f7c
+OUTD="$HOME/comparison_batch_instance_probe"; rm -rf "$OUTD"; mkdir -p "$OUTD"
+REPO="$(pwd)"
+{ git fetch -q origin integration/cl29-cl32-cl94-comparison && git checkout -q --detach $EXPECT
+  echo "HEAD=$(git rev-parse HEAD) expected=$EXPECT"; lean --version; } > "$OUTD/00_checkout.log" 2>&1
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+P="$(mktemp -d)/InstanceProbe.lean"
+cat > "$P" <<'LEAN'
+import Lean
+import Bridge.InverseHaar.OmegaRealExamples
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    let s := n.toString
+    if (s.splitOn "InverseHaar.inst").length > 1 && !((s.splitOn "._proof").length > 1) then
+      let mod := (env.getModuleIdxFor? n).map (fun i => env.header.moduleNames[i.toNat]!)
+      let axs ← Lean.collectAxioms n
+      out := out.push s!"{s}\t{mod}\t{axs.toList}"
+  for l in out.qsort (· < ·) do IO.println l
+#print axioms CNNAComparison.InverseHaar.instFactLeENNRealOfNat_bridge
+#print axioms CNNAComparison.InverseHaar.instFintypeChild_bridge
+#print axioms CNNAComparison.InverseHaar.instFintypeChild_bridge_1
+LEAN
+cp "$P" "$OUTD/InstanceProbe.lean.txt"
+( lake env lean "$P"; echo "exit=$?" ) > "$OUTD/01_instance_probe.log" 2>&1
+cd "$REPO"; git checkout -q main 2>/dev/null || true
+tar -czf "$HOME/comparison_batch_instance_probe.tar.gz" -C "$HOME" comparison_batch_instance_probe
+cat "$OUTD/01_instance_probe.log"
+echo "Fertig. Bitte schicke ~/comparison_batch_instance_probe.tar.gz (oder die Ausgabe oben)."

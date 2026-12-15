@@ -1,0 +1,2937 @@
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CriticalCounting/DiagonalCounting.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CriticalCounting/DiagonalCounting.lean
+new file mode 100644
+index 0000000..4c82f2e
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CriticalCounting/DiagonalCounting.lean
+@@ -0,0 +1,315 @@
++import Rootless_Global.G698HaarCriticalCounting
++import Bridge.NumberEvaluation
++import Mathlib.Topology.Algebra.Order.LiminfLimsup
++import Mathlib.Analysis.SpecificLimits.Normed
++-- CL-29 (claim 4d77472615674a8f8eaaf5318248e589): accepted candidate DiagonalCounting.lean, body verbatim; integrated as comparison module Bridge.CriticalCounting.DiagonalCounting.
++-- No import line was renamed (single-file candidate); all other lines are unchanged.
++
++open Filter Topology
++open scoped BigOperators
++
++namespace CNNAComparison.CL29
++
++open CSR CRing LocalStar LocalStar.Rootless
++
++noncomputable section
++
++def arity (b : TreeN) : ℝ := (count b : ℝ) + 1
++
++private theorem eval_nat (n : TreeN) :
++    rationalValue (TField.natCast (K := QStar) n) = (count n : ℝ) := by
++    induction n with
++    | nil =>
++        change rationalValue (CSR.zero : QStar) = ((0 : ℕ) : ℝ)
++        rw [rational_zero,Nat.cast_zero]
++    | cons c n ih =>
++        cases c
++        change rationalValue ((CSR.one : QStar) + TField.natCast n) =
++            ((count n+1 : ℕ) : ℝ)
++        rw [rational_add,rational_one,ih,Nat.cast_add,Nat.cast_one,_root_.add_comm]
++
++private theorem eval_words (b : TreeN) (n : ℕ) :
++    rationalValue (omegaWordLevelCount (TreeN.succ b) (path n)) = arity b ^ n := by
++    induction n with
++    | zero => exact rational_one
++    | succ n ih =>
++        change rationalValue (TField.natCast (TreeN.succ b) *
++            omegaWordLevelCount (TreeN.succ b) (path n)) = arity b ^ (n+1)
++        rw [rational_mul,eval_nat,ih,pow_succ]
++        have h : ((count (TreeN.succ b) : ℕ) : ℝ) = arity b := by
++            change ((count b + 1 : ℕ) : ℝ) = (count b : ℝ) + 1
++            rw [Nat.cast_add,Nat.cast_one]
++        rw [h,_root_.mul_comm]
++
++def rate (b : TreeN) (n : ℕ) : ℝ := rationalValue (omegaHaarEnergyRate (TreeN.succ b) (path n))
++
++theorem rate_formula (b : TreeN) (n : ℕ) :
++    rate b n = (arity b - 1) * arity b ^ n := by
++    unfold rate omegaHaarEnergyRate
++    rw [rational_mul,r181Arity_difference,eval_nat,eval_words]
++    unfold arity
++    ring
++
++private theorem arity_ge_two (b : TreeN) (hb : 1 ≤ count b) : 2 ≤ arity b := by
++    have h : (1:ℝ) ≤ (count b : ℝ) := by exact_mod_cast hb
++    unfold arity
++    linarith
++
++private theorem rate_strictMono (b : TreeN) (hb : 1 ≤ count b) : StrictMono (rate b) := by
++    have hq := arity_ge_two b hb
++    intro m n h
++    rw [rate_formula,rate_formula]
++    exact mul_lt_mul_of_pos_left (pow_lt_pow_right₀ (by linarith) h) (by linarith)
++
++private theorem powers_to_top (b : TreeN) (hb : 1 ≤ count b) :
++    Tendsto (fun n : ℕ => arity b ^ n) atTop atTop :=
++    tendsto_pow_atTop_atTop_of_one_lt (lt_of_lt_of_le (by norm_num) (arity_ge_two b hb))
++
++private theorem rate_to_top (b : TreeN) (hb : 1 ≤ count b) : Tendsto (rate b) atTop atTop := by
++    have hq := arity_ge_two b hb
++    exact (tendsto_atTop_mono (fun n => by
++        rw [rate_formula]
++        exact le_mul_of_one_le_left (by positivity) (by linarith)) (powers_to_top b hb))
++
++private theorem has_excluded (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) :
++    ∃ n, x < rate b n :=
++    ((rate_to_top b hb).eventually_gt_atTop x).exists
++
++def cutoff (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) : ℕ :=
++    Nat.find (has_excluded b hb x)
++
++theorem included_iff (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) (n : ℕ) :
++    rate b n ≤ x ↔ n < cutoff b hb x := by
++    constructor
++    · intro h
++      by_contra! hle
++      exact (not_lt_of_ge h) ((Nat.find_spec (has_excluded b hb x)).trans_le
++          ((rate_strictMono b hb).monotone hle))
++    · intro h
++      exact le_of_not_gt (Nat.find_min (has_excluded b hb x) h)
++
++def counting (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) : ℝ :=
++    (if 0 ≤ x then 1 else 0) +
++        rationalValue (r181HaarCumulativeCount b (path (cutoff b hb x)))
++
++private theorem cumulative_sum (b : TreeN) (m : ℕ) :
++    rationalValue (r181HaarCumulativeCount b (path m)) = ∑ n ∈ Finset.range m, rate b n := by
++    induction m with
++    | zero =>
++        change rationalValue (CSR.zero : QStar) = _
++        rw [rational_zero,Finset.range_zero,Finset.sum_empty]
++    | succ m ih =>
++        change rationalValue (r181HaarCumulativeCount b (path m) +
++            r181HaarMultiplicity b (path m)) = _
++        rw [Finset.sum_range_succ,rational_add,ih,r181HaarMultiplicity_rate]
++        rfl
++
++theorem counting_multiplicities (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) :
++    counting b hb x = (if 0 ≤ x then 1 else 0) +
++        ∑ n ∈ Finset.range (cutoff b hb x), rate b n := by
++    rw [counting,cumulative_sum]
++
++theorem counting_interval (b : TreeN) (hb : 1 ≤ count b) (n : ℕ) (x : ℝ)
++    (hl : rate b n ≤ x) (hu : x < rate b (n+1)) :
++    counting b hb x = arity b ^ (n+1) := by
++    have hf : cutoff b hb x = n+1 := by
++        apply le_antisymm (Nat.find_min' (has_excluded b hb x) hu)
++        exact (included_iff b hb x n).mp hl
++    have hx : 0 ≤ x := le_trans (by
++        rw [rate_formula]
++        have hq := arity_ge_two b hb
++        exact mul_nonneg (by linarith) (pow_nonneg (by linarith) _)) hl
++    rw [counting,ite_eq_left hx,hf,← rational_one,← rational_add]
++    change rationalValue (r182CountingTotal b (path n)) = _
++    rw [r182CountingTotal_closed]
++    exact eval_words b (n+1)
++
++theorem integer_multiplicity (b : TreeN) (n : ℕ) :
++    rate b n = ((count b * (count b + 1) ^ n : ℕ) : ℝ) := by
++    rw [rate_formula,Nat.cast_mul,Nat.cast_pow,Nat.cast_add,Nat.cast_one]
++    unfold arity
++    ring
++
++theorem counting_card_included_modes (b : TreeN) (hb : 1 ≤ count b) (x : ℝ)
++    (hx : 0 ≤ x) :
++    counting b hb x = (Fintype.card (Option (Σ n : Fin (cutoff b hb x),
++        Fin (count b * (count b + 1) ^ n.val))) : ℝ) := by
++    rw [counting_multiplicities,ite_eq_left hx,Fintype.card_option,Fintype.card_sigma,Nat.cast_succ]
++    rw [_root_.add_comm]
++    congr 1
++    rw [Nat.cast_sum]
++    simp only [Fintype.card_fin]
++    rw [Fin.sum_univ_eq_sum_range (fun n : ℕ => ((count b * (count b + 1) ^ n : ℕ) : ℝ))]
++    exact Finset.sum_congr rfl (fun n _ => integer_multiplicity b n)
++
++
++private theorem chamber (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) (hx : rate b 0 ≤ x) :
++    ∃ n, rate b n ≤ x ∧ x < rate b (n+1) := by
++    have h := (included_iff b hb x 0).mp hx
++    cases he : cutoff b hb x with
++    | zero => omega
++    | succ n =>
++        refine ⟨n,(included_iff b hb x n).mpr (by omega),?_⟩
++        exact he ▸ Nat.find_spec (has_excluded b hb x)
++
++def ratio (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) : ℝ := counting b hb x / x
++
++theorem ratio_bounds (b : TreeN) (hb : 1 ≤ count b) (x : ℝ) (hx : rate b 0 ≤ x) :
++    1/(arity b - 1) < ratio b hb x ∧ ratio b hb x ≤ arity b/(arity b-1) := by
++    have hq := arity_ge_two b hb
++    have hqp : 0 < arity b - 1 := by linarith
++    have hxpos : 0 < x := by
++        rw [rate_formula,pow_zero,_root_.mul_one] at hx
++        linarith
++    obtain ⟨n,hl,hu⟩ := chamber b hb x hx
++    rw [ratio,counting_interval b hb n x hl hu]
++    constructor
++    · apply (div_lt_div_iff₀ hqp hxpos).mpr
++      rw [_root_.one_mul,_root_.mul_comm]
++      rw [rate_formula] at hu
++      exact hu
++    · apply (div_le_div_iff₀ hxpos hqp).mpr
++      rw [rate_formula] at hl
++      rw [pow_succ]
++      nlinarith only [mul_le_mul_of_nonneg_left hl (show 0 ≤ arity b by linarith)]
++
++theorem ratio_scale_invariant (b : TreeN) (hb : 1 ≤ count b) (x : ℝ)
++    (hx : rate b 0 ≤ x) :
++    ratio b hb (arity b * x) = ratio b hb x := by
++    have hq : 0 < arity b := by linarith [arity_ge_two b hb]
++    have hstep (n : ℕ) : rate b (n+1) = arity b * rate b n := by
++        rw [rate_formula,rate_formula,pow_succ]
++        ring
++    obtain ⟨n,hl,hu⟩ := chamber b hb x hx
++    have hl' : rate b (n+1) ≤ arity b * x := by
++        rw [hstep]
++        exact mul_le_mul_of_nonneg_left hl hq.le
++    have hu' : arity b * x < rate b (n+1+1) := by
++        rw [hstep]
++        exact mul_lt_mul_of_pos_left hu hq
++    unfold ratio
++    rw [counting_interval b hb _ _ hl' hu', counting_interval b hb _ _ hl hu,pow_succ]
++    have hx' : x ≠ 0 := by
++        rw [rate_formula,pow_zero,_root_.mul_one] at hx
++        have := arity_ge_two b hb
++        linarith
++    field_simp [hq.ne',hx']
++
++private def rightSample (b : TreeN) (n : ℕ) : ℝ := rate b (n+1) - 1/2
++
++private theorem right_in_chamber (b : TreeN) (hb : 1 ≤ count b) (n : ℕ) :
++    rate b n ≤ rightSample b n ∧ rightSample b n < rate b (n+1) := by
++    have hq := arity_ge_two b hb
++    have hp : 1 ≤ arity b ^ n := one_le_pow₀ (by linarith)
++    have hpp : 1 ≤ (arity b - 1) * arity b ^ n := by
++        exact one_le_mul_of_one_le_of_one_le (by linarith) hp
++    constructor
++    · unfold rightSample
++      rw [rate_formula,rate_formula,pow_succ]
++      nlinarith only [mul_le_mul_of_nonneg_left (show 2 ≤ arity b by exact hq)
++        (show 0 ≤ (arity b - 1) * arity b ^ n by linarith),hpp]
++    · unfold rightSample
++      linarith
++
++private theorem rate_shift_to_top (b : TreeN) (hb : 1 ≤ count b) :
++    Tendsto (fun n => rate b (n+1)) atTop atTop :=
++    tendsto_atTop_mono (fun n => (rate_strictMono b hb).monotone (Nat.le_succ n)) (rate_to_top b hb)
++
++private theorem right_to_top (b : TreeN) (hb : 1 ≤ count b) :
++    Tendsto (rightSample b) atTop atTop := by
++    apply tendsto_atTop.mpr
++    intro z
++    filter_upwards [(rate_shift_to_top b hb).eventually_ge_atTop (z+1/2)] with n hn
++    exact le_sub_iff_add_le.mpr hn
++
++theorem left_ratio (b : TreeN) (hb : 1 ≤ count b) (n : ℕ) :
++    ratio b hb (rate b n) = arity b / (arity b - 1) := by
++    have hq := arity_ge_two b hb
++    have hpow : 0 < arity b ^ n := by positivity
++    rw [ratio,counting_interval b hb n _ le_rfl ((rate_strictMono b hb) (Nat.lt_succ_self n)),
++        rate_formula,pow_succ]
++    field_simp [ne_of_gt hpow, show arity b - 1 ≠ 0 by linarith]
++
++private theorem right_ratio_tendsto (b : TreeN) (hb : 1 ≤ count b) :
++    Tendsto (ratio b hb ∘ rightSample b) atTop (𝓝 (1/(arity b-1))) := by
++    have hq := arity_ge_two b hb
++    have hp : Tendsto (fun n : ℕ => arity b ^ (n+1)) atTop atTop :=
++        tendsto_atTop_mono (fun n => pow_le_pow_right₀ (by linarith) (Nat.le_succ n))
++            (powers_to_top b hb)
++    have hi : Tendsto (fun n : ℕ => (arity b ^ (n+1))⁻¹) atTop (𝓝 0) :=
++        tendsto_inv_atTop_zero.comp hp
++    have hden : Tendsto (fun n : ℕ => arity b - 1 - (1/2) * (arity b ^ (n+1))⁻¹)
++        atTop (𝓝 (arity b - 1)) := by
++        have hc : Tendsto (fun _ : ℕ => arity b - 1) atTop (𝓝 (arity b - 1)) := tendsto_const_nhds
++        simpa only [MulZeroClass.mul_zero,sub_zero] using hc.sub (hi.const_mul (1/2))
++    have hconst : Tendsto (fun _ : ℕ => (1:ℝ)) atTop (𝓝 1) := tendsto_const_nhds
++    have h := hconst.div hden (show arity b - 1 ≠ 0 by linarith)
++    refine h.congr (fun n => ?_)
++    obtain ⟨hl,hu⟩ := right_in_chamber b hb n
++    change 1 / (arity b - 1 - 1/2 * (arity b ^ (n+1))⁻¹) =
++        counting b hb (rightSample b n) / rightSample b n
++    rw [counting_interval b hb n _ hl hu]
++    unfold rightSample
++    rw [rate_formula]
++    have hn : 0 < arity b ^ (n+1) := by positivity
++    have hx : 0 < (arity b-1)*arity b ^ (n+1)-1/2 := by
++        have hpre : 0 < rate b n := by
++            rw [rate_formula]
++            exact mul_pos (by linarith) (pow_pos (by linarith) _)
++        unfold rightSample at hl
++        rw [rate_formula b (n+1)] at hl
++        exact hpre.trans_le hl
++    have hden0 : arity b-1-1/2*(arity b ^ (n+1))⁻¹ ≠ 0 := by
++        intro he
++        have hm := congrArg (fun t : ℝ => t * arity b ^ (n+1)) he
++        field_simp [ne_of_gt hn] at hm
++        nlinarith only [hm,hx]
++    field_simp [ne_of_gt hn,ne_of_gt hx,hden0]
++
++theorem ratio_liminf (b : TreeN) (hb : 1 ≤ count b) :
++    liminf (ratio b hb) atTop = 1/(arity b-1) := by
++    have h := (eventually_ge_atTop (rate b 0)).mono fun x hx => (ratio_bounds b hb x hx).1.le
++    have hbnd : (atTop : Filter ℝ).IsBoundedUnder (· ≥ ·) (ratio b hb) := ⟨_,h⟩
++    have hub : (atTop : Filter ℝ).IsBoundedUnder (· ≤ ·) (ratio b hb) :=
++        ⟨_,(eventually_ge_atTop (rate b 0)).mono fun x hx => (ratio_bounds b hb x hx).2⟩
++    exact le_antisymm
++        ((right_ratio_tendsto b hb).mapClusterPt.of_comp (right_to_top b hb) |>.liminf_le hbnd)
++        (le_liminf_of_le hub.isCoboundedUnder_flip h)
++
++theorem ratio_limsup (b : TreeN) (hb : 1 ≤ count b) :
++    limsup (ratio b hb) atTop = arity b/(arity b-1) := by
++    have h := (eventually_ge_atTop (rate b 0)).mono fun x hx => (ratio_bounds b hb x hx).2
++    have hbnd : (atTop : Filter ℝ).IsBoundedUnder (· ≤ ·) (ratio b hb) := ⟨_,h⟩
++    have hlb : (atTop : Filter ℝ).IsBoundedUnder (· ≥ ·) (ratio b hb) :=
++        ⟨_,(eventually_ge_atTop (rate b 0)).mono fun x hx => (ratio_bounds b hb x hx).1.le⟩
++    have hl : Tendsto (ratio b hb ∘ rate b) atTop (𝓝 (arity b/(arity b-1))) :=
++        tendsto_const_nhds.congr (fun n => (left_ratio b hb n).symm)
++    exact le_antisymm
++        (limsup_le_of_le hlb.isCoboundedUnder_flip h)
++        ((hl.mapClusterPt.of_comp (rate_to_top b hb)).le_limsup hbnd)
++
++theorem no_weyl_coefficient (b : TreeN) (hb : 1 ≤ count b) (c : ℝ) :
++    ¬ Tendsto (ratio b hb) atTop (𝓝 c) := by
++    intro h
++    have hi := (ratio_liminf b hb).symm.trans h.liminf_eq
++    have hs := (ratio_limsup b hb).symm.trans h.limsup_eq
++    have hq := arity_ge_two b hb
++    have he := hi.trans hs.symm
++    field_simp [show arity b - 1 ≠ 0 by linarith] at he
++    linarith
++
++end
++
++end CNNAComparison.CL29
++#print axioms CNNAComparison.CL29.rate_formula
++#print axioms CNNAComparison.CL29.included_iff
++#print axioms CNNAComparison.CL29.counting_multiplicities
++#print axioms CNNAComparison.CL29.counting_interval
++#print axioms CNNAComparison.CL29.integer_multiplicity
++#print axioms CNNAComparison.CL29.counting_card_included_modes
++#print axioms CNNAComparison.CL29.ratio_bounds
++#print axioms CNNAComparison.CL29.ratio_scale_invariant
++#print axioms CNNAComparison.CL29.left_ratio
++#print axioms CNNAComparison.CL29.ratio_liminf
++#print axioms CNNAComparison.CL29.ratio_limsup
++#print axioms CNNAComparison.CL29.no_weyl_coefficient
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CrossAgeEffect/CrossAgeEffect.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CrossAgeEffect/CrossAgeEffect.lean
+new file mode 100644
+index 0000000..7c5559d
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CrossAgeEffect/CrossAgeEffect.lean
+@@ -0,0 +1,189 @@
++import Phase3_0176.GenesisPhaseStationarity
++import Bridge.RealEvaluation
++import Mathlib.Analysis.InnerProductSpace.Basic
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Tactic
++-- CL-52 (claim 8af113b8b2224cc6a841d73d218ed17d): accepted candidate CrossAgeEffect.lean, body verbatim; integrated as comparison module Bridge.CrossAgeEffect.CrossAgeEffect.
++-- No import line was renamed; all other lines are unchanged.
++
++open scoped RealInnerProductSpace
++open LocalStar.Rootless
++
++namespace CNNAComparison.CrossAgeEffect
++
++noncomputable section
++
++variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
++
++def weight (F : V →ₗ[ℝ] V) (x : V) : ℝ := ⟪x,F x⟫
++
++def IsEffect (F : V →ₗ[ℝ] V) : Prop :=
++    ∀ x, 0 ≤ weight F x ∧ weight F x ≤ ⟪x,x⟫
++
++def floorError : ℝ := (2-Real.sqrt 3)/4
++
++def sumMode (c : ℝ) (u v : V) : V := u+v+c • (u-v)
++
++private theorem mode_sq (u v : V) (hu : ⟪u,u⟫ = 1) (hv : ⟪v,v⟫ = 1)
++    (huv : ⟪u,v⟫ = 1/2) (c : ℝ) (hc : c^2 = 3) :
++    ⟪sumMode c u v,sumMode c u v⟫ = 6 := by
++    have hvu : ⟪v,u⟫ = 1/2 := (real_inner_comm u v).trans huv
++    simp only [sumMode, inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
++        real_inner_smul_left, real_inner_smul_right, hu, hv, huv, hvu]
++    nlinarith only [hc]
++
++private theorem mode_weight_difference (F : V →ₗ[ℝ] V) (u v : V) (c : ℝ) :
++    weight F (sumMode c u v) - weight F (sumMode (-c) u v) =
++      4*c*(weight F u - weight F v) := by
++    simp only [weight, sumMode, map_add, map_sub, map_smul, inner_add_left,
++      inner_add_right, inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right]
++    ring
++
++theorem effect_error_sum (F : V →ₗ[ℝ] V) (hF : IsEffect F) (u v : V)
++    (hu : ⟪u,u⟫ = 1) (hv : ⟪v,v⟫ = 1) (huv : ⟪u,v⟫ = 1/2) :
++    2*floorError ≤ (1-weight F u) + weight F v := by
++    let c : ℝ := Real.sqrt 3
++    have hc : 0 < c := by unfold c; positivity
++    have hc2 : c^2 = 3 := Real.sq_sqrt (by norm_num)
++    have hW := (hF (sumMode c u v)).2
++    rw [mode_sq u v hu hv huv c hc2] at hW
++    have hT := (hF (sumMode (-c) u v)).1
++    have hd := mode_weight_difference F u v c
++    have hz : c*(weight F u-weight F v) ≤ c*(c/2) := by
++      nlinarith only [hc2,hW,hT,hd]
++    have hb := (mul_le_mul_iff_of_pos_left hc).mp hz
++    unfold floorError
++    change 2*((2-c)/4) ≤ _
++    linarith
++
++theorem effect_error_max (F : V →ₗ[ℝ] V) (hF : IsEffect F) (u v : V)
++    (hu : ⟪u,u⟫ = 1) (hv : ⟪v,v⟫ = 1) (huv : ⟪u,v⟫ = 1/2) :
++    floorError ≤ max (1-weight F u) (weight F v) := by
++    have h := effect_error_sum F hF u v hu hv huv
++    have h1 := le_max_left (1-weight F u) (weight F v)
++    have h2 := le_max_right (1-weight F u) (weight F v)
++    linarith
++
++def lineEffect (w : V) : V →ₗ[ℝ] V where
++    toFun x := (⟪w,x⟫ / 6) • w
++    map_add' x y := by rw [inner_add_right, add_div, add_smul]
++    map_smul' c x := by rw [real_inner_smul_right, smul_smul, mul_div_assoc]; rfl
++
++private theorem line_weight (w x : V) : weight (lineEffect w) x = ⟪w,x⟫^2/6 := by
++    unfold weight
++    change ⟪x,(⟪w,x⟫/6) • w⟫ = _
++    rw [real_inner_smul_right, real_inner_comm w x]
++    ring
++
++theorem line_effect (w : V) (hw : ⟪w,w⟫ = 6) : IsEffect (lineEffect w) := by
++    intro x
++    rw [line_weight]
++    constructor
++    · positivity
++    · have hCS := abs_real_inner_le_norm w x
++      have hs := mul_self_le_mul_self (abs_nonneg _) hCS
++      rw [← sq, sq_abs, ← sq, mul_pow, ← real_inner_self_eq_norm_sq,
++        ← real_inner_self_eq_norm_sq, hw] at hs
++      linarith
++
++theorem sharp_effect (u v : V)
++    (hu : ⟪u,u⟫ = 1) (hv : ⟪v,v⟫ = 1) (huv : ⟪u,v⟫ = 1/2) :
++    ∃ F : V →ₗ[ℝ] V, IsEffect F ∧ 1-weight F u = floorError ∧ weight F v = floorError := by
++    let c : ℝ := Real.sqrt 3
++    let w := sumMode c u v
++    have hc2 : c^2 = 3 := Real.sq_sqrt (by norm_num)
++    have hvu : ⟪v,u⟫ = 1/2 := (real_inner_comm u v).trans huv
++    have hwu : ⟪w,u⟫ = (3+c)/2 := by
++      simp only [w, sumMode, inner_add_left, inner_sub_left, real_inner_smul_left, hu, hvu]
++      ring
++    have hwv : ⟪w,v⟫ = (3-c)/2 := by
++      simp only [w, sumMode, inner_add_left, inner_sub_left, real_inner_smul_left, hv, huv]
++      ring
++    refine ⟨lineEffect w,line_effect w (mode_sq u v hu hv huv c hc2),?_,?_⟩
++    · rw [line_weight, hwu]
++      change 1 - ((3+c)/2)^2/6 = (2-c)/4
++      nlinarith only [hc2]
++    · rw [line_weight, hwv]
++      change ((3-c)/2)^2/6 = (2-c)/4
++      nlinarith only [hc2]
++
++theorem line_effect_idempotent (w : V) (hw : ⟪w,w⟫ = 6) (x : V) :
++    lineEffect w (lineEffect w x) = lineEffect w x := by
++    change (⟪w,(⟪w,x⟫/6) • w⟫/6) • w = (⟪w,x⟫/6) • w
++    rw [real_inner_smul_right, hw]
++    congr 1
++    ring
++
++theorem line_effect_symmetric (w x y : V) :
++    ⟪x,lineEffect w y⟫ = ⟪lineEffect w x,y⟫ := by
++    change ⟪x,(⟪w,y⟫/6) • w⟫ = ⟪(⟪w,x⟫/6) • w,y⟫
++    rw [real_inner_smul_right, real_inner_smul_left, real_inner_comm w x]
++    ring
++
++section Packets
++
++open CSR CRing TField TOField TreeR
++local notation "Pair" => omegaHaarCompletion_pair
++
++theorem native_packet_self (p : OmegaNode TreeN.zero) (g : FFLateralSite) (n : TreeN) (t : TreeR QStar) :
++    Pair p (ffPersistentPhasePacket p g n t) (ffPersistentPhasePacket p g n t) = 𝟙+t*t := by
++    have hg : ffCycleGram p (ffLateralOut p g) := ff_buffer_arm_gram p g.node g.arity g.out
++    have hne : n ≠ TreeN.succ n := fun h =>
++        TreeN.lt_irrefl (TreeN.succ n) (h ▸ TreeN.lt_succ_self n)
++    unfold ffPersistentPhasePacket
++    simp only [omegaHaarCompletion_pair_add_left, omegaHaarCompletion_pair_add_right,
++      omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_scale_right,
++      hg.1, hg.2 n (TreeN.succ n) hne, hg.2 (TreeN.succ n) n hne.symm,
++      CSR.mul_zero, CSR.zero_add, CSR.add_zero, CSR.mul_one]
++
++def normalizedPacket (p : OmegaNode TreeN.zero) (J : OmegaHaarNamedEnergyCompletion p → V)
++    (g : FFLateralSite) (n : TreeN) (t : TreeR QStar) : V :=
++    (Real.sqrt 2)⁻¹ • J (ffPersistentPhasePacket p g n t)
++
++theorem normalized_native_gram (p : OmegaNode TreeN.zero)
++    (J : OmegaHaarNamedEnergyCompletion p → V)
++    (hJ : ∀ a b, ⟪J a,J b⟫ = realValue (Pair p a b))
++    (g : FFLateralSite) (n : TreeN) :
++    let u := normalizedPacket p J g n 𝟙
++    let v := normalizedPacket p J g (TreeN.succ n) (-𝟙)
++    ⟪u,u⟫ = 1 ∧ ⟪v,v⟫ = 1 ∧ ⟪u,v⟫ = 1/2 := by
++    have hsq : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
++    have hInv : (Real.sqrt 2)⁻¹*(Real.sqrt 2)⁻¹ = 1/2 := by
++      rw [← sq, inv_pow, hsq]
++      norm_num
++    dsimp only [normalizedPacket]
++    simp only [real_inner_smul_left, real_inner_smul_right, hJ, native_packet_self,
++      ff_stationarity_cross_age, real_add, real_mul, real_neg, real_one]
++    simp only [← _root_.mul_assoc, hInv]
++    norm_num
++
++theorem cross_age_obstruction (p : OmegaNode TreeN.zero)
++    (J : OmegaHaarNamedEnergyCompletion p → V)
++    (hJ : ∀ a b, ⟪J a,J b⟫ = realValue (Pair p a b))
++    (g : FFLateralSite) (n : TreeN) :
++    let u := normalizedPacket p J g n 𝟙
++    let v := normalizedPacket p J g (TreeN.succ n) (-𝟙)
++    (∀ F : V →ₗ[ℝ] V, IsEffect F →
++      2*floorError ≤ 1-weight F u+weight F v ∧
++        floorError ≤ max (1-weight F u) (weight F v)) ∧
++      ∃ F : V →ₗ[ℝ] V, IsEffect F ∧ 1-weight F u = floorError ∧ weight F v = floorError := by
++    dsimp only
++    obtain ⟨hu,hv,huv⟩ := normalized_native_gram p J hJ g n
++    exact ⟨fun F hF => ⟨effect_error_sum F hF _ _ hu hv huv,
++      effect_error_max F hF _ _ hu hv huv⟩, sharp_effect _ _ hu hv huv⟩
++
++end Packets
++
++#print axioms line_effect_idempotent
++#print axioms line_effect_symmetric
++#print axioms native_packet_self
++#print axioms normalized_native_gram
++#print axioms cross_age_obstruction
++
++#print axioms effect_error_sum
++#print axioms effect_error_max
++#print axioms line_effect
++#print axioms sharp_effect
++
++end
++end CNNAComparison.CrossAgeEffect
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntryNoise.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntryNoise.lean
+new file mode 100644
+index 0000000..441253a
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntryNoise.lean
+@@ -0,0 +1,181 @@
++import Phase3_0154.ExteriorTwoLetterEntry
++-- CL-46 (claim a7b0756568ea4f2ea4b98bd5d10ad2b8): accepted candidate TwoEntryNoise.lean, body verbatim; integrated as comparison module Bridge.EntryNoise.TwoEntryNoise.
++-- No import line was renamed; all other lines are unchanged.
++
++open CSR CRing TField TreeR
++namespace LocalStar.Rootless.EntryNoise
++
++local notation "twoQ" => (𝟙+𝟙 : QStar)
++local notation "sixQ" => ((twoQ+𝟙)*twoQ)
++local notation "nQ" => (((sixQ*twoQ)*twoQ)+ -(𝟙+(twoQ*twoQ)))
++local notation "dQ" => ((nQ*nQ)+ -𝟙)
++local notation "gQ" => (inv (nQ + -𝟙))
++local notation "nR" => TreeR.ofQ nQ
++local notation "dR" => TreeR.ofQ (inv dQ)
++local notation "gR" => TreeR.ofQ gQ
++local notation "R" => TreeR QStar
++
++def box (e x : R) : Prop := -e ≤ x ∧ x ≤ e
++
++def row (x y : R) : R := dR * (nR*x + -y)
++
++def read (o : OmegaNode TreeN.zero) (a b : R) : R × R :=
++    let z := p3exRunCuts o (ffEnterTwo o) (ffEnterPacket o a b)
++    (ffLeftEntryRead o z, ffRightEntryRead o z)
++
++theorem read_eq (o : OmegaNode TreeN.zero) (a b : R) :
++    read o a b = (a*nR+b,b*nR+a) := by
++    obtain ⟨hl,hr⟩ := ff_two_entry_reads o a b
++    change ffLeftEntryRead o _ = _ at hl
++    change ffRightEntryRead o _ = _ at hr
++    exact Prod.ext hl hr
++
++theorem row_clean (o : OmegaNode TreeN.zero) (a b : R) :
++    (row (read o a b).1 (read o a b).2, row (read o a b).2 (read o a b).1) = (a,b) :=
++    ff_two_entry_decode o a b
++
++private theorem neg_le_rev {x y : R} (h : x ≤ y) : -y ≤ -x := by
++    change RNonneg (-x + -(-y))
++    rw [neg_neg, add_comm]
++    exact h
++
++private theorem minus_pos : (𝟘 : QStar) < nQ + -𝟙 := by
++    decide +kernel
++
++private theorem plus_pos : (𝟘 : QStar) < nQ + 𝟙 := by
++    decide +kernel
++
++private theorem n_nonneg : (𝟘 : R) ≤ nR := by
++    rw [← TreeR.ofQ_zero]
++    apply TreeR.ofQ_le_ofQ
++    decide +kernel
++
++private theorem det_factor (n : QStar) : n*n + -𝟙 = (n + -𝟙)*(n+𝟙) := by
++    rw [right_distrib n (-𝟙) (n+𝟙), left_distrib n n 𝟙, neg_mul,
++      one_mul (n+𝟙), mul_one n, neg_add n 𝟙, ← add_assoc (n*n+n) (-n) (-𝟙),
++      add_assoc (n*n) n (-n), add_neg_cancel n, add_zero]
++
++private theorem d_nonneg : (𝟘 : R) ≤ dR := by
++    rw [← TreeR.ofQ_zero]
++    apply TreeR.ofQ_le_ofQ
++    rw [det_factor]
++    exact TOField.le_of_lt (TOField.inv_pos (TOField.mul_pos minus_pos plus_pos))
++
++private theorem gain : inv dQ * (nQ + 𝟙) = gQ := by
++    have hm := (TOField.ne_of_lt minus_pos).symm
++    have hp := (TOField.ne_of_lt plus_pos).symm
++    rw [det_factor nQ, TOField.inv_mul_distrib hm hp,
++      mul_assoc (inv (nQ + -𝟙)) (inv (nQ+𝟙)) (nQ+𝟙), inv_mul_cancel' hp, mul_one]
++
++private theorem n_gap : (nQ + -𝟙) * gQ = 𝟙 :=
++    mul_inv_cancel' ((TOField.ne_of_lt minus_pos).symm)
++
++private theorem row_shuffle (a b c d : R) :
++    (a+b)+(c+d) = (a+c)+(b+d) := by
++    rw [← add_assoc (a+b) c d, add_assoc a b c, add_comm b c,
++      ← add_assoc a c b, add_assoc (a+c) b d]
++
++theorem row_add (x y u v : R) :
++    row (x+u) (y+v) = row x y + row u v := by
++    unfold row
++    rw [left_distrib nR x u, neg_add y v, row_shuffle (nR*x) (nR*u) (-y) (-v),
++      left_distrib dR (nR*x + -y) (nR*u + -v)]
++
++private theorem gain_apply (e : R) : dR * (nR*e + e) = gR*e := by
++    calc
++        _ = dR * ((nR + (𝟙 : R))*e) := by
++            rw [right_distrib nR (𝟙 : R) e, one_mul e]
++        _ = gR*e := by
++            rw [← mul_assoc dR (nR + (𝟙 : R)) e, ← TreeR.ofQ_one (K := QStar),
++                ← TreeR.ofQ_add nQ 𝟙, ← TreeR.ofQ_mul (inv dQ) (nQ + 𝟙), gain]
++
++theorem row_sharp (e : R) : row e (-e) = gR*e := by
++    rw [row, neg_neg e, gain_apply]
++
++theorem row_noise (e u v : R) (hu : box e u) (hv : box e v) :
++    box (gR*e) (row u v) := by
++    have hg := gain_apply e
++    have hlo := TreeR.add_le_add (TreeR.mul_le_mul_of_nonneg_left n_nonneg hu.1)
++        (neg_le_rev hv.2)
++    have hhi := TreeR.add_le_add (TreeR.mul_le_mul_of_nonneg_left n_nonneg hu.2)
++        (neg_le_rev hv.1)
++    rw [neg_neg] at hhi
++    refine ⟨?_, ?_⟩
++    · have h := TreeR.mul_le_mul_of_nonneg_left d_nonneg hlo
++      rwa [mul_neg, ← neg_add, mul_neg, hg] at h
++    · exact hg ▸ TreeR.mul_le_mul_of_nonneg_left d_nonneg hhi
++
++theorem decoder_bound (o : OmegaNode TreeN.zero) (a b e u v : R)
++    (hu : box e u) (hv : box e v) :
++    let p := read o a b
++    box (gR*e) (row (p.1+u) (p.2+v) + -a) ∧
++    box (gR*e) (row (p.2+v) (p.1+u) + -b) := by
++    have ha := congrArg Prod.fst (row_clean o a b)
++    have hb := congrArg Prod.snd (row_clean o a b)
++    change row (read o a b).1 (read o a b).2 = a at ha
++    change row (read o a b).2 (read o a b).1 = b at hb
++    dsimp only
++    rw [row_add, row_add, ha, hb, add_comm a (row u v), add_assoc (row u v) a (-a),
++      add_neg_cancel, add_zero, add_comm b (row v u), add_assoc (row v u) b (-b),
++      add_neg_cancel, add_zero]
++    exact ⟨row_noise e u v hu hv, row_noise e v u hv hu⟩
++
++theorem indistinguishable (o : OmegaNode TreeN.zero) (e : R) :
++    read o (gR*e) (-(gR*e)) = (e,-e) ∧
++    read o (-(gR*e)) (gR*e) = (-e,e) := by
++    generalize hg : gR*e = t
++    have h : t*nR + -t = e := by
++      calc
++        _ = (nR + -𝟙)*t := by rw [right_distrib nR (-(𝟙 : R)) t, neg_mul (𝟙 : R) t, one_mul t, mul_comm nR t]
++        _ = e := by rw [← hg, ← mul_assoc (nR + -(𝟙 : R)) gR e, ← TreeR.ofQ_one (K := QStar),
++          ← TreeR.ofQ_neg (𝟙 : QStar), ← TreeR.ofQ_add nQ (-𝟙),
++          ← TreeR.ofQ_mul (nQ + -𝟙) gQ, n_gap, TreeR.ofQ_one, one_mul e]
++    have k : (-t)*nR + t = -e := by
++      calc
++        _ = -(t*nR + -t) := by rw [neg_add (t*nR) (-t), neg_neg t, neg_mul t nR]
++        _ = -e := congrArg (fun z : R => -z) h
++    rw [read_eq, read_eq, h, k]
++    exact ⟨rfl,rfl⟩
++
++theorem minimax (o : OmegaNode TreeN.zero) (e r : R) (he : (𝟘 : R) ≤ e)
++    (f : R × R → R × R)
++    (hf : ∀ a b u v, box e u → box e v →
++        let p := read o a b
++        box r ((f (p.1+u,p.2+v)).1 + -a) ∧
++        box r ((f (p.1+u,p.2+v)).2 + -b)) :
++    gR*e ≤ r := by
++    have hne : -e ≤ e := TreeR.le_trans
++      (by have h := neg_le_rev he; rwa [neg_zero] at h) he
++    have hp : box e e := ⟨hne, TreeR.le_refl _⟩
++    have hn : box e (-e) := ⟨TreeR.le_refl _, hne⟩
++    obtain ⟨hpos,hneg⟩ := indistinguishable o e
++    have p := hf (gR*e) (-(gR*e)) (-e) e hn hp
++    have q := hf (-(gR*e)) (gR*e) e (-e) hp hn
++    dsimp only at p q
++    rw [hpos] at p
++    rw [hneg] at q
++    simp only [add_neg_cancel, neg_add_cancel, neg_neg] at p q
++    have lo := TreeR.add_le_add_right (gR*e) p.1.1
++    have hi := TreeR.add_le_add_right (-(gR*e)) q.1.2
++    rw [add_assoc ((f (𝟘,𝟘)).1) (-(gR*e)) (gR*e), neg_add_cancel, add_zero] at lo
++    rw [add_assoc ((f (𝟘,𝟘)).1) (gR*e) (-(gR*e)), add_neg_cancel, add_zero] at hi
++    have h := TreeR.le_trans lo hi
++    change RNonneg (r + -(gR*e) + -(-r + gR*e)) at h
++    rw [neg_add (-r) (gR*e), neg_neg r] at h
++    change RNonneg (r + -(gR*e))
++    apply rnonneg_of_not_rpos_neg
++    intro hn
++    exact not_rpos_neg_of_rnonneg h (by
++      rw [neg_add]
++      exact rpos_add_nonneg hn (rnonneg_of_rpos hn))
++
++#print axioms read_eq
++#print axioms row_clean
++#print axioms row_add
++#print axioms row_sharp
++#print axioms row_noise
++#print axioms decoder_bound
++#print axioms indistinguishable
++#print axioms minimax
++
++end LocalStar.Rootless.EntryNoise
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntrySpectrum.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntrySpectrum.lean
+new file mode 100644
+index 0000000..439562b
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EntryNoise/TwoEntrySpectrum.lean
+@@ -0,0 +1,80 @@
++import Phase3_0154.ExteriorTwoLetterEntry
++import Bridge.RealEvaluation
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.Ring
++-- CL-46 (claim a7b0756568ea4f2ea4b98bd5d10ad2b8): accepted candidate TwoEntrySpectrum.lean, body verbatim; integrated as comparison module Bridge.EntryNoise.TwoEntrySpectrum.
++-- No import line was renamed; all other lines are unchanged.
++
++open CSR CRing TField TreeR
++open LocalStar.Rootless
++namespace CNNAComparison.EntryNoise
++
++local notation "twoQ" => (𝟙+𝟙 : QStar)
++local notation "sixQ" => ((twoQ+𝟙)*twoQ)
++local notation "nQ" => (((sixQ*twoQ)*twoQ)+ -(𝟙+(twoQ*twoQ)))
++
++theorem evaluated_read (o : OmegaNode TreeN.zero) (a b : TreeRStar) :
++    let z := p3exRunCuts o (ffEnterTwo o) (ffEnterPacket o a b)
++    realValue (ffLeftEntryRead o z) = 19 * realValue a + realValue b ∧
++    realValue (ffRightEntryRead o z) = 19 * realValue b + realValue a := by
++    have hn : rationalValue nQ = (19 : ℝ) := by
++      norm_num only [rational_add, rational_mul, rational_neg, rational_one]
++    obtain ⟨hl,hr⟩ := ff_two_entry_reads o a b
++    change ffLeftEntryRead o _ = _ at hl
++    change ffRightEntryRead o _ = _ at hr
++    dsimp only
++    rw [hl, hr, real_add, real_add, real_mul, real_mul, real_ofQ, hn, mul_comm (realValue a),
++      mul_comm (realValue b)]
++    exact ⟨rfl,rfl⟩
++
++def eSq (x y : ℝ) : ℝ := x^2 + y^2
++
++theorem spectral_extrema (x y : ℝ) :
++    18^2 * eSq x y ≤ eSq (19*x+y) (19*y+x) ∧
++    eSq (19*x+y) (19*y+x) ≤ 20^2 * eSq x y := by
++    unfold eSq
++    constructor
++    · nlinarith only [sq_nonneg (x+y)]
++    · nlinarith only [sq_nonneg (x-y)]
++
++theorem spectral_witnesses :
++    eSq (19*1 + -1) (19*(-1)+1) = 18^2 * eSq 1 (-1) ∧
++    eSq (19*1+1) (19*1+1) = 20^2 * eSq 1 1 ∧
++    (20 : ℝ)/18 = 10/9 := by
++    norm_num [eSq]
++
++theorem inverse_formula (a b : ℝ) :
++    (19*(19*a+b)-(19*b+a))/360 = a ∧
++    (19*(19*b+a)-(19*a+b))/360 = b := by
++    constructor <;> ring
++
++theorem inverse_inf_bound (u v : ℝ) :
++    max |(19*u-v)/360| |(19*v-u)/360| ≤ max |u| |v| / 18 := by
++    rw [max_le_iff]
++    have absrow (a b : ℝ) :
++        |(19*a-b)/360| ≤ (19*|a| + |b|)/360 := by
++      rw [abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 360)]
++      apply div_le_div_of_nonneg_right _ (by norm_num)
++      calc
++        |19*a-b| ≤ |19*a|+|b| := by
++          rw [sub_eq_add_neg, ← abs_neg b]
++          exact abs_add_le _ _
++        _ = _ := by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 19)]
++    constructor
++    · exact (absrow u v).trans (by
++        linarith only [le_max_left |u| |v|, le_max_right |u| |v|])
++    · exact (absrow v u).trans (by
++        linarith only [le_max_left |u| |v|, le_max_right |u| |v|])
++
++theorem inverse_inf_witness :
++    max |(19*(1:ℝ)-(-1))/360| |(19*(-1:ℝ)-1)/360| = 1/18 := by
++    norm_num [max_def]
++
++#print axioms evaluated_read
++#print axioms spectral_extrema
++#print axioms spectral_witnesses
++#print axioms inverse_formula
++#print axioms inverse_inf_bound
++#print axioms inverse_inf_witness
++
++end CNNAComparison.EntryNoise
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaMeanFreeCore.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaMeanFreeCore.lean
+new file mode 100644
+index 0000000..731d07a
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaMeanFreeCore.lean
+@@ -0,0 +1,108 @@
++
++import Rootless_Global.G684HaarPBFiniteOperator
++import Phase3_0091.SpectralTrace
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaMeanFreeCore.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaMeanFreeCore.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open CSR CRing TField TOField
++namespace LocalStar.Rootless
++open Energy
++
++theorem p96_meanFree_preserves_balance {q : TreeN} (p : FinPot q)
++    (hp : OmegaHaarFiniteBalanced p) :
++    OmegaHaarFiniteBalanced (r181MeanFreePot p) := by
++  intro n
++  have he : omegaCylinderLevelRestrict q (TreeN.succ n) (r181MeanFreePot p).fn =
++      omegaCylinderLevelRestrict q (TreeN.succ n) p.fn := by
++    funext w
++    rcases w with ⟨w,hw⟩
++    cases w with
++    | nil => exact (TreeN.succ_ne_zero n hw.symm).elim
++    | cons c u => rfl
++  rw [he]
++  exact hp n
++
++theorem p96_meanFree_idem {q : TreeN} (p : FinPot q) :
++    FinPot.Eqv (r181MeanFreePot (r181MeanFreePot p)) (r181MeanFreePot p) := by
++  intro w
++  cases w <;> rfl
++
++theorem p96_meanFree_fixed_iff {q : TreeN} (p : FinPot q) :
++    FinPot.Eqv (r181MeanFreePot p) p ↔ p.fn [] = 𝟘 := by
++  constructor
++  · intro h
++    exact (h []).symm
++  · intro h w
++    cases w with
++    | nil => exact h.symm
++    | cons c u => rfl
++
++theorem p96_rootCode_balanced (q : TreeN) (hq : (𝟘 : QStar) < natCast q) (a : QStar) :
++    OmegaHaarFiniteBalanced (omegaCylinderCodePot hq (omegaHaarConstantCode q a)) := by
++  intro n
++  have he : omegaCylinderLevelRestrict q (TreeN.succ n)
++      (omegaCylinderCodePot hq (omegaHaarConstantCode q a)).fn = fun _ => 𝟘 := by
++    funext w
++    rcases w with ⟨w,hw⟩
++    cases w with
++    | nil => exact (TreeN.succ_ne_zero n hw.symm).elim
++    | cons c u => exact omegaHaarConstantCodePot_cons q hq a c u
++  rw [he]
++  exact omegaCylinderLevelMean_zero q n
++
++theorem p96_orthogonal_rootCode {q : TreeN} (hq : (𝟘 : QStar) < natCast q) (p : FinPot q)
++    (hp : p.fn [] = 𝟘) (a : QStar) :
++    omegaHaarWeightedPair (omegaCylinderCodePot hq (omegaHaarConstantCode q a)) p = 𝟘 := by
++  apply omegaHaarWeightedPair_zero_of_product
++  intro w
++  cases w with
++  | nil => rw [hp,mul_zero]
++  | cons c u => rw [omegaHaarConstantCodePot_cons q hq a c u,zero_mul]
++
++theorem p96_split_root_meanFree {q : TreeN} (hq : (𝟘 : QStar) < natCast q) (p : FinPot q) :
++    FinPot.Eqv p
++      ((omegaCylinderCodePot hq (omegaHaarConstantCode q (p.fn []))).add (r181MeanFreePot p)) := by
++  intro w
++  cases w with
++  | nil =>
++    change p.fn [] = (omegaCylinderCodePot hq (omegaHaarConstantCode q (p.fn []))).fn [] + 𝟘
++    rw [omegaHaarConstantCodePot_nil,add_zero]
++  | cons c u =>
++    change p.fn (c::u) = (omegaCylinderCodePot hq (omegaHaarConstantCode q (p.fn []))).fn (c::u) + p.fn (c::u)
++    rw [omegaHaarConstantCodePot_cons,zero_add]
++
++theorem p96_root_zero_mode_obstruction (q : TreeN) (hq : (𝟘 : QStar) < natCast q) :
++    ∃ r : FinPot q, OmegaHaarFiniteBalanced r ∧
++        FinPot.Eqv (omegaHaarSpectralPot r) FinPot.zero ∧
++        omegaHaarWeightedPair r r ≠ 𝟘 ∧
++        (∀ p : FinPot q, p.fn [] = 𝟘 → omegaHaarWeightedPair r p = 𝟘) := by
++  let r := omegaCylinderCodePot hq (omegaHaarConstantCode q 𝟙)
++  refine ⟨r,p96_rootCode_balanced q hq 𝟙,omegaHaarSpectralPot_constant q hq 𝟙,?_,?_⟩
++  · intro h
++    have hz := omegaHaarWeightedForm_definite q hq r h ([] : Word (Child q))
++    change r.fn [] = 𝟘 at hz
++    exact TField.zero_ne_one ((omegaHaarConstantCodePot_nil q hq 𝟙).symm.trans hz).symm
++  · intro p hp
++    exact p96_orthogonal_rootCode hq p hp 𝟙
++
++theorem p96_inverse_composites_meanFree (b : TreeN) (hb : TreeN.PathLT TreeN.zero b)
++    (p : FinPot (TreeN.succ b)) :
++    FinPot.Eqv (p3coInverseSpectralPot (omegaHaarSpectralPot p)) (r181MeanFreePot p) ∧
++      FinPot.Eqv (omegaHaarSpectralPot (p3coInverseSpectralPot p)) (r181MeanFreePot p) := by
++  have hl := p3co_spectral_inverse_left b hb (r181MeanFreePot p) rfl
++  have hr := p3co_spectral_inverse_right b hb (r181MeanFreePot p) rfl
++  constructor
++  · intro w
++    cases w with
++    | nil =>
++      change inv (𝟘 : QStar) * (𝟘 * p.fn []) = 𝟘
++      rw [zero_mul,mul_zero]
++    | cons c u => exact hl (c::u)
++  · intro w
++    cases w with
++    | nil =>
++      change (𝟘 : QStar) * (inv 𝟘 * p.fn []) = 𝟘
++      rw [zero_mul]
++    | cons c u => exact hr (c::u)
++
++end LocalStar.Rootless
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealEigenbasis.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealEigenbasis.lean
+new file mode 100644
+index 0000000..b905f7b
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealEigenbasis.lean
+@@ -0,0 +1,147 @@
++
++import Bridge.InverseHaar.OmegaRealModeSpan
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealEigenbasis.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealEigenbasis.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped ENNReal InnerProductSpace BigOperators
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless LocalStar.Energy
++
++noncomputable section
++
++abbrev p96ChildFintype (q : TreeN) : Fintype (Child q) where
++  elems := (Child.enum q).toFinset
++  complete c := List.mem_toFinset.mpr ((p96_inL_mem c _).mp (Child.mem_enum q c))
++
++local instance (q : TreeN) : Fintype (Child q) := p96ChildFintype q
++
++abbrev p96ModeIndex (b : TreeN) := Word (Child (TreeN.succ (TreeN.succ b))) × Child (TreeN.succ b)
++
++abbrev p96H (b : TreeN) := p96RealMeanFreeCompletion (TreeN.succ (TreeN.succ b))
++
++def p96PivotH (b : TreeN) (u : Word (Child (TreeN.succ (TreeN.succ b)))) (j : Child (TreeN.succ b)) :
++    p96H b :=
++  p96RealMeanFreeEmbed _ ⟨p3coContrastMode _ u j,p96_pivot_balanced _ u j,p96_pivot_root_zero _ u j⟩
++
++private theorem p96_real_pivot_shift (b : TreeN) (u : Word (Child (TreeN.succ b)))
++    (j k : Child b) :
++    p96RealPivot b u j (Child.shift UnitChild.only k :: u) =
++      if j = k then Real.sqrt (p96RealWeight _ (Child.shift UnitChild.only k :: u)) else 0 := by
++  rw [p96RealPivot,p96_real_embed_apply,p96MassCoeff]
++  rw [p3cp_contrast_value b u j,
++    omegaHaarBlockValue_child u _ (Child.shift UnitChild.only k),
++    p3co_contrast_at b j (Child.shift UnitChild.only k),ChildModule.tv_at_shift]
++  by_cases h : j = k
++  · subst k
++    rw [FinSum.delta_self,rational_one,mul_one,ite_eq_left rfl]
++    rfl
++  · rw [FinSum.delta_ne _ h,rational_zero,mul_zero,ite_eq_right h]
++
++theorem p96_pivot_independent (b : TreeN) (u : Word (Child (TreeN.succ (TreeN.succ b)))) :
++    LinearIndependent ℝ (p96PivotH b u) := by
++  rw [Fintype.linearIndependent_iff]
++  intro f hf k
++  let q := TreeN.succ (TreeN.succ b)
++  let w : Word (Child q) := Child.shift UnitChild.only k :: u
++  let E : p96H b →ₗ[ℝ] ℝ := (lp.evalₗ (fun _ : Word (Child q) => ℝ) 2 w).comp (p96H b).subtype
++  have he := congrArg E hf
++  rw [map_sum,map_zero] at he
++  simp only [map_smul,smul_eq_mul] at he
++  have hv (j : Child (TreeN.succ b)) :
++      E (p96PivotH b u j) = if j = k then Real.sqrt (p96RealWeight q w) else 0 :=
++    p96_real_pivot_shift (TreeN.succ b) u j k
++  simp only [hv] at he
++  rw [Finset.sum_eq_single k] at he
++  · rw [ite_eq_left rfl] at he
++    exact (mul_eq_zero.mp he).resolve_right (ne_of_gt (Real.sqrt_pos.2
++      (p96_weight_pos q (TOField.natCast_pos (TreeN.zero_lt_succ _)) w)))
++  · intro j _ hj
++    rw [ite_eq_right hj,mul_zero]
++  · intro h
++    exact (h (Finset.mem_univ _)).elim
++
++def p96HaarFibre (b : TreeN) (u : Word (Child (TreeN.succ (TreeN.succ b)))) : Submodule ℝ (p96H b) :=
++  Submodule.span ℝ (Set.range (p96PivotH b u))
++
++def p96FibreBasis (b : TreeN) (u : Word (Child (TreeN.succ (TreeN.succ b)))) :
++    Module.Basis (Child (TreeN.succ b)) ℝ (p96HaarFibre b u) :=
++  Module.Basis.span (p96_pivot_independent b u)
++
++def p96FibreONB (b : TreeN) (u : Word (Child (TreeN.succ (TreeN.succ b)))) :
++    OrthonormalBasis (Child (TreeN.succ b)) ℝ (p96HaarFibre b u) := by
++  let B := p96FibreBasis b u
++  letI : FiniteDimensional ℝ (p96HaarFibre b u) := B.finiteDimensional_of_finite
++  exact (stdOrthonormalBasis ℝ (p96HaarFibre b u)).reindex
++    (Fintype.equivOfCardEq (by rw [Fintype.card_fin, Module.finrank_eq_card_basis B]))
++
++theorem p96_fibres_orthogonal (b : TreeN) (u v : Word (Child (TreeN.succ (TreeN.succ b))))
++    (huv : u ≠ v) : p96HaarFibre b u ⟂ p96HaarFibre b v := by
++  apply Submodule.isOrtho_span.mpr
++  rintro _ ⟨i,rfl⟩ _ ⟨j,rfl⟩
++  let q := TreeN.succ (TreeN.succ b)
++  let hq : (CSR.zero : QStar) < TField.natCast q := TOField.natCast_pos (TreeN.zero_lt_succ _)
++  change ⟪p96RealMassEmbed q (p3coContrastMode _ u i),p96RealMassEmbed q (p3coContrastMode _ v j)⟫_ℝ = 0
++  rw [p96_real_embed_weighted_pair q hq]
++  have hz : omegaHaarWeightedPair (p3coContrastMode _ u i) (p3coContrastMode _ v j) = CSR.zero := by
++    apply omegaHaarWeightedPair_zero_of_product
++    intro w
++    rw [p3cp_contrast_value,p3cp_contrast_value]
++    exact omegaHaarBlockValue_product_zero u v _ _ huv w
++  rw [hz,rational_zero]
++
++def p96ONVector (b : TreeN) (i : p96ModeIndex b) : p96H b :=
++  (p96FibreONB b i.1 i.2).val
++
++theorem p96_actual_orthonormal (b : TreeN) : Orthonormal ℝ (p96ONVector b) := by
++  constructor
++  · intro i
++    exact (p96FibreONB b i.1).orthonormal.1 i.2
++  · rintro ⟨u,i⟩ ⟨v,j⟩ h
++    by_cases huv : u = v
++    · subst v
++      exact (p96FibreONB b u).orthonormal.2 (fun he => h (congrArg (Prod.mk u) he))
++    · exact (p96_fibres_orthogonal b u v huv).inner_eq (p96FibreONB b u i).property
++        (p96FibreONB b v j).property
++
++private theorem p96_pivotH_mem_onSpan (b : TreeN) (i : p96ModeIndex b) :
++    p96PivotH b i.1 i.2 ∈ Submodule.span ℝ (Set.range (p96ONVector b)) := by
++  let x : p96HaarFibre b i.1 :=
++    ⟨p96PivotH b i.1 i.2,Submodule.subset_span (Set.mem_range_self i.2)⟩
++  let B := (p96FibreONB b i.1).toBasis
++  have he := congrArg (p96HaarFibre b i.1).subtype (B.sum_repr x)
++  rw [map_sum] at he
++  simp only [map_smul] at he
++  change _ = p96PivotH b i.1 i.2 at he
++  rw [← he]
++  exact Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _
++    (Submodule.subset_span (Set.mem_range_self (i.1,j))))
++
++theorem p96_actual_basis_dense (b : TreeN) :
++    ⊤ ≤ (Submodule.span ℝ (Set.range (p96ONVector b))).topologicalClosure := by
++  intro x _
++  apply closure_subtype.mpr
++  let S := Submodule.span ℝ (Set.range (p96ONVector b))
++  have hs : ((↑) : p96H b → Coeff (Word (Child (TreeN.succ (TreeN.succ b))))) '' (S : Set (p96H b)) =
++      (S.map (p96H b).subtype : Set (Coeff (Word (Child (TreeN.succ (TreeN.succ b)))))) := rfl
++  change x.val ∈ closure (((↑) : p96H b → Coeff (Word (Child (TreeN.succ (TreeN.succ b))))) '' (S : Set (p96H b)))
++  rw [hs]
++  have hl : Submodule.span ℝ (Set.range (fun i : p96ModeIndex b => p96RealPivot (TreeN.succ b) i.1 i.2))
++      ≤ S.map (p96H b).subtype := by
++    apply Submodule.span_le.2
++    rintro _ ⟨i,rfl⟩
++    exact ⟨p96PivotH b i.1 i.2,p96_pivotH_mem_onSpan b i,rfl⟩
++  apply closure_mono hl
++  have hx := x.property
++  change x.val ∈ p96RealMeanFreeCompletion (TreeN.succ (TreeN.succ b)) at hx
++  rw [p96_real_meanFreeCompletion_eq_pivotClosure] at hx
++  exact hx
++
++def p96ActualHilbertBasis (b : TreeN) : HilbertBasis (p96ModeIndex b) ℝ (p96H b) := by
++  letI : CompleteSpace (p96H b) := isClosed_closure.completeSpace_coe
++  exact HilbertBasis.mk (p96_actual_orthonormal b) (p96_actual_basis_dense b)
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealExamples.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealExamples.lean
+new file mode 100644
+index 0000000..6b8ef07
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealExamples.lean
+@@ -0,0 +1,30 @@
++import Bridge.InverseHaar.OmegaRealLevelPort
++import Bridge.InverseHaar.OmegaRealGraphCore
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealExamples.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealExamples.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped InnerProductSpace
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless
++
++theorem p96_real_core_energy_pair (b : TreeN) (p r : p96Core b) :
++    ⟪p96RealMeanFreeEmbed _ (p96CoreEnergy b p),p96RealMeanFreeEmbed _ r⟫_ℝ =
++      rationalValue (omegaHaarFiniteEnergyPair p.val r.val) :=
++  p96_real_meanFree_embed_inner _ (TOField.natCast_pos (TreeN.zero_lt_succ _)) _ _
++
++example (i : Mode (count (p96Q TreeN.zero))) (h : i.1 = 0) :
++    p96Inverse TreeN.zero (p96GradedBasis TreeN.zero i) = p96GradedBasis TreeN.zero i := by
++  rw [p96_grade_inverse_eigen,h,inverseValue,eig,pow_zero,mul_one]
++  change ((2 : ℝ) - 1)⁻¹ • _ = _
++  rw [show (2 : ℝ) - 1 = 1 by norm_num,inv_one,one_smul]
++
++example (i : Mode (count (p96Q (TreeN.succ TreeN.zero)))) (h : i.1 = 1) :
++    p96Inverse (TreeN.succ TreeN.zero) (p96GradedBasis (TreeN.succ TreeN.zero) i) =
++      (1 / 6 : ℝ) • p96GradedBasis (TreeN.succ TreeN.zero) i := by
++  rw [p96_grade_inverse_eigen,h,inverseValue,eig,pow_one]
++  change (((3 : ℝ) - 1) * 3)⁻¹ • _ = _
++  norm_num
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealFiniteCore.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealFiniteCore.lean
+new file mode 100644
+index 0000000..b65c31b
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealFiniteCore.lean
+@@ -0,0 +1,144 @@
++
++import Bridge.InverseHaar.InverseHaarNativeBinding
++import Bridge.InverseHaar.OmegaMeanFreeCore
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealFiniteCore.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealFiniteCore.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped ENNReal InnerProductSpace BigOperators
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless
++open LocalStar.Energy LocalStar.Ground
++
++noncomputable section
++
++theorem p96_inL_mem {α : Type} (x : α) (l : List α) :
++    ListOps.InL x l ↔ x ∈ l := by
++  induction l with
++  | nil => exact ⟨False.elim,fun h => (List.not_mem_nil h).elim⟩
++  | cons a l ih =>
++    change (x = a ∨ ListOps.InL x l) ↔ x ∈ a :: l
++    rw [List.mem_cons,ih]
++
++theorem p96_eval_sumL {α : Type} [DecidableEq α] (l : List α)
++    (hl : ListOps.NodupL l) (f : α → QStar) :
++    rationalValue (LocalStar.sumL l f) = ∑ a ∈ l.toFinset, rationalValue (f a) := by
++  induction l with
++  | nil => simp only [LocalStar.sumL_nil,rational_zero,List.toFinset_nil,Finset.sum_empty]
++  | cons a l ih =>
++    change (¬ ListOps.InL a l ∧ ListOps.NodupL l) at hl
++    have ha : a ∉ l.toFinset := by
++      intro h
++      exact hl.1 ((p96_inL_mem a l).mpr (List.mem_toFinset.mp h))
++    rw [LocalStar.sumL_cons,rational_add,ih hl.2,List.toFinset_cons,Finset.sum_insert ha]
++
++def p96RealWeight (q : TreeN) (w : Word (Child q)) : ℝ :=
++  rationalValue (omegaSectorCylinderWeight q (Word.depth w))
++
++theorem p96_weight_pos (q : TreeN) (hq : (CSR.zero : QStar) < TField.natCast q)
++    (w : Word (Child q)) : 0 < p96RealWeight q w := by
++  have ha := omegaSectorCylinderWeight_pos q hq (Word.depth w)
++  have he := (rational_le CSR.zero _).mp (TOField.le_of_lt ha)
++  rw [rational_zero] at he
++  refine lt_of_le_of_ne he ?_
++  intro hn
++  exact (TOField.ne_of_lt ha) (rational_injective (rational_zero.trans hn))
++
++def p96MassCoeff (q : TreeN) (p : FinPot q) (w : Word (Child q)) : ℝ :=
++  Real.sqrt (p96RealWeight q w) * rationalValue (p.fn w)
++
++private theorem p96_coeff_zero_off_ball {q : TreeN} (p : FinPot q) (w : Word (Child q))
++    (hw : w ∉ (Tfull q p.dep).verts.toFinset) : p96MassCoeff q p w = 0 := by
++  have h : ¬ ListOps.InL w (Tfull q p.dep).verts :=
++    fun h => hw (List.mem_toFinset.mpr ((p96_inL_mem w _).mp h))
++  have hz := p.vanishFrom w (TreeN.succ_le_of_lt (not_mem_Tfull_lt h))
++  rw [p96MassCoeff,hz,rational_zero,mul_zero]
++
++def p96RealMassEmbed (q : TreeN) (p : FinPot q) : Coeff (Word (Child q)) :=
++  ∑ w ∈ (Tfull q p.dep).verts.toFinset, lp.single 2 w (p96MassCoeff q p w)
++
++theorem p96_real_embed_apply (q : TreeN) (p : FinPot q) (w : Word (Child q)) :
++    p96RealMassEmbed q p w = p96MassCoeff q p w := by
++  unfold p96RealMassEmbed
++  rw [lp.coeFn_sum,Finset.sum_apply]
++  classical
++  by_cases hw : w ∈ (Tfull q p.dep).verts.toFinset
++  · rw [Finset.sum_eq_single w]
++    · exact lp.single_apply_self _ _ _
++    · intro a ha han
++      exact lp.single_apply_ne _ _ _ han.symm
++    · exact fun h => (h hw).elim
++  · rw [p96_coeff_zero_off_ball p w hw]
++    apply Finset.sum_eq_zero
++    intro a ha
++    exact lp.single_apply_ne _ _ _ (fun h => hw (h ▸ ha))
++
++theorem p96_real_embed_weighted_pair (q : TreeN) (hq : (CSR.zero : QStar) < TField.natCast q)
++    (p r : FinPot q) :
++    ⟪p96RealMassEmbed q p,p96RealMassEmbed q r⟫_ℝ = rationalValue (omegaHaarWeightedPair p r) := by
++  rw [lp.inner_eq_tsum,omegaHaarWeightedPair_on p r p.vanishFrom,
++    p96_eval_sumL _ (Tfull q p.dep).nodup]
++  rw [tsum_eq_sum (s := (Tfull q p.dep).verts.toFinset)]
++  · apply Finset.sum_congr rfl
++    intro w _
++    rw [p96_real_embed_apply,p96_real_embed_apply]
++    rw [RCLike.inner_apply']
++    change p96MassCoeff q p w * p96MassCoeff q r w =
++      rationalValue ((omegaSectorCylinderWeight q (Word.depth w) * p.fn w) * r.fn w)
++    rw [rational_mul,rational_mul,p96MassCoeff,p96MassCoeff]
++    calc
++      _ = Real.sqrt (p96RealWeight q w) ^ 2 * rationalValue (p.fn w) * rationalValue (r.fn w) := by ring
++      _ = _ := by rw [Real.sq_sqrt (p96_weight_pos q hq w).le]; rfl
++  · intro w hw
++    rw [p96_real_embed_apply,p96_coeff_zero_off_ball p w hw,inner_zero_left]
++
++theorem p96_real_embed_eq_iff (q : TreeN) (hq : (CSR.zero : QStar) < TField.natCast q)
++    (p r : FinPot q) : p96RealMassEmbed q p = p96RealMassEmbed q r ↔ FinPot.Eqv p r := by
++  constructor
++  · intro h w
++    have hc := congrArg (fun x : Coeff (Word (Child q)) => x w) h
++    rw [p96_real_embed_apply,p96_real_embed_apply,p96MassCoeff,p96MassCoeff] at hc
++    exact rational_injective (mul_left_cancel₀ (ne_of_gt (Real.sqrt_pos.2 (p96_weight_pos q hq w))) hc)
++  · intro h
++    ext w
++    rw [p96_real_embed_apply,p96_real_embed_apply,p96MassCoeff,p96MassCoeff,h w]
++
++theorem p96_real_spectral_word (q : TreeN) (p : FinPot q) (c : Child q) (u : Word (Child q)) :
++    p96RealMassEmbed q (omegaHaarSpectralPot p) (c::u) =
++      eig (count q : ℝ) (count (Word.depth u)) * p96RealMassEmbed q p (c::u) := by
++  rw [p96_real_embed_apply,p96_real_embed_apply,p96MassCoeff,p96MassCoeff]
++  change Real.sqrt (p96RealWeight q (c::u)) *
++      rationalValue (omegaHaarEnergyRate q (Word.depth u) * p.fn (c::u)) = _
++  rw [rational_mul,native_rate]
++  ring
++
++theorem p96_real_inverse_word (b : TreeN) (hb : TreeN.PathLT TreeN.zero b)
++    (p : FinPot (TreeN.succ b)) (c : Child (TreeN.succ b)) (u : Word (Child (TreeN.succ b))) :
++    p96RealMassEmbed (TreeN.succ b) (p3coInverseSpectralPot p) (c::u) =
++      inverseValue (count (TreeN.succ b)) (count (Word.depth u)) *
++        p96RealMassEmbed (TreeN.succ b) p (c::u) := by
++  rw [p96_real_embed_apply,p96_real_embed_apply,p96MassCoeff,p96MassCoeff]
++  change Real.sqrt (p96RealWeight (TreeN.succ b) (c::u)) *
++      rationalValue (TField.inv (omegaHaarEnergyRate (TreeN.succ b) (Word.depth u)) * p.fn (c::u)) = _
++  rw [rational_mul,native_inverse_rate b (Word.depth u) hb]
++  ring
++
++def p96RealMeanFreeCore (q : TreeN) := {p : FinPot q // OmegaHaarFiniteBalanced p ∧ p.fn [] = CSR.zero}
++
++def p96RealMeanFreeCompletion (q : TreeN) : Submodule ℝ (Coeff (Word (Child q))) :=
++  (Submodule.span ℝ (Set.range (fun p : p96RealMeanFreeCore q => p96RealMassEmbed q p.val))).topologicalClosure
++
++def p96RealMeanFreeEmbed (q : TreeN) (p : p96RealMeanFreeCore q) : p96RealMeanFreeCompletion q :=
++  ⟨p96RealMassEmbed q p.val, Submodule.le_topologicalClosure _
++    (Submodule.subset_span (Set.mem_range_self p))⟩
++
++theorem p96_real_meanFree_embed_inner (q : TreeN) (hq : (CSR.zero : QStar) < TField.natCast q)
++    (p r : p96RealMeanFreeCore q) :
++    ⟪p96RealMeanFreeEmbed q p,p96RealMeanFreeEmbed q r⟫_ℝ =
++      rationalValue (omegaHaarWeightedPair p.val r.val) :=
++  p96_real_embed_weighted_pair q hq p.val r.val
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealGraphCore.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealGraphCore.lean
+new file mode 100644
+index 0000000..408f46b
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealGraphCore.lean
+@@ -0,0 +1,61 @@
++import Bridge.InverseHaar.OmegaRealIntertwining
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealGraphCore.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealGraphCore.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless LocalStar.Energy
++
++noncomputable section
++
++def p96CoreGraphSpan (b : TreeN) : Submodule ℝ (p96H b × p96H b) :=
++  Submodule.span ℝ (Set.range (fun p : p96Core b =>
++    (p96RealMeanFreeEmbed _ p,p96RealMeanFreeEmbed _ (p96CoreEnergy b p))))
++
++private theorem p96_embedded_span_dense (b : TreeN) (y : p96H b) :
++    y ∈ (Submodule.span ℝ (Set.range (p96RealMeanFreeEmbed (p96Q b)))).topologicalClosure := by
++  apply closure_subtype.mpr
++  let S := Submodule.span ℝ (Set.range (p96RealMeanFreeEmbed (p96Q b)))
++  change y.val ∈ closure (Subtype.val '' (S : Set (p96H b)))
++  have he : Subtype.val '' (S : Set (p96H b)) = (S.map (p96H b).subtype : Set (Coeff (p96Word b))) := rfl
++  rw [he,Submodule.map_span,← Set.range_comp]
++  exact y.property
++
++theorem p96_graph_core (b : TreeN) :
++    ↑(p96CoreGraphSpan b).topologicalClosure =
++      {z : p96H b × p96H b | p96EnergyGraph b z.1 z.2} := by
++  let A := p96CoreGraphSpan b
++  let F : p96H b →L[ℝ] (p96H b × p96H b) := (p96Inverse b).prod (ContinuousLinearMap.id ℝ _)
++  let L : (p96H b × p96H b) →L[ℝ] p96H b :=
++    (p96Inverse b).comp (ContinuousLinearMap.snd ℝ _ _) - ContinuousLinearMap.fst ℝ _ _
++  have hL (z : p96H b × p96H b) : z ∈ L.ker ↔ p96EnergyGraph b z.1 z.2 :=
++    sub_eq_zero.trans (p96_energy_graph_iff_inverse b z.1 z.2).symm
++  apply Set.Subset.antisymm
++  · have hs : A ≤ L.ker := by
++      apply Submodule.span_le.2
++      rintro _ ⟨p,rfl⟩
++      exact (hL _).2 (p96_energy_graph_native b p)
++    intro z hz
++    exact (hL z).1 (A.topologicalClosure_minimal hs L.isClosed_ker hz)
++  · intro z hz
++    have hF : F z.2 = z := Prod.ext ((p96_energy_graph_iff_inverse b _ _).1 hz) rfl
++    rw [← hF]
++    apply map_mem_closure F.continuous (p96_embedded_span_dense b z.2)
++    intro y hy
++    change y ∈ Submodule.span ℝ (Set.range (p96RealMeanFreeEmbed (p96Q b))) at hy
++    have hs : Submodule.span ℝ (Set.range (p96RealMeanFreeEmbed (p96Q b))) ≤ A.comap F.toLinearMap := by
++      apply Submodule.span_le.2
++      rintro _ ⟨p,rfl⟩
++      change (p96Inverse b (p96RealMeanFreeEmbed _ p),p96RealMeanFreeEmbed _ p) ∈ A
++      let r := p96CoreInverse b p
++      have hr : p96RealMeanFreeEmbed _ (p96CoreEnergy b r) = p96RealMeanFreeEmbed _ p := by
++        apply Subtype.ext
++        apply (p96_real_embed_eq_iff _ (TOField.natCast_pos (TreeN.zero_lt_succ _)) _ _).2
++        exact (p3co_spectral_inverse_right _ (TreeN.zero_lt_succ _) p.val p.property.2)
++      rw [p96_inverse_native,← hr]
++      exact Submodule.subset_span (Set.mem_range_self r)
++    exact hs hy
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealIntertwining.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealIntertwining.lean
+new file mode 100644
+index 0000000..f87d103
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealIntertwining.lean
+@@ -0,0 +1,112 @@
++import Bridge.InverseHaar.OmegaRealOperator
++import Rootless_Global.G452HaarLevelMultiplier
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealIntertwining.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealIntertwining.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped ENNReal InnerProductSpace BigOperators
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless LocalStar.Energy
++
++noncomputable section
++
++def p96LevelInv (b : TreeN) : TreeN → QStar
++  | [] => CSR.zero
++  | _::u => TField.inv (omegaHaarEnergyRate (p96Q b) u)
++
++theorem p96_level_inv_square (b n : TreeN) : p96LevelInv b n * p96LevelInv b n ≤ CSR.one := by
++  apply (rational_le _ _).mpr
++  rw [rational_mul,rational_one]
++  cases n with
++  | nil => change rationalValue (CSR.zero : QStar) * rationalValue (CSR.zero : QStar) ≤ 1; rw [rational_zero,zero_mul]; norm_num
++  | cons c n =>
++    change rationalValue (TField.inv (omegaHaarEnergyRate (p96Q b) n)) *
++      rationalValue (TField.inv (omegaHaarEnergyRate (p96Q b) n)) ≤ 1
++    rw [native_inverse_rate _ _ (TreeN.zero_lt_succ _)]
++    have hq : 1 < count (p96Q b) := by change 1 < count b + 1 + 1; omega
++    have hu : inverseValue (count (p96Q b)) (count n) ≤ 1 := by
++      refine (inverseValue_antitone hq (Nat.zero_le _)).trans ?_
++      rw [inverseValue,eig,pow_zero,mul_one]
++      apply inv_le_one_of_one_le₀
++      have hh : (2 : ℝ) ≤ (count (p96Q b) : ℝ) := by exact_mod_cast hq
++      linarith
++    nlinarith [inverseValue_pos hq (count n)]
++
++theorem p96_native_level_inverse_eq (b : TreeN) (p : p96Core b) :
++    FinPot.Eqv (omegaHaarLevelMultiplier (p96LevelInv b) p.val) (p96CoreInverse b p).val := by
++  intro w
++  cases w with
++  | nil =>
++    change (CSR.zero : QStar) * p.val.fn [] = TField.inv (CSR.zero : QStar) * p.val.fn []
++    rw [p.property.2,CSR.mul_zero,CSR.mul_zero]
++  | cons c u => rfl
++
++theorem p96_native_completed_inverse_embed (b : TreeN) (p : p96Core b)
++    (hq : (CSR.zero : QStar) < TField.natCast (p96Q b)) :
++    omegaHaarCompletedMultiplier hq (p96LevelInv b) (p96_level_inv_square b)
++      (Energy.embed (omegaHaarWeightedForm _ hq) p.val) =
++        Energy.embed (omegaHaarWeightedForm _ hq) (p96CoreInverse b p).val := by
++  rw [omegaHaarCompletedMultiplier_embed]
++  have h := p96_native_level_inverse_eq b p
++  apply (cls_eq_iff _ _).mpr
++  intro k
++  refine ⟨TreeN.zero,fun n _ => ?_⟩
++  change (omegaHaarWeightedForm _ hq).sq
++    ((omegaHaarLevelMultiplier (p96LevelInv b) p.val).sub (p96CoreInverse b p).val) ≤ _
++  have hh : FinPot.Eqv ((omegaHaarLevelMultiplier (p96LevelInv b) p.val).sub (p96CoreInverse b p).val)
++      ((p96CoreInverse b p).val.sub (p96CoreInverse b p).val) := fun w => congrArg (fun a : QStar => a + -((p96CoreInverse b p).val.fn w)) (h w)
++  rw [(omegaHaarWeightedForm _ hq).sq_congr hh,
++    (omegaHaarWeightedForm _ hq).sq_sub_self]
++  exact epsq_nonneg k
++
++private theorem p96_pivot_inverse_eigen (b : TreeN) (u : p96Word b) (j : Child (TreeN.succ b)) :
++    p96Inverse b (p96PivotH b u j) =
++      inverseValue (count (p96Q b)) (count (Word.depth u)) • p96PivotH b u j := by
++  apply Subtype.ext
++  ext w
++  change p96WordInv b w * p96RealMassEmbed _ (p3coContrastMode _ u j) w =
++    inverseValue _ (count (Word.depth u)) * p96RealMassEmbed _ (p3coContrastMode _ u j) w
++  cases w with
++  | nil =>
++    rw [p96_real_embed_apply,p96MassCoeff,p96_pivot_root_zero,rational_zero,mul_zero,mul_zero,mul_zero]
++  | cons c v =>
++    by_cases h : v = u
++    · subst v
++      rfl
++    · rw [p96_real_embed_apply,p96MassCoeff,p3cp_contrast_value]
++      have hz : omegaHaarBlockValue u (p3coContrastAmplitude (TreeN.succ b) j) (c::v) = CSR.zero := by
++        change (if v = u then _ else _) = _
++        exact ite_eq_right h
++      rw [hz,rational_zero,mul_zero,mul_zero,mul_zero]
++
++theorem p96_fibre_inverse_eigen (b : TreeN) (u : p96Word b) (x : p96H b) (hx : x ∈ p96HaarFibre b u) :
++    p96Inverse b x = inverseValue (count (p96Q b)) (count (Word.depth u)) • x := by
++  let L : p96H b →ₗ[ℝ] p96H b := (p96Inverse b).toLinearMap -
++    inverseValue (count (p96Q b)) (count (Word.depth u)) • LinearMap.id
++  have hs : p96HaarFibre b u ≤ L.ker := by
++    apply Submodule.span_le.2
++    rintro _ ⟨j,rfl⟩
++    change p96Inverse b (p96PivotH b u j) - inverseValue (count (p96Q b)) (count (Word.depth u)) • p96PivotH b u j = 0
++    exact sub_eq_zero.mpr (p96_pivot_inverse_eigen b u j)
++  exact sub_eq_zero.mp (hs hx)
++
++theorem p96_actual_inverse_eigen (b : TreeN) (i : p96ModeIndex b) :
++    p96Inverse b (p96ActualHilbertBasis b i) =
++      inverseValue (count (p96Q b)) (count (Word.depth i.1)) • p96ActualHilbertBasis b i := by
++  let : CompleteSpace (p96H b) := isClosed_closure.completeSpace_coe
++  have hc : p96ActualHilbertBasis b i = p96ONVector b i := congrFun (HilbertBasis.coe_mk _ _) i
++  rw [hc]
++  exact p96_fibre_inverse_eigen b i.1 _ (p96FibreONB b i.1 i.2).property
++
++theorem p96_actual_energy_eigen (b : TreeN) (i : p96ModeIndex b) :
++    p96EnergyGraph b (p96ActualHilbertBasis b i)
++      (eig (count (p96Q b) : ℝ) (count (Word.depth i.1)) • p96ActualHilbertBasis b i) := by
++  apply (p96_energy_graph_iff_inverse b _ _).mpr
++  have hq : (1 : ℝ) < (count (p96Q b) : ℝ) := by
++    exact_mod_cast (show 1 < count (p96Q b) by change 1 < count b + 1 + 1; omega)
++  rw [map_smul,p96_actual_inverse_eigen,smul_smul,inverseValue,mul_inv_cancel₀ (ne_of_gt (eig_pos hq _)),one_smul]
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealLevelPort.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealLevelPort.lean
+new file mode 100644
+index 0000000..bc34eae
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealLevelPort.lean
+@@ -0,0 +1,130 @@
++import Bridge.InverseHaar.OmegaRealIntertwining
++import Bridge.FiniteIndexPort
++import Mathlib.Data.Fintype.BigOperators
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealLevelPort.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealLevelPort.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless
++
++noncomputable section
++
++local instance (q : TreeN) : Fintype (Child q) := p96ChildFintype q
++
++private theorem p96_count_length (q : TreeN) : count q = IndexPort.count q := by
++  induction q with
++  | nil => rfl
++  | cons c q ih => change count q + 1 = IndexPort.count q + 1; rw [ih]
++
++private theorem p96_child_card (q : TreeN) : Fintype.card (Child q) = count q := by
++  let e : Child q ≃ Fin (IndexPort.count q) :=
++    ⟨IndexPort.encode,IndexPort.decode,IndexPort.decode_encode,IndexPort.encode_decode⟩
++  rw [Fintype.card_congr e,Fintype.card_fin,p96_count_length]
++
++private theorem p96_depth_length {α : Type} (w : Word α) : count (Word.depth w) = w.length := by
++  induction w with
++  | nil => rfl
++  | cons c w ih => change count (Word.depth w) + 1 = w.length + 1; rw [ih]
++
++abbrev p96Level (b : TreeN) (i : p96ModeIndex b) := i.1.length
++
++private def p96LevelProduct (b : TreeN) (n : ℕ) :
++    {i : p96ModeIndex b // p96Level b i = n} ≃
++      List.Vector (Child (p96Q b)) n × Child (TreeN.succ b) where
++  toFun i := (⟨i.val.1,i.property⟩,i.val.2)
++  invFun v := ⟨(v.1.val,v.2),v.1.property⟩
++  left_inv := fun _ => rfl
++  right_inv := fun v => by rcases v with ⟨⟨w,hw⟩,j⟩; rfl
++
++private def p96LevelFin (b : TreeN) (n : ℕ) :
++    {i : p96ModeIndex b // p96Level b i = n} ≃ Fin ((count (p96Q b) - 1) * count (p96Q b) ^ n) :=
++  (p96LevelProduct b n).trans (Fintype.equivOfCardEq (by
++    rw [Fintype.card_prod,card_vector,p96_child_card,p96_child_card,Fintype.card_fin]
++    change count (p96Q b) ^ n * (count b + 1) =
++      (count b + 1 + 1 - 1) * count (p96Q b) ^ n
++    rw [Nat.add_sub_cancel,Nat.mul_comm]))
++
++def p96ModePort (b : TreeN) : Mode (count (p96Q b)) ≃ p96ModeIndex b :=
++  (Equiv.sigmaCongrRight (fun n => (p96LevelFin b n).symm)).trans (Equiv.sigmaFiberEquiv (p96Level b))
++
++theorem p96_mode_port_level (b : TreeN) (i : Mode (count (p96Q b))) :
++    count (Word.depth (p96ModePort b i).1) = i.1 := by
++  rw [p96_depth_length]
++  exact ((p96LevelFin b i.1).symm i.2).property
++
++def p96GradedBasis (b : TreeN) : HilbertBasis (Mode (count (p96Q b))) ℝ (p96H b) := by
++  letI : CompleteSpace (p96H b) := isClosed_closure.completeSpace_coe
++  apply HilbertBasis.mk ((p96_actual_orthonormal b).comp (p96ModePort b) (p96ModePort b).injective)
++  rw [Set.range_comp,Equiv.range_eq_univ,Set.image_univ]
++  exact p96_actual_basis_dense b
++
++theorem p96_graded_basis_apply (b : TreeN) (i : Mode (count (p96Q b))) :
++    p96GradedBasis b i = p96ONVector b (p96ModePort b i) := by
++  let : CompleteSpace (p96H b) := isClosed_closure.completeSpace_coe
++  exact congrFun (HilbertBasis.coe_mk _ _) i
++
++theorem p96_grade_inverse_eigen (b : TreeN) (i : Mode (count (p96Q b))) :
++    p96Inverse b (p96GradedBasis b i) =
++      inverseValue (count (p96Q b)) i.1 • p96GradedBasis b i := by
++  rw [p96_graded_basis_apply,← p96_mode_port_level b i]
++  exact p96_fibre_inverse_eigen b _ _ (p96FibreONB b _ _).property
++
++theorem p96_inverse_eq_integrated (b : TreeN) (hq : 1 < count (p96Q b)) :
++    p96Inverse b = hilbertInverse (count (p96Q b)) hq (p96GradedBasis b) := by
++  apply hilbertInverse_unique
++  exact p96_grade_inverse_eigen b
++
++theorem p96_actual_inverse_compact (b : TreeN) (hq : 1 < count (p96Q b)) :
++    IsCompactOperator (p96Inverse b) := by
++  rw [p96_inverse_eq_integrated b hq]
++  exact hilbertInverse_compact _ _ _
++
++theorem p96_graded_energy_graph (b : TreeN) (hq : 1 < count (p96Q b)) (x y : p96H b) :
++    p96EnergyGraph b x y ↔
++      ∀ i, (p96GradedBasis b).repr y i =
++        eig (count (p96Q b) : ℝ) i.1 * (p96GradedBasis b).repr x i := by
++  rw [p96_energy_graph_iff_inverse,p96_inverse_eq_integrated b hq]
++  constructor
++  · intro h i
++    have hc := congrArg (fun z : p96H b => (p96GradedBasis b).repr z i) h
++    rw [hilbertInverse_coeff] at hc
++    have hq' : (1 : ℝ) < (count (p96Q b) : ℝ) := by exact_mod_cast hq
++    rw [← hc,inverseValue,← mul_assoc,mul_inv_cancel₀ (ne_of_gt (eig_pos hq' _)),one_mul]
++  · intro h
++    apply (p96GradedBasis b).repr.injective
++    ext i
++    rw [hilbertInverse_coeff,h,inverseValue,← mul_assoc]
++    have hq' : (1 : ℝ) < (count (p96Q b) : ℝ) := by exact_mod_cast hq
++    rw [inv_mul_cancel₀ (ne_of_gt (eig_pos hq' _)),one_mul]
++
++theorem p96_graded_operator_domain (b : TreeN) (hq : 1 < count (p96Q b)) (x : p96H b) :
++    (∃ y, p96EnergyGraph b x y) ↔ OperatorDomain (count (p96Q b)) ((p96GradedBasis b).repr x) := by
++  constructor
++  · rintro ⟨y,hy⟩
++    have hc := (p96_graded_energy_graph b hq x y).mp hy
++    change Memℓp (fun i => eig (count (p96Q b) : ℝ) i.1 * (p96GradedBasis b).repr x i) 2
++    simpa only [← hc] using lp.memℓp ((p96GradedBasis b).repr y)
++  · intro h
++    let y := (p96GradedBasis b).repr.symm (energyCoeff _ _ h)
++    refine ⟨y,(p96_graded_energy_graph b hq x y).mpr ?_⟩
++    intro i
++    change (p96GradedBasis b).repr ((p96GradedBasis b).repr.symm (energyCoeff _ _ h)) i = _
++    rw [LinearIsometryEquiv.apply_symm_apply]
++    rfl
++
++theorem p96_inverse_basis_squares (b : TreeN) (hq : 1 < count (p96Q b)) :
++    HasSum (fun i => ‖p96Inverse b (p96GradedBasis b i)‖ ^ 2)
++      ((count (p96Q b) : ℝ) / ((count (p96Q b) : ℝ) - 1) ^ 2) := by
++  rw [p96_inverse_eq_integrated b hq]
++  exact hilbertInverse_squares_hasSum _ _ _
++
++theorem p96_inverse_basis_norms_not_summable (b : TreeN) (hq : 1 < count (p96Q b)) :
++    ¬ Summable (fun i => ‖p96Inverse b (p96GradedBasis b i)‖) := by
++  rw [p96_inverse_eq_integrated b hq]
++  exact hilbertInverse_norms_not_summable _ _ _
++
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealModeSpan.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealModeSpan.lean
+new file mode 100644
+index 0000000..eb526d7
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealModeSpan.lean
+@@ -0,0 +1,89 @@
++
++import Bridge.InverseHaar.OmegaRealFiniteCore
++import Phase3_0092.HaarBasisBridge
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealModeSpan.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealModeSpan.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped ENNReal InnerProductSpace BigOperators
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless LocalStar.Energy
++
++noncomputable section
++
++theorem p96_eval_sumC (q : TreeN) (f : Child q → QStar) :
++    rationalValue (FinSum.sumC q f) =
++      ∑ a ∈ (Child.enum q).toFinset, rationalValue (f a) := by
++  rw [FinSum.sumC_eq_fold,← LocalStar.sumL_eq_sumList,p96_eval_sumL _ (Child.nodup_enum q)]
++
++theorem p96_pivot_root_zero (b : TreeN) (u : Word (Child (TreeN.succ b))) (j : Child b) :
++    (p3coContrastMode b u j).fn [] = CSR.zero :=
++  p3cp_contrast_value b u j []
++
++theorem p96_pivot_balanced (b : TreeN) (u : Word (Child (TreeN.succ b))) (j : Child b) :
++    OmegaHaarFiniteBalanced (p3coContrastMode b u j) :=
++  omegaHaarWordPot_balanced _
++
++def p96RealPivot (b : TreeN) (u : Word (Child (TreeN.succ b))) (j : Child b) :=
++  p96RealMassEmbed (TreeN.succ b) (p3coContrastMode b u j)
++
++theorem p96_real_pivot_expansion (b : TreeN) (p : FinPot (TreeN.succ (TreeN.succ b)))
++    (hp : OmegaHaarFiniteBalanced p) (h0 : p.fn [] = CSR.zero) :
++    p96RealMassEmbed (TreeN.succ (TreeN.succ b)) p =
++      ∑ u ∈ (omegaHaarCoefficientList _ p).toFinset,
++        ∑ j ∈ (Child.enum (TreeN.succ b)).toFinset,
++          rationalValue (p.fn (Child.shift UnitChild.only j :: u)) • p96RealPivot (TreeN.succ b) u j := by
++  let q := TreeN.succ (TreeN.succ b)
++  ext w
++  rw [lp.coeFn_sum,Finset.sum_apply,p96_real_embed_apply,p96MassCoeff]
++  have hx : rationalValue (p.fn w) =
++      ∑ u ∈ (omegaHaarCoefficientList q p).toFinset,
++        ∑ j ∈ (Child.enum (TreeN.succ b)).toFinset,
++          rationalValue (p.fn (Child.shift UnitChild.only j :: u)) *
++            rationalValue ((p3coContrastMode (TreeN.succ b) u j).fn w) := by
++    rw [← p3cp_balanced_mode_expansion b p hp h0 w,p3cpModeExpansion,
++      p96_eval_sumL _ (omegaHaarCoefficientList_nodup q p)]
++    refine Finset.sum_congr rfl fun u _ => ?_
++    rw [p96_eval_sumC]
++    exact Finset.sum_congr rfl fun j _ => rational_mul _ _
++  rw [hx,Finset.mul_sum]
++  refine Finset.sum_congr rfl fun u _ => ?_
++  rw [Finset.mul_sum,lp.coeFn_sum,Finset.sum_apply]
++  refine Finset.sum_congr rfl fun j _ => ?_
++  rw [lp.coeFn_smul,Pi.smul_apply,p96RealPivot,p96_real_embed_apply,p96MassCoeff]
++  change _ = _ * (_ * _)
++  ring
++
++theorem p96_real_core_span_is_pivot_span (b : TreeN) :
++    Submodule.span ℝ (Set.range (fun p : p96RealMeanFreeCore (TreeN.succ (TreeN.succ b)) =>
++      p96RealMassEmbed _ p.val)) =
++    Submodule.span ℝ (Set.range (fun i : Word (Child (TreeN.succ (TreeN.succ b))) × Child (TreeN.succ b) =>
++      p96RealPivot (TreeN.succ b) i.1 i.2)) := by
++  apply le_antisymm
++  · apply Submodule.span_le.2
++    rintro _ ⟨p,rfl⟩
++    change p96RealMassEmbed _ p.val ∈ _
++    rw [p96_real_pivot_expansion b p.val p.property.1 p.property.2]
++    apply Submodule.sum_mem
++    intro u _
++    apply Submodule.sum_mem
++    intro j _
++    apply Submodule.smul_mem
++    exact Submodule.subset_span (Set.mem_range_self (u,j))
++  · apply Submodule.span_le.2
++    rintro _ ⟨⟨u,j⟩,rfl⟩
++    apply Submodule.subset_span
++    exact ⟨⟨p3coContrastMode _ u j,p96_pivot_balanced _ u j,p96_pivot_root_zero _ u j⟩,rfl⟩
++
++theorem p96_real_meanFreeCompletion_eq_pivotClosure (b : TreeN) :
++    p96RealMeanFreeCompletion (TreeN.succ (TreeN.succ b)) =
++      (Submodule.span ℝ
++        (Set.range (fun i : Word (Child (TreeN.succ (TreeN.succ b))) × Child (TreeN.succ b) =>
++          p96RealPivot (TreeN.succ b) i.1 i.2))).topologicalClosure := by
++  unfold p96RealMeanFreeCompletion
++  rw [p96_real_core_span_is_pivot_span]
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealOperator.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealOperator.lean
+new file mode 100644
+index 0000000..50e6672
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/InverseHaar/OmegaRealOperator.lean
+@@ -0,0 +1,188 @@
++import Bridge.InverseHaar.OmegaRealEigenbasis
++-- CR-dot-1ec095f6936849de88ffe0fa991a4a85 (claim e1bae9600c2f4ca0866ba1129dc4bd3a, blocking child of CL-84): accepted candidate OmegaRealOperator.lean, body verbatim; integrated as comparison module Bridge.InverseHaar.OmegaRealOperator.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++open scoped ENNReal InnerProductSpace BigOperators
++
++namespace CNNAComparison.InverseHaar
++
++open LocalStar LocalStar.Rootless LocalStar.Energy
++
++noncomputable section
++
++local instance : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
++
++abbrev p96Q (b : TreeN) := TreeN.succ (TreeN.succ b)
++abbrev p96Word (b : TreeN) := Word (Child (p96Q b))
++abbrev p96Core (b : TreeN) := p96RealMeanFreeCore (p96Q b)
++
++private theorem p96_q_gt (b : TreeN) : 1 < count (p96Q b) := by
++  change 1 < count b + 1 + 1
++  omega
++
++private theorem p96_inv_le (b : TreeN) (n : ℕ) :
++    inverseValue (count (p96Q b)) n ≤ 1 := by
++  calc
++    _ ≤ inverseValue (count (p96Q b)) 0 := inverseValue_antitone (p96_q_gt b) (Nat.zero_le n)
++    _ ≤ 1 := by
++      rw [inverseValue,eig,pow_zero,mul_one]
++      apply inv_le_one_of_one_le₀
++      have h : (2 : ℝ) ≤ (count (p96Q b) : ℝ) := by exact_mod_cast (p96_q_gt b)
++      linarith
++
++def p96WordRate (b : TreeN) : p96Word b → ℝ
++  | [] => 0
++  | _::u => eig (count (p96Q b) : ℝ) (count (Word.depth u))
++
++def p96WordInv (b : TreeN) : p96Word b → ℝ
++  | [] => 0
++  | _::u => inverseValue (count (p96Q b)) (count (Word.depth u))
++
++def p96AmbientInverse (b : TreeN) : Coeff (p96Word b) →L[ℝ] Coeff (p96Word b) :=
++  multiplier (p96WordInv b) 1 zero_le_one (by
++    intro w
++    cases w with
++    | nil => change ‖(0 : ℝ)‖ ≤ 1; rw [norm_zero]; exact zero_le_one
++    | cons c u =>
++      change ‖inverseValue _ _‖ ≤ 1
++      rw [Real.norm_of_nonneg (inverseValue_pos (p96_q_gt b) _).le]
++      exact p96_inv_le b _)
++
++def p96CoreInverse (b : TreeN) (p : p96Core b) : p96Core b :=
++  ⟨p3coInverseSpectralPot p.val,p3co_inverse_balanced _ p.property.1,by
++    change TField.inv (CSR.zero : QStar) * p.val.fn [] = CSR.zero
++    rw [p.property.2,CSR.mul_zero]⟩
++
++def p96CoreEnergy (b : TreeN) (p : p96Core b) : p96Core b :=
++  ⟨omegaHaarSpectralPot p.val,omegaHaarSpectralPot_balanced _ p.property.1,by
++    change (CSR.zero : QStar) * p.val.fn [] = CSR.zero
++    exact CSR.zero_mul _⟩
++
++theorem p96_ambient_inverse_native (b : TreeN) (p : p96Core b) :
++    p96AmbientInverse b (p96RealMassEmbed _ p.val) = p96RealMassEmbed _ (p96CoreInverse b p).val := by
++  ext w
++  change p96WordInv b w * p96RealMassEmbed _ p.val w = _
++  cases w with
++  | nil =>
++      simp only [p96WordInv,zero_mul,p96_real_embed_apply,p96MassCoeff]
++      change 0 = Real.sqrt (p96RealWeight _ []) * rationalValue ((p96CoreInverse b p).val.fn [])
++      rw [(p96CoreInverse b p).property.2,rational_zero,mul_zero]
++  | cons c u =>
++      exact (p96_real_inverse_word _ (TreeN.zero_lt_succ _) p.val c u).symm
++
++theorem p96_ambient_inverse_invariant (b : TreeN) (x : p96H b) :
++    p96AmbientInverse b x.val ∈ p96H b := by
++  let S := Submodule.span ℝ (Set.range (fun p : p96Core b => p96RealMassEmbed _ p.val))
++  let T := (p96H b).comap (p96AmbientInverse b).toLinearMap
++  have hs : S ≤ T := by
++    apply Submodule.span_le.2
++    rintro _ ⟨p,rfl⟩
++    change p96AmbientInverse b (p96RealMassEmbed _ p.val) ∈ p96H b
++    rw [p96_ambient_inverse_native]
++    exact (p96RealMeanFreeEmbed _ (p96CoreInverse b p)).property
++  have ht : IsClosed (T : Set (Coeff (p96Word b))) :=
++    isClosed_closure.preimage (p96AmbientInverse b).continuous
++  exact S.topologicalClosure_minimal hs ht x.property
++
++def p96Inverse (b : TreeN) : p96H b →L[ℝ] p96H b :=
++  ((p96AmbientInverse b).comp (p96H b).subtypeL).codRestrict (p96H b) (p96_ambient_inverse_invariant b)
++
++theorem p96_inverse_native (b : TreeN) (p : p96Core b) :
++    p96Inverse b (p96RealMeanFreeEmbed _ p) = p96RealMeanFreeEmbed _ (p96CoreInverse b p) := by
++  apply Subtype.ext
++  exact p96_ambient_inverse_native b p
++
++theorem p96_root_coord_zero (b : TreeN) (x : p96H b) : x.val [] = 0 := by
++  let E := lp.evalCLM ℝ (fun _ : p96Word b => ℝ) 2 []
++  let S := Submodule.span ℝ (Set.range (fun p : p96Core b => p96RealMassEmbed _ p.val))
++  have hs : S ≤ E.ker := by
++    apply Submodule.span_le.2
++    rintro _ ⟨p,rfl⟩
++    change p96RealMassEmbed _ p.val [] = 0
++    rw [p96_real_embed_apply,p96MassCoeff,p.property.2,rational_zero,mul_zero]
++  exact S.topologicalClosure_minimal hs E.isClosed_ker x.property
++
++def p96EnergyGraph (b : TreeN) (x y : p96H b) : Prop :=
++  ∀ w : p96Word b, y.val w = p96WordRate b w * x.val w
++
++theorem p96_energy_graph_iff_inverse (b : TreeN) (x y : p96H b) :
++    p96EnergyGraph b x y ↔ p96Inverse b y = x := by
++  constructor
++  · intro h
++    apply Subtype.ext
++    ext w
++    change p96WordInv b w * y.val w = x.val w
++    cases w with
++    | nil => rw [p96WordInv,zero_mul,p96_root_coord_zero b x]
++    | cons c u =>
++      have hn := ne_of_gt (eig_pos (q := (count (p96Q b) : ℝ)) (by exact_mod_cast p96_q_gt b) (count (Word.depth u)))
++      rw [h,p96WordInv,p96WordRate,inverseValue,← mul_assoc,inv_mul_cancel₀ hn,one_mul]
++  · intro h w
++    have hc := congrArg (fun z : p96H b => z.val w) h
++    change p96WordInv b w * y.val w = x.val w at hc
++    cases w with
++    | nil => rw [p96WordRate,zero_mul,p96_root_coord_zero b y]
++    | cons c u =>
++      have hn := ne_of_gt (eig_pos (q := (count (p96Q b) : ℝ)) (by exact_mod_cast p96_q_gt b) (count (Word.depth u)))
++      rw [← hc,p96WordInv,p96WordRate,inverseValue,← mul_assoc,mul_inv_cancel₀ hn,one_mul]
++
++theorem p96_energy_graph_closed (b : TreeN) : IsClosed {z : p96H b × p96H b | p96EnergyGraph b z.1 z.2} := by
++  have he : {z : p96H b × p96H b | p96EnergyGraph b z.1 z.2} =
++      {z : p96H b × p96H b | p96Inverse b z.2 = z.1} := by
++    ext z
++    exact p96_energy_graph_iff_inverse b z.1 z.2
++  rw [he]
++  exact isClosed_eq ((p96Inverse b).continuous.comp continuous_snd) continuous_fst
++
++theorem p96_energy_graph_native (b : TreeN) (p : p96Core b) :
++    p96EnergyGraph b (p96RealMeanFreeEmbed _ p) (p96RealMeanFreeEmbed _ (p96CoreEnergy b p)) := by
++  intro w
++  change p96RealMassEmbed _ (omegaHaarSpectralPot p.val) w =
++    p96WordRate b w * p96RealMassEmbed _ p.val w
++  cases w with
++  | nil =>
++    rw [p96WordRate,zero_mul,p96_real_embed_apply,p96MassCoeff]
++    change Real.sqrt (p96RealWeight _ []) * rationalValue ((p96CoreEnergy b p).val.fn []) = 0
++    rw [(p96CoreEnergy b p).property.2,rational_zero,mul_zero]
++  | cons c u => exact p96_real_spectral_word _ p.val c u
++
++theorem p96_energy_domain_iff (b : TreeN) (x : p96H b) :
++    (∃ y, p96EnergyGraph b x y) ↔ x ∈ Set.range (p96Inverse b) := by
++  simp only [p96_energy_graph_iff_inverse,Set.mem_range]
++
++theorem p96_inverse_injective (b : TreeN) : Function.Injective (p96Inverse b) := by
++  intro x y h
++  apply Subtype.ext
++  ext w
++  have hc := congrArg (fun z : p96H b => z.val w) h
++  change p96WordInv b w * x.val w = p96WordInv b w * y.val w at hc
++  cases w with
++  | nil => rw [p96_root_coord_zero b x,p96_root_coord_zero b y]
++  | cons c u => exact mul_left_cancel₀ (ne_of_gt (inverseValue_pos (p96_q_gt b) _)) hc
++
++theorem p96_energy_graph_functional (b : TreeN) (x y z : p96H b) (hy : p96EnergyGraph b x y)
++    (hz : p96EnergyGraph b x z) : y = z :=
++  p96_inverse_injective b (((p96_energy_graph_iff_inverse b x y).1 hy).trans
++    ((p96_energy_graph_iff_inverse b x z).1 hz).symm)
++
++theorem p96_energy_dense_domain (b : TreeN) :
++    Dense (Set.range (p96Inverse b)) := by
++  let S := (p96Inverse b).range
++  let V := Submodule.span ℝ (Set.range (p96RealMeanFreeEmbed (p96Q b)))
++  have hS : V ≤ S := by
++    apply Submodule.span_le.2
++    rintro _ ⟨p,rfl⟩
++    exact ⟨p96RealMeanFreeEmbed _ (p96CoreEnergy b p),
++      (p96_energy_graph_iff_inverse b _ _).1 (p96_energy_graph_native b p)⟩
++  intro x
++  apply closure_mono hS
++  apply closure_subtype.mpr
++  change x.val ∈ closure (Subtype.val '' (V : Set (p96H b)))
++  have he : Subtype.val '' (V : Set (p96H b)) = (V.map (p96H b).subtype : Set (Coeff (p96Word b))) := rfl
++  rw [he,Submodule.map_span,← Set.range_comp]
++  exact x.property
++
++
++end
++
++end CNNAComparison.InverseHaar
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/OneCrossing/OneCrossingDistance.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/OneCrossing/OneCrossingDistance.lean
+new file mode 100644
+index 0000000..1dbf1ea
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/OneCrossing/OneCrossingDistance.lean
+@@ -0,0 +1,122 @@
++import Phase3_0153.CrossingResidual
++import Phase3_0201.FoilPrimitiveFeederBoundary
++import Bridge.RealEvaluation
++import Mathlib.Analysis.Real.Sqrt
++-- CL-83 (claim b9d053b4e6204676bd5bb6de0ad7c3ab): accepted candidate OneCrossingDistance.lean, body verbatim; integrated as comparison module Bridge.OneCrossing.OneCrossingDistance.
++-- No import line was renamed (single-file candidate); all other lines are unchanged.
++
++open CSR CRing TreeR ListOps LocalStar.Rootless
++
++namespace CNNAComparison
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "A" => OmegaHaarAnchorIndex
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "R" => omegaHaarCompletion_reflection
++local notation "W" => p3psWord
++local notation "E" => omegaHaarCompletion_energy
++local notation "B" => omegaHaarCompletion_pair
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "er" => (fun p x => realValue (E p x))
++
++private theorem eight_ninth_value : realValue (TreeR.ofQ cl48EightNinthQ) = (8:ℝ)/9 := by
++  let q3 : QStar := 𝟙 + (𝟙+𝟙)
++  have h3 : rationalValue q3 = 3 := by
++    unfold q3
++    rw [rational_add,rational_add,rational_one]
++    norm_num
++  have hn : q3 ≠ 𝟘 := by
++    intro h
++    rw [h,rational_zero] at h3
++    norm_num at h3
++  have h := congrArg rationalValue (TField.mul_inv_cancel' hn)
++  rw [rational_mul,h3,rational_one] at h
++  have hi : rationalValue (TField.inv q3) = 1/3 := by linarith only [h]
++  rw [real_ofQ]
++  change rationalValue (𝟙 + -((𝟙 * TField.inv q3) * (𝟙 * TField.inv q3))) = _
++  simp only [rational_add,rational_neg,rational_mul,rational_one,hi]
++  norm_num
++
++theorem cl83_distance_from_retention (p : N) (q : A) (z y : H p)
++    (hz : er p z = 1) (hy : er p y = 1) (hyq : P p q y = y)
++    (hc : er p (P p q z) ≤ (8:ℝ)/9) :
++    Real.sqrt (2-4*Real.sqrt 2/3) ≤ Real.sqrt (er p (D p z y)) := by
++  dsimp only at hz hy hc ⊢
++  have hs := (real_le _ _).mp (r61C_haarPair_cauchySchwarz p (P p q z) y)
++  rw [real_mul,real_mul,omegaHaarCompletion_reminimize_selfAdjoint,hyq,
++    omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self,hy,_root_.mul_one] at hs
++  have hsq : realValue (B p z y)^2 ≤ (8:ℝ)/9 := by
++    rw [pow_two]
++    exact hs.trans hc
++  have htwo := Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num)
++  have he : Real.sqrt ((8:ℝ)/9) = 2*Real.sqrt 2/3 := by
++    apply (Real.sqrt_eq_iff_eq_sq (by norm_num) (by positivity)).2
++    nlinarith only [htwo]
++  have hb := Real.le_sqrt_of_sq_le hsq
++  rw [he] at hb
++  apply Real.sqrt_le_sqrt
++  rw [← omegaHaarCompletion_pair_self p (D p z y)]
++  rw [omegaHaarCompletion_pair_difference_left p z y (D p z y)]
++  simp only [omegaHaarCompletion_pair_difference_right,
++    real_add,real_neg,omegaHaarCompletion_pair_comm p y z,omegaHaarCompletion_pair_self,hz,hy]
++  linarith only [hb]
++
++private theorem word_energy (p : N) (u : List A) (x : H p) :
++    E p (W p u x) = E p x := by
++  induction u generalizing x with
++  | nil => rfl
++  | cons a u ih =>
++    change E p (W p u (R p a x)) = E p x
++    rw [ih,omegaHaarCompletion_reflection_energy]
++
++private theorem word_distance (p : N) (q a : A) (u v : List A) (x y : H p)
++    (hx : er p x = 1) (hy : er p y = 1) (hxq : P p q x = Z p)
++    (hyq : P p q y = y)
++    (hu : ∀ k, InL k u → ffFoilCutCommutes p q k)
++    (hv : ∀ k, InL k v → ffFoilCutCommutes p q k)
++    (cap : ∀ s, P p q s = Z p →
++      E p (P p q (R p a s)) ≤ TreeR.ofQ cl48EightNinthQ * E p s) :
++    Real.sqrt (2-4*Real.sqrt 2/3) ≤
++      Real.sqrt (er p (D p (W p v (R p a (W p u x))) y)) := by
++  dsimp only at hx hy ⊢
++  have hxu : P p q (W p u x) = Z p := by
++    rw [ff_foil_primitive_word_commutes p q u hu,hxq,p3ps_word_zero]
++  have hcu := (real_le _ _).mp (cap (W p u x) hxu)
++  rw [real_mul,eight_ninth_value,word_energy,hx,_root_.mul_one] at hcu
++  refine cl83_distance_from_retention p q _ y ?_ hy hyq ?_
++  · dsimp only
++    rw [word_energy,omegaHaarCompletion_reflection_energy,word_energy,hx]
++  · dsimp only
++    rw [ff_foil_primitive_word_commutes p q v hv,word_energy]
++    exact hcu
++
++section
++
++variable (p : N) (b d : TreeN) (c : Child (r248Arity b)) (ρ : R248Word b)
++local notation "a" => r249Base p b
++local notation "q" => r249Deep p b d (c::ρ)
++
++theorem cl83_dark_deep_word_distance (h : TreeN.PathLT b d) (u v : List A) (x y : H p)
++    (hx : er p x = 1) (hy : er p y = 1) (hxq : P p q x = Z p) (hyq : P p q y = y)
++    (hu : ∀ k, InL k u → ffFoilCutCommutes p q k)
++    (hv : ∀ k, InL k v → ffFoilCutCommutes p q k) :
++    Real.sqrt (2-4*Real.sqrt 2/3) ≤
++      Real.sqrt (er p (D p (W p v (R p a (W p u x))) y)) :=
++  word_distance p q a u v x y hx hy hxq hyq hu hv (cl48_dark_deep_retained_upper p b d c ρ h)
++
++theorem cl83_dark_base_word_distance (h : TreeN.PathLT b d) (u v : List A) (x y : H p)
++    (hx : er p x = 1) (hy : er p y = 1) (hxa : P p a x = Z p) (hya : P p a y = y)
++    (hu : ∀ k, InL k u → ffFoilCutCommutes p a k)
++    (hv : ∀ k, InL k v → ffFoilCutCommutes p a k) :
++    Real.sqrt (2-4*Real.sqrt 2/3) ≤
++      Real.sqrt (er p (D p (W p v (R p q (W p u x))) y)) :=
++  word_distance p a q u v x y hx hy hxa hya hu hv (cl48_dark_base_retained_upper p b d c ρ h)
++
++end
++end CNNAComparison
++
++#print axioms CNNAComparison.cl83_distance_from_retention
++#print axioms CNNAComparison.cl83_dark_deep_word_distance
++#print axioms CNNAComparison.cl83_dark_base_word_distance
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/PrimitiveFourPoint/PrimitiveFourPoint.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/PrimitiveFourPoint/PrimitiveFourPoint.lean
+new file mode 100644
+index 0000000..c6ce715
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/PrimitiveFourPoint/PrimitiveFourPoint.lean
+@@ -0,0 +1,249 @@
++import LocalStar.AlgebraicTreeDistance
++import Phase3_0211.A01FiniteWitness
++import Bridge.RealEvaluation
++import Mathlib.Tactic
++-- CL-32 (claim 1cf515f93d4547e887741c8083d8e4eb): accepted candidate PrimitiveFourPoint.lean, body verbatim; integrated as comparison module Bridge.PrimitiveFourPoint.PrimitiveFourPoint.
++-- No import line was renamed (single-file candidate); all other lines are unchanged.
++
++open Filter Topology
++open LocalStar LocalStar.FTree LocalStar.PrefixWord
++
++namespace CNNAComparison.PrimitiveFourPoint
++
++def Four (x y z : ℝ) : Prop := x ≤ max y z ∧ y ≤ max x z ∧ z ≤ max x y
++
++private theorem matching_min_at {X : Type*} (h : X → X → ℝ)
++    (hs : ∀ a b, h a b = h b a)
++    (ht : ∀ a b c, min (h a b) (h b c) ≤ h a c)
++    (a b c d : X)
++    (h1 : h a c ≤ h a d) (h2 : h a c ≤ h b c) :
++    min (h a c+h b d) (h a d+h b c) ≤ h a b+h c d := by
++    have hab := (le_min (le_refl (h a c)) (by rw [hs c b]; exact h2)).trans (ht a c b)
++    have hcd := (le_min (by rw [hs c a]) h1).trans (ht c a d)
++    by_cases hj : h b d ≤ max (h a b) (h c d)
++    · rcases le_max_iff.mp hj with k | k
++      · exact (min_le_left _ _).trans (by linarith)
++      · exact (min_le_left _ _).trans (by linarith)
++    · have hba := lt_of_le_of_lt (le_max_left (h a b) (h c d)) (lt_of_not_ge hj)
++      have hdc := lt_of_le_of_lt (le_max_right (h a b) (h c d)) (lt_of_not_ge hj)
++      have ha := ht a d b
++      have hb := ht c b d
++      rw [hs d b] at ha
++      rw [hs c b] at hb
++      have ha' : h a d ≤ h a b := by
++        by_contra! hh
++        exact (not_lt_of_ge ha) (lt_min hh hba)
++      have hb' : h b c ≤ h c d := by
++        by_contra! hh
++        exact (not_lt_of_ge hb) (lt_min hh hdc)
++      exact (min_le_right _ _).trans (add_le_add ha' hb')
++
++theorem matching_min {X : Type*} (h : X → X → ℝ)
++    (hs : ∀ a b, h a b = h b a)
++    (ht : ∀ a b c, min (h a b) (h b c) ≤ h a c) (a b c d : X) :
++    min (h a c+h b d) (h a d+h b c) ≤ h a b+h c d := by
++    rcases le_total (h a c) (h a d) with e | e
++    · rcases le_total (h b c) (h b d) with f | f
++      · rcases le_total (h a c) (h b c) with g | g
++        · exact matching_min_at h hs ht a b c d e g
++        · simpa only [add_comm (h b c) (h a d), add_comm (h b d) (h a c),
++            hs b a, min_comm] using matching_min_at h hs ht b a c d f g
++      · rcases le_total (h a c) (h b d) with g | g
++        · exact matching_min_at h hs ht a b c d e (g.trans f)
++        · simpa only [add_comm (h b d) (h a c), add_comm (h b c) (h a d), hs b a, hs d c]
++            using matching_min_at h hs ht b a d c f (g.trans e)
++    · rcases le_total (h b c) (h b d) with f | f
++      · rcases le_total (h a d) (h b c) with g | g
++        · simpa only [hs d c,min_comm] using matching_min_at h hs ht a b d c e (g.trans f)
++        · simpa only [add_comm (h b c) (h a d), add_comm (h b d) (h a c),
++            hs b a, min_comm] using matching_min_at h hs ht b a c d f (g.trans e)
++      · rcases le_total (h a d) (h b d) with g | g
++        · simpa only [hs d c,min_comm] using matching_min_at h hs ht a b d c e g
++        · simpa only [add_comm (h b d) (h a c), add_comm (h b c) (h a d), hs b a, hs d c]
++            using matching_min_at h hs ht b a d c f g
++
++section Native
++
++open CSR CRing TField TOField
++variable {b : TreeN}
++
++noncomputable def primitive (u v : Word (Child b)) : ℝ := rationalValue (globalR u v)
++
++noncomputable def height (u : Word (Child b)) : ℝ := rationalValue (depthQ u)
++
++noncomputable def common (u v : Word (Child b)) : ℝ := (height u+height v-primitive u v)/2
++
++private theorem primitive_symm (u v : Word (Child b)) : primitive u v = primitive v u := by
++    unfold primitive
++    rw [globalR_symm]
++
++private theorem common_symm (u v : Word (Child b)) : common u v = common v u := by
++    unfold common
++    rw [primitive_symm u v, _root_.add_comm (height u) (height v)]
++
++private theorem common_lca {u v a a' m : Word (Child b)} (h : DivergeAt u v a a' m) :
++    common u v = height m := by
++    unfold common primitive height
++    rw [globalR_depth h]
++    simp only [rational_add,rational_neg,rational_mul,rational_one]
++    ring
++
++private theorem common_three (u v w : Word (Child b)) :
++    min (common u v) (common v w) ≤ common u w := by
++    obtain ⟨a,a',m,h⟩ := lca_exists u v
++    obtain ⟨c,c',n,i⟩ := lca_exists v w
++    obtain ⟨e,e',p,j⟩ := lca_exists u w
++    rw [common_lca h,common_lca i,common_lca j]
++    rcases lca_three h i j with k | k
++    · exact (min_le_left _ _).trans ((rational_le _ _).mp k)
++    · exact (min_le_right _ _).trans ((rational_le _ _).mp k)
++
++theorem primitive_ineq (u v w z : Word (Child b)) :
++    primitive u v+primitive w z ≤ max (primitive u w+primitive v z) (primitive u z+primitive v w) := by
++    have hm := matching_min common common_symm common_three u v w z
++    rcases min_choice (common u w+common v z) (common u z+common v w) with h | h
++    · rw [h] at hm
++      apply le_max_of_le_left
++      unfold common at hm
++      linarith
++    · rw [h] at hm
++      apply le_max_of_le_right
++      unfold common at hm
++      linarith
++
++theorem primitive_four (u v w z : Word (Child b)) :
++    Four (primitive u v+primitive w z) (primitive u w+primitive v z) (primitive u z+primitive v w) := by
++    refine ⟨primitive_ineq u v w z,?_,?_⟩
++    · simpa only [primitive_symm w v] using primitive_ineq u w v z
++    · simpa only [primitive_symm z w,primitive_symm z v,max_comm] using primitive_ineq u z v w
++
++theorem counted_primitive {u v : Word (Child b)} {n : TreeN}
++    (h : LocalStar.RootedRel.RDist Word.IsParent u v n) :
++    primitive u v = rationalValue (natCast n) :=
++    congrArg rationalValue ((PrefixPartial.rdist_globalR u v n).mp h).symm
++
++end Native
++
++theorem four_scale {x y z c : ℝ} (h : Four x y z) (hc : 0 ≤ c) :
++    Four (c*x) (c*y) (c*z) := by
++    have hh (a b d : ℝ) (ha : a ≤ max b d) : c*a ≤ max (c*b) (c*d) := by
++      rcases le_max_iff.mp ha with hb | hd
++      · exact le_max_of_le_left (mul_le_mul_of_nonneg_left hb hc)
++      · exact le_max_of_le_right (mul_le_mul_of_nonneg_left hd hc)
++    exact ⟨hh _ _ _ h.1,hh _ _ _ h.2.1,hh _ _ _ h.2.2⟩
++
++theorem four_limit {ι : Type*} {l : Filter ι} [NeBot l]
++    {x y z : ι → ℝ} {a b c : ℝ}
++    (hx : Tendsto x l (𝓝 a)) (hy : Tendsto y l (𝓝 b)) (hz : Tendsto z l (𝓝 c))
++    (h : ∀ᶠ i in l, Four (x i) (y i) (z i)) : Four a b c := by
++    exact ⟨le_of_tendsto_of_tendsto hx (hy.max hz) (h.mono (fun _ hi => hi.1)),
++      le_of_tendsto_of_tendsto hy (hx.max hz) (h.mono (fun _ hi => hi.2.1)),
++      le_of_tendsto_of_tendsto hz (hx.max hy) (h.mono (fun _ hi => hi.2.2))⟩
++
++
++theorem primitive_limit {ι : Type*} {l : Filter ι} [NeBot l]
++    (arity : ι → TreeN) (u v w z : ∀ i, Word (Child (arity i))) (s : ι → ℝ)
++    (hs : ∀ᶠ i in l, 0 ≤ s i) {a b c : ℝ}
++    (hx : Tendsto (fun i => s i*(primitive (u i) (v i)+primitive (w i) (z i))) l (𝓝 a))
++    (hy : Tendsto (fun i => s i*(primitive (u i) (w i)+primitive (v i) (z i))) l (𝓝 b))
++    (hz : Tendsto (fun i => s i*(primitive (u i) (z i)+primitive (v i) (w i))) l (𝓝 c)) :
++    Four a b c :=
++    four_limit hx hy hz (hs.mono (fun i hi => four_scale (primitive_four (u i) (v i) (w i) (z i)) hi))
++
++theorem witness_budget {x y z X Y Z ε : ℝ} (h : Four X Y Z)
++    (hx : |x-X| ≤ 2*ε) (hy : |y-Y| ≤ 2*ε) (hz : |z-Z| ≤ 2*ε) :
++    x-max y z ≤ 4*ε := by
++    rcases le_max_iff.mp h.1 with hY | hZ
++    · linarith [(abs_le.mp hx).2,(abs_le.mp hy).1,le_max_left y z]
++    · linarith [(abs_le.mp hx).2,(abs_le.mp hz).1,le_max_right y z]
++
++
++theorem pair_sum_budget {x y X Y ε : ℝ} (hx : |x-X| ≤ ε) (hy : |y-Y| ≤ ε) :
++    |(x+y)-(X+Y)| ≤ 2*ε := by
++    rw [show (x+y)-(X+Y) = (x-X)+(y-Y) by ring]
++    exact (abs_add_le _ _).trans (by linarith)
++
++section A01
++
++open CSR CRing TField TOField
++open LocalStar.Rootless
++
++private theorem cast_count (n : TreeN) : rationalValue (natCast (K := QStar) n) = (count n : ℝ) := by
++    induction n with
++    | nil => rw [natCast_nil,rational_zero,show count ([] : TreeN) = 0 from rfl,Nat.cast_zero]
++    | cons h n ih =>
++      cases h
++      rw [natCast_cons,rational_add,rational_one,ih]
++      change 1 + (count n : ℝ) = ((count n+1 : ℕ) : ℝ)
++      rw [Nat.cast_add,Nat.cast_one,_root_.add_comm]
++
++private theorem inv_eval (a : QStar) (ha : rationalValue a ≠ 0) :
++    rationalValue (inv a) = (rationalValue a)⁻¹ := by
++    have ha' : a ≠ 𝟘 := by
++      intro hz
++      exact ha (hz ▸ rational_zero)
++    have h := congrArg rationalValue (TField.inv_mul_cancel' ha')
++    rw [rational_mul,rational_one] at h
++    rw [← one_div]
++    exact (eq_div_iff ha).2 h
++
++private theorem two_pow_count (n : TreeN) : count (twoPow n) = 2^count n := by
++    induction n with
++    | nil => rfl
++    | cons h n ih =>
++      cases h
++      change count (twoPow (TreeN.succ n)) = 2^(count n+1)
++      rw [twoPow_succ,count_add,ih,pow_succ]
++      omega
++
++set_option maxRecDepth 4096 in
++private theorem normalizer_eval : rationalValue A01.normalizer = 305/512 := by
++    unfold A01.normalizer A01.unit eps
++    rw [rational_mul,inv_eval,cast_count,two_pow_count]
++    · change ((2^10:ℕ):ℝ)⁻¹ * rationalValue (TreeQ.ofZ (TreeZ.ofN _)) = _
++      rw [← TreeQ.natCast_eq_ofZ,cast_count]
++      change ((2^10:ℕ):ℝ)⁻¹ * (610:ℝ) = _
++      norm_num
++    · rw [cast_count,two_pow_count]
++      positivity
++
++noncomputable def a01 (u v : A01.Vertex) : ℝ := rationalValue (A01.resistance u v)
++
++set_option maxRecDepth 4096 in
++theorem a01_values :
++    a01 A01.A A01.B+a01 A01.C A01.D = 88064/305 ∧
++    a01 A01.A A01.C+a01 A01.B A01.D = 79872/305 ∧
++    a01 A01.A A01.D+a01 A01.B A01.C = 79872/305 := by
++    obtain ⟨h1,h2,h3⟩ := A01.four_point_values
++    have ha : rationalValue A01.normalizer ≠ 0 := by rw [normalizer_eval]; norm_num
++    unfold a01
++    simp only [← rational_add, h1,h2,h3,rational_mul,cast_count,inv_eval _ ha,normalizer_eval]
++    change (305/512:ℝ)⁻¹*172 = 88064/305 ∧
++      (305/512:ℝ)⁻¹*156 = 79872/305 ∧ (305/512:ℝ)⁻¹*156 = 79872/305
++    norm_num
++
++theorem a01_separation (v : A01.Vertex → A01.Vertex → ℝ) (ε : ℝ)
++    (ht : Four (v A01.A A01.B+v A01.C A01.D) (v A01.A A01.C+v A01.B A01.D)
++      (v A01.A A01.D+v A01.B A01.C))
++    (h : ∀ a b, |a01 a b-v a b| ≤ ε) :
++    2048/305 ≤ ε := by
++    obtain ⟨h1,h2,h3⟩ := a01_values
++    have hh := witness_budget ht
++      (pair_sum_budget (h A01.A A01.B) (h A01.C A01.D))
++      (pair_sum_budget (h A01.A A01.C) (h A01.B A01.D))
++      (pair_sum_budget (h A01.A A01.D) (h A01.B A01.C))
++    rw [h1,h2,h3,max_self] at hh
++    linarith
++
++end A01
++
++#print axioms primitive_four
++#print axioms counted_primitive
++#print axioms four_scale
++#print axioms four_limit
++#print axioms primitive_limit
++#print axioms witness_budget
++#print axioms a01_values
++#print axioms a01_separation
++
++end CNNAComparison.PrimitiveFourPoint
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/NativeScalarLimit.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/NativeScalarLimit.lean
+new file mode 100644
+index 0000000..ff1bbae
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/NativeScalarLimit.lean
+@@ -0,0 +1,70 @@
++import Bridge.RealEvaluation
++-- CL-87 (claim 204402775e494565ad753adf46d0447f): accepted candidate NativeScalarLimit.lean, body verbatim; integrated as comparison module Bridge.ShellZeta.NativeScalarLimit.
++-- No import line was renamed; all other lines are unchanged.
++
++namespace CNNAComparison.ShellZeta
++
++open Filter Topology
++
++noncomputable section
++
++theorem evaluated_native_limit_iff (f : TreeN → TreeRStar) (z : TreeRStar) :
++    TreeR.ConvergesTo f z ↔ Tendsto (fun n : ℕ => realValue (f (path n))) atTop (𝓝 (realValue z)) := by
++  constructor
++  · intro h
++    apply Metric.tendsto_atTop.mpr
++    intro ε hε
++    obtain ⟨k,hk⟩ := precision_cofinal ε hε
++    obtain ⟨N,hN⟩ := h k
++    refine ⟨count N,?_⟩
++    intro n hn
++    have hh := hN (path n) ((count_le _ _).mpr (by rwa [count_path]))
++    have h₁ := (real_le _ _).mp hh.1
++    have h₂ := (real_le _ _).mp hh.2
++    rw [real_add,real_ofQ] at h₁ h₂
++    rw [Real.dist_eq,abs_lt]
++    constructor <;> linarith
++  · intro h k
++    obtain ⟨N,hN⟩ := Metric.tendsto_atTop.mp h _ (positive_precision k)
++    refine ⟨path N,?_⟩
++    intro n hn
++    have hs := (count_le _ _).mp hn
++    rw [count_path] at hs
++    have hd := hN (count n) hs
++    rw [path_count,Real.dist_eq,abs_lt] at hd
++    constructor
++    · apply (real_le _ _).mpr
++      rw [real_add,real_ofQ]
++      linarith [hd.2]
++    · apply (real_le _ _).mpr
++      rw [real_add,real_ofQ]
++      linarith [hd.1]
++
++theorem evaluate_natCast (n : TreeN) :
++    rationalValue (TField.natCast (K := QStar) n) = (count n : ℝ) := by
++  induction n with
++  | nil => change rationalValue (CSR.zero : QStar) = ((0 : ℕ) : ℝ); rw [rational_zero,Nat.cast_zero]
++  | cons c n ih =>
++    cases c
++    change rationalValue ((CSR.one : QStar) + TField.natCast n) = ((count n+1 : ℕ) : ℝ)
++    rw [rational_add,rational_one,ih,Nat.cast_add,Nat.cast_one,add_comm]
++
++theorem evaluate_inv (q : QStar) (hq : q ≠ CSR.zero) :
++    rationalValue (TField.inv q) = (rationalValue q)⁻¹ := by
++  have hn : rationalValue q ≠ 0 := fun h => hq (rational_injective (h.trans rational_zero.symm))
++  have he := congrArg rationalValue (TField.mul_inv_cancel' hq)
++  rw [rational_mul,rational_one] at he
++  rw [← one_div]
++  exact (eq_div_iff hn).2 ((mul_comm _ _).trans he)
++
++theorem evaluate_half :
++    rationalValue (TOField.eps (K := QStar) TreeN.one) = 1/2 := by
++  have h := (TOField.eps_succ_add (K := QStar) TreeN.zero).trans TOField.eps_zero
++  have he := congrArg rationalValue h
++  rw [rational_add,rational_one] at he
++  change rationalValue (TOField.eps (K := QStar) TreeN.one) + rationalValue (TOField.eps (K := QStar) TreeN.one) = 1 at he
++  linarith
++
++end
++
++end CNNAComparison.ShellZeta
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaHurwitzSquare.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaHurwitzSquare.lean
+new file mode 100644
+index 0000000..8953005
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaHurwitzSquare.lean
+@@ -0,0 +1,124 @@
++import Bridge.ShellZeta.NativeScalarLimit
++import Phase3_0091.HurwitzBounds
++import Mathlib.NumberTheory.ZetaValues
++-- CL-87 (claim 204402775e494565ad753adf46d0447f): accepted candidate OmegaHurwitzSquare.lean, body verbatim; integrated as comparison module Bridge.ShellZeta.OmegaHurwitzSquare.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++namespace CNNAComparison.ShellZeta
++
++open LocalStar LocalStar.Rootless Filter Topology
++open scoped BigOperators
++
++noncomputable section
++
++def hurwitzSquare (a : ℕ) : ℝ :=
++  ∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + (a : ℝ)) ^ 2
++
++theorem hurwitz_square_hasSum (a : ℕ) :
++    HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ)+(a : ℝ))^2) (hurwitzSquare a) := by
++  have hs := (summable_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / (n : ℝ)^2) a).2 hasSum_zeta_two.summable
++  exact (show Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ)+(a : ℝ))^2) by
++    simpa only [Nat.cast_add] using hs).hasSum
++
++theorem real_inverse_square_term (b i : TreeN) :
++    realValue (TreeR.ofQ (p3bfInvSq (b+i))) = (1 : ℝ) / ((count i : ℝ) + (count b+3 : ℕ)) ^ 2 := by
++  let d := TreeN.succ (TreeN.succ (TreeN.succ (b+i)))
++  change realValue (TreeR.ofQ (TField.inv (TField.natCast (K := QStar) d) *
++      TField.inv (TField.natCast (K := QStar) d))) = _
++  rw [real_ofQ,rational_mul,evaluate_inv _ (TField.natCast_succ_ne_zero (TreeN.succ (TreeN.succ (b+i)))),
++    evaluate_natCast]
++  change ((count (b+i) + 1 + 1 + 1 : ℕ) : ℝ)⁻¹ * ((count (b+i) + 1 + 1 + 1 : ℕ) : ℝ)⁻¹ = _
++  rw [count_add]
++  push_cast
++  have he : (count b : ℝ) + (count i : ℝ) + 1 + 1 + 1 = (count i : ℝ) + ((count b : ℝ) + 3) := by ring
++  rw [he,one_div,← inv_pow,sq]
++
++theorem real_half_recip (b : TreeN) :
++    realValue (TreeR.ofQ (p3bfHalfRecip b)) = 1 / (2 * ((count b : ℝ) + 2)) := by
++  change realValue (TreeR.ofQ (TOField.eps (K := QStar) TreeN.one *
++    TField.inv (TField.natCast (K := QStar) (TreeN.succ (TreeN.succ b))))) = _
++  rw [real_ofQ,rational_mul,evaluate_half,evaluate_inv _ (TField.natCast_succ_ne_zero (TreeN.succ b)),
++    evaluate_natCast]
++  change 1 / 2 * (((count b + 1 + 1 : ℕ) : ℝ))⁻¹ = _
++  push_cast
++  have he : (count b : ℝ) + 1 + 1 = (count b : ℝ) + 2 := by ring
++  rw [he]
++  simp only [one_div,mul_inv]
++
++theorem real_hurwitz_partial (b : TreeN) (n : ℕ) :
++    realValue (p3cnHurwitzSquarePartial b (path n)) =
++      ∑ i ∈ Finset.range n, (1 : ℝ) / ((i : ℝ) + (count b+3 : ℕ)) ^ 2 := by
++  induction n with
++  | zero =>
++    rw [p3cn_hurwitz_partial_identification]
++    change realValue (CSR.zero : TreeRStar) = _
++    rw [real_zero,Finset.range_zero,Finset.sum_empty]
++  | succ n ih =>
++    rw [p3cn_hurwitz_partial_identification] at ih ⊢
++    change realValue (TreeR.ofQ (p3bfInvSq (b+path n)) + p3bfInvSquarePartial b (path n)) = _
++    rw [real_add,real_inverse_square_term,count_path,ih,Finset.sum_range_succ,add_comm]
++
++variable (o : OmegaNode TreeN.zero) (b : TreeN) (x : Child (r248Arity b)) (ρ : R248Word b)
++  (c : Child (r248Arity b))
++
++theorem native_hurwitz_value :
++    realValue (p3bfKappa o b x ρ c) = hurwitzSquare (count b+3) - 1/(2*((count b : ℝ)+2)) := by
++  have h := (evaluated_native_limit_iff _ _).mp (p3cn_hurwitz_square_limit o b x ρ c)
++  have he : (fun n : ℕ => realValue (p3cnHurwitzSquarePartial b (path n))) =
++      fun n => ∑ i ∈ Finset.range n, (1 : ℝ) / ((i : ℝ) + (count b+3 : ℕ))^2 :=
++    funext (real_hurwitz_partial b)
++  rw [he,real_add,real_half_recip] at h
++  exact eq_sub_iff_add_eq.mpr (tendsto_nhds_unique h (hurwitz_square_hasSum _).tendsto_sum_nat)
++
++include o x ρ c in
++theorem native_hurwitz_enclosure (n : ℕ) :
++    let a := count b+3
++    let d := (count b : ℝ) + n + 2
++    let s := ∑ i ∈ Finset.range n, (1 : ℝ) / ((i : ℝ) + (a : ℝ)) ^ 2
++    s + 1/(2*d) ≤ hurwitzSquare a ∧ hurwitzSquare a ≤ s + 1/d := by
++  dsimp only
++  have h := p3co_hurwitz_enclosure o b x ρ c (path n)
++  have h₁ := (real_le _ _).mp h.1
++  have h₂ := (real_le _ _).mp h.2
++  rw [real_add,real_add,real_hurwitz_partial,real_half_recip,real_half_recip,count_add,count_path,
++    native_hurwitz_value o b x ρ c] at h₁
++  rw [real_add,real_add,real_add,real_hurwitz_partial,real_half_recip,real_half_recip,
++    count_add,count_path,native_hurwitz_value o b x ρ c] at h₂
++  push_cast at h₁ h₂ ⊢
++  rw [sub_add_cancel] at h₁ h₂
++  constructor
++  · exact h₁
++  · have hdouble : (1 : ℝ) / (2*((count b : ℝ)+n+2)) + 1 / (2*((count b : ℝ)+n+2)) =
++        1 / ((count b : ℝ)+n+2) := by
++      have hn : (count b : ℝ) + n + 2 ≠ 0 := by positivity
++      field_simp [hn]
++      ring
++    rw [add_assoc,hdouble] at h₂
++    exact h₂
++
++theorem hurwitz_square_finite_shift (a : ℕ) :
++    hurwitzSquare a = Real.pi ^ 2 / 6 - ∑ n ∈ Finset.range a, (1 : ℝ)/(n : ℝ)^2 := by
++  have h := hasSum_zeta_two.summable.sum_add_tsum_nat_add a
++  have hshift : (∑' n : ℕ, (1 : ℝ) / ((n+a : ℕ) : ℝ)^2) = hurwitzSquare a := by
++    unfold hurwitzSquare
++    congr 1
++    funext n
++    rw [Nat.cast_add]
++  rw [hasSum_zeta_two.tsum_eq,hshift] at h
++  linarith
++
++theorem hurwitz_square_at_three :
++    hurwitzSquare 3 = Real.pi ^ 2 / 6 - 5/4 := by
++  rw [hurwitz_square_finite_shift]
++  norm_num [Finset.sum_range_succ,Finset.range_zero]
++
++theorem native_basel (o : OmegaNode TreeN.zero) (x : Child (r248Arity TreeN.zero))
++    (ρ : R248Word TreeN.zero) (c : Child (r248Arity TreeN.zero)) :
++    realValue (p3bfKappa o TreeN.zero x ρ c) = Real.pi ^ 2 / 6 - 3/2 := by
++  rw [native_hurwitz_value]
++  rw [show count TreeN.zero = 0 by rfl,Nat.zero_add,Nat.cast_zero,hurwitz_square_at_three]
++  ring
++
++end
++
++end CNNAComparison.ShellZeta
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaShellFraction.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaShellFraction.lean
+new file mode 100644
+index 0000000..fbcbf1a
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ShellZeta/OmegaShellFraction.lean
+@@ -0,0 +1,85 @@
++import Bridge.ShellZeta.OmegaHurwitzSquare
++-- CL-87 (claim 204402775e494565ad753adf46d0447f): accepted candidate OmegaShellFraction.lean, body verbatim; integrated as comparison module Bridge.ShellZeta.OmegaShellFraction.
++-- Only the intra-candidate import lines were renamed to the Bridge module path; all other lines are unchanged.
++
++namespace CNNAComparison.ShellZeta
++
++open LocalStar LocalStar.Rootless
++open scoped BigOperators
++
++noncomputable section
++
++variable (o : OmegaNode TreeN.zero) (b : TreeN) (x : Child (r248Arity b)) (ρ : R248Word b)
++  (c : Child (r248Arity b))
++
++def actualSingletonShell : R174Vector o :=
++  r165ShellMode o (OmegaHaarAnchorIndex.root (r249Deep o b b (x::ρ))) c.idx [c.idx]
++
++def actualShellFraction : ℝ :=
++  let a := actualSingletonShell o b x ρ c
++  let p := p3bdProjector o b x ρ a
++  realValue (omegaHaarCompletion_pair o p p) / realValue (omegaHaarCompletion_pair o a a)
++
++theorem real_shell_energy :
++    realValue (omegaHaarCompletion_pair o (actualSingletonShell o b x ρ c)
++      (actualSingletonShell o b x ρ c)) = 1/2 := by
++  unfold actualSingletonShell
++  rw [p3be_singleton_shell_energy,p3bf_shell_half,real_ofQ,evaluate_half]
++
++theorem real_shell_fraction_is_kappa :
++    actualShellFraction o b x ρ c = realValue (p3bfKappa o b x ρ c) := by
++  let a := actualSingletonShell o b x ρ c
++  let p := p3bdProjector o b x ρ a
++  have he := congrArg realValue (p3bf_kappa_energy_ratio o b x ρ c)
++  change realValue (p3bfKappa o b x ρ c * omegaHaarCompletion_pair o a a) =
++    realValue (omegaHaarCompletion_pair o p p) at he
++  rw [real_mul] at he
++  change realValue (omegaHaarCompletion_pair o p p) / realValue (omegaHaarCompletion_pair o a a) = _
++  apply (div_eq_iff (show realValue (omegaHaarCompletion_pair o a a) ≠ 0 by
++    change realValue (omegaHaarCompletion_pair o (actualSingletonShell o b x ρ c)
++      (actualSingletonShell o b x ρ c)) ≠ 0
++    rw [real_shell_energy]
++    norm_num)).2
++  exact he.symm
++
++theorem actual_shell_fraction_hurwitz :
++    actualShellFraction o b x ρ c = hurwitzSquare (count b+3) - 1/(2*((count b : ℝ)+2)) := by
++  rw [real_shell_fraction_is_kappa,native_hurwitz_value]
++
++theorem actual_shell_fraction_finite_correction :
++    actualShellFraction o b x ρ c =
++      Real.pi ^ 2 / 6 - ((∑ k ∈ Finset.range (count b+3), (1 : ℝ)/(k : ℝ)^2) +
++        1/(2*((count b : ℝ)+2))) := by
++  rw [actual_shell_fraction_hurwitz,hurwitz_square_finite_shift,sub_sub]
++
++theorem actual_shell_fraction_basel (o : OmegaNode TreeN.zero) (x : Child (r248Arity TreeN.zero))
++    (ρ : R248Word TreeN.zero) (c : Child (r248Arity TreeN.zero)) :
++    actualShellFraction o TreeN.zero x ρ c = Real.pi ^ 2 / 6 - 3/2 := by
++  rw [real_shell_fraction_is_kappa,native_basel]
++
++theorem actual_shell_fraction_interval :
++    0 < actualShellFraction o b x ρ c ∧
++      actualShellFraction o b x ρ c ≤ 1/(2*((count b : ℝ)+2)) := by
++  constructor
++  · have h := (native_hurwitz_enclosure o b x ρ c 1).1
++    norm_num [Finset.sum_range_succ,Finset.range_zero] at h
++    rw [actual_shell_fraction_hurwitz]
++    have hb : 0 ≤ (count b : ℝ) := Nat.cast_nonneg _
++    apply sub_pos.mpr
++    refine lt_of_lt_of_le ?_ h
++    have h2 : (count b : ℝ) + 2 ≠ 0 := by positivity
++    have h3 : (count b : ℝ) + 3 ≠ 0 := by positivity
++    field_simp [h2,h3]
++    nlinarith
++  · have h := (native_hurwitz_enclosure o b x ρ c 0).2
++    norm_num [Finset.range_zero] at h
++    rw [actual_shell_fraction_hurwitz]
++    have ht : (((count b : ℝ)+2))⁻¹ = 2 * (1/(2*((count b : ℝ)+2))) := by
++      have hn : (count b : ℝ)+2 ≠ 0 := by positivity
++      field_simp [hn]
++    rw [ht] at h
++    linarith
++
++end
++
++end CNNAComparison.ShellZeta
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/StationaryRead/StationaryRead.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/StationaryRead/StationaryRead.lean
+new file mode 100644
+index 0000000..fd73f26
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/StationaryRead/StationaryRead.lean
+@@ -0,0 +1,269 @@
++import Phase3_0186.GenesisDRPFixedReference
++import Bridge.RealEvaluation
++import Mathlib.Analysis.InnerProductSpace.Basic
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Tactic
++-- CL-71 (claim a656bbf9432f423fa0588105eb57c749): accepted candidate StationaryRead.lean, body verbatim; integrated as comparison module Bridge.StationaryRead.StationaryRead.
++-- No import line was renamed; all other lines are unchanged.
++
++open scoped RealInnerProductSpace
++open LocalStar.Rootless
++
++namespace CNNAComparison.StationaryRead
++
++noncomputable section
++
++variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
++
++theorem effect_off_diagonal (T : V →ₗ[ℝ] V)
++    (hs : ∀ x y, ⟪T x,y⟫ = ⟪T y,x⟫)
++    (he : ∀ x, 0 ≤ ⟪T x,x⟫ ∧ ⟪T x,x⟫ ≤ ⟪x,x⟫)
++    (u v : V) (hu : ⟪u,u⟫ = 1) (hv : ⟪v,v⟫ = 1) (huv : ⟪u,v⟫ = 0) :
++    |⟪T u,v⟫| ≤ 1/2 := by
++    have hvu : ⟪v,u⟫ = 0 := (real_inner_comm u v).trans huv
++    have hp := he (u+v)
++    have hm := he (u-v)
++    simp only [map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
++      inner_sub_right, hs v u, hu, hv, huv, hvu] at hp hm
++    exact abs_le.mpr ⟨by linarith [hp.1,hm.2],by linarith [hp.2,hm.1]⟩
++
++theorem projection_effect (T : V →ₗ[ℝ] V)
++    (hs : ∀ x y, ⟪T x,y⟫ = ⟪T y,x⟫) (hi : ∀ x, T (T x) = T x) (x : V) :
++    0 ≤ ⟪T x,x⟫ ∧ ⟪T x,x⟫ ≤ ⟪x,x⟫ := by
++    have he : ⟪T x,x⟫ = ⟪T x,T x⟫ := by
++      conv_lhs => rw [← hi x]
++      exact hs (T x) x
++    have hp : 0 ≤ ⟪T x,T x⟫ := real_inner_self_nonneg
++    have hn : 0 ≤ ⟪x-T x,x-T x⟫ := real_inner_self_nonneg
++    have hm : ⟪x,T x⟫ = ⟪T x,x⟫ := real_inner_comm (T x) x
++    simp only [inner_sub_left,inner_sub_right,hm,← he] at hn
++    exact ⟨he ▸ hp, by linarith⟩
++
++private theorem abs_difference_add (x y z a b : ℝ)
++    (hx : |x| ≤ a) (hy : |y| ≤ a) (hz : |z| ≤ b) :
++    |(x-y)+z| ≤ 2*a+b := by
++    have hd : |x-y| ≤ |x|+|y| := by
++      simpa only [sub_eq_add_neg, abs_neg] using abs_add_le x (-y)
++    linarith [abs_add_le (x-y) z]
++
++theorem average_bound (x A C N : ℝ) (hN : 0 < N)
++    (h : |x| ≤ A+C*Real.sqrt N) :
++    |x/N| ≤ A/N+C/Real.sqrt N := by
++    have hs := Real.sqrt_pos.2 hN
++    rw [abs_div, abs_of_pos hN]
++    calc
++      |x| /N ≤ (A+C*Real.sqrt N)/N := div_le_div_of_nonneg_right h hN.le
++      _ = A/N+C/Real.sqrt N := by
++        rw [add_div]
++        congr 1
++        apply (div_eq_div_iff (ne_of_gt hN) (ne_of_gt hs)).2
++        rw [mul_assoc, ← pow_two, Real.sq_sqrt hN.le]
++
++section Native
++
++open CSR CRing TreeR
++local notation "Root" => OmegaNode TreeN.zero
++local notation "State" => OmegaHaarNamedEnergyCompletion
++local notation "R" => TreeR QStar
++local notation "qv" => realValue
++local notation "P" => omegaHaarCompletion_pair
++local notation "s" => TreeN.succ
++local notation "z" => ffDRPReferenceOrbit
++local notation "S" => ffDRPReferenceVectorSum
++
++private theorem nat_eval (n : TreeN) : qv (natR (K := QStar) n) = (count n : ℝ) := by
++    induction n with
++    | nil =>
++      rw [show (TreeR.natR (K := QStar) []) = 𝟘 from rfl, real_zero]
++      rw [show count ([] : TreeN) = 0 from rfl, Nat.cast_zero]
++    | cons h n ih =>
++      cases h
++      change qv (natR (s n)) = (count (s n) : ℝ)
++      rw [← TreeN.add_one, natR_add, natR_one, real_add, real_one, ih, count_add, show count TreeN.one = 1 from rfl]
++      norm_num
++
++private theorem adjacent_gram (p : Root) (g : FFLateralSite) (f j : TreeN) :
++    P p (z p g f j) (z p g f (s j)) = 𝟘 := by
++    rw [omegaHaarCompletion_pair_comm,
++      show s j = s TreeN.zero+j by rw [TreeN.succ_add,TreeN.zero_add],
++      ff_drp_reference_orbit_orthogonal]
++
++private theorem norm_from_pair (x : V) (N : ℝ) (h : ⟪x,x⟫ = N) :
++    ‖x‖ = Real.sqrt N := by
++    rw [← h, real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
++
++theorem actual_average (p : Root) (g : FFLateralSite) (f : TreeN)
++    (q : FFDRPSymmetricRead p) (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y))
++    (hT : ∀ x y, qv (q.eval x y) = ⟪T (J x),J y⟫)
++    (M : ℝ) (hM : ∀ j, |⟪T (J (z p g f j)),J (z p g f (s j))⟫| ≤ M)
++    (r : State p) (hr : ffRecordMixedStep p g f r = r) (a b : R) (j n : TreeN)
++    (hn : 0 < count n) :
++    let x := fun v k => cnnaMemory_iter p (ffRecordMixedStep p g f) k
++      (omegaHaarCompletion_add p (ffDRPHomometricSource p g a v) r)
++    let d := ffDRPStationarySum (fun k => q.eval (x b k) (x b k) +
++      -q.eval (x (-b) k) (x (-b) k)) j n
++    |qv d/(count n : ℝ)| ≤ 8*|qv b*qv a| *M/(count n : ℝ) +
++      4*|qv b| *‖T (J r)‖/Real.sqrt (count n : ℝ) := by
++    dsimp only
++    apply average_bound _ _ _ _ (by exact_mod_cast hn)
++    rw [ff_drp_reference_actual_sum p g f q r hr a b j n]
++    dsimp only
++    simp only [real_add, real_neg, real_mul, hT]
++    have htwo : qv omegaRealTwo = 2 := by
++      change qv ((𝟙 : R)+𝟙) = _
++      rw [real_add,real_one]
++      norm_num
++    simp only [htwo]
++    let m := (count n : ℝ)
++    let v := J (S p (z p g f) j n)
++    have hv : ‖v‖ = Real.sqrt m := by
++      apply norm_from_pair
++      rw [hJ, ff_drp_reference_sum_energy, nat_eval]
++    have hbd (k : TreeN) :
++        |(2*2*(qv b*qv a))*⟪T (J (z p g f k)),J (z p g f (s k))⟫| ≤
++          4*|qv b*qv a| *M := by
++      rw [abs_mul, abs_mul (2*2 : ℝ)]
++      norm_num only [abs_of_pos (show (0:ℝ)<2*2 by norm_num)]
++      exact mul_le_mul_of_nonneg_left (hM k) (by positivity)
++    have href : |2*2*qv b*⟪T (J r),v⟫| ≤ 4*|qv b| *‖T (J r)‖*Real.sqrt m := by
++      rw [abs_mul, abs_mul (2*2 : ℝ)]
++      norm_num only [abs_of_pos (show (0:ℝ)<2*2 by norm_num)]
++      have hc := abs_real_inner_le_norm (T (J r)) v
++      rw [hv] at hc
++      simpa only [_root_.mul_assoc] using mul_le_mul_of_nonneg_left hc
++        (show 0 ≤ 4*|qv b| by positivity)
++    have hh := abs_difference_add _ _ _ _ _ (hbd (n+j)) (hbd j) href
++    rw [← sub_eq_add_neg]
++    convert hh using 1; ring
++
++theorem bounded_read (p : Root) (g : FFLateralSite) (f : TreeN)
++    (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y)) (j : TreeN) :
++    |⟪T (J (z p g f j)),J (z p g f (s j))⟫| ≤ ‖T‖ := by
++    have hu (k : TreeN) : ‖J (z p g f k)‖ = 1 := by
++      rw [norm_from_pair _ 1 (by rw [hJ,ff_drp_reference_orbit_unit,real_one]),Real.sqrt_one]
++    calc
++      _ ≤ ‖T (J (z p g f j))‖*‖J (z p g f (s j))‖ := abs_real_inner_le_norm _ _
++      _ ≤ ‖T‖ := by
++        rw [hu, _root_.mul_one]
++        simpa only [hu,_root_.mul_one] using T.le_opNorm (J (z p g f j))
++
++theorem effect_read (p : Root) (g : FFLateralSite) (f : TreeN)
++    (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y))
++    (hs : ∀ x y, ⟪T x,y⟫ = ⟪T y,x⟫)
++    (he : ∀ x, 0 ≤ ⟪T x,x⟫ ∧ ⟪T x,x⟫ ≤ ⟪x,x⟫) (j : TreeN) :
++    |⟪T (J (z p g f j)),J (z p g f (s j))⟫| ≤ 1/2 := by
++    apply effect_off_diagonal T.toLinearMap hs he
++    · rw [hJ,ff_drp_reference_orbit_unit,real_one]
++    · rw [hJ,ff_drp_reference_orbit_unit,real_one]
++    · rw [hJ,adjacent_gram,real_zero]
++
++
++theorem fixed_constant_pair_zero (p : Root) (g : FFLateralSite) (f : TreeN)
++    (q : FFDRPSymmetricRead p) (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y))
++    (hT : ∀ x y, qv (q.eval x y) = ⟪T (J x),J y⟫)
++    (r : State p) (c : ℝ) (hc : ∀ k, qv (q.eval r (z p g f k)) = c) : c = 0 := by
++    have hl (j n : TreeN) :
++        qv (q.eval r (S p (z p g f) j n)) = (count n : ℝ)*c := by
++      induction n generalizing j with
++      | nil =>
++        change qv (q.eval r (omegaHaarCompletion_zero p)) = (count ([] : TreeN) : ℝ)*c
++        rw [← omegaHaarCompletion_scale_zero p r, ff_drp_symmetric_read_scale_right,
++          CSR.zero_mul, real_zero, show count ([] : TreeN) = 0 from rfl, Nat.cast_zero, MulZeroClass.zero_mul]
++      | cons h n ih =>
++        cases h
++        rw [ffDRPReferenceVectorSum, ff_drp_symmetric_read_add_right, real_add, hc, ih]
++        change c + (count n : ℝ)*c = (count (s n) : ℝ)*c
++        rw [← TreeN.add_one, count_add, show count TreeN.one = 1 from rfl]
++        norm_num
++        ring
++    by_contra hn
++    have ha : 0 < |c| := abs_pos.mpr hn
++    obtain ⟨k,hk⟩ := exists_nat_gt (‖T (J r)‖/|c|+1)
++    have hkpos : 0 < (k : ℝ) := by
++      have hh : 0 ≤ ‖T (J r)‖/|c| := by positivity
++      linarith
++    let n := path (k*k)
++    let v := J (S p (z p g f) TreeN.zero n)
++    have hv : ‖v‖ = (k : ℝ) := by
++      have h : ⟪v,v⟫ = (k : ℝ)^2 := by
++        dsimp only [v,n]
++        rw [hJ,ff_drp_reference_sum_energy,nat_eval,count_path,Nat.cast_mul,pow_two]
++      rw [norm_from_pair _ _ h,Real.sqrt_sq hkpos.le]
++    have hb := abs_real_inner_le_norm (T (J r)) v
++    rw [hv,← hT (r) (S p (z p g f) TreeN.zero n),hl] at hb
++    simp only [n,count_path,Nat.cast_mul,abs_mul,abs_of_pos hkpos] at hb
++    have hb' : (k : ℝ)*|c| ≤ ‖T (J r)‖ := by
++      apply (mul_le_mul_iff_of_pos_left hkpos).mp
++      convert hb using 1 <;> ring
++    have hf := (div_lt_iff₀ ha).mp (show ‖T (J r)‖/|c| < (k:ℝ) by linarith)
++    linarith
++
++
++theorem stationary_average (p : Root) (g : FFLateralSite) (f : TreeN)
++    (q : FFDRPSymmetricRead p) (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y))
++    (hT : ∀ x y, qv (q.eval x y) = ⟪T (J x),J y⟫)
++    (M : ℝ) (hM : ∀ j, |⟪T (J (z p g f j)),J (z p g f (s j))⟫| ≤ M)
++    (a b : R) (j n : TreeN) (hn : 0 < count n) :
++    |qv (ffDRPStationarySum (ffDRPStationaryDifference p g f q a b) j n) /
++      (count n : ℝ)| ≤ 8*|qv b*qv a| * M/(count n : ℝ) := by
++    let r := omegaHaarCompletion_zero p
++    have hr : ffRecordMixedStep p g f r = r := by
++      rw [show r = omegaHaarCompletion_scale p 𝟘 r from
++        (omegaHaarCompletion_scale_zero p r).symm]
++      unfold ffRecordMixedStep
++      rw [show omegaHaarCompletion_responseStep p (ffBufferRead g.node g.arity g.out)
++        (ffRecordForeign g f) (omegaHaarCompletion_scale p 𝟘 r) =
++          omegaHaarCompletion_scale p 𝟘 (omegaHaarCompletion_responseStep p
++            (ffBufferRead g.node g.arity g.out) (ffRecordForeign g f) r) from
++        r247_iter_scale p _ _ TreeN.one r 𝟘, ff_lateral_limit_scale,
++        omegaHaarCompletion_scale_zero, omegaHaarCompletion_scale_zero]
++    have hzero : J r = 0 := by
++      apply (inner_self_eq_zero (𝕜 := ℝ)).mp
++      rw [hJ,omegaHaarCompletion_pair_zero_left,real_zero]
++    have h := actual_average p g f q J T hJ hT M hM r hr a b j n hn
++    dsimp only at h
++    simp only [r, omegaHaarCompletion_add_zero] at h
++    rw [show J (omegaHaarCompletion_zero p) = 0 from hzero] at h
++    unfold ffDRPStationaryDifference
++    dsimp only
++    simpa only [map_zero,norm_zero,MulZeroClass.mul_zero,
++      zero_div,_root_.add_zero] using h
++
++theorem step_invariant_reference_zero (p : Root) (g : FFLateralSite) (f : TreeN)
++    (q : FFDRPSymmetricRead p) (J : State p → V) (T : V →L[ℝ] V)
++    (hJ : ∀ x y, ⟪J x,J y⟫ = qv (P p x y))
++    (hT : ∀ x y, qv (q.eval x y) = ⟪T (J x),J y⟫)
++    (r : State p) (hr : ffRecordMixedStep p g f r = r)
++    (hq : ∀ y, q.eval (ffRecordMixedStep p g f r) (ffRecordMixedStep p g f y) = q.eval r y)
++    (j : TreeN) : qv (q.eval r (z p g f j)) = 0 := by
++    have hc (k : TreeN) : qv (q.eval r (z p g f k)) = qv (q.eval r (z p g f TreeN.zero)) := by
++      induction k with
++      | nil => rfl
++      | cons h n ih =>
++        cases h
++        have hn := hq (z p g f n)
++        rw [hr] at hn
++        change qv (q.eval r (ffRecordMixedStep p g f (z p g f n))) = _
++        rw [hn,ih]
++    rw [hc]
++    exact fixed_constant_pair_zero p g f q J T hJ hT r _ hc
++
++end Native
++
++#print axioms projection_effect
++#print axioms effect_off_diagonal
++#print axioms average_bound
++#print axioms actual_average
++#print axioms bounded_read
++#print axioms effect_read
++#print axioms fixed_constant_pair_zero
++#print axioms stationary_average
++#print axioms step_invariant_reference_zero
++
++end
++end CNNAComparison.StationaryRead
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/FoilCandidate/CommonReferenceClock.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/FoilCandidate/CommonReferenceClock.lean
+new file mode 100644
+index 0000000..d5a4a41
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/FoilCandidate/CommonReferenceClock.lean
+@@ -0,0 +1,124 @@
++import FoilCandidate.FoilSemiclassicalOscillator
++import FoilCandidate.FoilChordClock
++-- CL-94 (claim 704097456db549e29fbc608a2f9d1e0a): accepted candidate CommonReferenceClock.lean, body verbatim; integrated as comparison module FoilCandidate.CommonReferenceClock.
++-- No import line was renamed (single-file candidate); all other lines are unchanged.
++
++open Filter Topology LocalStar.Rootless CNNAComparison
++namespace CNNA.FoilClassical
++
++noncomputable section
++
++theorem ff_ew_reference_tick_limit (t : ℝ) (ht : 0 ≤ t) :
++    Tendsto (fun n : ℕ => (chordClock t n : ℝ) * chord n) atTop (𝓝 t) := by
++  have hlo : Tendsto (fun n => t-chord n) atTop (𝓝 t) := by
++    simpa only [sub_zero] using tendsto_const_nhds.sub chord_tends_zero
++  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlo tendsto_const_nhds
++    (fun n => (chord_clock_bracket t ht n).1)
++    (fun n => (chord_clock_bracket t ht n).2)
++
++theorem ff_ew_common_rate_limit (m : ℕ → ℕ) (ω : ℝ)
++    (hm : Tendsto m atTop atTop)
++    (hr : Tendsto (fun n : ℕ => ((n : ℝ)+2)/((m n : ℝ)+2)) atTop (𝓝 ω)) :
++    Tendsto (fun n : ℕ => (4*adjacentHalfAngle (m n))/chord n) atTop (𝓝 ω) := by
++  have ha := adjacent_scaled_angle.comp hm
++  have h := ((tendsto_const_nhds (x := (4:ℝ))).mul ha).div chord_scaled (by norm_num)
++  rw [mul_one,div_self (by norm_num : (4:ℝ) ≠ 0)] at h
++  have hp := h.mul hr
++  rw [one_mul] at hp
++  refine hp.congr (fun n => ?_)
++  dsimp only [Function.comp_apply,Pi.mul_apply,Pi.div_apply]
++  have h1 : (n : ℝ)+2 ≠ 0 := by positivity
++  have h2 : (m n : ℝ)+2 ≠ 0 := by positivity
++  field_simp [(chord_pos n).ne',h1,h2]
++
++theorem ff_ew_common_phase_limit (m : ℕ → ℕ) (ω t : ℝ) (ht : 0 ≤ t)
++    (hm : Tendsto m atTop atTop)
++    (hr : Tendsto (fun n : ℕ => ((n : ℝ)+2)/((m n : ℝ)+2)) atTop (𝓝 ω)) :
++    Tendsto (fun n : ℕ => -4*(chordClock t n : ℝ)*adjacentHalfAngle (m n))
++      atTop (𝓝 (-(t*ω))) := by
++  have h := ((ff_ew_reference_tick_limit t ht).mul (ff_ew_common_rate_limit m ω hm hr)).neg
++  refine h.congr (fun n => ?_)
++  field_simp [(chord_pos n).ne']
++
++theorem ff_ew_common_clock_actual_read (p : OmegaNode TreeN.zero)
++    (m : ℕ → ℕ) (c : ∀ n : ℕ, Child (r248Arity (path (m n))))
++    (z : ℂ) (ω t : ℝ) (ht : 0 ≤ t)
++    (hm : Tendsto m atTop atTop)
++    (hr : Tendsto (fun n : ℕ => ((n : ℝ)+2)/((m n : ℝ)+2)) atTop (𝓝 ω)) :
++    Tendsto (fun n : ℕ => baseRead p (m n) (2*chordClock t n) (c n) z)
++      atTop (𝓝 (oscillatorX z (t*ω))) := by
++  have h := ff_ew_common_phase_limit m ω t ht hm hr
++  have he := Complex.continuous_exp.continuousAt.tendsto.comp
++    ((Complex.continuous_ofReal.continuousAt.tendsto.comp h).mul_const Complex.I)
++  have hread := (Complex.continuous_re.tendsto _).comp (he.mul_const z)
++  simpa only [base_read_exact,adjacentResponse_even_power,oscillatorX,limitFlow,Function.comp_def] using hread
++
++
++theorem ff_ew_common_relative_phase (m : ℕ → ℕ) (ω t : ℝ) (ht : 0 ≤ t)
++    (hm : Tendsto m atTop atTop)
++    (hr : Tendsto (fun n : ℕ => ((n : ℝ)+2)/((m n : ℝ)+2)) atTop (𝓝 ω)) :
++    Tendsto (fun n : ℕ => -4*(chordClock t n : ℝ)*adjacentHalfAngle (m n) -
++      (-4*(chordClock t n : ℝ)*adjacentHalfAngle n))
++      atTop (𝓝 ((1-ω)*t)) := by
++  have h := (ff_ew_common_phase_limit m ω t ht hm hr).sub (chord_angle_limit t ht)
++  rw [show -(t*ω) - (-t) = (1-ω)*t by ring] at h
++  exact h
++
++theorem ff_ew_adjacent_index_atTop : Tendsto (fun n : ℕ => n+1) atTop atTop :=
++  tendsto_atTop_mono (fun n : ℕ => show n ≤ n+1 by omega) (tendsto_id : Tendsto (id : ℕ → ℕ) atTop atTop)
++
++theorem ff_ew_adjacent_index_ratio :
++    Tendsto (fun n : ℕ => ((n:ℝ)+2)/(((n+1 : ℕ):ℝ)+2)) atTop (𝓝 1) := by
++  have hi : Tendsto (fun n : ℕ => ((n:ℝ)+3)⁻¹) atTop (𝓝 0) :=
++    tendsto_inv_atTop_zero.comp
++      (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
++  have h := (tendsto_const_nhds (x := (1:ℝ))).sub hi
++  rw [sub_zero] at h
++  refine h.congr (fun n => ?_)
++  push_cast
++  have hn : (n:ℝ)+3 ≠ 0 := by positivity
++  have hm : (n:ℝ)+1+2 ≠ 0 := by positivity
++  field_simp [hn,hm]
++  ring
++
++theorem ff_ew_doubled_index_atTop : Tendsto (fun n : ℕ => 2*n+2) atTop atTop :=
++  tendsto_atTop_mono (fun n : ℕ => show n ≤ 2*n+2 by omega) (tendsto_id : Tendsto (id : ℕ → ℕ) atTop atTop)
++
++theorem ff_ew_doubled_index_ratio :
++    Tendsto (fun n : ℕ => ((n:ℝ)+2)/(((2*n+2 : ℕ):ℝ)+2))
++      atTop (𝓝 ((1:ℝ)/2)) := by
++  refine tendsto_const_nhds.congr (fun n => ?_)
++  push_cast
++  have hm : 2*(n:ℝ)+2+2 ≠ 0 := by positivity
++  field_simp [hm]
++  ring
++
++theorem ff_ew_adjacent_actual_read (p : OmegaNode TreeN.zero)
++    (c : ∀ n : ℕ, Child (r248Arity (path (n+1)))) (z : ℂ) (t : ℝ) (ht : 0 ≤ t) :
++    Tendsto (fun n : ℕ => baseRead p (n+1) (2*chordClock t n) (c n) z)
++      atTop (𝓝 (oscillatorX z t)) := by
++  simpa only [mul_one] using ff_ew_common_clock_actual_read p _ c z 1 t ht
++    ff_ew_adjacent_index_atTop ff_ew_adjacent_index_ratio
++
++theorem ff_ew_doubled_actual_read (p : OmegaNode TreeN.zero)
++    (c : ∀ n : ℕ, Child (r248Arity (path (2*n+2)))) (z : ℂ) (t : ℝ) (ht : 0 ≤ t) :
++    Tendsto (fun n : ℕ => baseRead p (2*n+2) (2*chordClock t n) (c n) z)
++      atTop (𝓝 (oscillatorX z (t/2))) := by
++  simpa only [div_eq_mul_inv,one_mul] using ff_ew_common_clock_actual_read p _ c z (1/2) t ht
++    ff_ew_doubled_index_atTop ff_ew_doubled_index_ratio
++
++end
++end CNNA.FoilClassical
++
++#print axioms CNNA.FoilClassical.ff_ew_reference_tick_limit
++#print axioms CNNA.FoilClassical.ff_ew_common_rate_limit
++#print axioms CNNA.FoilClassical.ff_ew_common_phase_limit
++#print axioms CNNA.FoilClassical.ff_ew_common_clock_actual_read
++
++#print axioms CNNA.FoilClassical.ff_ew_common_relative_phase
++#print axioms CNNA.FoilClassical.ff_ew_adjacent_index_atTop
++#print axioms CNNA.FoilClassical.ff_ew_adjacent_index_ratio
++#print axioms CNNA.FoilClassical.ff_ew_doubled_index_atTop
++#print axioms CNNA.FoilClassical.ff_ew_doubled_index_ratio
++#print axioms CNNA.FoilClassical.ff_ew_adjacent_actual_read
++#print axioms CNNA.FoilClassical.ff_ew_doubled_actual_read
