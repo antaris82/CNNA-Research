@@ -1,0 +1,81 @@
+name: ChatGPT remaining native candidate kernels
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-candidates:
+    if: github.event.pull_request.head.ref == 'chatgpt/kernel-remaining-native-5ffea1c'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5ffea1c205de64b5b8da58c60ab3713d8a94e68d'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Replay exact sealed native sources and public axioms
+        run: |
+          test "$(git rev-parse HEAD)" = "5ffea1c205de64b5b8da58c60ab3713d8a94e68d"
+          python3 knowledge/review.py rebuild
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,sqlite3,subprocess,os
+          P=pathlib.Path
+          items=json.loads("[[\"CL-31\",\"b841d5ee6bae49b6bef4eb70835e0b81\",\"73d20af1449fbdaa10a7ae0fbd169a370e46d0f0f7b47f946c65e5d1891ddba2\",[\"DtNPerturbation.lean\"]],[\"CL-34\",\"7378af30301b4652b98cdcf4c6fb5ffa\",\"f6f8b38720fbc07d26dbb550b0401d32ce0b99f24995f6f88dbb57b12e21a5d4\",[\"CriticalShellMoment.lean\"]],[\"CL-74\",\"93f84dc92ea24f49805d4023a2707fd2\",\"cbcb92e7b9b67c50d9293667c8e002a2227b1a59b23f0c99e241f5015b337461\",[\"TripodIsospectral.lean\"]],[\"CL-109\",\"fb38b75102774816984d44a31b4065e0\",\"347fc87e43194041a805210ea4e1889bcebd7366d1513d3f9b1d0e9cc73a257b\",[\"C109Feeder.lean\",\"C109Trace.lean\",\"C109Clock.lean\",\"C109Main.lean\"]],[\"CR-claude-1aefefb3faf9470d98c9dcfe1e20cd46\",\"259bfd05aa5749bda1d58a7354f2d944\",\"3d487eff3560d67cd88e1b3f1338bfd25b7dda610eec6a72affd51b033dff325\",[\"CR1aefTrace.lean\"]]]")
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          targets=set()
+          with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+           db.row_factory=sqlite3.Row
+           for cid,claim,digest,files in items:
+            p=P("candidates")/cid/claim
+            r=db.execute("select * from _review_changes where id=?",(cid,)).fetchone()
+            assert r["author"]=="claude" and r["status"]=="candidate_ready" and r["baseline_matches"]==1 and r["candidate_digest"]==digest
+            m=p/"MANIFEST.json"
+            assert sha(m)==digest
+            for f,h in json.loads(m.read_bytes())["files"].items():assert sha(p/f)==h
+            assert set(files)=={x for x in json.loads(m.read_bytes())["files"] if x.endswith(".lean")}
+            internal={P(x).stem for x in files}
+            for f in files:
+             targets.update(x for x in re.findall(r"^import ([\w.]+)",(p/f).read_text(),re.M) if x not in internal)
+            print("CNNA_MANIFEST_OK",cid,digest,flush=True)
+          subprocess.run(["lean","--version"],check=True)
+          print("CNNA_TARGETS",sorted(targets),flush=True)
+          subprocess.run(["lake","build",*["+"+x for x in sorted(targets)]],check=True)
+          for cid,claim,digest,files in items:
+           p=P("candidates")/cid/claim
+           out=P(os.environ["RUNNER_TEMP"])/cid
+           out.mkdir()
+           allrows={}
+           for f in files:
+            source=(p/f).read_text()
+            names=set(re.findall(r"^(?:(?:noncomputable|protected) )?(?:def|theorem|lemma|abbrev|structure|opaque|inductive) ([\w'₀-₉]+)",source,re.M))
+            assert names,(cid,f)
+            endpoints={"LocalStar.Rootless."+n for n in names}
+            probe=out/f
+            probe.write_text(source+"\n"+"\n".join("#print axioms "+n for n in sorted(endpoints))+"\n")
+            cmd=["lake","env","lean","--root="+str(out),"-o",str(probe.with_suffix(".olean")),str(probe)]
+            proc=subprocess.run(cmd,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,env={**os.environ,"LEAN_PATH":str(out)+(":"+os.environ["LEAN_PATH"] if os.environ.get("LEAN_PATH") else "")})
+            print(proc.stdout,flush=True)
+            assert proc.returncode==0,(cid,f)
+            assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]|^warning[:(]',proc.stdout,re.I|re.M)
+            rows=dict((name,ax or "") for name,ax in re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$",proc.stdout,re.M))
+            assert endpoints<=rows.keys(),(cid,f,endpoints-rows.keys())
+            assert all(set(a.strip() for a in ax.split(",") if a.strip())<={"propext","Quot.sound"} for ax in rows.values())
+            allrows.update({name:rows[name] for name in endpoints})
+            print("CNNA_MODULE_PASS",cid,f,len(endpoints),flush=True)
+           author=set(re.findall(r"^'(LocalStar\.Rootless\.[^']+)' (?:depends on axioms|does not depend on any axioms)",(p/"axioms.log").read_text(),re.M))
+           assert author<=allrows.keys(),(cid,author-allrows.keys())
+           print("CNNA_KERNEL_PASS",cid,digest,len(allrows),json.dumps(allrows,sort_keys=True),flush=True)
+          PY
