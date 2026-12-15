@@ -1145,6 +1145,7 @@ import Phase3_0212.SiblingOrder
 import Phase3_0212.SiblingInteraction
 import Phase3_0212.SiblingBinary
 import Phase3_0212.GenesisDRPRealCountBridge
+import Phase3_0212.EnergyHistoryLag
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3698,7 +3699,8 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.SiblingOrder,
   `Phase3_0212.SiblingInteraction,
   `Phase3_0212.SiblingBinary,
-  `Phase3_0212.GenesisDRPRealCountBridge
+  `Phase3_0212.GenesisDRPRealCountBridge,
+  `Phase3_0212.EnergyHistoryLag
 ]
 
 def exportKindOf : ConstantInfo → String
