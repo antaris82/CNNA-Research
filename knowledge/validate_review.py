@@ -55,7 +55,7 @@ def run_review(*args):
     parsed = check_review_args(*args)
     # Mutating review/change commands already rebuild in production review.main.
     # All other state-dependent operations explicitly rebuild before use.
-    if parsed.cmd not in {"rebuild", "review", "change", "open-change", "followup", "erratum"}:
+    if parsed.cmd not in {"rebuild", "review", "change", "open-change", "followup", "extend-followup", "erratum"}:
         _review("rebuild")
     _review(*args)
 

@@ -155,9 +155,34 @@ def validate_integration(root, old, receipt, expected=None, historical=False, in
     return digest(p)
 
 
+def validate_scope_extension(old, e):
+    """Only add work to a never-claimed follow-up; bind the ordinary change chain."""
+    allowed = {'type','actor','state','change_id','previous','note',
+               'scope_extension_reason','schema','id','created_utc'}
+    require(set(e) <= allowed and e['type']=='change' and e['state']=='open'
+            and e['actor'] in {'chatgpt','claude'}, 'invalid follow-up extension event')
+    require(old['id']==e['change_id'] and old['latest']==e.get('previous'),
+            'follow-up extension requires current predecessor')
+    require(old['parent_id'] and old['status']=='open'
+            and all(old.get(key) is None for key in
+                    ('assignee','author','claim_id','base_commit','claim_baseline',
+                     'candidate_dir','candidate_digest','candidate_build_status',
+                     'resolution_revision','integration_receipt','integrator')),
+            'only a never-claimed open follow-up may be extended')
+    require(all(isinstance(e.get(k),str) and e[k].strip()
+                for k in ('note','scope_extension_reason')), 'missing extension or reason')
+
+
 def transition(root, changes, old, e):
     """Apply task-specific transitions, or return False for legacy review transitions."""
     actor,state,prior=e['actor'],e['state'],old['status']
+    if 'scope_extension_reason' in e:
+        validate_scope_extension(old,e)
+        addition = ('\n\n[Scope extension '+e['id']+' by '+actor+
+                    '; reason: '+e['scope_extension_reason']+']\n'+e['note'])
+        old['description'] += addition
+        old.update(latest=e['id'],note=old['description'])
+        return True
     if state=='in_progress':
         require(actor in AUTHORS and prior in {'open','partial','in_progress'}, 'invalid claim/progress transition')
         if prior=='in_progress':

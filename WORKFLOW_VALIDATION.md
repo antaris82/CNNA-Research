@@ -124,3 +124,21 @@ This shared path is for Python review/catalogue requests. Targeted Lean
 kernel checks still need the actual scoped toolchain/build and axiom evidence;
 do not infer them from this workflow. No actor, approval, release or source
 binding rules are changed. Notifications for genuine failures remain enabled.
+
+
+## Append-only extension of unclaimed follow-up scope
+
+An owner-directed additive extension of a follow-up may be recorded with
+`python3 knowledge/review.py extend-followup chatgpt CR-... --note "additional proof targets" --reason "why the scope is extended"`
+(Claude may also use this command). Only a follow-up with a parent, status
+`open`, and no previous author, claim, candidate or resolution is eligible.
+The ordinary change-event predecessor advances, so a concurrent reservation
+or extension is quarantined by the existing conflict machinery. The original
+creation event and description remain intact in history; the replayed
+`description` appends the new scope with event identity and reason. A later
+claim sees the full extended description. Existing claim, blocking flag,
+review, acceptance and release gates are not modified; exact scope bindings
+that no longer match must be reviewed, not silently inherited. This command
+is not an erratum, cannot replace or narrow the original obligation, and
+cannot change sealed or previously claimed scope. For already claimed tasks,
+use the normal review/reopen/follow-up procedure. Do not edit history.

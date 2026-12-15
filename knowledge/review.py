@@ -481,6 +481,7 @@ def build_parser():
     s=sub.add_parser('open-change');s.add_argument('actor',choices=ROLES);s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id');s.add_argument('revision');s.add_argument('--note',required=True)
     s=sub.add_parser('change');s.add_argument('actor',choices=ROLES);s.add_argument('id');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--resolution-revision');s.add_argument('--candidate');s.add_argument('--integration')
     s=sub.add_parser('followup');s.add_argument('actor',choices=['dot','claude']);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
+    s=sub.add_parser('extend-followup');s.add_argument('actor',choices=['chatgpt','claude']);s.add_argument('id');s.add_argument('--note',required=True,help='additional scope only');s.add_argument('--reason',required=True)
     s=sub.add_parser('dot-queue');s.add_argument('--limit',type=int,default=30)
     s=sub.add_parser('conflicts');s.add_argument('--assert-clear',action='store_true')
     s=sub.add_parser('erratum');s.add_argument('actor',choices=ROLES);s.add_argument('event');s.add_argument('--note',required=True,help='complete corrected note text');s.add_argument('--reason',required=True)
@@ -494,7 +495,7 @@ def main():
     if a.cmd=='rebuild':rebuild();return
     if a.cmd=='repair-conflict':repair_conflict(a.id,a.replacement,a.note);return
     if a.cmd=='publish-delta':publish_delta(a.edited_database,a.note,a.table,a.actor);return
-    if a.cmd in ('review','change','open-change','followup','erratum'):rebuild()
+    if a.cmd in ('review','change','open-change','followup','extend-followup','erratum'):rebuild()
     require(DB.exists(),'run review.py rebuild first')
     c=sqlite3.connect(DB);c.row_factory=sqlite3.Row
     if a.cmd=='status':
@@ -554,6 +555,11 @@ def main():
     else:
         r=rows(c,'SELECT * FROM _review_changes WHERE id=?',(a.id,));require(r,'unknown change');old=r[0]
         require(old['status']!='conflict','change conflict requires explicit repair')
+        if a.cmd=='extend-followup':
+            e=dict(type='change',actor=a.actor,change_id=a.id,state='open',note=a.note,
+                   previous=old['latest'],scope_extension_reason=a.reason)
+            tasks.validate_scope_extension(old,e)
+            c.close();emit(e);return
         if a.cmd=='followup':
             c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
         e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
