@@ -1,0 +1,71 @@
+import Lean
+import Bridge.SectorIndependence.SectorIndependence
+import Bridge.ResponseSkew.FiniteResponseSkew
+import Bridge.ResponseSkew.GlobalJNonmembership
+import Bridge.StableWordBudget.StableWordBudget
+import Bridge.FixedRayCapacity.FixedRayCapacity
+import Bridge.Holonomy.HolonomyCarrier
+import Bridge.Holonomy.HolonomyContrast
+import Bridge.Holonomy.HolonomyReference
+import Bridge.HistoryPrefix.HistoryAndPrefix
+import Bridge.StrongClosure.BoundedPlaneTrotter
+import Bridge.StrongClosure.BoundedThreePlaneExtension
+import Bridge.StrongClosure.BoundedWedgeExtension
+import Bridge.StrongClosure.NativeHaarInfiniteCarrier
+import Bridge.StrongClosure.NativeOrbitWedgeControl
+import Bridge.StrongClosure.NativeOrbitWedgeDense
+import Bridge.StrongClosure.NativeStrongClosure
+import Bridge.StrongClosure.NativeStrongClosureLower
+import Bridge.StrongClosure.NativeTernarySO3
+import Bridge.StrongClosure.PrimitiveActualThreePlane
+import Bridge.StrongClosure.PrimitiveCircleDensity
+import Bridge.StrongClosure.PrimitiveControlClosure
+import Bridge.StrongClosure.PrimitiveFiniteFrames
+import Bridge.StrongClosure.PrimitiveInvolutionWords
+import Bridge.StrongClosure.PrimitiveNativeComparison
+import Bridge.StrongClosure.PrimitiveNativeNormCircle
+import Bridge.StrongClosure.PrimitiveNormCircle
+import Bridge.StrongClosure.PrimitiveOrbitDense
+import Bridge.StrongClosure.PrimitivePlaneAction
+import Bridge.StrongClosure.PrimitivePlaneClosure
+import Bridge.StrongClosure.PrimitivePlaneExponential
+import Bridge.StrongClosure.PrimitiveStrongTopology
+import Bridge.StrongClosure.PrimitiveThreeGeneratorSpan
+import Bridge.StrongClosure.PrimitiveThreeModeSeed
+import Bridge.StrongClosure.ResponseEulerFactor
+import Bridge.StrongClosure.ResponseFrameLift
+import Bridge.StrongClosure.ResponseFrameUniqueness
+import Bridge.StrongClosure.ResponseFrameUnitary
+import Bridge.StrongClosure.ResponseMirrorPairControl
+import Bridge.StrongClosure.ResponseProbeTopology
+import Bridge.StrongClosure.ResponseWedgeGrowth
+import Bridge.MarkedForm.ActualMarkedResponse
+import Bridge.MarkedForm.MarkedFormStabilizer
+import Bridge.MarkedForm.MarkedResponseTransport
+import Bridge.ContinuantResonance.ContinuantResonance
+import Bridge.DynamicSchur.DynamicSchurBridge
+import Bridge.AdaptiveCut.AdaptiveOptimum
+import Bridge.PairDefect.FiniteShiftDefect
+import Bridge.PairDefect.OmegaPairDefect
+import Bridge.PairDefect.OmegaPairHilbert
+import Bridge.PairDefect.OmegaRealCarrier
+import Bridge.SiblingBeat.ActualSiblingBoundary
+import Bridge.SiblingBeat.ActualSiblingList
+import Bridge.SiblingBeat.ActualSiblingPair
+import Bridge.SiblingBeat.SiblingBeat
+import Bridge.SiblingBeat.SiblingSpectrumEvaluation
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Bridge.SectorIndependence.SectorIndependence, `Bridge.ResponseSkew.FiniteResponseSkew, `Bridge.ResponseSkew.GlobalJNonmembership, `Bridge.StableWordBudget.StableWordBudget, `Bridge.FixedRayCapacity.FixedRayCapacity, `Bridge.Holonomy.HolonomyCarrier, `Bridge.Holonomy.HolonomyContrast, `Bridge.Holonomy.HolonomyReference, `Bridge.HistoryPrefix.HistoryAndPrefix, `Bridge.StrongClosure.BoundedPlaneTrotter, `Bridge.StrongClosure.BoundedThreePlaneExtension, `Bridge.StrongClosure.BoundedWedgeExtension, `Bridge.StrongClosure.NativeHaarInfiniteCarrier, `Bridge.StrongClosure.NativeOrbitWedgeControl, `Bridge.StrongClosure.NativeOrbitWedgeDense, `Bridge.StrongClosure.NativeStrongClosure, `Bridge.StrongClosure.NativeStrongClosureLower, `Bridge.StrongClosure.NativeTernarySO3, `Bridge.StrongClosure.PrimitiveActualThreePlane, `Bridge.StrongClosure.PrimitiveCircleDensity, `Bridge.StrongClosure.PrimitiveControlClosure, `Bridge.StrongClosure.PrimitiveFiniteFrames, `Bridge.StrongClosure.PrimitiveInvolutionWords, `Bridge.StrongClosure.PrimitiveNativeComparison, `Bridge.StrongClosure.PrimitiveNativeNormCircle, `Bridge.StrongClosure.PrimitiveNormCircle, `Bridge.StrongClosure.PrimitiveOrbitDense, `Bridge.StrongClosure.PrimitivePlaneAction, `Bridge.StrongClosure.PrimitivePlaneClosure, `Bridge.StrongClosure.PrimitivePlaneExponential, `Bridge.StrongClosure.PrimitiveStrongTopology, `Bridge.StrongClosure.PrimitiveThreeGeneratorSpan, `Bridge.StrongClosure.PrimitiveThreeModeSeed, `Bridge.StrongClosure.ResponseEulerFactor, `Bridge.StrongClosure.ResponseFrameLift, `Bridge.StrongClosure.ResponseFrameUniqueness, `Bridge.StrongClosure.ResponseFrameUnitary, `Bridge.StrongClosure.ResponseMirrorPairControl, `Bridge.StrongClosure.ResponseProbeTopology, `Bridge.StrongClosure.ResponseWedgeGrowth, `Bridge.MarkedForm.ActualMarkedResponse, `Bridge.MarkedForm.MarkedFormStabilizer, `Bridge.MarkedForm.MarkedResponseTransport, `Bridge.ContinuantResonance.ContinuantResonance, `Bridge.DynamicSchur.DynamicSchurBridge, `Bridge.AdaptiveCut.AdaptiveOptimum, `Bridge.PairDefect.FiniteShiftDefect, `Bridge.PairDefect.OmegaPairDefect, `Bridge.PairDefect.OmegaPairHilbert, `Bridge.PairDefect.OmegaRealCarrier, `Bridge.SiblingBeat.ActualSiblingBoundary, `Bridge.SiblingBeat.ActualSiblingList, `Bridge.SiblingBeat.ActualSiblingPair, `Bridge.SiblingBeat.SiblingBeat, `Bridge.SiblingBeat.SiblingSpectrumEvaluation]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m && !n.isInternal then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
