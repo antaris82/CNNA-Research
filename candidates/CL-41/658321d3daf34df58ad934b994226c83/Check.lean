@@ -1,0 +1,34 @@
+import CL41Binding
+
+#print axioms CL41.N
+#print axioms CL41.H
+#print axioms CL41.move
+#print axioms CL41.frame
+#print axioms CL41.move_self
+#print axioms CL41.move_comp
+#print axioms CL41.move_pair
+#print axioms CL41.move_native_chart
+#print axioms CL41.chart_readback
+#print axioms CL41.chart_hamilton_readback
+#print axioms CL41.Index
+#print axioms CL41.orbitBase
+#print axioms CL41.coTriv
+#print axioms CL41.coOverlap
+#print axioms CL41.orbitAtlas
+#print axioms CL41.orbit_transition
+#print axioms CL41.orbit_liftable
+#print axioms CL41.orbit_neutral
+#print axioms CL41.overlapCover
+#print axioms CL41.overlap_open
+#print axioms CL41.overlap_covers
+#print axioms CL41.concreteAtlas
+#print axioms CL41.concrete_neutral
+#print axioms CL41.concrete_global
+#print axioms CL41.badGauge
+#print axioms CL41.bad_is_visible_coboundary
+#print axioms CL41.fixed_bad_still_not_liftable
+#print axioms CL41.spatialWrite
+#print axioms CL41.spatialRead
+#print axioms CL41.spatial_read_write
+#print axioms CL41.actual_transition_comparison
+#print axioms CL41.consecutive_overlap
