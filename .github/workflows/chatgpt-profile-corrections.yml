@@ -62,7 +62,7 @@ jobs:
           for x in items:
            st=rows("SELECT revision,source_matches FROM _review_status WHERE target_kind='record' AND target_id=?",(x["id"],))[0]
            assert st["revision"]==x["new"] and st["source_matches"]==1
-           run("python3","knowledge/review.py","review","chatgpt","initial","record",x["id"],x["new"],"submitted","Corrected revision, fresh independent Claude review required. "+x["note"])
+           run("python3","knowledge/review.py","review","chatgpt","initial","record",x["id"],x["new"],"submitted","--note","Corrected revision, fresh independent Claude review required. "+x["note"])
            run("python3","knowledge/review.py","change","chatgpt",x["cr"],"resolved_pending_review","--resolution-revision",x["new"],"--note","Text/scope correction submitted on exact new profile revision "+x["new"]+". Independent verification by Claude required; no release or closure by author. "+x["note"])
            print("CNNA_CORRECTION",x["id"],x["new"],x["cr"],flush=True)
           files=sorted(({f for d in paths for f in d.glob("*.json")}-before)|{policy})
