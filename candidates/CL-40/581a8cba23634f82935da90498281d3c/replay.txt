@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = ce59cce3698f7214e69069368d75b25ca607c74d
+git rev-parse HEAD
+cd "$(git rev-parse --show-toplevel)/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+lake env lean --version
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+lake build +Bridge.AlgebraEvaluation +Bridge.ResponseChart +Phase3_0126.SpinFaithfulness \
+  +Kinematics.Task11CliffordIso +Kinematics.Task11CliffordHodgeBridge \
+  +Kinematics.Task11SpinDet >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in CL40Cliff CL40Actual CL40Rotation; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+seen=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+assert set(seen)==expected, (set(seen),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for ax in seen.values():
+    assert set(a.strip() for a in ax.split(',') if a.strip()) <= {'propext','Quot.sound','Classical.choice'}, ax
+print(f'{len(seen)} public endpoint axiom probes: allowed axioms only')
+PY
+python3 "$candidate/countercheck.py"
