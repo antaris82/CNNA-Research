@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = d2ddce5a95755c4f9e7bc38331a48a618341a182
+git rev-parse HEAD
+cd "$(git rev-parse --show-toplevel)/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+lake env lean --version
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+lake build +Phase3_0201.FoilR249SiblingRotations +Bridge.RealEvaluation \
+    +Mathlib.Analysis.Complex.Basic +Mathlib.Tactic +Mathlib.Algebra.Field.GeomSum \
+    +Mathlib.RingTheory.IntegralClosure.IntegrallyClosed >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in CL57Native CL57Scalar CL57Bridge; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" "$candidate/CL57Native.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+native=open(sys.argv[3]).read()
+seen=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+ns={'CL57.'+n for n in re.findall(r'^(?:abbrev|def|theorem) (\w+)',native,re.M)}
+assert set(seen)==expected, (set(seen),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for name,ax in seen.items():
+    permitted={'propext','Quot.sound'} if name in ns else {'propext','Quot.sound','Classical.choice'}
+    assert set(a.strip() for a in ax.split(',') if a.strip()) <= permitted, (name,ax)
+print(f'{len(seen)} public endpoint axiom probes: allowed axioms only ({len(ns)} native)')
+PY
+python3 "$candidate/countercheck.py"
