@@ -1,26 +1,50 @@
 #!/usr/bin/env python3
 """Read an isolated candidate directory and print, for the owner replay script:
-ORDER <module>      candidate modules in dependency order
+ORDER <module> <dir>  modules in dependency order with their source directory; modules of
+                      declared dependency candidates come from their own (digest-checked) dirs
+DUMP <module>       modules of the replayed candidate itself (axiom dump scope)
 PREREQ <module>     non-candidate imports to build first with lake
 VERIFY ok|FAIL ...  manifest check against the expected digest
 Run with python3 -I. Reads only; writes nothing."""
 import hashlib, json, os, re, sys
 
-def main():
-    d, digest = sys.argv[1], sys.argv[2]
+def check(d, digest):
     man = os.path.join(d, 'MANIFEST.json')
     got = hashlib.sha256(open(man, 'rb').read()).hexdigest()
     m = json.load(open(man))
     bad = [f for f, h in (m.get('files') or {}).items()
            if hashlib.sha256(open(os.path.join(d, f), 'rb').read()).hexdigest() != h]
-    print('VERIFY', 'ok' if got == digest and not bad else 'FAIL',
-          'manifest_sha256=' + got, 'expected=' + digest, 'bad_files=' + ','.join(bad))
+    return got == digest and not bad, got, bad
+
+
+def modules(d):
     files = sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs if f.endswith('.lean'))
-    mods = [f[:-5].replace(os.sep, '.') for f in files]
+    return [f[:-5].replace(os.sep, '.') for f in files]
+
+
+def main():
+    # argv: CANDIDATE_DIR DIGEST [DEP_DIR DEP_DIGEST]...  (dependency candidates, e.g. CL-23 for CL-23a)
+    d, digest = sys.argv[1], sys.argv[2]
+    deps = list(zip(sys.argv[3::2], sys.argv[4::2]))
+    ok, got, bad = check(d, digest)
+    print('VERIFY', 'ok' if ok else 'FAIL',
+          'manifest_sha256=' + got, 'expected=' + digest, 'bad_files=' + ','.join(bad))
+    src = {mo: d for mo in modules(d)}
+    mods = list(src)
+    for dd, dg in deps:
+        dok, dgot, dbad = check(dd, dg)
+        print('VERIFY_DEP', 'ok' if dok else 'FAIL', dd, 'manifest_sha256=' + dgot, 'expected=' + dg,
+              'bad_files=' + ','.join(dbad))
+        if not dok:
+            print('VERIFY FAIL dependency ' + dd)
+        for mo in modules(dd):
+            if mo in src and src[mo] != dd:
+                print('VERIFY FAIL module clash ' + mo)
+            src.setdefault(mo, dd)
     imp = {}
-    for mo in mods:
+    for mo, sd in src.items():
         imp[mo] = [x for x in re.findall(r'^\s*(?:public\s+)?import\s+(\S+)',
-                                          open(os.path.join(d, mo.replace('.', os.sep) + '.lean'), encoding='utf-8').read(), re.M)]
+                                          open(os.path.join(sd, mo.replace('.', os.sep) + '.lean'), encoding='utf-8').read(), re.M)]
     order, seen = [], set()
     def visit(x, stack=()):
         if x in seen: return
@@ -29,7 +53,8 @@ def main():
             if y in imp: visit(y, stack + (x,))
         seen.add(x); order.append(x)
     for mo in mods: visit(mo)
-    for mo in order: print('ORDER', mo)
+    for mo in order: print('ORDER', mo, src[mo])
+    for mo in mods: print('DUMP', mo)
     pre = sorted({y for xs in imp.values() for y in xs if y not in imp and y.split('.')[0] not in ('Lean', 'Std', 'Init')})
     for p in pre: print('PREREQ', p)
 

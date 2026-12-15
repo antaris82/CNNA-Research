@@ -25,7 +25,13 @@ if [ -z "${BRIDGE_DIR:-}" ] && [ ! -f "$BRIDGE/.lake/packages/mathlib/.lake/buil
   (cd "$BRIDGE" && lake exe cache get) || { echo "cache get failed"; exit 3; }
 fi
 SUMMARY=()
-while IFS=$'\t' read -r CHANGE CDIR DIGEST; do
+dep_args() {  # comma-separated change IDs of column 4 -> "DIR DIGEST ..." from the same queue
+  local ids="$1" id; [ -n "$ids" ] || return 0
+  for id in ${ids//,/ }; do
+    awk -F'\t' -v id="$id" '$1==id {print $2" "$3; f=1} END {if (!f) print "MISSING_DEP_"id" none"}' "$QUEUE"
+  done
+}
+while IFS=$'\t' read -r CHANGE CDIR DIGEST DEPS; do
   case "$CHANGE" in ''|\#*) continue;; esac
   if [ $# -gt 0 ]; then keep=0; for x in "$@"; do [ "$x" = "$CHANGE" ] && keep=1; done; [ $keep = 1 ] || continue; fi
   CLAIM=$(basename "$CDIR")
@@ -37,12 +43,14 @@ while IFS=$'\t' read -r CHANGE CDIR DIGEST; do
     echo "host_commit $HEAD"; lean --version; echo "bridge $BRIDGE"; uname -sm
     grep -A3 '"name": "mathlib"' "$BRIDGE/lake-manifest.json" | grep '"rev"' | head -1
   } >> "$LOG" 2>&1
-  GRAPH=$(python3 -I "$ROOT/tools/owner/candidate_graph.py" "$CDIR" "$DIGEST") || GRAPH="VERIFY FAIL graph"
+  [ -n "${DEPS:-}" ] && echo "dependency candidates: $DEPS" >> "$LOG"
+  GRAPH=$(python3 -I "$ROOT/tools/owner/candidate_graph.py" "$CDIR" "$DIGEST" $(dep_args "${DEPS:-}")) || GRAPH="VERIFY FAIL graph"
   echo "$GRAPH" >> "$LOG"
-  VERIFY=$(echo "$GRAPH" | awk '$1=="VERIFY"{print $2}')
+  VERIFY=$(echo "$GRAPH" | awk '$1=="VERIFY"{v=$2; if ($2!="ok") bad=1} END{print (bad || v=="") ? "FAIL" : "ok"}')
   ORDER=$(echo "$GRAPH" | awk '$1=="ORDER"{print $2}')
+  DUMPM=$(echo "$GRAPH" | awk '$1=="DUMP"{print $2}')
   PRE=$(echo "$GRAPH" | awk '$1=="PREREQ"{print $2}')
-  for m in $ORDER; do f="${m//.//}.lean"; mkdir -p "$W/$(dirname "$f")"; cp "$CDIR/$f" "$W/$f"; done
+  while read -r _ m sd; do [ -n "${m:-}" ] || continue; f="${m//.//}.lean"; mkdir -p "$W/$(dirname "$f")"; cp "$sd/$f" "$W/$f"; done < <(echo "$GRAPH" | awk '$1=="ORDER"')
   PRE_EXIT=0; MOD_RESULTS=""; ALL_MOD=0; AX_EXIT=-1
   if [ "$VERIFY" = ok ]; then
     echo "\$ (cd $BRIDGE && lake build $(echo $PRE))" >> "$LOG"
@@ -59,7 +67,7 @@ while IFS=$'\t' read -r CHANGE CDIR DIGEST; do
           echo 'open Lean Elab Command in'
           echo '#eval show CommandElabM Unit from do'
           echo '  let env ← getEnv'
-          printf '  let mods : Array Name := #['; first=1; for m in $ORDER; do [ $first = 1 ] || printf ', '; printf '`%s' "$m"; first=0; done; echo ']'
+          printf '  let mods : Array Name := #['; first=1; for m in $DUMPM; do [ $first = 1 ] || printf ', '; printf '`%s' "$m"; first=0; done; echo ']'
           echo '  let mut out : Array String := #[]'
           echo '  for (n, _) in env.constants.map₁.toList do'
           echo '    match env.getModuleIdxFor? n with'

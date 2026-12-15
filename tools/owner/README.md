@@ -9,9 +9,9 @@ bash tools/owner/replay_comparison.sh CL-86 CL-87  # selected change IDs
 git add knowledge/owner_replays && git commit -m "Owner replay of comparison candidates" && git push
 ```
 
-Per candidate (`comparison_queue.tsv`: change ID, candidate directory, exact candidate_ready digest):
+Per candidate (`comparison_queue.tsv`: change ID, candidate directory, exact candidate_ready digest, optional fourth column with comma-separated dependency change IDs):
 
-1. `candidate_graph.py` (read-only): recomputes the MANIFEST.json sha256 against the queued digest and every file hash; derives the module order and the non-candidate imports.
+1. `candidate_graph.py` (read-only): recomputes the MANIFEST.json sha256 against the queued digest and every file hash; derives the module order and the non-candidate imports. A candidate that imports modules of another candidate (CL-19 imports `OmegaRealCarrier` of CL-86, CL-23a imports `OmegaEdgeCStarCore` of CL-23) names that candidate in column four; its directory and digest are taken from its own queue row, its manifest is checked the same way, its modules are compiled first in the same temp dir, and only the replayed candidate's own modules enter the axiom dump.
 2. `lake build <imports>` in `CONTINUUM_RESEARCH/MATHLIB_BRIDGE` (targeted; the Mathlib cache is fetched first with `lake exe cache get` if no Mathlib oleans exist).
 3. Isolated `lean -R <tmp> -o` of each candidate module in a temporary directory (the repository is not modified).
 4. Axiom dump of every non-internal constant of the candidate modules via `Lean.collectAxioms` (independent of the candidate's own probe file).
