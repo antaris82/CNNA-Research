@@ -40,3 +40,8 @@ Reconstructed exact-control formulas executed locally in Python Fraction: 2026 n
 ## Joint CL-109 / CL-105 / CL-101 continuation
 
 [Common rational clock, finite-prefix exclusive limit, constructive decoding and exact logic calibration](../2026-12-14-JOINT-LIMIT-LOGIC/REPORT.md). Reuse the same three open obligations, not new IDs. New unsealed drafts and exact controls; actual feeder-limit binding, native clock correctness and full Type-valued extraction remain. No candidate approval.
+
+
+## Native outlet follow-up (2026-12-15)
+
+[CL-104 continuation](../2026-12-15-BRIDGE-OUTLET/REPORT.md): concrete composition using existing Foil coefficients, cell rank reflections, lateral-limit transport and third spectator arm. No externally reset slots; incoming-state counterexample, energy ledger, two-scale comparison and emitted-energy measure. Analytically derived, coordinate controls executed, native binding draft unbuilt. Reuse this exact existing obligation rather than duplicating CL. The original foil word is not no-return.
