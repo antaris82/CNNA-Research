@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = b6c9e8ffce7be3c5b8f725dc8572c10c2022dbc7
+git rev-parse HEAD
+lake env lean --version
+lake build +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockPairing +Phase3_0212.PaddingDefect >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in C102Split C102Pad; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+a=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+assert set(a)==expected, (set(a),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for name,axs in a.items():
+    assert set(s.strip() for s in axs.split(',') if s.strip()) <= {'propext','Quot.sound'}, (name,axs)
+print(f'{len(a)} public endpoint axiom probes: native axioms only')
+PY
+python3 "$candidate/countercheck.py"

@@ -1,0 +1,33 @@
+import C102Pad
+
+#print axioms C102.N
+#print axioms C102.Coeff
+#print axioms C102.balanced
+#print axioms C102.aadd
+#print axioms C102.ascale
+#print axioms C102.remove
+#print axioms C102.remove_zero
+#print axioms C102.remove_balanced
+#print axioms C102.remove_split
+#print axioms C102.remove_unique
+#print axioms C102.factor
+#print axioms C102.qpair
+#print axioms C102.actual_qpair
+#print axioms C102.qpair_read
+#print axioms C102.actual_orthogonal
+#print axioms C102.energy_splitQ
+#print axioms C102.actual_energy_split
+#print axioms C102.old
+#print axioms C102.appended
+#print axioms C102.pull
+#print axioms C102.pad_appended
+#print axioms C102.pull_pad
+#print axioms C102.pad_pull
+#print axioms C102.pad_onto_zero
+#print axioms C102.pairRatio
+#print axioms C102.factor_adjacent
+#print axioms C102.pad_pair_factorQ
+#print axioms C102.actual_appended_read
+#print axioms C102.actual_zero_read_iff
+#print axioms C102.actual_pad_pair
+#print axioms C102.binary_appended_zero
