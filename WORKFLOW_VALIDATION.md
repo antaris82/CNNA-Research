@@ -78,3 +78,49 @@ Catalogue review, formal completion and manuscript selection are separate. A rev
 A task that is necessary to establish an asserted claim is a `required_proof`. A strictly stronger or separate research target expressly excluded from the exact profile may instead be an `open_extension`. In `paper_scope.json` the latter is an explicit revision-bound `extensions` entry with its exact Change List target and a nonempty scope reason. These tasks remain in the Change List, visible in profile status, and are not closed by the classification. They do not block release of the narrower proved theorem. Unclassified links block by default; a stale profile revision, altered target statement, missing task, or direct review correction cannot be exempted. Never classify an analytical assertion within the actual claimed scope as an extension merely to obtain release. Both reviewers must check the distinction. An OPEN target may be documented as research context but cannot be copied into a manuscript as a completed theorem. P45/CL-42, P48/CL-13/CL-13a and P49/CL-45 are the first corrected examples.
 
 See INTEGRATION_PROTOCOL.md, owner-approved additive native configuration migrations. Keep BASELINE.json immutable; active configuration is replayed from the validated migration chain. No non-additive changes or unverified host evidence are permitted. Candidate bindings stay valid only within this class.
+
+## Shared connector validation (owner decision 2026-12-15)
+
+Do not create ad hoc workflow YAML for routine Python catalogue/review checks.
+Use `knowledge/validate_review.py` and the permanent **Exact review validation**
+workflow. Existing catalogue CI remains on main pushes and PRs targeting main;
+the exact validation workflow is PR-only, never also push-triggered. The two
+checks serve different purposes (regular catalogue replay versus the exact
+request); never disable either required check merely to suppress notifications.
+
+For a fresh disposable local checkout, pull with `git pull --ff-only`, then run
+`python3 knowledge/validate_review.py preflight`. Use the production parser
+via `check_review_args` to validate the entire planned command batch before
+executing any mutations. The helpers `review_args(..., note=..., approval=...)`
+and `change_args(..., note=..., resolution_revision=...)` construct the actual
+named CLI options; `run_review(*args)` performs parser validation and ensures
+rebuild before state-dependent reads. No helper bypasses the production
+transition checks. Finish with `python3 knowledge/validate_review.py finalize`
+(rebuild, conflict assertion, static baseline verification, queue). Nonzero
+exit status must propagate. Never use Python optimization for validation.
+
+Connector-only exact review:
+1. Inspect remote main, current revisions and actual command definitions.
+2. Create a fresh `chatgpt/validation-<unique-name>` branch from that exact
+   main SHA. Add only `knowledge/validation_requests/request.json` containing
+   `{"schema":1,"base_sha":"<full main SHA>"}` and
+   `knowledge/validation_requests/request.py`. Open a temporary PR to main.
+   Do not merge this PR. No new YAML is needed.
+3. The PR-only job checks the exact file set, same-repository branch, base
+   identity and Python syntax, switches its disposable checkout to the exact
+   base, rebuilds and asserts no conflicts, executes the request and runs
+   final validation. Request scripts import `validate_review`, use the
+   production CLI and print exact evidence / generated append-only deltas as
+   needed. Scripts must not contain credentials, remote writes or publish
+   events. The job has read-only permissions and checkout credentials are
+   not persisted. A failed or skipped job is not PASS.
+4. Inspect the completed named job and exact base/evidence. Reconcile any
+   intervening main changes, regenerate stale requests rather than rebase
+   unpublished events, and publish only verified intended append-only files
+   with the existing compare-and-swap rule. Close the temporary PR without
+   merging it. No generated database or request file belongs on main.
+
+This shared path is for Python review/catalogue requests. Targeted Lean
+kernel checks still need the actual scoped toolchain/build and axiom evidence;
+do not infer them from this workflow. No actor, approval, release or source
+binding rules are changed. Notifications for genuine failures remain enabled.

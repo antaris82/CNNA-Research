@@ -471,7 +471,7 @@ def repair_conflict(group_id,replacement_path,note):
     print(rp.relative_to(ROOT));print(ep.relative_to(ROOT))
 
 
-def main():
+def build_parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('rebuild');s=sub.add_parser('publish-delta');s.add_argument('edited_database',type=Path);s.add_argument('--note',required=True);s.add_argument('--table',action='append');s.add_argument('--actor',choices=sorted(CATALOGUE_ACTORS),default='chatgpt')
     s=sub.add_parser('status');s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id')
@@ -486,7 +486,11 @@ def main():
     s=sub.add_parser('erratum');s.add_argument('actor',choices=ROLES);s.add_argument('event');s.add_argument('--note',required=True,help='complete corrected note text');s.add_argument('--reason',required=True)
     s=sub.add_parser('notes')
     s=sub.add_parser('repair-conflict');s.add_argument('id');s.add_argument('replacement',type=Path);s.add_argument('--note',required=True)
-    a=p.parse_args()
+    return p
+
+
+def main():
+    a=build_parser().parse_args()
     if a.cmd=='rebuild':rebuild();return
     if a.cmd=='repair-conflict':repair_conflict(a.id,a.replacement,a.note);return
     if a.cmd=='publish-delta':publish_delta(a.edited_database,a.note,a.table,a.actor);return

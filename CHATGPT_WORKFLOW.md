@@ -165,3 +165,15 @@ See INTEGRATION_PROTOCOL.md, owner-approved additive native configuration migrat
 ## Scheduled reviewer bootstrap (read-only)
 
 Start with the exact current main SHA. The regular Catalogue consistency workflow now emits CNNA_HEAD, CNNA_GATE, CNNA_QUEUE, CNNA_PROFILE, CNNA_ANCHOR, CNNA_LINK and CNNA_END JSON lines via knowledge/chatgpt_queue.py, after successful replay and static checks. With only the GitHub connector, retrieve the successful workflow job logs for that exact SHA and parse these tagged lines. Never substitute logs for a different source revision. If no current snapshot exists, use a read-only Python replay on a separate branch pinned to that SHA or dispatch the existing catalogue workflow. The snapshot is a work queue, not proof evidence: read actual candidate sources, manifests, reviewer events, host receipts and relevant Lean definitions before deciding. Batch independent review events, publish with CAS, reconcile concurrent changes, and continue to the remaining eligible items. A scheduled invocation that merely discovers tools, reads a queue or reports an avoidable blocker has not completed its assigned review work. Report actual published event IDs and remaining tasks; never manufacture approval to satisfy a progress target.
+
+## Shared validation preflight (owner decision 2026-12-15)
+
+Follow the **Shared connector validation** section of WORKFLOW_VALIDATION.md.
+Use the permanent PR-only Exact review validation workflow and
+`knowledge/validate_review.py` for routine connector-only Python review
+requests. Do not generate per-batch workflow YAML or trigger both push and
+pull_request for a temporary branch. Parse the complete planned command batch
+against the actual CLI before mutations, use named `--note` arguments, and
+rebuild before state-dependent checks. Keep the existing fail-closed gates.
+A successful request is not publication: reconcile main and publish only
+the intended validated files, then close the validation PR without merging.

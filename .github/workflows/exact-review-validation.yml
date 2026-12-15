@@ -1,0 +1,27 @@
+name: Exact review validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'knowledge/validation_requests/**'
+permissions:
+  contents: read
+jobs:
+  exact-cli:
+    name: Exact-base review validation
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'chatgpt/validation-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact-base request (no publication)
+        env:
+          CNNA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 knowledge/validate_review.py request --base "$CNNA_BASE_SHA"
