@@ -1,0 +1,66 @@
+name: ChatGPT independent Paper E native kernels
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-candidates:
+    if: github.event.pull_request.head.ref == 'chatgpt/kernel-paper-e-af564c4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'af564c4444998835c962b2f1c112e9d911156ef0'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'true'
+      - name: Verify sealed candidates and replay four targeted modules
+        run: |
+          test "$(git rev-parse HEAD)" = "af564c4444998835c962b2f1c112e9d911156ef0"
+          python3 knowledge/review.py rebuild
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,sqlite3,subprocess,os
+          items=json.loads("[[\"CL-90\",\"dff25e69b7f14ba9b880fb223c69cf54\",\"b341dba05fbc1ae6598cd461545da3714fa07035acac7060a876cfdc08eb5ec5\",\"PassiveLayerSupport.lean\",\"LocalStar.Rootless\",13,\"Phase3_0203.FoilLayeredEnergy\"],[\"CL-91\",\"4b7389c0c02e46ab9b2eb3843c2354be\",\"3058fe67f6b007bcd4fa488a665dd4fb663d1fc1b90ed45122121992baa1ab05\",\"ComplementaryCounter.lean\",\"LocalStar.Rootless\",25,\"Phase3_0206.GenesisDRPResidualCoupling\"],[\"CL-96\",\"9591ad5e697e478da99aeb9227709428\",\"a6b8e1749952ea1b7b1d1a213d85b853d39adfc87ccf58c0c9333479a218f10f\",\"NativeAccessFactor.lean\",\"LocalStar.Rootless\",4,\"Phase3_0118.RegionalAccess\"],[\"CL-97\",\"3ae70f3a29d54e1f84b0315e8a21f7f4\",\"fcd9ecaa321119f49ccadbb5455499e1e0e28a0f001877e62f2cb3ba369ce58c\",\"RayLocalityDescent.lean\",\"Ray\",4,\"BoundaryTopology.BinaryEncoding\"]]")
+          def check():
+           with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+            db.row_factory=sqlite3.Row
+            for cid,claim,digest,src,ns,n,target in items:
+             p=pathlib.Path("candidates")/cid/claim
+             r=db.execute("select * from _review_changes where id=?",(cid,)).fetchone()
+             assert r["author"]=="claude" and r["status"]=="candidate_ready" and r["baseline_matches"]==1 and r["candidate_digest"]==digest
+             m=p/"MANIFEST.json"
+             assert hashlib.sha256(m.read_bytes()).hexdigest()==digest
+             for f,h in json.loads(m.read_bytes())["files"].items(): assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h
+             print("CNNA_MANIFEST_OK",cid,digest,flush=True)
+          check()
+          subprocess.run(["lean","--version"],check=True)
+          subprocess.run(["lake","build",*["+"+x[-1] for x in items]],check=True)
+          for cid,claim,digest,src,ns,n,target in items:
+           p=pathlib.Path("candidates")/cid/claim
+           source=(p/src).read_text()
+           names=set(re.findall(r"^(?:noncomputable )?(?:def|theorem|lemma|abbrev|structure) ([\w']+)",source,re.M))
+           assert len(names)==n,(cid,len(names),names)
+           endpoints={ns+"."+x for x in names}
+           probe=pathlib.Path(os.environ["RUNNER_TEMP"])/(cid.replace("-","")+"Probe.lean")
+           probe.write_text(source+"\n"+"\n".join("#print axioms "+name for name in sorted(endpoints))+"\n")
+           proc=subprocess.run(["lake","env","lean",str(probe)],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+           print(proc.stdout,flush=True)
+           assert proc.returncode==0
+           assert not re.search(r'declaration uses.*sorry|sorryAx|^error[:(]|^warning[:(]',proc.stdout,re.I|re.M)
+           axiom_rows=dict((name,ax or "") for name,ax in re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$",proc.stdout,re.M))
+           assert set(axiom_rows)==endpoints,(cid,endpoints-set(axiom_rows))
+           assert all(set(a.strip() for a in ax.split(",") if a.strip())<={"propext","Quot.sound"} for ax in axiom_rows.values())
+           print("CNNA_KERNEL_PASS",cid,digest,len(axiom_rows),json.dumps(axiom_rows,sort_keys=True),flush=True)
+          PY
