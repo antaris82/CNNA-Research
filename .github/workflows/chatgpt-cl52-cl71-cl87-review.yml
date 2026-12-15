@@ -1,0 +1,65 @@
+name: ChatGPT exact CL52 CL71 CL87 acceptance
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-cli:
+    if: github.event.pull_request.head.ref == 'chatgpt/review-cl52-cl71-cl87-0501c8b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '0501c8b4d7f0311d8a55353da47e38eda8b8c092'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact official CLI events and owner records
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,subprocess,sqlite3,re
+          P=pathlib.Path
+          def git(*a):return subprocess.check_output(["git",*a],text=True).strip()
+          def run(*a):subprocess.run(a,check=True)
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          assert git("rev-parse","HEAD")=="0501c8b4d7f0311d8a55353da47e38eda8b8c092"
+          items=json.loads("[[\"CL-52\",\"8af113b8b2224cc6a841d73d218ed17d\",\"79b16e3decb4a9d4e0eeca5af4d0e0bb543cdd0915ab6a8254d5bb1ff3acf5fb\",\"8a12e657e5a240a8863c22a8491a12e9\",17,9,\"Read full CrossAgeEffect.lean and actual GenesisPhaseStationarity ff_stationarity_cross_age (line 76) and no_sharp_cut (87). For u=(e_n+e_{n+1})/sqrt2, v=(e_{n+1}-e_{n+2})/sqrt2, unit and overlap 1/2 follow from native Gram and assumed pairing-preserving J. With c=sqrt3, w±=u+v±c(u-v), both squared norms 6. Bilinear expansion gives weight(w+)-weight(w-)=4c(weight(u)-weight(v)) even without imposing symmetry on F. Effect form bounds yield difference <=6, hence 1-weight(u)+weight(v)>=(2-sqrt3)/2, max and equal-prior mean >=(2-sqrt3)/4. Projection onto w+ attains both equally; positive, symmetric, idempotent on given pair. Independent Python Fraction grid across denominators 1..20, 23444 admissible symmetric 2x2 effects checked by principal minors, all |offdiag|<=1/2, equality witness. Owner replay raw RESULT/axioms.tsv binds exact digest, 1/1 modules, 17 declarations, all 9 author logged endpoints included; native_packet_self only propext,Quot.sound. General comparison may use Classical.choice. No claim one optimum all ages, physical/native cut, age-aware adaptive rule, probability derivation. Helstrom reference not independently retrieved; direct proof self-contained.\"],[\"CL-71\",\"a656bbf9432f423fa0588105eb57c749\",\"c669b4e141bc5f4146f9fe74ca65a99519c6945b2f785ed8cb5a1f32a47d7af3\",\"1642f5f6905b48979febb22e294bf64e\",9,9,\"Read full StationaryRead.lean and actual GenesisDRPFixedReference lines 75,81,171,235,244. Native sum D=4ab(t_{j+N}-t_j)+4b q(r,S) with ||J S||^2=N. Endpoints each bounded M; Cauchy-Schwarz gives |D/N|<=8|ab|M/N+4|b| ||T J(r)||/sqrtN; no reference term at r=0, T bounded gives M=||T||. For symmetric effect 0<=T<=I in form sense, weights of u±v each in [0,2] and differ by 4<Tu,v>, so M=1/2 for orthonormal adjacent pair. Constant overlap c with every orbit tick implies |c|N<=||T J(r)||sqrtN and c=0. Independent exact Python Fraction 3840 window cases (N 1..24, j 0..9, four signed amplitudes each, alternating bounded offdiagonals, fixed reference coefficients); telescoping and squared Cauchy-Schwarz bounds hold. Alternating offdiagonal comparison yields zero signed mean on even windows but nonzero instantaneous magnitude, so no unsigned decay conclusion. Owner raw RESULT and 9/9 author endpoints match exact digest and allowed comparison axioms. J and representation T explicitly assumed, invariant fixed reference only; no physical event selection or matched-reference claim. von Neumann reference not independently retrieved; no ergodic theorem needed.\"],[\"CL-87\",\"204402775e494565ad753adf46d0447f\",\"576e2cbfc436b8575f936a08395d1ff5f1508e7c2c27130b6716750141f7a685\",\"15035cae51864c1c9986699d249ba025\",22,22,\"Independent source and mathematical countercheck of all three comparison files and actual native ShellSeries, ShellLimit, HurwitzComparison, HurwitzBounds. Native count/path order equivalence and cofinal positive rational precisions transport convergence both directions; native finite term is 1/(B+i+3)^2, initial zero and finite-prefix induction correct. Native limit equals kappa+1/[2(B+2)], uniqueness gives kappa=the ordinary nonperiodic shifted reciprocal-square series minus correction. Actual shell energy denominator 1/2 nonzero and native kappa_energy_ratio identifies quotient. For B=0 shift removes 1+1/4 from Basel sum and correction removes 1/4, hence pi^2/6-3/2. Integral tail with D=B+n+2: 1/(D+1)<=tail<=1/D, lower implies 1/(2D); positivity of kappa follows already at first term since 1/(B+3)^2+1/[2(B+3)]-1/[2(B+2)]=(B+1)/[2(B+2)(B+3)^2]>0. Owner raw RESULT 3/3 modules, all 22 author endpoints covered by 22 allowed-axiom rows, exact digest. Real scalar comparison, uses classical Mathlib Basel theorem and native order/limit transport; no analytic continuation, physical Born ratio, or arbitrary representation. Historical Euler and DLMF references not independently retrieved; direct derivation and actual imported formal theorem suffice for mathematical scope.\"]]")
+          run("python3","knowledge/review.py","rebuild")
+          p=P("knowledge/events/chatgpt")
+          before=set(p.glob("*.json"))
+          events=[]
+          for cid,claim,digest,prev,n,k,note in items:
+           d=P("candidates")/cid/claim
+           m=d/"MANIFEST.json"
+           assert sha(m)==digest
+           for f,h in json.loads(m.read_bytes())["files"].items():assert sha(d/f)==h
+           o=P("knowledge/owner_replays")/cid/claim
+           rr=json.loads((o/"RESULT.json").read_bytes())
+           assert rr["candidate_digest"]==digest and rr["manifest_check"]=="ok" and rr["verdict"]=="PASS" and rr["prereq_exit"]==rr["axiom_dump_exit"]==0 and set(rr["modules"].values())=={0}
+           rows=dict(x.split("\t",1) for x in (o/"axioms.tsv").read_text().splitlines() if x.strip())
+           author=set(re.findall(r"^'([^']+)' (?:depends on axioms|does not depend on any axioms)",(d/"axioms.log").read_text(),re.M))
+           assert len(rows)==rr["declarations"]==n and len(author)==k and author<=rows.keys()
+           assert all(set(v.strip("[]").split(", "))<={"","propext","Classical.choice","Quot.sound"} for v in rows.values())
+           with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+            db.row_factory=sqlite3.Row
+            r=db.execute("select * from _review_changes where id=?",(cid,)).fetchone()
+            assert r["latest"]==prev and r["candidate_digest"]==digest and r["baseline_matches"]==1 and r["status"]=="candidate_verified"
+           old=set(p.glob("*.json"))
+           run("python3","knowledge/review.py","change","chatgpt",cid,"candidate_accepted","--resolution-revision",digest,"--note",note)
+           new=set(p.glob("*.json"))-old;assert len(new)==1
+           f=new.pop();raw=f.read_bytes();e=json.loads(raw)
+           assert e["actor"]=="chatgpt" and e["previous"]==prev and e["change_id"]==cid and e["state"]=="candidate_accepted" and e["resolution_revision"]==digest
+           events.append({"path":str(f),"sha256":hashlib.sha256(raw).hexdigest(),"content":raw.decode()})
+           print("CNNA_EVENT_OK",cid,e["id"],flush=True)
+          assert set(p.glob("*.json"))-before=={P(x["path"]) for x in events}
+          run("git","add",*[x["path"] for x in events])
+          run("git","-c","user.name=ChatGPT validation","-c","user.email=validation@example.invalid","commit","-m","Validate CL52 CL71 CL87 decisions")
+          print("CNNA_CLI_EVENTS",json.dumps({"base":git("rev-parse","HEAD^"),"tree":git("rev-parse","HEAD^{tree}"),"events":events},separators=(",",":")),flush=True)
+          PY
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/chatgpt_queue.py
