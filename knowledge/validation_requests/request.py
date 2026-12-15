@@ -69,11 +69,21 @@ with tempfile.TemporaryDirectory(prefix="cnna-cl104-") as directory:
     probe_env = dict(env, LEAN_PATH=os.pathsep.join([str(tmp), *paths]))
     rows = {}
     pattern = r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$"
+    def parse_axioms(output):
+        result = {}
+        for raw, ax in re.findall(pattern, output, re.M):
+            private = raw.startswith("_private.")
+            name = re.sub(r"^_private\.(?:Ax_)?CL104(?:TwoTick|Outlet)\.\d+\.", "", raw)
+            require(name.startswith("LocalStar.Rootless.") and name not in result,
+                    "unexpected or duplicate axiom name: " + raw)
+            result[name] = (private, tuple(sorted(x.strip() for x in ax.split(",") if x.strip())))
+        return result
+
     for filename, count in (("CL104TwoTick.lean", 28), ("CL104Outlet.lean", 106)):
         source = (CANDIDATE / filename).read_text()
-        names = re.findall(r"^(?:private )?(?:noncomputable )?(?:theorem|def|abbrev|lemma|structure) ([A-Za-z0-9_']+)", source, re.M)
-        require(len(names) == count and len(set(names)) == count, "declaration count mismatch")
-        endpoints = ["LocalStar.Rootless." + name for name in names]
+        declarations = re.findall(r"^(private )?(?:noncomputable )?(?:theorem|def|abbrev|lemma|structure) ([A-Za-z0-9_']+)", source, re.M)
+        endpoints = {"LocalStar.Rootless." + name: bool(private) for private, name in declarations}
+        require(len(declarations) == len(endpoints) == count, "declaration count mismatch")
         probe = tmp / filename
         probe.write_text(source + "\n" + "\n".join("#print axioms " + n for n in endpoints) + "\n")
         proc = subprocess.run(["lean", "--root=" + str(tmp), "-o", str(probe.with_suffix(".olean")), str(probe)],
@@ -82,14 +92,14 @@ with tempfile.TemporaryDirectory(prefix="cnna-cl104-") as directory:
         require(proc.returncode == 0, "Lean rejected " + filename)
         require(not re.search(r"declaration uses.*sorry|sorryAx|^.*?\b(?:error|warning):", proc.stdout, re.I | re.M),
                 "unexpected Lean diagnostics")
-        actual = {name: tuple(sorted(x.strip() for x in ax.split(",") if x.strip()))
-                  for name, ax in re.findall(pattern, proc.stdout, re.M)}
-        require(set(actual) == set(endpoints), "axiom endpoint mismatch")
-        require(all(set(ax) <= {"propext", "Quot.sound"} for ax in actual.values()), "forbidden axiom")
+        actual = parse_axioms(proc.stdout)
+        require({name: private for name, (private, _) in actual.items()} == endpoints,
+                "axiom endpoint/private classification mismatch")
+        require(all(set(ax) <= {"propext", "Quot.sound"} for _, ax in actual.values()), "forbidden axiom")
+        require(not (rows.keys() & actual.keys()), "duplicate across candidate modules")
         rows.update(actual)
-    authored = {name: tuple(sorted(x.strip() for x in ax.split(",") if x.strip()))
-                for name, ax in re.findall(pattern, (CANDIDATE / "axioms.log").read_text(), re.M)}
+    authored = parse_axioms((CANDIDATE / "axioms.log").read_text())
     require(rows == authored and len(rows) == 134, "independent axiom dump differs from sealed author log")
-    print("CNNA_KERNEL_PASS CL-104", DIGEST, len(rows), dict(collections.Counter(",".join(x) for x in rows.values())), flush=True)
+    print("CNNA_KERNEL_PASS CL-104", DIGEST, len(rows), dict(collections.Counter(",".join(x) for _, x in rows.values())), flush=True)
 # No change event is emitted. The permanent request wrapper performs the final
 # fail-closed catalogue checks. Integration and classical comparison are separate.
