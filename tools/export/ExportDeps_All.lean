@@ -1154,6 +1154,15 @@ import Phase3_0212.RayLocalityDescent
 import Phase3_0212.CL104TwoTick
 import Phase3_0212.CL104Outlet
 import Phase3_0212.HoldingShell
+import Phase3_0212.C109Feeder
+import Phase3_0212.C109Trace
+import Phase3_0212.C109Clock
+import Phase3_0212.C109Main
+import Phase3_0212.DtNPerturbation
+import Phase3_0212.CriticalShellMoment
+import Phase3_0212.TripodIsospectral
+import Phase3_0212.CR1aefTrace
+import Phase3_0212.PhaseInstrument
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3716,7 +3725,16 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.RayLocalityDescent,
   `Phase3_0212.CL104TwoTick,
   `Phase3_0212.CL104Outlet,
-  `Phase3_0212.HoldingShell
+  `Phase3_0212.HoldingShell,
+  `Phase3_0212.C109Feeder,
+  `Phase3_0212.C109Trace,
+  `Phase3_0212.C109Clock,
+  `Phase3_0212.C109Main,
+  `Phase3_0212.DtNPerturbation,
+  `Phase3_0212.CriticalShellMoment,
+  `Phase3_0212.TripodIsospectral,
+  `Phase3_0212.CR1aefTrace,
+  `Phase3_0212.PhaseInstrument
 ]
 
 def exportKindOf : ConstantInfo → String
