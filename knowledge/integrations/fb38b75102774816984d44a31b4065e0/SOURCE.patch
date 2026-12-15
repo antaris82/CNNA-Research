@@ -1,0 +1,1541 @@
+From 8442420747cb0fb3d58b8c32f0c8b9c8b42d6074 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 22:09:01 +0100
+Subject: [PATCH] Integrate accepted candidates CL-109, CL-31, CL-34, CL-74,
+ CR-claude-1aefefb3 (Claude) and CL-51 (Dot) as nine new native modules in
+ Phase3_0212 (bodies verbatim, one header comment line each, CL-109
+ intra-candidate imports renamed) with additive Lake glob and exporter
+ registration
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ PHASE_III/Phase3_0212/C109Clock.lean  | 693 ++++++++++++++++++++++++++
+ PHASE_III/Phase3_0212/C109Feeder.lean | 269 ++++++++++
+ PHASE_III/Phase3_0212/C109Main.lean   | 305 ++++++++++++
+ PHASE_III/Phase3_0212/C109Trace.lean  | 226 +++++++++
+ 4 files changed, 1493 insertions(+)
+ create mode 100644 PHASE_III/Phase3_0212/C109Clock.lean
+ create mode 100644 PHASE_III/Phase3_0212/C109Feeder.lean
+ create mode 100644 PHASE_III/Phase3_0212/C109Main.lean
+ create mode 100644 PHASE_III/Phase3_0212/C109Trace.lean
+
+diff --git a/PHASE_III/Phase3_0212/C109Clock.lean b/PHASE_III/Phase3_0212/C109Clock.lean
+new file mode 100644
+index 0000000..9434036
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C109Clock.lean
+@@ -0,0 +1,693 @@
++import Phase3_0212.C109Trace
++-- CL-109 (claim fb38b75102774816984d44a31b4065e0): accepted candidate C109Clock.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.C109Clock.
++
++/-!
++# CL-109 (Paper E, EW-PH4), part C: rational doubled clock and wrong-register bound
++
++The actual doubled foil tick `Q = q·q` (`q = ffFoilAdjacentCoord b`, arity `P = b + 2`) has rational
++cosine `C = 2a² − 1 = 1 − 8λ(1−λ)` and sine `σ` with `σ ≤ 0` and `σ² = D = 1 − C²` rational.
++Without trigonometry:
++
++* generic step (`c109_step`): for a rotation `(c,σ)` with `c ≥ 0`, `σ ≤ 0`, `c² + σ² = 1` acting on
++  a unit vector `(x,y)` with `y ≤ 0` and `d = x + y ≥ 0`: `y' ≤ 0`, `e' = x' − y' ≥ 0`,
++  `d' ≤ d + σ` (because `e = x − y ≥ 1`), `−d' ≤ (−σ)e` and `e² ≤ 2`;
++* generic clock (`c109_generic_clock`): with a decidable rational uncrossed test `T` whose sign
++  agrees with `x² − y²`, if `N·(−σ) > 1` then there is a first crossing `k + 1 ≤ N`: `T` holds up to
++  `k`, fails at `k + 1`, and at `k + 1` the left (wrong) register amplitude satisfies
++  `(x + y)² ≤ 2σ²`;
++* rational arithmetic (`c109_rational_bounds`): for every finite `P ≥ 2`, `C ≥ 0`, `a ≤ 0`,
++  `1 < P²D` (indeed `16 P²D ≥ 36`) and `D ≤ 16/P²`;
++* actual binding (`c109_doubled_clock`): the actual chart axis `C(1,0)` after `2(k+1) ≤ 2P` actual
++  ticks, fed and protected, stores a left register energy `≤ D ≤ 16/P²` and a right register energy
++  `≥ 1 − D`; the stopping index is the first index at which the rational test `2r² > 1` on the
++  actual rational trace fails.
++
++The clock is chosen (the stopping index is read from the rational trace); it is not produced by the
++foil dynamics. No limit `P → ∞` statement beyond the explicit bound `D ≤ 16/P²` is made here.
++-/
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "F" => TreeR QStar
++local notation "E" => omegaHaarCompletion_energy
++
++/-! ## 1. Order toolkit on `F` -/
++
++theorem c109_le_of_sub_nonneg {x y : F} (h : (𝟘 : F) ≤ y + -x) : x ≤ y := by
++  have h1 := TreeR.add_le_add_right x h
++  rwa [zero_add, add_assoc, neg_add_cancel, add_zero] at h1
++
++theorem c109_sub_nonneg_of_le {x y : F} (h : x ≤ y) : (𝟘 : F) ≤ y + -x := by
++  have h1 := TreeR.add_le_add_right (-x) h
++  rwa [add_neg_cancel] at h1
++
++theorem c109_add_nonneg {x y : F} (hx : (𝟘 : F) ≤ x) (hy : (𝟘 : F) ≤ y) : (𝟘 : F) ≤ x + y := by
++  have h1 := TreeR.add_le_add hx hy
++  rwa [zero_add] at h1
++
++theorem c109_mul_nonneg {x y : F} (hx : (𝟘 : F) ≤ x) (hy : (𝟘 : F) ≤ y) : (𝟘 : F) ≤ x * y :=
++  r84C_mul_nonneg hx hy
++
++theorem c109_neg_pos_of_neg {x : F} (h : x < 𝟘) : (𝟘 : F) < -x := by
++  have h1 := TreeR.add_lt_add_right (-x) h
++  rwa [add_neg_cancel, zero_add] at h1
++
++theorem c109_mul_self_nonneg (x : F) : (𝟘 : F) ≤ x * x := by
++  apply TreeR.le_of_not_lt
++  intro h
++  have ha : RApart x 𝟘 := TreeR.apart_of_apart_mul_left (y := x) (Or.inl h)
++  cases ha with
++  | inl hn =>
++    have hp := c109_neg_pos_of_neg hn
++    have hm := TreeR.mul_pos hp hp
++    rw [neg_mul, mul_neg, neg_neg] at hm
++    exact TreeR.lt_irrefl _ (TreeR.lt_trans hm h)
++  | inr hp => exact TreeR.lt_irrefl _ (TreeR.lt_trans (TreeR.mul_pos hp hp) h)
++
++theorem c109_le_one_of_sq {a : F} (_ha : (𝟘 : F) ≤ a) (h : a * a ≤ 𝟙) : a ≤ 𝟙 := by
++  apply TreeR.le_of_not_lt
++  intro h1
++  have hp : (𝟘 : F) < a := TreeR.lt_trans TreeR.zero_lt_one h1
++  have h2 := TreeR.mul_lt_mul_of_pos_left hp h1
++  rw [mul_one] at h2
++  exact TreeR.lt_irrefl a (TreeR.lt_trans (TreeR.lt_of_lt_of_le h2 h) h1)
++
++theorem c109_one_le_of_sq {a : F} (ha : (𝟘 : F) ≤ a) (h : 𝟙 ≤ a * a) : 𝟙 ≤ a := by
++  apply TreeR.le_of_not_lt
++  intro h1
++  have h2 := TreeR.mul_le_mul_of_nonneg_left ha (TreeR.le_of_lt h1)
++  rw [mul_one] at h2
++  exact TreeR.lt_irrefl _ (TreeR.lt_of_le_of_lt h (TreeR.lt_of_le_of_lt h2 h1))
++
++theorem c109_sq_le_sq {a b : F} (ha : (𝟘 : F) ≤ a) (hab : a ≤ b) : a * a ≤ b * b := by
++  have hb := TreeR.le_trans ha hab
++  have h1 := TreeR.mul_le_mul_of_nonneg_left ha hab
++  have h2 := TreeR.mul_le_mul_of_nonneg_left hb hab
++  rw [mul_comm b a] at h2
++  exact TreeR.le_trans h1 h2
++
++theorem c109_nonneg_of_mul_pos {d e : F} (he : (𝟘 : F) ≤ e) (h : (𝟘 : F) < d * e) :
++    (𝟘 : F) ≤ d := by
++  apply TreeR.le_of_not_lt
++  intro hd
++  have h1 := TreeR.mul_le_mul_of_nonneg_left he (TreeR.le_of_lt hd)
++  rw [mul_zero, mul_comm] at h1
++  exact TreeR.lt_irrefl _ (TreeR.lt_of_lt_of_le h h1)
++
++theorem c109_nonpos_of_mul_neg {d e : F} (he : (𝟘 : F) ≤ e) (h : d * e < 𝟘) : d ≤ 𝟘 := by
++  apply TreeR.le_of_not_lt
++  intro hd
++  have h1 := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt hd) he
++  rw [mul_zero] at h1
++  exact TreeR.lt_irrefl _ (TreeR.lt_of_le_of_lt h1 h)
++
++theorem c109_pos_of_mul_pos {a b : F} (hb : (𝟘 : F) < b) (h : (𝟘 : F) < a * b) : (𝟘 : F) < a := by
++  have ha : RApart a 𝟘 := TreeR.apart_of_apart_mul_left (y := b) (Or.inr h)
++  cases ha with
++  | inl hn =>
++    have h1 := TreeR.mul_lt_mul_of_pos_left hb hn
++    rw [mul_zero, mul_comm] at h1
++    exact absurd (TreeR.lt_trans h h1) (TreeR.lt_irrefl _)
++  | inr hp => exact hp
++
++theorem c109_add_neg_cancel_left (a b : F) : (a + b) + -a = b := by
++  let pa := PE.var TreeN.zero
++  let pb := PE.var (TreeN.succ TreeN.zero)
++  have hc : polyCheck ((pa + pb) + -pa) pb = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [a,b]) hc
++
++/-! ## 2. One doubled tick -/
++
++local notation "v₀" => PE.var TreeN.zero
++local notation "v₁" => PE.var (TreeN.succ TreeN.zero)
++local notation "v₂" => PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++local notation "v₃" => PE.var (TreeN.succ (TreeN.succ (TreeN.succ TreeN.zero)))
++local notation "w₄'" => PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ TreeN.zero))))
++local notation "e₂'" => (PE.one + PE.one)
++local notation "e₂F" => ((𝟙 : TreeR QStar) + 𝟙)
++
++theorem c109_step (c σ x y : F) (hc : (𝟘 : F) ≤ c) (hσ : (𝟘 : F) ≤ -σ)
++    (hcs : c*c + σ*σ = 𝟙) (hxy : x*x + y*y = 𝟙) (hy : (𝟘 : F) ≤ -y) (hd : (𝟘 : F) ≤ x + y) :
++    (𝟘 : F) ≤ -(σ*x + c*y) ∧
++    (𝟘 : F) ≤ (c*x + -(σ*y)) + -(σ*x + c*y) ∧
++    (c*x + -(σ*y)) + (σ*x + c*y) ≤ (x + y) + σ ∧
++    -((c*x + -(σ*y)) + (σ*x + c*y)) ≤ (-σ)*(x + -y) ∧
++    (x + -y)*(x + -y) ≤ 𝟙 + 𝟙 := by
++  have j1 : (x + y) + -y = x := by
++    have hc : polyCheck ((v₂ + v₃) + -v₃) v₂ = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j2 : -(σ*x + c*y) = (-σ)*x + c*(-y) := by
++    have hc : polyCheck (-(v₁*v₂ + v₀*v₃)) ((-v₁)*v₂ + v₀*(-v₃)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j3 : (c*x + -(σ*y)) + -(σ*x + c*y) = c*(x + -y) + (-σ)*(x + y) := by
++    have hc : polyCheck ((v₀*v₂ + -(v₁*v₃)) + -(v₁*v₂ + v₀*v₃))
++        (v₀*(v₂ + -v₃) + (-v₁)*(v₂ + v₃)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j4 : ((x + y) + σ) + -((c*x + -(σ*y)) + (σ*x + c*y)) =
++      (𝟙 + -c)*(x + y) + (-σ)*((x + -y) + -𝟙) := by
++    have hc : polyCheck (((v₂ + v₃) + v₁) + -((v₀*v₂ + -(v₁*v₃)) + (v₁*v₂ + v₀*v₃)))
++        ((PE.one + -v₀)*(v₂ + v₃) + (-v₁)*((v₂ + -v₃) + -PE.one)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j5 : (-σ)*(x + -y) + -(-((c*x + -(σ*y)) + (σ*x + c*y))) = c*(x + y) := by
++    have hc : polyCheck ((-v₁)*(v₂ + -v₃) + -(-((v₀*v₂ + -(v₁*v₃)) + (v₁*v₂ + v₀*v₃))))
++        (v₀*(v₂ + v₃)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j6 : (x + -y)*(x + -y) = (x*x + y*y) + (x*(-y) + x*(-y)) := by
++    have hc : polyCheck ((v₂ + -v₃)*(v₂ + -v₃)) ((v₂*v₂ + v₃*v₃) + (v₂*(-v₃) + v₂*(-v₃))) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have j7 : (x + -y)*(x + -y) + (x + y)*(x + y) = (x*x + y*y) + (x*x + y*y) := by
++    have hc : polyCheck ((v₂ + -v₃)*(v₂ + -v₃) + (v₂ + v₃)*(v₂ + v₃))
++        ((v₂*v₂ + v₃*v₃) + (v₂*v₂ + v₃*v₃)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++  have hx : (𝟘 : F) ≤ x := by
++    have h1 := c109_add_nonneg hd hy
++    rwa [j1] at h1
++  have he : (𝟘 : F) ≤ x + -y := c109_add_nonneg hx hy
++  have hc1 : c ≤ 𝟙 := by
++    apply c109_le_one_of_sq hc
++    apply c109_le_of_sub_nonneg
++    rw [← hcs, c109_add_neg_cancel_left]
++    exact c109_mul_self_nonneg σ
++  have he1 : 𝟙 ≤ x + -y := by
++    apply c109_one_le_of_sq he
++    apply c109_le_of_sub_nonneg
++    rw [j6, hxy, c109_add_neg_cancel_left]
++    exact c109_add_nonneg (c109_mul_nonneg hx hy) (c109_mul_nonneg hx hy)
++  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  · rw [j2]
++    exact c109_add_nonneg (c109_mul_nonneg hσ hx) (c109_mul_nonneg hc hy)
++  · rw [j3]
++    exact c109_add_nonneg (c109_mul_nonneg hc he) (c109_mul_nonneg hσ hd)
++  · apply c109_le_of_sub_nonneg
++    rw [j4]
++    exact c109_add_nonneg (c109_mul_nonneg (c109_sub_nonneg_of_le hc1) hd)
++      (c109_mul_nonneg hσ (c109_sub_nonneg_of_le he1))
++  · apply c109_le_of_sub_nonneg
++    rw [j5]
++    exact c109_mul_nonneg hc hd
++  · apply c109_le_of_sub_nonneg
++    rw [hxy] at j7
++    rw [← j7, c109_add_neg_cancel_left]
++    exact c109_mul_self_nonneg _
++
++/-! ## 3. First failure of a decidable test -/
++
++/-- `c109All T k`: the test `T` holds at every index `0,…,k`. -/
++def c109All (T : TreeN → Prop) : TreeN → Prop
++  | [] => T []
++  | c :: k => c109All T k ∧ T (c :: k)
++
++theorem c109_all_last (T : TreeN → Prop) (k : TreeN) (h : c109All T k) : T k := by
++  cases k with
++  | nil => exact h
++  | cons c k => exact h.2
++
++theorem c109_le_succ {m n : TreeN} (h : TreeN.PathLE m n) : TreeN.PathLE m (s n) := by
++  induction h with
++  | zero_le n => exact TreeN.PathLE.zero_le _
++  | succ_le c d h ih =>
++    cases d
++    exact TreeN.PathLE.succ_le c _ ih
++
++theorem c109_first_failure (T : TreeN → Prop) (hdec : ∀ n, T n ∨ ¬ T n) (h0 : T o) (n : TreeN) :
++    c109All T n ∨ ∃ k, TreeN.PathLE (s k) n ∧ c109All T k ∧ ¬ T (s k) := by
++  induction n with
++  | nil => exact Or.inl h0
++  | cons d n ih =>
++    cases d
++    cases ih with
++    | inl hA =>
++      cases hdec (s n) with
++      | inl ht => exact Or.inl ⟨hA, ht⟩
++      | inr ht => exact Or.inr ⟨n, TreeN.le_refl _, hA, ht⟩
++    | inr hk =>
++      obtain ⟨k, hk, hA, ht⟩ := hk
++      exact Or.inr ⟨k, c109_le_succ hk, hA, ht⟩
++
++/-! ## 4. Generic doubled clock -/
++
++theorem c109_powers_unit (Q : r173RotationCoord) (hu : r173RotationUnit Q) (n : TreeN) :
++    r173RotationUnit (r240Powers Q n) := by
++  induction n with
++  | nil => exact r173Rotation_one_unit
++  | cons d n ih =>
++    cases d
++    exact r173Rotation_mul_unit _ _ hu ih
++
++/-- Invariant before a crossing: `y ≤ 0`, `x − y ≥ 0`, `x + y ≤ 1 + nσ`. -/
++def c109Inv (Q : r173RotationCoord) (n : TreeN) : Prop :=
++  (𝟘 : F) ≤ -(r240Powers Q n).2 ∧ (𝟘 : F) ≤ (r240Powers Q n).1 + -(r240Powers Q n).2 ∧
++    (r240Powers Q n).1 + (r240Powers Q n).2 ≤ 𝟙 + ofQ (natCast n) * Q.2
++
++private theorem c109_de_poly (x y : F) : (x + y)*(x + -y) = x*x + -(y*y) := by
++  have hc : polyCheck ((v₀ + v₁)*(v₀ + -v₁)) (v₀*v₀ + -(v₁*v₁)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y]) hc
++
++private theorem c109_count_poly (A σ : F) : (𝟙 + A*σ) + σ = 𝟙 + (𝟙 + A)*σ := by
++  have hc : polyCheck ((PE.one + v₀*v₁) + v₁) (PE.one + (PE.one + v₀)*v₁) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [A,σ]) hc
++
++theorem c109_inv_zero (Q : r173RotationCoord) : c109Inv Q o := by
++  refine ⟨?_, ?_, ?_⟩
++  · change (𝟘 : F) ≤ -𝟘
++    rw [neg_zero]
++    exact TreeR.le_refl _
++  · change (𝟘 : F) ≤ 𝟙 + -𝟘
++    rw [neg_zero, add_zero]
++    exact TreeR.le_of_lt TreeR.zero_lt_one
++  · change (𝟙 : F) + 𝟘 ≤ 𝟙 + ofQ (𝟘 : QStar) * Q.2
++    rw [ofQ_zero, zero_mul]
++    exact TreeR.le_refl _
++
++section Generic
++
++variable (Q : r173RotationCoord) (hc : (𝟘 : F) ≤ Q.1) (hσ : (𝟘 : F) ≤ -Q.2)
++  (hu : r173RotationUnit Q) (T : TreeN → Prop)
++  (hT : ∀ n, T n → (𝟘 : F) <
++    (r240Powers Q n).1*(r240Powers Q n).1 + -((r240Powers Q n).2*(r240Powers Q n).2))
++  (hNT : ∀ n, ¬ T n →
++    (r240Powers Q n).1*(r240Powers Q n).1 + -((r240Powers Q n).2*(r240Powers Q n).2) < 𝟘)
++
++include hT in
++theorem c109_inv_open (n : TreeN) (hI : c109Inv Q n) (ht : T n) :
++    (𝟘 : F) ≤ (r240Powers Q n).1 + (r240Powers Q n).2 := by
++  apply c109_nonneg_of_mul_pos hI.2.1
++  rw [c109_de_poly]
++  exact hT n ht
++
++include hc hσ hu hT in
++theorem c109_inv_step (n : TreeN) (hI : c109Inv Q n) (ht : T n) : c109Inv Q (s n) := by
++  have hd := c109_inv_open Q T hT n hI ht
++  have hun := c109_powers_unit Q hu n
++  change (r240Powers Q n).1*(r240Powers Q n).1 + (r240Powers Q n).2*(r240Powers Q n).2 = 𝟙 at hun
++  have hcs : Q.1*Q.1 + Q.2*Q.2 = 𝟙 := hu
++  obtain ⟨a1, a2, a3, _, _⟩ := c109_step Q.1 Q.2 _ _ hc hσ hcs hun hI.1 hd
++  refine ⟨a1, a2, TreeR.le_trans a3 ?_⟩
++  have h1 := TreeR.add_le_add_right Q.2 hI.2.2
++  change _ ≤ 𝟙 + ofQ (𝟙 + natCast n) * Q.2
++  rw [ofQ_add, ofQ_one, ← c109_count_poly]
++  exact h1
++
++include hc hσ hu hT in
++theorem c109_inv_all (k : TreeN) (hA : c109All T k) : c109Inv Q k := by
++  induction k with
++  | nil => exact c109_inv_zero Q
++  | cons d k ih =>
++    cases d
++    exact c109_inv_step Q hc hσ hu T hT k (ih hA.1) (c109_all_last T k hA.1)
++
++private theorem c109_wrong_poly (σ e : F) : ((-σ)*e)*((-σ)*e) = (σ*σ)*(e*e) := by
++  have hc : polyCheck (((-v₀)*v₁)*((-v₀)*v₁)) ((v₀*v₀)*(v₁*v₁)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [σ,e]) hc
++
++private theorem c109_count_neg_poly (A σ : F) : 𝟙 + A*σ = 𝟙 + -(A*(-σ)) := by
++  have hc : polyCheck (PE.one + v₀*v₁) (PE.one + -(v₀*(-v₁))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [A,σ]) hc
++
++include hc hσ hu hT hNT in
++/-- **Generic doubled clock.** -/
++theorem c109_generic_clock (hdec : ∀ n, T n ∨ ¬ T n) (h0 : T o) (N : TreeN)
++    (hN : 𝟙 < ofQ (natCast N) * -Q.2) :
++    ∃ k, TreeN.PathLE (s k) N ∧ c109All T k ∧ ¬ T (s k) ∧
++      (r240Powers Q (s k)).1 + (r240Powers Q (s k)).2 ≤ 𝟘 ∧
++      ((r240Powers Q (s k)).1 + (r240Powers Q (s k)).2) *
++        ((r240Powers Q (s k)).1 + (r240Powers Q (s k)).2) ≤ (Q.2*Q.2)*(𝟙 + 𝟙) := by
++  have hneg : 𝟙 + ofQ (natCast N) * Q.2 < 𝟘 := by
++    rw [c109_count_neg_poly]
++    have h1 := TreeR.add_lt_add_right (-(ofQ (natCast N) * -Q.2)) hN
++    rwa [add_neg_cancel] at h1
++  cases c109_first_failure T hdec h0 N with
++  | inl hA =>
++    exfalso
++    have hI := c109_inv_all Q hc hσ hu T hT N hA
++    have hd := c109_inv_open Q T hT N hI (c109_all_last T N hA)
++    exact TreeR.lt_irrefl _ (TreeR.lt_of_le_of_lt (TreeR.le_trans hd hI.2.2) hneg)
++  | inr hk =>
++    obtain ⟨k, hk, hA, hnt⟩ := hk
++    have hI := c109_inv_all Q hc hσ hu T hT k hA
++    have htk := c109_all_last T k hA
++    have hd := c109_inv_open Q T hT k hI htk
++    have hun := c109_powers_unit Q hu k
++    change (r240Powers Q k).1*(r240Powers Q k).1 + (r240Powers Q k).2*(r240Powers Q k).2 = 𝟙 at hun
++    have hcs : Q.1*Q.1 + Q.2*Q.2 = 𝟙 := hu
++    obtain ⟨_, _, _, a4, a5⟩ := c109_step Q.1 Q.2 _ _ hc hσ hcs hun hI.1 hd
++    have hI' := c109_inv_step Q hc hσ hu T hT k hI htk
++    have hdn : (r240Powers Q (s k)).1 + (r240Powers Q (s k)).2 ≤ 𝟘 := by
++      apply c109_nonpos_of_mul_neg hI'.2.1
++      rw [c109_de_poly]
++      exact hNT (s k) hnt
++    refine ⟨k, hk, hA, hnt, hdn, ?_⟩
++    have h0d : (𝟘 : F) ≤ -((r240Powers Q (s k)).1 + (r240Powers Q (s k)).2) := by
++      have h1 := c109_sub_nonneg_of_le hdn
++      rwa [zero_add] at h1
++    have hsq := c109_sq_le_sq h0d a4
++    rw [neg_mul, mul_neg, neg_neg, c109_wrong_poly] at hsq
++    exact TreeR.le_trans hsq (TreeR.mul_le_mul_of_nonneg_left (c109_mul_self_nonneg _) a5)
++
++end Generic
++
++/-! ## 4b. Nearest-mirror bound (algebraic, without trigonometry) -/
++
++theorem c109_pos_add {a b : F} (ha : (𝟘 : F) ≤ a) (hb : (𝟘 : F) < b) : (𝟘 : F) < a + b := by
++  have h1 := TreeR.add_lt_add_right a hb
++  rw [zero_add, add_comm b a] at h1
++  exact TreeR.lt_of_le_of_lt ha h1
++
++/-- Across one doubled tick from an uncrossed (`d ≥ 0`) to a crossed (`d' ≤ 0`) state, the two
++mirror distances cannot both exceed the half-step threshold: `¬ (m < d² ∧ m < d'²)` with
++`m = 1 − c` (`= 2 sin²(φ/2)` in trigonometric language). -/
++theorem c109_nearest_generic (c σ x y : F) (hcs : c*c + σ*σ = 𝟙) (hxy : x*x + y*y = 𝟙)
++    (hd : (𝟘 : F) ≤ x + y) (hd' : (c*x + -(σ*y)) + (σ*x + c*y) ≤ 𝟘)
++    (hm : (𝟘 : F) < 𝟙 + -c) :
++    ¬ (𝟙 + -c < (x + y)*(x + y) ∧
++        𝟙 + -c < ((c*x + -(σ*y)) + (σ*x + c*y))*((c*x + -(σ*y)) + (σ*x + c*y))) := by
++  intro ⟨h1, h2⟩
++  -- atoms
++  have E1 : (x + -y)*(x + -y) + (x + y)*(x + y) = 𝟙 + 𝟙 := by
++    have hc : polyCheck ((v₂ + -v₃)*(v₂ + -v₃) + (v₂ + v₃)*(v₂ + v₃)) (e₂' * (v₂*v₂ + v₃*v₃)) = true := by
++      decide +kernel
++    have e : (x + -y)*(x + -y) + (x + y)*(x + y) = (𝟙 + 𝟙)*(x*x + y*y) :=
++      polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++    rw [e, hxy, mul_one]
++  have E2 : ((c*x + -(σ*y)) + -(σ*x + c*y))*((c*x + -(σ*y)) + -(σ*x + c*y)) +
++      ((c*x + -(σ*y)) + (σ*x + c*y))*((c*x + -(σ*y)) + (σ*x + c*y)) = 𝟙 + 𝟙 := by
++    have hc : polyCheck (((v₀*v₂ + -(v₁*v₃)) + -(v₁*v₂ + v₀*v₃))*((v₀*v₂ + -(v₁*v₃)) + -(v₁*v₂ + v₀*v₃)) +
++        ((v₀*v₂ + -(v₁*v₃)) + (v₁*v₂ + v₀*v₃))*((v₀*v₂ + -(v₁*v₃)) + (v₁*v₂ + v₀*v₃)))
++        (e₂' * ((v₀*v₀ + v₁*v₁)*(v₂*v₂ + v₃*v₃))) = true := by decide +kernel
++    have e : ((c*x + -(σ*y)) + -(σ*x + c*y))*((c*x + -(σ*y)) + -(σ*x + c*y)) +
++        ((c*x + -(σ*y)) + (σ*x + c*y))*((c*x + -(σ*y)) + (σ*x + c*y)) =
++        (𝟙 + 𝟙)*((c*c + σ*σ)*(x*x + y*y)) := polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++    rw [e, hcs, hxy, mul_one, mul_one]
++  have E3 : (x + -y)*((c*x + -(σ*y)) + -(σ*x + c*y)) + (x + y)*((c*x + -(σ*y)) + (σ*x + c*y)) =
++      c*(𝟙 + 𝟙) := by
++    have hc : polyCheck ((v₂ + -v₃)*((v₀*v₂ + -(v₁*v₃)) + -(v₁*v₂ + v₀*v₃)) +
++        (v₂ + v₃)*((v₀*v₂ + -(v₁*v₃)) + (v₁*v₂ + v₀*v₃)))
++        (v₀*(e₂' * (v₂*v₂ + v₃*v₃))) = true := by decide +kernel
++    have e : (x + -y)*((c*x + -(σ*y)) + -(σ*x + c*y)) + (x + y)*((c*x + -(σ*y)) + (σ*x + c*y)) =
++        c*((𝟙 + 𝟙)*(x*x + y*y)) := polyCheck_sound (ρ := lookup [c,σ,x,y]) hc
++    rw [e, hxy, mul_one]
++  generalize x + -y = Ee at E1 E3
++  generalize x + y = Dd at E1 E3 h1 hd
++  generalize (c*x + -(σ*y)) + -(σ*x + c*y) = Ee' at E2 E3
++  generalize (c*x + -(σ*y)) + (σ*x + c*y) = Dd' at E2 E3 h2 hd'
++  generalize hmm : 𝟙 + -c = m at h1 h2 hm
++  have hA : (𝟘 : F) < Dd*Dd + -m := by
++    have h3 := TreeR.add_lt_add_right (-m) h1; rwa [add_neg_cancel] at h3
++  have hB : (𝟘 : F) < Dd'*Dd' + -m := by
++    have h3 := TreeR.add_lt_add_right (-m) h2; rwa [add_neg_cancel] at h3
++  have hD' : (𝟘 : F) ≤ -Dd' := by
++    have h3 := c109_sub_nonneg_of_le hd'; rwa [zero_add] at h3
++  -- G = d·(−d') − m > 0
++  have hG : (𝟘 : F) < Dd*(-Dd') + -m := by
++    have hprod : (Dd*(-Dd') + -m)*(Dd*(-Dd') + m) = (Dd*Dd + -m)*(Dd'*Dd' + -m) + m*((Dd*Dd + -m) + (Dd'*Dd' + -m)) := by
++      have hc : polyCheck ((v₀*(-v₁) + -v₂)*(v₀*(-v₁) + v₂))
++          ((v₀*v₀ + -v₂)*(v₁*v₁ + -v₂) + v₂*((v₀*v₀ + -v₂) + (v₁*v₁ + -v₂))) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [Dd,Dd',m]) hc
++    have hpos : (𝟘 : F) < (Dd*(-Dd') + -m)*(Dd*(-Dd') + m) := by
++      rw [hprod]
++      exact c109_pos_add (TreeR.le_of_lt (TreeR.mul_pos hA hB))
++        (TreeR.mul_pos hm (c109_pos_add (TreeR.le_of_lt hA) hB))
++    exact c109_pos_of_mul_pos (c109_pos_add (c109_mul_nonneg hd hD') hm) hpos
++  have key : (Ee + -Ee')*(Ee + -Ee') + (Dd*Dd + -m) + (Dd'*Dd' + -m) +
++      ((Dd*(-Dd') + -m) + (Dd*(-Dd') + -m)) =
++      (Ee*Ee + Dd*Dd) + (Ee'*Ee' + Dd'*Dd') + -(e₂F*(Ee*Ee' + Dd*Dd')) + -(e₂F*(e₂F*m)) := by
++    have hc : polyCheck ((v₀ + -v₁)*(v₀ + -v₁) + (v₂*v₂ + -w₄') + (v₃*v₃ + -w₄') +
++        ((v₂*(-v₃) + -w₄') + (v₂*(-v₃) + -w₄')))
++        ((v₀*v₀ + v₂*v₂) + (v₁*v₁ + v₃*v₃) + -(e₂'*(v₀*v₁ + v₂*v₃)) + -(e₂'*(e₂'*w₄'))) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [Ee,Ee',Dd,Dd',m]) hc
++  rw [E1, E2, E3, ← hmm] at key
++  have hzero : (𝟙 + 𝟙 : F) + (𝟙 + 𝟙) + -(e₂F*(c*(𝟙 + 𝟙))) + -(e₂F*(e₂F*(𝟙 + -c))) = 𝟘 := by
++    have hc : polyCheck (e₂' + e₂' + -(e₂'*(v₀*e₂')) + -(e₂'*(e₂'*(PE.one + -v₀)))) PE.zero = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [c]) hc
++  rw [hzero, hmm] at key
++  have hS : (𝟘 : F) < (Ee + -Ee')*(Ee + -Ee') + (Dd*Dd + -m) + (Dd'*Dd' + -m) +
++      ((Dd*(-Dd') + -m) + (Dd*(-Dd') + -m)) :=
++    c109_pos_add (TreeR.le_of_lt (c109_pos_add (TreeR.le_of_lt (c109_pos_add (c109_mul_self_nonneg _) hA)) hB))
++      (c109_pos_add (TreeR.le_of_lt hG) hG)
++  rw [key] at hS
++  exact TreeR.lt_irrefl _ hS
++
++/-! ## 5. Rational parameters of the actual doubled tick -/
++
++/-- `t = 1/P`. -/
++def c109T (b : TreeN) : QStar := inv (r249P b)
++/-- Doubled-tick cosine `C = 2a² − 1`. -/
++def c109C (b : TreeN) : QStar := (c109FirstCoord b + c109FirstCoord b)*c109FirstCoord b + -𝟙
++/-- Doubled-tick squared sine `D = 1 − C²`. -/
++def c109D (b : TreeN) : QStar := 𝟙 + -(c109C b * c109C b)
++/-- The numeral `16`. -/
++def c109Sixteen : QStar := ((𝟙+𝟙)*(𝟙+𝟙))*((𝟙+𝟙)*(𝟙+𝟙))
++
++local notation "w₀" => PE.var TreeN.zero
++local notation "w₁" => PE.var (TreeN.succ TreeN.zero)
++local notation "w₂" => PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++local notation "w₃" => PE.var (TreeN.succ (TreeN.succ (TreeN.succ TreeN.zero)))
++local notation "e₂" => (PE.one + PE.one)
++local notation "w₄" => PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ TreeN.zero))))
++
++theorem c109_q_add_nonneg {x y : QStar} (hx : (𝟘 : QStar) ≤ x) (hy : (𝟘 : QStar) ≤ y) :
++    (𝟘 : QStar) ≤ x + y := by
++  have h1 := TOField.add_le_add hx hy
++  rwa [zero_add] at h1
++
++theorem c109_two_nonneg : (𝟘 : QStar) ≤ 𝟙 + 𝟙 :=
++  c109_q_add_nonneg (TOField.le_of_lt TOField.zero_lt_one) (TOField.le_of_lt TOField.zero_lt_one)
++
++theorem c109_P_pos (b : TreeN) : (𝟘 : QStar) < r249P b := by
++  change (𝟘 : QStar) < 𝟙 + natCast (TreeN.succ b)
++  have h1 := TOField.add_lt_add_of_lt_of_le TOField.zero_lt_one (natCast_nonneg (K := QStar) (TreeN.succ b))
++  rwa [zero_add] at h1
++
++theorem c109_Pt (b : TreeN) : r249P b * c109T b = 𝟙 :=
++  TField.mul_inv_cancel _ (fun h => TOField.lt_irrefl _ (h ▸ c109_P_pos b))
++
++theorem c109_t_pos (b : TreeN) : (𝟘 : QStar) < c109T b := TOField.inv_pos (c109_P_pos b)
++
++theorem c109_lam_t (b : TreeN) :
++    ffGapAdjacent b = (c109T b * c109T b) * (𝟙 + -c109T b) := by
++  rw [ff_foil_adjacent_native_lambda]
++  have hM : r249M b = r249P b + -𝟙 := by
++    change natCast (K := QStar) (TreeN.succ b) = (𝟙 + natCast (TreeN.succ b)) + -𝟙
++    rw [add_comm, ← add_assoc, neg_add_cancel, zero_add]
++  have hd : (r249P b + -𝟙) * c109T b = r249P b * c109T b + -c109T b := by
++    have hc : polyCheck ((w₀ + -PE.one)*w₁) (w₀*w₁ + -w₁) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [r249P b, c109T b]) hc
++  rw [hM]
++  change (c109T b * c109T b) * ((r249P b + -𝟙) * c109T b) = _
++  rw [hd, c109_Pt]
++
++theorem c109_one_sub_two_t (b : TreeN) : (𝟘 : QStar) ≤ 𝟙 + -(c109T b + c109T b) := by
++  apply TOField.sub_nonneg_of_le
++  have h2 : 𝟙 + 𝟙 ≤ r249P b := by
++    change (𝟙 : QStar) + 𝟙 ≤ 𝟙 + (𝟙 + natCast b)
++    apply TOField.add_le_add_left
++    have h1 := TOField.add_le_add_left (𝟙 : QStar) (natCast_nonneg (K := QStar) b)
++    rwa [add_zero] at h1
++  have h3 := TOField.mul_le_mul_of_nonneg_left (TOField.le_of_lt (c109_t_pos b)) h2
++  rw [mul_comm (c109T b) (r249P b), c109_Pt] at h3
++  have h4 : c109T b * (𝟙 + 𝟙) = c109T b + c109T b := by
++    have hc : polyCheck (w₀*(PE.one + PE.one)) (w₀ + w₀) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [c109T b]) hc
++  rwa [h4] at h3
++
++theorem c109_two_pos : (𝟘 : QStar) < 𝟙 + 𝟙 := by
++  have h1 := TOField.add_lt_add_of_lt_of_le TOField.zero_lt_one (TOField.le_of_lt (TOField.zero_lt_one (K := QStar)))
++  rwa [zero_add] at h1
++
++theorem c109_D_upper_aux (L B K t A : QStar) (hL : L = (t*t)*A) (ht : (𝟘 : QStar) ≤ t)
++    (hA0 : (𝟘 : QStar) ≤ A) (hA1 : A ≤ 𝟙) (hB0 : (𝟘 : QStar) ≤ B) (hB1 : B ≤ 𝟙)
++    (hK0 : (𝟘 : QStar) ≤ K) (hK1 : K ≤ 𝟙) :
++    c109Sixteen * ((L*B)*(K*K)) ≤ c109Sixteen * (t*t) := by
++  have h16 : (𝟘 : QStar) ≤ c109Sixteen := by
++    unfold c109Sixteen
++    have h2 := TOField.le_of_lt c109_two_pos
++    exact TOField.mul_nonneg (TOField.mul_nonneg h2 h2) (TOField.mul_nonneg h2 h2)
++  have hprod1 : ∀ x y : QStar, (𝟘 : QStar) ≤ x → x ≤ 𝟙 → (𝟘 : QStar) ≤ y → y ≤ 𝟙 → x * y ≤ 𝟙 := by
++    intro x y hx hx1 hy hy1
++    have h1 := TOField.mul_le_mul hx hx1 hy hy1
++    rwa [one_mul] at h1
++  have hKK := hprod1 K K hK0 hK1 hK0 hK1
++  have hBKK := hprod1 B (K*K) hB0 hB1 (TOField.mul_nonneg hK0 hK0) hKK
++  have hX := hprod1 A (B*(K*K)) hA0 hA1 (TOField.mul_nonneg hB0 (TOField.mul_nonneg hK0 hK0)) hBKK
++  have hid : (L*B)*(K*K) = (t*t)*(A*(B*(K*K))) := by
++    rw [hL]
++    have hc : polyCheck (((w₀*w₀)*w₁)*w₂*(w₃*w₃)) ((w₀*w₀)*(w₁*(w₂*(w₃*w₃)))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [t,A,B,K]) hc
++  rw [hid]
++  apply TOField.mul_le_mul_of_nonneg_left h16
++  have h1 := TOField.mul_le_mul_of_nonneg_left (TOField.mul_nonneg ht ht) hX
++  rwa [mul_one] at h1
++
++theorem c109_D_lower_aux (L B K t A P : QStar) (hL : L = (t*t)*A) (hPt : P*t = 𝟙)
++    (hA : 𝟙 ≤ (𝟙+𝟙)*A) (hB : (𝟙+𝟙)*(𝟙+𝟙) ≤ ((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*B)
++    (hK : (𝟙+𝟙)+𝟙 ≤ ((𝟙+𝟙)*(𝟙+𝟙))*K) :
++    𝟙 < (P*P)*(c109Sixteen * ((L*B)*(K*K))) := by
++  have h2 := TOField.le_of_lt c109_two_pos
++  have h1 := TOField.le_of_lt (TOField.zero_lt_one (K := QStar))
++  have h4 : (𝟘 : QStar) ≤ (𝟙+𝟙)*(𝟙+𝟙) := TOField.mul_nonneg h2 h2
++  have h3 : (𝟘 : QStar) ≤ (𝟙+𝟙)+𝟙 := c109_q_add_nonneg h2 h1
++  have m1 := TOField.mul_le_mul h1 hA h4 hB
++  have m2 := TOField.mul_le_mul (TOField.mul_nonneg h1 h4) m1 h3 hK
++  have m3 := TOField.mul_le_mul (TOField.mul_nonneg (TOField.mul_nonneg h1 h4) h3) m2 h3 hK
++  have hid : c109Sixteen * ((P*P)*(c109Sixteen * ((L*B)*(K*K)))) =
++      (((((𝟙+𝟙)*A)*(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*B))*(((𝟙+𝟙)*(𝟙+𝟙))*K))*(((𝟙+𝟙)*(𝟙+𝟙))*K)) *
++        ((P*t)*(P*t)) := by
++    rw [hL]
++    unfold c109Sixteen
++    have hc : polyCheck (((e₂*e₂)*(e₂*e₂))*((w₀*w₀)*(((e₂*e₂)*(e₂*e₂))*((((w₁*w₁)*w₂)*w₃)*(w₄*w₄)))))
++        ((((((e₂)*w₂)*((e₂*(e₂*e₂))*w₃))*((e₂*e₂)*w₄))*((e₂*e₂)*w₄)) *
++          ((w₀*w₁)*(w₀*w₁))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [P,t,A,B,K]) hc
++  rw [hPt, mul_one, mul_one] at hid
++  rw [← hid] at m3
++  have hnum : ((𝟙*((𝟙+𝟙)*(𝟙+𝟙)))*((𝟙+𝟙)+𝟙))*((𝟙+𝟙)+𝟙) =
++      c109Sixteen + ((𝟙+𝟙)*(𝟙+𝟙))*(((𝟙+𝟙)*(𝟙+𝟙)) + 𝟙) := by
++    unfold c109Sixteen
++    have hc : polyCheck (((PE.one*(e₂*e₂))*(e₂ + PE.one))*(e₂ + PE.one))
++        (((e₂*e₂)*(e₂*e₂)) + (e₂*e₂)*((e₂*e₂) + PE.one)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup ([] : List QStar)) hc
++  rw [hnum] at m3
++  have h20 : (𝟘 : QStar) < ((𝟙+𝟙)*(𝟙+𝟙))*(((𝟙+𝟙)*(𝟙+𝟙)) + 𝟙) := by
++    have h4p := TOField.mul_pos c109_two_pos c109_two_pos
++    have h5 := TOField.add_lt_add_of_lt_of_le h4p h1
++    rw [zero_add] at h5
++    exact TOField.mul_pos h4p h5
++  cases TOField.lt_or_le 𝟙 ((P*P)*(c109Sixteen * ((L*B)*(K*K)))) with
++  | inl h => exact h
++  | inr h =>
++    exfalso
++    have h16 : (𝟘 : QStar) ≤ c109Sixteen := by
++      unfold c109Sixteen
++      exact TOField.mul_nonneg h4 h4
++    have h5 := TOField.mul_le_mul_of_nonneg_left h16 h
++    rw [mul_one] at h5
++    have h6 := TOField.le_trans m3 h5
++    have h7 := TOField.add_lt_add_left c109Sixteen h20
++    rw [add_zero] at h7
++    exact TOField.lt_irrefl _ (TOField.lt_of_lt_of_le h7 h6)
++
++/-- Rational facts for every finite arity `P = b + 2 ≥ 2`. -/
++theorem c109_rational_bounds (b : TreeN) :
++    (𝟘 : QStar) ≤ c109C b ∧ (𝟘 : QStar) ≤ -c109FirstCoord b ∧
++    𝟙 < (r249P b * r249P b) * c109D b ∧
++    c109D b ≤ c109Sixteen * (c109T b * c109T b) ∧
++    c109D b = c109Sixteen * ((ffGapAdjacent b * (𝟙 + -ffGapAdjacent b)) *
++      ((𝟙 + -(ffGapAdjacent b + ffGapAdjacent b))*(𝟙 + -(ffGapAdjacent b + ffGapAdjacent b)))) := by
++  have ht := TOField.le_of_lt (c109_t_pos b)
++  have hu := c109_one_sub_two_t b
++  have hlam := c109_lam_t b
++  -- abbreviations
++  have h1t : (𝟘 : QStar) ≤ 𝟙 + -c109T b := by
++    have hc : polyCheck (PE.one + -w₀) ((PE.one + -(w₀ + w₀)) + w₀) = true := by decide +kernel
++    have he : 𝟙 + -c109T b = (𝟙 + -(c109T b + c109T b)) + c109T b :=
++      polyCheck_sound (ρ := lookup [c109T b]) hc
++    rw [he]
++    exact c109_q_add_nonneg hu ht
++  have hl0 : (𝟘 : QStar) ≤ ffGapAdjacent b := by
++    rw [hlam]; exact TOField.mul_nonneg (TOField.mul_nonneg ht ht) h1t
++  -- 1 - 8λ ≥ 0
++  have h8 : (𝟘 : QStar) ≤ 𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b) := by
++    rw [hlam]
++    have hc : polyCheck (PE.one + -((e₂*(e₂*e₂))*((w₀*w₀)*(PE.one + -w₀))))
++        ((PE.one + -(w₀ + w₀))*(PE.one + (w₀ + w₀)*(PE.one + -(w₀ + w₀)))) = true := by decide +kernel
++    have he : 𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*((c109T b * c109T b)*(𝟙 + -c109T b))) =
++        (𝟙 + -(c109T b + c109T b))*(𝟙 + (c109T b + c109T b)*(𝟙 + -(c109T b + c109T b))) :=
++      polyCheck_sound (ρ := lookup [c109T b]) hc
++    rw [he]
++    exact TOField.mul_nonneg hu (c109_q_add_nonneg (TOField.le_of_lt TOField.zero_lt_one)
++      (TOField.mul_nonneg (c109_q_add_nonneg ht ht) hu))
++  -- general multiples of λ
++  have hm2 : (𝟘 : QStar) ≤ (𝟙+𝟙)*ffGapAdjacent b := TOField.mul_nonneg c109_two_nonneg hl0
++  have hm1 : (𝟘 : QStar) ≤ 𝟙 + 𝟙 := c109_two_nonneg
++  have hD : c109D b = c109Sixteen * ((ffGapAdjacent b * (𝟙 + -ffGapAdjacent b)) *
++      ((𝟙 + -(ffGapAdjacent b + ffGapAdjacent b))*(𝟙 + -(ffGapAdjacent b + ffGapAdjacent b)))) := by
++    unfold c109D c109C c109FirstCoord c109Sixteen
++    have hc : polyCheck (PE.one + -((((e₂*w₀ + -PE.one) + (e₂*w₀ + -PE.one))*(e₂*w₀ + -PE.one) + -PE.one) *
++        (((e₂*w₀ + -PE.one) + (e₂*w₀ + -PE.one))*(e₂*w₀ + -PE.one) + -PE.one)))
++        (((e₂*e₂)*(e₂*e₂))*((w₀*(PE.one + -w₀))*((PE.one + -(w₀ + w₀))*(PE.one + -(w₀ + w₀))))) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++  -- 1 - λ, 1 - 2λ in [0,1]
++  have hB0 : (𝟘 : QStar) ≤ 𝟙 + -ffGapAdjacent b := by
++    have hc : polyCheck (PE.one + -w₀) ((PE.one + -((e₂*(e₂*e₂))*w₀)) + ((e₂*(e₂ + PE.one) + PE.one)*w₀)) = true := by
++      decide +kernel
++    have he : 𝟙 + -ffGapAdjacent b = (𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b)) +
++        (((𝟙+𝟙)*((𝟙+𝟙) + 𝟙) + 𝟙)*ffGapAdjacent b) := polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++    rw [he]
++    exact c109_q_add_nonneg h8 (TOField.mul_nonneg (c109_q_add_nonneg (TOField.mul_nonneg hm1
++      (c109_q_add_nonneg hm1 (TOField.le_of_lt TOField.zero_lt_one))) (TOField.le_of_lt TOField.zero_lt_one)) hl0)
++  have hC0 : (𝟘 : QStar) ≤ 𝟙 + -(ffGapAdjacent b + ffGapAdjacent b) := by
++    have hc : polyCheck (PE.one + -(w₀ + w₀)) ((PE.one + -((e₂*(e₂*e₂))*w₀)) + ((e₂*(e₂ + PE.one))*w₀)) = true := by
++      decide +kernel
++    have he : 𝟙 + -(ffGapAdjacent b + ffGapAdjacent b) = (𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b)) +
++        (((𝟙+𝟙)*((𝟙+𝟙) + 𝟙))*ffGapAdjacent b) := polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++    rw [he]
++    exact c109_q_add_nonneg h8 (TOField.mul_nonneg (TOField.mul_nonneg hm1
++      (c109_q_add_nonneg hm1 (TOField.le_of_lt TOField.zero_lt_one))) hl0)
++  have hle1 : ∀ z : QStar, (𝟘 : QStar) ≤ z → 𝟙 + -z ≤ 𝟙 := by
++    intro z hz
++    have h1 := TOField.add_le_add_left (𝟙 : QStar) (TOField.neg_le_neg hz)
++    rwa [neg_zero, add_zero] at h1
++  have hB1 := hle1 _ hl0
++  have hC1 := hle1 _ (c109_q_add_nonneg hl0 hl0)
++  have hA1 := hle1 _ ht
++  have hprod1 : ∀ x y : QStar, (𝟘 : QStar) ≤ x → x ≤ 𝟙 → (𝟘 : QStar) ≤ y → y ≤ 𝟙 → x * y ≤ 𝟙 := by
++    intro x y hx hx1 hy hy1
++    have h1 := TOField.mul_le_mul hx hx1 hy hy1
++    rwa [one_mul] at h1
++  refine ⟨?_, ?_, ?_, ?_, hD⟩
++  · -- C = 1 - 8λ + 8λ²
++    unfold c109C c109FirstCoord
++    have hc : polyCheck ((((e₂*w₀ + -PE.one) + (e₂*w₀ + -PE.one))*(e₂*w₀ + -PE.one)) + -PE.one)
++        ((PE.one + -((e₂*(e₂*e₂))*w₀)) + (e₂*(e₂*e₂))*(w₀*w₀)) = true := by decide +kernel
++    have he : (((𝟙+𝟙)*ffGapAdjacent b + -𝟙) + ((𝟙+𝟙)*ffGapAdjacent b + -𝟙))*((𝟙+𝟙)*ffGapAdjacent b + -𝟙) + -𝟙 =
++        (𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b)) +
++          ((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*(ffGapAdjacent b*ffGapAdjacent b) :=
++      polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++    rw [he]
++    exact c109_q_add_nonneg h8 (TOField.mul_nonneg (TOField.mul_nonneg hm1 (TOField.mul_nonneg hm1 hm1))
++      (TOField.mul_nonneg hl0 hl0))
++  · -- -a = 1 - 2λ
++    unfold c109FirstCoord
++    have hc : polyCheck (-(e₂*w₀ + -PE.one)) (PE.one + -(w₀ + w₀)) = true := by decide +kernel
++    have he : -((𝟙+𝟙)*ffGapAdjacent b + -𝟙) = 𝟙 + -(ffGapAdjacent b + ffGapAdjacent b) :=
++      polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++    rw [he]
++    exact hC0
++  · -- 16 P²D ≥ 36
++    rw [hD]
++    apply c109_D_lower_aux _ _ _ (c109T b) (𝟙 + -c109T b) (r249P b) hlam (c109_Pt b)
++    · have hc : polyCheck (e₂*(PE.one + -w₀)) (PE.one + (PE.one + -(w₀ + w₀))) = true := by decide +kernel
++      have he : (𝟙+𝟙)*(𝟙 + -c109T b) = 𝟙 + (𝟙 + -(c109T b + c109T b)) :=
++        polyCheck_sound (ρ := lookup [c109T b]) hc
++      rw [he]
++      have h1 := TOField.add_le_add_left (𝟙 : QStar) hu
++      rwa [add_zero] at h1
++    · apply TOField.le_of_sub_nonneg
++      have hc : polyCheck ((e₂*(e₂*e₂))*(PE.one + -w₀) + -(e₂*e₂))
++          ((PE.one + -((e₂*(e₂*e₂))*w₀)) + (e₂ + PE.one)) = true := by decide +kernel
++      have he : ((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*(𝟙 + -ffGapAdjacent b) + -((𝟙+𝟙)*(𝟙+𝟙)) =
++          (𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b)) + ((𝟙+𝟙) + 𝟙) :=
++        polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++      rw [he]
++      exact c109_q_add_nonneg h8 (c109_q_add_nonneg hm1 (TOField.le_of_lt TOField.zero_lt_one))
++    · apply TOField.le_of_sub_nonneg
++      have hc : polyCheck ((e₂*e₂)*(PE.one + -(w₀ + w₀)) + -(e₂ + PE.one))
++          (PE.one + -((e₂*(e₂*e₂))*w₀)) = true := by decide +kernel
++      have he : ((𝟙+𝟙)*(𝟙+𝟙))*(𝟙 + -(ffGapAdjacent b + ffGapAdjacent b)) + -((𝟙+𝟙) + 𝟙) =
++          𝟙 + -(((𝟙+𝟙)*((𝟙+𝟙)*(𝟙+𝟙)))*ffGapAdjacent b) :=
++        polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc
++      rw [he]
++      exact h8
++  · -- D ≤ 16 t²
++    rw [hD]
++    exact c109_D_upper_aux _ _ _ (c109T b) (𝟙 + -c109T b) hlam ht h1t hA1 hB0 hB1 hC0 hC1
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/C109Feeder.lean b/PHASE_III/Phase3_0212/C109Feeder.lean
+new file mode 100644
+index 0000000..95de38f
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C109Feeder.lean
+@@ -0,0 +1,269 @@
++import Phase3_0201.FoilProtectedFeeder
++import Phase3_0201.FoilProtectedOverlap
++-- CL-109 (claim fb38b75102774816984d44a31b4065e0): accepted candidate C109Feeder.lean, body verbatim; integrated as native module Phase3_0212.C109Feeder.
++
++/-!
++# CL-109 (Paper E, EW-PH4), part A: the actual protected phase feeder on a general chart
++
++`F = W ∘ M`: the actual protected feeder `ffFoilProtectedFeeder g b c` followed by the actual
++protected rounds `ffDRPProtectedRounds p g f` at the successor horizon `s n`, on a binary lateral
++site (`g.arity = 0`), applied to the actual adjacent foil chart `C(x,y)`.
++
++* `c109_feeder_pair_left/right`: the packet reads are `x + y` and `x − y`;
++* `c109_feeder_total`: the full energy is `x² + y²`;
++* `c109_feeder_stored`: the stored vector is exactly `ffDRPStored p g ((x+y)/2) ((x−y)/2) j` at
++  the actual common age `j = s (s (ffDRPProtectedAge n))`, for every horizon `n` (persistence),
++  proved from a zero-energy difference (no feeder linearity needed);
++* `c109_feeder_register_energies`: register energies `(x+y)²/2` and `(x−y)²/2`, summing to
++  `x² + y²` (`c109_feeder_register_complete`);
++* `c109_feeder_zero_state`, `c109_feeder_mirror_left/right`: zero input stores zero; the mirror
++  inputs `y = x` and `y = −x` leave the other register exactly dark;
++* `c109_feeder_quarter_average`: the four quarter-phase inputs give each register exactly half
++  of the total energy on average (no exclusive record from phase averaging).
++
++The feeder is a prescribed operation; no autonomous trigger is claimed.
++-/
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "F" => TreeR QStar
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "E" => omegaHaarCompletion_energy
++
++/-- The fed and protected state of the chart input `C(x,y)` at horizon `s n`. -/
++def c109State (g : FFLateralSite) (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    H (ffFoilFeederAnchor g) :=
++  ffDRPProtectedRounds (ffFoilFeederAnchor g) g f
++    (ffFoilProtectedFeeder g b c (ffFoilAdjacentChart (ffFoilFeederAnchor g) b c x y)) (s n)
++
++/-- The half `1/2` as a native real. -/
++def c109Half : F := ofQ (inv (𝟙 + 𝟙 : QStar))
++
++theorem c109_half_double : c109Half + c109Half = 𝟙 := by
++  unfold c109Half
++  have h2 : (𝟙 + 𝟙 : QStar) ≠ 𝟘 := ne_zero_of_pos (lt_trans zero_lt_one (lt_add_of_pos_right zero_lt_one))
++  rw [← ofQ_add, ← one_mul (inv (𝟙 + 𝟙 : QStar)), ← right_distrib, mul_inv_cancel' h2]
++  rfl
++
++private theorem c109_pair_side (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) (side : Bool) :
++    B (ffFoilFeederAnchor g) (c109State g b f n c x y)
++      (ffDRPRegisterPacket (ffFoilFeederAnchor g) g side (s (s (ffDRPProtectedAge n)))) =
++        x + (if side then -y else y) := by
++  unfold c109State
++  rw [← ff_foil_feeder_protected g h b f n c side]
++  rw [ff_foil_record_rounds_pair _ g h f (s n),
++    ff_foil_feeder_isometry,ffFoilFeederMirror,ff_foil_adjacent_chart_pair]
++  cases side <;> simp only [ite_true,ite_false,Bool.false_eq_true,mul_one,mul_neg]
++
++theorem c109_feeder_pair_left (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    B (ffFoilFeederAnchor g) (c109State g b f n c x y)
++      (ffDRPRegisterPacket (ffFoilFeederAnchor g) g false (s (s (ffDRPProtectedAge n)))) = x + y :=
++  c109_pair_side g h b f n c x y false
++
++theorem c109_feeder_pair_right (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    B (ffFoilFeederAnchor g) (c109State g b f n c x y)
++      (ffDRPRegisterPacket (ffFoilFeederAnchor g) g true (s (s (ffDRPProtectedAge n)))) = x + -y :=
++  c109_pair_side g h b f n c x y true
++
++theorem c109_feeder_total (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    B (ffFoilFeederAnchor g) (c109State g b f n c x y) (c109State g b f n c x y) = x*x+y*y := by
++  unfold c109State
++  rw [ff_foil_record_rounds_pair _ g h f (s n),ff_foil_feeder_isometry,
++    ff_foil_adjacent_chart_pair]
++
++/-- The actual register packets are the fed mirror states. -/
++private theorem c109_packet_state (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (side : Bool) :
++    ffDRPRegisterPacket (ffFoilFeederAnchor g) g side (s (s (ffDRPProtectedAge n))) =
++      c109State g b f n c 𝟙 (if side then -𝟙 else 𝟙) :=
++  (ff_foil_feeder_protected g h b f n c side).symm
++
++private theorem c109_packet_pair (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (side side' : Bool) :
++    B (ffFoilFeederAnchor g)
++      (ffDRPRegisterPacket (ffFoilFeederAnchor g) g side (s (s (ffDRPProtectedAge n))))
++      (ffDRPRegisterPacket (ffFoilFeederAnchor g) g side' (s (s (ffDRPProtectedAge n)))) =
++        (𝟙 : F) + (if side' then -(if side then -𝟙 else 𝟙) else (if side then -𝟙 else 𝟙)) := by
++  rw [c109_packet_state g h b f n c side]
++  exact c109_pair_side g h b f n c _ _ side'
++
++/-- Zero energy of a difference forces equality (tail of `omegaHaarCompletion_pair_ext`). -/
++private theorem c109_eq_of_diff_zero (p : OmegaNode TreeN.zero) (A C : H p)
++    (hz : B p (omegaHaarCompletion_difference p A C) (omegaHaarCompletion_difference p A C) = 𝟘) :
++    A = C := by
++  have hed := (omegaHaarCompletion_pair_self_zero p _).mp hz
++  apply omegaHaarNamedEnergyCompletion_pinned_injective p
++  apply omegaPinnedReal_ext
++  intro v
++  have hv := congrArg (fun U : OmegaPinnedRealEnergyCarrier p => U.potential v) hed
++  change (omegaHaarNamedEnergyCompletion_pinned p (omegaHaarCompletion_difference p A C)).potential v = 𝟘 at hv
++  rw [omegaHaarCompletion_difference_pinned] at hv
++  dsimp only at hv
++  have he := congrArg (fun t : F => t + (omegaHaarNamedEnergyCompletion_pinned p C).potential v) hv
++  change ((omegaHaarNamedEnergyCompletion_pinned p A).potential v +
++    -(omegaHaarNamedEnergyCompletion_pinned p C).potential v) +
++    (omegaHaarNamedEnergyCompletion_pinned p C).potential v =
++      𝟘 + (omegaHaarNamedEnergyCompletion_pinned p C).potential v at he
++  rw [LocalStar.sub_add_cancel',zero_add] at he
++  exact he
++
++private theorem c109_stored_poly (x y h : F) :
++    x*x+y*y + -(((x+y)*h)*(x+y) + ((x+ -y)*h)*(x+ -y)) +
++      -(((x+y)*h)*(x+y + -(((x+y)*h)*(𝟙+𝟙) + ((x+ -y)*h)*𝟘)) +
++        ((x+ -y)*h)*(x+ -y + -(((x+y)*h)*𝟘 + ((x+ -y)*h)*(𝟙+𝟙)))) =
++      (x*x+y*y)*((𝟙+ -(h+h))*(𝟙+ -(h+h))) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  let ph := PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++  have hc : polyCheck (px*px+py*py + -(((px+py)*ph)*(px+py) + ((px+ -py)*ph)*(px+ -py)) +
++      -(((px+py)*ph)*(px+py + -(((px+py)*ph)*(PE.one+PE.one) + ((px+ -py)*ph)*PE.zero)) +
++        ((px+ -py)*ph)*(px+ -py + -(((px+py)*ph)*PE.zero + ((px+ -py)*ph)*(PE.one+PE.one)))))
++      ((px*px+py*py)*((PE.one+ -(ph+ph))*(PE.one+ -(ph+ph)))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y,h]) hc
++
++/-- **Stored vector**: the fed state is exactly the protected record with coefficients
++`(x+y)/2` (left packet) and `(x−y)/2` (right packet), at every horizon. -/
++theorem c109_feeder_stored (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    c109State g b f n c x y =
++      ffDRPStored (ffFoilFeederAnchor g) g ((x+y)*c109Half) ((x+ -y)*c109Half)
++        (s (s (ffDRPProtectedAge n))) := by
++  let p := ffFoilFeederAnchor g
++  let j := s (s (ffDRPProtectedAge n))
++  let V := c109State g b f n c x y
++  let L := ffDRPRegisterPacket p g false j
++  let R := ffDRPRegisterPacket p g true j
++  let a := (x+y)*c109Half
++  let d := (x+ -y)*c109Half
++  apply c109_eq_of_diff_zero p V (ffDRPStored p g a d j)
++  have hVV : B p V V = x*x+y*y := c109_feeder_total g h b f n c x y
++  have hVL : B p V L = x+y := c109_feeder_pair_left g h b f n c x y
++  have hVR : B p V R = x+ -y := c109_feeder_pair_right g h b f n c x y
++  have hLL : B p L L = 𝟙+𝟙 := by
++    have hh := c109_packet_pair g h b f n c false false
++    simp only [ite_false,Bool.false_eq_true] at hh
++    exact hh
++  have hLR : B p L R = 𝟘 := by
++    have hh := c109_packet_pair g h b f n c false true
++    simp only [ite_true,ite_false,Bool.false_eq_true] at hh
++    rw [hh,add_neg_cancel]
++  have hRR : B p R R = 𝟙+𝟙 := by
++    have hh := c109_packet_pair g h b f n c true true
++    simp only [ite_true] at hh
++    rw [hh,neg_neg]
++  have hRL : B p R L = 𝟘 := by rw [omegaHaarCompletion_pair_comm,hLR]
++  have hLV : B p L V = x+y := by rw [omegaHaarCompletion_pair_comm,hVL]
++  have hRV : B p R V = x+ -y := by rw [omegaHaarCompletion_pair_comm,hVR]
++  change B p (omegaHaarCompletion_add p V (omegaHaarCompletion_neg p
++      (omegaHaarCompletion_add p (omegaHaarCompletion_scale p a L) (omegaHaarCompletion_scale p d R))))
++    (omegaHaarCompletion_add p V (omegaHaarCompletion_neg p
++      (omegaHaarCompletion_add p (omegaHaarCompletion_scale p a L) (omegaHaarCompletion_scale p d R)))) = 𝟘
++  simp only [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_neg_left,omegaHaarCompletion_pair_neg_right,
++    omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++    hVV,hVL,hVR,hLL,hLR,hRR,hRL,hLV,hRV]
++  exact (c109_stored_poly x y c109Half).trans
++    (by rw [c109_half_double,add_neg_cancel,mul_zero,mul_zero])
++
++private theorem c109_energy_poly (u h : F) (hh : h+h = 𝟙) :
++    (u*h)*(u*h)*(𝟙+𝟙) = (u*u)*h := by
++  have e : (u*h)*(u*h)*(𝟙+𝟙) = (u*u)*(h*(h+h)) := by
++    let pu := PE.var TreeN.zero
++    let ph := PE.var (TreeN.succ TreeN.zero)
++    have hc : polyCheck ((pu*ph)*(pu*ph)*(PE.one+PE.one)) ((pu*pu)*(ph*(ph+ph))) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [u,h]) hc
++  rw [e,hh,mul_one]
++
++/-- **Register energies** `(x+y)²/2` and `(x−y)²/2` at every horizon. -/
++theorem c109_feeder_register_energies (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g false) (c109State g b f n c x y)) = ((x+y)*(x+y))*c109Half ∧
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g true) (c109State g b f n c x y)) = ((x+ -y)*(x+ -y))*c109Half := by
++  rw [c109_feeder_stored g h b f n c x y]
++  obtain ⟨hl,hr⟩ := ff_drp_protected_fixed_energy (ffFoilFeederAnchor g) g
++    ((x+y)*c109Half) ((x+ -y)*c109Half) (s (s (ffDRPProtectedAge n)))
++  rw [hl,hr,c109_energy_poly _ _ c109_half_double,c109_energy_poly _ _ c109_half_double]
++  exact ⟨rfl,rfl⟩
++
++private theorem c109_complete_poly (x y h : F) :
++    ((x+y)*(x+y))*h+((x+ -y)*(x+ -y))*h = (x*x+y*y)*(h+h) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  let ph := PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++  have hc : polyCheck (((px+py)*(px+py))*ph+((px+ -py)*(px+ -py))*ph) ((px*px+py*py)*(ph+ph)) = true := by
++    decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y,h]) hc
++
++/-- **Completeness**: the two register energies exhaust the input energy. -/
++theorem c109_feeder_register_complete (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g false) (c109State g b f n c x y)) +
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g true) (c109State g b f n c x y)) = x*x+y*y := by
++  obtain ⟨hl,hr⟩ := c109_feeder_register_energies g h b f n c x y
++  rw [hl,hr,c109_complete_poly,c109_half_double,mul_one]
++
++/-- The zero input stores the zero record. -/
++theorem c109_feeder_zero_state (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) :
++    c109State g b f n c 𝟘 𝟘 =
++      ffDRPStored (ffFoilFeederAnchor g) g 𝟘 𝟘 (s (s (ffDRPProtectedAge n))) := by
++  rw [c109_feeder_stored g h b f n c,add_zero,neg_zero,add_zero,zero_mul]
++
++/-- The mirror input `y = x` leaves the right register exactly dark. -/
++theorem c109_feeder_mirror_left (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x : F) :
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g true) (c109State g b f n c x x)) = 𝟘 := by
++  rw [(c109_feeder_register_energies g h b f n c x x).2,add_neg_cancel,mul_zero,zero_mul]
++
++/-- The mirror input `y = −x` leaves the left register exactly dark. -/
++theorem c109_feeder_mirror_right (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x : F) :
++    E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g false) (c109State g b f n c x (-x))) = 𝟘 := by
++  rw [(c109_feeder_register_energies g h b f n c x (-x)).1,add_neg_cancel,mul_zero,zero_mul]
++
++private theorem c109_quarter_poly (x y h : F) :
++    (((x+y)*(x+y))*h+(((-y)+x)*((-y)+x))*h)+((((-x)+(-y))*((-x)+(-y)))*h+((y+(-x))*(y+(-x)))*h) =
++      ((x*x+y*y)+(x*x+y*y))*(h+h) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  let ph := PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++  have hc : polyCheck ((((px+py)*(px+py))*ph+(((-py)+px)*((-py)+px))*ph)+((((-px)+(-py))*((-px)+(-py)))*ph+((py+(-px))*(py+(-px)))*ph))
++      (((px*px+py*py)+(px*px+py*py))*(ph+ph)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y,h]) hc
++
++/-- **Quarter-phase average**: over the four quarter turns `(x,y), (−y,x), (−x,−y), (y,−x)` of
++the input chart, the left register energies sum to `2(x²+y²)`, i.e. average exactly half of the
++total input energy `x²+y²` (the same holds for the right register by `c109_feeder_register_complete`). -/
++theorem c109_feeder_quarter_average (g : FFLateralSite) (h : g.arity = o)
++    (b f n : TreeN) (c : Child (r248Arity b)) (x y : F) :
++    let p := ffFoilFeederAnchor g
++    let cut := ffDRPRegisterCut g false
++    (E p (omegaHaarCompletion_reminimize p cut (c109State g b f n c x y)) +
++      E p (omegaHaarCompletion_reminimize p cut (c109State g b f n c (-y) x))) +
++    (E p (omegaHaarCompletion_reminimize p cut (c109State g b f n c (-x) (-y))) +
++      E p (omegaHaarCompletion_reminimize p cut (c109State g b f n c y (-x)))) =
++        (x*x+y*y)+(x*x+y*y) := by
++  dsimp only
++  rw [(c109_feeder_register_energies g h b f n c x y).1,
++    (c109_feeder_register_energies g h b f n c (-y) x).1,
++    (c109_feeder_register_energies g h b f n c (-x) (-y)).1,
++    (c109_feeder_register_energies g h b f n c y (-x)).1,
++    c109_quarter_poly,c109_half_double,mul_one]
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/C109Main.lean b/PHASE_III/Phase3_0212/C109Main.lean
+new file mode 100644
+index 0000000..183d762
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C109Main.lean
+@@ -0,0 +1,305 @@
++import Phase3_0212.C109Clock
++-- CL-109 (claim fb38b75102774816984d44a31b4065e0): accepted candidate C109Main.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.C109Main.
++
++/-!
++# CL-109 (Paper E, EW-PH4), part C binding: the actual doubled clock
++
++Binds the generic doubled clock (`c109_generic_clock`) to the actual adjacent foil rotation:
++the doubled tick is `Q = q·q` with `q = ffFoilAdjacentCoord b`; `2n` actual ticks are `n` doubled
++ticks (`c109_dbl_powers`); the uncrossed test is the rational inequality `2 r² > 1` on the actual
++rational trace (`c109Uncrossed`), whose sign is the sign of `x² − y²` (part B).
++
++`c109_doubled_clock`: for every arity `P = b + 2 ≥ 2` there is a first failure index `k + 1 ≤ P`
++of the rational test; the actual chart axis after `2(k+1)` actual ticks, fed and protected,
++stores a left (wrong) register energy `≤ D` and a right register energy `≥ 1 − D`, where
++`D = 1 − C² ≤ 16/P²` (`c109_rational_bounds`).
++-/
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "F" => TreeR QStar
++local notation "E" => omegaHaarCompletion_energy
++
++/-- `2n`. -/
++def c109Dbl : TreeN → TreeN
++  | [] => []
++  | _ :: n => s (s (c109Dbl n))
++
++/-- The actual doubled foil tick. -/
++def c109Q (b : TreeN) : r173RotationCoord :=
++  r173RotationMul (ffFoilAdjacentCoord b) (ffFoilAdjacentCoord b)
++
++/-- Rational trace value after `2n` actual ticks. -/
++def c109Rho (b n : TreeN) : QStar := (c109Trace (c109FirstCoord b) (c109Dbl n)).1
++
++/-- Rational uncrossed test `2 r² > 1` (the actual read is strictly closer to the axis than to
++the mirror). -/
++def c109Uncrossed (b n : TreeN) : Prop := 𝟙 < (c109Rho b n + c109Rho b n) * c109Rho b n
++
++/-- Half-step threshold `4λ(1−λ) = (1 − C)/2` (`= sin²(2 arcsin √λ) ≤ 4 arcsin²√λ`). -/
++def c109H (b : TreeN) : QStar := ((𝟙+𝟙)*(𝟙+𝟙))*(ffGapAdjacent b*(𝟙 + -ffGapAdjacent b))
++
++theorem c109_dbl_powers (b n : TreeN) :
++    r240Powers (ffFoilAdjacentCoord b) (c109Dbl n) = r240Powers (c109Q b) n := by
++  induction n with
++  | nil => rfl
++  | cons d n ih =>
++    cases d
++    change r173RotationMul (ffFoilAdjacentCoord b) (r173RotationMul (ffFoilAdjacentCoord b)
++      (r240Powers (ffFoilAdjacentCoord b) (c109Dbl n))) = r173RotationMul (c109Q b) (r240Powers (c109Q b) n)
++    rw [← r173Rotation_mul_assoc, ih]
++    rfl
++
++theorem c109_coord_second_nonneg (b : TreeN) (c : Child (r248Arity b)) :
++    (𝟘 : F) ≤ (ffFoilAdjacentCoord b).2 := by
++  have h := p3cy_adjacent_angle_strict b c
++  change (𝟘 : QStar) < ffGapAdjacent b ∧ ffGapAdjacent b < 𝟙 at h
++  have hl : (𝟘 : F) ≤ ofQ (ffGapAdjacent b) := by
++    rw [← ofQ_zero]; exact ofQ_le_ofQ (TOField.le_of_lt h.1)
++  have hm : (𝟘 : F) ≤ 𝟙 + -ofQ (ffGapAdjacent b) := by
++    rw [← ofQ_one, ← ofQ_neg, ← ofQ_add, ← ofQ_zero]
++    apply ofQ_le_ofQ
++    exact TOField.sub_nonneg_of_le (TOField.le_of_lt h.2)
++  change (𝟘 : F) ≤ omegaRealTwo*(ffFoilAdjacentNormalizer b*((𝟙 + -ofQ (ffGapAdjacent b))*ofQ (ffGapAdjacent b)))
++  unfold ffFoilAdjacentNormalizer
++  exact c109_mul_nonneg omegaRealTwo_nonneg (c109_mul_nonneg (r84C_sqrtR_nonneg _) (c109_mul_nonneg hm hl))
++
++private theorem c109_Q1_poly (u v : F) (h : v*v = 𝟙 + -(u*u)) : u*u + -(v*v) = (u+u)*u + -𝟙 := by
++  rw [h]
++  have hc : polyCheck (PE.var o*PE.var o + -(PE.one + -(PE.var o*PE.var o)))
++      ((PE.var o + PE.var o)*PE.var o + -PE.one) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [u]) hc
++
++private theorem c109_Q2_poly (u v : F) : -(v*u + u*v) = (v + v)*(-u) := by
++  have hc : polyCheck (-(PE.var (s o)*PE.var o + PE.var o*PE.var (s o)))
++      ((PE.var (s o) + PE.var (s o))*(-PE.var o)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [u,v]) hc
++
++theorem c109_Q_data (b : TreeN) (c : Child (r248Arity b)) :
++    (c109Q b).1 = ofQ (c109C b) ∧ (𝟘 : F) ≤ -(c109Q b).2 ∧ r173RotationUnit (c109Q b) ∧
++      (c109Q b).2 * (c109Q b).2 = ofQ (c109D b) := by
++  have hq := c109_coord_unit b c
++  have hu : r173RotationUnit (c109Q b) := r173Rotation_mul_unit _ _ hq hq
++  have hq' : (ffFoilAdjacentCoord b).1*(ffFoilAdjacentCoord b).1 +
++      (ffFoilAdjacentCoord b).2*(ffFoilAdjacentCoord b).2 = 𝟙 := hq
++  have hq2 : (ffFoilAdjacentCoord b).2*(ffFoilAdjacentCoord b).2 =
++      𝟙 + -((ffFoilAdjacentCoord b).1*(ffFoilAdjacentCoord b).1) := by
++    rw [← hq', c109_add_neg_cancel_left]
++  have h1 : (c109Q b).1 = ofQ (c109C b) := by
++    change (ffFoilAdjacentCoord b).1*(ffFoilAdjacentCoord b).1 +
++      -((ffFoilAdjacentCoord b).2*(ffFoilAdjacentCoord b).2) = _
++    rw [c109_Q1_poly _ _ hq2]
++    unfold c109C
++    rw [ofQ_add, ofQ_mul, ofQ_add, ofQ_neg, ofQ_one, ← c109_coord_first]
++  refine ⟨h1, ?_, hu, ?_⟩
++  · change (𝟘 : F) ≤ -((ffFoilAdjacentCoord b).2*(ffFoilAdjacentCoord b).1 +
++      (ffFoilAdjacentCoord b).1*(ffFoilAdjacentCoord b).2)
++    rw [c109_Q2_poly, c109_coord_first, ← ofQ_neg]
++    have hs := c109_coord_second_nonneg b c
++    have ha : (𝟘 : F) ≤ ofQ (-c109FirstCoord b) := by
++      rw [← ofQ_zero]; exact ofQ_le_ofQ (c109_rational_bounds b).2.1
++    exact c109_mul_nonneg (c109_add_nonneg hs hs) ha
++  · have hu' : (c109Q b).1*(c109Q b).1 + (c109Q b).2*(c109Q b).2 = 𝟙 := hu
++    rw [← c109_add_neg_cancel_left ((c109Q b).1*(c109Q b).1) ((c109Q b).2*(c109Q b).2), hu', h1]
++    unfold c109D
++    rw [ofQ_add, ofQ_one, ofQ_neg, ofQ_mul]
++
++private theorem c109_sq_split (p σ : F) : (p*(-σ))*(p*(-σ)) = (p*p)*(σ*σ) := by
++  have hc : polyCheck ((PE.var o*(-PE.var (s o)))*(PE.var o*(-PE.var (s o))))
++      ((PE.var o*PE.var o)*(PE.var (s o)*PE.var (s o))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [p,σ]) hc
++
++private theorem c109_diff_sq (X : F) : (X + -𝟙)*(X + 𝟙) = X*X + -𝟙 := by
++  have hc : polyCheck ((PE.var o + -PE.one)*(PE.var o + PE.one)) (PE.var o*PE.var o + -PE.one) = true := by
++    decide +kernel
++  exact polyCheck_sound (ρ := lookup [X]) hc
++
++/-- `P·(−σ) > 1`: the doubled tick sweeps more than `1/P` per step. -/
++theorem c109_sweep (b : TreeN) (c : Child (r248Arity b)) :
++    𝟙 < ofQ (natCast (r248Arity b)) * -(c109Q b).2 := by
++  obtain ⟨_, hσ, _, hσσ⟩ := c109_Q_data b c
++  have hp : (𝟘 : F) ≤ ofQ (natCast (K := QStar) (r248Arity b)) := by
++    rw [← ofQ_zero]; exact ofQ_le_ofQ (natCast_nonneg _)
++  have hX : (𝟘 : F) ≤ ofQ (natCast (r248Arity b)) * -(c109Q b).2 := c109_mul_nonneg hp hσ
++  have hXX : (𝟙 : F) < (ofQ (natCast (r248Arity b)) * -(c109Q b).2) * (ofQ (natCast (r248Arity b)) * -(c109Q b).2) := by
++    rw [c109_sq_split, hσσ, ← ofQ_mul, ← ofQ_mul, ← ofQ_one]
++    exact ofQ_lt_ofQ (c109_rational_bounds b).2.2.1
++  have hpos : (𝟘 : F) < (ofQ (natCast (r248Arity b)) * -(c109Q b).2 + -𝟙) *
++      (ofQ (natCast (r248Arity b)) * -(c109Q b).2 + 𝟙) := by
++    rw [c109_diff_sq]
++    have h1 := TreeR.add_lt_add_right (-𝟙) hXX
++    rwa [add_neg_cancel] at h1
++  have hX1 : (𝟘 : F) < ofQ (natCast (r248Arity b)) * -(c109Q b).2 + 𝟙 := by
++    have h1 := TreeR.add_le_add_right (𝟙 : F) hX
++    rw [zero_add] at h1
++    exact TreeR.lt_of_lt_of_le TreeR.zero_lt_one h1
++  have h2 := c109_pos_of_mul_pos hX1 hpos
++  have h3 := TreeR.add_lt_add_right (𝟙 : F) h2
++  rwa [zero_add, add_assoc, neg_add_cancel, add_zero] at h3
++
++theorem c109_test_sign (b : TreeN) (c : Child (r248Arity b)) (n : TreeN) :
++    (c109Uncrossed b n → (𝟘 : F) <
++      (r240Powers (c109Q b) n).1*(r240Powers (c109Q b) n).1 + -((r240Powers (c109Q b) n).2*(r240Powers (c109Q b) n).2)) ∧
++    (¬ c109Uncrossed b n →
++      (r240Powers (c109Q b) n).1*(r240Powers (c109Q b) n).1 + -((r240Powers (c109Q b) n).2*(r240Powers (c109Q b) n).2) < 𝟘) := by
++  obtain ⟨h1, h2⟩ := c109_mirror_defect_rational b c (c109Dbl n)
++  rw [c109_dbl_powers] at h1
++  rw [h1]
++  constructor
++  · intro ht
++    rw [← ofQ_zero]
++    apply ofQ_lt_ofQ
++    have h3 := TOField.add_lt_add_right (-𝟙) ht
++    rwa [add_neg_cancel] at h3
++  · intro ht
++    rw [← ofQ_zero]
++    apply ofQ_lt_ofQ
++    apply TOField.lt_of_le_of_ne _ h2
++    have h3 := TOField.add_le_add_right (-𝟙) (TOField.le_of_not_lt ht)
++    rwa [add_neg_cancel] at h3
++
++/-- **Actual doubled clock (CL-109 part C).** -/
++theorem c109_doubled_clock (g : FFLateralSite) (h : g.arity = o) (b f m : TreeN)
++    (c : Child (r248Arity b)) :
++    ∃ k, TreeN.PathLE (s k) (r248Arity b) ∧ c109All (c109Uncrossed b) k ∧
++      ¬ c109Uncrossed b (s k) ∧
++      let p := ffFoilFeederAnchor g
++      let z := r240Powers (ffFoilAdjacentCoord b) (c109Dbl (s k))
++      omegaHaarCompletion_responseIterate p (r249Base p b) (r249Deep p b (s b) [c]) (c109Dbl (s k))
++          (ffFoilAdjacentChart p b c 𝟙 𝟘) = ffFoilAdjacentChart p b c z.1 z.2 ∧
++      E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g false) (c109State g b f m c z.1 z.2))
++        ≤ ofQ (c109D b) ∧
++      ofQ (𝟙 + -c109D b) ≤
++        E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g true) (c109State g b f m c z.1 z.2)) ∧
++      let z₀ := r240Powers (ffFoilAdjacentCoord b) (c109Dbl k)
++      omegaHaarCompletion_responseIterate p (r249Base p b) (r249Deep p b (s b) [c]) (c109Dbl k)
++          (ffFoilAdjacentChart p b c 𝟙 𝟘) = ffFoilAdjacentChart p b c z₀.1 z₀.2 ∧
++      ¬ (ofQ (c109H b) <
++          E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g false) (c109State g b f m c z₀.1 z₀.2)) ∧
++        ofQ (c109H b) <
++          E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g false) (c109State g b f m c z.1 z.2))) := by
++  obtain ⟨hQ1, hσ, hu, hσσ⟩ := c109_Q_data b c
++  have hc : (𝟘 : F) ≤ (c109Q b).1 := by
++    rw [hQ1, ← ofQ_zero]; exact ofQ_le_ofQ (c109_rational_bounds b).1
++  have hdec : ∀ n, c109Uncrossed b n ∨ ¬ c109Uncrossed b n := by
++    intro n
++    cases TOField.lt_or_le 𝟙 ((c109Rho b n + c109Rho b n) * c109Rho b n) with
++    | inl h1 => exact Or.inl h1
++    | inr h1 => exact Or.inr (TOField.not_lt_of_le h1)
++  have h0 : c109Uncrossed b o := by
++    change (𝟙 : QStar) < (𝟙 + 𝟙) * 𝟙
++    rw [mul_one]
++    exact TOField.lt_add_of_pos_right TOField.zero_lt_one
++  obtain ⟨k, hk, hA, hnt, hdn, hsq⟩ := c109_generic_clock (c109Q b) hc hσ hu (c109Uncrossed b)
++    (fun n => (c109_test_sign b c n).1) (fun n => (c109_test_sign b c n).2) hdec h0 (r248Arity b)
++    (c109_sweep b c)
++  refine ⟨k, hk, hA, hnt, ?_⟩
++  dsimp only
++  have hit := ff_foil_adjacent_actual_iterate (ffFoilFeederAnchor g) b c (c109Dbl (s k)) 𝟙 𝟘
++  dsimp only at hit
++  rw [show ((𝟙 : F),(𝟘 : F)) = r173RotationOne from rfl, r173Rotation_mul_one] at hit
++  rw [c109_dbl_powers] at hit ⊢
++  obtain ⟨hl, _⟩ := c109_feeder_register_energies g h b f m c
++    (r240Powers (c109Q b) (s k)).1 (r240Powers (c109Q b) (s k)).2
++  have hcomp := c109_feeder_register_complete g h b f m c
++    (r240Powers (c109Q b) (s k)).1 (r240Powers (c109Q b) (s k)).2
++  have hunit : (r240Powers (c109Q b) (s k)).1*(r240Powers (c109Q b) (s k)).1 +
++      (r240Powers (c109Q b) (s k)).2*(r240Powers (c109Q b) (s k)).2 = 𝟙 := c109_powers_unit _ hu (s k)
++  rw [hunit] at hcomp
++  have hEL : E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++      (ffDRPRegisterCut g false) (c109State g b f m c (r240Powers (c109Q b) (s k)).1
++        (r240Powers (c109Q b) (s k)).2)) ≤ ofQ (c109D b) := by
++    rw [hl, ← hσσ]
++    have h1 := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt c109_half_pos) hsq
++    have hh : c109Half * (((c109Q b).2*(c109Q b).2)*(𝟙 + 𝟙)) = (c109Q b).2*(c109Q b).2 := by
++      have hc2 : polyCheck (PE.var o*((PE.var (s o)*PE.var (s o))*(PE.one + PE.one)))
++          ((PE.var (s o)*PE.var (s o))*(PE.var o + PE.var o)) = true := by decide +kernel
++      have e : c109Half * (((c109Q b).2*(c109Q b).2)*(𝟙 + 𝟙)) =
++          ((c109Q b).2*(c109Q b).2)*(c109Half + c109Half) :=
++        polyCheck_sound (ρ := lookup [c109Half, (c109Q b).2]) hc2
++      rw [e, c109_half_double, mul_one]
++    rw [hh, mul_comm] at h1
++    exact h1
++  refine ⟨hit, hEL, ?_, ?_, ?_⟩
++  · apply c109_le_of_sub_nonneg
++    have hER : E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g true) (c109State g b f m c (r240Powers (c109Q b) (s k)).1
++          (r240Powers (c109Q b) (s k)).2)) = 𝟙 + -E (ffFoilFeederAnchor g)
++        (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++        (ffDRPRegisterCut g false) (c109State g b f m c (r240Powers (c109Q b) (s k)).1
++          (r240Powers (c109Q b) (s k)).2)) := by
++      have h2 := c109_add_neg_cancel_left
++        (E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++          (ffDRPRegisterCut g false) (c109State g b f m c (r240Powers (c109Q b) (s k)).1
++            (r240Powers (c109Q b) (s k)).2)))
++        (E (ffFoilFeederAnchor g) (omegaHaarCompletion_reminimize (ffFoilFeederAnchor g)
++          (ffDRPRegisterCut g true) (c109State g b f m c (r240Powers (c109Q b) (s k)).1
++            (r240Powers (c109Q b) (s k)).2)))
++      rw [hcomp] at h2
++      exact h2.symm
++    rw [hER, ofQ_add, ofQ_one, ofQ_neg]
++    have hc3 : ∀ u v : F, (𝟙 + -u) + -(𝟙 + -v) = v + -u := by
++      intro u v
++      have hc4 : polyCheck ((PE.one + -PE.var o) + -(PE.one + -PE.var (s o))) (PE.var (s o) + -PE.var o) = true := by
++        decide +kernel
++      exact polyCheck_sound (ρ := lookup [u,v]) hc4
++    rw [hc3]
++    exact c109_sub_nonneg_of_le hEL
++  · have hit0 := ff_foil_adjacent_actual_iterate (ffFoilFeederAnchor g) b c (c109Dbl k) 𝟙 𝟘
++    dsimp only at hit0
++    rw [show ((𝟙 : F),(𝟘 : F)) = r173RotationOne from rfl, r173Rotation_mul_one] at hit0
++    exact hit0
++  · rw [c109_dbl_powers]
++    intro ⟨n1, n2⟩
++    obtain ⟨hl0, _⟩ := c109_feeder_register_energies g h b f m c
++      (r240Powers (c109Q b) k).1 (r240Powers (c109Q b) k).2
++    rw [hl0] at n1
++    rw [hl] at n2
++    have hI := c109_inv_all (c109Q b) hc hσ hu (c109Uncrossed b) (fun n => (c109_test_sign b c n).1) k hA
++    have hd := c109_inv_open (c109Q b) (c109Uncrossed b) (fun n => (c109_test_sign b c n).1) k hI
++      (c109_all_last _ k hA)
++    have hun := c109_powers_unit _ hu k
++    change (r240Powers (c109Q b) k).1*(r240Powers (c109Q b) k).1 +
++      (r240Powers (c109Q b) k).2*(r240Powers (c109Q b) k).2 = 𝟙 at hun
++    have hcs : (c109Q b).1*(c109Q b).1 + (c109Q b).2*(c109Q b).2 = 𝟙 := hu
++    -- threshold conversion: (1+1)·H = 1 − C
++    have hHC : ofQ ((𝟙 + 𝟙)*c109H b) = 𝟙 + -(c109Q b).1 := by
++      rw [hQ1, ← ofQ_one, ← ofQ_neg, ← ofQ_add]
++      congr 1
++      unfold c109H c109C c109FirstCoord
++      have hc5 : polyCheck ((PE.one + PE.one)*(((PE.one + PE.one)*(PE.one + PE.one))*(PE.var o*(PE.one + -PE.var o))))
++          (PE.one + -((((PE.one + PE.one)*PE.var o + -PE.one) + ((PE.one + PE.one)*PE.var o + -PE.one))*
++            ((PE.one + PE.one)*PE.var o + -PE.one) + -PE.one)) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [ffGapAdjacent b]) hc5
++    have hm : (𝟘 : F) < 𝟙 + -(c109Q b).1 := by
++      rw [← hHC, ← ofQ_zero]
++      apply ofQ_lt_ofQ
++      have hlam := p3cy_adjacent_angle_strict b c
++      change (𝟘 : QStar) < ffGapAdjacent b ∧ ffGapAdjacent b < 𝟙 at hlam
++      have h1l : (𝟘 : QStar) < 𝟙 + -ffGapAdjacent b := by
++        have h3 := TOField.add_lt_add_right (-ffGapAdjacent b) hlam.2
++        rwa [add_neg_cancel] at h3
++      unfold c109H
++      exact TOField.mul_pos c109_two_pos (TOField.mul_pos (TOField.mul_pos c109_two_pos c109_two_pos)
++        (TOField.mul_pos hlam.1 h1l))
++    have hconv : ∀ u : F, ofQ (c109H b) < u * c109Half → 𝟙 + -(c109Q b).1 < u := by
++      intro u hu'
++      have h3 := TreeR.mul_lt_mul_of_pos_left (TreeR.lt_trans TreeR.zero_lt_one
++        (TreeR.lt_of_le_of_lt (TreeR.le_refl _) (by
++          have h4 := TreeR.add_lt_add_right (𝟙 : F) TreeR.zero_lt_one
++          rwa [zero_add] at h4))) hu'
++      have e1 : (𝟙 + 𝟙 : F) * ofQ (c109H b) = ofQ ((𝟙 + 𝟙)*c109H b) := by
++        rw [ofQ_mul, ofQ_add, ofQ_one]
++      have e2 : (𝟙 + 𝟙 : F) * (u * c109Half) = u * (c109Half + c109Half) := by
++        have hc6 : polyCheck ((PE.one + PE.one)*(PE.var o*PE.var (s o))) (PE.var o*(PE.var (s o) + PE.var (s o))) = true := by
++          decide +kernel
++        exact polyCheck_sound (ρ := lookup [u, c109Half]) hc6
++      rw [e1, e2, c109_half_double, mul_one, hHC] at h3
++      exact h3
++    exact c109_nearest_generic (c109Q b).1 (c109Q b).2 _ _ hcs hun hd hdn hm ⟨hconv _ n1, hconv _ n2⟩
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0212/C109Trace.lean b/PHASE_III/Phase3_0212/C109Trace.lean
+new file mode 100644
+index 0000000..8cb85a3
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/C109Trace.lean
+@@ -0,0 +1,226 @@
++import Phase3_0212.C109Feeder
++import Phase3_0200.FoilNativeFlow
++import Phase3_0137.TwoNonSquare
++-- CL-109 (claim fb38b75102774816984d44a31b4065e0): accepted candidate C109Trace.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.C109Trace.
++
++/-!
++# CL-109 (Paper E, EW-PH4), part B: no finite exact mirror hit from the chart axis
++
++For the actual adjacent foil rotation `q = ffFoilAdjacentCoord b` (scalar arity `P = b + 2`,
++`λ = ffGapAdjacent b = (P−1)/P³`, first coordinate `q.1 = 2λ − 1`):
++
++* `c109_power_first_rec`: the first coordinates of the actual powers satisfy
++  `x_{n+2} = 2 q.1 x_{n+1} − x_n` (unit `q`);
++* `c109_power_first_rational`: every power has a rational first coordinate `c109Trace … n`;
++* `c109_mirror_defect_rational`: `x_n² − y_n² = 2 r_n² − 1` with `r_n` rational, and this rational
++  number is nonzero, because `(2 r_n)² = 2` is impossible (`p3ep_two_not_square`, the native
++  irrationality of `√2`); hence `x_n² ≠ y_n²` and `x_n² − y_n²` is apart from zero, for every
++  finite `n` and every arity, including `n = 0`;
++* `c109_axis_fed_records_both_lit`: evolving the actual chart axis `C(1,0)` by `n` actual foil
++  ticks and then applying the protected feeder gives two register energies whose product is
++  strictly positive, so both registers are apart from zero: no finite exact exclusive record.
++
++This replaces the registered route (coprime integer trace recurrence and the eighth-power return)
++by the existing native non-squareness of 2; no Bézout witness or parity split is needed.
++Initial mirror inputs and the zero input are handled in part A (`c109_feeder_mirror_left/right`,
++`c109_feeder_zero_state`).
++-/
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open PolyId
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "F" => TreeR QStar
++local notation "E" => omegaHaarCompletion_energy
++
++/-- The rational first coordinate `2λ − 1` of the actual adjacent foil rotation. -/
++def c109FirstCoord (b : TreeN) : QStar := (𝟙+𝟙)*ffGapAdjacent b + -𝟙
++
++/-- Rational trace pair `(r_n, r_{n+1})` for the recurrence `r_{n+2} = 2c r_{n+1} − r_n`. -/
++def c109TraceStep (c : QStar) (p : QStar × QStar) : QStar × QStar := (p.2, (c+c)*p.2 + -p.1)
++
++def c109Trace (c : QStar) (n : TreeN) : QStar × QStar :=
++  UnaryPath.iterate (c109TraceStep c) n (𝟙, c)
++
++theorem c109_coord_first (b : TreeN) :
++    (ffFoilAdjacentCoord b).1 = ofQ (c109FirstCoord b) := by
++  change omegaRealTwo*ofQ (ffGapAdjacent b) + -𝟙 = _
++  unfold c109FirstCoord omegaRealTwo
++  rw [ofQ_add,ofQ_mul,ofQ_neg,ofQ_add,ofQ_one]
++
++theorem c109_coord_unit (b : TreeN) (c : Child (r248Arity b)) :
++    r173RotationUnit (ffFoilAdjacentCoord b) :=
++  r240_mode_coord_unit _ _ (ff_foil_adjacent_normalizes b c)
++
++private theorem c109_rec_poly (a b x y : F) :
++    a*(a*x + -(b*y)) + -(b*(b*x + a*y)) = (a+a)*(a*x + -(b*y)) + -((a*a+b*b)*x) := by
++  let pa := PE.var TreeN.zero
++  let pb := PE.var (TreeN.succ TreeN.zero)
++  let px := PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++  let py := PE.var (TreeN.succ (TreeN.succ (TreeN.succ TreeN.zero)))
++  have hc : polyCheck (pa*(pa*px + -(pb*py)) + -(pb*(pb*px + pa*py)))
++      ((pa+pa)*(pa*px + -(pb*py)) + -((pa*pa+pb*pb)*px)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [a,b,x,y]) hc
++
++theorem c109_power_first_rec (q : r173RotationCoord) (hu : r173RotationUnit q) (n : TreeN) :
++    (r240Powers q (s (s n))).1 = (q.1+q.1)*(r240Powers q (s n)).1 + -(r240Powers q n).1 := by
++  change q.1*(q.1*(r240Powers q n).1 + -(q.2*(r240Powers q n).2)) +
++      -(q.2*(q.2*(r240Powers q n).1 + q.1*(r240Powers q n).2)) = _
++  rw [c109_rec_poly]
++  change q.1*q.1+q.2*q.2 = 𝟙 at hu
++  rw [hu,one_mul]
++  rfl
++
++theorem c109_power_first_rational_pair (q : r173RotationCoord) (hu : r173RotationUnit q)
++    (c : QStar) (hc : q.1 = ofQ c) (n : TreeN) :
++    (r240Powers q n).1 = ofQ (c109Trace c n).1 ∧
++      (r240Powers q (s n)).1 = ofQ (c109Trace c n).2 := by
++  induction n with
++  | nil =>
++    refine ⟨rfl,?_⟩
++    show (r240Powers q TreeN.one).1 = ofQ c
++    rw [r240_power_one]
++    exact hc
++  | cons d n ih =>
++    cases d
++    refine ⟨ih.2,?_⟩
++    change (r240Powers q (s (s n))).1 = ofQ ((c+c)*(c109Trace c n).2 + -(c109Trace c n).1)
++    rw [c109_power_first_rec q hu n,ih.1,ih.2,hc,ofQ_add,ofQ_mul,ofQ_neg,ofQ_add]
++
++/-- Every actual foil power has a rational first coordinate. -/
++theorem c109_power_first_rational (b : TreeN) (c : Child (r248Arity b)) (n : TreeN) :
++    (r240Powers (ffFoilAdjacentCoord b) n).1 = ofQ (c109Trace (c109FirstCoord b) n).1 :=
++  (c109_power_first_rational_pair _ (c109_coord_unit b c) _ (c109_coord_first b) n).1
++
++private theorem c109_double_square_poly (x y : F) :
++    (x+x)*(x+x) = (x*x+y*y)+(x*x+y*y)+((x*x+ -(y*y))+(x*x+ -(y*y))) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  have hc : polyCheck ((px+px)*(px+px))
++      ((px*px+py*py)+(px*px+py*py)+((px*px+ -(py*py))+(px*px+ -(py*py)))) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y]) hc
++
++private theorem c109_defect_poly (x y : F) :
++    x*x + -(y*y) = (x+x)*x + -(x*x+y*y) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  have hc : polyCheck (px*px + -(py*py)) ((px+px)*px + -(px*px+py*py)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y]) hc
++
++private theorem c109_defect_square_poly (r : QStar) :
++    (r+r)*(r+r) = ((r+r)*r + -𝟙) + ((r+r)*r + -𝟙) + (𝟙+𝟙) := by
++  let pr := PE.var TreeN.zero
++  have hc : polyCheck ((pr+pr)*(pr+pr)) (((pr+pr)*pr + -PE.one) + ((pr+pr)*pr + -PE.one) + (PE.one+PE.one)) = true := by
++    decide +kernel
++  exact polyCheck_sound (ρ := lookup [r]) hc
++
++/-- **Mirror defect is a nonzero rational**: for every finite `n`, `x_n² − y_n² = 2 r_n² − 1`
++with `r_n` rational and `2 r_n² − 1 ≠ 0`. -/
++theorem c109_mirror_defect_rational (b : TreeN) (c : Child (r248Arity b)) (n : TreeN) :
++    let z := r240Powers (ffFoilAdjacentCoord b) n
++    let r := (c109Trace (c109FirstCoord b) n).1
++    z.1*z.1 + -(z.2*z.2) = ofQ ((r+r)*r + -𝟙) ∧ (r+r)*r + -𝟙 ≠ 𝟘 := by
++  dsimp only
++  have hz : r173RotationUnit (r240Powers (ffFoilAdjacentCoord b) n) := by
++    induction n with
++    | nil => exact r173Rotation_one_unit
++    | cons d n ih =>
++      cases d
++      exact r173Rotation_mul_unit _ _ (c109_coord_unit b c) ih
++  change (r240Powers (ffFoilAdjacentCoord b) n).1*(r240Powers (ffFoilAdjacentCoord b) n).1 +
++    (r240Powers (ffFoilAdjacentCoord b) n).2*(r240Powers (ffFoilAdjacentCoord b) n).2 = 𝟙 at hz
++  constructor
++  · rw [c109_defect_poly,hz,c109_power_first_rational b c n,← ofQ_add,← ofQ_mul,← ofQ_one,
++      ← ofQ_neg,← ofQ_add]
++  · intro he
++    apply LocalStar.FiveSq.p3ep_two_not_square ((c109Trace (c109FirstCoord b) n).1 +
++      (c109Trace (c109FirstCoord b) n).1)
++    rw [c109_defect_square_poly,he,add_zero,zero_add]
++
++/-- Consequently no finite exact mirror alignment `x_n² = y_n²`. -/
++theorem c109_no_finite_mirror (b : TreeN) (c : Child (r248Arity b)) (n : TreeN) :
++    let z := r240Powers (ffFoilAdjacentCoord b) n
++    z.1*z.1 ≠ z.2*z.2 := by
++  dsimp only
++  intro he
++  obtain ⟨h1,h2⟩ := c109_mirror_defect_rational b c n
++  rw [he,add_neg_cancel,← ofQ_zero] at h1
++  exact h2 (ofQ_injective h1).symm
++
++private theorem c109_rat_ne_zero_cases (e : QStar) (he : e ≠ 𝟘) : e < 𝟘 ∨ 𝟘 < e := by
++  cases TOField.lt_or_le e 𝟘 with
++  | inl h => exact Or.inl h
++  | inr h => exact Or.inr (TOField.lt_of_le_of_ne h (fun h' => he h'.symm))
++
++/-- The mirror defect is apart from zero (constructive strengthening). -/
++theorem c109_mirror_defect_apart (b : TreeN) (c : Child (r248Arity b)) (n : TreeN) :
++    let z := r240Powers (ffFoilAdjacentCoord b) n
++    RApart (z.1*z.1 + -(z.2*z.2)) 𝟘 := by
++  dsimp only
++  obtain ⟨h1,h2⟩ := c109_mirror_defect_rational b c n
++  rw [h1,← ofQ_zero]
++  cases c109_rat_ne_zero_cases _ h2 with
++  | inl h => exact Or.inl (ofQ_lt_ofQ h)
++  | inr h => exact Or.inr (ofQ_lt_ofQ h)
++
++private theorem c109_product_poly (x y h : F) :
++    (((x+y)*(x+y))*h)*(((x+ -y)*(x+ -y))*h) = ((x*x + -(y*y))*(x*x + -(y*y)))*(h*h) := by
++  let px := PE.var TreeN.zero
++  let py := PE.var (TreeN.succ TreeN.zero)
++  let ph := PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++  have hc : polyCheck ((((px+py)*(px+py))*ph)*(((px+ -py)*(px+ -py))*ph))
++      (((px*px + -(py*py))*(px*px + -(py*py)))*(ph*ph)) = true := by decide +kernel
++  exact polyCheck_sound (ρ := lookup [x,y,h]) hc
++
++theorem c109_half_pos : (𝟘 : F) < c109Half := by
++  unfold c109Half
++  rw [← ofQ_zero]
++  exact ofQ_lt_ofQ (TOField.inv_pos (lt_trans zero_lt_one (lt_add_of_pos_right zero_lt_one)))
++
++/-- **No finite exclusive record from the axis**: the actual axis chart `C(1,0)`, evolved by
++`n` actual adjacent foil ticks and then fed and protected (horizon `s m`), stores two register
++energies with strictly positive product; both registers are apart from zero. -/
++theorem c109_axis_fed_records_both_lit (g : FFLateralSite) (h : g.arity = o)
++    (b f m n : TreeN) (c : Child (r248Arity b)) :
++    let p := ffFoilFeederAnchor g
++    let z := r240Powers (ffFoilAdjacentCoord b) n
++    let EL := E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g false) (c109State g b f m c z.1 z.2))
++    let ER := E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut g true) (c109State g b f m c z.1 z.2))
++    omegaHaarCompletion_responseIterate p (r249Base p b) (r249Deep p b (s b) [c]) n
++        (ffFoilAdjacentChart p b c 𝟙 𝟘) = ffFoilAdjacentChart p b c z.1 z.2 ∧
++      𝟘 < EL*ER ∧ RApart EL 𝟘 ∧ RApart ER 𝟘 := by
++  dsimp only
++  have hit := ff_foil_adjacent_actual_iterate (ffFoilFeederAnchor g) b c n 𝟙 𝟘
++  dsimp only at hit
++  rw [show ((𝟙 : F),(𝟘 : F)) = r173RotationOne from rfl,r173Rotation_mul_one] at hit
++  obtain ⟨hl,hr⟩ := c109_feeder_register_energies g h b f m c
++    (r240Powers (ffFoilAdjacentCoord b) n).1 (r240Powers (ffFoilAdjacentCoord b) n).2
++  have hprod : 𝟘 < (((r240Powers (ffFoilAdjacentCoord b) n).1+(r240Powers (ffFoilAdjacentCoord b) n).2)*
++      ((r240Powers (ffFoilAdjacentCoord b) n).1+(r240Powers (ffFoilAdjacentCoord b) n).2))*c109Half *
++      ((((r240Powers (ffFoilAdjacentCoord b) n).1+ -(r240Powers (ffFoilAdjacentCoord b) n).2)*
++      ((r240Powers (ffFoilAdjacentCoord b) n).1+ -(r240Powers (ffFoilAdjacentCoord b) n).2))*c109Half) := by
++    rw [c109_product_poly]
++    apply TreeR.mul_pos _ (TreeR.mul_pos c109_half_pos c109_half_pos)
++    have ha := c109_mirror_defect_apart b c n
++    dsimp only at ha
++    cases ha with
++    | inl hneg =>
++      have hn : 𝟘 < -((r240Powers (ffFoilAdjacentCoord b) n).1*(r240Powers (ffFoilAdjacentCoord b) n).1 +
++          -((r240Powers (ffFoilAdjacentCoord b) n).2*(r240Powers (ffFoilAdjacentCoord b) n).2)) := by
++        have := TreeR.add_lt_add_right (-((r240Powers (ffFoilAdjacentCoord b) n).1*(r240Powers (ffFoilAdjacentCoord b) n).1 +
++          -((r240Powers (ffFoilAdjacentCoord b) n).2*(r240Powers (ffFoilAdjacentCoord b) n).2))) hneg
++        rwa [add_neg_cancel,zero_add] at this
++      have hm := TreeR.mul_pos hn hn
++      rwa [neg_mul,mul_neg,neg_neg] at hm
++    | inr hpos => exact TreeR.mul_pos hpos hpos
++  refine ⟨hit,?_,?_,?_⟩
++  · rw [hl,hr]; exact hprod
++  · rw [hl]
++    exact TreeR.apart_of_apart_mul_left (Or.inr hprod)
++  · rw [hr]
++    exact TreeR.apart_of_apart_mul_right (Or.inr hprod)
++
++end LocalStar.Rootless
+-- 
+2.43.0
+
