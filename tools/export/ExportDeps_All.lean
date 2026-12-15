@@ -1151,6 +1151,8 @@ import Phase3_0212.PassiveLayerSupport
 import Phase3_0212.ComplementaryCounter
 import Phase3_0212.NativeAccessFactor
 import Phase3_0212.RayLocalityDescent
+import Phase3_0212.CL104TwoTick
+import Phase3_0212.CL104Outlet
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3710,7 +3712,9 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.PassiveLayerSupport,
   `Phase3_0212.ComplementaryCounter,
   `Phase3_0212.NativeAccessFactor,
-  `Phase3_0212.RayLocalityDescent
+  `Phase3_0212.RayLocalityDescent,
+  `Phase3_0212.CL104TwoTick,
+  `Phase3_0212.CL104Outlet
 ]
 
 def exportKindOf : ConstantInfo → String
