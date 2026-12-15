@@ -1,0 +1,64 @@
+name: ChatGPT exact Paper E and CL46 decisions
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-cli:
+    if: github.event.pull_request.head.ref == 'chatgpt/review-paper-e-cl46-5ffea1c'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5ffea1c205de64b5b8da58c60ab3713d8a94e68d'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact official CLI events
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,subprocess,sqlite3
+          P=pathlib.Path
+          def git(*a):return subprocess.check_output(["git",*a],text=True).strip()
+          def run(*a):subprocess.run(a,check=True)
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          assert git("rev-parse","HEAD")=="5ffea1c205de64b5b8da58c60ab3713d8a94e68d"
+          items=json.loads("[[\"CL-90\",\"dff25e69b7f14ba9b880fb223c69cf54\",\"b341dba05fbc1ae6598cd461545da3714fa07035acac7060a876cfdc08eb5ec5\",\"78fa6aa79a8c4dcdaebe86eb6f2fb8fc\",13,\"Finite path composition multiplies each listed coefficient by c or s at each step. Induction preserves nonzero and, separately, positive apartness; actual ff_mc_arm_list_read and unit Gram pairing return exactly the coefficient. Two distinct initially occupied listed arms therefore coexist at every finite leaf; zero factors give explicit boundary counterexamples. No assertion for interference, recombination, limit of energies or autonomous selection; native fixed nonzero factors, duplicate-free list.\"],[\"CL-91\",\"4b7389c0c02e46ab9b2eb3843c2354be\",\"3058fe67f6b007bcd4fa488a665dd4fb663d1fc1b90ed45122121992baa1ab05\",\"12b8ceb387604aceb3aa5666703200bb\",25,\"Native complementary count step: r+s=1 and w+(1-w)=1; the two accumulated values sum to 2, hence off equality at 1 exactly one fires, complementary interior residues preserved. Equality causes both to fire and both residues zero. For w=m/q and seed (j+h)/q, 0<h<1, integer-grid shift preserves noncollision; q steps return with counts m,q-m. Balance gives strict discrepancy <1. Previous independent exact Fraction controls q=1..16, m=0..q, j=0..q-1, five interior offsets: 8160 seeds, 199920 steps, 16320 period checks and 120 collision controls. Count law is not iid Bernoulli for 0<w<1, even random admissible initial seed fixes each q-block count. No derived physical initialization, calibration, gating or Born probability law.\"],[\"CL-96\",\"9591ad5e697e478da99aeb9227709428\",\"a6b8e1749952ea1b7b1d1a213d85b853d39adfc87ccf58c0c9333479a218f10f\",\"b7f7d0af275346029f440794c3a3a1d3\",4,\"Actual RegionalAccess source p3acc_exterior_kill_iff and p3acc_common_exterior independently inspected. Decoder factorization implies f(0)=0 by evaluating zero; hence exterior kill and anchor order. Conversely nested-down gives P_a=P_a composed P_r; arbitrary coarsening cannot enlarge exact recovery. A common nonzero exterior vector has same pair of reads as zero, excludes any joint snapshot left inverse. No claim about time histories, all dynamics or physical spacetime.\"],[\"CL-97\",\"3ae70f3a29d54e1f84b0315e8a21f7f4\",\"fcd9ecaa321119f49ccadbb5455499e1e0e28a0f001877e62f2cb3ba369ce58c\",\"8ea6bf21fa994e39b3ecfb32b1027ebe\",4,\"Actual labelled Ray.encode noninjectivity witness rayA/rayB (0.0111... vs 0.1000...) has distinct initial letters and equal code. Applying any decoder gives contradiction; same witness refutes pullback of first-letter cylinder by any predicate, including discontinuous predicates. Prefix clopen/disjoint result uses existing cylinder definitions. Scope only this explicitly labelled encoding, not injective encodings, native Haar completion, physical continuum or surjectivity.\"],[\"CL-46\",\"a7b0756568ea4f2ea4b98bd5d10ad2b8\",\"13726555c5306adf9dcc97fe33a0d2500a71ca8d6170abf40be5dcd5c8b3c43a\",\"425b508a0eb44e0aaeeb956841510538\",0,\"Independent mathematical countercheck of both full candidate source files and actual Phase3_0154.ExteriorTwoLetterEntry ff_two_entry_reads (line 206), ff_two_entry_decode (255). Actual signed rescaled read matrix A=[[19,1],[1,19]], inverse [[19,-1],[-1,19]]/360. Row l1 norm 20/360=1/18, attained at opposite error endpoints. Opposite input vectors +/- (eps/18,-eps/18) produce opposite exact read pairs +/- (eps,-eps) and admissible errors produce identical (0,0); interval intersection forces any decoder radius >=eps/18, including eps=0. Euclidean squared gains 324,400 via E-324S=38(x+y)^2 and 400S-E=38(x-y)^2, exact eigenvectors (1,-1),(1,1), condition 10/9. Previous independent SHA256 of manifest and all five files matches; owner RESULT.json 2/2 modules, 20 declarations, all 14 author logged names present in raw axioms.tsv; zero native Classical.choice rows. Claude native verification retained. Scope calibrated additive errors on unrestricted coefficients, not normalized inputs, physical noise prior to rescaling or stochastic measurement. Higham references not independently retrieved; elementary proof does not depend on them. Classical comparison separate.\"]]")
+          run("python3","knowledge/review.py","rebuild")
+          p=P("knowledge/events/chatgpt")
+          before=set(p.glob("*.json"))
+          events=[]
+          for cid,claim,digest,prev,n,note in items:
+           d=P("candidates")/cid/claim
+           m=d/"MANIFEST.json"
+           assert sha(m)==digest
+           for f,h in json.loads(m.read_bytes())["files"].items():assert sha(d/f)==h
+           with sqlite3.connect("knowledge/RESEARCH.sqlite") as db:
+            db.row_factory=sqlite3.Row
+            r=db.execute("select * from _review_changes where id=?",(cid,)).fetchone()
+            assert r["latest"]==prev and r["candidate_digest"]==digest and r["baseline_matches"]==1
+            assert r["status"]==("candidate_ready" if n else "candidate_verified")
+           if n:
+            states=[("candidate_verified",f"Independent ChatGPT targeted Lean replay at af564c4444998835c962b2f1c112e9d911156ef0, GitHub Actions run 49481742779 job 152326658929 completed success. Exact manifest and every sealed file hash checked, combined dependency build 1106 jobs success, isolated source replay with {n} public endpoints, only propext and Quot.sound (or no axioms); no warnings, sorryAx or errors in candidate probe. Current parent differs only by four ChatGPT review events, no source changes. No full build or export."),("candidate_accepted",note)]
+           else:
+            states=[("candidate_accepted",note)]
+           for state,msg in states:
+            old=set(p.glob("*.json"))
+            run("python3","knowledge/review.py","change","chatgpt",cid,state,"--resolution-revision",digest,"--note",msg)
+            new=set(p.glob("*.json"))-old;assert len(new)==1
+            f=new.pop();raw=f.read_bytes();e=json.loads(raw)
+            assert e["actor"]=="chatgpt" and e["previous"]==prev and e["change_id"]==cid and e["state"]==state and e["resolution_revision"]==digest
+            prev=e["id"];events.append({"path":str(f),"sha256":hashlib.sha256(raw).hexdigest(),"content":raw.decode()})
+            print("CNNA_EVENT_OK",cid,state,prev,flush=True)
+          assert set(p.glob("*.json"))-before=={P(x["path"]) for x in events}
+          run("git","add",*[x["path"] for x in events])
+          run("git","-c","user.name=ChatGPT validation","-c","user.email=validation@example.invalid","commit","-m","Validate Paper E and CL-46 decisions")
+          print("CNNA_CLI_EVENTS",json.dumps({"base":git("rev-parse","HEAD^"),"tree":git("rev-parse","HEAD^{tree}"),"events":events},separators=(",",":")),flush=True)
+          PY
+      - run: python3 knowledge/review.py conflicts --assert-clear
+      - run: python3 build.py --verify-only
+      - run: python3 knowledge/chatgpt_queue.py
