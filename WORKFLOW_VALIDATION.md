@@ -124,3 +124,118 @@ This shared path is for Python review/catalogue requests. Targeted Lean
 kernel checks still need the actual scoped toolchain/build and axiom evidence;
 do not infer them from this workflow. No actor, approval, release or source
 binding rules are changed. Notifications for genuine failures remain enabled.
+
+## Local publication validation — transition candidate (2026-12-16)
+
+**Not active yet.** The owner authorized preparing the replacement for routine
+automatic Actions consumption. Until independent review and a complete real
+validation pass on the current proposed publication commit, the existing
+Actions triggers and review/release gates remain unchanged.
+
+`knowledge/validate_publication.py` reproduces the complete Catalogue consistency
+check sequence (all five existing Python regression scripts, catalogue rebuild,
+conflict assertion, static baseline verification, and exact-commit reviewer
+queue), adds its own regression suite and a strict Git object check, and binds
+the resulting static evidence to full base, target and tree IDs. It refuses
+optimized Python, shallow history, Git replace refs, dirty or wrong-HEAD
+worktrees, non-ancestor base/target pairs and changed checked trees. Index
+entries marked assume-unchanged or skip-worktree are refused (they hide
+worktree edits from `git status`), status runs with fsmonitor disabled, and
+code-loading `PYTHON*` variables (PYTHONPATH, PYTHONSTARTUP, ...) are refused;
+Python children run with `-E -s -B`. The base is only checked as an ancestor
+of the target; binding publication to that base requires the atomic lease in
+step 3 below. A failed
+command, interruption or missing end marker is not PASS. Use a fresh full
+disposable checkout with the necessary historical evidence refs, created
+from verified Git objects, not a reused worktree with ignored caches. Use a
+trusted interpreter and Git executable, ordinary trusted Git configuration,
+no injected Git/Python environment or site customization, and no concurrent
+writers. Run the initial gate with `python3 -E -s -B` in that clean
+environment; the flags are not a sandbox and do not prevent reading existing
+bytecode. A malicious host or pre-imported code is outside this gate's
+threat model. Inspect the validator and any changes to its dependencies
+independently; self-reported test output is not an authenticated proof.
+
+Proposed procedure for each batch:
+
+1. Obtain the exact current remote main and complete required Git history.
+   Prepare the intended immutable publication commit(s) on that base, with the
+   ordinary actor-specific checks, authorized source/evidence and append-only
+   events. Do not include generated projections or validation logs in the
+   candidate merely to certify itself.
+2. Run the entire local gate on the exact committed target, keeping logs
+   outside the checkout:
+
+       set -euo pipefail
+       python3 -E -s -B knowledge/validate_publication.py --base "$BASE" --target "$TARGET" 2>&1 | tee "$LOG"
+
+   Require process exit zero and the final `CNNA_LOCAL_PUBLICATION` record with
+   the exact base/target/tree and `STATIC_PASS_ONLY`. Store the complete log and
+   its SHA-256 separately, bound to those identities; no receipt is emitted for
+   failed runs. The existing `validate_review.py` preflight/finalize helpers
+   remain the request-building path, not a substitute for this full gate.
+3. Independently confirm the proposed commit and its actual evidence where the
+   existing roles require it. Check current remote main again immediately
+   before publication. Publish only the already-validated commit by a
+   fast-forward with an atomic expected-base lease. Require
+   `git merge-base --is-ancestor "$BASE" "$TARGET"` immediately before
+   `git push --force-with-lease=refs/heads/main:"$BASE" origin "$TARGET":refs/heads/main`.
+   The explicit lease is not permission to rewrite history: ancestry is
+   mandatory, and plain `--force` is forbidden. A normal push or separate
+   HEAD pre-check is not an exact-base CAS. A connector-created commit must
+   be reconstructed and verified before the ref update; equal file content
+   alone does not establish exact commit identity. Do not rely on a
+   connector's expected-SHA option as an atomic lease until its actual
+   semantics have been verified; otherwise hand publication to the
+   authenticated host using the explicit lease. If the head or target
+   differs, stop, reconcile and revalidate; never rebase unpublished events or
+   force-update main. Re-read the remote commit/tree afterwards. Do not
+   silently substitute a new commit or merge result for the tested one.
+4. Preserve existing Lean requirements: a static PASS is not a kernel replay;
+   exact candidate/host evidence and native/comparison axiom rules remain
+   mandatory. No actor, scientific release or source-binding rule is changed.
+
+Activation is separate from this candidate. First obtain a full current
+checkout (including new evidence refs), run the actual gate on the proposed
+activation tree with Python 3.12 as used by CI, independently review the code
+and logs, and test that stale-base publication is rejected. Then change
+Catalogue consistency to manual dispatch only; keep the exact-request PR
+workflow as an explicitly owner-authorized fallback (ordinary PRs do not
+touch its request path) and the historical Lean pilot as an optional
+owner-authorized check. No automatic Lean pilot trigger is needed once its
+local replacement evidence is established. Verify current GitHub branch rules
+and workflow permissions before any change. Never delete or bypass required
+status checks to make a local run appear equivalent.
+
+The GitHub branch endpoint currently reports main as unprotected, but detailed
+protection/ruleset queries are inaccessible to this connector. A local
+pre-publication validator and fast-forward protocol are actor-enforced, not a
+server-side admission rule. The existing post-push CI was not such a rule
+either; removing it would also remove an independent detection mechanism.
+Document the owner-approved replacement and its limitations before activation.
+If server-enforced checks are required, keep them until an actual supported
+equivalent is configured. Do not report the project as Actions-independent
+while automatic triggers are still active.
+
+Initial prototype evidence: on the earlier bundle baseline, the four short
+existing suites passed (7 + 18 + 5 + 7 tests); the real-catalogue identity
+suite was interrupted by the local resource limit, not passed. Five new
+mock-based regression tests passed and optimized execution was rejected.
+Strict Git fsck of the local prototype passed. These results do not establish
+a full gate PASS on the current remote tree or validate live publication.
+
+### Independent hardening review (2026-12-16)
+
+Claude reproduced two false-PASS paths in the original gate (hidden index
+edits and Python import injection). Patch 0001 is retained byte-for-byte in
+the two Python files; Patch 0002's lease clarification is incorporated with
+the additional exact-CAS and trusted-checkout qualifications above. Claude's
+full logs for target b067e1ceb9a30508ee0e42283392bd7fc32c28d9
+(tree 874cb365631fdc69cdb1f14a80fab07d504d419f, base
+53562db2e34247fbc4e5b3185db8da3b883c25c1) show static PASS on Python 3.12.3
+and 3.13.18, not on this new publication tree. ChatGPT checked the patch and
+log SHA-256 values against the supplied manifest, applied Patch 0001 to the
+original local probe, reproduced 7/7 regression tests on Python 3.13.5, and
+independently rejected actual assume-unchanged and skip-worktree edits and
+a PYTHONPATH injection. Fresh full validation and exact-base publication
+are still required. Actions triggers remain unchanged.

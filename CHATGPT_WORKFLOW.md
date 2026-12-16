@@ -1,58 +1,66 @@
-# ChatGPT — research lead, independent counterchecker and integrator
+# ChatGPT — research lead, catalogue curator and independent counterchecker
 
-**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification.**
+**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification. Historical pre-change integrations remain replayable under their original roles.**
 
-Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and integrates accepted candidates. Dot attacks reserved obligations; Claude independently reviews and host-validates. Do not impersonate either reviewer or manufacture their decisions.
+Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and independently verifies integrations. Dot attacks reserved obligations; Claude independently reviews Dot candidates, integrates accepted candidates and host-validates. Do not impersonate either reviewer or manufacture their decisions.
 
-## Automated review cadence (owner decision, 2026-12-13)
+## Invocation and priorities
 
-The three agents use staggered recurring jobs, coordinated through the published
-GitHub events and the current catalogue projection. All clock times below are
-local to Europe/Berlin.
+Use the owner's actually configured schedules and manual requests; this file does not create or enable a scheduled job. Do not assume ChatGPT has a recurring job or that another actor has finished. Avoid overlapping invocations of the same actor and duplicate active claims. Inspect published state at the beginning of every invocation.
 
-| Actor | Scheduled cadence | Work |
-|---|---|---|
-| Claude | Hourly, at minute 00 | Independent candidate and catalogue reviews; administrative closure after ChatGPT verification |
-| ChatGPT | Hourly, at minute 15 | Candidate counterchecks, independent integration verification, catalogue submissions and counterchecks |
-| Dot | Every 30 minutes, serial invocations | Reserved proof obligations and isolated candidate submissions |
+Process eligible review items, batching independent items and respecting dependencies. Prioritize Claude-verified candidates and integrations awaiting independent verification, then catalogue counterchecks, corrections and source-checked profile submissions. Use generation-2 revision identities and the catalogue lanes. Report remaining work and resource blockers explicitly. No invocation authorizes unrequested full builds, `lake check`, full exports or changed approval rules.
 
-The schedules are nominal start times, not deadlines or guarantees of completion.
-The 15-minute offset is intended to give Claude time to publish fresh reviews
-before ChatGPT's next run; a run must not assume that another actor has finished.
-Inspect the actual published state at the beginning of every invocation.
-Manual invocations are permitted independently of the recurring schedule, with
-the same role and concurrency guards. Do not start overlapping invocations of
-the same actor or duplicate an active claim. Reconcile changed heads and
-revisions before publishing; do not overwrite events. If no eligible work is
-available, end the invocation without manufacturing tasks or repetitive reports.
-The schedule does not authorize full builds, `lake check`, full exports or
-changes to the integration and approval rules.
+## Start and priorities — local-first workflow (2026-12-16)
 
-**ChatGPT job:** Process all eligible review items per invocation, batching
-independent items where possible and following dependencies in order. Prioritize
-Claude-verified candidates and integrations awaiting independent verification,
-then catalogue counterchecks, corrections and source-checked profile submissions.
-Use the generation-2 revision identities and the catalogue lanes; do not submit
-archived records or inventory-only targets merely to clear a count. Record
-remaining work explicitly if the invocation reaches a resource limit.
+GitHub is the canonical remote and publication channel; the ChatGPT Library stores recoverable Git bundles; the local execution sandbox is a disposable working area, not durable storage. Use Git and Python locally for replay, queue discovery, static checks and validation of proposed changes. Do not rely on GitHub Actions for routine Python work. Use the connector for exact remote identities, incremental object retrieval and authorized publication. Do not assume shell authentication, direct network access, local Lean availability or sandbox persistence across chats.
 
-## Start and priorities
+### Restore the full Git history if needed
 
-Always inspect current remote main and its new commits/events. With an authenticated local checkout, start from a clean worktree:
+The initial verified recovery artefact is `CNNA-Research.bundle` in the user's ChatGPT Library (46,775,930 bytes; SHA-256 `1d80714c0db4f4b06f9e70462b2b0f14b401ea68c89777b9b30ae9f41a6d2ae0`). Its main is `c3bf39b78abac582d904b267ee33eee134f1da77`, root tree `27500b108f837002a40de32bea9ee9dcad5a58ec`. It includes 96 branch refs, including 8 evidence branches, and their reachable history; GitHub PR refs are not included. It is a historical recovery point, never a statement of current main. Preserve it until a replacement is independently verified. Prefer a newer verified full bundle when available.
+
+Check whether `/mnt/data/cnna-work/` is a usable repository; otherwise obtain the original bundle from the Library (materialize it into the sandbox if not mounted). Check the supplied checksum, verify the bundle inside a fresh Git repository, import all advertised refs (not just main), and compare all advertised ref hashes to the imported refs. Example for the initial bundle, using a fresh empty directory:
 
 ```sh
-git pull --ff-only
-python3 knowledge/review.py rebuild
-python3 knowledge/review.py changes --status in_progress
-python3 knowledge/review.py changes --status verified
-python3 knowledge/review.py changes --status candidate_verified
-python3 knowledge/review.py changes --status candidate_accepted
-python3 knowledge/review.py changes --status integration_blocked
-python3 knowledge/review.py queue --kind record --status awaiting_countercheck
-python3 knowledge/review.py changes --status open
+sha256sum /mnt/data/CNNA-Research.bundle
+git init -b bootstrap /mnt/data/cnna-work
+cd /mnt/data/cnna-work
+git bundle verify /mnt/data/CNNA-Research.bundle
+git bundle list-heads /mnt/data/CNNA-Research.bundle
+git fetch --no-tags /mnt/data/CNNA-Research.bundle '+refs/*:refs/*'
+git switch main
+git fsck --full --strict
+git for-each-ref
+git rev-parse HEAD HEAD^{tree}
+git status --porcelain
 ```
 
-Also inspect not_released records and relevant open CR entries; check the anchor and module queues separately. Prioritize final closure counterchecks, verified candidates, pending integrations, approved catalogue counterchecks, requested corrections not assigned to Dot, then new inventory. Respect Antaris's explicit priorities. Never independently solve a task reserved by Dot, overwrite an immutable event, approve an unreviewed candidate or infer full module review from a theorem reference. If only the GitHub connector is available, inspect exact remote revisions, events and sources; publish only authorized changes whose consistency has actually been checked. Do not claim to have rebuilt SQLite, run Lean or materialized a checkout without actually doing so. Request the concrete missing host action when needed.
+Check the output against the independently supplied full ref manifest and expected main/tree; require a clean worktree and all historical evidence objects. Do not use a shallow or source-only export for historical receipt verification. The initial import, full strict fsck and local static catalogue replay were reported successful on 2026-12-16; the bundle's Library presence and checksum were rechecked. This does not establish durable sandbox storage or a fresh kernel replay.
+
+### Synchronize before any decision or publication
+
+Read the exact remote main SHA via the connector, compare to the local SHA, and identify any missing evidence refs and objects. Prefer a verified incremental bundle supplied by Claude or a refreshed full mirror bundle. Incremental bundles must declare the prerequisite commits, target ref manifest, checksum and expected main/tree. Negotiate against all known previous ref tips where possible, not just main; retain historical evidence refs. Verify prerequisites, import into staging refs without overwriting checked-out main, check hashes and completeness (`git fsck --full --strict`), then fast-forward a clean local main to the verified remote main. Never force-update diverging local history or delete evidence refs implicitly. Retain the last validated full bundle and any required increments in the Library until a newer verified full bundle is available.
+
+Alternatively use Dot's connector-mediated object reconstruction: obtain original blob bytes, tree entries and commit metadata, reconstruct the exact Git object bytes and verify every full object SHA against the remote identity before storing. Commit metadata may omit original timezone or other serialization details; never substitute an approximate commit, invent missing bytes, or accept a hash mismatch. Blob, root-tree and commit reconstruction have been tested, but complete incremental synchronization, including bulk binary transfer and new evidence refs, is not yet validated end-to-end for ChatGPT. A connector file comparison or partial download is not a synchronized checkout.
+
+If synchronization is blocked, report the exact missing commit/ref/object and request a bundle or concrete host action. Historical read-only analysis is permitted if clearly bound to its old SHA; do not make current-state decisions or publish state-dependent changes from stale or incomplete local data.
+
+### Local validation and queue
+
+From the exact clean synchronized main, use the production Python CLI and shared helper:
+
+```sh
+python3 knowledge/validate_review.py preflight
+python3 build.py --verify-only
+python3 knowledge/chatgpt_queue.py
+```
+
+Inspect open, candidate_ready, candidate_verified, candidate_accepted, integration_blocked, resolved_pending_review and verified changes; inspect not_released records, open CRs, anchor/module queues and paper reassessment separately. Prioritize final closure counterchecks, verified candidates, pending integrations, approved catalogue counterchecks, requested corrections not assigned to Dot, then new inventory. Respect Antaris's explicit priorities. Never independently solve a reserved task, overwrite an immutable event, approve unreviewed work or infer full module review from a theorem reference.
+
+Before planned mutations, validate all arguments with `validate_review.check_review_args` using the real production parser. Execute them in an isolated exact-base checkout using `run_review` and the existing append-only rules. Run `python3 knowledge/validate_review.py finalize` after the proposed changes; run the applicable existing Python regression tests for workflow changes. Inspect the intended diff, excluding generated projections. Nonzero, missing, interrupted or stale checks fail closed. No Python optimization. For publication reconcile the current remote main and use the exact-base atomic lease and mandatory fast-forward ancestry check specified in WORKFLOW_VALIDATION.md. A normal push, a separate HEAD check, or an unverified connector expected-SHA option is not a substitute for an atomic lease. If the head changes, rebuild and regenerate affected decisions, never rebase unpublished events. Use an authenticated host for publication if the connector cannot establish equivalent semantics. Preserve the existing narrow, explicitly authorized revision-bound exceptions only.
+
+`build.py --verify-only` checks static baseline identity, not Lean. ChatGPT currently has no local Lean toolchain; never claim an independent kernel replay based on static inspection or another actor's report. Inspect actual source, bound build logs, toolchain, endpoint axiom dumps and digests. If the role requires an independent replay and acceptable independently produced evidence is not established by the protocol, keep it pending and request the authorized replay (owner/independent host), without impersonation or weakening gates.
+
+GitHub Actions remain an exceptional, explicitly owner-authorized fallback under WORKFLOW_VALIDATION.md, not the normal bootstrap. Existing automatic triggers can still run on main pushes and PRs; do not promise zero Actions consumption for such writes. Do not alter CI triggers, protection or required checks without separately authorized and validated replacement. If no exact local validation is possible and Actions are unavailable, stop before publishing affected decisions.
 
 ## 1. Problem-driven inventory and DAG clusters
 
@@ -86,11 +94,11 @@ For every new proof target or isolated draft:
 2. Register or reuse its canonical `proof_obligations` row through the author-delta workflow. A new task has an exact target, reusable declarations and remaining work; link it to the relevant paper chain and any appropriate exact-scope profile. If the task is not yet a proved native profile, keep the claim open; do not manufacture a revision-bound paper classification or a review event. Submit a complete, source-bound mathematical profile only through the usual initial submission and paper-scope gate.
 3. For ChatGPT-authored research drafts, use the unsealed staging area as evidence referenced by the canonical task. Under the existing role policy, an eligible Dot or Claude author must reserve the task, adopt or correct the draft in its own claim directory, run the targeted kernel/axiom checks and seal the actual candidate. Dot-authored ready candidates go to Claude; Claude-authored ready candidates go to ChatGPT. Never mark an unbuilt draft `candidate_ready`, impersonate an author, or approve one's own work. Do not add new audit modules or bypass the build budget.
 4. Verify the committed catalogue replay, exact task IDs, status and next actor. A pending/unavailable check must be reported as such. A paper link or green catalogue CI alone is not evidence that a draft reached Claude's review queue. In the session report give the task IDs and whether the next action is author reservation/build, independent review, countercheck, or integration.
-5. If registration cannot be validated in the connector-only environment, preserve the draft and publish a concrete handoff/blocker naming the files, intended canonical targets and missing operation. This is unfinished curation, not a completed handoff. At the start of the next manual or scheduled invocation, reconcile and finish these owner-directed pending registrations before creating further unrelated drafts (without interrupting another actor's reserved claim or urgent integration verification).
+5. If registration cannot be validated in the synchronized local environment, preserve the draft and publish a concrete handoff/blocker naming the files, intended canonical targets and missing operation. This is unfinished curation, not a completed handoff. At the start of the next manual or scheduled invocation, reconcile and finish these owner-directed pending registrations before creating further unrelated drafts (without interrupting another actor's reserved claim or urgent integration verification).
 
-Connector-only preflight: the successful exact-HEAD Catalogue consistency snapshot now emits `CNNA_CATALOGUE_HEAD`, `CNNA_OBLIGATION` and `CNNA_CHANGE_INDEX` in addition to the reviewer queue. Use the actual replayed obligation rows, schema and author-chain head for duplicate search and insertion preconditions. When a local rebuild is unavailable, validate proposed append-only author changes in an isolated branch/PR using the existing Python catalogue consistency workflow before compare-and-swap publication; do not treat a stale snapshot as current or use an unvalidated hand-written delta on main. The new read-only fields never reserve, approve, or close tasks.
+Local preflight: use the exact-HEAD replayed obligation rows, schema and author-chain head; the local queue emits `CNNA_CATALOGUE_HEAD`, `CNNA_OBLIGATION` and `CNNA_CHANGE_INDEX`. These read-only fields never reserve, approve or close tasks. Do not treat a stale snapshot as current or publish an unvalidated hand-written delta on main. When the exact local rebuild is unavailable, follow the synchronization blocker policy above; any CI fallback requires explicit owner authorization.
 
-Immediate owner-directed backlog: EW-C1, EW-C2 and EW-C3 in [Paper E research drafts](knowledge/reports/PAPER_E_CANDIDATES/2026-12-14/REPORT.md). Register exact native targets (passive finite layer support, complementary rational counter calibration/invariant/count law, complete energy-history lag obstruction) and link the conditional hierarchical comparison and actual response-realization extension separately. Do not conflate an analytical count law with native or physical event selection. Verify current queue status instead of assuming Claude has already received the work.
+For owner-directed Paper E research drafts, determine actual registration and next actor from the current replayed catalogue rather than a static backlog in this document. Do not conflate an analytical count law with native or physical event selection.
 
 ## 3. Second independent catalogue check
 
@@ -107,7 +115,7 @@ A negative decision creates a linked CR. Correct canonical entries through a new
 
 ## 4. Dot candidates after Claude's verification
 
-Claude-authored candidates (owner decision 2026-12-13, later): ChatGPT performs both the independent kernel review (`change chatgpt ID candidate_verified`) and the acceptance (`candidate_accepted`); see INTEGRATION_PROTOCOL.md, section "Claude as candidate author".
+Claude-authored candidates (owner decision 2026-12-13, later): ChatGPT is responsible for both independent candidate verification (`change chatgpt ID candidate_verified`, including required independently produced kernel evidence) and acceptance (`candidate_accepted`); if required independent replay evidence is missing, keep verification pending; see INTEGRATION_PROTOCOL.md, section "Claude as candidate author".
 
 Inspect only a candidate in candidate_verified for formal acceptance. Check the original task, reservation and submission events, exact manifest hash, every file hash, source baseline, Claude's verification, source dependencies, stated theorem, mathematical proof, reuse, restrictions, actual build/axiom evidence, primary literature and linked child obligations. Compare the candidate against the actual task, not only its self-description. An earlier technical inspection is not the independent final countercheck. If a candidate is stale, incomplete or incorrect, reopen with reasons and let Dot address it; do not edit the sealed attempt.
 
@@ -118,29 +126,25 @@ python3 knowledge/review.py change chatgpt CHANGE_ID candidate_accepted --resolu
 python3 knowledge/review.py change chatgpt CHANGE_ID open --note "Concrete counterexample, scope issue or evidence defect"
 ```
 
-## 5. Productive integration, immediate documentation and closure
+## 5. Independent integration verification
 
-Only accepted candidates may enter active Lean sources. Reuse the real namespace, actual module API and existing import graph; avoid parallel arithmetic, mathlib in native modules, native_decide, sorry/admit, new axioms or unnecessary classical reasoning. Preserve existing callers where possible. Work in a separate integration worktree/branch, keep sealed candidates immutable, and test the exact integrated source. Perform mathematical and Lean dry runs. No new audit modules.
+Follow INTEGRATION_PROTOCOL.md. Claude alone performs new integrations of accepted candidates and publishes the integrated source, scoped host evidence, allowed integration-related catalogue rows and receipt. ChatGPT independently verifies the exact integrated source and receipt; Claude closes after verification. Do not emit Claude's events, perform self-verification or use historical integration roles for new integrations.
 
-Use targeted builds first, then the existing build.py / lake build / lake check / existing Audit targets as appropriate to the release. Obtain independent host evidence from Claude when local execution is unavailable. A failed, interrupted or unavailable build remains pending, never PASS. Native mathematical endpoints may depend only on propext and Quot.sound; existing technical audit exceptions and classical comparison are separate. Check actual transitive axiom profiles. For an already-proved result, verify existing source-bound evidence instead of inventing a build.
+Inspect the actual candidate, source commits and diff, receipt digest and evidence hashes, mathematical statements and hypotheses, source bindings, exact targeted build/axiom evidence, relevant dependency identities and the applicable migration gate. Check native endpoints against propext and Quot.sound; existing technical audit exceptions and classical comparison remain separate. Use the historical Git evidence refs for immutable source/receipt verification. Verify immediate catalogue documentation, scope, new and reused dependencies, primary-source comparison and unresolved obligations. A failed, interrupted or unavailable build or missing evidence remains pending; static verification is not a new kernel PASS. For an already-proved result verify its precise source-bound evidence.
 
-**Document the result at integration, not in a later optional round.** Record the exact source commit, theorem statements/FQNs, premises, new and reused dependencies, layer, actual host/kernel status, allowed axioms, mathematical derivation, countercheck, primary-source comparison, scope limits, linked changes and paper placement. Do not promote incomplete evidence to a released result. Update canonical source hashes, host exports and catalogue references to the new validated baseline consistently.
-
-Baseline refresh is an explicit coordinated migration, not an ordinary catalogue edit: the existing snapshot digest and author-event chain must remain replayable, registered-source hashes and configuration/export hashes must match the new host evidence, and prior revision decisions must be preserved without falsely inheriting current approval. Test replay of existing events and candidate history before publishing a migration. The current source-epoch scheme conservatively invalidates approvals when the registered source/evidence epoch changes. Coordinate with Dot/Claude before changing that epoch; stale candidates must be revalidated, not relabelled. If the present tooling cannot implement a verified migration, stop before altering main and record the precise blocker.
-
-After the actual integrated host evidence is available (or the existing result is confirmed), publish the integration receipt specified by DOT_WORKFLOW.md. Submit it only when its referenced catalogue records and evidence exist. Claude checks the exact receipt independently; the host run needed to create it may be arranged before this receipt review.
+Keep BASELINE.json and historical exports immutable. Only the exact owner-approved additive configuration migration class is permitted without a new historical baseline; inspect the validated migration chain and scoped evidence. Do not inherit stale approvals, relax source binding or infer global completeness from a targeted build.
 
 ```sh
-python3 knowledge/review.py change chatgpt CHANGE_ID resolved_pending_review --integration knowledge/integrations/CLAIM_ID.json --note "Exact integrated source, catalogue and evidence"
-# After Claude's verified event:
-python3 knowledge/review.py change chatgpt CHANGE_ID closed --resolution-revision RECEIPT_DIGEST --note "Final countercheck of the same integration receipt"
+python3 knowledge/review.py change chatgpt CHANGE_ID verified --resolution-revision RECEIPT_DIGEST --note "Independent verification of exact integrated source, receipt and evidence"
+# OR reopen only with concrete defects under the integration protocol.
+python3 knowledge/review.py change chatgpt CHANGE_ID open --note "Exact defect and correction required"
 ```
 
-For non-candidate legacy changes use the existing revision-bound resolution/verification/closure protocol. Never bypass the candidate path by using a legacy transition. Blocking child obligations must be closed before their parent. A weakened or refuted conjecture must not be reported as proof of the original statement.
+Claude closes new Claude-integrated tasks after independent verification. Historical pre-role-change receipts retain their original recorded integrator/verifier/closer. For non-candidate legacy changes use the existing revision-bound protocol. Blocking child obligations must be closed before their parent. A weakened or refuted conjecture must not be reported as proof of the original statement.
 
 ## 6. Report and publication
 
-Every session reports actual changes, source commit, record/task IDs, statuses, tests actually executed, scope of primary-source checks, unresolved blockers and next actor. Preserve reviewer findings in the catalogue/events rather than separate original attachments; keep current build evidence as required. The private Git worktree replaces routine full ZIP exchanges; provide a frozen, complete release artefact when requested or at an explicit release milestone.
+Every session reports actual changes, source commit, record/task IDs, statuses, tests actually executed, scope of primary-source checks, unresolved blockers and next actor. Preserve reviewer findings in the catalogue/events rather than separate original attachments; keep current build evidence as required. The local Git worktree is disposable; the Library bundle chain provides recovery. Keep validation evidence revision-bound and provide a frozen, complete release artefact when requested or at an explicit release milestone.
 
 Develop papers from reviewed, source-bound construction chains. Reference the existing Foundation manuscript (F0) and the frozen artefact; use PAPER_PLAN.md for architecture. Separate exact native theorems, analytical deductions, comparison theorems and physical hypotheses. No priority/novelty claim. Catalogue release, host validation and public publication are distinct decisions.
 
@@ -162,18 +166,10 @@ A task that is necessary to establish an asserted claim is a `required_proof`. A
 
 See INTEGRATION_PROTOCOL.md, owner-approved additive native configuration migrations. Keep BASELINE.json immutable; active configuration is replayed from the validated migration chain. No non-additive changes or unverified host evidence are permitted. Candidate bindings stay valid only within this class.
 
-## Scheduled reviewer bootstrap (read-only)
+## Reviewer bootstrap and handoff (read-only)
 
-Start with the exact current main SHA. The regular Catalogue consistency workflow now emits CNNA_HEAD, CNNA_GATE, CNNA_QUEUE, CNNA_PROFILE, CNNA_ANCHOR, CNNA_LINK and CNNA_END JSON lines via knowledge/chatgpt_queue.py, after successful replay and static checks. With only the GitHub connector, retrieve the successful workflow job logs for that exact SHA and parse these tagged lines. Never substitute logs for a different source revision. If no current snapshot exists, use a read-only Python replay on a separate branch pinned to that SHA or dispatch the existing catalogue workflow. The snapshot is a work queue, not proof evidence: read actual candidate sources, manifests, reviewer events, host receipts and relevant Lean definitions before deciding. Batch independent review events, publish with CAS, reconcile concurrent changes, and continue to the remaining eligible items. A scheduled invocation that merely discovers tools, reads a queue or reports an avoidable blocker has not completed its assigned review work. Report actual published event IDs and remaining tasks; never manufacture approval to satisfy a progress target.
+Use the local-first restoration, synchronization and validation instructions above for every manual or scheduled invocation. The local queue is a work list, not proof evidence. Read actual candidate sources, manifests, reviewer events, host receipts and relevant Lean definitions before deciding. Report the exact local and remote heads, evidence level, actual published event IDs and remaining tasks. Never manufacture approval to satisfy a progress target.
 
-## Shared validation preflight (owner decision 2026-12-15)
+## Shared validation preflight
 
-Follow the **Shared connector validation** section of WORKFLOW_VALIDATION.md.
-Use the permanent PR-only Exact review validation workflow and
-`knowledge/validate_review.py` for routine connector-only Python review
-requests. Do not generate per-batch workflow YAML or trigger both push and
-pull_request for a temporary branch. Parse the complete planned command batch
-against the actual CLI before mutations, use named `--note` arguments, and
-rebuild before state-dependent checks. Keep the existing fail-closed gates.
-A successful request is not publication: reconcile main and publish only
-the intended validated files, then close the validation PR without merging.
+Follow WORKFLOW_VALIDATION.md and the production `knowledge/validate_review.py` helpers locally. The permanent PR-only Exact review validation path is retained as an exceptional CI fallback, not routine operation; use it only with explicit owner authorization. Do not generate per-batch YAML, bypass required checks or treat a successful request as publication. No role, evidence or release gate is relaxed.
