@@ -1,0 +1,19 @@
+# bash replay.txt BASE_DIR CANDIDATE_DIR
+set -eu
+cd "$1"
+candidate=$2
+export LEAN_NUM_THREADS=1
+lean --version
+lake build +Phase3_0200.FoilNativeFlow +Phase3_0201.FoilR249RotationPowers +Phase3_0203.FoilThermalTurn
+out="$(mktemp -d)"
+export LEAN_PATH="$out"
+for mod in CL106Phase CL106Covariance; do
+    lake env lean --root="$candidate" -o "$out/$mod.olean" "$candidate/$mod.lean"
+    printf '%s exit=0\n' "$mod"
+done
+cp "$candidate/Endpoints.txt" "$out/Endpoints.lean"
+cp "$candidate/CarrierProbe.txt" "$out/CarrierProbe.lean"
+lake env lean --root="$out" "$out/Endpoints.lean"
+printf 'endpoint_exit=0\n'
+lake env lean --root="$out" "$out/CarrierProbe.lean"
+printf 'carrier_exit=0\n'
