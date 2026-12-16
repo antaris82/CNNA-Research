@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+# Use Lean 4.35.0 and three absolute paths: pinned checkout, dossier, fresh output.
+B="$1"
+D="$2"
+OUT="$3"
+mkdir -p "$OUT"
+export LEAN_NUM_THREADS=1 LEAN_PATH="$OUT"
+cd "$B"
+test "$(git rev-parse HEAD)" = 44bef8fd41f073cce3304789bc6f25f741efeaa7
+git rev-parse HEAD
+lean --version
+lake build +Phase3_0212.CompletedBranchingRelations +Rootless_Global.G554HaarCompletionScalarPairing
+echo 'native module: NativeFactorization'
+lake env lean --root="$D" -o "$OUT/NativeFactorization.olean" "$D/NativeFactorization.lean"
+echo 'exit 0 NativeFactorization'
+cd "$B/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+echo 'comparison module: CanonicalState'
+lake env lean --root="$D" -o "$OUT/CanonicalState.olean" "$D/CanonicalState.lean"
+echo 'exit 0 CanonicalState'
+cp "$D/ScopedProbe.txt" "$OUT/ScopedProbe.lean"
+lake env lean --root="$OUT" "$OUT/ScopedProbe.lean" > "$OUT/axioms_all.tsv"
+tail -1 "$OUT/axioms_all.tsv"
+python3 "$D/exact_controls.py"

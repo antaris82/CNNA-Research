@@ -1,0 +1,31 @@
+import CanonicalState
+import Lean
+
+open Lean Elab Command
+
+run_cmd do
+    let env ← getEnv
+    let nativeModule : Name := `NativeFactorization
+    let comparisonModule : Name := `CanonicalState
+    let nativeAllowed : List Name := [`propext, `Quot.sound]
+    let comparisonAllowed : List Name := `Classical.choice :: nativeAllowed
+    let mut nativeCount := 0
+    let mut comparisonCount := 0
+    liftIO <| IO.println "module\tconstant\taxioms"
+    for (n, _) in env.constants.toList do
+        let some idx := env.getModuleIdxFor? n | continue
+        let some mn := env.header.moduleNames[idx.toNat]? | continue
+        let allowed ← if mn == nativeModule then
+            nativeCount := nativeCount + 1
+            pure nativeAllowed
+          else if mn == comparisonModule then
+            comparisonCount := comparisonCount + 1
+            pure comparisonAllowed
+          else continue
+        let ax ← liftCoreM (collectAxioms n)
+        let extra := ax.filter (fun a => !allowed.contains a)
+        if !extra.isEmpty then throwError m!"Forbidden axiom in {n}: {extra}"
+        liftIO <| IO.println s!"{mn}\t{n}\t[{String.intercalate "," (ax.toList.map Name.toString)}]"
+    if nativeCount == 0 || comparisonCount == 0 then
+        throwError "Probe did not see both modules"
+    liftIO <| IO.println s!"PASS\t{nativeCount} native constants\t{comparisonCount} comparison constants"
