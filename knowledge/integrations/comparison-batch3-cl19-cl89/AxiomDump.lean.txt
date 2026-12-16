@@ -1,0 +1,62 @@
+import Lean
+import Bridge.OperatorClosure.NativeEdgeGap
+import Bridge.OperatorClosure.OperatorGap
+import Bridge.OperatorClosure.ResponseRepresentation
+import Bridge.RectangleRotation.ActualPlane
+import Bridge.RectangleRotation.FixedBaseDensity
+import Bridge.RectangleRotation.NativeExtensions
+import Bridge.RectangleRotation.RectangleAngle
+import Bridge.MarkedSpin.CL40Actual
+import Bridge.MarkedSpin.CL40Cliff
+import Bridge.MarkedSpin.CL40Rotation
+import Bridge.TimeRefinement.ActualCompletion
+import Bridge.TimeRefinement.ActualCore
+import Bridge.TimeRefinement.ActualModes
+import Bridge.TimeRefinement.CayleyBound
+import Bridge.TimeRefinement.Diagonal
+import Bridge.TimeRefinement.Dyadic
+import Bridge.TimeRefinement.IdentifiedFlow
+import Bridge.TimeRefinement.Sharp
+import Bridge.SpectralEntropy.BinaryLevelZeta
+import Bridge.SpectralEntropy.BinaryResponseEntropy
+import Bridge.SpectralEntropy.CoreDepthEntropy
+import Bridge.SpectralEntropy.CountedRateEntropy
+import Bridge.SpectralEntropy.PinchingWeights
+import Bridge.SpectralEntropy.SpectralEntropyTail
+import Bridge.HaarGibbs.BoundaryGaugeBinding
+import Bridge.HaarGibbs.GibbsCyclicity
+import Bridge.HaarGibbs.GibbsMoments
+import Bridge.HaarGibbs.GibbsWeights
+import Bridge.HaarGibbs.NormalizedGauge
+import Bridge.HaarGibbs.UniformHaarBoundary
+import Bridge.HaarGibbs.WordGenerator
+import Bridge.HaarGibbs.WordLevels
+import Bridge.HaarGibbs.WordToeplitz
+import Bridge.AveragedChannel.Application
+import Bridge.AveragedChannel.Channel
+import Bridge.AveragedChannel.Closure
+import Bridge.AveragedChannel.Edge
+import Bridge.AveragedChannel.Harmonic
+import Bridge.AveragedChannel.Limit
+import Bridge.AveragedChannel.Native
+import Bridge.AveragedChannel.NativeConverse
+import Bridge.AveragedChannel.Projection
+import Bridge.AveragedChannel.Quantitative
+import Bridge.AveragedChannel.Selected
+import Bridge.AveragedChannel.WordAlgebra
+import Bridge.AveragedChannel.Words
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Bridge.OperatorClosure.NativeEdgeGap, `Bridge.OperatorClosure.OperatorGap, `Bridge.OperatorClosure.ResponseRepresentation, `Bridge.RectangleRotation.ActualPlane, `Bridge.RectangleRotation.FixedBaseDensity, `Bridge.RectangleRotation.NativeExtensions, `Bridge.RectangleRotation.RectangleAngle, `Bridge.MarkedSpin.CL40Actual, `Bridge.MarkedSpin.CL40Cliff, `Bridge.MarkedSpin.CL40Rotation, `Bridge.TimeRefinement.ActualCompletion, `Bridge.TimeRefinement.ActualCore, `Bridge.TimeRefinement.ActualModes, `Bridge.TimeRefinement.CayleyBound, `Bridge.TimeRefinement.Diagonal, `Bridge.TimeRefinement.Dyadic, `Bridge.TimeRefinement.IdentifiedFlow, `Bridge.TimeRefinement.Sharp, `Bridge.SpectralEntropy.BinaryLevelZeta, `Bridge.SpectralEntropy.BinaryResponseEntropy, `Bridge.SpectralEntropy.CoreDepthEntropy, `Bridge.SpectralEntropy.CountedRateEntropy, `Bridge.SpectralEntropy.PinchingWeights, `Bridge.SpectralEntropy.SpectralEntropyTail, `Bridge.HaarGibbs.BoundaryGaugeBinding, `Bridge.HaarGibbs.GibbsCyclicity, `Bridge.HaarGibbs.GibbsMoments, `Bridge.HaarGibbs.GibbsWeights, `Bridge.HaarGibbs.NormalizedGauge, `Bridge.HaarGibbs.UniformHaarBoundary, `Bridge.HaarGibbs.WordGenerator, `Bridge.HaarGibbs.WordLevels, `Bridge.HaarGibbs.WordToeplitz, `Bridge.AveragedChannel.Application, `Bridge.AveragedChannel.Channel, `Bridge.AveragedChannel.Closure, `Bridge.AveragedChannel.Edge, `Bridge.AveragedChannel.Harmonic, `Bridge.AveragedChannel.Limit, `Bridge.AveragedChannel.Native, `Bridge.AveragedChannel.NativeConverse, `Bridge.AveragedChannel.Projection, `Bridge.AveragedChannel.Quantitative, `Bridge.AveragedChannel.Selected, `Bridge.AveragedChannel.WordAlgebra, `Bridge.AveragedChannel.Words]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m && !n.isInternal then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
