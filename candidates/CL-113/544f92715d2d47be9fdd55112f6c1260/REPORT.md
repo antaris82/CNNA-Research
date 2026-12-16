@@ -1,0 +1,33 @@
+## Statement and scope
+
+CL-113 / GF4, base 97ab1aceb575786f00c129dc7f6a904ca935a19a; claim 544f92715d2d47be9fdd55112f6c1260. On the computed primitive Ω tree, change the resistance of a specified edge e to a supplied rational r>0 and retain all other resistances 1. The native Green update is G_r=G+(r-1)chi chi^T. The associated distance is the weighted sum on the computed x-to-y path, is independent of the anchor and strictly positive for distinct vertices, and satisfies the tree four-point condition. For finite actual terminal lists the corresponding grounded inverse exists as the explicit rank-one correction to the native unweighted terminal DtN matrix; the formula is verified on both sides. No state-generated resistance, physical curvature, mass coupling, Einstein equation, or dS/AdS interpretation is asserted.
+
+## Reuse and dependencies
+
+The sealed partial attempt dbecc2441b434c729f245b37d52d55ec remains unchanged. Its two modules CL113Update and CL113Inverse are carried over bit-for-bit. The independently verified CL-110 source CL110Flux.lean is an exact, hash-bound isolated dependency; it has native imports only. It supplies the actual overlap identity G=SS^T via finite anchored cut flux, not an assumed abstract tree embedding. We reuse the registered r190DtN_green_column_action, omegaFiniteDtNMatrix_symmetric, computed hull/path certificates and the Ω parent-iterate and native unary length order. r172MarkedRectangle_oriented_nonflat in G633 is marked holonomy with fixed geometry, not an edge-resistance law.
+
+## Derivation and countercheck
+
+Leverage: for an actual terminal list B, form the duplicate-free anchor hull, adjoining e if absent. For a terminal source u, the native identity dot(u, Gu)=sum_f J_f(u)^2 follows from the actual CL-110 flux ledger. Sift the e term using the point indicator and compare nonnegative squares pointwise. This gives dot(chi,u)^2≤dot(u,Gu), even for absent e (the adjoined term is then zero). For Gu=chi put z=dot(chi,u); Lean obtains z-z²≥0 and then 0≤z≤1. For r>0 this yields 1+(r-1)z>0. If both endpoints of e are in B, the signed difference of their two point charges solves Gu=chi by the actual primitive edge-drop identity. Its leverage is exactly one and its denominator is exactly r. For terminal restrictions not containing both endpoints, the proof does not replace the denominator by r.
+
+Actual terminal inverse: for anchored f with f(a)=0 the already registered unweighted matrix K solves G Kf=f, by interchanging finite sums in the actual native column equation. Use u=K chi, v=K f in the verified old Sherman–Morrison action with the now-proved positive denominator. CL113Matrix checks K_r(x,y)=K(x,y)-(r-1)u(x)u(y)/(1+(r-1)z). It checks symmetry and both products on nonanchor indices by testing native coordinate impulses and transposing. The unchanged Ω repository DtN API still represents the unweighted geometry; K_r is a certified weighted comparator built from its actual matrix, not a change to that API or a new boundary dynamics.
+
+Weighted geometry: indicator difference squared leaves exactly the primitive edge-separation indicator, so the distance on the actual computed path equals its weight sum. For a quartet, use a common finite actual hull and code every edge by which of the four vertices lies in its child cone. A 2|2 edge contributes a deficit of twice its weight to the unique pairing that stays on the same side; other patterns contribute equally. Canonical Ω ancestor cones are nested or disjoint: two cones sharing a witness have roots on its one parent chain, where the native unary depths are comparable. Lean uses this laminarity to rule out incompatible 2|2 tags for two edges, then sums the three pairing ledgers. Thus their maximum is attained at least twice, with repeated labels and terminal anchors included. The proof does not appeal to a separate ambient metric.
+
+Fixed-source obstruction: changing source coefficients or taking linear superpositions in the fixed formulation changes potentials, but the Green columns, native DtN matrix and actual path incidence remain the same. The supplied resistance changes those coefficients at a separate comparison level. This meets the scoped-obstruction alternative; it does not rule out a new model with a specified reciprocal state-to-resistance coupling.
+
+## Primary sources
+
+J. Sherman and W. J. Morrison, Adjustment of an Inverse Matrix Corresponding to a Change in One Element of a Given Matrix, Ann. Math. Statist. 21 (1950), 124–127, DOI 10.1214/aoms/1177729893. Primary landing checked; full text was not exposed by the journal response. The actual inverse algebra is proved directly. P. Buneman, The Recovery of Trees from Measures of Dissimilarity (1971), pp. 387–395; manuscript at https://homepages.inf.ed.ac.uk/opb/homepagefiles/phylogeny-scans/manuscripts.pdf#page=1 . The original weighted tree distance and quartet formulation give comparison context; our separate proof uses the computed Ω cone and edge certificates.
+
+## Implementation and build evidence
+
+CL113Leverage closes the native cut-Gram, leverage and terminal solvability gap. CL113Metric proves the path formula, anchor independence, positivity and cone laminarity. CL113Quartet proves native weighted four-point. CL113FullEdge proves exact full-edge leverage and denominator. CL113Matrix binds the two-sided rank-one inverse to the actual terminal matrix. Replay with bash replay.txt BASE_DIR THIS_CANDIDATE_DIR under Lean 4.35.0. The scoped, unregistered carrier and transitive axiom probe includes the old and new dossier modules; logs also retain selected axiom endpoints and Python Fraction controls. The replay completed 1093 dependency jobs, 43 axiom probes and 382 native declaration scans. The 50,508 exact controls combine the original suite with full-edge charges, anchor invariance and quartets with repeated vertices. No control output is used as Lean evidence.
+
+## Result and remaining obligations
+
+Requested scoped weighted-tree package complete as an isolated native candidate. The claim that a source by itself alters the fixed response is not supported or assumed; a separately supplied change law remains outside the asserted scope. No genuinely new mathematical prerequisite was found. Independent verification and integration are separate.
+
+## Integration and paper placement
+
+D1 finite weighted comparison with a scoped fixed-source note in C/D2. Adopt the native CL-110 dependency with its exact matched source, integrate the carried-over partial modules and these extensions in the real proof graph, then replay. Do not equate this weighted comparator with physical gravity or integrate a claim about a state-selected edge law.

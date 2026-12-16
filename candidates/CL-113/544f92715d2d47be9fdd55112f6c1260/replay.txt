@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(realpath "$1")
+candidate=$(realpath "$2")
+cd "$base"
+test "$(git rev-parse HEAD)" = 97ab1aceb575786f00c129dc7f6a904ca935a19a
+lean --version
+lake --version
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+sha256sum -c "$candidate/dependencies.sha256.txt"
+cp candidates/CL-110/ab445d920dc1466bb9d17ca7894db0e4/CL110Flux.lean "$out/"
+cp "$candidate"/CL113*.lean "$out/"
+cp "$candidate/Endpoints.txt" "$out/Endpoints.lean"
+cp "$candidate/CarrierProbe.txt" "$out/CarrierProbe.lean"
+export LEAN_PATH="$out:${LEAN_PATH:-}"
+LEAN_NUM_THREADS=1 lake build +Rootless_Global.G734GreenOverlapAndDtNInverse +Rootless_Global.G232FiniteEdgeIntegral +Phase3_0193.GenesisFoilPulledFeedback +Rootless_Global.G88BranchNonemptyProgress +TreeNumbers.FoundationsLedger
+for f in CL110Flux CL113Update CL113Inverse CL113Leverage CL113Metric CL113Quartet CL113FullEdge CL113Matrix; do
+    lake env lean --root="$out" -o "$out/$f.olean" "$out/$f.lean"
+    printf '%s exit=0\n' "$f"
+done
+lake env lean --root="$out" "$out/Endpoints.lean"
+lake env lean --root="$out" "$out/CarrierProbe.lean"
+python3 "$candidate/exact_control.py"
+python3 "$candidate/extra_controls.py"
