@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Owner-host run for comparison batch 3: (A) owner replay of the nine queued review candidates
+# CL-36, CL-41, CL-56, CL-57, CR-dot-ebd99617, CL-25, CL-72, CR-claude-19b74, CL-98 on main (tools/owner/replay_comparison.sh, writes
+# knowledge/owner_replays/, which you commit and push afterwards); (B) integration build of batch 3
+# (CL-19, CL-37, CL-40, CL-64, CL-66, CL-88, CL-89; 46 Bridge modules) at the integration commit,
+# with the axioms of every non-internal constant. Run from the root of the clone on an up-to-date main:
+#   bash COMPARISON_BATCH3_OWNER_RUN.sh
+# Writes ~/comparison_batch3_integration_logs.tar.gz and returns to main. Part (B) changes no tracked file.
+set -u
+echo "== (A) owner replay of the queued review candidates on main"
+git checkout -q main && git pull -q --ff-only || { echo "main not up to date / dirty"; exit 1; }
+bash tools/owner/replay_comparison.sh CL-36 CL-41 CL-56 CL-57 CR-dot-ebd99617be38475ba8f87b028d75ccef CL-25 CL-72 CR-claude-19b74b6385ad4abd9a8eab8a10bd40df CL-98
+echo "== (B) integration build of comparison batch 3"
+EXPECT=4644c72a24b4103a0b7dc5551b33e210b5e1b825
+OUTD="$HOME/comparison_batch3_integration_logs"; rm -rf "$OUTD"; mkdir -p "$OUTD"
+REPO="$(pwd)"
+{ git fetch -q origin integration/comparison-batch-3 && git checkout -q --detach $EXPECT
+  echo "HEAD=$(git rev-parse HEAD) expected=$EXPECT"; echo "porcelain:"; git status --porcelain | head -5
+  lean --version; lake --version; } > "$OUTD/00_checkout.log" 2>&1
+( lake build +Phase3_0082.SectorFlowCharacterization +Phase3_0098.ResolutionInformation +Phase3_0100.CompletedGroup +Phase3_0104.BinaryAtoms +Phase3_0126.SpinFaithfulness +Phase3_0137.BranchingResolution +Rootless_Global.G593HaarFiniteEdgeProjection +Rootless_Global.G647HaarQuaternionLieBridge +Rootless_Global.G656HaarMarkedHolonomyFrame +Rootless_Global.G692HaarResponseAlgebraLinear +Rootless_Global.G698HaarCriticalCounting +Rootless_Global.G724HaarCenterCorrectedDuality; echo "exit=$?" ) > "$OUTD/01_native_build.log" 2>&1
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+( lake exe cache get; echo "exit=$?" ) > "$OUTD/02_mathlib_cache.log" 2>&1
+( lake build +Bridge.OperatorClosure.NativeEdgeGap +Bridge.OperatorClosure.OperatorGap +Bridge.OperatorClosure.ResponseRepresentation +Bridge.RectangleRotation.ActualPlane +Bridge.RectangleRotation.FixedBaseDensity +Bridge.RectangleRotation.NativeExtensions +Bridge.RectangleRotation.RectangleAngle +Bridge.MarkedSpin.CL40Actual +Bridge.MarkedSpin.CL40Cliff +Bridge.MarkedSpin.CL40Rotation +Bridge.TimeRefinement.ActualCompletion +Bridge.TimeRefinement.ActualCore +Bridge.TimeRefinement.ActualModes +Bridge.TimeRefinement.CayleyBound +Bridge.TimeRefinement.Diagonal +Bridge.TimeRefinement.Dyadic +Bridge.TimeRefinement.IdentifiedFlow +Bridge.TimeRefinement.Sharp +Bridge.SpectralEntropy.BinaryLevelZeta +Bridge.SpectralEntropy.BinaryResponseEntropy +Bridge.SpectralEntropy.CoreDepthEntropy +Bridge.SpectralEntropy.CountedRateEntropy +Bridge.SpectralEntropy.PinchingWeights +Bridge.SpectralEntropy.SpectralEntropyTail +Bridge.HaarGibbs.BoundaryGaugeBinding +Bridge.HaarGibbs.GibbsCyclicity +Bridge.HaarGibbs.GibbsMoments +Bridge.HaarGibbs.GibbsWeights +Bridge.HaarGibbs.NormalizedGauge +Bridge.HaarGibbs.UniformHaarBoundary +Bridge.HaarGibbs.WordGenerator +Bridge.HaarGibbs.WordLevels +Bridge.HaarGibbs.WordToeplitz +Bridge.AveragedChannel.Application +Bridge.AveragedChannel.Channel +Bridge.AveragedChannel.Closure +Bridge.AveragedChannel.Edge +Bridge.AveragedChannel.Harmonic +Bridge.AveragedChannel.Limit +Bridge.AveragedChannel.Native +Bridge.AveragedChannel.NativeConverse +Bridge.AveragedChannel.Projection +Bridge.AveragedChannel.Quantitative +Bridge.AveragedChannel.Selected +Bridge.AveragedChannel.WordAlgebra +Bridge.AveragedChannel.Words; echo "exit=$?" ) > "$OUTD/03_bridge_integration_build.log" 2>&1
+P="$(mktemp -d)/AxiomDump.lean"
+cat > "$P" <<'LEAN'
+import Lean
+import Bridge.OperatorClosure.NativeEdgeGap
+import Bridge.OperatorClosure.OperatorGap
+import Bridge.OperatorClosure.ResponseRepresentation
+import Bridge.RectangleRotation.ActualPlane
+import Bridge.RectangleRotation.FixedBaseDensity
+import Bridge.RectangleRotation.NativeExtensions
+import Bridge.RectangleRotation.RectangleAngle
+import Bridge.MarkedSpin.CL40Actual
+import Bridge.MarkedSpin.CL40Cliff
+import Bridge.MarkedSpin.CL40Rotation
+import Bridge.TimeRefinement.ActualCompletion
+import Bridge.TimeRefinement.ActualCore
+import Bridge.TimeRefinement.ActualModes
+import Bridge.TimeRefinement.CayleyBound
+import Bridge.TimeRefinement.Diagonal
+import Bridge.TimeRefinement.Dyadic
+import Bridge.TimeRefinement.IdentifiedFlow
+import Bridge.TimeRefinement.Sharp
+import Bridge.SpectralEntropy.BinaryLevelZeta
+import Bridge.SpectralEntropy.BinaryResponseEntropy
+import Bridge.SpectralEntropy.CoreDepthEntropy
+import Bridge.SpectralEntropy.CountedRateEntropy
+import Bridge.SpectralEntropy.PinchingWeights
+import Bridge.SpectralEntropy.SpectralEntropyTail
+import Bridge.HaarGibbs.BoundaryGaugeBinding
+import Bridge.HaarGibbs.GibbsCyclicity
+import Bridge.HaarGibbs.GibbsMoments
+import Bridge.HaarGibbs.GibbsWeights
+import Bridge.HaarGibbs.NormalizedGauge
+import Bridge.HaarGibbs.UniformHaarBoundary
+import Bridge.HaarGibbs.WordGenerator
+import Bridge.HaarGibbs.WordLevels
+import Bridge.HaarGibbs.WordToeplitz
+import Bridge.AveragedChannel.Application
+import Bridge.AveragedChannel.Channel
+import Bridge.AveragedChannel.Closure
+import Bridge.AveragedChannel.Edge
+import Bridge.AveragedChannel.Harmonic
+import Bridge.AveragedChannel.Limit
+import Bridge.AveragedChannel.Native
+import Bridge.AveragedChannel.NativeConverse
+import Bridge.AveragedChannel.Projection
+import Bridge.AveragedChannel.Quantitative
+import Bridge.AveragedChannel.Selected
+import Bridge.AveragedChannel.WordAlgebra
+import Bridge.AveragedChannel.Words
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Bridge.OperatorClosure.NativeEdgeGap, `Bridge.OperatorClosure.OperatorGap, `Bridge.OperatorClosure.ResponseRepresentation, `Bridge.RectangleRotation.ActualPlane, `Bridge.RectangleRotation.FixedBaseDensity, `Bridge.RectangleRotation.NativeExtensions, `Bridge.RectangleRotation.RectangleAngle, `Bridge.MarkedSpin.CL40Actual, `Bridge.MarkedSpin.CL40Cliff, `Bridge.MarkedSpin.CL40Rotation, `Bridge.TimeRefinement.ActualCompletion, `Bridge.TimeRefinement.ActualCore, `Bridge.TimeRefinement.ActualModes, `Bridge.TimeRefinement.CayleyBound, `Bridge.TimeRefinement.Diagonal, `Bridge.TimeRefinement.Dyadic, `Bridge.TimeRefinement.IdentifiedFlow, `Bridge.TimeRefinement.Sharp, `Bridge.SpectralEntropy.BinaryLevelZeta, `Bridge.SpectralEntropy.BinaryResponseEntropy, `Bridge.SpectralEntropy.CoreDepthEntropy, `Bridge.SpectralEntropy.CountedRateEntropy, `Bridge.SpectralEntropy.PinchingWeights, `Bridge.SpectralEntropy.SpectralEntropyTail, `Bridge.HaarGibbs.BoundaryGaugeBinding, `Bridge.HaarGibbs.GibbsCyclicity, `Bridge.HaarGibbs.GibbsMoments, `Bridge.HaarGibbs.GibbsWeights, `Bridge.HaarGibbs.NormalizedGauge, `Bridge.HaarGibbs.UniformHaarBoundary, `Bridge.HaarGibbs.WordGenerator, `Bridge.HaarGibbs.WordLevels, `Bridge.HaarGibbs.WordToeplitz, `Bridge.AveragedChannel.Application, `Bridge.AveragedChannel.Channel, `Bridge.AveragedChannel.Closure, `Bridge.AveragedChannel.Edge, `Bridge.AveragedChannel.Harmonic, `Bridge.AveragedChannel.Limit, `Bridge.AveragedChannel.Native, `Bridge.AveragedChannel.NativeConverse, `Bridge.AveragedChannel.Projection, `Bridge.AveragedChannel.Quantitative, `Bridge.AveragedChannel.Selected, `Bridge.AveragedChannel.WordAlgebra, `Bridge.AveragedChannel.Words]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m && !n.isInternal then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
+LEAN
+cp "$P" "$OUTD/AxiomDump.lean.txt"
+( lake env lean "$P"; echo "exit=$?" ) > "$OUTD/04_axiom_dump.log" 2>&1
+cd "$REPO"
+( git ls-tree -r HEAD --name-only | grep '^CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/' | grep -E '/(AveragedChannel|HaarGibbs|MarkedSpin|OperatorClosure|RectangleRotation|SpectralEntropy|TimeRefinement)/' | xargs sha256sum ) > "$OUTD/05_source_hashes.txt"
+git checkout -q main 2>/dev/null || true
+tar -czf "$HOME/comparison_batch3_integration_logs.tar.gz" -C "$HOME" comparison_batch3_integration_logs
+echo "Fertig. Bitte (A) committen und pushen:  git add knowledge/owner_replays && git commit -m 'Owner replay CL-36 CL-41 CL-56 CL-57 CR-dot-ebd99617 CL-25 CL-72 CR-claude-19b74 CL-98' && git push   und (B) ~/comparison_batch3_integration_logs.tar.gz schicken"
+grep -h "exit=" "$OUTD"/0*.log
+grep -h "^COUNT" "$OUTD/04_axiom_dump.log"
