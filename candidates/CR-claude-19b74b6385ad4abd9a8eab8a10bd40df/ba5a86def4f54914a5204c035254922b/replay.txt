@@ -1,0 +1,28 @@
+Exact baseline: 15ed345fcf174cad07083b506c61bfeaf055bd76.
+Pinned native and comparison Lean: 4.35.0, check lean --version. The comparison
+package is CONTINUUM_RESEARCH/MATHLIB_BRIDGE, pinned Mathlib
+56a005855ea17e0b0958f73ec801ae140b0a1679. Use the existing package lockfile.
+
+Set BASE to a clean detached worktree at the exact baseline, DOSSIER to the
+absolute path of this sealed directory, and OUT to a separate empty directory.
+All output goes outside DOSSIER. Run with LEAN_NUM_THREADS=1 and shell set -e.
+In BASE:
+  lake build +Phase3_0212.CL104Outlet +Phase3_0152.PrimitiveWordEval \
+    +Phase3_0133.DarkWords +Phase3_0024.UnitSign +Phase3_0134.RootShell \
+    +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockDensity
+  for m in WordParity TailBand SameArityTail; do
+    lake env lean --root="$DOSSIER" -o "$OUT/$m.olean" "$DOSSIER/$m.lean"
+  done
+  cp "$DOSSIER/CarrierProbe.txt" "$OUT/CarrierProbe.lean"
+  LEAN_PATH="$OUT" lake env lean --root="$OUT" "$OUT/CarrierProbe.lean"
+In BASE/CONTINUUM_RESEARCH/MATHLIB_BRIDGE:
+  lake build +Bridge.PairDefect.OmegaRealCarrier
+  for m in ActualOrientationCore FiniteOrientation InvariantSpan ShallowDimension; do
+    lake env lean --root="$DOSSIER" -o "$OUT/$m.olean" "$DOSSIER/$m.lean"
+  done
+The native endpoint allowlist is propext, Quot.sound. The four comparison
+modules additionally allow Classical.choice. No axioms beyond those in
+either layer. Build and evidence summary does not imply a native final
+no-word theorem; see the scope in REPORT.md.
+For the auxiliary exact combinatorial control:
+  python3 "$DOSSIER/exact_tail_control.py"
