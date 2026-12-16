@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = ad6379c794c89d4901cb0e911645cc468c12c506
+git rev-parse HEAD
+parent=$(realpath candidates/CL-57/7b53f9b9ff594f3290d4c84960377933)
+python3 - "$parent" <<'PY'
+import hashlib,json,pathlib,sys
+d=pathlib.Path(sys.argv[1])
+m=json.loads((d/"MANIFEST.json").read_text())
+for name,digest in m["files"].items():
+    assert hashlib.sha256((d/name).read_bytes()).hexdigest()==digest, name
+print("Sealed CL-57 source and evidence hashes verified.")
+PY
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+lake env lean --version
+lake build +Mathlib.Analysis.Fourier.AddCircleMulti +Mathlib.Analysis.SpecificLimits.Basic +Mathlib.NumberTheory.Real.Irrational +Mathlib.RingTheory.IntegralClosure.IntegrallyClosed +Mathlib.Tactic >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+lake env lean --root="$parent" -o "$out/CL57Scalar.olean" "$parent/CL57Scalar.lean"
+echo "Sealed CL57Scalar: exit 0"
+for f in CL57Joint CL57Torus; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+a=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+assert set(a)==expected, (set(a),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for name,axs in a.items():
+    assert set(s.strip() for s in axs.split(',') if s.strip()) <= {'propext','Quot.sound','Classical.choice'}, (name,axs)
+print(f'{len(a)} public declaration probes; only allowed comparison axioms')
+PY
