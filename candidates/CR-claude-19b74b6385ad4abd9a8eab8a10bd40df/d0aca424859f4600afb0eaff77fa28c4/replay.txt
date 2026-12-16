@@ -1,0 +1,69 @@
+#!/bin/bash
+set -euo pipefail
+export LEAN_NUM_THREADS=1
+# Use the repository toolchain before running these commands.
+# Pass three absolute paths: exact detached baseline, this dossier, fresh output directory.
+B="$1"
+SRC="$2"
+OUT="$3"
+mkdir -p "$OUT"
+export LEAN_PATH="$OUT"
+task=CR-claude-19b74b6385ad4abd9a8eab8a10bd40df
+P="$B/candidates/$task/ba5a86def4f54914a5204c035254922b"
+Q="$B/candidates/$task/c4f65dd8ec6c4b23bd53700c4919ba74"
+cd "$B"
+test "$(git rev-parse HEAD)" = 12f7eba69b7ab9e46ff8d57371c715881f97768d
+git rev-parse HEAD
+lean --version
+test "$(sha256sum "$P/MANIFEST.json" | cut -d' ' -f1)" = ad5d8c6c0f9af9279b97dbda9699048ed27e3b376ce1d6ba4f780c6b75c467f3
+test "$(sha256sum "$Q/MANIFEST.json" | cut -d' ' -f1)" = 608c53444cd32664ebe262d55327ad732b11fc110826601607369c5a91fc46a2
+for root in "$P" "$Q"; do
+    python3 - "$root" <<'PY'
+import hashlib, json, pathlib, sys
+r=pathlib.Path(sys.argv[1])
+m=json.loads((r/'MANIFEST.json').read_text())
+for name, sha in m['files'].items():
+    assert hashlib.sha256((r/name).read_bytes()).hexdigest()==sha, name
+print("Sealed dependency",m["claim_id"],"files:",len(m["files"]),"hashes match")
+PY
+done
+lake build +Phase3_0212.CL104Outlet +Phase3_0152.PrimitiveWordEval +Phase3_0133.DarkWords \
+    +Phase3_0024.UnitSign +Phase3_0134.RootShell +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockDensity \
+    +Phase3_0172.GenesisLateralNormObstruction +RESEARCH_R252_GENERAL_COMPLEX_SUPPORT.R252_RebaseSupport \
+    +Phase3_0007.ChainCoordinates +Phase3_0173.GenesisLateralCaptureLaws \
+    +Rootless_Global.G492RealSectorFluxLimit +Phase3_0100.RankBlockSpan
+for m in Algebra FiniteRankRoute CutQuotient LateralNonfinite OutletNonfinite; do
+    echo "native sealed legacy: $m"
+    lake env lean --root="$Q" -o "$OUT/$m.olean" "$Q/$m.lean"
+    echo "exit 0 $m"
+done
+for m in WordParity TailBand SameArityTail; do
+    echo "native sealed orientation: $m"
+    lake env lean --root="$P" -o "$OUT/$m.olean" "$P/$m.lean"
+    echo "exit 0 $m"
+done
+echo 'native new: ConstantRead'
+lake env lean --root="$SRC" -o "$OUT/ConstantRead.olean" "$SRC/ConstantRead.lean"
+echo 'exit 0 ConstantRead'
+cd "$B/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+lake build +Bridge.FiniteIndexPort +Bridge.PairDefect.OmegaRealCarrier
+git -C .lake/packages/mathlib rev-parse HEAD
+for m in ActualOrientationCore FiniteOrientation InvariantSpan ShallowDimension; do
+    echo "comparison sealed orientation: $m"
+    lake env lean --root="$P" -o "$OUT/$m.olean" "$P/$m.lean"
+    echo "exit 0 $m"
+done
+for m in ActualBlockPivot FiniteFrontier ActualShallowRank RebasedFrontier CommonFrontier FrontierProduct TailSignBands TailParity ShallowParitySum FiniteCoreDet ActualOrientationObstruction CL104RankReflectionNoWord; do
+    echo "comparison new: $m"
+    lake env lean --root="$SRC" -o "$OUT/$m.olean" "$SRC/$m.lean"
+    echo "exit 0 $m"
+done
+
+# Optional supplementary all-owned-declaration scans; no probe is a production module.
+cp "$SRC/ComparisonProbe.txt" "$OUT/ComparisonProbe.lean"
+lake env lean --root="$OUT" "$OUT/ComparisonProbe.lean"
+# The sealed TSV renders empty axiom lists as [], rather than leaving a trailing tab.
+cd "$B"
+cp "$SRC/CarrierProbe.txt" "$OUT/CarrierProbe.lean"
+lake env lean --root="$OUT" "$OUT/CarrierProbe.lean"
+python3 "$SRC/exact_controls.py"

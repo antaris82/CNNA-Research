@@ -1,0 +1,27 @@
+import CL104RankReflectionNoWord
+import Lean
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let wanted : List Name := [
+    `ActualBlockPivot, `FiniteFrontier, `ActualShallowRank, `RebasedFrontier, `CommonFrontier,
+    `FrontierProduct, `TailSignBands, `TailParity, `ShallowParitySum, `FiniteCoreDet,
+    `ActualOrientationObstruction, `CL104RankReflectionNoWord]
+  let allowed : List Name := [`propext, `Quot.sound, `Classical.choice]
+  let mut seen := 0
+  let mut modules : List Name := []
+  for (n, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let some mn := env.header.moduleNames[idx.toNat]? | continue
+    if !wanted.contains mn then continue
+    let ax ← liftCoreM (collectAxioms n)
+    let extra := ax.filter (fun a => !allowed.contains a)
+    if !extra.isEmpty then throwError m!"Forbidden axiom in {n}: {extra}"
+    if !modules.contains mn then modules := mn :: modules
+    seen := seen + 1
+    liftIO <| IO.println s!"{mn}\t{n}\t{String.intercalate "," (ax.toList.map Name.toString)}"
+  if modules.length != wanted.length then
+    throwError m!"Audit did not see every comparison module: {modules}"
+  liftIO <| IO.println s!"PASS\t{seen} constants\t{modules.length} modules"
