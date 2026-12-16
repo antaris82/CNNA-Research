@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -eo pipefail
+candidate=$(realpath "${1:?candidate directory}")
+out=$(realpath -m "${2:?isolated output directory}")
+mkdir -p "$out"
+test "$(git rev-parse HEAD)" = baccc9bf7a1c3fe3db477adff9ce5583cf494822
+git rev-parse HEAD
+parent=$(realpath candidates/CL-36/3a4d73c2faf94b8d9d710aae2346cd22)
+python3 - "$parent" <<'PY'
+import hashlib,json,pathlib,sys
+d=pathlib.Path(sys.argv[1])
+m=json.loads((d/"MANIFEST.json").read_text())
+for name,digest in m["files"].items():
+    assert hashlib.sha256((d/name).read_bytes()).hexdigest()==digest, name
+print("Sealed CL-36 source and evidence hashes verified.")
+PY
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+lake env lean --version
+lake build +Bridge.RealEvaluation +Bridge.FiniteIndexPort +Bridge.InverseHaar.InverseHaarNativeBinding \
+    +Bridge.SkewGauge5.SkewGaugeNativePort +Rootless_Global.G465StrictHaarOperatorDomain \
+    +Rootless_Global.G713HaarDepthResistanceNormalization +Rootless_Global.G721HaarImplicitDynamics \
+    +Rootless_Global.G723HaarJumpGradientGeometry +Mathlib.Probability.ProductMeasure \
+    +Mathlib.Probability.UniformOn +Mathlib.MeasureTheory.Function.ContinuousMapDense \
+    +Mathlib.MeasureTheory.Integral.Bochner.SumMeasure +Mathlib.MeasureTheory.Function.L2Space \
+    +Mathlib.MeasureTheory.Function.LpOrder +Mathlib.Topology.ContinuousMap.StoneWeierstrass \
+    +Mathlib.Analysis.Normed.Group.Tannery +Mathlib.Analysis.InnerProductSpace.Subspace \
+    +Mathlib.Analysis.InnerProductSpace.l2Space +Mathlib.Analysis.Calculus.Deriv.Slope \
+    +Mathlib.Analysis.Calculus.Deriv.Mul +Mathlib.Analysis.SpecialFunctions.ExpDeriv \
+    +Mathlib.Analysis.Normed.Lp.lpHolder +Mathlib.Tactic >"$out/dependencies.log" 2>&1
+tail -1 "$out/dependencies.log"
+export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+for f in BoundaryHeat BoundaryHeatOperator BoundaryHeatWitness BoundaryHeatNative; do
+    lake env lean --root="$parent" -o "$out/$f.olean" "$parent/$f.lean"
+    echo "Sealed $f: exit 0"
+done
+for f in SectorMeasure SectorCylinders SectorNative SectorAverages SectorHeat SectorVariance \
+    SectorForm SectorSpectrum SectorNativeTower SectorGenerator SectorHeatGenerator \
+    SectorAssociatedForm SectorFiniteGraph SectorBinaryWitness; do
+    lake env lean --root="$candidate" -o "$out/$f.olean" "$candidate/$f.lean"
+    echo "$f: exit 0"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" >"$out/axioms.log"
+python3 - "$out/axioms.log" "$candidate/Check.lean" <<'PY'
+import re,sys
+log=open(sys.argv[1]).read()
+src=open(sys.argv[2]).read()
+seen=dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$",log,re.M))
+expected=set(re.findall(r"^#print axioms (\S+)$",src,re.M))
+assert set(seen)==expected, (set(seen),expected)
+assert not re.search(r"^(error|warning):",log,re.M)
+for ax in seen.values():
+    assert set(a.strip() for a in ax.split(',') if a.strip()) <= {'propext','Quot.sound','Classical.choice'}, ax
+print(f'{len(seen)} public endpoint axiom probes: allowed axioms only')
+PY
+python3 "$parent/exact_control.py"
