@@ -1,0 +1,20 @@
+# Run with Bash: bash replay.txt /absolute/path/to/reserved-baseline /absolute/path/to/candidate
+set -eu
+base=$1
+candidate=$2
+cd "$base"
+export LEAN_NUM_THREADS=1
+lean --version
+lake build +Rootless_Global.G734GreenOverlapAndDtNInverse +Rootless_Global.G232FiniteEdgeIntegral +Phase3_0184.GenesisDRPProtectedBridge +Phase3_0193.GenesisFoilPulledFeedback
+out="$(mktemp -d)"
+export LEAN_PATH="$out"
+for mod in CL110Flux CL110Dipole CL110Variance; do
+    lake env lean --root="$candidate" -o "$out/$mod.olean" "$candidate/$mod.lean"
+    printf '%s exit=0\n' "$mod"
+done
+cp "$candidate/Endpoints.txt" "$out/Endpoints.lean"
+cp "$candidate/CarrierProbe.txt" "$out/CarrierProbe.lean"
+lake env lean --root="$out" "$out/Endpoints.lean"
+printf 'endpoint_exit=0\n'
+lake env lean --root="$out" "$out/CarrierProbe.lean"
+printf 'number_root_exit=0\n'

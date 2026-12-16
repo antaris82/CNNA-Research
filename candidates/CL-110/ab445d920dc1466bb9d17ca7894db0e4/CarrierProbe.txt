@@ -1,0 +1,35 @@
+import CL110Variance
+import Lean
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let numberRoots : List Name :=
+    [`Nat,`Int,`Rat,`Fin,`UInt8,`UInt16,`UInt32,`UInt64,`USize,`BitVec,`Real,`PNat,`Float,`OfNat,`OfScientific]
+  let genSuffixes := ["ctorIdx","toCtorIdx","noConfusionType","noConfusion","sizeOf_spec","injEq","inj",
+    "below","brecOn","binductionOn","ibelow","casesOn","recOn","rec","ctorElim","ctorElimType","noConfusion_of_Nat"]
+  let mut seen := 0
+  let mut skipped := 0
+  let mut forbidden : Array (Name × Array Name) := #[]
+  for (n, ci) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let some moduleName := env.header.moduleNames[idx.toNat]? | continue
+    if ![`CL110Flux,`CL110Dipole,`CL110Variance].contains moduleName then continue
+    let gen := isAuxRecursor env n || isNoConfusion env n ||
+      match n with
+      | .str _ s => genSuffixes.contains s || s.startsWith "_sizeOf" || s.startsWith "instSizeOf"
+      | _ => false
+    let syn := ci.type.isConstOf ``Lean.ParserDescr || ci.type.isConstOf ``Lean.TrailingParserDescr ||
+      ci.type.isConstOf ``Lean.Macro || ci.type.isConstOf ``Lean.PrettyPrinter.Unexpander
+    if gen || syn then
+      skipped := skipped + 1
+      continue
+    seen := seen + 1
+    let used := ci.type.getUsedConstants ++
+      (match ci.value? (allowOpaque := true) with | some v => v.getUsedConstants | none => #[])
+    let bad := used.filter (fun c => numberRoots.contains c.getRoot)
+    if !bad.isEmpty then forbidden := forbidden.push (n,bad)
+  if seen == 0 then throwError "Carrier probe saw no CL110 declarations."
+  if !forbidden.isEmpty then throwError m!"Carrier probe violations: {forbidden}"
+  logInfo m!"Carrier probe PASS: {seen} checked, {skipped} generated/syntax exemptions, zero forbidden references."
