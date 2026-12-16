@@ -1,0 +1,10 @@
+set -eu
+d=$(realpath "$1")
+cd "$2"
+LEAN_NUM_THREADS=1 lake build +Phase3_0211.A01BinaryCalibration +LocalStar.GlobalResistance
+lake env lean --root="$d" -o "$d/Sharp.olean" "$d/Sharp.lean"
+export LEAN_PATH="$d:${LEAN_PATH:-}"
+cp "$d/CarrierProbe.txt" "$d/CarrierProbe.lean"
+lake env lean --root="$d" "$d/CarrierProbe.lean"
+lake env lean --root="$d" "$d/Check.lean"
+python3 "$d/controls.py"
