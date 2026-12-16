@@ -19,7 +19,11 @@ TESTS = (
     "knowledge/test_config_migrations.py",
     "knowledge/test_identity_scopes.py",
     "knowledge/test_validate_publication.py",
+    "knowledge/test_validate_event_publication.py",
 )
+
+# A committed hold blocks every publication until a full-gate repair removes it.
+HOLD = "knowledge/PUBLICATION_HOLD.json"
 
 
 def require(condition, message):
@@ -62,6 +66,8 @@ def validate(base, target):
     require(v.git("rev-parse", target + "^{commit}") == target, "target is not the exact commit")
     v.run("git", "merge-base", "--is-ancestor", base, target)
     tree = check_tree(target)
+    require(not v.git("ls-tree", target, "--", HOLD),
+            "publication hold is active (" + HOLD + "); the repair commit must remove it")
     # Grandchildren started by the suites inherit env, not flags: strip PYTHON*.
     env = {k: x for k, x in os.environ.items()
            if not k.startswith("PYTHON") or k in PY_ENV_OK - {"PYTHONOPTIMIZE"}}

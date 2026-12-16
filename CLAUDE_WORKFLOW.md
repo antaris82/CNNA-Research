@@ -89,25 +89,37 @@ python3 knowledge/review.py change claude CHANGE_ID candidate_verified --resolut
 python3 knowledge/review.py change claude CHANGE_ID open --note "Specific reasons, required corrections, and evidence"
 ```
 
-If a candidate cannot yet be assessed, leave it candidate_ready and report the blocker; do not approve or reopen solely to disguise missing evidence. Reopening retains the change ID and historical attempt; Dot may reserve a new attempt. ChatGPT alone counterchecks candidate_verified and integrates candidate_accepted. Do not modify the candidate or start its correction yourself.
+If a candidate cannot yet be assessed, leave it candidate_ready and report the blocker; do not approve or reopen solely to disguise missing evidence. Reopening retains the change ID and historical attempt; Dot may reserve a new attempt. ChatGPT alone counterchecks candidate_verified and emits candidate_accepted; Claude then integrates under INTEGRATION_PROTOCOL.md. Do not modify the candidate or start its correction yourself.
 
-## 3. Host validation and integration receipt
+## 3. Integration, receipt and closure
 
-Review the exact receipt under knowledge/integrations/ for a task in resolved_pending_review, and verify its source commit, candidate digest, catalogue IDs, evidence hashes and documented scope. For newly integrated Lean code, independently check the actual host build against that source revision, with the existing targeted builds, lake build, lake check and existing audit targets as appropriate. Keep native and comparison statuses separate. Check allowed transitive axioms (native mathematical endpoints: only propext and Quot.sound; existing technical audit exceptions remain scoped). Never relabel a previous export or isolated build as a current integrated PASS. For an existing-result resolution, verify its precise already-proved endpoint and source-bound evidence instead of demanding a fictitious new build.
-
-Require immediate documentation of released mathematical statements: exact hypotheses, theorem names, mathematical proof scope, dependencies, axiom/kernel status, comparison assumptions, literature and remaining limits in the shared catalogue. If the documentation or the host evidence is missing, request correction, do not approve. Only actual current build evidence may be retained as separate host files; other findings belong in immutable review/change events. No historical archive uploads.
+Claude integrates accepted candidates following INTEGRATION_PROTOCOL.md (owner-directed build budget above): source insertion, targeted host build, endpoint axioms (native endpoints: only propext and Quot.sound; comparison endpoints as assigned; existing technical audit exceptions remain scoped), integration-related catalogue rows, evidence and receipt. Keep native and comparison statuses separate. Never relabel a previous export or isolated build as a current integrated PASS. For an existing-result resolution, bind the precise already-proved endpoint and its source evidence instead of a fictitious new build. Document released mathematical statements at release time (hypotheses, theorem names, proof scope, dependencies, axiom/kernel status, comparison assumptions, literature, remaining limits).
 
 ```sh
-python3 knowledge/review.py change claude CHANGE_ID verified --resolution-revision RECEIPT_DIGEST --note "Independent integrated verification and documentation check"
-# OR:
-python3 knowledge/review.py change claude CHANGE_ID open --note "Exact remaining flaw or missing evidence"
+python3 knowledge/review.py change claude CHANGE_ID resolved_pending_review --integration knowledge/integrations/<claim-id>.json --note "Integrated scope and evidence"
+# after ChatGPT's independent `verified` on the same receipt digest:
+python3 knowledge/review.py change claude CHANGE_ID closed --resolution-revision RECEIPT_DIGEST --note "Closure after independent verification"
 ```
 
-ChatGPT performs the final closure countercheck. Blocking child changes must be closed before their parent. Never close a task as Claude.
+Claude never verifies its own integration. For legacy integrations whose recorded integrator is ChatGPT, Claude still performs the independent verification (`change claude CHANGE_ID verified --resolution-revision RECEIPT_DIGEST` or `open`), and ChatGPT closes. Blocking child changes must be closed before their parent.
+
+## Bundle provisioning for ChatGPT (local-first sync)
+
+ChatGPT has no network checkout; it restores history from bundles in Antaris's ChatGPT Library (CHATGPT_WORKFLOW.md). On request, or after publications ChatGPT has not synchronized, Claude prepares a verified incremental bundle from a fresh mirror:
+
+```sh
+git clone --mirror https://github.com/antaris82/CNNA-Research mirror.git
+git -C mirror.git bundle create CNNA-Research-inc-<main7>.bundle --branches --tags --not <prerequisite tips>
+git bundle verify CNNA-Research-inc-<main7>.bundle      # in a repo holding the prerequisites
+git -C mirror.git for-each-ref --format='%(objectname) %(refname)' refs/heads refs/tags > REFS-<main7>.txt
+sha256sum CNNA-Research-inc-<main7>.bundle REFS-<main7>.txt
+```
+
+Prerequisite tips are main (and evidence refs) of ChatGPT's last verified bundle, e.g. the recovery main `c3bf39b78abac582d904b267ee33eee134f1da77`. Before delivery, import the bundle into a repository that holds only the prerequisites, check main/tree against the remote and run `git fsck --full --strict`. Deliver bundle, ref manifest, SHA-256 values, prerequisites and expected main/tree to Antaris, who stores them in the ChatGPT Library; GitHub PR refs are not included. A bundle is a transport copy, never a statement of current main.
 
 ## 4. Publish and hand back
 
-After any real decision, inspect git status and git diff --cached, commit only the intended knowledge/events/claude/ files and authorized current host evidence. Publish according to the tier rule in WORKFLOW_VALIDATION.md: event-only commits after rebuild and `conflicts --assert-clear` by a normal non-force push; any commit with host evidence, integration, catalogue or other files only after the full local gate and the exact lease push. Start each scheduled invocation with the periodic main gate defined there. Do not commit generated RESEARCH.sqlite, generated CNNA_CHANGE_LIST.md, modified source files, candidate edits, caches, tokens or passwords. If the push is rejected, fetch, reconcile and rebuild before retrying; do not override Dot's work. Confirm the new event exists on remote main and report target, exact revision/digest, event ID, Git commit, outcome, checked evidence, blockers and next actor. Actor strings are protocol fields, not authenticated role enforcement.
+After any real decision, inspect git status and git diff --cached, commit only the intended files. Publish according to the publication tiers in WORKFLOW_VALIDATION.md: event-only commits after `validate_event_publication.py check` by a normal non-force push; any commit with host evidence, integration, catalogue or other files only after the full gate (`validate_publication.py`) and the exact lease push. Start each scheduled invocation with the periodic main gate and, on a genuine failure, publish the publication hold defined there. Do not commit generated RESEARCH.sqlite, generated CNNA_CHANGE_LIST.md, modified source files, candidate edits, caches, tokens or passwords. If the push is rejected, fetch, reconcile and rebuild before retrying; do not override Dot's work. Confirm the new event exists on remote main and report target, exact revision/digest, event ID, Git commit, outcome, checked evidence, blockers and next actor. Actor strings are protocol fields, not authenticated role enforcement.
 
 ## Initial live acceptance test (requested by Antaris)
 

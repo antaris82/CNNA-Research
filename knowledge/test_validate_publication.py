@@ -17,7 +17,8 @@ def git(*args):
             ("rev-parse", "HEAD"): TARGET,
             ("ls-files", "-v"): "H build.py\nH knowledge/review.py",
             ("-c", "core.fsmonitor=false", "status", "--porcelain", "--untracked-files=all"): "",
-            ("rev-parse", "HEAD^{tree}"): TREE}[args]
+            ("rev-parse", "HEAD^{tree}"): TREE,
+            ("ls-tree", TARGET, "--", p.HOLD): ""}[args]
 
 
 class PublicationTests(unittest.TestCase):
@@ -45,6 +46,13 @@ class PublicationTests(unittest.TestCase):
             p.validate(BASE, TARGET)
         for c in run.call_args_list[1:]:
             self.assertFalse([k for k in c.kwargs["env"] if k.startswith("PYTHON") and k not in p.PY_ENV_OK - {"PYTHONOPTIMIZE"}])
+
+    def test_publication_hold_blocks(self):
+        hold = lambda *a: "100644 blob " + "5" * 40 + "\t" + p.HOLD if a == ("ls-tree", TARGET, "--", p.HOLD) else git(*a)
+        with patch.object(p.v, "git", side_effect=hold), patch.object(p.v, "run") as run, contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaisesRegex(ValueError, "publication hold"):
+            p.validate(BASE, TARGET)
+        self.assertNotIn("CNNA_LOCAL_PUBLICATION", out.getvalue())
+        self.assertEqual(run.call_count, 1)
 
     def test_invalid_sha(self):
         with patch.object(p.v, "run") as run, self.assertRaises(ValueError):

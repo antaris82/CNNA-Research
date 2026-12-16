@@ -135,24 +135,60 @@ on Python 3.12.3 and 3.13.18, and that commit was published by exact lease.
 Catalogue consistency is now manual-dispatch only; its steps are unchanged.
 Review/release gates are unchanged.
 
-### Which publications need the full gate
+### Publication tiers (proposed 2026-12-16; owner approval pending)
 
-- **Event-only publication** — a commit that only adds append-only event files
-  under `knowledge/events/<actor>/` produced by `review.py`, optionally with a
-  sealed candidate directory under `candidates/` (Dot): after the actor's
-  normal procedure run `python3 knowledge/review.py rebuild` and
-  `python3 knowledge/review.py conflicts --assert-clear` on the exact commit,
-  then push normally (non-force, fast-forward). The append-only chain and fork
-  quarantine remain the lock; a rejected push follows "Concurrent commits".
-- **Every other publication** — workflow/Python code, catalogue deltas
-  (`knowledge/catalogue_events/`), integrations and receipts, sources,
-  BASELINE/configuration, documentation and workflow YAML: the full gate and
-  the exact lease procedure below are mandatory.
-- **Periodic main gate (replaces post-push detection)** — at the start of each
-  scheduled Claude invocation run the full gate on a fresh checkout of current
-  main with `--base` and `--target` both set to that main commit. A failure is
-  reported to Antaris and ChatGPT and blocks further releases until repaired;
-  it is never fixed by force-push or history rewrite.
+The reduced tier lowers the technical check frequency; it does not relax any
+mathematical, review, kernel or release obligation. It also moves part of the
+error detection that the former post-push CI did on every push to the periodic
+main gate below; this is an explicit trade-off, not an equivalent replacement.
+
+| Publication | Required check |
+|---|---|
+| Dot reservation, progress, checkpoint drafts in its open claim directory | reduced tier |
+| Dot or Claude sealed candidate submission (`candidate_ready`/`partial`/`blocked`) | reduced tier (manifest and source binding enforced by the replay) |
+| Review events of any actor (`review.py review`/`change`) without other files | reduced tier; all review duties unchanged |
+| Integrations, receipts, catalogue deltas, sources, host evidence, reports, conflict repairs | full gate and exact lease |
+| Gate/workflow code, configuration, YAML, documentation | full gate, exact lease and independent review |
+| Start of each scheduled Claude invocation | full gate on current main (BASE = TARGET) |
+
+**Reduced tier.** On the exact commit to be published run
+
+    python3 -E -s -B knowledge/validate_event_publication.py check --base "$BASE" --target "$TARGET"
+
+(`$BASE` = the remote main the commits were made on). It requires a full clean
+checkout and accepts only commits with one parent that (a) add review.py event
+files `knowledge/events/<actor>/<32 hex>.json`, (b) add, change or delete files
+inside an open claim directory `candidates/<task>/<claim>/` (reserved by the
+in_progress event `<claim>` for `<task>`, not yet named by any event as
+`candidate_dir`), or (c) add the publication hold alone. Published events,
+sealed candidate directories and all other paths cannot be modified or deleted;
+renames, mode changes, symlinks, submodules and merges are refused. An added
+event naming an open directory seals it and needs an author state; an event
+naming a sealed directory is a review event and must not re-seal it. The
+production replay (`review.py rebuild`, `conflicts --assert-clear`) then
+enforces event identity, actor path, manifest digest, file list and report
+sections. Success prints `CNNA_EVENT_PUBLICATION … EVENT_ONLY_PASS`; then push
+normally (non-force, fast-forward). Anything it refuses needs the full gate.
+Over the published history it classifies all 221 Dot commits as reduced tier
+and every Claude/ChatGPT commit with reports, receipts, catalogue deltas or
+tools as full tier.
+
+**Periodic main gate and publication hold.** At the start of each scheduled
+Claude invocation run the full gate on a fresh full checkout of current main
+with BASE = TARGET = that commit. A resource stop or interrupted run is
+recorded separately and is neither PASS nor failure. On a genuine failure
+Claude creates the hold
+
+    python3 knowledge/validate_event_publication.py hold --commit "$MAIN" --tree "$TREE" \
+        --step "<failed step>" --log-sha256 "$LOG_SHA256" --actor claude --note "<finding>"
+
+commits only `knowledge/PUBLICATION_HOLD.json`, checks it with the reduced tier
+and publishes it, then reports to Antaris and ChatGPT. While the file is in
+main, both validators refuse every further publication, so every actor sees
+the block on its next check; Dot reports it as its blocker. Only a repair
+commit that removes the hold and passes the full gate (exact lease, independent
+review) lifts it. Never bypass a hold with a force-push or by deleting it in
+an event-only commit.
 
 `knowledge/validate_publication.py` reproduces the complete Catalogue consistency
 check sequence (all five existing Python regression scripts, catalogue rebuild,
