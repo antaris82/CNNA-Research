@@ -1,0 +1,12 @@
+Use a detached worktree at bd1982b99979a956b345f08309b9c142cbdd0563 with Lean/Lake 4.35.0.
+Copy the five isolated Lean source files into an absolute temporary directory d.
+From the detached project root, with the pinned Lean/Lake in PATH:
+export LEAN_NUM_THREADS=1
+lake build +Phase3_0212.CL104Outlet +Phase3_0172.GenesisLateralNormObstruction +Phase3_0007.ChainCoordinates +Phase3_0173.GenesisLateralCaptureLaws +Rootless_Global.G492RealSectorFluxLimit +Phase3_0152.PrimitiveWordEval
+export LEAN_PATH="$d${LEAN_PATH:+:$LEAN_PATH}"
+for f in Algebra FiniteRankRoute CutQuotient LateralNonfinite OutletNonfinite; do
+  lake env lean --root="$d" -o "$d/$f.olean" "$d/$f.lean" || exit
+done
+# Endpoint axiom probes are at the bottom of the modules.
+# For the additional read-only environment scan copy CarrierProbe.txt to "$d/CarrierProbe.lean".
+lake env lean --root="$d" "$d/CarrierProbe.lean"
