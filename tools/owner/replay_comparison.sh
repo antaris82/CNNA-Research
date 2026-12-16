@@ -25,9 +25,11 @@ if [ -z "${BRIDGE_DIR:-}" ] && [ ! -f "$BRIDGE/.lake/packages/mathlib/.lake/buil
   (cd "$BRIDGE" && lake exe cache get) || { echo "cache get failed"; exit 3; }
 fi
 SUMMARY=()
-dep_args() {  # comma-separated change IDs of column 4 -> "DIR DIGEST ..." from the same queue
+dep_args() {  # column 4, comma-separated: change IDs -> "DIR DIGEST" from the same queue;
+  # an entry DIR@DIGEST pins an earlier sealed dossier directly (e.g. a prior attempt of the same change)
   local ids="$1" id; [ -n "$ids" ] || return 0
   for id in ${ids//,/ }; do
+    case "$id" in *@*) echo "${id%@*} ${id#*@}"; continue;; esac
     awk -F'\t' -v id="$id" '$1==id {print $2" "$3; f=1} END {if (!f) print "MISSING_DEP_"id" none"}' "$QUEUE"
   done
 }
