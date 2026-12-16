@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+candidate=$(cd "${1:?candidate directory required}" && pwd)
+source_tree=$(cd "${2:?source checkout required}" && pwd)
+cd "$source_tree"
+test "$(git rev-parse HEAD)" = 7f28270206d31117291a401f5bb1b2afbafdb641
+lake env lean --version
+out=$(mktemp -d)
+trap 'rm -rf -- "$out"' EXIT
+if ! lake build +Phase3_0211.A01BinaryCalibration +LocalStar.GlobalResistance > "$out/dependencies.log" 2>&1; then
+    tail -n 100 "$out/dependencies.log"
+    exit 1
+fi
+printf '%s\n' 'lake build +Phase3_0211.A01BinaryCalibration +LocalStar.GlobalResistance' > "$candidate/dependencies.log"
+grep -E 'warning:|error:|^Build completed successfully' "$out/dependencies.log" >> "$candidate/dependencies.log"
+tail -n1 "$candidate/dependencies.log"
+export LEAN_PATH="$out"
+lake env lean --root="$candidate" -o "$out/Sharp.olean" "$candidate/Sharp.lean"
+printf '%s\n' 'Sharp: exit 0'
+lake env lean --root="$candidate" "$candidate/Check.lean" > "$candidate/axioms.log"
+python3 - "$candidate" <<'PY'
+from pathlib import Path
+import re, sys
+
+p = Path(sys.argv[1])
+src = (p/'Sharp.lean').read_text()
+assert not re.search(r'\b(classical|native_decide|sorry|admit)\b', src)
+names = {'LocalStar.Rootless.'+n for n in re.findall(r'^(?:theorem|def) (\w+)', src, re.M)}
+seen = set()
+for line in (p/'axioms.log').read_text().splitlines():
+    m = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", line)
+    assert m, line
+    assert m[1] not in seen
+    seen.add(m[1])
+    assert not (set((m[2] or '').split(', ')) - {'', 'propext', 'Quot.sound'}), line
+assert names == seen
+print(f"{len(seen)} declaration audits: only permitted native axioms.")
+PY
+python3 "$candidate/controls.py"
