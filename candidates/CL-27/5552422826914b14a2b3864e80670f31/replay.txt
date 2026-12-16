@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(realpath "$1")
+candidate=$(realpath "$2")
+mkdir -p "$3"
+evidence=$(realpath "$3")
+cd "$base"
+test "$(git rev-parse HEAD)" = 049f3a682aa61b454cddfe9fcff90e64db27a2f9
+original="$base/candidates/CL-27/0c2093a1c86b4e9ca9b371447ed5d1ee"
+python3 - "$original" <<'PY'
+import hashlib, json, pathlib, sys
+p=pathlib.Path(sys.argv[1])
+m=(p/'MANIFEST.json').read_bytes()
+assert hashlib.sha256(m).hexdigest()=='a33adaa037e32265265f551f48dc97624af8fec9562f72f3b63677705051e939'
+for n,d in json.loads(m)['files'].items(): assert hashlib.sha256((p/n).read_bytes()).hexdigest()==d, n
+PY
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+{ lean --version; lake --version; git rev-parse HEAD; } > "$evidence/build.log"
+LEAN_NUM_THREADS=1 lake build +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockPairing +Phase3_0100.RankBlockSpan +LocalStar.FiveNonSquare +LocalStar.ResponseFullLieTransport > "$evidence/dependencies.log" 2>&1
+grep 'Build completed' "$evidence/dependencies.log" >> "$evidence/build.log"
+for mode in old new; do
+    mkdir "$work/$mode"
+    ring=NativeRingTactic
+    src="$original"
+    if test "$mode" = new; then ring=NativeRingCertificate; src="$candidate"; fi
+    for m in "$ring" ThreeSevenNonsquare NativeCompositionCore NativeFourObstruction NativeSixPfaffian NativeSixObstruction NativeActualCarrier NativeHadamardBridge NativeCompositionObstruction; do
+        cp "$src/$m.lean" "$work/$mode/$m.lean"
+        printf '%s: lake env lean --root=WORK/%s -o WORK/%s/%s.olean WORK/%s/%s.lean\n' "$mode" "$mode" "$mode" "$m" "$mode" "$m" >> "$evidence/build.log"
+        LEAN_PATH="$work/$mode:${LEAN_PATH:-}" lake env lean --root="$work/$mode" -o "$work/$mode/$m.olean" "$work/$mode/$m.lean" > "$evidence/$mode-$m.log" 2>&1
+        test ! -s "$evidence/$mode-$m.log" || { cat "$evidence/$mode-$m.log"; exit 1; }
+        echo 'exit=0; zero diagnostics' >> "$evidence/build.log"
+    done
+    sed -e "s/RINGMODULE/$ring/g" -e "s/AUDITMODE/$mode/g" "$candidate/Inspect.lean.txt" > "$work/$mode/Inspect.lean"
+    LEAN_PATH="$work/$mode:${LEAN_PATH:-}" lake env bash -c 'cd "$1"; lean --root="$2" "$2/Inspect.lean"' bash "$work" "$work/$mode" > "$evidence/$mode-inspect.log" 2>&1
+done
+python3 "$candidate/audit.py" "$work" > "$evidence/identity.log"
+cp "$work"/{axioms_all.tsv,statement_identity.tsv,source_scan.tsv} "$evidence/"
+cp "$candidate/ImportGraph.lean.txt" "$work/new/ImportGraph.lean"
+cp "$candidate/EndpointProbe.lean.txt" "$work/new/EndpointProbe.lean"
+LEAN_PATH="$work/new:${LEAN_PATH:-}" lake env lean --run "$work/new/ImportGraph.lean" > "$evidence/imports.log"
+LEAN_PATH="$work/new:${LEAN_PATH:-}" lake env lean --root="$work/new" "$work/new/EndpointProbe.lean" > "$evidence/axioms.log" 2>&1
+python3 "$candidate/countercheck.py" > "$evidence/countercheck.log"

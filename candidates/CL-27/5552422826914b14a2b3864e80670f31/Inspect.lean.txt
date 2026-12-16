@@ -1,0 +1,71 @@
+import NativeCompositionObstruction
+import Lean
+
+open Lean Elab Command
+
+set_option pp.all true
+set_option pp.universes true
+set_option pp.maxSteps 10000000
+set_option maxHeartbeats 0
+
+def cl27AuditModules : List Name :=
+  [`RINGMODULE, `ThreeSevenNonsquare, `NativeCompositionCore, `NativeFourObstruction,
+   `NativeSixPfaffian, `NativeSixObstruction, `NativeActualCarrier, `NativeHadamardBridge,
+   `NativeCompositionObstruction]
+
+private partial def cl27TypeKey : Expr → Expr
+  | .app f a => .app (cl27TypeKey f) (cl27TypeKey a)
+  | .lam _ type body bi => .lam .anonymous (cl27TypeKey type) (cl27TypeKey body) bi
+  | .forallE _ type body bi => .forallE .anonymous (cl27TypeKey type) (cl27TypeKey body) bi
+  | .letE _ type value body nd =>
+      .letE .anonymous (cl27TypeKey type) (cl27TypeKey value) (cl27TypeKey body) nd
+  | .mdata _ body => cl27TypeKey body
+  | .proj s i body => .proj s i (cl27TypeKey body)
+  | e => e
+
+run_cmd do
+  let env ← getEnv
+  let mode := "AUDITMODE"
+  let badRoots : List Name := [`Nat,`Int,`Rat,`Fin,`UInt8,`UInt16,`UInt32,`UInt64,
+      `USize,`BitVec,`Real,`PNat,`Float,`OfNat,`OfScientific]
+  let genSuffixes := ["ctorIdx","toCtorIdx","noConfusionType","noConfusion","sizeOf_spec","injEq","inj",
+    "below","brecOn","binductionOn","ibelow","casesOn","recOn","rec","ctorElim","ctorElimType","noConfusion_of_Nat"]
+  let mut mathCount := 0
+  let mut numberIssues : Array (Name × Array Name) := #[]
+  let mut found : Array (String × Json) := #[]
+  for (n, ci) in env.constants.toList do
+    let some i := env.getModuleIdxFor? n | continue
+    let some m := env.header.moduleNames[i.toNat]? | continue
+    if !cl27AuditModules.contains m then continue
+    let visible := !n.isInternal && !isPrivateName n
+    let axs ← liftCoreM (collectAxioms n)
+    if mode == "new" then
+      if axs.any (fun a => a != `propext && a != `Quot.sound) then
+        throwError m!"unexpected axiom in {n}: {axs}"
+      let auxiliary := isAuxRecursor env n || isNoConfusion env n ||
+        match n with
+        | .str _ suffix => genSuffixes.contains suffix || suffix.startsWith "_sizeOf" || suffix.startsWith "instSizeOf"
+        | _ => false
+      let parser := ci.type.isConstOf ``Lean.ParserDescr || ci.type.isConstOf ``Lean.TrailingParserDescr ||
+        ci.type.isConstOf ``Lean.Macro || ci.type.isConstOf ``Lean.PrettyPrinter.Unexpander
+      if !auxiliary && !parser then
+        mathCount := mathCount+1
+        let used := ci.type.getUsedConstants ++
+          (match ci.value? (allowOpaque := true) with | some v => v.getUsedConstants | none => #[])
+        let extra := used.filter (fun a => badRoots.contains a.getRoot)
+        if !extra.isEmpty then numberIssues := numberIssues.push (n,extra)
+    let ty ← if visible then
+      let fmt ← liftTermElabM <| Meta.ppExpr ci.type
+      pure (fmt.pretty 100000)
+    else pure ""
+    let row := Json.arr #[toJson m.toString, toJson n.toString, toJson visible,
+        toJson (axs.toList.map Name.toString), toJson ty,
+        toJson (if visible then reprStr (ci.levelParams, cl27TypeKey ci.type) else "")]
+    found := found.push (n.toString,row)
+  if !numberIssues.isEmpty then throwError m!"forbidden direct carriers: {numberIssues}"
+  if found.isEmpty then throwError "empty audit scope"
+  let rows := found.qsort (fun x y => x.1 < y.1)
+  let data := String.intercalate "\n" (rows.toList.map (fun x => x.2.compress))
+  liftIO (IO.FS.writeFile "AUDITMODE-constants.jsonl" (data++"\n"))
+  if mode == "new" then logInfo m!"Direct carrier check: {mathCount} mathematical declarations; zero forbidden roots."
+  logInfo m!"AUDITMODE: {rows.size} constants across {cl27AuditModules.length} production modules"

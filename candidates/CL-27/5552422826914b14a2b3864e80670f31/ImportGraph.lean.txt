@@ -1,0 +1,12 @@
+import Lean
+
+open Lean
+
+unsafe def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let env ← importModules #[{module := `NativeCompositionObstruction}] {}
+  let mods := env.header.moduleNames
+  for bad in [`Lean, `NativeRingTactic] do
+    if mods.contains bad then throw (IO.userError s!"Forbidden import: {bad}")
+  if !mods.contains `NativeRingCertificate then throw (IO.userError "missing pure certificate module")
+  IO.println s!"Production import closure: {mods.size} modules; no NativeRingTactic or Lean umbrella module."
