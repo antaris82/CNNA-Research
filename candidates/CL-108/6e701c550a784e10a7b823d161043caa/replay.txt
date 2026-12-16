@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(realpath "$1")
+candidate=$(realpath "$2")
+cd "$base"
+test "$(git rev-parse HEAD)" = 5bd13659c8b61b1720cbe400a750d7dfb5603ead
+lean --version
+lake --version
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+sha256sum -c "$candidate/dependencies.sha256.txt"
+cp candidates/CL-106/7664d8ce0410446488033018bc2bb342/CL106{Phase,Covariance}.lean "$out/"
+cp candidates/CL-107/107026bc2db34afa9a0fa4fce3b7dd2f/CL107{Window,Actual}.lean "$out/"
+cp CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean "$out/"
+cp "$candidate"/CL108.lean "$out/"
+cp "$candidate/CarrierProbe.txt" "$out/CarrierProbe.lean"
+export LEAN_PATH="$out:${LEAN_PATH:-}"
+LEAN_NUM_THREADS=1 lake build +Phase3_0200.FoilNativeFlow +Phase3_0203.FoilSiblingChartEnergy +Phase3_0203.FoilThermalTurn
+for m in CL106Phase CL106Covariance ActualSiblingList CL107Window CL107Actual CL108; do
+    lake env lean --root="$out" -o "$out/$m.olean" "$out/$m.lean"
+done
+lake env lean --root="$out" "$out/CarrierProbe.lean"
+python3 "$candidate/controls.py"
