@@ -124,3 +124,83 @@ This shared path is for Python review/catalogue requests. Targeted Lean
 kernel checks still need the actual scoped toolchain/build and axiom evidence;
 do not infer them from this workflow. No actor, approval, release or source
 binding rules are changed. Notifications for genuine failures remain enabled.
+
+## Local publication validation — transition candidate (2026-12-16)
+
+**Not active yet.** The owner authorized preparing the replacement for routine
+automatic Actions consumption. Until independent review and a complete real
+validation pass on the current proposed publication commit, the existing
+Actions triggers and review/release gates remain unchanged.
+
+`knowledge/validate_publication.py` reproduces the complete Catalogue consistency
+check sequence (all five existing Python regression scripts, catalogue rebuild,
+conflict assertion, static baseline verification, and exact-commit reviewer
+queue), adds its own regression suite and a strict Git object check, and binds
+the resulting static evidence to full base, target and tree IDs. It refuses
+optimized Python, shallow history, Git replace refs, dirty or wrong-HEAD
+worktrees, non-ancestor base/target pairs and changed checked trees. A failed
+command, interruption or missing end marker is not PASS. Use a fresh full
+disposable checkout with the necessary historical evidence refs. Inspect the
+validator and any changes to its dependencies independently; self-reported
+test output is not an authenticated proof.
+
+Proposed procedure for each batch:
+
+1. Obtain the exact current remote main and complete required Git history.
+   Prepare the intended immutable publication commit(s) on that base, with the
+   ordinary actor-specific checks, authorized source/evidence and append-only
+   events. Do not include generated projections or validation logs in the
+   candidate merely to certify itself.
+2. Run the entire local gate on the exact committed target, keeping logs
+   outside the checkout:
+
+       set -euo pipefail
+       python3 knowledge/validate_publication.py --base "$BASE" --target "$TARGET" 2>&1 | tee "$LOG"
+
+   Require process exit zero and the final `CNNA_LOCAL_PUBLICATION` record with
+   the exact base/target/tree and `STATIC_PASS_ONLY`. Store the complete log and
+   its SHA-256 separately, bound to those identities; no receipt is emitted for
+   failed runs. The existing `validate_review.py` preflight/finalize helpers
+   remain the request-building path, not a substitute for this full gate.
+3. Independently confirm the proposed commit and its actual evidence where the
+   existing roles require it. Check current remote main again immediately
+   before publication. Publish only the already-validated commit by a
+   non-force fast-forward with the expected base SHA (or equivalent
+   authenticated normal fast-forward push). A connector-created commit must
+   be reconstructed and verified before the ref update; equal file content
+   alone does not establish exact commit identity. If the head or target
+   differs, stop, reconcile and revalidate; never rebase unpublished events or
+   force-update main. Re-read the remote commit/tree afterwards. Do not
+   silently substitute a new commit or merge result for the tested one.
+4. Preserve existing Lean requirements: a static PASS is not a kernel replay;
+   exact candidate/host evidence and native/comparison axiom rules remain
+   mandatory. No actor, scientific release or source-binding rule is changed.
+
+Activation is separate from this candidate. First obtain a full current
+checkout (including new evidence refs), run the actual gate on the proposed
+activation tree with Python 3.12 as used by CI, independently review the code
+and logs, and test that stale-base publication is rejected. Then change
+Catalogue consistency to manual dispatch only; keep the exact-request PR
+workflow as an explicitly owner-authorized fallback (ordinary PRs do not
+touch its request path) and the historical Lean pilot as an optional
+owner-authorized check. No automatic Lean pilot trigger is needed once its
+local replacement evidence is established. Verify current GitHub branch rules
+and workflow permissions before any change. Never delete or bypass required
+status checks to make a local run appear equivalent.
+
+The GitHub branch endpoint currently reports main as unprotected, but detailed
+protection/ruleset queries are inaccessible to this connector. A local
+pre-publication validator and fast-forward protocol are actor-enforced, not a
+server-side admission rule. The existing post-push CI was not such a rule
+either; removing it would also remove an independent detection mechanism.
+Document the owner-approved replacement and its limitations before activation.
+If server-enforced checks are required, keep them until an actual supported
+equivalent is configured. Do not report the project as Actions-independent
+while automatic triggers are still active.
+
+Initial prototype evidence: on the earlier bundle baseline, the four short
+existing suites passed (7 + 18 + 5 + 7 tests); the real-catalogue identity
+suite was interrupted by the local resource limit, not passed. Five new
+mock-based regression tests passed and optimized execution was rejected.
+Strict Git fsck of the local prototype passed. These results do not establish
+a full gate PASS on the current remote tree or validate live publication.
