@@ -135,7 +135,7 @@ on Python 3.12.3 and 3.13.18, and that commit was published by exact lease.
 Catalogue consistency is now manual-dispatch only; its steps are unchanged.
 Review/release gates are unchanged.
 
-### Publication tiers (proposed 2026-12-16; owner approval pending)
+### Publication tiers (owner-approved 2026-12-16)
 
 The reduced tier lowers the technical check frequency; it does not relax any
 mathematical, review, kernel or release obligation. It also moves part of the
