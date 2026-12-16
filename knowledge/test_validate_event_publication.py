@@ -215,6 +215,57 @@ class EventTierTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             h.check(self.r.root, self.r.base, head, self.log)
 
+    def hold_commit(self, content, mode=None):
+        self.r.write(e.HOLD, content)
+        if mode:
+            os.chmod(self.r.root / e.HOLD, mode)
+        return self.r.commit("hold")
+
+    def test_hold_extra_field_rejected(self):
+        with self.assertRaisesRegex(ValueError, "invalid hold schema fields"):
+            h.validate_record(dict(self.hold_record(), extra=1), self.r.base,
+                              self.r.git("rev-parse", self.r.base + "^{tree}"), self.log)
+
+    def test_hold_not_direct_child_rejected(self):
+        self.r.event(1, state="in_progress")
+        self.r.commit("intermediate")
+        head = self.hold_commit(self.hold_record())
+        with self.assertRaisesRegex(ValueError, "one direct child"):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_hold_executable_rejected(self):
+        head = self.hold_commit(self.hold_record(), mode=0o755)
+        with self.assertRaisesRegex(ValueError, "regular non-executable"):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_hold_success_marker_in_log_rejected(self):
+        rec = self.hold_record()
+        self.log = b"CNNA_LOCAL_PUBLICATION {}\n"
+        rec["log_sha256"] = hashlib.sha256(self.log).hexdigest()
+        head = self.hold_commit(rec)
+        with self.assertRaisesRegex(ValueError, "successful gate marker"):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_hold_duplicate_key_rejected(self):
+        body = json.dumps(self.hold_record())
+        head = self.hold_commit(body[:-1] + ', "actor": "claude"}')
+        with self.assertRaisesRegex(ValueError, "duplicate hold key"):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_submission_by_other_actor_rejected(self):
+        self.r.write(CDIR + "/MANIFEST.json", {"schema": 1})
+        self.r.event(1, actor="claude", state="candidate_ready", candidate_dir=CDIR)
+        self.r.commit("foreign submission")
+        self.reject("author differs from active assignee")
+
+    def test_reservation_actor_mismatch_rejected(self):
+        self.r.write("knowledge/events/dot/" + CLAIM + ".json",
+                     {"id": CLAIM, "actor": "claude", "state": "in_progress", "change_id": TASK})
+        self.r.base = self.r.commit("inconsistent reservation")
+        self.r.write(CDIR + "/PROGRESS.md", "x")
+        self.r.commit("checkpoint")
+        self.reject("no in_progress reservation")
+
     def test_abandoned_claim_rejected(self):
         self.r.active = {}
         self.r.write(CDIR + "/old-draft", "not active")
