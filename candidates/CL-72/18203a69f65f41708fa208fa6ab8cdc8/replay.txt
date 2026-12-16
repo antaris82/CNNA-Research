@@ -1,0 +1,12 @@
+Use a detached worktree at 659a477d3120575ae5064902e87fef5e471e3824 and pinned Lean/Lake 4.35.0.
+From CONTINUUM_RESEARCH/MATHLIB_BRIDGE in that worktree:
+Use exactly the package revisions listed in lake-manifest.json (Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679).
+export LEAN_NUM_THREADS=1
+lake build +Bridge.RealEvaluation +Phase3_0196.GenesisDRPWordDistance +Phase3_0153.CrossingResidual +Phase3_0152.PrimitiveWordSupport +Mathlib.Analysis.SpecialFunctions.Sqrt +Mathlib.Tactic
+Copy the five isolated Lean source files to absolute temporary directory d.
+export LEAN_PATH="$d${LEAN_PATH:+:$LEAN_PATH}"
+for f in AmbientIsometry ActualBank PrimitiveGap MultiCross WeakCross; do
+  lake env lean --root="$d" -o "$d/$f.olean" "$d/$f.lean" || exit
+done
+# Endpoint axiom checks are at the bottom of the modules.
+python3 /path/to/dossier/multi_check.py
