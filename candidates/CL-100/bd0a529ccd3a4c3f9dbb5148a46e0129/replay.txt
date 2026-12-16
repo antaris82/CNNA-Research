@@ -1,0 +1,34 @@
+# bash replay.txt BASE_DIR CANDIDATE_DIR
+set -eu
+cd "$1"
+candidate=$2
+export LEAN_NUM_THREADS=1
+lean --version
+lake build +Foundation.RealListSums +Phase3_0202.FoilMultiChannelSpectrum +Phase3_0203.FoilSiblingChartEnergy +Phase3_0200.FoilRegionalNative
+u="$PWD/candidates/CL-103/f9f551556c074550971b4c2fa14e514d"
+v="$PWD/candidates/CL-99/c59a2cd65b5d440fb95c18953e456875"
+python3 - "$u" "$v" <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+for p, change, expect in zip(map(Path, sys.argv[1:]), ['CL-103','CL-99'], ['778ad7467782755c9b91d778c5fd227c65dfa4095c9e25e690d3a7acb8fc5c76', '108a1dc85e75b275a7e11a95b36c4731afe2610b68180c986a171919b32bae1e']):
+    path = p / 'MANIFEST.json'
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == expect
+    m = json.loads(path.read_text())
+    assert m['change_id'] == change
+    for name, digest in m['files'].items():
+        assert hashlib.sha256((p/name).read_bytes()).hexdigest() == digest, name
+    print(f"{change}: verified sealed manifest and {len(m['files'])} artifact hashes")
+PY
+out="$(mktemp -d)"
+export LEAN_PATH="$out"
+for mod in C103Gram C103Frame C99Core C99Carrier CL100Powers CL100Selection; do
+    case "$mod" in C103*) p="$u";; C99*) p="$v";; *) p="$candidate";; esac
+    lake env lean --root="$p" -o "$out/$mod.olean" "$p/$mod.lean"
+    printf '%s exit=0\n' "$mod"
+done
+cp "$candidate/Endpoints.txt" "$out/Endpoints.lean"
+cp "$candidate/CarrierProbe.txt" "$out/CarrierProbe.lean"
+lake env lean --root="$out" "$out/Endpoints.lean"
+printf 'endpoint_exit=0\n'
+lake env lean --root="$out" "$out/CarrierProbe.lean"
+printf 'carrier_exit=0\n'
