@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+# Use the pinned repository toolchain before running these commands.
+# Pass the absolute exact baseline worktree, sealed dossier, and isolated output.
+B="$1"
+D="$2"
+OUT="$3"
+L="$OUT/pinned-legacy-src"
+P="$B/candidates/CL-72/18203a69f65f41708fa208fa6ab8cdc8"
+mkdir -p "$OUT" "$L"
+export LEAN_NUM_THREADS=1 LEAN_PATH="$OUT"
+cd "$B"
+test "$(git rev-parse HEAD)" = 2daa2eb26780735843d5251004f8026a8e66e833
+git rev-parse HEAD
+lean --version
+test "$(sha256sum "$P/MANIFEST.json" | cut -d' ' -f1)" = 8d141bdc1fce89b79970fc422a5ab62e92054251c97d591d276243f144c5d276
+python3 - "$P" <<'PY'
+import hashlib, json, pathlib, sys
+p=pathlib.Path(sys.argv[1]); data=json.loads((p/'MANIFEST.json').read_text())
+for name, sha in data['files'].items(): assert hashlib.sha256((p/name).read_bytes()).hexdigest()==sha, name
+print("Sealed CL-72 dependency manifest: all", len(data['files']), "file hashes match")
+PY
+cp "$P"/{AmbientIsometry,ActualBank}.lean "$L/"
+sed -i 's/^import Mathlib.Tactic$/import Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.NormNum\nimport Mathlib.Tactic.Ring/' "$L/AmbientIsometry.lean"
+lake build +Phase3_0196.GenesisDRPWordDistance
+cd "$B/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+git -C .lake/packages/mathlib rev-parse HEAD
+lake build +Bridge.StrongClosure.NativeStrongClosureLower +Bridge.PairDefect.OmegaRealCarrier
+for m in AmbientIsometry ActualBank; do
+    echo "comparison sealed proof body: $m"
+    lake env lean --root="$L" -o "$OUT/$m.olean" "$L/$m.lean"
+    echo "exit 0 $m"
+done
+for m in ActualCoreComplete ActualPrimitiveWords OptimalWordApprox ExactGainCountable CalibratedGainResolution; do
+    echo "comparison new: $m"
+    lake env lean --root="$D" -o "$OUT/$m.olean" "$D/$m.lean"
+    echo "exit 0 $m"
+done
+
+python3 "$D/exact_controls.py"
