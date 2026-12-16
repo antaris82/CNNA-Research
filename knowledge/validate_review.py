@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 import review
+import scoped_reopen
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUEST = "knowledge/validation_requests"
@@ -82,6 +83,16 @@ def validate_request(base):
     require(re.fullmatch(r"[0-9a-f]{40}", base) is not None, "invalid base SHA")
     require(not git("status", "--porcelain"), "request checkout must be clean")
     manifest = json.loads((ROOT / REQUEST / "request.json").read_text(encoding="utf-8"))
+    if manifest.get("schema") == 2:
+        scoped_reopen.manifest(manifest)
+        pinned = manifest["base_sha"]
+        run("git", "merge-base", "--is-ancestor", pinned, base)
+        run("git", "merge-base", "--is-ancestor", pinned, "HEAD")
+        paths = set(git("diff", "--name-only", "-z", pinned, "HEAD").split("\0")) - {""}
+        require(paths == {f"{REQUEST}/request.json"}, "typed request may change only request.json")
+        run("git", "checkout", "--detach", pinned)
+        scoped_reopen.run_typed(manifest, sys.modules[__name__])
+        return
     require(manifest == {"schema": 1, "base_sha": base}, "request base differs from PR base; regenerate against current main")
     run("git", "merge-base", "--is-ancestor", base, "HEAD")
     paths = set(git("diff", "--name-only", "-z", base, "HEAD").split("\0")) - {""}

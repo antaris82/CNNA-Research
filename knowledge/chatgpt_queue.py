@@ -5,6 +5,7 @@ Run after review.py rebuild and the static consistency gate. Never approves anyt
 import json
 import sqlite3
 import subprocess
+import scoped_reopen
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +56,10 @@ def snapshot(c, head):
         ORDER BY CASE s.release_status WHEN 'awaiting_countercheck' THEN 0
             WHEN 'not_released' THEN 1 WHEN 'awaiting_initial' THEN 3 ELSE 2 END,s.target_id"""))
     changes = select_changes(c)
+    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip()
+    for r in changes:
+        if r["status"] == "integration_blocked":
+            out("CNNA_REOPEN_SCOPE", scoped_reopen.snapshot(c, head, tree, r["id"]))
     out('CNNA_QUEUE', {'changes': [dict(x) for x in changes],
                        'profiles': [{'id':r['target_id'],'revision':r['revision'],
                                      'status':r['release_status'],'paper':r['paper_status']}
