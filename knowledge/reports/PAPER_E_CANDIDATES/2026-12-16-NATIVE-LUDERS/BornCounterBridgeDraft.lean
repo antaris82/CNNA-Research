@@ -78,12 +78,33 @@ private def n25 : TreeN := n9+n16
 private def a35 : Q := cn n3*TField.inv (cn n5)
 private def b45 : Q := cn n4*TField.inv (cn n5)
 
+private theorem c9 : cn n9 = cn n3*cn n3 :=
+    of_decide_eq_true (inst := decEqK _ _) (by decide +kernel)
+private theorem c25 : cn n25 = cn n5*cn n5 :=
+    of_decide_eq_true (inst := decEqK _ _) (by decide +kernel)
+private theorem c16 : cn n16 = cn n4*cn n4 :=
+    of_decide_eq_true (inst := decEqK _ _) (by decide +kernel)
+private theorem c5 : cn n5 ≠ 𝟘 := fun h =>
+    absurd h (of_decide_eq_false (inst := decEqK _ _) (by decide +kernel))
+private theorem c25sum : cn n25 = cn n9+cn n16 := TOField.natCast_add n9 n16
+
 theorem ff_vn_pythagorean_mesh :
     a35*a35 = cn n9*TField.inv (cn n25) ∧
     b45*b45 = 𝟙 + -(cn n9*TField.inv (cn n25)) := by
+    have hi : TField.inv (cn n25) = TField.inv (cn n5)*TField.inv (cn n5) := by
+      rw [c25]; exact TOField.inv_mul_distrib c5 c5
+    have sq : ∀ x : Q, (x*TField.inv (cn n5))*(x*TField.inv (cn n5)) =
+        (x*x)*(TField.inv (cn n5)*TField.inv (cn n5)) := by
+      intro x; rw [mul_assoc,mul_assoc,← mul_assoc (TField.inv (cn n5)) x,
+        mul_comm (TField.inv (cn n5)) x,mul_assoc x (TField.inv (cn n5))]
+    have h25 : cn n25*TField.inv (cn n25) = 𝟙 := by
+      rw [c25]; exact TField.mul_inv_cancel' (mul_ne_zero' c5 c5)
     constructor
-    · exact of_decide_eq_true (inst := decEqK _ _) (by decide +kernel)
-    · exact of_decide_eq_true (inst := decEqK _ _) (by decide +kernel)
+    · unfold a35; rw [sq,c9,hi]
+    · unfold b45; rw [sq,← c16,← hi]
+      have h : cn n9*TField.inv (cn n25)+cn n16*TField.inv (cn n25) = 𝟙 := by
+        rw [← right_distrib,← c25sum]; exact h25
+      rw [← h,add_comm (cn n9*TField.inv (cn n25)),add_assoc,add_neg_cancel,add_zero]
 
 end LocalStar.Rootless
 
