@@ -124,3 +124,67 @@ This shared path is for Python review/catalogue requests. Targeted Lean
 kernel checks still need the actual scoped toolchain/build and axiom evidence;
 do not infer them from this workflow. No actor, approval, release or source
 binding rules are changed. Notifications for genuine failures remain enabled.
+
+## Scoped validation reuse — conservative reopen pilot (2026-12-16)
+
+Schema 1 (arbitrary Python) retains exact-base validation. Only the typed
+schema-2 operation ChatGPT reopens an integration_blocked candidate is
+eligible for reuse. No claim, approval, acceptance, closure, integration,
+catalogue mutation or paper release is included.
+
+A validation-only branch adds only knowledge/validation_requests/request.json:
+```json
+{"schema":2,"operation":"reopen_integration_blocked","base_sha":"<40 hex>","target":"CL-27","latest":"<32 hex>","claim":"<32 hex>","candidate_digest":"<64 hex>","note":"<specific correction reasons>","evidence":{"knowledge/reports/<file>":"<64 hex SHA256>"}}
+```
+The existing Exact review validation job validates this typed manifest and
+runs the production CLI on the pinned base, checks exactly one generated
+ordinary reopen event and executes the full final gate. It emits
+CNNA_SCOPED_REOPEN_RECEIPT. The PR is never merged. If the event's PR base
+has advanced, the pinned base must be an ancestor of that base; the actual
+validation still runs at the pinned base.
+
+For reuse, retrieve the successful named Exact review validation run and
+receipt for the exact request revision. Retrieve the **successful Catalogue
+consistency push** run and CNNA_REOPEN_SCOPE for the target on the exact
+current main SHA. Retrieve both complete recursive Git tree responses,
+bound to the actual commit tree SHAs, and the Git comparison (merge base
+must equal pinned base). Fetch each newly added allowed event blob with
+its exact UTF-8 bytes. No truncated or missing evidence qualifies.
+
+Construct packet.json with receipt, current (CNNA_REOPEN_SCOPE), head_sha,
+comparison (Git comparison with base_commit.sha, merge_base_commit.sha and
+status), base_tree and current_tree (complete recursive Git tree responses),
+added_events (path -> exact UTF-8 contents). Execute the reviewed
+`python3 knowledge/scoped_reopen.py packet.json` on an available Python
+host. This is a pure verifier of actual trusted Git and CI reads, NOT an
+authentication mechanism; self-reported packets, forged CI results,
+unverified commit-tree bindings or ancestry are not evidence. Missing
+retrieval or executable verification means stop or use the exact-base path.
+
+The verifier allows only new unrelated Dot claim/submission events,
+Claude candidate-verification events, and wholly new candidate directories
+bound to an added submission. Every existing tracked path, mode, type
+and blob must be identical. Relevant target, child or parent history,
+source/toolchain/policy/evidence/catalogue/integration/repair changes,
+unknown events, conflicts, unbound sources, ID collisions, missing bytes,
+symlinks and unclassified additions fail closed. Current main's successful
+full catalogue replay remains mandatory. All other cases require exact
+validation, not a guessed read set.
+
+Reason for the narrow scope: the fixed ChatGPT reopen changes only one
+task from integration_blocked to open, clearing its resolution revision.
+Both states are non-closed and not active claims. This transition is not
+in the Dot worker chain. The allowed unrelated operations reserve another
+task, submit its exact claim or verify its exact candidate; their local
+transition guards and global active-claim guard do not distinguish these
+two states of the reopened task. All relevant history and existing
+tracked files are immutable. This is an operational argument about this
+restricted transition, not a theorem about arbitrary replay or arbitrary
+scripts; independent review is required.
+
+Publish only the verified path and exact content by CAS as a new child of
+expected_main. Recheck the actual current head before CAS; if it advanced,
+retrieve its successful replay and repeat the scope check, not the original
+request. Verify the resulting main commit and its catalogue replay;
+close the validation PR without merging. Normal CI remains mandatory.
+No scientific approval, Lean/axiom gate or release policy changes.
