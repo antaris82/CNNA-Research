@@ -3,13 +3,11 @@
 Every commit in BASE..TARGET must have exactly one parent and may only ADD regular
 files (mode 100644) at
   knowledge/events/<actor>/<32 hex>.json         (review.py events; add only), or
-  knowledge/PUBLICATION_HOLD.json                (add only, alone; see WORKFLOW_VALIDATION.md),
 and may add, modify or delete regular files only inside an OPEN claim directory
   candidates/<task>/<claim>/...                  (drafts/checkpoints and the sealing submission),
-where OPEN means: the parent commit contains the reservation event
-knowledge/events/<dot|claude>/<claim>.json with state in_progress for <task>, and no
-event in the parent names the directory as candidate_dir (sealed directories are
-immutable). An added event naming an open directory seals it and must have state
+where OPEN means: production replay of the exact parent reports the task
+in_progress with the matching claim and assignee, and no event in the parent
+names the directory as candidate_dir (sealed directories are immutable). An added event naming an open directory seals it and must have state
 candidate_ready, partial or blocked; an added event naming a sealed directory is a
 review event and must not have one of these author states.
 Everything else (other paths, renames, mode changes, symlinks, submodules, merges)
@@ -27,6 +25,9 @@ import os
 import re
 import subprocess
 import sys
+import sqlite3
+import tempfile
+from pathlib import Path
 
 import validate_publication as p
 import validate_review as v
@@ -75,12 +76,29 @@ def events_at(repo, commit):
     return out
 
 
-def open_claim(evs, d):
-    """True if directory d = candidates/<task>/<claim> is reserved and not yet sealed."""
+def active_claims_at(repo, commit):
+    """Use production replay, not historical reservation presence, at the exact parent."""
+    env = {k: x for k, x in os.environ.items() if not k.startswith("PYTHON")}
+    with tempfile.TemporaryDirectory(prefix="cnna-claim-") as tmp:
+        checkout = Path(tmp) / "parent"
+        subprocess.run(["git", "-C", str(repo), "worktree", "add", "--detach", str(checkout), commit], check=True, stdout=subprocess.DEVNULL)
+        try:
+            for args in (("rebuild",), ("conflicts", "--assert-clear")):
+                subprocess.run([*p.PY, "knowledge/review.py", *args], cwd=checkout, env=env, check=True)
+            with sqlite3.connect(checkout / "knowledge/RESEARCH.sqlite") as db:
+                return {(task, claim): actor for task, claim, actor in db.execute(
+                    "SELECT id, claim_id, assignee FROM _review_changes WHERE status='in_progress'")}
+        finally:
+            subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(checkout)], check=True)
+
+
+def open_claim(evs, d, active):
+    """Only a currently active claim with its original author may be edited."""
     task, claim = d.split("/")[1:3]
-    reserved = any(evs.get(f"knowledge/events/{a}/{claim}.json", {}).get("state") == "in_progress"
-                   and evs[f"knowledge/events/{a}/{claim}.json"].get("change_id") == task
-                   for a in ("dot", "claude"))
+    actor = active.get((task, claim))
+    reservation = evs.get(f"knowledge/events/{actor}/{claim}.json", {})
+    reserved = (actor in {"dot", "claude"} and reservation.get("state") == "in_progress"
+                and reservation.get("change_id") == task and reservation.get("actor") == actor)
     sealed = any(x.get("candidate_dir") == d for x in evs.values())
     return reserved, sealed
 
@@ -91,7 +109,13 @@ def classify(repo, base, target):
     subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", base, target], check=True)
     commits = gitc(repo, "rev-list", "--reverse", f"{base}..{target}").split()
     p.require(commits, "empty publication range")
-    n_events, cand_dirs, hold = 0, set(), False
+    p.require(not gitc(repo, "ls-tree", base, "--", HOLD), "publication hold is active")
+    n_events, cand_dirs = 0, set()
+    claims = {}
+    def active(parent):
+        if parent not in claims:
+            claims[parent] = active_claims_at(repo, parent)
+        return claims[parent]
     for c in commits:
         files = added_files(repo, c)
         p.require(files, f"{c}: empty commit")
@@ -99,36 +123,34 @@ def classify(repo, base, target):
         for path, mode, status, parent in files:
             p.require(status in "AMD" and len(status) == 1, f"{c}: {path}: status {status} not allowed")
             p.require(status == "D" or mode == "100644", f"{c}: {path}: regular non-executable file required (mode {mode})")
-            if EVENT.fullmatch(path) or path == HOLD:
+            p.require(path != HOLD, "use the dedicated hold publication validator")
+            if EVENT.fullmatch(path):
                 p.require(status == "A", f"{c}: {path}: only additions allowed (status {status})")
-                if path == HOLD:
-                    p.require(len(files) == 1, f"{c}: the publication hold must be added alone")
-                    hold = True
-                else:
-                    n_events += 1
-                    x = json.loads(gitc(repo, "show", f"{c}:{path}"))
-                    if x.get("candidate_dir"):
-                        evs = evs if evs is not None else events_at(repo, parent)
-                        reserved, sealed = open_claim(evs, x["candidate_dir"])
-                        if sealed:   # review/acceptance event about an existing candidate
-                            p.require(x.get("state") not in CAND_STATES,
-                                      f"{path}: {x['candidate_dir']} is already sealed; author state {x.get('state')!r} would re-seal it")
-                        else:        # sealing submission of an open claim directory
-                            p.require(x.get("state") in CAND_STATES, f"{path}: names an unsealed candidate with state {x.get('state')!r}")
-                            p.require(reserved, f"{path}: {x['candidate_dir']} is not an open claim directory")
+                n_events += 1
+                x = json.loads(gitc(repo, "show", f"{c}:{path}"))
+                if x.get("candidate_dir"):
+                    evs = evs if evs is not None else events_at(repo, parent)
+                    d = x["candidate_dir"]
+                    if any(y.get("candidate_dir") == d for y in evs.values()):
+                        p.require(x.get("state") not in CAND_STATES,
+                                  f"{path}: {d} is already sealed; author state would re-seal it")
+                    else:
+                        p.require(x.get("state") in CAND_STATES, f"{path}: names an unsealed candidate with state {x.get('state')!r}")
+                        reserved, _ = open_claim(evs, d, active(parent))
+                        p.require(reserved, f"{path}: {d} is not an open claim directory")
+                        task, claim = d.split("/")[1:3]
+                        p.require(x.get("actor") == active(parent)[(task, claim)], "candidate submission author differs from active assignee")
                 continue
             m = CAND.fullmatch(path)
             p.require(m, f"{c}: {path}: not allowed in the event-only tier; use the full gate")
             d = m.group(1)
             evs = evs if evs is not None else events_at(repo, parent)
-            reserved, sealed = open_claim(evs, d)
-            p.require(not sealed, f"{c}: {d}: sealed candidates are immutable")
+            p.require(not any(x.get("candidate_dir") == d for x in evs.values()), f"{c}: {d}: sealed candidates are immutable")
+            reserved, sealed = open_claim(evs, d, active(parent))
             p.require(reserved, f"{c}: {d}: no in_progress reservation for this claim")
             cand_dirs.add(d)
-    held = bool(gitc(repo, "ls-tree", target, "--", HOLD))
-    p.require(not held or (hold and len(commits) == 1),
-              "publication hold is active (" + HOLD + "); only its repair via the full gate may be published")
-    return {"commits": commits, "events": n_events, "candidates": sorted(cand_dirs), "hold": hold}
+    p.require(not gitc(repo, "ls-tree", target, "--", HOLD), "publication hold is active")
+    return {"commits": commits, "events": n_events, "candidates": sorted(cand_dirs), "hold": False}
 
 
 def check(base, target):
@@ -158,33 +180,14 @@ def require_env():
               "PYTHON* environment variables are forbidden: " + ", ".join(injected))
 
 
-def write_hold(commit, tree, step, log_sha256, actor, note):
-    """Write the hold file (not committed); publish it alone through this tier."""
-    p.require(re.fullmatch(r"[0-9a-f]{40}", commit) and re.fullmatch(r"[0-9a-f]{40}", tree), "full commit/tree IDs required")
-    p.require(re.fullmatch(r"[0-9a-f]{64}", log_sha256), "log SHA-256 required")
-    p.require(actor in {"claude", "chatgpt", "dot"} and note.strip() and step.strip(), "actor, step and note required")
-    path = v.ROOT / HOLD
-    p.require(not path.exists(), "publication hold already present")
-    path.write_text(json.dumps({"schema": 1, "failed_commit": commit, "tree": tree, "failed_step": step,
-                                "log_sha256": log_sha256, "actor": actor, "note": note},
-                               indent=2, sort_keys=True) + "\n")
-    print(HOLD)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--base", required=True)
     c.add_argument("--target", required=True)
-    h = sub.add_parser("hold")
-    for name in ("commit", "tree", "step", "log-sha256", "actor", "note"):
-        h.add_argument("--" + name, required=True)
     a = ap.parse_args()
-    if a.cmd == "check":
-        check(a.base, a.target)
-    else:
-        write_hold(a.commit, a.tree, a.step, a.log_sha256, a.actor, a.note)
+    check(a.base, a.target)
 
 
 if __name__ == "__main__":

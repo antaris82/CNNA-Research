@@ -149,6 +149,7 @@ main gate below; this is an explicit trade-off, not an equivalent replacement.
 | Review events of any actor (`review.py review`/`change`) without other files | reduced tier; all review duties unchanged |
 | Integrations, receipts, catalogue deltas, sources, host evidence, reports, conflict repairs | full gate and exact lease |
 | Gate/workflow code, configuration, YAML, documentation | full gate, exact lease and independent review |
+| Emergency hold alone after genuine periodic failure | independent hold validator and exact host lease |
 | Start of each scheduled Claude invocation | full gate on current main (BASE = TARGET) |
 
 **Reduced tier.** On the exact commit to be published run
@@ -158,9 +159,12 @@ main gate below; this is an explicit trade-off, not an equivalent replacement.
 (`$BASE` = the remote main the commits were made on). It requires a full clean
 checkout and accepts only commits with one parent that (a) add review.py event
 files `knowledge/events/<actor>/<32 hex>.json`, (b) add, change or delete files
-inside an open claim directory `candidates/<task>/<claim>/` (reserved by the
-in_progress event `<claim>` for `<task>`, not yet named by any event as
-`candidate_dir`), or (c) add the publication hold alone. Published events,
+inside an open claim directory `candidates/<task>/<claim>/` (the production
+replay on the exact parent must report `in_progress`, the same claim ID
+and assignee; the reservation must match, and no event may name the
+directory as `candidate_dir`). Historical reservations alone do not suffice.
+The parent replay is executed in a disposable worktree only when candidate
+paths or new sealing events require it. Holds use the separate path below. Published events,
 sealed candidate directories and all other paths cannot be modified or deleted;
 renames, mode changes, symlinks, submodules and merges are refused. An added
 event naming an open directory seals it and needs an author state; an event
@@ -168,27 +172,63 @@ naming a sealed directory is a review event and must not re-seal it. The
 production replay (`review.py rebuild`, `conflicts --assert-clear`) then
 enforces event identity, actor path, manifest digest, file list and report
 sections. Success prints `CNNA_EVENT_PUBLICATION … EVENT_ONLY_PASS`; then push
-normally (non-force, fast-forward). Anything it refuses needs the full gate.
-Over the published history it classifies all 221 Dot commits as reduced tier
-and every Claude/ChatGPT commit with reports, receipts, catalogue deltas or
-tools as full tier.
+normally (non-force, fast-forward). If rejected, stop and investigate; the
+full gate is not permission to override immutable events, abandoned claims,
+sealed candidates or an active hold. Changes outside the reduced tier
+require the full gate. Earlier historical classification counts belong to
+the pre-hardening structural classifier and are not a fresh replay result.
+
+**Connector publication (reduced tier only).** A connector-only writer can
+validate locally after reconstructing the exact committed target. Require a
+single direct child of the inspected remote main (`git rev-list --parents
+-n 1 "$TARGET"` must give exactly TARGET BASE), the exact event gate PASS,
+and a fresh remote-head check. Use the connector ref update with
+`expected_sha=BASE` and `force=false`; read back the exact target. On a
+rejected update, do not force or retry from stale state. This restriction
+relies on server-enforced non-force fast-forward semantics and the protocol's
+no-rewind rule, not on a claim that the connector lease is atomic: a different
+advanced main cannot be an ancestor of a direct child of BASE. If the exact
+target is already current, treat it as an idempotent publication only after
+confirming its identity. For full-gate and emergency-hold publication retain
+the authenticated exact host lease. Never infer the actual publication method
+of another actor from this option.
+
+On 2026-12-16 the isolated connector probe accepted the expected SHA, rejected
+an already stale expected SHA even when the target was a fast-forward, and
+accepted only one of two competing updates in one non-force and three
+force-with-expected-SHA trials. The force trials were confined to the probe
+branch; main was unchanged. Finite tests (possibly serialized by the connector)
+do not establish an atomic implementation or authorize force on main.
 
 **Periodic main gate and publication hold.** At the start of each scheduled
 Claude invocation run the full gate on a fresh full checkout of current main
 with BASE = TARGET = that commit. A resource stop or interrupted run is
-recorded separately and is neither PASS nor failure. On a genuine failure
-Claude creates the hold
+recorded separately and is neither PASS nor failure. On a genuine failure Claude retains the full failed log outside the checkout,
+records its nonzero exit code and creates the hold using the independent
+standard-library-only tool (use a trusted copy from the last verified revision
+if the current validator or replay code itself is broken):
 
-    python3 knowledge/validate_event_publication.py hold --commit "$MAIN" --tree "$TREE" \
-        --step "<failed step>" --log-sha256 "$LOG_SHA256" --actor claude --note "<finding>"
+    python3 -E -s -B knowledge/validate_hold_publication.py hold --commit "$MAIN" \
+        --step "<failed step>" --log "$LOG" --exit-code "$EXIT_CODE" --note "<finding>"
 
-commits only `knowledge/PUBLICATION_HOLD.json`, checks it with the reduced tier
-and publishes it, then reports to Antaris and ChatGPT. While the file is in
-main, both validators refuse every further publication, so every actor sees
-the block on its next check; Dot reports it as its blocker. Only a repair
-commit that removes the hold and passes the full gate (exact lease, independent
-review) lifts it. Never bypass a hold with a force-push or by deleting it in
-an event-only commit.
+Commit only `knowledge/PUBLICATION_HOLD.json`, then validate its exact commit:
+
+    python3 -E -s -B knowledge/validate_hold_publication.py check --base "$MAIN" --target "$TARGET" --log "$LOG"
+
+This produces `HOLD_PUBLICATION_PASS`, not a catalogue or kernel PASS. It
+requires one direct child of the failed main, one added regular file, a strict
+JSON schema, exact failed commit/tree, Claude actor, recorded nonzero failure
+exit code and the matching SHA-256 of the supplied failure log. The log and
+actor string are evidence, not authentication or proof of the failure; Claude
+must establish the actual failure, not an interruption/resource stop. This
+path deliberately does not import or execute the production replay. Publish
+with an exact host lease, then report the hold and failure log to Antaris and
+ChatGPT. If main advances, rerun the gate on its new exact head; do not attach
+an old failure to a different commit. While the hold is on main, both normal
+validators refuse publication; only a repair removing it and passing the full
+gate with independent review and exact lease may lift it. No unconditional
+force-push. If a hold cannot be published, notify all actors and stop; a local
+file alone is not a shared lock.
 
 `knowledge/validate_publication.py` reproduces the complete Catalogue consistency
 check sequence (all five existing Python regression scripts, catalogue rebuild,

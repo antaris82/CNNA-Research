@@ -1,5 +1,7 @@
 """Structural controls for the reduced (event-only) publication tier, on real temporary Git repositories."""
 import json
+import hashlib
+from unittest.mock import patch
 import os
 import subprocess
 import tempfile
@@ -7,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import validate_event_publication as e
+import validate_hold_publication as h
 
 EID = ["a" * 32, "b" * 32, "c" * 32]
 TASK, CLAIM = "CL-21", "d" * 32          # open claim: reservation event id == claim id
@@ -28,6 +31,7 @@ class Repo:
         self.write(SEALED + "/MANIFEST.json", {"schema": 1})
         self.write("README.md", "x")
         self.base = self.commit("base")
+        self.active = {(TASK, CLAIM): "dot"}
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.root), *args], text=True, env=self.env).strip()
@@ -46,7 +50,8 @@ class Repo:
         self.write(f"knowledge/events/{actor}/{EID[i]}.json", dict(id=EID[i], actor=actor, **extra))
 
     def classify(self, head=None):
-        return e.classify(self.root, self.base, head or self.git("rev-parse", "HEAD"))
+        with patch.object(e, "active_claims_at", return_value=self.active):
+            return e.classify(self.root, self.base, head or self.git("rev-parse", "HEAD"))
 
 
 class EventTierTests(unittest.TestCase):
@@ -174,20 +179,53 @@ class EventTierTests(unittest.TestCase):
         self.r.git("merge", "-q", "--no-edit", "side")
         self.reject("exactly one parent")
 
-    def test_hold_alone_accepted_then_blocks(self):
-        self.r.write(e.HOLD, {"schema": 1})
+    def hold_record(self, **overrides):
+        self.log = b"review.py rebuild failed: invalid event\n"
+        return dict(schema=1, failed_commit=self.r.base, tree=self.r.git("rev-parse", self.r.base + "^{tree}"),
+                    failed_step="knowledge/review.py rebuild", log_sha256=hashlib.sha256(self.log).hexdigest(),
+                    actor="claude", note="replay failed", exit_code=1, **overrides)
+
+    def test_hold_independent_then_blocks(self):
+        self.r.write("knowledge/review.py", "raise RuntimeError('broken replay')")
+        self.r.base = self.r.commit("broken main")
+        self.r.write(e.HOLD, self.hold_record())
         hold = self.r.commit("hold")
-        self.assertTrue(self.r.classify()["hold"])
+        self.assertEqual(h.check(self.r.root, self.r.base, hold, self.log)["status"], "HOLD_PUBLICATION_PASS")
+        self.reject("dedicated hold")
         self.r.base = hold
         self.r.event(1, state="in_progress")
         self.r.commit("after hold")
         self.reject("publication hold is active")
 
     def test_hold_with_other_files_rejected(self):
-        self.r.write(e.HOLD, {"schema": 1})
+        self.r.write(e.HOLD, self.hold_record())
         self.r.event(1, state="in_progress")
-        self.r.commit("hold plus event")
-        self.reject("added alone")
+        head = self.r.commit("hold plus event")
+        with self.assertRaisesRegex(ValueError, "sole changed path"):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_hold_invalid_content(self):
+        valid = self.hold_record()
+        for field, value in [("actor", "dot"), ("tree", "0" * 40), ("failed_commit", "0" * 40),
+                             ("log_sha256", "0" * 64), ("exit_code", 0), ("schema", True)]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                h.validate_record(dict(valid, **{field: value}), self.r.base, valid["tree"], self.log)
+        self.r.write(e.HOLD, "not JSON")
+        head = self.r.commit("invalid hold")
+        with self.assertRaises(ValueError):
+            h.check(self.r.root, self.r.base, head, self.log)
+
+    def test_abandoned_claim_rejected(self):
+        self.r.active = {}
+        self.r.write(CDIR + "/old-draft", "not active")
+        self.r.commit("abandoned claim edit")
+        self.reject("no in_progress reservation")
+
+    def test_replaced_claim_rejected(self):
+        self.r.active = {(TASK, "9" * 32): "dot"}
+        self.r.write(CDIR + "/old-draft", "not active")
+        self.r.commit("old claim edit")
+        self.reject("no in_progress reservation")
 
     def test_non_ancestor_base_rejected(self):
         self.r.event(1, state="in_progress")
