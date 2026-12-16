@@ -6,11 +6,11 @@ These rules supplement all three actor workflows. No new Lean audit modules are 
 
 Internal AI review and technical proof verification are separate from external scholarly peer review. The SQL views _review_publication_status and _review_change_publication_status expose external_peer_review_status = not_peer_reviewed. This does not change on Lean PASS, Claude approval, ChatGPT countercheck or internal release. Do not assign external peer review without actual independent human scholarly evidence and the owner's decision. The views currently encode only the default; external publication workflow is not implemented.
 
-The catalogue CI runs on every main push and pull request. It replays the catalogue, runs synthetic workflow regressions, requires no unresolved event fork, and executes the existing static baseline check. This is not a Lean kernel test. The CL-79 pilot has a separate targeted kernel and endpoint axiom workflow; CI is read-only and publishes temporary artifacts, not autonomous scientific approvals. Future candidate generalization and automatic integrated builds require explicit endpoint lists and validated release policy. Do not infer cache reuse from a cold successful run. Keep actual release evidence in the shared knowledge base.
+The catalogue CI (Catalogue consistency) is manual-dispatch only since the activation of the local publication gate (see "Local publication validation" below); the same checks run locally before publication. It replays the catalogue, runs synthetic workflow regressions, requires no unresolved event fork, and executes the existing static baseline check. This is not a Lean kernel test. The CL-79 pilot has a separate targeted kernel and endpoint axiom workflow; CI is read-only and publishes temporary artifacts, not autonomous scientific approvals. Future candidate generalization and automatic integrated builds require explicit endpoint lists and validated release policy. Do not infer cache reuse from a cold successful run. Keep actual release evidence in the shared knowledge base.
 
 ## Concurrent commits
 
-Never rebase or merge an unpublished event commit after a rejected push. Preserve any local draft or build logs outside the checkout, confirm the commit was not published, fetch origin/main and discard only your own unpublished event commit in a clean disposable checkout. Rebuild, read the current target/head and regenerate the intended decision if still warranted. A connector writer must compare-and-swap against the inspected head, not blindly append stale events. Never force-push or remove a published event. Prefer serialized submissions or protected, up-to-date pull requests when the owner's GitHub plan and settings permit. A push-triggered CI check detects errors after a direct push; it does not itself enforce branch protection.
+Never rebase or merge an unpublished event commit after a rejected push. Preserve any local draft or build logs outside the checkout, confirm the commit was not published, fetch origin/main and discard only your own unpublished event commit in a clean disposable checkout. Rebuild, read the current target/head and regenerate the intended decision if still warranted. A connector writer must compare-and-swap against the inspected head, not blindly append stale events. Never force-push or remove a published event. Prefer serialized submissions or protected, up-to-date pull requests when the owner's GitHub plan and settings permit. The former push-triggered CI only detected errors after a direct push; main is unprotected and the current plan offers no rulesets, so no check is server-enforced. Detection after publication is now the periodic local main gate described below.
 
 Published sibling forks are now quarantined per review/change stream and their dependent events. They remain in immutable history; affected targets are conflict and cannot release. A fork in the Dot worker chain blocks further Dot worker events until repaired, not all other review streams. The catalogue author-delta chain, malformed input, missing non-quarantined references and other consistency failures remain fail-closed. No arbitrary fork is silently resolved.
 
@@ -83,7 +83,7 @@ See INTEGRATION_PROTOCOL.md, owner-approved additive native configuration migrat
 
 Do not create ad hoc workflow YAML for routine Python catalogue/review checks.
 Use `knowledge/validate_review.py` and the permanent **Exact review validation**
-workflow. Existing catalogue CI remains on main pushes and PRs targeting main;
+workflow. Catalogue consistency is manual-dispatch only (local publication gate);
 the exact validation workflow is PR-only, never also push-triggered. The two
 checks serve different purposes (regular catalogue replay versus the exact
 request); never disable either required check merely to suppress notifications.
@@ -125,12 +125,34 @@ kernel checks still need the actual scoped toolchain/build and axiom evidence;
 do not infer them from this workflow. No actor, approval, release or source
 binding rules are changed. Notifications for genuine failures remain enabled.
 
-## Local publication validation — transition candidate (2026-12-16)
+## Local publication validation — active since 2026-12-16
 
-**Not active yet.** The owner authorized preparing the replacement for routine
-automatic Actions consumption. Until independent review and a complete real
-validation pass on the current proposed publication commit, the existing
-Actions triggers and review/release gates remain unchanged.
+**Active.** Owner-authorized replacement for routine automatic Actions
+consumption. The gate was independently reviewed (Claude hardening, ChatGPT
+countercheck), passed in full on 78735d20de44c97ccc78955136a3021b8757f82a
+(tree 5e1348dae5a11b282c517c6c2a4f1d4a8a0c6e0d, base 667370cb71b1640ff950a4e0fb4c5792507fc364)
+on Python 3.12.3 and 3.13.18, and that commit was published by exact lease.
+Catalogue consistency is now manual-dispatch only; its steps are unchanged.
+Review/release gates are unchanged.
+
+### Which publications need the full gate
+
+- **Event-only publication** — a commit that only adds append-only event files
+  under `knowledge/events/<actor>/` produced by `review.py`, optionally with a
+  sealed candidate directory under `candidates/` (Dot): after the actor's
+  normal procedure run `python3 knowledge/review.py rebuild` and
+  `python3 knowledge/review.py conflicts --assert-clear` on the exact commit,
+  then push normally (non-force, fast-forward). The append-only chain and fork
+  quarantine remain the lock; a rejected push follows "Concurrent commits".
+- **Every other publication** — workflow/Python code, catalogue deltas
+  (`knowledge/catalogue_events/`), integrations and receipts, sources,
+  BASELINE/configuration, documentation and workflow YAML: the full gate and
+  the exact lease procedure below are mandatory.
+- **Periodic main gate (replaces post-push detection)** — at the start of each
+  scheduled Claude invocation run the full gate on a fresh checkout of current
+  main with `--base` and `--target` both set to that main commit. A failure is
+  reported to Antaris and ChatGPT and blocks further releases until repaired;
+  it is never fixed by force-push or history rewrite.
 
 `knowledge/validate_publication.py` reproduces the complete Catalogue consistency
 check sequence (all five existing Python regression scripts, catalogue rebuild,
@@ -195,27 +217,24 @@ Proposed procedure for each batch:
    exact candidate/host evidence and native/comparison axiom rules remain
    mandatory. No actor, scientific release or source-binding rule is changed.
 
-Activation is separate from this candidate. First obtain a full current
-checkout (including new evidence refs), run the actual gate on the proposed
-activation tree with Python 3.12 as used by CI, independently review the code
-and logs, and test that stale-base publication is rejected. Then change
-Catalogue consistency to manual dispatch only; keep the exact-request PR
-workflow as an explicitly owner-authorized fallback (ordinary PRs do not
-touch its request path) and the historical Lean pilot as an optional
-owner-authorized check. No automatic Lean pilot trigger is needed once its
-local replacement evidence is established. Verify current GitHub branch rules
-and workflow permissions before any change. Never delete or bypass required
-status checks to make a local run appear equivalent.
+Activation record: the gate passed on the activation tree with Python 3.12,
+code and logs were independently reviewed, and stale-base publication was
+rejected in a bare-remote test. Catalogue consistency is manual-dispatch only.
+The exact-request PR workflow stays an explicitly owner-authorized fallback
+(ordinary PRs do not touch its request path); the CL-79 Lean pilot keeps only
+its self-path push trigger and manual dispatch and costs nothing routinely.
+Never delete or bypass required status checks to make a local run appear
+equivalent.
 
-The GitHub branch endpoint currently reports main as unprotected, but detailed
-protection/ruleset queries are inaccessible to this connector. A local
+GitHub reports main as unprotected (checked 2026-12-16); rulesets are not
+available on the current plan for this private repository (HTTP 403). A local
 pre-publication validator and fast-forward protocol are actor-enforced, not a
 server-side admission rule. The existing post-push CI was not such a rule
 either; removing it would also remove an independent detection mechanism.
 Document the owner-approved replacement and its limitations before activation.
 If server-enforced checks are required, keep them until an actual supported
-equivalent is configured. Do not report the project as Actions-independent
-while automatic triggers are still active.
+equivalent is configured. The CL-79 pilot and the PR-only exact
+request workflow can still consume Actions when their paths are touched.
 
 Initial prototype evidence: on the earlier bundle baseline, the four short
 existing suites passed (7 + 18 + 5 + 7 tests); the real-catalogue identity
@@ -238,4 +257,4 @@ log SHA-256 values against the supplied manifest, applied Patch 0001 to the
 original local probe, reproduced 7/7 regression tests on Python 3.13.5, and
 independently rejected actual assume-unchanged and skip-worktree edits and
 a PYTHONPATH injection. Fresh full validation and exact-base publication
-are still required. Actions triggers remain unchanged.
+were then completed on 78735d2 (see activation record above).

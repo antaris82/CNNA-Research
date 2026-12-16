@@ -99,7 +99,7 @@ Follow [CHATGPT_WORKFLOW.md](CHATGPT_WORKFLOW.md). Prioritize verified work and 
 
 ## CI, concurrency and external peer review
 
-[WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md) defines the binding and conflict protocol and the single active Dot claim rule (no pending-candidate cap). Read it before every write. Technical CI, internal review and external peer review are distinct. All current results remain not_peer_reviewed; no Pages publication is configured.
+[WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md) defines the binding and conflict protocol and the single active Dot claim rule (no pending-candidate cap). Read it before every write. Routine checks run locally (`knowledge/validate_publication.py`, tier rule in WORKFLOW_VALIDATION.md); Catalogue consistency is manual-dispatch only. Technical CI, internal review and external peer review are distinct. All current results remain not_peer_reviewed; no Pages publication is configured.
 
 
 ## Completed-result paper gate (owner decision, 2026-12-13)

@@ -60,7 +60,7 @@ Before planned mutations, validate all arguments with `validate_review.check_rev
 
 `build.py --verify-only` checks static baseline identity, not Lean. ChatGPT currently has no local Lean toolchain; never claim an independent kernel replay based on static inspection or another actor's report. Inspect actual source, bound build logs, toolchain, endpoint axiom dumps and digests. If the role requires an independent replay and acceptable independently produced evidence is not established by the protocol, keep it pending and request the authorized replay (owner/independent host), without impersonation or weakening gates.
 
-GitHub Actions remain an exceptional, explicitly owner-authorized fallback under WORKFLOW_VALIDATION.md, not the normal bootstrap. Existing automatic triggers can still run on main pushes and PRs; do not promise zero Actions consumption for such writes. Do not alter CI triggers, protection or required checks without separately authorized and validated replacement. If no exact local validation is possible and Actions are unavailable, stop before publishing affected decisions.
+GitHub Actions are an exceptional, explicitly owner-authorized fallback under WORKFLOW_VALIDATION.md, not the normal bootstrap. Catalogue consistency is manual-dispatch only; before publication apply the tier rule in WORKFLOW_VALIDATION.md ("Which publications need the full gate"). Do not alter CI triggers, protection or required checks without separately authorized and validated replacement. If the required local validation is impossible, stop before publishing affected decisions.
 
 ## 1. Problem-driven inventory and DAG clusters
 
