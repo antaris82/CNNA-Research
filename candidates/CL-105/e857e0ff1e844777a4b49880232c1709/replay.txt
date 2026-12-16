@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+candidate=$(cd "${1:?candidate directory required}" && pwd)
+source_tree=$(cd "${2:?source checkout required}" && pwd)
+cd "$source_tree"
+test "$(git rev-parse HEAD)" = 847f796df3aa29865c5fb5378662a5259e943c5e
+lake env lean --version
+upstream=candidates/CL-103/f9f551556c074550971b4c2fa14e514d
+python3 - "$upstream" <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+
+p = Path(sys.argv[1])
+m = json.loads((p / 'MANIFEST.json').read_text())
+assert m['change_id'] == 'CL-103'
+assert m['claim_id'] == 'f9f551556c074550971b4c2fa14e514d'
+for name, digest in m['files'].items():
+    assert hashlib.sha256((p/name).read_bytes()).hexdigest() == digest, name
+print(f"Verified {len(m['files'])} sealed CL-103 file digests.")
+PY
+python3 - "$candidate" <<'PY2'
+from pathlib import Path
+import hashlib, json, sys
+
+p = Path("candidates/CL-105/540ab5adea6240eba6ebeb6bc553617a")
+m = (p / "MANIFEST.json").read_bytes()
+assert hashlib.sha256(m).hexdigest() == "ca1e4c275f64448a32c411509f0f19170cca4c30e2da3688ec372f3d34094ac4"
+files = json.loads(m)["files"]
+for name in ("C105Scan.lean", "C105Budget.lean", "C105Deficit.lean"):
+    assert hashlib.sha256((Path(sys.argv[1]) / name).read_bytes()).hexdigest() == files[name]
+print("Three reusable source files match the prior sealed attempt byte-for-byte.")
+PY2
+out=$(mktemp -d)
+trap 'rm -rf -- "$out"' EXIT
+targets=(+Foundation.RealListSums +TreeAnalysis.ApartnessStrength +TreeAnalysis.CompletenessStrength +Phase3_0203.FoilSiblingChartEnergy +Phase3_0200.FoilRegionalNative +Phase3_0099.RankFamilyBridge +Phase3_0104.BinaryAtoms)
+if ! lake build "${targets[@]}" > "$out/dependencies.full.log" 2>&1; then
+    tail -n 100 "$out/dependencies.full.log"
+    exit 1
+fi
+printf 'lake build %s\n' "${targets[*]}" > "$candidate/dependencies.log"
+grep -E 'warning:|error:|^Build completed successfully' "$out/dependencies.full.log" >> "$candidate/dependencies.log"
+tail -n1 "$candidate/dependencies.log"
+export LEAN_PATH="$out"
+for n in C103Gram C103Frame C103Ledger; do
+    lake env lean --root="$source_tree/$upstream" -o "$out/$n.olean" "$upstream/$n.lean"
+    printf '%s: exit 0\n' "$n"
+done
+for n in C105Scan C105Budget C105Deficit C105Obstruction; do
+    lake env lean --root="$candidate" -o "$out/$n.olean" "$candidate/$n.lean"
+    printf '%s: exit 0\n' "$n"
+done
+lake env lean --root="$candidate" "$candidate/Check.lean" > "$candidate/axioms.log"
+python3 - "$candidate" <<'PY'
+from pathlib import Path
+import re, sys
+
+p = Path(sys.argv[1])
+src = '\n'.join(q.read_text() for q in sorted(p.glob('C105*.lean')))
+assert not re.search(r'\b(classical|native_decide|sorry|admit)\b', src)
+names = {'LocalStar.Rootless.'+n for n in re.findall(r'^(?:theorem|def) (\w+)', src, re.M)}
+seen = set()
+for line in (p/'axioms.log').read_text().splitlines():
+    m = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", line)
+    assert m, line
+    assert m[1] not in seen
+    seen.add(m[1])
+    assert not (set((m[2] or '').split(', ')) - {'', 'propext', 'Quot.sound'}), line
+assert seen == names, (seen - names, names - seen)
+print(f"{len(seen)} declaration audits: no axiom outside propext, Quot.sound.")
+PY
+python3 "$candidate/exact_control.py"
