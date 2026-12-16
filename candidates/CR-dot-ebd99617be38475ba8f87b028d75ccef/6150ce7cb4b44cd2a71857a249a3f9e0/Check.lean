@@ -1,0 +1,18 @@
+import OmegaCompactClosure
+
+#print axioms CNNAComparison.rankOne_mem_closed_orbit_algebra
+#print axioms CNNAComparison.compact_in_closed_rankOne_submodule
+#print axioms CNNAComparison.compact_in_closed_rankOne_algebra
+#print axioms CNNAComparison.compactIdealIn
+#print axioms CNNAComparison.mem_compactIdealIn_iff
+#print axioms CNNAComparison.compactIdealIn_closed
+#print axioms CNNAComparison.compactIdealIn_quotient_mul_comm
+#print axioms CNNAComparison.representation_kills_compacts_of_kills_unit_seed
+#print axioms CNNAComparison.representation_killing_seed_is_onto
+#print axioms CNNAComparison.dense_orbit_of_scalar_commutant
+#print axioms CNNAComparison.compact_image_of_surviving_seed
+#print axioms CNNAComparison.omega_rankOne_mem_normClosure
+#print axioms CNNAComparison.omega_compact_mem_normClosure
+#print axioms CNNAComparison.omega_compactIdeal_image_eq
+#print axioms CNNAComparison.omega_compactQuotient_mul_comm
+#print axioms CNNAComparison.omega_normClosure_representation_contains_compacts
