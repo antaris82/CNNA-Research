@@ -1,0 +1,37 @@
+import C99Carrier
+
+#print axioms LocalStar.Rootless.ffEWRecordRow
+#print axioms LocalStar.Rootless.ffEWRecordResidual
+#print axioms LocalStar.Rootless.ff_ew_record_residual_sum
+#print axioms LocalStar.Rootless.ff_ew_record_residual_constant
+#print axioms LocalStar.Rootless.ff_ew_record_residual_zero_sum
+#print axioms LocalStar.Rootless.ff_ew_record_residual_no_single_coordinate
+#print axioms LocalStar.Rootless.c99Count
+#print axioms LocalStar.Rootless.c99J
+#print axioms LocalStar.Rootless.c99_sum_const
+#print axioms LocalStar.Rootless.c99_residual_factors
+#print axioms LocalStar.Rootless.c99_J_square
+#print axioms LocalStar.Rootless.c99_delta_sum
+#print axioms LocalStar.Rootless.c99_residual_sum_kernel
+#print axioms LocalStar.Rootless.c99_residual_delta
+#print axioms LocalStar.Rootless.c99_chart_congr
+#print axioms LocalStar.Rootless.c99_chart_zero
+#print axioms LocalStar.Rootless.c99_chart_scale
+#print axioms LocalStar.Rootless.c99_chart_add
+#print axioms LocalStar.Rootless.c99CarrierResidual
+#print axioms LocalStar.Rootless.c99_carrier_residual
+#print axioms LocalStar.Rootless.c99_gap
+#print axioms LocalStar.Rootless.c99_proper_chart_injective
+#print axioms LocalStar.Rootless.c99_proper_collective_ne_zero
+#print axioms LocalStar.Rootless.c99_carrier_delta
+#print axioms LocalStar.Rootless.c99_carrier_empty
+#print axioms LocalStar.Rootless.c99_carrier_image
+#print axioms LocalStar.Rootless.c99_carrier_square
+#print axioms LocalStar.Rootless.c99_carrier_full
+#print axioms LocalStar.Rootless.c99_full_kernel_constants
+#print axioms LocalStar.Rootless.c99_proper_carrier_kernel
+#print axioms LocalStar.Rootless.c99_no_singleton_carrier
+#print axioms LocalStar.Rootless.c99_carrier_energy
+#print axioms LocalStar.Rootless.c99_proper_contrast_witness
+#print axioms LocalStar.Rootless.c99_chart_full_order
+#print axioms LocalStar.Rootless.c99_carrier_full_any_order
