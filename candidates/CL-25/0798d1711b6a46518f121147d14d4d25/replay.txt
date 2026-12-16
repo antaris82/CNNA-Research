@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+# Use Lean 4.35.0 and three absolute paths: pinned checkout, dossier, fresh output.
+B="$1"
+D="$2"
+OUT="$3"
+mkdir -p "$OUT"
+export LEAN_NUM_THREADS=1 LEAN_PATH="$OUT"
+cd "$B"
+test "$(git rev-parse HEAD)" = 84fe0c66644fcb80d86ba93c7337a07c16bf74f0
+git rev-parse HEAD
+lean --version
+lake build +Phase3_0212.CompletedBranchingRelations
+cd "$B/CONTINUUM_RESEARCH/MATHLIB_BRIDGE"
+test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+git -C .lake/packages/mathlib rev-parse HEAD
+for m in HeightKMS FiniteMoment KMSCutBound CanonicalMoments ActualHeight ActualCanonical; do
+    echo "comparison module: $m"
+    lake env lean --root="$D" -o "$OUT/$m.olean" "$D/$m.lean"
+    echo "exit 0 $m"
+done
+cp "$D/ComparisonProbe.txt" "$OUT/ComparisonProbe.lean"
+lake env lean --root="$OUT" "$OUT/ComparisonProbe.lean" > "$OUT/axioms_all_comparison.tsv"
+tail -1 "$OUT/axioms_all_comparison.tsv"
+python3 "$D/exact_controls.py"
