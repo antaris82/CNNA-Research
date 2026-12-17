@@ -3,6 +3,7 @@ import gzip
 import json
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 import review
@@ -11,9 +12,16 @@ import review_identity as identity
 
 
 class WorkflowTests(unittest.TestCase):
+    # Python 3.13 warns about connections that are garbage-collected unclosed; replay helpers
+    # may raise before their own close(), so every in-memory connection is closed here.
+    def mem(self):
+        db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+        self.addCleanup(db.close)
+        return db
+
     def test_chatgpt_queue_claude_candidate_ready(self):
         import chatgpt_queue
-        with sqlite3.connect(':memory:') as c:
+        with closing(sqlite3.connect(':memory:')) as c, c:
             c.execute('CREATE TABLE _review_changes(id,status,author)')
             c.executemany('INSERT INTO _review_changes VALUES (?,?,?)',[
                 ('CL-1','candidate_ready','dot'),
@@ -78,7 +86,7 @@ class WorkflowTests(unittest.TestCase):
                     return dict(id=i,type='review',actor=actor,phase=phase,target_kind='record',target_id=key,revision=revision,state=state,note='Synthetic only',previous=None,**kw)
                 a=decision('1'*32,'P1','review','approved','claude');b=decision('2'*32,'P1','review','changes_requested','claude');c=decision('3'*32,'P2','review','approved','claude');d=decision('4'*32,'P2','countercheck','confirmed','chatgpt',approval=c['id']);e=decision('5'*32,'P1','countercheck','confirmed','chatgpt',approval=a['id']);events={x['id']:x for x in (a,b,c,d,e)}
                 def replay():
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     db.executemany('INSERT INTO records VALUES (?,?)',[('P1','problem_profile'),('P2','problem_profile')])
                     db.executemany('INSERT INTO workflow_initial_revisions VALUES (?,?,?)',[('record','P1',revision),('record','P2',revision)])
@@ -101,7 +109,7 @@ class WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             db=Path(td)/'queue.sqlite'
             meta=Path(td)/'BASELINE.json';meta.write_text('{}')
-            with sqlite3.connect(db) as c:
+            with closing(sqlite3.connect(db)) as c, c:
                 c.executescript("""
                     CREATE TABLE _review_changes(id,status,assignee,parent_id,latest,claim_id);
                     CREATE TABLE proof_obligations(id,layer,target,reuse,evidence_and_scope);
@@ -132,7 +140,7 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'already has an active claim'):
                     review.tasks.transition(Path(td),changes,other,dict(e,id='c'*32,change_id='CL-7'))
                 # An unbound source and a worker fork still block new work.
-                with sqlite3.connect(db) as c:
+                with closing(sqlite3.connect(db)) as c, c:
                     c.execute('UPDATE _review_status SET source_matches=0')
                     c.execute('UPDATE _review_conflict_state SET dot_worker_blocked=1')
                 with patch.object(sys,'argv',['review.py','change','dot','CL-6','in_progress','--note','Synthetic reservation']):
@@ -144,7 +152,7 @@ class WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             old=review.CONFLICT_REPAIRS;review.CONFLICT_REPAIRS=Path(td)
             try:
-                c=sqlite3.connect(':memory:');c.row_factory=sqlite3.Row
+                c=self.mem()
                 c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                 c.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                 e=dict(id='a'*32,type='change',actor='dot',state='in_progress',change_id='CL-1',note='Synthetic claim',previous=None,worker_previous=None,base_commit='a'*40,claim_baseline='a'*64)
@@ -163,7 +171,7 @@ class WorkflowTests(unittest.TestCase):
                 def erratum(i,actor='dot',previous=None,target=claim['id'],**kw):
                     return dict(id=i,type='erratum',actor=actor,state='recorded',target_event=target,previous=previous,note='Synthetic corrected note '+i[0],reason='Synthetic reason',**kw)
                 def replay(*es):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                     events={x['id']:x for x in (claim,)+es}
@@ -217,7 +225,7 @@ class WorkflowTests(unittest.TestCase):
             put(first);put(second)
             def rebuild():
                 if db.exists():db.unlink()
-                with sqlite3.connect(db) as c:
+                with closing(sqlite3.connect(db)) as c, c:
                     c.row_factory=sqlite3.Row
                     c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     c.execute("INSERT INTO records VALUES ('P30','problem_profile')")
@@ -236,7 +244,7 @@ class WorkflowTests(unittest.TestCase):
                 good=correction('d'*32);replacement.write_text(json.dumps(good))
                 with redirect_stdout(io.StringIO()):
                     review.repair_conflict(group['id'],replacement,'Repair note fork')
-                with sqlite3.connect(db) as c:
+                with closing(sqlite3.connect(db)) as c, c:
                     c.row_factory=sqlite3.Row
                     self.assertEqual(c.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0],0)
                     cid='CR-claude-'+target['id']
@@ -325,11 +333,11 @@ class WorkflowTests(unittest.TestCase):
             meta=kb/'BASELINE.json';base='a'*64
             meta.write_text(json.dumps({'catalogue_gzip_sha256':base}))
             snapshot=kb/'snapshot.sqlite'
-            with sqlite3.connect(snapshot) as c:
+            with closing(sqlite3.connect(snapshot)) as c, c:
                 c.executescript('CREATE TABLE records(id TEXT PRIMARY KEY, text TEXT);CREATE TABLE anchors(anchor_id TEXT);CREATE TABLE module_queue(module TEXT);CREATE TABLE proof_obligations(id TEXT);CREATE TABLE record_anchor_links(record_id,anchor_id);')
                 c.execute("INSERT INTO records VALUES ('P1','old')")
             edited=kb/'edited.sqlite';shutil.copyfile(snapshot,edited)
-            with sqlite3.connect(edited) as c:
+            with closing(sqlite3.connect(edited)) as c, c:
                 c.execute('CREATE TABLE _review_catalogue_head(base_sha256,head)')
                 c.execute('INSERT INTO _review_catalogue_head VALUES (?,?)',(base,''))
                 c.execute("UPDATE records SET text='new' WHERE id='P1'")
@@ -339,7 +347,7 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(list(cat.glob('*/*.json')),[])
                 review.publish_delta(edited,'Synthetic permitted record change',['records'],'chatgpt')
                 self.assertEqual(len(review.catalogue_events()),1)
-                with sqlite3.connect(snapshot) as c:
+                with closing(sqlite3.connect(snapshot)) as c, c:
                     review.apply_catalogue(c)
                     self.assertEqual(c.execute("SELECT text FROM records WHERE id='P1'").fetchone()[0],'new')
 
@@ -347,7 +355,7 @@ class WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             old=review.CONFLICT_REPAIRS;review.CONFLICT_REPAIRS=Path(td)
             try:
-                c=sqlite3.connect(':memory:');c.row_factory=sqlite3.Row
+                c=self.mem()
                 c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind,status);')
                 c.executemany('INSERT INTO records VALUES (?,?,?)',[('P1','problem_profile','CLAUDE_PENDING'),('E1','dot_review_group','CLAUDE_PENDING'),('E2','audit_group','historical')])
                 revision='a'*64
@@ -380,7 +388,7 @@ class WorkflowTests(unittest.TestCase):
                 d=ch('3','chatgpt','candidate_accepted',c['id'],resolution_revision=md)
                 r=ch('4','claude','resolved_pending_review',d['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd)
                 def replay(*extra):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                     review.replay(db,{},{x['id']:x for x in (a,b,c,d,r)+extra})
@@ -390,7 +398,7 @@ class WorkflowTests(unittest.TestCase):
                 why='Baseline gate: lakefile.toml and exporter hashes are bound by BASELINE.json; migration needed.'
                 blk=dict(ch('a','claude','integration_blocked',d['id'],resolution_revision=md),note=why)
                 def replay2(*evs):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                     review.replay(db,{},{x['id']:x for x in (a,b,c,d)+evs})
@@ -430,7 +438,7 @@ class WorkflowTests(unittest.TestCase):
                 d=ch('3','chatgpt','candidate_accepted',c['id'],resolution_revision=md)
                 r=ch('4','claude','resolved_pending_review',d['id'],integration_receipt=f'knowledge/integrations/{claim}.json',resolution_revision=rd)
                 def replay(*extra):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                     review.replay(db,{},{x['id']:x for x in (a,b,c,d,r)+extra})
@@ -448,7 +456,7 @@ class WorkflowTests(unittest.TestCase):
                 r2=dict(r,resolution_revision=rd2);(root/'src.lean').write_text('v2\n')
                 self.assertEqual(replay(r2) if False else None,None)
                 d2={x['id']:x for x in (a,b,c,d)};d2[r2['id']]=r2
-                db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                db=self.mem()
                 db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                 db.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','synthetic')")
                 review.replay(db,{},d2)
@@ -477,7 +485,7 @@ class WorkflowTests(unittest.TestCase):
                 a=ch('c','claude','in_progress',None,base_commit='a'*40,claim_baseline='a'*64)
                 b=ch('1','claude','candidate_ready',a['id'],claim_id=claim,candidate_dir=f'candidates/CL-1/{claim}',resolution_revision=md)
                 def replay(*evs):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     for cid in ('CL-1','CL-2','CL-3'):db.execute("INSERT INTO workflow_legacy_changes VALUES (?,'open','synthetic')",(cid,))
                     review.replay(db,{},{x['id']:x for x in evs})
@@ -507,7 +515,7 @@ class WorkflowTests(unittest.TestCase):
             db=Path(td)/'queue.sqlite';meta=Path(td)/'BASELINE.json';meta.write_text('{}')
             asg=Path(td)/'dot_assignments.json'
             asg.write_text(json.dumps({'schema':1,'tasks':[{'id':'CL-9','priority':2},{'id':'CL-8','priority':1},{'id':'CL-7','priority':3}]}))
-            with sqlite3.connect(db) as c:
+            with closing(sqlite3.connect(db)) as c, c:
                 c.executescript("""
                     CREATE TABLE _review_changes(id,status,assignee,parent_id,latest,claim_id);
                     CREATE TABLE proof_obligations(id,layer,target,reuse,evidence_and_scope);
@@ -545,7 +553,7 @@ class WorkflowTests(unittest.TestCase):
                 # The second claim sorts before b; without the dependency it would be replayed first.
                 second=ch('0','claude','in_progress',None,cid='CL-2',base_commit='a'*40,claim_baseline='a'*64)
                 def replay(*evs):
-                    db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+                    db=self.mem()
                     db.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
                     for cid in ('CL-1','CL-2'):db.execute("INSERT INTO workflow_legacy_changes VALUES (?,'open','synthetic')",(cid,))
                     review.replay(db,{},{x['id']:x for x in evs})

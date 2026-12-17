@@ -10,6 +10,7 @@ import sqlite3
 import tempfile
 import uuid
 from collections import Counter
+from contextlib import closing
 import re
 from datetime import datetime, timezone
 import subprocess
@@ -134,21 +135,25 @@ def publish_delta(edited, note, tables_requested, actor='chatgpt'):
     require(edited.is_file() and note.strip(),'edited database and evidence note required')
     require(actor in CATALOGUE_ACTORS,'unknown catalogue actor')
     with tempfile.TemporaryDirectory(dir=KB) as d:
-        p=Path(d)/'canonical.sqlite';unpack(p);old=sqlite3.connect(p);apply_catalogue(old)
-        new=sqlite3.connect(f'file:{edited}?mode=ro',uri=True)
-        chain=catalogue_events(); head=chain[-1]['id'] if chain else ''
-        stamp=new.execute('SELECT base_sha256,head FROM _review_catalogue_head').fetchone()
-        require(stamp==(json.loads(META.read_text())['catalogue_gzip_sha256'],head),'edited database was not copied from the current canonical head')
-        tc=table_columns(old);require(tc==table_columns(new),'catalogue schema changed; explicit migration required')
-        delta={}
-        selected=set(tables_requested or tc)
-        require(selected<=tc.keys(),'unknown table in --table')
-        for t in sorted(selected):
-            x=Counter(old.execute(f'SELECT * FROM "{t}"'));y=Counter(new.execute(f'SELECT * FROM "{t}"'))
-            if x!=y:
-                require(t not in PROTECTED_TABLES,f'protected baseline evidence {t}')
-                delta[t]={'columns':tc[t],'delete':sorted((list(v) for v in (x-y).elements()),key=canonical),'insert':sorted((list(v) for v in (y-x).elements()),key=canonical)}
-        old.close();new.close()
+        p=Path(d)/'canonical.sqlite';unpack(p);old=sqlite3.connect(p);new=None
+        try:
+            apply_catalogue(old)
+            new=sqlite3.connect(f'file:{edited}?mode=ro',uri=True)
+            chain=catalogue_events(); head=chain[-1]['id'] if chain else ''
+            stamp=new.execute('SELECT base_sha256,head FROM _review_catalogue_head').fetchone()
+            require(stamp==(json.loads(META.read_text())['catalogue_gzip_sha256'],head),'edited database was not copied from the current canonical head')
+            tc=table_columns(old);require(tc==table_columns(new),'catalogue schema changed; explicit migration required')
+            delta={}
+            selected=set(tables_requested or tc)
+            require(selected<=tc.keys(),'unknown table in --table')
+            for t in sorted(selected):
+                x=Counter(old.execute(f'SELECT * FROM "{t}"'));y=Counter(new.execute(f'SELECT * FROM "{t}"'))
+                if x!=y:
+                    require(t not in PROTECTED_TABLES,f'protected baseline evidence {t}')
+                    delta[t]={'columns':tc[t],'delete':sorted((list(v) for v in (x-y).elements()),key=canonical),'insert':sorted((list(v) for v in (y-x).elements()),key=canonical)}
+        finally:
+            old.close()
+            if new is not None:new.close()
     require(delta,'no catalogue delta')
     allowed=CATALOGUE_ACTORS[actor]
     if allowed is not None:
@@ -403,7 +408,7 @@ def rebuild():
             conflict_count=c.execute('SELECT count(*) FROM _review_conflicts').fetchone()[0]
         finally:c.close()
         p.replace(DB)
-    with sqlite3.connect(DB) as c:
+    with closing(sqlite3.connect(DB)) as c, c:
         lines=['# CNNA change list (generated; do not edit)','', 'Canonical decisions: catalogue plus knowledge/events. Legacy descriptions: workflow_legacy_changes and proof_obligations.', '', '| ID | Status | Assignee | Parent | Task | Latest evidence note |','|---|---|---|---|---|---|']
         for cid,state,assignee,parent,description,note in c.execute('SELECT id,status,assignee,parent_id,description,note FROM _review_changes ORDER BY id'):
             def cell(s): return (s or '').replace('|','\\|').replace('\n',' ')[:1000]
@@ -436,7 +441,7 @@ def repair_conflict(group_id,replacement_path,note):
     # The responsible actor supplies a fresh non-releasing decision in JSON.
     # Both files are published together; neither original branch is deleted.
     rebuild()
-    with sqlite3.connect(DB) as c:
+    with closing(sqlite3.connect(DB)) as c, c:
         c.row_factory=sqlite3.Row
         row=c.execute('SELECT payload FROM _review_conflicts WHERE id=?',(group_id,)).fetchone()
         require(row is not None,'unknown unresolved conflict')
@@ -497,87 +502,90 @@ def main():
     if a.cmd in ('review','change','open-change','followup','erratum'):rebuild()
     require(DB.exists(),'run review.py rebuild first')
     c=sqlite3.connect(DB);c.row_factory=sqlite3.Row
-    if a.cmd=='status':
-        out=rows(c,'SELECT * FROM _review_publication_status WHERE target_kind=? AND target_id=?',(a.kind,a.id))
-        for r in out:
-            r['event_note_errata']=review_notes.for_target(c,a.kind,a.id)
-            if a.kind=='record':
-                r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target,p.link_role,p.scope_reason FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
-    elif a.cmd=='queue':out=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND release_status=? ORDER BY target_id LIMIT ?',(a.kind,a.status,a.limit))
-    elif a.cmd=='changes':
-        out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
-        notes=review_notes.all_notes(c)
-        for r in out:
-            r['event_note_errata']=review_notes.for_change(notes,r['id'])
-    elif a.cmd=='conflicts':
-        out=[json.loads(r[0]) for r in c.execute('SELECT payload FROM _review_conflicts ORDER BY id')]
-        if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
-    elif a.cmd=='dot-queue':
-        require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
-        # Owner assignments (knowledge/dot_assignments.json) put listed open/partial tasks of any
-        # layer ahead of ordinary native work, in the owner's priority order.
-        assigned={t['id']:t for t in (json.loads(DOT_ASSIGNMENTS.read_text())['tasks'] if DOT_ASSIGNMENTS.is_file() else [])}
-        out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id")
-        seen={r['id'] for r in out}
-        if assigned:
-            q=','.join('?' for _ in assigned)
-            out+=[r for r in rows(c,f"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE ch.status IN ('open','partial') AND ch.id IN ({q})",tuple(assigned)) if r['id'] not in seen]
-        for r in out:
-            if r['id'] in assigned: r['owner_assignment']=assigned[r['id']]
-        out.sort(key=lambda r:(0 if r['status']=='in_progress' else 1 if r['id'] in assigned else 2 if r.get('layer')=='NATIVE' else 3, assigned.get(r['id'],{}).get('priority',0), r['id']))
-        out=out[:a.limit]
-    elif a.cmd=='notes':out=review_notes.all_notes(c)
-    elif a.cmd=='erratum':
-        active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
-        target=active.get(a.event)
-        require(target is not None and target['type']!='erratum','erratum must name an active published non-erratum event')
-        require(target['actor']==a.actor,'only the original actor may correct an event note')
-        es=[e for e in active.values() if e['type']=='erratum' and e['target_event']==a.event]
-        heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'erratum fork')
-        c.close();emit(dict(type='erratum',actor=a.actor,state='recorded',target_event=a.event,previous=next(iter(heads),None),note=a.note,reason=a.reason));return
-    elif a.cmd=='open-change':
-        r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision,'stale target')
-        c.close();emit(dict(type='open_change',actor=a.actor,state='open',target_kind=a.kind,target_id=a.id,revision=a.revision,note=a.note));return
-    elif a.cmd=='review':
-        r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision and r[0]['source_matches'],'stale or unbound review target')
-        # Determine previous head by replay references, not by timestamps.
-        require(r[0]['release_status']!='conflict','target conflict requires explicit repair')
-        if a.phase=='initial' and a.kind=='record':
-            record=c.execute('SELECT kind FROM records WHERE id=?',(a.id,)).fetchone()
-            require(record and record['kind']=='problem_profile','only mathematical problem profiles enter the record release workflow; create a scoped profile for a new mathematical claim')
-        active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
-        es=[e for e in active.values() if e['type']=='review' and (e['target_kind'],e['target_id'],e['revision'],e['phase'])==(a.kind,a.id,a.revision,a.phase)]
-        heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'review fork')
-        if a.phase=='review' and a.state=='approved':require(r[0]['chatgpt_initial'] in ('submitted','legacy_initial_recorded'),'initial submission required')
-        if a.phase=='countercheck':require(a.approval==r[0]['claude_event'] and r[0]['claude_status']=='approved' and r[0]['chatgpt_initial'] in ('submitted','legacy_initial_recorded'),'initial submission and latest Claude approval required')
-        c.close();emit(dict(type='review',actor=a.actor,phase=a.phase,target_kind=a.kind,target_id=a.id,revision=a.revision,state=a.state,note=a.note,previous=next(iter(heads),None),approval=a.approval,submission=r[0]['initial_event'] if a.phase=='review' else None));return
-    else:
-        r=rows(c,'SELECT * FROM _review_changes WHERE id=?',(a.id,));require(r,'unknown change');old=r[0]
-        require(old['status']!='conflict','change conflict requires explicit repair')
-        if a.cmd=='followup':
-            c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
-        e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
-        if a.actor in tasks.AUTHORS and a.state=='in_progress' and old['status']!='in_progress':
-            require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
-            e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
-            if a.actor!='dot':
-                # Non-Dot authors have no worker chain; replay is topological, so a new claim must
-                # follow the latest event of every earlier claim by the same author (serial-claim check).
-                e['blocking_dependencies']=[x['latest'] for x in rows(c,'SELECT latest FROM _review_changes WHERE author=? AND latest IS NOT NULL ORDER BY id',(a.actor,))]
-        if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):
-            require(old['baseline_matches'] and not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'stale candidate baseline; reopen and revalidate')
-        if a.candidate:
-            h,_=tasks.validate_candidate(ROOT,old,a.candidate,a.resolution_revision,ready=a.state=='candidate_ready');e.update(candidate_dir=a.candidate,resolution_revision=h)
-        if a.state=='closed':
-            children=rows(c,'SELECT latest,status FROM _review_changes WHERE parent_id=? AND blocking=1',(a.id,))
-            require(all(x['status']=='closed' for x in children),'blocking follow-up remains open')
-            e['blocking_dependencies']=[x['latest'] for x in children]
-        if a.integration:
-            h=tasks.validate_integration(ROOT,old,a.integration,a.resolution_revision);e.update(integration_receipt=a.integration,resolution_revision=h)
-            receipt=json.loads((ROOT/a.integration).read_text())
-            require(all(c.execute('SELECT 1 FROM records WHERE id=?',(rid,)).fetchone() for rid in receipt['catalogue_records']),'integration catalogue records missing')
-        c.close();emit(e);return
-    c.close();print(json.dumps(out,ensure_ascii=False,indent=2))
+    try:
+        if a.cmd=='status':
+            out=rows(c,'SELECT * FROM _review_publication_status WHERE target_kind=? AND target_id=?',(a.kind,a.id))
+            for r in out:
+                r['event_note_errata']=review_notes.for_target(c,a.kind,a.id)
+                if a.kind=='record':
+                    r['linked_obligations']=rows(c,"SELECT p.change_id AS id,COALESCE(ch.status,'missing') AS status,p.claim_scope AS target,p.link_role,p.scope_reason FROM _review_paper_obligations p LEFT JOIN _review_changes ch ON ch.id=p.change_id WHERE p.record_id=? ORDER BY p.change_id",(a.id,))
+        elif a.cmd=='queue':out=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND release_status=? ORDER BY target_id LIMIT ?',(a.kind,a.status,a.limit))
+        elif a.cmd=='changes':
+            out=rows(c,'SELECT * FROM _review_change_publication_status'+(' WHERE status=?' if a.status else '')+' ORDER BY id',(a.status,) if a.status else ())
+            notes=review_notes.all_notes(c)
+            for r in out:
+                r['event_note_errata']=review_notes.for_change(notes,r['id'])
+        elif a.cmd=='conflicts':
+            out=[json.loads(r[0]) for r in c.execute('SELECT payload FROM _review_conflicts ORDER BY id')]
+            if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
+        elif a.cmd=='dot-queue':
+            require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
+            # Owner assignments (knowledge/dot_assignments.json) put listed open/partial tasks of any
+            # layer ahead of ordinary native work, in the owner's priority order.
+            assigned={t['id']:t for t in (json.loads(DOT_ASSIGNMENTS.read_text())['tasks'] if DOT_ASSIGNMENTS.is_file() else [])}
+            out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id")
+            seen={r['id'] for r in out}
+            if assigned:
+                q=','.join('?' for _ in assigned)
+                out+=[r for r in rows(c,f"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE ch.status IN ('open','partial') AND ch.id IN ({q})",tuple(assigned)) if r['id'] not in seen]
+            for r in out:
+                if r['id'] in assigned: r['owner_assignment']=assigned[r['id']]
+            out.sort(key=lambda r:(0 if r['status']=='in_progress' else 1 if r['id'] in assigned else 2 if r.get('layer')=='NATIVE' else 3, assigned.get(r['id'],{}).get('priority',0), r['id']))
+            out=out[:a.limit]
+        elif a.cmd=='notes':out=review_notes.all_notes(c)
+        elif a.cmd=='erratum':
+            active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
+            target=active.get(a.event)
+            require(target is not None and target['type']!='erratum','erratum must name an active published non-erratum event')
+            require(target['actor']==a.actor,'only the original actor may correct an event note')
+            es=[e for e in active.values() if e['type']=='erratum' and e['target_event']==a.event]
+            heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'erratum fork')
+            c.close();emit(dict(type='erratum',actor=a.actor,state='recorded',target_event=a.event,previous=next(iter(heads),None),note=a.note,reason=a.reason));return
+        elif a.cmd=='open-change':
+            r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision,'stale target')
+            c.close();emit(dict(type='open_change',actor=a.actor,state='open',target_kind=a.kind,target_id=a.id,revision=a.revision,note=a.note));return
+        elif a.cmd=='review':
+            r=rows(c,'SELECT * FROM _review_status WHERE target_kind=? AND target_id=?',(a.kind,a.id));require(r and r[0]['revision']==a.revision and r[0]['source_matches'],'stale or unbound review target')
+            # Determine previous head by replay references, not by timestamps.
+            require(r[0]['release_status']!='conflict','target conflict requires explicit repair')
+            if a.phase=='initial' and a.kind=='record':
+                record=c.execute('SELECT kind FROM records WHERE id=?',(a.id,)).fetchone()
+                require(record and record['kind']=='problem_profile','only mathematical problem profiles enter the record release workflow; create a scoped profile for a new mathematical claim')
+            active,_,_,_,_=forks.partition(read_events(),CONFLICT_REPAIRS)
+            es=[e for e in active.values() if e['type']=='review' and (e['target_kind'],e['target_id'],e['revision'],e['phase'])==(a.kind,a.id,a.revision,a.phase)]
+            heads=set(e['id'] for e in es)-set(e.get('previous') for e in es);require(len(heads)<=1,'review fork')
+            if a.phase=='review' and a.state=='approved':require(r[0]['chatgpt_initial'] in ('submitted','legacy_initial_recorded'),'initial submission required')
+            if a.phase=='countercheck':require(a.approval==r[0]['claude_event'] and r[0]['claude_status']=='approved' and r[0]['chatgpt_initial'] in ('submitted','legacy_initial_recorded'),'initial submission and latest Claude approval required')
+            c.close();emit(dict(type='review',actor=a.actor,phase=a.phase,target_kind=a.kind,target_id=a.id,revision=a.revision,state=a.state,note=a.note,previous=next(iter(heads),None),approval=a.approval,submission=r[0]['initial_event'] if a.phase=='review' else None));return
+        else:
+            r=rows(c,'SELECT * FROM _review_changes WHERE id=?',(a.id,));require(r,'unknown change');old=r[0]
+            require(old['status']!='conflict','change conflict requires explicit repair')
+            if a.cmd=='followup':
+                c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
+            e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
+            if a.actor in tasks.AUTHORS and a.state=='in_progress' and old['status']!='in_progress':
+                require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
+                e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
+                if a.actor!='dot':
+                    # Non-Dot authors have no worker chain; replay is topological, so a new claim must
+                    # follow the latest event of every earlier claim by the same author (serial-claim check).
+                    e['blocking_dependencies']=[x['latest'] for x in rows(c,'SELECT latest FROM _review_changes WHERE author=? AND latest IS NOT NULL ORDER BY id',(a.actor,))]
+            if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):
+                require(old['baseline_matches'] and not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'stale candidate baseline; reopen and revalidate')
+            if a.candidate:
+                h,_=tasks.validate_candidate(ROOT,old,a.candidate,a.resolution_revision,ready=a.state=='candidate_ready');e.update(candidate_dir=a.candidate,resolution_revision=h)
+            if a.state=='closed':
+                children=rows(c,'SELECT latest,status FROM _review_changes WHERE parent_id=? AND blocking=1',(a.id,))
+                require(all(x['status']=='closed' for x in children),'blocking follow-up remains open')
+                e['blocking_dependencies']=[x['latest'] for x in children]
+            if a.integration:
+                h=tasks.validate_integration(ROOT,old,a.integration,a.resolution_revision);e.update(integration_receipt=a.integration,resolution_revision=h)
+                receipt=json.loads((ROOT/a.integration).read_text())
+                require(all(c.execute('SELECT 1 FROM records WHERE id=?',(rid,)).fetchone() for rid in receipt['catalogue_records']),'integration catalogue records missing')
+            c.close();emit(e);return
+        c.close();print(json.dumps(out,ensure_ascii=False,indent=2))
+    finally:
+        c.close()
 
 
 if __name__=='__main__':main()

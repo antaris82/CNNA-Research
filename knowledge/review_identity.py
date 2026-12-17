@@ -165,7 +165,8 @@ def _file_sha(path):
 def _imports(path):
     # Lean 4 imports are header commands; collect every header `import` line.
     try:
-        text = open(path, encoding='utf-8', errors='replace').read()
+        with open(path, encoding='utf-8', errors='replace') as f:
+            text = f.read()
     except OSError:
         return []
     return [m for line in re.findall(r'^import\s+(.+)$', text, re.M) for m in line.split()]
