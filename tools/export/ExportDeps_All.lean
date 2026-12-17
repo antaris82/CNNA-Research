@@ -1172,6 +1172,17 @@ import Phase3_0212.ThreeSevenNonsquare
 import Phase3_0212.NativeFourObstruction
 import Phase3_0212.NativeSixObstruction
 import Phase3_0212.NativeCompositionObstruction
+import Phase3_0212.CR19b74Algebra
+import Phase3_0212.CL41Native
+import Phase3_0212.CL57Native
+import Phase3_0212.CR19b74ConstantRead
+import Phase3_0212.CR19b74FiniteRankRoute
+import Phase3_0212.CR19b74CutQuotient
+import Phase3_0212.CR19b74LateralNonfinite
+import Phase3_0212.CR19b74OutletNonfinite
+import Phase3_0212.CR19b74SameArityTail
+import Phase3_0212.CR19b74TailBand
+import Phase3_0212.CR19b74WordParity
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3752,7 +3763,18 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.ThreeSevenNonsquare,
   `Phase3_0212.NativeFourObstruction,
   `Phase3_0212.NativeSixObstruction,
-  `Phase3_0212.NativeCompositionObstruction
+  `Phase3_0212.NativeCompositionObstruction,
+  `Phase3_0212.CR19b74Algebra,
+  `Phase3_0212.CL41Native,
+  `Phase3_0212.CL57Native,
+  `Phase3_0212.CR19b74ConstantRead,
+  `Phase3_0212.CR19b74FiniteRankRoute,
+  `Phase3_0212.CR19b74CutQuotient,
+  `Phase3_0212.CR19b74LateralNonfinite,
+  `Phase3_0212.CR19b74OutletNonfinite,
+  `Phase3_0212.CR19b74SameArityTail,
+  `Phase3_0212.CR19b74TailBand,
+  `Phase3_0212.CR19b74WordParity
 ]
 
 def exportKindOf : ConstantInfo → String
