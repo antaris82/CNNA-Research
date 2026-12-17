@@ -105,17 +105,16 @@ Claude never verifies its own integration. For legacy integrations whose recorde
 
 ## Bundle provisioning for ChatGPT (local-first sync)
 
-ChatGPT has no network checkout; it restores history from bundles in Antaris's ChatGPT Library (CHATGPT_WORKFLOW.md). On request, or after publications ChatGPT has not synchronized, Claude prepares a verified incremental bundle from a fresh mirror:
+ChatGPT has no network checkout; it restores history from bundles in Antaris's ChatGPT Library (CHATGPT_WORKFLOW.md). On request, or after publications ChatGPT has not synchronized, Claude runs (bash required):
 
-```sh
-git clone --mirror https://github.com/antaris82/CNNA-Research mirror.git
-git -C mirror.git bundle create CNNA-Research-inc-<main7>.bundle --branches --tags --not <prerequisite tips>
-git bundle verify CNNA-Research-inc-<main7>.bundle      # in a repo holding the prerequisites
-git -C mirror.git for-each-ref --format='%(objectname) %(refname)' refs/heads refs/tags > REFS-<main7>.txt
-sha256sum CNNA-Research-inc-<main7>.bundle REFS-<main7>.txt
+```bash
+export PRE=c3bf39b78abac582d904b267ee33eee134f1da77   # replace by main of the last verified ChatGPT bundle
+bash tools/claude/make_chatgpt_bundle.sh
 ```
 
-Prerequisite tips are main (and evidence refs) of ChatGPT's last verified bundle, e.g. the recovery main `c3bf39b78abac582d904b267ee33eee134f1da77`. Before delivery, import the bundle into a repository that holds only the prerequisites, check main/tree against the remote and run `git fsck --full --strict`. Deliver bundle, ref manifest, SHA-256 values, prerequisites and expected main/tree to Antaris, who stores them in the ChatGPT Library; GitHub PR refs are not included. A bundle is a transport copy, never a statement of current main.
+The script is fail-closed (`set -euo pipefail`, `LC_ALL=C`): it mirrors the repository, checks that PRE is an ancestor of main, builds the incremental bundle (`--branches --tags --not PRE`) whenever any object reachable from a branch or tag (including an annotated tag object) is missing from PRE, and import-tests it in a repository holding only the history of PRE (fetched with `--no-tags`). Refs that git omits because their tips are already contained in PRE are recreated from `REFS-not-in-bundle-<id>.txt`; the imported ref set must equal the manifest exactly (`diff`), imported main and tree must equal the mirrored ones, and `git fsck --full --strict` must pass. Only if no such object exists does it take the manifest-only path (no bundle; all refs recreated from the manifest). File names use `<id>` = main (7 hex) and the first 8 hex of the ref manifest's SHA-256, so snapshots with the same main but different refs get different names. Any failure stops the script before `SHA256SUMS` and the `DELIVER` line are written.
+
+Deliver only after a `DELIVER` line: the bundle (if any), `REFS-<id>.txt`, `REFS-not-in-bundle-<id>.txt`, `SHA256SUMS`, PRE and the expected main/tree, to Antaris, who stores them in the ChatGPT Library. On import ChatGPT fetches the bundle and then creates the refs listed in `REFS-not-in-bundle-<id>.txt` with `git update-ref`. The result binds the mirror snapshot of that run; whether the remote has moved since is checked separately. GitHub PR refs are not included. A bundle is a transport copy, never a statement of current main.
 
 ## 4. Publish and hand back
 
