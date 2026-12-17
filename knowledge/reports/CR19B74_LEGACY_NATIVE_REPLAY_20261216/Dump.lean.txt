@@ -1,0 +1,18 @@
+import Lean
+import Algebra
+import FiniteRankRoute
+import CutQuotient
+import LateralNonfinite
+import OutletNonfinite
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : Array Name := #[`Algebra, `FiniteRankRoute, `CutQuotient, `LateralNonfinite, `OutletNonfinite]
+  for (n, _) in env.constants.toList do
+    match env.getModuleIdxFor? n with
+    | some i =>
+      let mn := env.header.moduleNames[i.toNat]!
+      if mods.contains mn then
+        let ax ← liftCoreM (Lean.collectAxioms n)
+        IO.println s!"{mn}\t{n}\t{n.isInternal}\t{ax.toList}"
+    | none => pure ()
