@@ -1,0 +1,1483 @@
+From fedad410b3caf5b6556e6784fbcac0de429c67e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 07:05:22 +0100
+Subject: [PATCH] Integrate accepted candidate CL-27 (Dot, choice-free
+ resubmission 55524228) as nine native modules in Phase3_0212 (bodies
+ verbatim, one header comment line each, intra-candidate imports renamed) with
+ additive Lake glob and exporter registration
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ .../Phase3_0212/NativeActualCarrier.lean      | 115 ++++
+ .../Phase3_0212/NativeCompositionCore.lean    | 185 +++++++
+ .../NativeCompositionObstruction.lean         |  63 +++
+ .../Phase3_0212/NativeFourObstruction.lean    |  34 ++
+ .../Phase3_0212/NativeHadamardBridge.lean     | 208 ++++++++
+ .../Phase3_0212/NativeRingCertificate.lean    |  81 +++
+ .../Phase3_0212/NativeSixObstruction.lean     | 121 +++++
+ PHASE_III/Phase3_0212/NativeSixPfaffian.lean  | 494 ++++++++++++++++++
+ .../Phase3_0212/ThreeSevenNonsquare.lean      |  95 ++++
+ 9 files changed, 1396 insertions(+)
+ create mode 100644 PHASE_III/Phase3_0212/NativeActualCarrier.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeCompositionCore.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeCompositionObstruction.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeFourObstruction.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeHadamardBridge.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeRingCertificate.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeSixObstruction.lean
+ create mode 100644 PHASE_III/Phase3_0212/NativeSixPfaffian.lean
+ create mode 100644 PHASE_III/Phase3_0212/ThreeSevenNonsquare.lean
+
+diff --git a/PHASE_III/Phase3_0212/NativeActualCarrier.lean b/PHASE_III/Phase3_0212/NativeActualCarrier.lean
+new file mode 100644
+index 0000000..b944e90
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeActualCarrier.lean
+@@ -0,0 +1,115 @@
++import Phase3_0212.NativeCompositionCore
++import RESEARCH_R249_GENERAL_BLOCKS.R249_BlockPairing
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeActualCarrier.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeActualCarrier.
++
++open CSR CRing TField TOField TreeR
++open LocalStar.Rootless
++
++namespace LocalStar.CNNA27
++
++abbrev NativeTable (b : TreeN) := Child (E (E b)) → QStar
++
++abbrev Balanced (b : TreeN) := {a : NativeTable b // FinSum.sumC (E (E b)) a = 𝟘}
++
++abbrev Augmented (b : TreeN) := QStar × Balanced b
++
++def augmentedAdd {b : TreeN} (x y : Augmented b) : Augmented b :=
++  ⟨x.1+y.1, ⟨fun i => x.2.val i+y.2.val i, by
++    rw [FinSum.sumC_add (E (E b)) x.2.val y.2.val,x.2.property,y.2.property,zero_add]⟩⟩
++
++def augmentedUnit (b : TreeN) : Augmented b :=
++  ⟨𝟙,⟨fun _ => 𝟘,FinSum.sumC_zero _⟩⟩
++
++def actualNativeBlock (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (x : Balanced b) : R174Vector o :=
++  r249Block o b w (omegaFiniteSectorAmplitudeExtend b x.val)
++
++private theorem extended_balance (b : TreeN) (x : Balanced b) :
++    FinSum.sumC (r248Arity b) (fun c => omegaFiniteSectorAmplitudeExtend b x.val c.idx) = 𝟘 :=
++  (FinSum.sumC_congr (fun c => congrFun (omegaFiniteSectorAmplitudeTable_extend b x.val) c)).trans x.property
++
++theorem actual_native_pair (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (x y : Balanced b) :
++    omegaHaarCompletion_pair o (actualNativeBlock o b w x) (actualNativeBlock o b w y) =
++      TreeR.ofQ ((𝟙 + -inv (r249P b))*ChildModule.dot x.val y.val) := by
++  unfold actualNativeBlock
++  rw [r249_block_pair_same o b w _ _ (extended_balance b x) (extended_balance b y)]
++  apply congrArg TreeR.ofQ
++  unfold ChildModule.dot
++  apply congrArg (fun s : QStar => (𝟙 + -inv (r249P b))*s)
++  apply FinSum.sumC_congr
++  intro c
++  have hx : omegaFiniteSectorAmplitudeExtend b x.val c.idx = x.val c := congrFun (omegaFiniteSectorAmplitudeTable_extend b x.val) c
++  have hy : omegaFiniteSectorAmplitudeExtend b y.val c.idx = y.val c := congrFun (omegaFiniteSectorAmplitudeTable_extend b y.val) c
++  rw [hx,hy]
++
++theorem actual_native_block_injective (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b) :
++    Function.Injective (actualNativeBlock o b w) := by
++  intro x y he
++  apply Subtype.ext
++  funext c
++  have hh := congrArg (fun v => omegaHaarCompletion_pair o v (r249Eval o b w c)) he
++  unfold actualNativeBlock at hh
++  rw [r249_eval_pair o b w c _ (extended_balance b x),
++      r249_eval_pair o b w c _ (extended_balance b y)] at hh
++  have hx : omegaFiniteSectorAmplitudeExtend b x.val c.idx = x.val c := congrFun (omegaFiniteSectorAmplitudeTable_extend b x.val) c
++  have hy : omegaFiniteSectorAmplitudeExtend b y.val c.idx = y.val c := congrFun (omegaFiniteSectorAmplitudeTable_extend b y.val) c
++  rw [hx,hy] at hh
++  exact TreeR.ofQ_injective hh
++
++def actualNativeNorm (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (x : Augmented b) : TreeR QStar :=
++  TreeR.ofQ (x.1*x.1) +
++    omegaHaarCompletion_pair o (actualNativeBlock o b w x.2) (actualNativeBlock o b w x.2)
++
++theorem actual_native_norm (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (x : Augmented b) :
++    actualNativeNorm o b w x =
++      TreeR.ofQ (x.1*x.1 + (𝟙 + -inv (r249P b))*ChildModule.dot x.2.val x.2.val) := by
++  rw [actualNativeNorm, actual_native_pair, TreeR.ofQ_add]
++
++structure NativeActualComposition (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b) where
++  mul : Augmented b → Augmented b → Augmented b
++  oneLeft : ∀ x, mul (augmentedUnit b) x = x
++  oneRight : ∀ x, mul x (augmentedUnit b) = x
++  addLeft : ∀ x y z, mul (augmentedAdd x y) z = augmentedAdd (mul x z) (mul y z)
++  addRight : ∀ x y z, mul x (augmentedAdd y z) = augmentedAdd (mul x y) (mul x z)
++  multi : ∀ x y, actualNativeNorm o b w (mul x y) = actualNativeNorm o b w x * actualNativeNorm o b w y
++
++structure NativeGramChart (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b) where
++  forward : NativeTable b → Augmented b
++  backward : Augmented b → NativeTable b
++  backward_forward : ∀ x, backward (forward x) = x
++  forward_backward : ∀ x, forward (backward x) = x
++  unit : forward (basisF (Z (E b))) = augmentedUnit b
++  add : ∀ x y, forward (fun i => x i+y i) = augmentedAdd (forward x) (forward y)
++  norm : ∀ x, actualNativeNorm o b w (forward x) = TreeR.ofQ (Q (r249M b) x)
++
++theorem native_transport_composition (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (H : NativeGramChart o b w) (c : NativeActualComposition o b w) :
++    Nonempty (Composition (E b) (r249M b)) := by
++  let m := fun x y => H.backward (c.mul (H.forward x) (H.forward y))
++  have hm : ∀ x y, H.forward (m x y) = c.mul (H.forward x) (H.forward y) :=
++    fun x y => H.forward_backward _
++  have hinj : ∀ {x y}, H.forward x = H.forward y → x=y := fun e => by
++    have hh := congrArg H.backward e
++    simpa only [H.backward_forward] using hh
++  refine ⟨⟨m,?_,?_,?_,?_,?_⟩⟩
++  · intro x
++    apply hinj
++    rw [hm,H.unit,c.oneLeft]
++  · intro x
++    apply hinj
++    rw [hm,H.unit,c.oneRight]
++  · intro x y z
++    apply hinj
++    rw [hm,H.add,c.addLeft,H.add,hm,hm]
++  · intro x y z
++    apply hinj
++    rw [hm,H.add,c.addRight,H.add,hm,hm]
++  · intro x y
++    apply TreeR.ofQ_injective
++    rw [TreeR.ofQ_mul,← H.norm,← H.norm,← H.norm,hm]
++    exact c.multi _ _
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeCompositionCore.lean b/PHASE_III/Phase3_0212/NativeCompositionCore.lean
+new file mode 100644
+index 0000000..b409c82
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeCompositionCore.lean
+@@ -0,0 +1,185 @@
++import Phase3_0212.NativeRingCertificate
++import Foundation.Algebra
++import DimensionFoundation.FiniteChildModule
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeCompositionCore.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeCompositionCore.
++
++namespace LocalStar.CNNA27
++
++private abbrev clCertZero : PolyId.PE := PolyId.PE.zero
++private abbrev clCertOne : PolyId.PE := PolyId.PE.one
++private abbrev clCertA : PolyId.PE := PolyId.PE.var (TreeN.zero)
++private abbrev clCertB : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.zero))
++private abbrev clCertC : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.zero)))
++private abbrev clCertD : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))
++open CSR CRing TField
++
++set_option maxHeartbeats 4000000
++set_option maxRecDepth 2000
++
++abbrev Z (n : TreeN) := Child.zeroC UnitChild.only n
++abbrev S {n : TreeN} (i : Child n) := Child.shift UnitChild.only i
++abbrev E (n : TreeN) : TreeN := UnitChild.only :: n
++theorem s_ne_z {n : TreeN} (i : Child n) : S i ≠ Z n := Child.shift_ne_zeroC _ i
++theorem s_inj {n : TreeN} (i j : Child n) : (S i = S j) ↔ i = j :=
++  ⟨Child.shift_injective, congrArg S⟩
++
++
++abbrev basisF {n : TreeN} (i : Child n) : Child n → QStar := FinSum.delta i 𝟙
++
++theorem basisF_apply {n : TreeN} (i j : Child n) :
++    basisF i j = if j = i then 𝟙 else 𝟘 := by
++  change FinSum.delta i (𝟙 : QStar) j = _
++  by_cases h : j = i
++  · rw [FinSum.delta_eq 𝟙 h, ite_eq_left h]
++  · rw [FinSum.delta_ne 𝟙 h, ite_eq_right h]
++
++theorem dot_basis {n : TreeN} (x : Child n → QStar) (i : Child n) :
++    ChildModule.dot x (basisF i) = x i := LocalStar.sumC_mul_delta i x
++
++def B {n : TreeN} (p : QStar) (x y : Child (E n) → QStar) : QStar :=
++  x (Z n)*y (Z n) + p*ChildModule.dot (fun i => x (S i)) (fun i => y (S i))
++
++def Q {n : TreeN} (p : QStar) (x : Child (E n) → QStar) : QStar := B p x x
++
++private theorem bsymm {n} (p : QStar) (x y : Child (E n) → QStar) : B p x y = B p y x := by
++  unfold B
++  rw [ChildModule.dot_comm (fun _i => x (S _i)),mul_comm (x (Z n))]
++
++private theorem badd {n} (p : QStar) (x y z : Child (E n) → QStar) :
++    B p x (fun i => y i+z i) = B p x y + B p x z := by
++  unfold B ChildModule.dot
++  simp only [left_distrib,FinSum.sumC_add]
++  exact (fun a b c d : QStar => show (a+b)+(c+d) = (a+c)+(b+d) by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [a, b, c, d]) (show PolyId.polyCheck ((clCertA + clCertB) + (clCertC + clCertD)) ((clCertA + clCertC) + (clCertB + clCertD)) = true from by decide +kernel))) _ _ _ _
++
++private theorem polar {n} (p : QStar) (x y : Child (E n) → QStar) :
++    Q p (fun i => x i + y i) = Q p x + Q p y + (𝟙+𝟙)*B p x y := by
++  unfold Q
++  rw [badd,bsymm p (fun i => x i+y i) x,bsymm p (fun i => x i+y i) y,badd,badd,bsymm p y x]
++  exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [B p x x, B p x y, B p y y]) (show PolyId.polyCheck ((clCertA + clCertB) + (clCertB + clCertC)) ((clCertA + clCertC) + ((clCertOne + clCertOne) * clCertB)) = true from by decide +kernel))
++
++structure Composition (n : TreeN) (p : QStar) where
++  mul : (Child (E n) → QStar) → (Child (E n) → QStar) → Child (E n) → QStar
++  oneLeft : ∀ x, mul (basisF (Z _)) x = x
++  oneRight : ∀ x, mul x (basisF (Z _)) = x
++  addLeft : ∀ x y z, mul (fun i => x i+y i) z = fun i => mul x z i+mul y z i
++  addRight : ∀ x y z, mul x (fun i => y i+z i) = fun i => mul x y i+mul x z i
++  multi : ∀ x y, Q p (mul x y) = Q p x * Q p y
++
++private theorem bunit {n : TreeN} (p : QStar) (x : Child (E n) → QStar) :
++    B p x (basisF (Z _)) = x (Z n) := by
++  unfold B ChildModule.dot
++  simp only [basisF_apply,s_ne_z,ite_true,ite_false,mul_one,mul_zero,FinSum.sumC_zero,add_zero]
++
++private theorem bmode {n : TreeN} (p : QStar) (x : Child (E n) → QStar) (i : Child n) :
++    B p x (basisF (S i)) = p * x (S i) := by
++  unfold B
++  have he : (fun j : Child n => basisF (S i) (S j)) = basisF i := by
++    funext j
++    simp only [basisF_apply,s_inj]
++  rw [he,dot_basis]
++  have h : Z n ≠ S i := Ne.symm (s_ne_z i)
++  simp only [basisF_apply,ite_eq_right h,mul_zero,zero_add]
++
++abbrev uF {n : TreeN} : Child (E (E n)) → QStar := basisF (S (Z n))
++
++private theorem qOne {n} (p : QStar) : Q p (basisF (Z n)) = 𝟙 := bunit p _
++
++private theorem qU {n} (p : QStar) : Q p (uF (n := n)) = p := by
++  unfold Q
++  rw [show uF (n := n) = basisF (S (Z n)) from rfl,bmode]
++  exact mul_one _
++
++private theorem qOneU {n} (p : QStar) :
++    Q p (fun i => basisF (Z _) i + uF (n := n) i) = 𝟙+p := by
++  rw [polar,qOne,qU,bsymm,bunit]
++  change 𝟙+p+(𝟙+𝟙)*(if Z (E n)=S (Z n) then 𝟙 else 𝟘) = _
++  rw [ite_eq_right (Ne.symm (s_ne_z _)),mul_zero,add_zero]
++
++private theorem twice_cancel {a b : QStar} (h : (𝟙+𝟙)*a = (𝟙+𝟙)*b) : a=b :=
++  TField.mul_left_cancel' LocalStar.two_ne_zero' h
++
++private theorem skew_d {n} {p : QStar} (c : Composition (E n) p) (x : Child (E (E n)) → QStar) :
++    B p x (c.mul uF x) = 𝟘 := by
++  have h := c.multi (fun i => basisF (Z _) i + uF i) x
++  rw [c.addLeft,c.oneLeft,qOneU,polar,c.multi,qU] at h
++  apply twice_cancel
++  calc
++    _ = (Q p x + p*Q p x + (𝟙+𝟙)*B p x (c.mul uF x)) + -(Q p x+p*Q p x) := by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [B p x (c.mul uF x), Q p x, p]) (show PolyId.polyCheck ((clCertOne + clCertOne) * clCertA) (((clCertB + (clCertC * clCertB)) + ((clCertOne + clCertOne) * clCertA)) + (-(clCertB + (clCertC * clCertB)))) = true from by decide +kernel))
++    _ = (𝟙+p)*Q p x + -(Q p x+p*Q p x) := by rw [h]
++    _ = _ := by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [p, Q p x]) (show PolyId.polyCheck (((clCertOne + clCertA) * clCertB) + (-(clCertB + (clCertA * clCertB)))) ((clCertOne + clCertOne) * clCertZero) = true from by decide +kernel))
++
++theorem skew_mul {n} {p : QStar} (c : Composition (E n) p) (x y : Child (E (E n)) → QStar) :
++    B p x (c.mul uF y) = -B p y (c.mul uF x) := by
++  have h := skew_d c (fun i => x i+y i)
++  rw [c.addRight,badd,bsymm p (fun i => x i+y i) (c.mul uF x),
++      bsymm p (fun i => x i+y i) (c.mul uF y),badd,badd,
++      bsymm p (c.mul uF x) x,bsymm p (c.mul uF x) y,
++      bsymm p (c.mul uF y) x,bsymm p (c.mul uF y) y,skew_d,skew_d] at h
++  apply Eq.symm
++  apply neg_eq_of_add_eq_zero
++  simpa only [zero_add,add_zero] using h
++
++theorem scaled_mul {n} {p : QStar} (c : Composition (E n) p) (x y : Child (E (E n)) → QStar) :
++    B p (c.mul uF x) (c.mul uF y) = p*B p x y := by
++  have h := c.multi uF (fun i => x i+y i)
++  rw [c.addRight,qU,polar,polar,c.multi,c.multi,qU] at h
++  apply twice_cancel
++  calc
++    _ = (p*Q p x+p*Q p y+(𝟙+𝟙)*B p (c.mul uF x) (c.mul uF y)) +
++      -(p*Q p x+p*Q p y) := by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [B p (c.mul uF x) (c.mul uF y), p, Q p x, Q p y]) (show PolyId.polyCheck ((clCertOne + clCertOne) * clCertA) ((((clCertB * clCertC) + (clCertB * clCertD)) + ((clCertOne + clCertOne) * clCertA)) + (-((clCertB * clCertC) + (clCertB * clCertD)))) = true from by decide +kernel))
++    _ = p*(Q p x+Q p y+(𝟙+𝟙)*B p x y) + -(p*Q p x+p*Q p y) := by rw [h]
++    _ = _ := by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [p, Q p x, Q p y, B p x y]) (show PolyId.polyCheck ((clCertA * ((clCertB + clCertC) + ((clCertOne + clCertOne) * clCertD))) + (-((clCertA * clCertB) + (clCertA * clCertC)))) ((clCertOne + clCertOne) * (clCertA * clCertD)) = true from by decide +kernel))
++
++abbrev rest {n} (i : Child n) : Child (E (E n)) := S (S i)
++
++def A {n} {p : QStar} (c : Composition (E n) p) (i j : Child n) : QStar :=
++  c.mul uF (basisF (rest j)) (rest i)
++
++private theorem colsZero {n} {p : QStar} (c : Composition (E n) p) (j : Child n) :
++    c.mul uF (basisF (rest j)) (Z (E n)) = 𝟘 := by
++  have h := skew_mul c (basisF (Z _)) (basisF (rest j))
++  rw [c.oneRight,bsymm p (basisF (Z _)),bunit] at h
++  dsimp only [uF] at h
++  rw [bmode] at h
++  have hj : S (Z n) ≠ rest j := fun z => s_ne_z j (((s_inj _ _).mp z).symm)
++  simp only [basisF_apply,ite_eq_right hj,mul_zero,neg_zero] at h
++  exact h
++
++private theorem colsOne {n} {p : QStar} (hp : p ≠ 𝟘) (c : Composition (E n) p) (j : Child n) :
++    c.mul uF (basisF (rest j)) (S (Z n)) = 𝟘 := by
++  have h := scaled_mul c (basisF (rest j)) (basisF (Z _))
++  rw [c.oneRight] at h
++  dsimp only [uF] at h
++  rw [bmode,bunit] at h
++  have hj : Z (E n) ≠ rest j := Ne.symm (s_ne_z _)
++  simp only [basisF_apply,ite_eq_right hj] at h
++  exact mul_left_cancel' hp h
++
++theorem a_skew {n} {p : QStar} (hp : p ≠ 𝟘) (c : Composition (E n) p) (i j : Child n) :
++    A c i j = -A c j i := by
++  have h := skew_mul c (basisF (rest i)) (basisF (rest j))
++  rw [bsymm p (basisF (rest i)),bsymm p (basisF (rest j))] at h
++  dsimp only [rest] at h
++  rw [bmode,bmode,← mul_neg] at h
++  exact mul_left_cancel' hp h
++
++theorem a_gram {n} {p : QStar} (hp : p ≠ 𝟘) (c : Composition (E n) p) (i j : Child n) :
++    ChildModule.dot (fun k => A c k i) (fun k => A c k j) = if i=j then p else 𝟘 := by
++  have h := scaled_mul c (basisF (rest i)) (basisF (rest j))
++  dsimp only [rest] at h
++  rw [bmode] at h
++  unfold B ChildModule.dot at h
++  rw [FinSum.sumC_first] at h
++  rw [colsZero c i,colsZero c j] at h
++  change 𝟘*𝟘 + p*(c.mul uF (basisF (rest i)) (S (Z n)) *
++    c.mul uF (basisF (rest j)) (S (Z n)) +
++    FinSum.sumC n (fun k => A c k i*A c k j)) = p*(p*basisF (rest i) (rest j)) at h
++  rw [colsOne hp c i,colsOne hp c j] at h
++  simp only [zero_mul,zero_add,basisF_apply,rest,s_inj] at h
++  apply mul_left_cancel' hp
++  refine h.trans ?_
++  by_cases e : i=j
++  · rw [ite_eq_left e.symm,ite_eq_left e,mul_one]
++  · simp only [ite_eq_right (Ne.symm e),ite_eq_right e,mul_zero]
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeCompositionObstruction.lean b/PHASE_III/Phase3_0212/NativeCompositionObstruction.lean
+new file mode 100644
+index 0000000..d4c0351
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeCompositionObstruction.lean
+@@ -0,0 +1,63 @@
++import Phase3_0212.NativeHadamardBridge
++import Phase3_0212.NativeFourObstruction
++import Phase3_0212.NativeSixObstruction
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeCompositionObstruction.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeCompositionObstruction.
++
++open CSR CRing TField TreeR
++open LocalStar.Rootless
++
++namespace LocalStar.CNNA27
++
++set_option maxHeartbeats 14000000
++set_option maxRecDepth 8000
++
++abbrev shape4 := E threePath
++abbrev h4c0 : Child shape4 := Z (E (E (E ([]))))
++abbrev h4c1 : Child shape4 := S (Z (E (E ([]))))
++abbrev h4c2 : Child shape4 := S (S (Z (E ([]))))
++abbrev h4c3 : Child shape4 := S (S (S (Z ([]))))
++
++private theorem cases4 (P : Child shape4 → Prop) (h0 : P h4c0) (h1 : P h4c1) (h2 : P h4c2) (h3 : P h4c3) (i : Child shape4) : P i :=
++  (selectC h0 (selectC h1 (selectC h2 (selectC h3 (fun j => (Child.zero_empty j).elim))))) i
++
++theorem had4_native_orth : FullLie.mulC (had (n := shape4)) had = eyeM (r249P twoPath) := by
++  funext i j
++  refine cases4 (fun i => FullLie.mulC had had i j = eyeM (r249P twoPath) i j) ?_ ?_ ?_ ?_ i
++  all_goals refine cases4 (fun j => _ = eyeM (r249P twoPath) _ j) ?_ ?_ ?_ ?_ j
++  all_goals rw [eye_apply]
++  all_goals first | rfl | exact of_decide_eq_true (inst := decEqK _ _) rfl
++
++abbrev shape8 := E (E sixPath)
++abbrev h8c0 : Child shape8 := Z (E (E (E (E (E (E (E ([]))))))))
++abbrev h8c1 : Child shape8 := S (Z (E (E (E (E (E (E ([]))))))))
++abbrev h8c2 : Child shape8 := S (S (Z (E (E (E (E (E ([]))))))))
++abbrev h8c3 : Child shape8 := S (S (S (Z (E (E (E (E ([]))))))))
++abbrev h8c4 : Child shape8 := S (S (S (S (Z (E (E (E ([]))))))))
++abbrev h8c5 : Child shape8 := S (S (S (S (S (Z (E (E ([]))))))))
++abbrev h8c6 : Child shape8 := S (S (S (S (S (S (Z (E ([]))))))))
++abbrev h8c7 : Child shape8 := S (S (S (S (S (S (S (Z ([]))))))))
++
++private theorem cases8 (P : Child shape8 → Prop) (h0 : P h8c0) (h1 : P h8c1) (h2 : P h8c2) (h3 : P h8c3) (h4 : P h8c4) (h5 : P h8c5) (h6 : P h8c6) (h7 : P h8c7) (i : Child shape8) : P i :=
++  (selectC h0 (selectC h1 (selectC h2 (selectC h3 (selectC h4 (selectC h5 (selectC h6 (selectC h7 (fun j => (Child.zero_empty j).elim))))))))) i
++
++theorem had8_native_orth : FullLie.mulC (had (n := shape8)) had = eyeM (r249P sixPath) := by
++  funext i j
++  refine cases8 (fun i => FullLie.mulC had had i j = eyeM (r249P sixPath) i j) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ i
++  all_goals refine cases8 (fun j => _ = eyeM (r249P sixPath) _ j) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ j
++  all_goals rw [eye_apply]
++  all_goals first | rfl | exact of_decide_eq_true (inst := decEqK _ _) rfl
++
++
++theorem actual_four_native_no_composition (o : OmegaNode TreeN.zero) (w : R248Word twoPath) :
++    ¬ Nonempty (NativeActualComposition o twoPath w) := by
++  rintro ⟨c⟩
++  apply native_four_diagonal_no_composition
++  exact native_transport_composition o twoPath w (native_gram_chart_of_had o twoPath w had4_native_orth) c
++
++theorem actual_eight_native_no_composition (o : OmegaNode TreeN.zero) (w : R248Word sixPath) :
++    ¬ Nonempty (NativeActualComposition o sixPath w) := by
++  rintro ⟨c⟩
++  apply native_eight_diagonal_no_composition
++  exact native_transport_composition o sixPath w (native_gram_chart_of_had o sixPath w had8_native_orth) c
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeFourObstruction.lean b/PHASE_III/Phase3_0212/NativeFourObstruction.lean
+new file mode 100644
+index 0000000..68a44f9
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeFourObstruction.lean
+@@ -0,0 +1,34 @@
++import Phase3_0212.NativeCompositionCore
++import Phase3_0212.ThreeSevenNonsquare
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeFourObstruction.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeFourObstruction.
++
++open CSR CRing TField
++
++namespace LocalStar.CNNA27
++
++abbrev twoPath : TreeN := E (E [])
++abbrev threePath : TreeN := E twoPath
++
++private theorem skew_diagonal_zero (x : QStar) (h : x = -x) : x = 𝟘 := by
++  apply mul_left_cancel' LocalStar.two_ne_zero'
++  rw [right_distrib,one_mul]
++  have z : x+x = 𝟘 := calc
++    x+x = x + -x := congrArg (fun y => x+y) h
++    _ = 𝟘 := add_neg_cancel x
++  rw [z,mul_zero]
++
++theorem native_four_diagonal_no_composition : ¬ Nonempty (Composition threePath threeQ) := by
++  rintro ⟨c⟩
++  let i : Child twoPath := Z (E [])
++  let j : Child twoPath := S (Z [])
++  have hp : (threeQ : QStar) ≠ 𝟘 := of_decide_eq_false (inst := decEqK _ _) rfl
++  have hd := skew_diagonal_zero (A c i i) (a_skew hp c i i)
++  have hc := a_gram hp c i i
++  rw [ite_eq_left rfl] at hc
++  change FinSum.sumC twoPath (fun k => A c k i * A c k i) = threeQ at hc
++  rw [FinSum.sumC_first,FinSum.sumC_first,FinSum.sumC_nil] at hc
++  change A c i i * A c i i + (A c j i * A c j i+𝟘) = threeQ at hc
++  rw [hd,zero_mul,zero_add,add_zero] at hc
++  exact three_not_square (A c j i) hc
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeHadamardBridge.lean b/PHASE_III/Phase3_0212/NativeHadamardBridge.lean
+new file mode 100644
+index 0000000..e938c2f
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeHadamardBridge.lean
+@@ -0,0 +1,208 @@
++import Phase3_0212.NativeSixPfaffian
++import Phase3_0212.NativeActualCarrier
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeHadamardBridge.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeHadamardBridge.
++
++open CSR CRing TField TreeR
++open LocalStar.Rootless
++
++namespace LocalStar.CNNA27
++
++private abbrev clCertA : PolyId.PE := PolyId.PE.var (TreeN.zero)
++private abbrev clCertB : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.zero))
++private abbrev clCertC : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.zero)))
++
++set_option maxHeartbeats 6000000
++set_option maxRecDepth 6000
++
++private theorem act_add {n} (M : LocalStar.COp n) (x y : Child n → QStar) :
++    LocalStar.cact M (fun i => x i+y i) = fun i => LocalStar.cact M x i+LocalStar.cact M y i :=
++  funext (LocalStar.cact_add M x y)
++
++private theorem act_sc {n} (r : QStar) (M : LocalStar.COp n) (x : Child n → QStar) :
++    LocalStar.cact M (fun i => r*x i) = fun i => r*LocalStar.cact M x i :=
++  funext (LocalStar.cact_smul M r x)
++
++private theorem act_eye {n} (q : QStar) (x : Child n → QStar) :
++    LocalStar.cact (eyeM q) x = fun i => q*x i := by
++  funext i
++  unfold LocalStar.cact
++  simp only [eye_apply]
++  rw [← FinSum.sumC_delta n i (q*x i)]
++  apply congrArg (FinSum.sumC n)
++  funext j
++  by_cases h : i=j
++  · subst j
++    simp only [ite_true,FinSum.delta_self]
++  · simp only [ite_eq_right h,zero_mul,FinSum.delta_ne _ (Ne.symm h)]
++
++private theorem act_comp {n} (M N : LocalStar.COp n) (x : Child n → QStar) :
++    LocalStar.cact M (LocalStar.cact N x) = LocalStar.cact (FullLie.mulC M N) x := by
++  funext i
++  unfold LocalStar.cact FullLie.mulC
++  calc
++    _ = FinSum.sumC n (fun j => FinSum.sumC n (fun l => M i j*(N j l*x l))) := by
++      apply congrArg (FinSum.sumC n)
++      funext j
++      rw [FinSum.sumC_mul_left]
++    _ = FinSum.sumC n (fun l => FinSum.sumC n (fun j => M i j*(N j l*x l))) := FinSum.sumC_swap _ _ _
++    _ = _ := by
++      apply congrArg (FinSum.sumC n)
++      funext l
++      rw [mul_comm _ (x l),← FinSum.sumC_mul_left]
++      apply congrArg (FinSum.sumC n)
++      funext j
++      exact (fun a b c : QStar => show a*(b*c) = c*(a*b) by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [a, b, c]) (show PolyId.polyCheck (clCertA * (clCertB * clCertC)) (clCertC * (clCertA * clCertB)) = true from by decide +kernel))) _ _ _
++
++private theorem dot_move {n} (M : LocalStar.COp n) (x y : Child n → QStar) :
++    ChildModule.dot (LocalStar.cact M x) y = ChildModule.dot x (LocalStar.cact (trM M) y) := by
++  unfold LocalStar.cact ChildModule.dot trM
++  calc
++    _ = FinSum.sumC n (fun i => FinSum.sumC n (fun j => y i*(M i j*x j))) := by
++      apply congrArg (FinSum.sumC n)
++      funext i
++      rw [FinSum.sumC_mul_left,mul_comm]
++    _ = FinSum.sumC n (fun j => FinSum.sumC n (fun i => y i*(M i j*x j))) := FinSum.sumC_swap _ _ _
++    _ = _ := by
++      apply congrArg (FinSum.sumC n)
++      funext j
++      rw [← FinSum.sumC_mul_left]
++      apply congrArg (FinSum.sumC n)
++      funext i
++      exact (fun a b c : QStar => show c*(a*b) = b*(a*c) by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [c, a, b]) (show PolyId.polyCheck (clCertA * (clCertB * clCertC)) (clCertC * (clCertB * clCertA)) = true from by decide +kernel))) _ _ _
++
++def had {n : TreeN} (i j : Child n) : QStar :=
++  if ((pathBit [] i.idx && pathBit [] j.idx) ^^
++      (pathBit (E []) i.idx && pathBit (E []) j.idx)) ^^
++      (pathBit (E (E [])) i.idx && pathBit (E (E [])) j.idx) then -𝟙 else 𝟙
++
++theorem had_symm (n : TreeN) : trM (had (n := n)) = had := by
++  funext i j
++  unfold trM had
++  rw [Bool.and_comm (pathBit [] j.idx),Bool.and_comm (pathBit (E []) j.idx),
++      Bool.and_comm (pathBit (E (E [])) j.idx)]
++
++private theorem had0 {n : TreeN} (i : Child (E n)) : had (Z n) i = 𝟙 := rfl
++
++def patch {n} (a : QStar) (x : Child (E n) → QStar) : Child (E n) → QStar :=
++  selectC a (fun i => x (S i))
++
++private theorem patch_id {n} (x : Child (E n) → QStar) : patch (x (Z n)) x = x := by
++  funext i
++  refine selectC (P := fun i => patch (x (Z n)) x i = x i) rfl (fun _ => rfl) i
++
++private theorem patch_of_zero {n} {x : Child (E n) → QStar} (h : x (Z n) = 𝟘) : patch 𝟘 x = x := by
++  rw [← h,patch_id]
++
++private theorem act0 {n} (x : Child (E n) → QStar) : LocalStar.cact had x (Z n) = FinSum.sumC (E n) x := by
++  unfold LocalStar.cact
++  apply congrArg (FinSum.sumC (E n))
++  funext i
++  rw [had0,one_mul]
++
++private theorem twiceH {n} {q : QStar} (h : FullLie.mulC (had (n := n)) had = eyeM q)
++    (x : Child n → QStar) : LocalStar.cact had (LocalStar.cact had x) = fun i => q*x i := by
++  rw [act_comp,h,act_eye]
++
++abbrev Aug (n : TreeN) := QStar × {x : Child n → QStar // FinSum.sumC n x = 𝟘}
++
++def toAug {n} {q : QStar} (h : FullLie.mulC (had (n := E n)) had = eyeM q)
++    (x : Child (E n) → QStar) : Aug (E n) :=
++  ⟨x (Z n),⟨LocalStar.cact had (patch 𝟘 x),by
++    rw [← act0]
++    exact (congrFun (twiceH h (patch 𝟘 x)) (Z n)).trans (mul_zero q)⟩⟩
++
++def fromAug {n} (q : QStar) (y : Aug (E n)) : Child (E n) → QStar :=
++  patch y.1 (fun i => inv q * LocalStar.cact had y.2.1 i)
++
++private theorem left_inverse {n} {q : QStar} (hq : q ≠ 𝟘)
++    (h : FullLie.mulC (had (n := E n)) had = eyeM q) (x : Child (E n) → QStar) :
++    fromAug q (toAug h x) = x := by
++  unfold fromAug toAug
++  funext j
++  refine selectC (P := fun j => fromAug q (toAug h x) j = x j) rfl (fun i => ?_) j
++  change inv q * LocalStar.cact had (LocalStar.cact had (patch 𝟘 x)) (S i) = x (S i)
++  rw [twiceH h,← mul_assoc,mul_comm (inv q) q,mul_inv_cancel' hq,one_mul]
++  rfl
++
++private theorem right_inverse {n} {q : QStar} (hq : q ≠ 𝟘)
++    (h : FullLie.mulC (had (n := E n)) had = eyeM q) (y : Aug (E n)) :
++    toAug h (fromAug q y) = y := by
++  apply Prod.ext
++  · rfl
++  apply Subtype.ext
++  change LocalStar.cact had (patch 𝟘 (patch y.1 (fun i => inv q*LocalStar.cact had y.2.1 i))) = y.2.1
++  have he : patch 𝟘 (patch y.1 (fun i => inv q*LocalStar.cact had y.2.1 i)) =
++      patch 𝟘 (fun i => inv q*LocalStar.cact had y.2.1 i) := by
++    funext j
++    exact selectC (P := fun j => patch 𝟘 (patch y.1 (fun i => inv q*LocalStar.cact had y.2.1 i)) j = patch 𝟘 (fun i => inv q*LocalStar.cact had y.2.1 i) j) rfl (fun _ => rfl) j
++  rw [he,patch_of_zero (by rw [act0,y.2.2,mul_zero]),act_sc,twiceH h]
++  funext i
++  rw [← mul_assoc,mul_comm (inv q) q,mul_inv_cancel' hq,one_mul]
++
++def addAug {n} (a b : Aug n) : Aug n :=
++  ⟨a.1+b.1,⟨fun i => a.2.1 i+b.2.1 i,by rw [FinSum.sumC_add,a.2.2,b.2.2,zero_add]⟩⟩
++
++private theorem to_add {n} {q : QStar} (h : FullLie.mulC (had (n := E n)) had = eyeM q)
++    (x y : Child (E n) → QStar) : toAug h (fun i => x i+y i) = addAug (toAug h x) (toAug h y) := by
++  apply Prod.ext
++  · rfl
++  apply Subtype.ext
++  change LocalStar.cact had (patch 𝟘 (fun i => x i+y i)) = fun i => LocalStar.cact had (patch 𝟘 x) i+LocalStar.cact had (patch 𝟘 y) i
++  rw [← act_add]
++  apply congrArg (LocalStar.cact had)
++  funext i
++  exact selectC (P := fun i => patch 𝟘 (fun j => x j+y j) i = patch 𝟘 x i + patch 𝟘 y i) (zero_add _).symm (fun _ => rfl) i
++
++def unitAug (n : TreeN) : Aug n := ⟨𝟙,⟨fun _ => 𝟘,FinSum.sumC_zero _⟩⟩
++
++private theorem to_unit {n} {q : QStar} (h : FullLie.mulC (had (n := E n)) had = eyeM q) :
++    toAug h (basisF (Z n)) = unitAug (E n) := by
++  apply Prod.ext
++  · rfl
++  apply Subtype.ext
++  have hz : patch 𝟘 (basisF (Z n)) = fun _ => 𝟘 := by
++    funext i
++    refine selectC (P := fun i => patch 𝟘 (basisF (Z n)) i = 𝟘) rfl (fun j => ?_) i
++    exact FinSum.delta_ne 𝟙 (s_ne_z j)
++  rw [show (toAug h (basisF (Z n))).2.1 = LocalStar.cact had (patch 𝟘 (basisF (Z n))) from rfl,hz]
++  funext i
++  simp only [LocalStar.cact,unitAug,mul_zero,FinSum.sumC_zero]
++
++theorem had_dot {n} {q : QStar} (h : FullLie.mulC (had (n := n)) had = eyeM q)
++    (x y : Child n → QStar) : ChildModule.dot (LocalStar.cact had x) (LocalStar.cact had y) = q*ChildModule.dot x y := by
++  rw [dot_move,had_symm,twiceH h]
++  unfold ChildModule.dot
++  rw [← FinSum.sumC_mul_left]
++  apply congrArg (FinSum.sumC n)
++  funext i
++  exact (fun a b c : QStar => show a*(b*c) = b*(a*c) by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [a, b, c]) (show PolyId.polyCheck (clCertA * (clCertB * clCertC)) (clCertB * (clCertA * clCertC)) = true from by decide +kernel))) _ _ _
++
++private theorem dot_patch {n} (x : Child (E n) → QStar) :
++    ChildModule.dot (patch 𝟘 x) (patch 𝟘 x) = ChildModule.dot (fun i => x (S i)) (fun i => x (S i)) := by
++  unfold ChildModule.dot
++  rw [FinSum.sumC_first]
++  change 𝟘*𝟘 + ChildModule.dot (fun i : Child n => x (S i)) (fun i => x (S i)) = _
++  rw [mul_zero,zero_add]
++  rfl
++
++
++def native_gram_chart_of_had (o : OmegaNode TreeN.zero) (b : TreeN) (w : R248Word b)
++    (h : FullLie.mulC (had (n := E (E b))) had = eyeM (r249P b)) :
++    NativeGramChart o b w := by
++  let q := r249P b
++  have hq : q ≠ 𝟘 := omegaNoteArity_ne_zero (TreeN.succ b)
++  refine ⟨toAug h,fromAug q,left_inverse hq h,right_inverse hq h,to_unit h,to_add h,?_⟩
++  intro x
++  have hs : (𝟙 + -inv q)*q = r249M b := by
++    rw [right_distrib,one_mul,neg_mul,mul_comm (inv q) q,mul_inv_cancel' hq]
++    exact r249_p_minus_one b
++  rw [actual_native_norm]
++  have hh : x (Z (E b))*x (Z (E b)) +
++        (𝟙 + -inv q)*ChildModule.dot (LocalStar.cact had (patch 𝟘 x)) (LocalStar.cact had (patch 𝟘 x)) = Q (r249M b) x := by
++    rw [had_dot h,dot_patch,← mul_assoc,hs]
++    rfl
++  change TreeR.ofQ (x (Z (E b))*x (Z (E b)) +
++    (𝟙 + -inv q)*ChildModule.dot (LocalStar.cact had (patch 𝟘 x)) (LocalStar.cact had (patch 𝟘 x))) = _
++  rw [hh]
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeRingCertificate.lean b/PHASE_III/Phase3_0212/NativeRingCertificate.lean
+new file mode 100644
+index 0000000..6878776
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeRingCertificate.lean
+@@ -0,0 +1,81 @@
++import LocalStar.FiveNonSquare
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeRingCertificate.lean, body verbatim; integrated as native module Phase3_0212.NativeRingCertificate.
++
++namespace LocalStar.CNNA27
++open CSR CRing
++open PolyId
++
++private theorem eval_perm {K : Type} [CRing K] (ρ : TreeN → K) {l r : List Mono}
++    (h : List.Perm l r) : evalP ρ l = evalP ρ r := by
++  induction h with
++  | nil => rfl
++  | cons a _ ih =>
++    change evalM ρ a + _ = evalM ρ a + _
++    rw [ih]
++  | swap a b l =>
++    change evalM ρ b + (evalM ρ a + evalP ρ l) = evalM ρ a + (evalM ρ b + evalP ρ l)
++    rw [add_left_comm]
++  | trans _ _ h1 h2 => exact h1.trans h2
++
++private def asEven : TreeN → Bool
++  | [] => true
++  | [_] => false
++  | _::_::r => asEven r
++
++private def halfPath : TreeN → TreeN
++  | [] => []
++  | [_] => []
++  | _::_::r => TreeN.succ (halfPath r)
++
++def pathBit : TreeN → TreeN → Bool
++  | [], n => !asEven n
++  | _::j, n => pathBit j (halfPath n)
++
++private abbrev fourPath : TreeN := TreeN.two * TreeN.two
++private abbrev eightPath : TreeN := TreeN.two * fourPath
++set_option backward.match.sparseCases false in
++private def keyBit (j : TreeN) (m : Mono) : Bool :=
++  let first := match m.2 with | a::_ => a | [] => []
++  let second := match m.2 with | _::b::_ => b | _ => []
++  match j with
++  | _::_::_::_::r => pathBit r first
++  | k => pathBit k second
++
++private def groupBits : TreeN → List Mono → List Mono
++  | [], l => l
++  | _::k, l =>
++    let t := fun a => keyBit k a
++    groupBits k (l.filter t) ++ groupBits k (l.filter fun a => !t a)
++
++private theorem bits_perm : ∀ (k : TreeN) (l : List Mono), (groupBits k l).Perm l
++  | [], l => .refl l
++  | _::k, l => by
++    let t := fun a => keyBit k a
++    exact ((bits_perm k (l.filter t)).append (bits_perm k (l.filter fun a => !t a))).trans
++      (List.filter_append_perm t l)
++
++private def groupMono (p : List Mono) : List Mono :=
++  groupBits eightPath (sortPoly p)
++
++def fastCheck (a b : PE) : Bool :=
++  let p := toPoly a ++ negPoly (toPoly b)
++  isNil (cancelF p (groupMono p))
++
++theorem fast_sound {K : Type} [CRing K] (ρ : TreeN → K) {a b : PE}
++    (h : fastCheck a b = true) : a.eval ρ = b.eval ρ := by
++  let p := toPoly a ++ negPoly (toPoly b)
++  have he : cancelF p (groupMono p) = [] := by
++    change isNil (cancelF p (groupMono p)) = true at h
++    revert h
++    cases cancelF p (groupMono p)
++    · intro _; rfl
++    · intro h; exact Bool.noConfusion h
++  have hh : evalP ρ (cancelF p (groupMono p)) = evalP ρ p :=
++    (cancelF_sound ρ p (groupMono p)).trans
++      ((eval_perm ρ (bits_perm eightPath (sortPoly p))).trans (evalP_sortPoly ρ p))
++  rw [he] at hh
++  change 𝟘 = evalP ρ (toPoly a ++ negPoly (toPoly b)) at hh
++  rw [evalP_append,evalP_negPoly,evalP_toPoly,evalP_toPoly] at hh
++  exact eq_of_add_neg_eq_zero hh.symm
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeSixObstruction.lean b/PHASE_III/Phase3_0212/NativeSixObstruction.lean
+new file mode 100644
+index 0000000..db4280f
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeSixObstruction.lean
+@@ -0,0 +1,121 @@
++import Phase3_0212.NativeSixPfaffian
++import Phase3_0212.ThreeSevenNonsquare
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeSixObstruction.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeSixObstruction.
++
++namespace LocalStar.CNNA27
++
++private abbrev clCertZero : PolyId.PE := PolyId.PE.zero
++private abbrev clCertOne : PolyId.PE := PolyId.PE.one
++private abbrev clCertA : PolyId.PE := PolyId.PE.var (TreeN.zero)
++private abbrev clCertB : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.zero))
++private abbrev clCertC : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.zero)))
++private abbrev clCertD : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))
++private abbrev clCertE : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))
++private abbrev clCertF : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))
++open CSR CRing TField
++
++set_option maxHeartbeats 5000000
++set_option maxRecDepth 3000
++
++abbrev twoQ : QStar := 𝟙+𝟙
++abbrev fourQ : QStar := twoQ*twoQ
++abbrev sixQ : QStar := threeQ+threeQ
++
++private theorem skew_zero {p : QStar} (h : p = -p) : p = 𝟘 := by
++  apply mul_left_cancel' (LocalStar.two_ne_zero' : twoQ ≠ 𝟘)
++  rw [LocalStar.two_mul',mul_zero]
++  exact (congrArg (fun z => z+p) h).trans (neg_add_cancel p)
++
++theorem skew_ident (v : LocalStar.COp sixPath) (h : ∀ i j, v i j = -v j i) : iSkew v = v := by
++  funext i j
++  unfold iSkew
++  by_cases e : i=j
++  · subst j
++    rw [ite_eq_left rfl,skew_zero (h i i)]
++  · rw [ite_eq_right e]
++    by_cases hlt : TreeN.PathLT i.idx j.idx
++    · rw [ite_eq_left hlt]
++    · rw [ite_eq_right hlt,← h i j]
++
++private theorem frob_eye (p : QStar) : frob (eyeM (n := sixPath) p) = sixQ*sq p := by
++  unfold frob
++  simp only [eye_apply]
++  have he : ∀ i : Child sixPath, FinSum.sumC sixPath (fun j => sq (if i=j then p else 𝟘)) = sq p := by
++    intro i
++    rw [← FinSum.sumC_delta sixPath i (sq p)]
++    apply congrArg (FinSum.sumC sixPath)
++    funext j
++    by_cases h : i=j
++    · rw [h,ite_eq_left rfl,FinSum.delta_self]
++    · rw [ite_eq_right h,FinSum.delta_ne _ (Ne.symm h),sq,zero_mul]
++  simp only [he]
++  simp only [FinSum.sumC_first,FinSum.sumC_nil]
++  change sq p + (sq p + (sq p + (sq p + (sq p + (sq p + 𝟘))))) = _
++  unfold sixQ threeQ
++  exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [sq p]) (show PolyId.polyCheck (clCertA + (clCertA + (clCertA + (clCertA + (clCertA + (clCertA + clCertZero)))))) ((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * clCertA) = true from by decide +kernel))
++
++private theorem frob_diag_of_gram (A : LocalStar.COp sixPath) {p : QStar}
++    (h : FullLie.mulC (trM A) A = eyeM p) : frob A = sixQ*p := by
++  calc
++    _ = FinSum.sumC sixPath (fun i => FullLie.mulC (trM A) A i i) := FinSum.sumC_swap _ _ _
++    _ = _ := by
++      rw [h]
++      simp only [eye_apply,ite_true]
++      simp only [FinSum.sumC_first,FinSum.sumC_nil]
++      change p+(p+(p+(p+(p+(p+𝟘))))) = _
++      unfold sixQ threeQ
++      exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [p]) (show PolyId.polyCheck (clCertA + (clCertA + (clCertA + (clCertA + (clCertA + (clCertA + clCertZero)))))) ((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * clCertA) = true from by decide +kernel))
++
++theorem skew_six_square {p : QStar} (hp : p ≠ 𝟘) (A : LocalStar.COp sixPath)
++    (hS : ∀ i j, A i j = -A j i) (hG : FullLie.mulC (trM A) A = eyeM p) :
++    ∃ r : QStar, sq r = p := by
++  let k := adj A
++  let r := inv p*pf6 A
++  have hK : FullLie.mulC A k = eyeM (pf6 A) := by
++    have h := adj_mul A
++    rw [skew_ident A hS] at h
++    exact h
++  have hL : FullLie.smulC p k = FullLie.smulC (pf6 A) (trM A) := calc
++    _ = FullLie.mulC (FullLie.mulC (trM A) A) k := by rw [hG,eye_left]
++    _ = FullLie.mulC (trM A) (FullLie.mulC A k) := FullLie.mulC_assoc _ _ _
++    _ = _ := by rw [hK,eye_right]
++  have hkr : k = FullLie.smulC r (trM A) := by
++    funext i j
++    have h := congrFun (congrFun hL i) j
++    change p*k i j = pf6 A*A j i at h
++    apply mul_left_cancel' hp
++    change p*k i j = p*(r*A j i)
++    unfold r
++    rw [← mul_assoc,← mul_assoc,mul_inv_cancel' hp,one_mul]
++    exact h
++  have hA := frob_diag_of_gram A hG
++  have hN := norm_identity A
++  rw [skew_ident A hS,hG] at hN
++  change sq (frob A) = fourQ*frob k + twoQ*frob (eyeM p) at hN
++  rw [hkr,frob_sc,frob_tr,hA,frob_eye] at hN
++  have hc : fourQ*(sixQ*p) ≠ 𝟘 := by
++    intro h
++    have he : (fourQ*sixQ)*p = 𝟘 := by rw [mul_assoc,h]
++    have hn : (fourQ*sixQ : QStar) ≠ 𝟘 := by
++      intro q
++      have qz := TOField.le_of_eq q
++      exact False.elim ((by decide : ¬ (fourQ*sixQ : QStar) ≤ 𝟘) qz)
++    exact hp (eq_zero_of_mul_eq_zero_left hn he)
++  refine ⟨r,mul_left_cancel' hc ?_⟩
++  calc
++    _ = (fourQ*(sq r*(sixQ*p))+twoQ*(sixQ*sq p)) + -(twoQ*(sixQ*sq p)) := by exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [fourQ, sixQ, p, sq r, twoQ, sq p]) (show PolyId.polyCheck ((clCertA * (clCertB * clCertC)) * clCertD) (((clCertA * (clCertD * (clCertB * clCertC))) + (clCertE * (clCertB * clCertF))) + (-(clCertE * (clCertB * clCertF)))) = true from by decide +kernel))
++    _ = sq (sixQ*p) + -(twoQ*(sixQ*sq p)) := by rw [← hN]
++    _ = _ := by unfold sq sixQ threeQ fourQ twoQ; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [p]) (show PolyId.polyCheck ((((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * clCertA) * ((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * clCertA)) + (-((clCertOne + clCertOne) * ((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * (clCertA * clCertA))))) ((((clCertOne + clCertOne) * (clCertOne + clCertOne)) * ((((clCertOne + clCertOne) + clCertOne) + ((clCertOne + clCertOne) + clCertOne)) * clCertA)) * clCertA) = true from by decide +kernel))
++
++
++theorem native_eight_diagonal_no_composition : ¬ Nonempty (Composition (E sixPath) sevenQ) := by
++  rintro ⟨c⟩
++  have hp : (sevenQ : QStar) ≠ 𝟘 := of_decide_eq_false (inst := decEqK _ _) rfl
++  have h : FullLie.mulC (trM (A c)) (A c) = eyeM sevenQ := by
++    funext i j
++    rw [eye_apply]
++    exact a_gram hp c i j
++  obtain ⟨r,hr⟩ := skew_six_square hp (A c) (a_skew hp c) h
++  exact seven_not_square r hr
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/NativeSixPfaffian.lean b/PHASE_III/Phase3_0212/NativeSixPfaffian.lean
+new file mode 100644
+index 0000000..73635a7
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/NativeSixPfaffian.lean
+@@ -0,0 +1,494 @@
++import Phase3_0212.NativeCompositionCore
++import LocalStar.ResponseFullLieTransport
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate NativeSixPfaffian.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.NativeSixPfaffian.
++
++namespace LocalStar.CNNA27
++
++private abbrev clCertZero : PolyId.PE := PolyId.PE.zero
++private abbrev clCertOne : PolyId.PE := PolyId.PE.one
++private abbrev clCertA : PolyId.PE := PolyId.PE.var (TreeN.zero)
++private abbrev clCertB : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.zero))
++private abbrev clCertC : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.zero)))
++private abbrev clCertD : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))
++private abbrev clCertE : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))
++private abbrev clCertF : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))
++private abbrev clCertG : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))))
++private abbrev clCertH : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))))
++private abbrev clCertI : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))))))
++private abbrev clCertJ : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))))))
++private abbrev clCertK : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))))))))
++private abbrev clCertL : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))))))))
++private abbrev clCertM : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))))))))))
++private abbrev clCertN : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero))))))))))))))
++private abbrev clCertO : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.zero)))))))))))))))
++open CSR CRing TField
++
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 8000
++
++abbrev sixPath : TreeN := E (E (E (E (E (E [])))))
++abbrev eyeM {n : TreeN} (a : QStar) : LocalStar.COp n :=
++  FullLie.smulC a FullLie.idC
++
++theorem eye_apply {n : TreeN} (a : QStar) (i j : Child n) :
++    eyeM a i j = if i = j then a else 𝟘 := by
++  unfold eyeM FullLie.smulC FullLie.idC
++  by_cases h : i = j
++  · rw [FinSum.delta_eq 𝟙 h, mul_one, ite_eq_left h]
++  · rw [FinSum.delta_ne 𝟙 h, mul_zero, ite_eq_right h]
++abbrev c0 : Child sixPath := Z (E (E (E (E (E ([]))))))
++abbrev c1 : Child sixPath := S (Z (E (E (E (E ([]))))))
++abbrev c2 : Child sixPath := S (S (Z (E (E (E ([]))))))
++abbrev c3 : Child sixPath := S (S (S (Z (E (E ([]))))))
++abbrev c4 : Child sixPath := S (S (S (S (Z (E ([]))))))
++abbrev c5 : Child sixPath := S (S (S (S (S (Z ([]))))))
++
++def selectC {n : TreeN} {P : Child (E n) → Sort u}
++    (z : P (Z n)) (s : ∀ i, P (S i)) (i : Child (E n)) : P i :=
++  match Child.zeroOrShift UnitChild.only i with
++  | .zero e => e.symm ▸ z
++  | .shifted j e => e.symm ▸ s j
++
++private theorem each6 (P : Child sixPath → Prop)
++    (h0 : P c0) (h1 : P c1) (h2 : P c2) (h3 : P c3) (h4 : P c4) (h5 : P c5) (i : Child sixPath) : P i :=
++  selectC h0 (selectC h1 (selectC h2 (selectC h3 (selectC h4 (selectC h5 (fun j => (Child.zero_empty j).elim)))))) i
++
++private def parity : TreeN → Bool
++  | [] => true
++  | _::s => !parity s
++
++def iSkew (v : LocalStar.COp sixPath) : LocalStar.COp sixPath := fun i j =>
++  if i=j then 𝟘 else if TreeN.PathLT i.idx j.idx then v i j else -v j i
++
++def pf4 (a b c d e f : QStar) : QStar := a*f + -(b*e) + c*d
++
++set_option backward.match.sparseCases false in
++def minor4 (v : LocalStar.COp sixPath) (i j : Child sixPath) : QStar :=
++  match ([c0,c1,c2,c3,c4,c5] : List (Child sixPath)).filter (fun k => decide (k ≠ i) && decide (k ≠ j)) with
++  | [a,b,c,d] => pf4 (v a b) (v a c) (v a d) (v b c) (v b d) (v c d)
++  | _ => 𝟘
++
++def adj (v : LocalStar.COp sixPath) : LocalStar.COp sixPath := fun i j =>
++  if i=j then 𝟘 else
++    let a := minor4 v i j
++    let b := if parity (i.idx+j.idx) then a else -a
++    if TreeN.PathLT i.idx j.idx then b else -b
++
++def pf6 (v : LocalStar.COp sixPath) : QStar :=
++  v c0 c1*minor4 v c0 c1 + -(v c0 c2*minor4 v c0 c2) + v c0 c3*minor4 v c0 c3 +
++    -(v c0 c4*minor4 v c0 c4) + v c0 c5*minor4 v c0 c5
++theorem adj_mul (v : LocalStar.COp sixPath) : FullLie.mulC (iSkew v) (adj v) = eyeM (pf6 v) := by
++  funext i j
++  refine each6 (fun i => FullLie.mulC (iSkew v) (adj v) i j = eyeM (pf6 v) i j) ?_ ?_ ?_ ?_ ?_ ?_ i
++  all_goals refine each6 (fun j => _ = eyeM (pf6 v) _ j) ?_ ?_ ?_ ?_ ?_ ?_ j
++  all_goals rw [eye_apply]
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * 𝟘) + (((v c0 c1) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + (((v c0 c2) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((v c0 c3) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((v c0 c4) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((v c0 c5) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c0 c2, v c1 c3, v c1 c4, v c1 c5, v c0 c3, v c1 c2, v c0 c4, v c0 c5])
++        (show PolyId.polyCheck
++        ((clCertZero * clCertZero) + ((clCertA * (-(-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF *
++        clCertG))))) + ((clCertH * (-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG)))) +
++        ((clCertL * (-(-(((clCertM * clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD))))) + ((clCertN *
++        (-(((clCertM * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB)))) + ((clCertO * (-(-(((clCertM *
++        clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB))))) + clCertZero))))))
++        (((((clCertA * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (-(clCertH *
++        (((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG))))) + (clCertL * (((clCertM *
++        clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD)))) + (-(clCertN * (((clCertM * clCertE) +
++        (-(clCertI * clCertF))) + (clCertK * clCertB))))) + (clCertO * (((clCertM * clCertG) + (-(clCertI *
++        clCertD))) + (clCertJ * clCertB)))) = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((v c0 c1) * 𝟘) + (((v c0 c2) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + (((v c0 c3) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((v c0 c4) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((v c0 c5) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c0 c1, v c0 c2, v c0 c3, v c0 c4, v c0 c5]) (show PolyId.polyCheck ((clCertZero * (-(((clCertA * clCertB) + (-(clCertC * clCertD))) + (clCertE * clCertF)))) + ((clCertG * clCertZero) + ((clCertH * (-(-(((clCertI * clCertB) + (-(clCertJ * clCertD))) + (clCertK * clCertF))))) + ((clCertI * (-(((clCertH * clCertB) + (-(clCertJ * clCertE))) + (clCertK * clCertC)))) + ((clCertJ * (-(-(((clCertH * clCertD) + (-(clCertI * clCertE))) + (clCertK * clCertA))))) + ((clCertK * (-(((clCertH * clCertF) + (-(clCertI * clCertC))) + (clCertJ * clCertA)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((v c0 c1) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((v c0 c2) * 𝟘) + (((v c0 c3) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + (((v c0 c4) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((v c0 c5) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c0 c1, v c0 c3, v c0 c4, v c0 c5, v c0 c2]) (show PolyId.polyCheck ((clCertZero * (((clCertA * clCertB) + (-(clCertC * clCertD))) + (clCertE * clCertF))) + ((clCertG * (-(((clCertH * clCertB) + (-(clCertI * clCertD))) + (clCertJ * clCertF)))) + ((clCertK * clCertZero) + ((clCertH * (-(-(((clCertG * clCertB) + (-(clCertI * clCertE))) + (clCertJ * clCertC))))) + ((clCertI * (-(((clCertG * clCertD) + (-(clCertH * clCertE))) + (clCertJ * clCertA)))) + ((clCertJ * (-(-(((clCertG * clCertF) + (-(clCertH * clCertC))) + (clCertI * clCertA))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((v c0 c1) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((v c0 c2) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((v c0 c3) * 𝟘) + (((v c0 c4) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + (((v c0 c5) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c0 c1, v c0 c2, v c0 c4, v c0 c5, v c0 c3]) (show PolyId.polyCheck ((clCertZero * (-(((clCertA * clCertB) + (-(clCertC * clCertD))) + (clCertE * clCertF)))) + ((clCertG * (((clCertH * clCertB) + (-(clCertI * clCertD))) + (clCertJ * clCertF))) + ((clCertH * (-(((clCertG * clCertB) + (-(clCertI * clCertE))) + (clCertJ * clCertC)))) + ((clCertK * clCertZero) + ((clCertI * (-(-(((clCertG * clCertD) + (-(clCertH * clCertE))) + (clCertJ * clCertA))))) + ((clCertJ * (-(((clCertG * clCertF) + (-(clCertH * clCertC))) + (clCertI * clCertA)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((v c0 c1) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((v c0 c2) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((v c0 c3) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((v c0 c4) * 𝟘) + (((v c0 c5) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c0 c1, v c0 c2, v c0 c3, v c0 c5, v c0 c4]) (show PolyId.polyCheck ((clCertZero * (((clCertA * clCertB) + (-(clCertC * clCertD))) + (clCertE * clCertF))) + ((clCertG * (-(((clCertH * clCertB) + (-(clCertI * clCertD))) + (clCertJ * clCertF)))) + ((clCertH * (((clCertG * clCertB) + (-(clCertI * clCertE))) + (clCertJ * clCertC))) + ((clCertI * (-(((clCertG * clCertD) + (-(clCertH * clCertE))) + (clCertJ * clCertA)))) + ((clCertK * clCertZero) + ((clCertJ * (-(-(((clCertG * clCertF) + (-(clCertH * clCertC))) + (clCertI * clCertA))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change ((𝟘 * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + (((v c0 c1) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + (((v c0 c2) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + (((v c0 c3) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + (((v c0 c4) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + (((v c0 c5) * 𝟘) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c0 c1, v c0 c2, v c0 c3, v c0 c4, v c0 c5]) (show PolyId.polyCheck ((clCertZero * (-(((clCertA * clCertB) + (-(clCertC * clCertD))) + (clCertE * clCertF)))) + ((clCertG * (((clCertH * clCertB) + (-(clCertI * clCertD))) + (clCertJ * clCertF))) + ((clCertH * (-(((clCertG * clCertB) + (-(clCertI * clCertE))) + (clCertJ * clCertC)))) + ((clCertI * (((clCertG * clCertD) + (-(clCertH * clCertE))) + (clCertJ * clCertA))) + ((clCertJ * (-(((clCertG * clCertF) + (-(clCertH * clCertC))) + (clCertI * clCertA)))) + ((clCertK * clCertZero) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * 𝟘) + ((𝟘 * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + (((v c1 c2) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((v c1 c3) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((v c1 c4) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((v c1 c5) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c2, v c1 c3, v c1 c4, v c1 c5]) (show PolyId.polyCheck (((-clCertA) * clCertZero) + ((clCertZero * (-(-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))))) + ((clCertH * (-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG)))) + ((clCertI * (-(-(((clCertH * clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD))))) + ((clCertJ * (-(((clCertH * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB)))) + ((clCertK * (-(-(((clCertH * clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + ((𝟘 * 𝟘) + (((v c1 c2) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + (((v c1 c3) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((v c1 c4) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((v c1 c5) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c2, v c0 c3, v c0 c4, v c0 c5, v c1 c3, v c0 c2, v c1 c4, v c1 c5])
++        (show PolyId.polyCheck
++        (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + ((clCertZero *
++        clCertZero) + ((clCertH * (-(-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG))))) +
++        ((clCertL * (-(((clCertM * clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD)))) + ((clCertN *
++        (-(-(((clCertM * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB))))) + ((clCertO * (-(((clCertM *
++        clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB)))) + clCertZero))))))
++        (((((clCertA * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (-(clCertM *
++        (((clCertL * clCertC) + (-(clCertN * clCertE))) + (clCertO * clCertG))))) + (clCertI * (((clCertH *
++        clCertC) + (-(clCertN * clCertF))) + (clCertO * clCertD)))) + (-(clCertJ * (((clCertH * clCertE) +
++        (-(clCertL * clCertF))) + (clCertO * clCertB))))) + (clCertK * (((clCertH * clCertG) + (-(clCertL *
++        clCertD))) + (clCertN * clCertB)))) = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + ((𝟘 * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((v c1 c2) * 𝟘) + (((v c1 c3) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + (((v c1 c4) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((v c1 c5) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c0 c3, v c0 c4, v c0 c5, v c1 c2]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + ((clCertZero * (-(((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertJ * clCertG)))) + ((clCertK * clCertZero) + ((clCertB * (-(-(((clCertA * clCertC) + (-(clCertI * clCertF))) + (clCertJ * clCertD))))) + ((clCertD * (-(((clCertA * clCertE) + (-(clCertH * clCertF))) + (clCertJ * clCertB)))) + ((clCertF * (-(-(((clCertA * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + ((𝟘 * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((v c1 c2) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((v c1 c3) * 𝟘) + (((v c1 c4) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + (((v c1 c5) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c0 c2, v c0 c4, v c0 c5, v c1 c3]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + ((clCertZero * (((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertJ * clCertG))) + ((clCertB * (-(((clCertA * clCertC) + (-(clCertI * clCertF))) + (clCertJ * clCertD)))) + ((clCertK * clCertZero) + ((clCertD * (-(-(((clCertA * clCertE) + (-(clCertH * clCertF))) + (clCertJ * clCertB))))) + ((clCertF * (-(((clCertA * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + ((𝟘 * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((v c1 c2) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((v c1 c3) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((v c1 c4) * 𝟘) + (((v c1 c5) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c0 c2, v c0 c3, v c0 c5, v c1 c4]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + ((clCertZero * (-(((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertJ * clCertG)))) + ((clCertB * (((clCertA * clCertC) + (-(clCertI * clCertF))) + (clCertJ * clCertD))) + ((clCertD * (-(((clCertA * clCertE) + (-(clCertH * clCertF))) + (clCertJ * clCertB)))) + ((clCertK * clCertZero) + ((clCertF * (-(-(((clCertA * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c1)) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + ((𝟘 * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + (((v c1 c2) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + (((v c1 c3) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + (((v c1 c4) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + (((v c1 c5) * 𝟘) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c1, v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c0 c2, v c0 c3, v c0 c4, v c1 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + ((clCertZero * (((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertJ * clCertG))) + ((clCertB * (-(((clCertA * clCertC) + (-(clCertI * clCertF))) + (clCertJ * clCertD)))) + ((clCertD * (((clCertA * clCertE) + (-(clCertH * clCertF))) + (clCertJ * clCertB))) + ((clCertF * (-(((clCertA * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB)))) + ((clCertK * clCertZero) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * 𝟘) + (((-(v c1 c2)) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + ((𝟘 * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((v c2 c3) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((v c2 c4) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((v c2 c5) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c1 c2, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c3, v c1 c4, v c1 c5]) (show PolyId.polyCheck (((-clCertA) * clCertZero) + (((-clCertB) * (-(-(((clCertC * clCertD) + (-(clCertE * clCertF))) + (clCertG * clCertH))))) + ((clCertZero * (-(((clCertI * clCertD) + (-(clCertJ * clCertF))) + (clCertK * clCertH)))) + ((clCertC * (-(-(((clCertB * clCertD) + (-(clCertJ * clCertG))) + (clCertK * clCertE))))) + ((clCertE * (-(((clCertB * clCertF) + (-(clCertI * clCertG))) + (clCertK * clCertC)))) + ((clCertG * (-(-(((clCertB * clCertH) + (-(clCertI * clCertE))) + (clCertJ * clCertC))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((-(v c1 c2)) * 𝟘) + ((𝟘 * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + (((v c2 c3) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((v c2 c4) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((v c2 c5) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c2, v c0 c3, v c0 c4, v c0 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) * clCertZero) + ((clCertZero * (-(-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG))))) + ((clCertB * (-(((clCertA * clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD)))) + ((clCertD * (-(-(((clCertA * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB))))) + ((clCertF * (-(((clCertA * clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((-(v c1 c2)) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + ((𝟘 * 𝟘) + (((v c2 c3) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + (((v c2 c4) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((v c2 c5) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c1 c2, v c0 c3, v c0 c4, v c0 c5, v c2 c3, v c0 c1, v c2 c4, v c2 c5])
++        (show PolyId.polyCheck
++        (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertH) *
++        (-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG)))) + ((clCertZero * clCertZero) +
++        ((clCertL * (-(-(((clCertM * clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD))))) + ((clCertN *
++        (-(((clCertM * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB)))) + ((clCertO * (-(-(((clCertM *
++        clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB))))) + clCertZero))))))
++        (((((clCertM * (((clCertL * clCertC) + (-(clCertN * clCertE))) + (clCertO * clCertG))) + (-(clCertA *
++        (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))))) + (clCertI * (((clCertH *
++        clCertC) + (-(clCertD * clCertO))) + (clCertF * clCertN)))) + (-(clCertJ * (((clCertH * clCertE) +
++        (-(clCertB * clCertO))) + (clCertF * clCertL))))) + (clCertK * (((clCertH * clCertG) + (-(clCertB *
++        clCertN))) + (clCertD * clCertL)))) = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((-(v c1 c2)) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + ((𝟘 * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((v c2 c3) * 𝟘) + (((v c2 c4) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + (((v c2 c5) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c0 c4, v c0 c5, v c0 c1, v c2 c3]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertB) * (((clCertA * clCertC) + (-(clCertH * clCertE))) + (clCertI * clCertG))) + ((clCertZero * (-(((clCertJ * clCertC) + (-(clCertH * clCertF))) + (clCertI * clCertD)))) + ((clCertK * clCertZero) + ((clCertG * (-(-(((clCertJ * clCertE) + (-(clCertA * clCertF))) + (clCertI * clCertB))))) + ((clCertE * (-(((clCertJ * clCertG) + (-(clCertA * clCertD))) + (clCertH * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((-(v c1 c2)) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + ((𝟘 * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((v c2 c3) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((v c2 c4) * 𝟘) + (((v c2 c5) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c0 c3, v c0 c5, v c0 c1, v c2 c4]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertB) * (-(((clCertA * clCertC) + (-(clCertH * clCertE))) + (clCertI * clCertG)))) + ((clCertZero * (((clCertJ * clCertC) + (-(clCertH * clCertF))) + (clCertI * clCertD))) + ((clCertG * (-(((clCertJ * clCertE) + (-(clCertA * clCertF))) + (clCertI * clCertB)))) + ((clCertK * clCertZero) + ((clCertE * (-(-(((clCertJ * clCertG) + (-(clCertA * clCertD))) + (clCertH * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c2)) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + (((-(v c1 c2)) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + ((𝟘 * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + (((v c2 c3) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + (((v c2 c4) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + (((v c2 c5) * 𝟘) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c2, v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c0 c3, v c0 c4, v c0 c1, v c2 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertB) * (((clCertA * clCertC) + (-(clCertH * clCertE))) + (clCertI * clCertG))) + ((clCertZero * (-(((clCertJ * clCertC) + (-(clCertH * clCertF))) + (clCertI * clCertD)))) + ((clCertG * (((clCertJ * clCertE) + (-(clCertA * clCertF))) + (clCertI * clCertB))) + ((clCertE * (-(((clCertJ * clCertG) + (-(clCertA * clCertD))) + (clCertH * clCertB)))) + ((clCertK * clCertZero) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * 𝟘) + (((-(v c1 c3)) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + (((-(v c2 c3)) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((𝟘 * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((v c3 c4) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((v c3 c5) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c1 c3, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c4, v c1 c5, v c1 c2]) (show PolyId.polyCheck (((-clCertA) * clCertZero) + (((-clCertB) * (-(-(((clCertC * clCertD) + (-(clCertE * clCertF))) + (clCertG * clCertH))))) + (((-clCertC) * (-(((clCertB * clCertD) + (-(clCertI * clCertF))) + (clCertJ * clCertH)))) + ((clCertZero * (-(-(((clCertK * clCertD) + (-(clCertI * clCertG))) + (clCertJ * clCertE))))) + ((clCertH * (-(((clCertK * clCertF) + (-(clCertB * clCertG))) + (clCertJ * clCertC)))) + ((clCertF * (-(-(((clCertK * clCertH) + (-(clCertB * clCertE))) + (clCertI * clCertC))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((-(v c1 c3)) * 𝟘) + (((-(v c2 c3)) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + ((𝟘 * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((v c3 c4) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((v c3 c5) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c3, v c0 c4, v c0 c5, v c0 c2]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) * clCertZero) + (((-clCertB) * (-(-(((clCertA * clCertC) + (-(clCertI * clCertE))) + (clCertJ * clCertG))))) + ((clCertZero * (-(((clCertK * clCertC) + (-(clCertI * clCertF))) + (clCertJ * clCertD)))) + ((clCertG * (-(-(((clCertK * clCertE) + (-(clCertA * clCertF))) + (clCertJ * clCertB))))) + ((clCertE * (-(((clCertK * clCertG) + (-(clCertA * clCertD))) + (clCertI * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((-(v c1 c3)) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((-(v c2 c3)) * 𝟘) + ((𝟘 * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + (((v c3 c4) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((v c3 c5) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c0 c4, v c0 c5, v c2 c3, v c0 c1]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertB) * (-(((clCertA * clCertC) + (-(clCertH * clCertE))) + (clCertI * clCertG)))) + (((-clCertJ) * clCertZero) + ((clCertZero * (-(-(((clCertK * clCertC) + (-(clCertH * clCertF))) + (clCertI * clCertD))))) + ((clCertG * (-(((clCertK * clCertE) + (-(clCertA * clCertF))) + (clCertI * clCertB)))) + ((clCertE * (-(-(((clCertK * clCertG) + (-(clCertA * clCertD))) + (clCertH * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((-(v c1 c3)) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((-(v c2 c3)) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + ((𝟘 * 𝟘) + (((v c3 c4) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + (((v c3 c5) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c1 c3, v c0 c2, v c0 c4, v c0 c5, v c2 c3, v c0 c1, v c3 c4, v c3 c5])
++        (show PolyId.polyCheck
++        (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) *
++        (((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG))) + (((-clCertL) * (-(((clCertM *
++        clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD)))) + ((clCertZero * clCertZero) + ((clCertN *
++        (-(-(((clCertM * clCertE) + (-(clCertI * clCertF))) + (clCertK * clCertB))))) + ((clCertO * (-(((clCertM *
++        clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB)))) + clCertZero))))))
++        (((((clCertM * (((clCertL * clCertC) + (-(clCertG * clCertO))) + (clCertE * clCertN))) + (-(clCertI *
++        (((clCertH * clCertC) + (-(clCertD * clCertO))) + (clCertF * clCertN))))) + (clCertA * (((clCertB *
++        clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (-(clCertJ * (((clCertB * clCertO) +
++        (-(clCertH * clCertE))) + (clCertF * clCertL))))) + (clCertK * (((clCertB * clCertN) + (-(clCertH *
++        clCertG))) + (clCertD * clCertL)))) = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((-(v c1 c3)) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((-(v c2 c3)) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + ((𝟘 * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((v c3 c4) * 𝟘) + (((v c3 c5) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c0 c2, v c0 c5, v c0 c1, v c3 c4]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertD) * (-(((clCertH * clCertC) + (-(clCertA * clCertE))) + (clCertI * clCertG)))) + (((-clCertG) * (((clCertJ * clCertC) + (-(clCertA * clCertF))) + (clCertI * clCertD))) + ((clCertZero * (-(((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertI * clCertB)))) + ((clCertK * clCertZero) + ((clCertC * (-(-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertA * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c3)) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + (((-(v c1 c3)) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + (((-(v c2 c3)) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + ((𝟘 * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + (((v c3 c4) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + (((v c3 c5) * 𝟘) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c3, v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c0 c2, v c0 c4, v c0 c1, v c3 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertD) * (((clCertH * clCertC) + (-(clCertA * clCertE))) + (clCertI * clCertG))) + (((-clCertG) * (-(((clCertJ * clCertC) + (-(clCertA * clCertF))) + (clCertI * clCertD)))) + ((clCertZero * (((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertI * clCertB))) + ((clCertC * (-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertA * clCertB)))) + ((clCertK * clCertZero) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * 𝟘) + (((-(v c1 c4)) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + (((-(v c2 c4)) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((-(v c3 c4)) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + ((𝟘 * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((v c4 c5) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c1 c4, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c3, v c1 c5, v c1 c2]) (show PolyId.polyCheck (((-clCertA) * clCertZero) + (((-clCertB) * (-(-(((clCertC * clCertD) + (-(clCertE * clCertF))) + (clCertG * clCertH))))) + (((-clCertE) * (-(((clCertI * clCertD) + (-(clCertB * clCertF))) + (clCertJ * clCertH)))) + (((-clCertH) * (-(-(((clCertK * clCertD) + (-(clCertB * clCertG))) + (clCertJ * clCertE))))) + ((clCertZero * (-(((clCertK * clCertF) + (-(clCertI * clCertG))) + (clCertJ * clCertC)))) + ((clCertD * (-(-(((clCertK * clCertH) + (-(clCertI * clCertE))) + (clCertB * clCertC))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((-(v c1 c4)) * 𝟘) + (((-(v c2 c4)) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + (((-(v c3 c4)) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + ((𝟘 * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((v c4 c5) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c4, v c0 c3, v c0 c5, v c0 c2]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) * clCertZero) + (((-clCertD) * (-(-(((clCertI * clCertC) + (-(clCertA * clCertE))) + (clCertJ * clCertG))))) + (((-clCertG) * (-(((clCertK * clCertC) + (-(clCertA * clCertF))) + (clCertJ * clCertD)))) + ((clCertZero * (-(-(((clCertK * clCertE) + (-(clCertI * clCertF))) + (clCertJ * clCertB))))) + ((clCertC * (-(((clCertK * clCertG) + (-(clCertI * clCertD))) + (clCertA * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((-(v c1 c4)) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((-(v c2 c4)) * 𝟘) + (((-(v c3 c4)) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + ((𝟘 * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((v c4 c5) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c0 c3, v c0 c5, v c2 c4, v c0 c1]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertD) * (-(((clCertH * clCertC) + (-(clCertA * clCertE))) + (clCertI * clCertG)))) + (((-clCertJ) * clCertZero) + (((-clCertG) * (-(-(((clCertK * clCertC) + (-(clCertA * clCertF))) + (clCertI * clCertD))))) + ((clCertZero * (-(((clCertK * clCertE) + (-(clCertH * clCertF))) + (clCertI * clCertB)))) + ((clCertC * (-(-(((clCertK * clCertG) + (-(clCertH * clCertD))) + (clCertA * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((-(v c1 c4)) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((-(v c2 c4)) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((-(v c3 c4)) * 𝟘) + ((𝟘 * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + (((v c4 c5) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c0 c2, v c0 c5, v c0 c1, v c3 c4]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertD) * (((clCertH * clCertC) + (-(clCertA * clCertE))) + (clCertI * clCertG))) + (((-clCertG) * (-(((clCertJ * clCertC) + (-(clCertA * clCertF))) + (clCertI * clCertD)))) + (((-clCertK) * clCertZero) + ((clCertZero * (-(-(((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertI * clCertB))))) + ((clCertC * (-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertA * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((-(v c1 c4)) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((-(v c2 c4)) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((-(v c3 c4)) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + ((𝟘 * 𝟘) + (((v c4 c5) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c1 c4, v c0 c2, v c0 c3, v c0 c5, v c2 c4, v c0 c1, v c3 c4, v c4 c5])
++        (show PolyId.polyCheck
++        (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertH) *
++        (-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG)))) + (((-clCertL) * (((clCertM *
++        clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD))) + (((-clCertN) * (-(((clCertM * clCertE) +
++        (-(clCertI * clCertF))) + (clCertK * clCertB)))) + ((clCertZero * clCertZero) + ((clCertO * (-(-(((clCertM
++        * clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB))))) + clCertZero))))))
++        (((((clCertM * (((clCertG * clCertO) + (-(clCertL * clCertC))) + (clCertE * clCertN))) + (-(clCertI *
++        (((clCertD * clCertO) + (-(clCertH * clCertC))) + (clCertF * clCertN))))) + (clCertJ * (((clCertB *
++        clCertO) + (-(clCertH * clCertE))) + (clCertF * clCertL)))) + (-(clCertA * (((clCertB * clCertC) +
++        (-(clCertD * clCertE))) + (clCertF * clCertG))))) + (clCertK * (((clCertB * clCertN) + (-(clCertD *
++        clCertL))) + (clCertH * clCertG)))) = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c4)) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + (((-(v c1 c4)) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + (((-(v c2 c4)) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + (((-(v c3 c4)) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + ((𝟘 * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + (((v c4 c5) * 𝟘) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c4, v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c0 c2, v c0 c3, v c0 c1, v c4 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertF) * (((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertA * clCertG))) + (((-clCertE) * (-(((clCertJ * clCertC) + (-(clCertI * clCertF))) + (clCertA * clCertD)))) + (((-clCertC) * (((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertA * clCertB))) + ((clCertZero * (-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB)))) + ((clCertK * clCertZero) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * 𝟘) + (((-(v c1 c5)) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + (((-(v c2 c5)) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((-(v c3 c5)) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((-(v c4 c5)) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((𝟘 * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c1 c5, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c3, v c1 c4, v c1 c2]) (show PolyId.polyCheck (((-clCertA) * clCertZero) + (((-clCertB) * (-(-(((clCertC * clCertD) + (-(clCertE * clCertF))) + (clCertG * clCertH))))) + (((-clCertG) * (-(((clCertI * clCertD) + (-(clCertJ * clCertF))) + (clCertB * clCertH)))) + (((-clCertF) * (-(-(((clCertK * clCertD) + (-(clCertJ * clCertG))) + (clCertB * clCertE))))) + (((-clCertD) * (-(((clCertK * clCertF) + (-(clCertI * clCertG))) + (clCertB * clCertC)))) + ((clCertZero * (-(-(((clCertK * clCertH) + (-(clCertI * clCertE))) + (clCertJ * clCertC))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((-(v c1 c5)) * 𝟘) + (((-(v c2 c5)) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + (((-(v c3 c5)) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((-(v c4 c5)) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + ((𝟘 * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c2 c3, v c4 c5, v c2 c4, v c3 c5, v c2 c5, v c3 c4, v c1 c5, v c0 c3, v c0 c4, v c0 c2]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) * clCertZero) + (((-clCertF) * (-(-(((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertA * clCertG))))) + (((-clCertE) * (-(((clCertK * clCertC) + (-(clCertJ * clCertF))) + (clCertA * clCertD)))) + (((-clCertC) * (-(-(((clCertK * clCertE) + (-(clCertI * clCertF))) + (clCertA * clCertB))))) + ((clCertZero * (-(((clCertK * clCertG) + (-(clCertI * clCertD))) + (clCertJ * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((-(v c1 c5)) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((-(v c2 c5)) * 𝟘) + (((-(v c3 c5)) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + (((-(v c4 c5)) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + ((𝟘 * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c1 c3, v c4 c5, v c1 c4, v c3 c5, v c1 c5, v c3 c4, v c0 c3, v c0 c4, v c2 c5, v c0 c1]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertF) * (-(((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertA * clCertG)))) + (((-clCertJ) * clCertZero) + (((-clCertE) * (-(-(((clCertK * clCertC) + (-(clCertI * clCertF))) + (clCertA * clCertD))))) + (((-clCertC) * (-(((clCertK * clCertE) + (-(clCertH * clCertF))) + (clCertA * clCertB)))) + ((clCertZero * (-(-(((clCertK * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((-(v c1 c5)) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((-(v c2 c5)) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((-(v c3 c5)) * 𝟘) + (((-(v c4 c5)) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + ((𝟘 * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c1 c2, v c4 c5, v c1 c4, v c2 c5, v c1 c5, v c2 c4, v c0 c2, v c0 c4, v c0 c1, v c3 c5]) (show PolyId.polyCheck (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertF) * (((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertA * clCertG))) + (((-clCertE) * (-(((clCertJ * clCertC) + (-(clCertI * clCertF))) + (clCertA * clCertD)))) + (((-clCertK) * clCertZero) + (((-clCertC) * (-(-(((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertA * clCertB))))) + ((clCertZero * (-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB)))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((-(v c1 c5)) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((-(v c2 c5)) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((-(v c3 c5)) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((-(v c4 c5)) * 𝟘) + ((𝟘 * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + 𝟘)))))) = 𝟘
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c1 c2, v c3 c5, v c1 c3, v c2 c5, v c1 c5, v c2 c3, v c0 c2, v c0 c3, v c0 c1, v c4 c5]) (show PolyId.polyCheck (((-clCertA) * (((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG))) + (((-clCertF) * (-(((clCertH * clCertC) + (-(clCertI * clCertE))) + (clCertA * clCertG)))) + (((-clCertE) * (((clCertJ * clCertC) + (-(clCertI * clCertF))) + (clCertA * clCertD))) + (((-clCertC) * (-(((clCertJ * clCertE) + (-(clCertH * clCertF))) + (clCertA * clCertB)))) + (((-clCertK) * clCertZero) + ((clCertZero * (-(-(((clCertJ * clCertG) + (-(clCertH * clCertD))) + (clCertI * clCertB))))) + clCertZero)))))) clCertZero = true from by decide +kernel))
++  · simp only [FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++    change (((-(v c0 c5)) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + (((-(v c1 c5)) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + (((-(v c2 c5)) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + (((-(v c3 c5)) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + (((-(v c4 c5)) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + ((𝟘 * 𝟘) + 𝟘)))))) = (((v c0 c1) * (((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) + (-((v c0 c2) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + ((v c0 c3) * (((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) + (-((v c0 c4) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + ((v c0 c5) * (((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))
++    exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [v c0 c5, v c1 c2, v c3 c4, v c1 c3, v c2 c4, v c1 c4, v c2 c3, v c1 c5, v c0 c2, v c0 c3, v c0 c4, v c2 c5, v c0 c1, v c3 c5, v c4 c5])
++        (show PolyId.polyCheck
++        (((-clCertA) * (-(((clCertB * clCertC) + (-(clCertD * clCertE))) + (clCertF * clCertG)))) + (((-clCertH) *
++        (((clCertI * clCertC) + (-(clCertJ * clCertE))) + (clCertK * clCertG))) + (((-clCertL) * (-(((clCertM *
++        clCertC) + (-(clCertJ * clCertF))) + (clCertK * clCertD)))) + (((-clCertN) * (((clCertM * clCertE) +
++        (-(clCertI * clCertF))) + (clCertK * clCertB))) + (((-clCertO) * (-(((clCertM * clCertG) + (-(clCertI *
++        clCertD))) + (clCertJ * clCertB)))) + ((clCertZero * clCertZero) + clCertZero))))))
++        (((((clCertM * (((clCertG * clCertO) + (-(clCertE * clCertN))) + (clCertL * clCertC))) + (-(clCertI *
++        (((clCertD * clCertO) + (-(clCertF * clCertN))) + (clCertH * clCertC))))) + (clCertJ * (((clCertB *
++        clCertO) + (-(clCertF * clCertL))) + (clCertH * clCertE)))) + (-(clCertK * (((clCertB * clCertN) +
++        (-(clCertD * clCertL))) + (clCertH * clCertG))))) + (clCertA * (((clCertB * clCertC) + (-(clCertD *
++        clCertE))) + (clCertF * clCertG)))) = true from by decide +kernel))
++
++
++def trM {n} (A : LocalStar.COp n) : LocalStar.COp n := fun i j => A j i
++def sq (a : QStar) : QStar := a*a
++def frob {n} (A : LocalStar.COp n) : QStar := FinSum.sumC n (fun i => FinSum.sumC n (fun j => sq (A i j)))
++
++theorem eye_left {n} (a : QStar) (A : LocalStar.COp n) :
++    FullLie.mulC (eyeM a) A = FullLie.smulC a A := by
++  rw [eyeM, FullLie.mulC_smul_left, FullLie.idC_mulC]
++
++theorem eye_right {n} (a : QStar) (A : LocalStar.COp n) :
++    FullLie.mulC A (eyeM a) = FullLie.smulC a A := by
++  rw [eyeM, FullLie.mulC_smul_right, FullLie.mulC_idC]
++
++theorem frob_sc {n} (a : QStar) (A : LocalStar.COp n) : frob (FullLie.smulC a A) = sq a*frob A := by
++  unfold frob FullLie.smulC
++  rw [← FinSum.sumC_mul_left]
++  apply congrArg (FinSum.sumC n)
++  funext i
++  rw [← FinSum.sumC_mul_left]
++  apply congrArg (FinSum.sumC n)
++  funext j
++  unfold sq
++  exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [a, A i j]) (show PolyId.polyCheck ((clCertA * clCertB) * (clCertA * clCertB)) ((clCertA * clCertA) * (clCertB * clCertB)) = true from by decide +kernel))
++
++theorem frob_tr {n} (A : LocalStar.COp n) : frob (trM A) = frob A := by
++  unfold frob trM
++  exact FinSum.sumC_swap _ _ _
++
++theorem norm_identity (v : LocalStar.COp sixPath) :
++    sq (frob (iSkew v)) = ((𝟙+𝟙)*(𝟙+𝟙))*frob (adj v) +
++      (𝟙+𝟙)*frob (FullLie.mulC (trM (iSkew v)) (iSkew v)) := by
++  simp only [frob,FullLie.mulC,FinSum.sumC_first,FinSum.sumC_nil]
++  change ((((𝟘 * 𝟘) + (((v c0 c1) * (v c0 c1)) + (((v c0 c2) * (v c0 c2)) + (((v c0 c3) * (v c0 c3)) + (((v c0 c4) * (v c0 c4)) + (((v c0 c5) * (v c0 c5)) + 𝟘)))))) + ((((-(v c0 c1)) * (-(v c0 c1))) + ((𝟘 * 𝟘) + (((v c1 c2) * (v c1 c2)) + (((v c1 c3) * (v c1 c3)) + (((v c1 c4) * (v c1 c4)) + (((v c1 c5) * (v c1 c5)) + 𝟘)))))) + ((((-(v c0 c2)) * (-(v c0 c2))) + (((-(v c1 c2)) * (-(v c1 c2))) + ((𝟘 * 𝟘) + (((v c2 c3) * (v c2 c3)) + (((v c2 c4) * (v c2 c4)) + (((v c2 c5) * (v c2 c5)) + 𝟘)))))) + ((((-(v c0 c3)) * (-(v c0 c3))) + (((-(v c1 c3)) * (-(v c1 c3))) + (((-(v c2 c3)) * (-(v c2 c3))) + ((𝟘 * 𝟘) + (((v c3 c4) * (v c3 c4)) + (((v c3 c5) * (v c3 c5)) + 𝟘)))))) + ((((-(v c0 c4)) * (-(v c0 c4))) + (((-(v c1 c4)) * (-(v c1 c4))) + (((-(v c2 c4)) * (-(v c2 c4))) + (((-(v c3 c4)) * (-(v c3 c4))) + ((𝟘 * 𝟘) + (((v c4 c5) * (v c4 c5)) + 𝟘)))))) + ((((-(v c0 c5)) * (-(v c0 c5))) + (((-(v c1 c5)) * (-(v c1 c5))) + (((-(v c2 c5)) * (-(v c2 c5))) + (((-(v c3 c5)) * (-(v c3 c5))) + (((-(v c4 c5)) * (-(v c4 c5))) + ((𝟘 * 𝟘) + 𝟘)))))) + 𝟘)))))) * (((𝟘 * 𝟘) + (((v c0 c1) * (v c0 c1)) + (((v c0 c2) * (v c0 c2)) + (((v c0 c3) * (v c0 c3)) + (((v c0 c4) * (v c0 c4)) + (((v c0 c5) * (v c0 c5)) + 𝟘)))))) + ((((-(v c0 c1)) * (-(v c0 c1))) + ((𝟘 * 𝟘) + (((v c1 c2) * (v c1 c2)) + (((v c1 c3) * (v c1 c3)) + (((v c1 c4) * (v c1 c4)) + (((v c1 c5) * (v c1 c5)) + 𝟘)))))) + ((((-(v c0 c2)) * (-(v c0 c2))) + (((-(v c1 c2)) * (-(v c1 c2))) + ((𝟘 * 𝟘) + (((v c2 c3) * (v c2 c3)) + (((v c2 c4) * (v c2 c4)) + (((v c2 c5) * (v c2 c5)) + 𝟘)))))) + ((((-(v c0 c3)) * (-(v c0 c3))) + (((-(v c1 c3)) * (-(v c1 c3))) + (((-(v c2 c3)) * (-(v c2 c3))) + ((𝟘 * 𝟘) + (((v c3 c4) * (v c3 c4)) + (((v c3 c5) * (v c3 c5)) + 𝟘)))))) + ((((-(v c0 c4)) * (-(v c0 c4))) + (((-(v c1 c4)) * (-(v c1 c4))) + (((-(v c2 c4)) * (-(v c2 c4))) + (((-(v c3 c4)) * (-(v c3 c4))) + ((𝟘 * 𝟘) + (((v c4 c5) * (v c4 c5)) + 𝟘)))))) + ((((-(v c0 c5)) * (-(v c0 c5))) + (((-(v c1 c5)) * (-(v c1 c5))) + (((-(v c2 c5)) * (-(v c2 c5))) + (((-(v c3 c5)) * (-(v c3 c5))) + (((-(v c4 c5)) * (-(v c4 c5))) + ((𝟘 * 𝟘) + 𝟘)))))) + 𝟘))))))) = (((𝟙+𝟙)*(𝟙+𝟙)) * (((𝟘 * 𝟘) + (((-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))) * (-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) + (((((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))) * (((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) + (((-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))) * (-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) + (((((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))) * (((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) + (((-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))) * (-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) + 𝟘)))))) + ((((-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4))))) * (-(-(((v c2 c3) * (v c4 c5)) + (-((v c2 c4) * (v c3 c5))) + ((v c2 c5) * (v c3 c4)))))) + ((𝟘 * 𝟘) + (((-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))) * (-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) + (((((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))) * (((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) + (((-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))) * (-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) + (((((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))) * (((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) + 𝟘)))))) + ((((-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4)))) * (-(((v c1 c3) * (v c4 c5)) + (-((v c1 c4) * (v c3 c5))) + ((v c1 c5) * (v c3 c4))))) + (((-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4))))) * (-(-(((v c0 c3) * (v c4 c5)) + (-((v c0 c4) * (v c3 c5))) + ((v c0 c5) * (v c3 c4)))))) + ((𝟘 * 𝟘) + (((-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))) * (-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) + (((((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))) * (((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) + (((-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))) * (-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) + 𝟘)))))) + ((((-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4))))) * (-(-(((v c1 c2) * (v c4 c5)) + (-((v c1 c4) * (v c2 c5))) + ((v c1 c5) * (v c2 c4)))))) + (((-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4)))) * (-(((v c0 c2) * (v c4 c5)) + (-((v c0 c4) * (v c2 c5))) + ((v c0 c5) * (v c2 c4))))) + (((-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4))))) * (-(-(((v c0 c1) * (v c4 c5)) + (-((v c0 c4) * (v c1 c5))) + ((v c0 c5) * (v c1 c4)))))) + ((𝟘 * 𝟘) + (((-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))) * (-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) + (((((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))) * (((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) + 𝟘)))))) + ((((-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3)))) * (-(((v c1 c2) * (v c3 c5)) + (-((v c1 c3) * (v c2 c5))) + ((v c1 c5) * (v c2 c3))))) + (((-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3))))) * (-(-(((v c0 c2) * (v c3 c5)) + (-((v c0 c3) * (v c2 c5))) + ((v c0 c5) * (v c2 c3)))))) + (((-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3)))) * (-(((v c0 c1) * (v c3 c5)) + (-((v c0 c3) * (v c1 c5))) + ((v c0 c5) * (v c1 c3))))) + (((-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2))))) * (-(-(((v c0 c1) * (v c2 c5)) + (-((v c0 c2) * (v c1 c5))) + ((v c0 c5) * (v c1 c2)))))) + ((𝟘 * 𝟘) + (((-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))) * (-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) + 𝟘)))))) + ((((-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3))))) * (-(-(((v c1 c2) * (v c3 c4)) + (-((v c1 c3) * (v c2 c4))) + ((v c1 c4) * (v c2 c3)))))) + (((-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3)))) * (-(((v c0 c2) * (v c3 c4)) + (-((v c0 c3) * (v c2 c4))) + ((v c0 c4) * (v c2 c3))))) + (((-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3))))) * (-(-(((v c0 c1) * (v c3 c4)) + (-((v c0 c3) * (v c1 c4))) + ((v c0 c4) * (v c1 c3)))))) + (((-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2)))) * (-(((v c0 c1) * (v c2 c4)) + (-((v c0 c2) * (v c1 c4))) + ((v c0 c4) * (v c1 c2))))) + (((-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2))))) * (-(-(((v c0 c1) * (v c2 c3)) + (-((v c0 c2) * (v c1 c3))) + ((v c0 c3) * (v c1 c2)))))) + ((𝟘 * 𝟘) + 𝟘)))))) + 𝟘))))))) + ((𝟙+𝟙) * (((((𝟘 * 𝟘) + (((-(v c0 c1)) * (-(v c0 c1))) + (((-(v c0 c2)) * (-(v c0 c2))) + (((-(v c0 c3)) * (-(v c0 c3))) + (((-(v c0 c4)) * (-(v c0 c4))) + (((-(v c0 c5)) * (-(v c0 c5))) + 𝟘)))))) * ((𝟘 * 𝟘) + (((-(v c0 c1)) * (-(v c0 c1))) + (((-(v c0 c2)) * (-(v c0 c2))) + (((-(v c0 c3)) * (-(v c0 c3))) + (((-(v c0 c4)) * (-(v c0 c4))) + (((-(v c0 c5)) * (-(v c0 c5))) + 𝟘))))))) + ((((𝟘 * (v c0 c1)) + (((-(v c0 c1)) * 𝟘) + (((-(v c0 c2)) * (-(v c1 c2))) + (((-(v c0 c3)) * (-(v c1 c3))) + (((-(v c0 c4)) * (-(v c1 c4))) + (((-(v c0 c5)) * (-(v c1 c5))) + 𝟘)))))) * ((𝟘 * (v c0 c1)) + (((-(v c0 c1)) * 𝟘) + (((-(v c0 c2)) * (-(v c1 c2))) + (((-(v c0 c3)) * (-(v c1 c3))) + (((-(v c0 c4)) * (-(v c1 c4))) + (((-(v c0 c5)) * (-(v c1 c5))) + 𝟘))))))) + ((((𝟘 * (v c0 c2)) + (((-(v c0 c1)) * (v c1 c2)) + (((-(v c0 c2)) * 𝟘) + (((-(v c0 c3)) * (-(v c2 c3))) + (((-(v c0 c4)) * (-(v c2 c4))) + (((-(v c0 c5)) * (-(v c2 c5))) + 𝟘)))))) * ((𝟘 * (v c0 c2)) + (((-(v c0 c1)) * (v c1 c2)) + (((-(v c0 c2)) * 𝟘) + (((-(v c0 c3)) * (-(v c2 c3))) + (((-(v c0 c4)) * (-(v c2 c4))) + (((-(v c0 c5)) * (-(v c2 c5))) + 𝟘))))))) + ((((𝟘 * (v c0 c3)) + (((-(v c0 c1)) * (v c1 c3)) + (((-(v c0 c2)) * (v c2 c3)) + (((-(v c0 c3)) * 𝟘) + (((-(v c0 c4)) * (-(v c3 c4))) + (((-(v c0 c5)) * (-(v c3 c5))) + 𝟘)))))) * ((𝟘 * (v c0 c3)) + (((-(v c0 c1)) * (v c1 c3)) + (((-(v c0 c2)) * (v c2 c3)) + (((-(v c0 c3)) * 𝟘) + (((-(v c0 c4)) * (-(v c3 c4))) + (((-(v c0 c5)) * (-(v c3 c5))) + 𝟘))))))) + ((((𝟘 * (v c0 c4)) + (((-(v c0 c1)) * (v c1 c4)) + (((-(v c0 c2)) * (v c2 c4)) + (((-(v c0 c3)) * (v c3 c4)) + (((-(v c0 c4)) * 𝟘) + (((-(v c0 c5)) * (-(v c4 c5))) + 𝟘)))))) * ((𝟘 * (v c0 c4)) + (((-(v c0 c1)) * (v c1 c4)) + (((-(v c0 c2)) * (v c2 c4)) + (((-(v c0 c3)) * (v c3 c4)) + (((-(v c0 c4)) * 𝟘) + (((-(v c0 c5)) * (-(v c4 c5))) + 𝟘))))))) + ((((𝟘 * (v c0 c5)) + (((-(v c0 c1)) * (v c1 c5)) + (((-(v c0 c2)) * (v c2 c5)) + (((-(v c0 c3)) * (v c3 c5)) + (((-(v c0 c4)) * (v c4 c5)) + (((-(v c0 c5)) * 𝟘) + 𝟘)))))) * ((𝟘 * (v c0 c5)) + (((-(v c0 c1)) * (v c1 c5)) + (((-(v c0 c2)) * (v c2 c5)) + (((-(v c0 c3)) * (v c3 c5)) + (((-(v c0 c4)) * (v c4 c5)) + (((-(v c0 c5)) * 𝟘) + 𝟘))))))) + 𝟘)))))) + ((((((v c0 c1) * 𝟘) + ((𝟘 * (-(v c0 c1))) + (((-(v c1 c2)) * (-(v c0 c2))) + (((-(v c1 c3)) * (-(v c0 c3))) + (((-(v c1 c4)) * (-(v c0 c4))) + (((-(v c1 c5)) * (-(v c0 c5))) + 𝟘)))))) * (((v c0 c1) * 𝟘) + ((𝟘 * (-(v c0 c1))) + (((-(v c1 c2)) * (-(v c0 c2))) + (((-(v c1 c3)) * (-(v c0 c3))) + (((-(v c1 c4)) * (-(v c0 c4))) + (((-(v c1 c5)) * (-(v c0 c5))) + 𝟘))))))) + (((((v c0 c1) * (v c0 c1)) + ((𝟘 * 𝟘) + (((-(v c1 c2)) * (-(v c1 c2))) + (((-(v c1 c3)) * (-(v c1 c3))) + (((-(v c1 c4)) * (-(v c1 c4))) + (((-(v c1 c5)) * (-(v c1 c5))) + 𝟘)))))) * (((v c0 c1) * (v c0 c1)) + ((𝟘 * 𝟘) + (((-(v c1 c2)) * (-(v c1 c2))) + (((-(v c1 c3)) * (-(v c1 c3))) + (((-(v c1 c4)) * (-(v c1 c4))) + (((-(v c1 c5)) * (-(v c1 c5))) + 𝟘))))))) + (((((v c0 c1) * (v c0 c2)) + ((𝟘 * (v c1 c2)) + (((-(v c1 c2)) * 𝟘) + (((-(v c1 c3)) * (-(v c2 c3))) + (((-(v c1 c4)) * (-(v c2 c4))) + (((-(v c1 c5)) * (-(v c2 c5))) + 𝟘)))))) * (((v c0 c1) * (v c0 c2)) + ((𝟘 * (v c1 c2)) + (((-(v c1 c2)) * 𝟘) + (((-(v c1 c3)) * (-(v c2 c3))) + (((-(v c1 c4)) * (-(v c2 c4))) + (((-(v c1 c5)) * (-(v c2 c5))) + 𝟘))))))) + (((((v c0 c1) * (v c0 c3)) + ((𝟘 * (v c1 c3)) + (((-(v c1 c2)) * (v c2 c3)) + (((-(v c1 c3)) * 𝟘) + (((-(v c1 c4)) * (-(v c3 c4))) + (((-(v c1 c5)) * (-(v c3 c5))) + 𝟘)))))) * (((v c0 c1) * (v c0 c3)) + ((𝟘 * (v c1 c3)) + (((-(v c1 c2)) * (v c2 c3)) + (((-(v c1 c3)) * 𝟘) + (((-(v c1 c4)) * (-(v c3 c4))) + (((-(v c1 c5)) * (-(v c3 c5))) + 𝟘))))))) + (((((v c0 c1) * (v c0 c4)) + ((𝟘 * (v c1 c4)) + (((-(v c1 c2)) * (v c2 c4)) + (((-(v c1 c3)) * (v c3 c4)) + (((-(v c1 c4)) * 𝟘) + (((-(v c1 c5)) * (-(v c4 c5))) + 𝟘)))))) * (((v c0 c1) * (v c0 c4)) + ((𝟘 * (v c1 c4)) + (((-(v c1 c2)) * (v c2 c4)) + (((-(v c1 c3)) * (v c3 c4)) + (((-(v c1 c4)) * 𝟘) + (((-(v c1 c5)) * (-(v c4 c5))) + 𝟘))))))) + (((((v c0 c1) * (v c0 c5)) + ((𝟘 * (v c1 c5)) + (((-(v c1 c2)) * (v c2 c5)) + (((-(v c1 c3)) * (v c3 c5)) + (((-(v c1 c4)) * (v c4 c5)) + (((-(v c1 c5)) * 𝟘) + 𝟘)))))) * (((v c0 c1) * (v c0 c5)) + ((𝟘 * (v c1 c5)) + (((-(v c1 c2)) * (v c2 c5)) + (((-(v c1 c3)) * (v c3 c5)) + (((-(v c1 c4)) * (v c4 c5)) + (((-(v c1 c5)) * 𝟘) + 𝟘))))))) + 𝟘)))))) + ((((((v c0 c2) * 𝟘) + (((v c1 c2) * (-(v c0 c1))) + ((𝟘 * (-(v c0 c2))) + (((-(v c2 c3)) * (-(v c0 c3))) + (((-(v c2 c4)) * (-(v c0 c4))) + (((-(v c2 c5)) * (-(v c0 c5))) + 𝟘)))))) * (((v c0 c2) * 𝟘) + (((v c1 c2) * (-(v c0 c1))) + ((𝟘 * (-(v c0 c2))) + (((-(v c2 c3)) * (-(v c0 c3))) + (((-(v c2 c4)) * (-(v c0 c4))) + (((-(v c2 c5)) * (-(v c0 c5))) + 𝟘))))))) + (((((v c0 c2) * (v c0 c1)) + (((v c1 c2) * 𝟘) + ((𝟘 * (-(v c1 c2))) + (((-(v c2 c3)) * (-(v c1 c3))) + (((-(v c2 c4)) * (-(v c1 c4))) + (((-(v c2 c5)) * (-(v c1 c5))) + 𝟘)))))) * (((v c0 c2) * (v c0 c1)) + (((v c1 c2) * 𝟘) + ((𝟘 * (-(v c1 c2))) + (((-(v c2 c3)) * (-(v c1 c3))) + (((-(v c2 c4)) * (-(v c1 c4))) + (((-(v c2 c5)) * (-(v c1 c5))) + 𝟘))))))) + (((((v c0 c2) * (v c0 c2)) + (((v c1 c2) * (v c1 c2)) + ((𝟘 * 𝟘) + (((-(v c2 c3)) * (-(v c2 c3))) + (((-(v c2 c4)) * (-(v c2 c4))) + (((-(v c2 c5)) * (-(v c2 c5))) + 𝟘)))))) * (((v c0 c2) * (v c0 c2)) + (((v c1 c2) * (v c1 c2)) + ((𝟘 * 𝟘) + (((-(v c2 c3)) * (-(v c2 c3))) + (((-(v c2 c4)) * (-(v c2 c4))) + (((-(v c2 c5)) * (-(v c2 c5))) + 𝟘))))))) + (((((v c0 c2) * (v c0 c3)) + (((v c1 c2) * (v c1 c3)) + ((𝟘 * (v c2 c3)) + (((-(v c2 c3)) * 𝟘) + (((-(v c2 c4)) * (-(v c3 c4))) + (((-(v c2 c5)) * (-(v c3 c5))) + 𝟘)))))) * (((v c0 c2) * (v c0 c3)) + (((v c1 c2) * (v c1 c3)) + ((𝟘 * (v c2 c3)) + (((-(v c2 c3)) * 𝟘) + (((-(v c2 c4)) * (-(v c3 c4))) + (((-(v c2 c5)) * (-(v c3 c5))) + 𝟘))))))) + (((((v c0 c2) * (v c0 c4)) + (((v c1 c2) * (v c1 c4)) + ((𝟘 * (v c2 c4)) + (((-(v c2 c3)) * (v c3 c4)) + (((-(v c2 c4)) * 𝟘) + (((-(v c2 c5)) * (-(v c4 c5))) + 𝟘)))))) * (((v c0 c2) * (v c0 c4)) + (((v c1 c2) * (v c1 c4)) + ((𝟘 * (v c2 c4)) + (((-(v c2 c3)) * (v c3 c4)) + (((-(v c2 c4)) * 𝟘) + (((-(v c2 c5)) * (-(v c4 c5))) + 𝟘))))))) + (((((v c0 c2) * (v c0 c5)) + (((v c1 c2) * (v c1 c5)) + ((𝟘 * (v c2 c5)) + (((-(v c2 c3)) * (v c3 c5)) + (((-(v c2 c4)) * (v c4 c5)) + (((-(v c2 c5)) * 𝟘) + 𝟘)))))) * (((v c0 c2) * (v c0 c5)) + (((v c1 c2) * (v c1 c5)) + ((𝟘 * (v c2 c5)) + (((-(v c2 c3)) * (v c3 c5)) + (((-(v c2 c4)) * (v c4 c5)) + (((-(v c2 c5)) * 𝟘) + 𝟘))))))) + 𝟘)))))) + ((((((v c0 c3) * 𝟘) + (((v c1 c3) * (-(v c0 c1))) + (((v c2 c3) * (-(v c0 c2))) + ((𝟘 * (-(v c0 c3))) + (((-(v c3 c4)) * (-(v c0 c4))) + (((-(v c3 c5)) * (-(v c0 c5))) + 𝟘)))))) * (((v c0 c3) * 𝟘) + (((v c1 c3) * (-(v c0 c1))) + (((v c2 c3) * (-(v c0 c2))) + ((𝟘 * (-(v c0 c3))) + (((-(v c3 c4)) * (-(v c0 c4))) + (((-(v c3 c5)) * (-(v c0 c5))) + 𝟘))))))) + (((((v c0 c3) * (v c0 c1)) + (((v c1 c3) * 𝟘) + (((v c2 c3) * (-(v c1 c2))) + ((𝟘 * (-(v c1 c3))) + (((-(v c3 c4)) * (-(v c1 c4))) + (((-(v c3 c5)) * (-(v c1 c5))) + 𝟘)))))) * (((v c0 c3) * (v c0 c1)) + (((v c1 c3) * 𝟘) + (((v c2 c3) * (-(v c1 c2))) + ((𝟘 * (-(v c1 c3))) + (((-(v c3 c4)) * (-(v c1 c4))) + (((-(v c3 c5)) * (-(v c1 c5))) + 𝟘))))))) + (((((v c0 c3) * (v c0 c2)) + (((v c1 c3) * (v c1 c2)) + (((v c2 c3) * 𝟘) + ((𝟘 * (-(v c2 c3))) + (((-(v c3 c4)) * (-(v c2 c4))) + (((-(v c3 c5)) * (-(v c2 c5))) + 𝟘)))))) * (((v c0 c3) * (v c0 c2)) + (((v c1 c3) * (v c1 c2)) + (((v c2 c3) * 𝟘) + ((𝟘 * (-(v c2 c3))) + (((-(v c3 c4)) * (-(v c2 c4))) + (((-(v c3 c5)) * (-(v c2 c5))) + 𝟘))))))) + (((((v c0 c3) * (v c0 c3)) + (((v c1 c3) * (v c1 c3)) + (((v c2 c3) * (v c2 c3)) + ((𝟘 * 𝟘) + (((-(v c3 c4)) * (-(v c3 c4))) + (((-(v c3 c5)) * (-(v c3 c5))) + 𝟘)))))) * (((v c0 c3) * (v c0 c3)) + (((v c1 c3) * (v c1 c3)) + (((v c2 c3) * (v c2 c3)) + ((𝟘 * 𝟘) + (((-(v c3 c4)) * (-(v c3 c4))) + (((-(v c3 c5)) * (-(v c3 c5))) + 𝟘))))))) + (((((v c0 c3) * (v c0 c4)) + (((v c1 c3) * (v c1 c4)) + (((v c2 c3) * (v c2 c4)) + ((𝟘 * (v c3 c4)) + (((-(v c3 c4)) * 𝟘) + (((-(v c3 c5)) * (-(v c4 c5))) + 𝟘)))))) * (((v c0 c3) * (v c0 c4)) + (((v c1 c3) * (v c1 c4)) + (((v c2 c3) * (v c2 c4)) + ((𝟘 * (v c3 c4)) + (((-(v c3 c4)) * 𝟘) + (((-(v c3 c5)) * (-(v c4 c5))) + 𝟘))))))) + (((((v c0 c3) * (v c0 c5)) + (((v c1 c3) * (v c1 c5)) + (((v c2 c3) * (v c2 c5)) + ((𝟘 * (v c3 c5)) + (((-(v c3 c4)) * (v c4 c5)) + (((-(v c3 c5)) * 𝟘) + 𝟘)))))) * (((v c0 c3) * (v c0 c5)) + (((v c1 c3) * (v c1 c5)) + (((v c2 c3) * (v c2 c5)) + ((𝟘 * (v c3 c5)) + (((-(v c3 c4)) * (v c4 c5)) + (((-(v c3 c5)) * 𝟘) + 𝟘))))))) + 𝟘)))))) + ((((((v c0 c4) * 𝟘) + (((v c1 c4) * (-(v c0 c1))) + (((v c2 c4) * (-(v c0 c2))) + (((v c3 c4) * (-(v c0 c3))) + ((𝟘 * (-(v c0 c4))) + (((-(v c4 c5)) * (-(v c0 c5))) + 𝟘)))))) * (((v c0 c4) * 𝟘) + (((v c1 c4) * (-(v c0 c1))) + (((v c2 c4) * (-(v c0 c2))) + (((v c3 c4) * (-(v c0 c3))) + ((𝟘 * (-(v c0 c4))) + (((-(v c4 c5)) * (-(v c0 c5))) + 𝟘))))))) + (((((v c0 c4) * (v c0 c1)) + (((v c1 c4) * 𝟘) + (((v c2 c4) * (-(v c1 c2))) + (((v c3 c4) * (-(v c1 c3))) + ((𝟘 * (-(v c1 c4))) + (((-(v c4 c5)) * (-(v c1 c5))) + 𝟘)))))) * (((v c0 c4) * (v c0 c1)) + (((v c1 c4) * 𝟘) + (((v c2 c4) * (-(v c1 c2))) + (((v c3 c4) * (-(v c1 c3))) + ((𝟘 * (-(v c1 c4))) + (((-(v c4 c5)) * (-(v c1 c5))) + 𝟘))))))) + (((((v c0 c4) * (v c0 c2)) + (((v c1 c4) * (v c1 c2)) + (((v c2 c4) * 𝟘) + (((v c3 c4) * (-(v c2 c3))) + ((𝟘 * (-(v c2 c4))) + (((-(v c4 c5)) * (-(v c2 c5))) + 𝟘)))))) * (((v c0 c4) * (v c0 c2)) + (((v c1 c4) * (v c1 c2)) + (((v c2 c4) * 𝟘) + (((v c3 c4) * (-(v c2 c3))) + ((𝟘 * (-(v c2 c4))) + (((-(v c4 c5)) * (-(v c2 c5))) + 𝟘))))))) + (((((v c0 c4) * (v c0 c3)) + (((v c1 c4) * (v c1 c3)) + (((v c2 c4) * (v c2 c3)) + (((v c3 c4) * 𝟘) + ((𝟘 * (-(v c3 c4))) + (((-(v c4 c5)) * (-(v c3 c5))) + 𝟘)))))) * (((v c0 c4) * (v c0 c3)) + (((v c1 c4) * (v c1 c3)) + (((v c2 c4) * (v c2 c3)) + (((v c3 c4) * 𝟘) + ((𝟘 * (-(v c3 c4))) + (((-(v c4 c5)) * (-(v c3 c5))) + 𝟘))))))) + (((((v c0 c4) * (v c0 c4)) + (((v c1 c4) * (v c1 c4)) + (((v c2 c4) * (v c2 c4)) + (((v c3 c4) * (v c3 c4)) + ((𝟘 * 𝟘) + (((-(v c4 c5)) * (-(v c4 c5))) + 𝟘)))))) * (((v c0 c4) * (v c0 c4)) + (((v c1 c4) * (v c1 c4)) + (((v c2 c4) * (v c2 c4)) + (((v c3 c4) * (v c3 c4)) + ((𝟘 * 𝟘) + (((-(v c4 c5)) * (-(v c4 c5))) + 𝟘))))))) + (((((v c0 c4) * (v c0 c5)) + (((v c1 c4) * (v c1 c5)) + (((v c2 c4) * (v c2 c5)) + (((v c3 c4) * (v c3 c5)) + ((𝟘 * (v c4 c5)) + (((-(v c4 c5)) * 𝟘) + 𝟘)))))) * (((v c0 c4) * (v c0 c5)) + (((v c1 c4) * (v c1 c5)) + (((v c2 c4) * (v c2 c5)) + (((v c3 c4) * (v c3 c5)) + ((𝟘 * (v c4 c5)) + (((-(v c4 c5)) * 𝟘) + 𝟘))))))) + 𝟘)))))) + ((((((v c0 c5) * 𝟘) + (((v c1 c5) * (-(v c0 c1))) + (((v c2 c5) * (-(v c0 c2))) + (((v c3 c5) * (-(v c0 c3))) + (((v c4 c5) * (-(v c0 c4))) + ((𝟘 * (-(v c0 c5))) + 𝟘)))))) * (((v c0 c5) * 𝟘) + (((v c1 c5) * (-(v c0 c1))) + (((v c2 c5) * (-(v c0 c2))) + (((v c3 c5) * (-(v c0 c3))) + (((v c4 c5) * (-(v c0 c4))) + ((𝟘 * (-(v c0 c5))) + 𝟘))))))) + (((((v c0 c5) * (v c0 c1)) + (((v c1 c5) * 𝟘) + (((v c2 c5) * (-(v c1 c2))) + (((v c3 c5) * (-(v c1 c3))) + (((v c4 c5) * (-(v c1 c4))) + ((𝟘 * (-(v c1 c5))) + 𝟘)))))) * (((v c0 c5) * (v c0 c1)) + (((v c1 c5) * 𝟘) + (((v c2 c5) * (-(v c1 c2))) + (((v c3 c5) * (-(v c1 c3))) + (((v c4 c5) * (-(v c1 c4))) + ((𝟘 * (-(v c1 c5))) + 𝟘))))))) + (((((v c0 c5) * (v c0 c2)) + (((v c1 c5) * (v c1 c2)) + (((v c2 c5) * 𝟘) + (((v c3 c5) * (-(v c2 c3))) + (((v c4 c5) * (-(v c2 c4))) + ((𝟘 * (-(v c2 c5))) + 𝟘)))))) * (((v c0 c5) * (v c0 c2)) + (((v c1 c5) * (v c1 c2)) + (((v c2 c5) * 𝟘) + (((v c3 c5) * (-(v c2 c3))) + (((v c4 c5) * (-(v c2 c4))) + ((𝟘 * (-(v c2 c5))) + 𝟘))))))) + (((((v c0 c5) * (v c0 c3)) + (((v c1 c5) * (v c1 c3)) + (((v c2 c5) * (v c2 c3)) + (((v c3 c5) * 𝟘) + (((v c4 c5) * (-(v c3 c4))) + ((𝟘 * (-(v c3 c5))) + 𝟘)))))) * (((v c0 c5) * (v c0 c3)) + (((v c1 c5) * (v c1 c3)) + (((v c2 c5) * (v c2 c3)) + (((v c3 c5) * 𝟘) + (((v c4 c5) * (-(v c3 c4))) + ((𝟘 * (-(v c3 c5))) + 𝟘))))))) + (((((v c0 c5) * (v c0 c4)) + (((v c1 c5) * (v c1 c4)) + (((v c2 c5) * (v c2 c4)) + (((v c3 c5) * (v c3 c4)) + (((v c4 c5) * 𝟘) + ((𝟘 * (-(v c4 c5))) + 𝟘)))))) * (((v c0 c5) * (v c0 c4)) + (((v c1 c5) * (v c1 c4)) + (((v c2 c5) * (v c2 c4)) + (((v c3 c5) * (v c3 c4)) + (((v c4 c5) * 𝟘) + ((𝟘 * (-(v c4 c5))) + 𝟘))))))) + (((((v c0 c5) * (v c0 c5)) + (((v c1 c5) * (v c1 c5)) + (((v c2 c5) * (v c2 c5)) + (((v c3 c5) * (v c3 c5)) + (((v c4 c5) * (v c4 c5)) + ((𝟘 * 𝟘) + 𝟘)))))) * (((v c0 c5) * (v c0 c5)) + (((v c1 c5) * (v c1 c5)) + (((v c2 c5) * (v c2 c5)) + (((v c3 c5) * (v c3 c5)) + (((v c4 c5) * (v c4 c5)) + ((𝟘 * 𝟘) + 𝟘))))))) + 𝟘)))))) + 𝟘)))))))
++  exact (fast_sound (ρ := PolyId.lookup [v c0 c1, v c0 c2, v c0 c3, v c0 c4, v c0 c5, v c1 c2, v c1 c3, v c1 c4, v c1 c5, v c2 c3, v c2 c4, v c2 c5, v c3 c4, v c3 c5, v c4 c5])
++      (show fastCheck
++      ((((clCertZero * clCertZero) + ((clCertA * clCertA) + ((clCertB * clCertB) + ((clCertC * clCertC) +
++      ((clCertD * clCertD) + ((clCertE * clCertE) + clCertZero)))))) + ((((-clCertA) * (-clCertA)) + ((clCertZero
++      * clCertZero) + ((clCertF * clCertF) + ((clCertG * clCertG) + ((clCertH * clCertH) + ((clCertI * clCertI) +
++      clCertZero)))))) + ((((-clCertB) * (-clCertB)) + (((-clCertF) * (-clCertF)) + ((clCertZero * clCertZero) +
++      ((clCertJ * clCertJ) + ((clCertK * clCertK) + ((clCertL * clCertL) + clCertZero)))))) + ((((-clCertC) *
++      (-clCertC)) + (((-clCertG) * (-clCertG)) + (((-clCertJ) * (-clCertJ)) + ((clCertZero * clCertZero) +
++      ((clCertM * clCertM) + ((clCertN * clCertN) + clCertZero)))))) + ((((-clCertD) * (-clCertD)) + (((-clCertH)
++      * (-clCertH)) + (((-clCertK) * (-clCertK)) + (((-clCertM) * (-clCertM)) + ((clCertZero * clCertZero) +
++      ((clCertO * clCertO) + clCertZero)))))) + ((((-clCertE) * (-clCertE)) + (((-clCertI) * (-clCertI)) +
++      (((-clCertL) * (-clCertL)) + (((-clCertN) * (-clCertN)) + (((-clCertO) * (-clCertO)) + ((clCertZero *
++      clCertZero) + clCertZero)))))) + clCertZero)))))) * (((clCertZero * clCertZero) + ((clCertA * clCertA) +
++      ((clCertB * clCertB) + ((clCertC * clCertC) + ((clCertD * clCertD) + ((clCertE * clCertE) +
++      clCertZero)))))) + ((((-clCertA) * (-clCertA)) + ((clCertZero * clCertZero) + ((clCertF * clCertF) +
++      ((clCertG * clCertG) + ((clCertH * clCertH) + ((clCertI * clCertI) + clCertZero)))))) + ((((-clCertB) *
++      (-clCertB)) + (((-clCertF) * (-clCertF)) + ((clCertZero * clCertZero) + ((clCertJ * clCertJ) + ((clCertK *
++      clCertK) + ((clCertL * clCertL) + clCertZero)))))) + ((((-clCertC) * (-clCertC)) + (((-clCertG) *
++      (-clCertG)) + (((-clCertJ) * (-clCertJ)) + ((clCertZero * clCertZero) + ((clCertM * clCertM) + ((clCertN *
++      clCertN) + clCertZero)))))) + ((((-clCertD) * (-clCertD)) + (((-clCertH) * (-clCertH)) + (((-clCertK) *
++      (-clCertK)) + (((-clCertM) * (-clCertM)) + ((clCertZero * clCertZero) + ((clCertO * clCertO) +
++      clCertZero)))))) + ((((-clCertE) * (-clCertE)) + (((-clCertI) * (-clCertI)) + (((-clCertL) * (-clCertL)) +
++      (((-clCertN) * (-clCertN)) + (((-clCertO) * (-clCertO)) + ((clCertZero * clCertZero) + clCertZero)))))) +
++      clCertZero)))))))
++      ((((clCertOne + clCertOne) * (clCertOne + clCertOne)) * (((clCertZero * clCertZero) + (((-(((clCertJ *
++      clCertO) + (-(clCertK * clCertN))) + (clCertL * clCertM))) * (-(((clCertJ * clCertO) + (-(clCertK *
++      clCertN))) + (clCertL * clCertM)))) + (((((clCertG * clCertO) + (-(clCertH * clCertN))) + (clCertI *
++      clCertM)) * (((clCertG * clCertO) + (-(clCertH * clCertN))) + (clCertI * clCertM))) + (((-(((clCertF *
++      clCertO) + (-(clCertH * clCertL))) + (clCertI * clCertK))) * (-(((clCertF * clCertO) + (-(clCertH *
++      clCertL))) + (clCertI * clCertK)))) + (((((clCertF * clCertN) + (-(clCertG * clCertL))) + (clCertI *
++      clCertJ)) * (((clCertF * clCertN) + (-(clCertG * clCertL))) + (clCertI * clCertJ))) + (((-(((clCertF *
++      clCertM) + (-(clCertG * clCertK))) + (clCertH * clCertJ))) * (-(((clCertF * clCertM) + (-(clCertG *
++      clCertK))) + (clCertH * clCertJ)))) + clCertZero)))))) + ((((-(-(((clCertJ * clCertO) + (-(clCertK *
++      clCertN))) + (clCertL * clCertM)))) * (-(-(((clCertJ * clCertO) + (-(clCertK * clCertN))) + (clCertL *
++      clCertM))))) + ((clCertZero * clCertZero) + (((-(((clCertC * clCertO) + (-(clCertD * clCertN))) + (clCertE
++      * clCertM))) * (-(((clCertC * clCertO) + (-(clCertD * clCertN))) + (clCertE * clCertM)))) + (((((clCertB *
++      clCertO) + (-(clCertD * clCertL))) + (clCertE * clCertK)) * (((clCertB * clCertO) + (-(clCertD * clCertL)))
++      + (clCertE * clCertK))) + (((-(((clCertB * clCertN) + (-(clCertC * clCertL))) + (clCertE * clCertJ))) *
++      (-(((clCertB * clCertN) + (-(clCertC * clCertL))) + (clCertE * clCertJ)))) + (((((clCertB * clCertM) +
++      (-(clCertC * clCertK))) + (clCertD * clCertJ)) * (((clCertB * clCertM) + (-(clCertC * clCertK))) + (clCertD
++      * clCertJ))) + clCertZero)))))) + ((((-(((clCertG * clCertO) + (-(clCertH * clCertN))) + (clCertI *
++      clCertM))) * (-(((clCertG * clCertO) + (-(clCertH * clCertN))) + (clCertI * clCertM)))) + (((-(-(((clCertC
++      * clCertO) + (-(clCertD * clCertN))) + (clCertE * clCertM)))) * (-(-(((clCertC * clCertO) + (-(clCertD *
++      clCertN))) + (clCertE * clCertM))))) + ((clCertZero * clCertZero) + (((-(((clCertA * clCertO) + (-(clCertD
++      * clCertI))) + (clCertE * clCertH))) * (-(((clCertA * clCertO) + (-(clCertD * clCertI))) + (clCertE *
++      clCertH)))) + (((((clCertA * clCertN) + (-(clCertC * clCertI))) + (clCertE * clCertG)) * (((clCertA *
++      clCertN) + (-(clCertC * clCertI))) + (clCertE * clCertG))) + (((-(((clCertA * clCertM) + (-(clCertC *
++      clCertH))) + (clCertD * clCertG))) * (-(((clCertA * clCertM) + (-(clCertC * clCertH))) + (clCertD *
++      clCertG)))) + clCertZero)))))) + ((((-(-(((clCertF * clCertO) + (-(clCertH * clCertL))) + (clCertI *
++      clCertK)))) * (-(-(((clCertF * clCertO) + (-(clCertH * clCertL))) + (clCertI * clCertK))))) +
++      (((-(((clCertB * clCertO) + (-(clCertD * clCertL))) + (clCertE * clCertK))) * (-(((clCertB * clCertO) +
++      (-(clCertD * clCertL))) + (clCertE * clCertK)))) + (((-(-(((clCertA * clCertO) + (-(clCertD * clCertI))) +
++      (clCertE * clCertH)))) * (-(-(((clCertA * clCertO) + (-(clCertD * clCertI))) + (clCertE * clCertH))))) +
++      ((clCertZero * clCertZero) + (((-(((clCertA * clCertL) + (-(clCertB * clCertI))) + (clCertE * clCertF))) *
++      (-(((clCertA * clCertL) + (-(clCertB * clCertI))) + (clCertE * clCertF)))) + (((((clCertA * clCertK) +
++      (-(clCertB * clCertH))) + (clCertD * clCertF)) * (((clCertA * clCertK) + (-(clCertB * clCertH))) + (clCertD
++      * clCertF))) + clCertZero)))))) + ((((-(((clCertF * clCertN) + (-(clCertG * clCertL))) + (clCertI *
++      clCertJ))) * (-(((clCertF * clCertN) + (-(clCertG * clCertL))) + (clCertI * clCertJ)))) + (((-(-(((clCertB
++      * clCertN) + (-(clCertC * clCertL))) + (clCertE * clCertJ)))) * (-(-(((clCertB * clCertN) + (-(clCertC *
++      clCertL))) + (clCertE * clCertJ))))) + (((-(((clCertA * clCertN) + (-(clCertC * clCertI))) + (clCertE *
++      clCertG))) * (-(((clCertA * clCertN) + (-(clCertC * clCertI))) + (clCertE * clCertG)))) + (((-(-(((clCertA
++      * clCertL) + (-(clCertB * clCertI))) + (clCertE * clCertF)))) * (-(-(((clCertA * clCertL) + (-(clCertB *
++      clCertI))) + (clCertE * clCertF))))) + ((clCertZero * clCertZero) + (((-(((clCertA * clCertJ) + (-(clCertB
++      * clCertG))) + (clCertC * clCertF))) * (-(((clCertA * clCertJ) + (-(clCertB * clCertG))) + (clCertC *
++      clCertF)))) + clCertZero)))))) + ((((-(-(((clCertF * clCertM) + (-(clCertG * clCertK))) + (clCertH *
++      clCertJ)))) * (-(-(((clCertF * clCertM) + (-(clCertG * clCertK))) + (clCertH * clCertJ))))) +
++      (((-(((clCertB * clCertM) + (-(clCertC * clCertK))) + (clCertD * clCertJ))) * (-(((clCertB * clCertM) +
++      (-(clCertC * clCertK))) + (clCertD * clCertJ)))) + (((-(-(((clCertA * clCertM) + (-(clCertC * clCertH))) +
++      (clCertD * clCertG)))) * (-(-(((clCertA * clCertM) + (-(clCertC * clCertH))) + (clCertD * clCertG))))) +
++      (((-(((clCertA * clCertK) + (-(clCertB * clCertH))) + (clCertD * clCertF))) * (-(((clCertA * clCertK) +
++      (-(clCertB * clCertH))) + (clCertD * clCertF)))) + (((-(-(((clCertA * clCertJ) + (-(clCertB * clCertG))) +
++      (clCertC * clCertF)))) * (-(-(((clCertA * clCertJ) + (-(clCertB * clCertG))) + (clCertC * clCertF))))) +
++      ((clCertZero * clCertZero) + clCertZero)))))) + clCertZero))))))) + ((clCertOne + clCertOne) *
++      (((((clCertZero * clCertZero) + (((-clCertA) * (-clCertA)) + (((-clCertB) * (-clCertB)) + (((-clCertC) *
++      (-clCertC)) + (((-clCertD) * (-clCertD)) + (((-clCertE) * (-clCertE)) + clCertZero)))))) * ((clCertZero *
++      clCertZero) + (((-clCertA) * (-clCertA)) + (((-clCertB) * (-clCertB)) + (((-clCertC) * (-clCertC)) +
++      (((-clCertD) * (-clCertD)) + (((-clCertE) * (-clCertE)) + clCertZero))))))) + ((((clCertZero * clCertA) +
++      (((-clCertA) * clCertZero) + (((-clCertB) * (-clCertF)) + (((-clCertC) * (-clCertG)) + (((-clCertD) *
++      (-clCertH)) + (((-clCertE) * (-clCertI)) + clCertZero)))))) * ((clCertZero * clCertA) + (((-clCertA) *
++      clCertZero) + (((-clCertB) * (-clCertF)) + (((-clCertC) * (-clCertG)) + (((-clCertD) * (-clCertH)) +
++      (((-clCertE) * (-clCertI)) + clCertZero))))))) + ((((clCertZero * clCertB) + (((-clCertA) * clCertF) +
++      (((-clCertB) * clCertZero) + (((-clCertC) * (-clCertJ)) + (((-clCertD) * (-clCertK)) + (((-clCertE) *
++      (-clCertL)) + clCertZero)))))) * ((clCertZero * clCertB) + (((-clCertA) * clCertF) + (((-clCertB) *
++      clCertZero) + (((-clCertC) * (-clCertJ)) + (((-clCertD) * (-clCertK)) + (((-clCertE) * (-clCertL)) +
++      clCertZero))))))) + ((((clCertZero * clCertC) + (((-clCertA) * clCertG) + (((-clCertB) * clCertJ) +
++      (((-clCertC) * clCertZero) + (((-clCertD) * (-clCertM)) + (((-clCertE) * (-clCertN)) + clCertZero)))))) *
++      ((clCertZero * clCertC) + (((-clCertA) * clCertG) + (((-clCertB) * clCertJ) + (((-clCertC) * clCertZero) +
++      (((-clCertD) * (-clCertM)) + (((-clCertE) * (-clCertN)) + clCertZero))))))) + ((((clCertZero * clCertD) +
++      (((-clCertA) * clCertH) + (((-clCertB) * clCertK) + (((-clCertC) * clCertM) + (((-clCertD) * clCertZero) +
++      (((-clCertE) * (-clCertO)) + clCertZero)))))) * ((clCertZero * clCertD) + (((-clCertA) * clCertH) +
++      (((-clCertB) * clCertK) + (((-clCertC) * clCertM) + (((-clCertD) * clCertZero) + (((-clCertE) * (-clCertO))
++      + clCertZero))))))) + ((((clCertZero * clCertE) + (((-clCertA) * clCertI) + (((-clCertB) * clCertL) +
++      (((-clCertC) * clCertN) + (((-clCertD) * clCertO) + (((-clCertE) * clCertZero) + clCertZero)))))) *
++      ((clCertZero * clCertE) + (((-clCertA) * clCertI) + (((-clCertB) * clCertL) + (((-clCertC) * clCertN) +
++      (((-clCertD) * clCertO) + (((-clCertE) * clCertZero) + clCertZero))))))) + clCertZero)))))) + (((((clCertA
++      * clCertZero) + ((clCertZero * (-clCertA)) + (((-clCertF) * (-clCertB)) + (((-clCertG) * (-clCertC)) +
++      (((-clCertH) * (-clCertD)) + (((-clCertI) * (-clCertE)) + clCertZero)))))) * ((clCertA * clCertZero) +
++      ((clCertZero * (-clCertA)) + (((-clCertF) * (-clCertB)) + (((-clCertG) * (-clCertC)) + (((-clCertH) *
++      (-clCertD)) + (((-clCertI) * (-clCertE)) + clCertZero))))))) + ((((clCertA * clCertA) + ((clCertZero *
++      clCertZero) + (((-clCertF) * (-clCertF)) + (((-clCertG) * (-clCertG)) + (((-clCertH) * (-clCertH)) +
++      (((-clCertI) * (-clCertI)) + clCertZero)))))) * ((clCertA * clCertA) + ((clCertZero * clCertZero) +
++      (((-clCertF) * (-clCertF)) + (((-clCertG) * (-clCertG)) + (((-clCertH) * (-clCertH)) + (((-clCertI) *
++      (-clCertI)) + clCertZero))))))) + ((((clCertA * clCertB) + ((clCertZero * clCertF) + (((-clCertF) *
++      clCertZero) + (((-clCertG) * (-clCertJ)) + (((-clCertH) * (-clCertK)) + (((-clCertI) * (-clCertL)) +
++      clCertZero)))))) * ((clCertA * clCertB) + ((clCertZero * clCertF) + (((-clCertF) * clCertZero) +
++      (((-clCertG) * (-clCertJ)) + (((-clCertH) * (-clCertK)) + (((-clCertI) * (-clCertL)) + clCertZero))))))) +
++      ((((clCertA * clCertC) + ((clCertZero * clCertG) + (((-clCertF) * clCertJ) + (((-clCertG) * clCertZero) +
++      (((-clCertH) * (-clCertM)) + (((-clCertI) * (-clCertN)) + clCertZero)))))) * ((clCertA * clCertC) +
++      ((clCertZero * clCertG) + (((-clCertF) * clCertJ) + (((-clCertG) * clCertZero) + (((-clCertH) * (-clCertM))
++      + (((-clCertI) * (-clCertN)) + clCertZero))))))) + ((((clCertA * clCertD) + ((clCertZero * clCertH) +
++      (((-clCertF) * clCertK) + (((-clCertG) * clCertM) + (((-clCertH) * clCertZero) + (((-clCertI) * (-clCertO))
++      + clCertZero)))))) * ((clCertA * clCertD) + ((clCertZero * clCertH) + (((-clCertF) * clCertK) +
++      (((-clCertG) * clCertM) + (((-clCertH) * clCertZero) + (((-clCertI) * (-clCertO)) + clCertZero))))))) +
++      ((((clCertA * clCertE) + ((clCertZero * clCertI) + (((-clCertF) * clCertL) + (((-clCertG) * clCertN) +
++      (((-clCertH) * clCertO) + (((-clCertI) * clCertZero) + clCertZero)))))) * ((clCertA * clCertE) +
++      ((clCertZero * clCertI) + (((-clCertF) * clCertL) + (((-clCertG) * clCertN) + (((-clCertH) * clCertO) +
++      (((-clCertI) * clCertZero) + clCertZero))))))) + clCertZero)))))) + (((((clCertB * clCertZero) + ((clCertF
++      * (-clCertA)) + ((clCertZero * (-clCertB)) + (((-clCertJ) * (-clCertC)) + (((-clCertK) * (-clCertD)) +
++      (((-clCertL) * (-clCertE)) + clCertZero)))))) * ((clCertB * clCertZero) + ((clCertF * (-clCertA)) +
++      ((clCertZero * (-clCertB)) + (((-clCertJ) * (-clCertC)) + (((-clCertK) * (-clCertD)) + (((-clCertL) *
++      (-clCertE)) + clCertZero))))))) + ((((clCertB * clCertA) + ((clCertF * clCertZero) + ((clCertZero *
++      (-clCertF)) + (((-clCertJ) * (-clCertG)) + (((-clCertK) * (-clCertH)) + (((-clCertL) * (-clCertI)) +
++      clCertZero)))))) * ((clCertB * clCertA) + ((clCertF * clCertZero) + ((clCertZero * (-clCertF)) +
++      (((-clCertJ) * (-clCertG)) + (((-clCertK) * (-clCertH)) + (((-clCertL) * (-clCertI)) + clCertZero))))))) +
++      ((((clCertB * clCertB) + ((clCertF * clCertF) + ((clCertZero * clCertZero) + (((-clCertJ) * (-clCertJ)) +
++      (((-clCertK) * (-clCertK)) + (((-clCertL) * (-clCertL)) + clCertZero)))))) * ((clCertB * clCertB) +
++      ((clCertF * clCertF) + ((clCertZero * clCertZero) + (((-clCertJ) * (-clCertJ)) + (((-clCertK) * (-clCertK))
++      + (((-clCertL) * (-clCertL)) + clCertZero))))))) + ((((clCertB * clCertC) + ((clCertF * clCertG) +
++      ((clCertZero * clCertJ) + (((-clCertJ) * clCertZero) + (((-clCertK) * (-clCertM)) + (((-clCertL) *
++      (-clCertN)) + clCertZero)))))) * ((clCertB * clCertC) + ((clCertF * clCertG) + ((clCertZero * clCertJ) +
++      (((-clCertJ) * clCertZero) + (((-clCertK) * (-clCertM)) + (((-clCertL) * (-clCertN)) + clCertZero))))))) +
++      ((((clCertB * clCertD) + ((clCertF * clCertH) + ((clCertZero * clCertK) + (((-clCertJ) * clCertM) +
++      (((-clCertK) * clCertZero) + (((-clCertL) * (-clCertO)) + clCertZero)))))) * ((clCertB * clCertD) +
++      ((clCertF * clCertH) + ((clCertZero * clCertK) + (((-clCertJ) * clCertM) + (((-clCertK) * clCertZero) +
++      (((-clCertL) * (-clCertO)) + clCertZero))))))) + ((((clCertB * clCertE) + ((clCertF * clCertI) +
++      ((clCertZero * clCertL) + (((-clCertJ) * clCertN) + (((-clCertK) * clCertO) + (((-clCertL) * clCertZero) +
++      clCertZero)))))) * ((clCertB * clCertE) + ((clCertF * clCertI) + ((clCertZero * clCertL) + (((-clCertJ) *
++      clCertN) + (((-clCertK) * clCertO) + (((-clCertL) * clCertZero) + clCertZero))))))) + clCertZero)))))) +
++      (((((clCertC * clCertZero) + ((clCertG * (-clCertA)) + ((clCertJ * (-clCertB)) + ((clCertZero * (-clCertC))
++      + (((-clCertM) * (-clCertD)) + (((-clCertN) * (-clCertE)) + clCertZero)))))) * ((clCertC * clCertZero) +
++      ((clCertG * (-clCertA)) + ((clCertJ * (-clCertB)) + ((clCertZero * (-clCertC)) + (((-clCertM) * (-clCertD))
++      + (((-clCertN) * (-clCertE)) + clCertZero))))))) + ((((clCertC * clCertA) + ((clCertG * clCertZero) +
++      ((clCertJ * (-clCertF)) + ((clCertZero * (-clCertG)) + (((-clCertM) * (-clCertH)) + (((-clCertN) *
++      (-clCertI)) + clCertZero)))))) * ((clCertC * clCertA) + ((clCertG * clCertZero) + ((clCertJ * (-clCertF)) +
++      ((clCertZero * (-clCertG)) + (((-clCertM) * (-clCertH)) + (((-clCertN) * (-clCertI)) + clCertZero))))))) +
++      ((((clCertC * clCertB) + ((clCertG * clCertF) + ((clCertJ * clCertZero) + ((clCertZero * (-clCertJ)) +
++      (((-clCertM) * (-clCertK)) + (((-clCertN) * (-clCertL)) + clCertZero)))))) * ((clCertC * clCertB) +
++      ((clCertG * clCertF) + ((clCertJ * clCertZero) + ((clCertZero * (-clCertJ)) + (((-clCertM) * (-clCertK)) +
++      (((-clCertN) * (-clCertL)) + clCertZero))))))) + ((((clCertC * clCertC) + ((clCertG * clCertG) + ((clCertJ
++      * clCertJ) + ((clCertZero * clCertZero) + (((-clCertM) * (-clCertM)) + (((-clCertN) * (-clCertN)) +
++      clCertZero)))))) * ((clCertC * clCertC) + ((clCertG * clCertG) + ((clCertJ * clCertJ) + ((clCertZero *
++      clCertZero) + (((-clCertM) * (-clCertM)) + (((-clCertN) * (-clCertN)) + clCertZero))))))) + ((((clCertC *
++      clCertD) + ((clCertG * clCertH) + ((clCertJ * clCertK) + ((clCertZero * clCertM) + (((-clCertM) *
++      clCertZero) + (((-clCertN) * (-clCertO)) + clCertZero)))))) * ((clCertC * clCertD) + ((clCertG * clCertH) +
++      ((clCertJ * clCertK) + ((clCertZero * clCertM) + (((-clCertM) * clCertZero) + (((-clCertN) * (-clCertO)) +
++      clCertZero))))))) + ((((clCertC * clCertE) + ((clCertG * clCertI) + ((clCertJ * clCertL) + ((clCertZero *
++      clCertN) + (((-clCertM) * clCertO) + (((-clCertN) * clCertZero) + clCertZero)))))) * ((clCertC * clCertE) +
++      ((clCertG * clCertI) + ((clCertJ * clCertL) + ((clCertZero * clCertN) + (((-clCertM) * clCertO) +
++      (((-clCertN) * clCertZero) + clCertZero))))))) + clCertZero)))))) + (((((clCertD * clCertZero) + ((clCertH
++      * (-clCertA)) + ((clCertK * (-clCertB)) + ((clCertM * (-clCertC)) + ((clCertZero * (-clCertD)) +
++      (((-clCertO) * (-clCertE)) + clCertZero)))))) * ((clCertD * clCertZero) + ((clCertH * (-clCertA)) +
++      ((clCertK * (-clCertB)) + ((clCertM * (-clCertC)) + ((clCertZero * (-clCertD)) + (((-clCertO) * (-clCertE))
++      + clCertZero))))))) + ((((clCertD * clCertA) + ((clCertH * clCertZero) + ((clCertK * (-clCertF)) +
++      ((clCertM * (-clCertG)) + ((clCertZero * (-clCertH)) + (((-clCertO) * (-clCertI)) + clCertZero)))))) *
++      ((clCertD * clCertA) + ((clCertH * clCertZero) + ((clCertK * (-clCertF)) + ((clCertM * (-clCertG)) +
++      ((clCertZero * (-clCertH)) + (((-clCertO) * (-clCertI)) + clCertZero))))))) + ((((clCertD * clCertB) +
++      ((clCertH * clCertF) + ((clCertK * clCertZero) + ((clCertM * (-clCertJ)) + ((clCertZero * (-clCertK)) +
++      (((-clCertO) * (-clCertL)) + clCertZero)))))) * ((clCertD * clCertB) + ((clCertH * clCertF) + ((clCertK *
++      clCertZero) + ((clCertM * (-clCertJ)) + ((clCertZero * (-clCertK)) + (((-clCertO) * (-clCertL)) +
++      clCertZero))))))) + ((((clCertD * clCertC) + ((clCertH * clCertG) + ((clCertK * clCertJ) + ((clCertM *
++      clCertZero) + ((clCertZero * (-clCertM)) + (((-clCertO) * (-clCertN)) + clCertZero)))))) * ((clCertD *
++      clCertC) + ((clCertH * clCertG) + ((clCertK * clCertJ) + ((clCertM * clCertZero) + ((clCertZero *
++      (-clCertM)) + (((-clCertO) * (-clCertN)) + clCertZero))))))) + ((((clCertD * clCertD) + ((clCertH *
++      clCertH) + ((clCertK * clCertK) + ((clCertM * clCertM) + ((clCertZero * clCertZero) + (((-clCertO) *
++      (-clCertO)) + clCertZero)))))) * ((clCertD * clCertD) + ((clCertH * clCertH) + ((clCertK * clCertK) +
++      ((clCertM * clCertM) + ((clCertZero * clCertZero) + (((-clCertO) * (-clCertO)) + clCertZero))))))) +
++      ((((clCertD * clCertE) + ((clCertH * clCertI) + ((clCertK * clCertL) + ((clCertM * clCertN) + ((clCertZero
++      * clCertO) + (((-clCertO) * clCertZero) + clCertZero)))))) * ((clCertD * clCertE) + ((clCertH * clCertI) +
++      ((clCertK * clCertL) + ((clCertM * clCertN) + ((clCertZero * clCertO) + (((-clCertO) * clCertZero) +
++      clCertZero))))))) + clCertZero)))))) + (((((clCertE * clCertZero) + ((clCertI * (-clCertA)) + ((clCertL *
++      (-clCertB)) + ((clCertN * (-clCertC)) + ((clCertO * (-clCertD)) + ((clCertZero * (-clCertE)) +
++      clCertZero)))))) * ((clCertE * clCertZero) + ((clCertI * (-clCertA)) + ((clCertL * (-clCertB)) + ((clCertN
++      * (-clCertC)) + ((clCertO * (-clCertD)) + ((clCertZero * (-clCertE)) + clCertZero))))))) + ((((clCertE *
++      clCertA) + ((clCertI * clCertZero) + ((clCertL * (-clCertF)) + ((clCertN * (-clCertG)) + ((clCertO *
++      (-clCertH)) + ((clCertZero * (-clCertI)) + clCertZero)))))) * ((clCertE * clCertA) + ((clCertI *
++      clCertZero) + ((clCertL * (-clCertF)) + ((clCertN * (-clCertG)) + ((clCertO * (-clCertH)) + ((clCertZero *
++      (-clCertI)) + clCertZero))))))) + ((((clCertE * clCertB) + ((clCertI * clCertF) + ((clCertL * clCertZero) +
++      ((clCertN * (-clCertJ)) + ((clCertO * (-clCertK)) + ((clCertZero * (-clCertL)) + clCertZero)))))) *
++      ((clCertE * clCertB) + ((clCertI * clCertF) + ((clCertL * clCertZero) + ((clCertN * (-clCertJ)) + ((clCertO
++      * (-clCertK)) + ((clCertZero * (-clCertL)) + clCertZero))))))) + ((((clCertE * clCertC) + ((clCertI *
++      clCertG) + ((clCertL * clCertJ) + ((clCertN * clCertZero) + ((clCertO * (-clCertM)) + ((clCertZero *
++      (-clCertN)) + clCertZero)))))) * ((clCertE * clCertC) + ((clCertI * clCertG) + ((clCertL * clCertJ) +
++      ((clCertN * clCertZero) + ((clCertO * (-clCertM)) + ((clCertZero * (-clCertN)) + clCertZero))))))) +
++      ((((clCertE * clCertD) + ((clCertI * clCertH) + ((clCertL * clCertK) + ((clCertN * clCertM) + ((clCertO *
++      clCertZero) + ((clCertZero * (-clCertO)) + clCertZero)))))) * ((clCertE * clCertD) + ((clCertI * clCertH) +
++      ((clCertL * clCertK) + ((clCertN * clCertM) + ((clCertO * clCertZero) + ((clCertZero * (-clCertO)) +
++      clCertZero))))))) + ((((clCertE * clCertE) + ((clCertI * clCertI) + ((clCertL * clCertL) + ((clCertN *
++      clCertN) + ((clCertO * clCertO) + ((clCertZero * clCertZero) + clCertZero)))))) * ((clCertE * clCertE) +
++      ((clCertI * clCertI) + ((clCertL * clCertL) + ((clCertN * clCertN) + ((clCertO * clCertO) + ((clCertZero *
++      clCertZero) + clCertZero))))))) + clCertZero)))))) + clCertZero)))))))) = true from by decide +kernel))
++
++end LocalStar.CNNA27
+diff --git a/PHASE_III/Phase3_0212/ThreeSevenNonsquare.lean b/PHASE_III/Phase3_0212/ThreeSevenNonsquare.lean
+new file mode 100644
+index 0000000..d9a6a8e
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/ThreeSevenNonsquare.lean
+@@ -0,0 +1,95 @@
++import Phase3_0212.NativeRingCertificate
++import LocalStar.FiveNonSquare
++-- CL-27 (claim 5552422826914b14a2b3864e80670f31): accepted candidate ThreeSevenNonsquare.lean, body verbatim, intra-candidate imports renamed to Phase3_0212; integrated as native module Phase3_0212.ThreeSevenNonsquare.
++
++namespace LocalStar.CNNA27
++
++private abbrev clCertOne : PolyId.PE := PolyId.PE.one
++private abbrev clCertA : PolyId.PE := PolyId.PE.var (TreeN.zero)
++private abbrev clCertB : PolyId.PE := PolyId.PE.var (TreeN.succ (TreeN.zero))
++open CSR CRing TField TreeZ LocalStar.FiveSq
++
++
++abbrev threeZ : TreeZ := 𝟙 + 𝟙 + 𝟙
++abbrev sevenZ : TreeZ := fourS 𝟙 + threeZ
++abbrev threeQ : QStar := 𝟙 + 𝟙 + 𝟙
++abbrev sevenQ : QStar := fourS 𝟙 + threeQ
++
++private def pZ (r : TreeZ) : TreeZ := fourS 𝟙 * r + threeZ
++
++private theorem four_middle (x y : TreeZ)
++    (h : fourS 𝟙*x + 𝟙 = fourS 𝟙*y + threeZ) : False := by
++  have he : (𝟙+𝟙 : TreeZ) * ((x+-y)+(x+-y)) = (𝟙+𝟙 : TreeZ)*𝟙 := calc
++    _ = (fourS 𝟙*x + 𝟙) + -(fourS 𝟙*y + 𝟙) := by unfold fourS; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [x, y]) (show PolyId.polyCheck ((clCertOne + clCertOne) * ((clCertA + (-clCertB)) + (clCertA + (-clCertB)))) ((((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertA) + clCertOne) + (-(((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertB) + clCertOne))) = true from by decide +kernel))
++    _ = (fourS 𝟙*y + threeZ) + -(fourS 𝟙*y + 𝟙) := by rw [h]
++    _ = _ := by unfold fourS threeZ; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [y]) (show PolyId.polyCheck ((((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertA) + ((clCertOne + clCertOne) + clCertOne)) + (-(((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertA) + clCertOne))) ((clCertOne + clCertOne) * clCertOne) = true from by decide +kernel))
++  exact z_double_ne_one (x+-y) (TreeZ.mul_left_cancel (by decide) he)
++
++private theorem halve {r m n : TreeZ} (h : m*m = pZ r*(n*n)) :
++    ∃ j k : TreeZ, m=j+j ∧ n=k+k ∧ j*j=pZ r*(k*k) := by
++  obtain ⟨j,hj⟩ := z_parity m
++  obtain ⟨k,hk⟩ := z_parity n
++  rcases hj with hm|hm
++  · rcases hk with hn|hn
++    · refine ⟨j,k,hm,hn,TreeZ.mul_left_cancel fourZ_ne_zero ?_⟩
++      calc
++        _ = m*m := by rw [hm]; unfold fourS; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [j]) (show PolyId.polyCheck ((((clCertOne + clCertOne) + clCertOne) + clCertOne) * (clCertA * clCertA)) ((clCertA + clCertA) * (clCertA + clCertA)) = true from by decide +kernel))
++        _ = pZ r*(n*n) := h
++        _ = _ := by rw [hn]; unfold fourS; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [pZ r, k]) (show PolyId.polyCheck (clCertA * ((clCertB + clCertB) * (clCertB + clCertB))) ((((clCertOne + clCertOne) + clCertOne) + clCertOne) * (clCertA * (clCertB * clCertB))) = true from by decide +kernel))
++    · exfalso
++      have l : m*m = (j*j+j*j)+(j*j+j*j) := by rw [hm]; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [j]) (show PolyId.polyCheck ((clCertA + clCertA) * (clCertA + clCertA)) (((clCertA * clCertA) + (clCertA * clCertA)) + ((clCertA * clCertA) + (clCertA * clCertA))) = true from by decide +kernel))
++      let c := (r+r)*(k+k+𝟙)*(k+k+𝟙) +
++        (k*k+k*k+k+k) + (k*k+k*k+k+k) + (k*k+k*k+k+k) + 𝟙
++      have g : pZ r*(n*n) = c+c+𝟙 := by rw [hn]; unfold pZ fourS c threeZ; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [r, k]) (show PolyId.polyCheck ((((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertA) + ((clCertOne + clCertOne) + clCertOne)) * (((clCertB + clCertB) + clCertOne) * ((clCertB + clCertB) + clCertOne))) (((((((((clCertA + clCertA) * ((clCertB + clCertB) + clCertOne)) * ((clCertB + clCertB) + clCertOne)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + clCertOne) + (((((((clCertA + clCertA) * ((clCertB + clCertB) + clCertOne)) * ((clCertB + clCertB) + clCertOne)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + ((((clCertB * clCertB) + (clCertB * clCertB)) + clCertB) + clCertB)) + clCertOne)) + clCertOne) = true from by decide +kernel))
++      exact z_even_ne_odd _ _ (l.symm.trans (h.trans g))
++  · rcases hk with hn|hn
++    · exfalso
++      let c := pZ r*(k*k+k*k)
++      have g : pZ r*(n*n) = c+c := by rw [hn]; unfold c; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [pZ r, k]) (show PolyId.polyCheck (clCertA * ((clCertB + clCertB) * (clCertB + clCertB))) ((clCertA * ((clCertB * clCertB) + (clCertB * clCertB))) + (clCertA * ((clCertB * clCertB) + (clCertB * clCertB)))) = true from by decide +kernel))
++      exact z_even_ne_odd _ _ (g.symm.trans (h.symm.trans (by rw [hm]; exact id_d5 j k)))
++    · exfalso
++      apply four_middle (j*j+j) (r*(n*n)+(k*k+k)+(k*k+k)+(k*k+k))
++      calc
++        _ = m*m := by rw [hm]; unfold fourS; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [j]) (show PolyId.polyCheck (((((clCertOne + clCertOne) + clCertOne) + clCertOne) * ((clCertA * clCertA) + clCertA)) + clCertOne) (((clCertA + clCertA) + clCertOne) * ((clCertA + clCertA) + clCertOne)) = true from by decide +kernel))
++        _ = pZ r*(n*n) := h
++        _ = _ := by rw [hn]; unfold pZ fourS threeZ; exact (PolyId.polyCheck_sound (ρ := PolyId.lookup [r, k]) (show PolyId.polyCheck ((((((clCertOne + clCertOne) + clCertOne) + clCertOne) * clCertA) + ((clCertOne + clCertOne) + clCertOne)) * (((clCertB + clCertB) + clCertOne) * ((clCertB + clCertB) + clCertOne))) (((((clCertOne + clCertOne) + clCertOne) + clCertOne) * ((((clCertA * (((clCertB + clCertB) + clCertOne) * ((clCertB + clCertB) + clCertOne))) + ((clCertB * clCertB) + clCertB)) + ((clCertB * clCertB) + clCertB)) + ((clCertB * clCertB) + clCertB))) + ((clCertOne + clCertOne) + clCertOne)) = true from by decide +kernel))
++
++private theorem zeroBound (r : TreeZ) : ∀ (N : TreeN) (m n : TreeZ),
++    TreeN.PathLT (absN n) N → m*m = pZ r*(n*n) → n = 𝟘
++  | [], _, _, hN, _ => absurd hN (TreeN.not_lt_zero _)
++  | c :: N, m, n, hN, h => by
++    cases c
++    obtain ⟨j,k,_,hn,h'⟩ := halve h
++    match TreeZ.decEq k 𝟘 with
++    | isTrue e => rw [hn,e,add_zero]
++    | isFalse ne =>
++      exfalso
++      have hl : TreeN.PathLT (absN k) (absN n) := by
++        rw [hn,absN_double]
++        exact TreeN.lt_add_of_pos (absN_pos ne)
++      exact ne (zeroBound r N j k (TreeN.lt_of_lt_of_le hl (TreeN.le_of_lt_succ hN)) h')
++
++private theorem ofZ_nonsquare (r : TreeZ) (x : QStar) :
++    x*x ≠ TreeQ.ofZ (α := ChildOmega) (pZ r) := by
++  intro hx
++  obtain ⟨f,hf⟩ := TreeQ.exists_ofF x
++  have hD := TreeQ.ofZ_den_mul_ofF (α := ChildOmega) f
++  rw [← hf] at hD
++  have e : TreeQ.ofZ (α := ChildOmega) (f.num*f.num) =
++      TreeQ.ofZ (α := ChildOmega) (pZ r*(ofN f.den*ofN f.den)) := by
++    rw [TreeQ.ofZ_mul,TreeQ.ofZ_mul,TreeQ.ofZ_mul,← hD,id_q1,hx,mul_comm]
++  exact ofN_ne_zero f.pos (zeroBound r (TreeN.succ (absN (ofN f.den))) f.num (ofN f.den)
++    (TreeN.lt_succ_self _) (TreeQ.ofZ_injective e))
++
++theorem three_not_square (x : QStar) : x*x ≠ threeQ := by
++  have h := ofZ_nonsquare 𝟘 x
++  unfold pZ threeZ at h
++  rw [mul_zero,zero_add,TreeQ.ofZ_add,TreeQ.ofZ_add,TreeQ.ofZ_one] at h
++  exact h
++
++theorem seven_not_square (x : QStar) : x*x ≠ sevenQ := by
++  have h := ofZ_nonsquare 𝟙 x
++  unfold pZ threeZ fourS at h
++  simp only [mul_one,TreeQ.ofZ_add,TreeQ.ofZ_one] at h
++  exact h
++end LocalStar.CNNA27
+-- 
+2.43.0
+
