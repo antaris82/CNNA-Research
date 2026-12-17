@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# Owner-host run, batch 4 (CNNA-Research), prepared by Claude.
+#  (A) Owner replay of the new comparison candidate CL-30 on main; publish the replay evidence
+#      (queue line + knowledge/owner_replays/CL-30) with the FULL local gate and the exact lease
+#      (WORKFLOW_VALIDATION.md, tier "host evidence"). Stops before pushing if anything fails.
+#  (B) Integration build of batch 4 at the exact integration commit 567ced3
+#      (11 native modules in Phase3_0212 + 82 comparison modules under Bridge/), and an axiom dump
+#      of EVERY constant of the 93 modules (internal/private included, flagged).
+# Run from the root of ~/Workspace/Lean/cnna-checkout:   bash BATCH4_OWNER_RUN.sh
+# Writes ~/batch4_integration_logs.tar.gz (send it to Claude) and returns to main.
+set -u
+REPO="$(pwd)"
+OUTD="$HOME/batch4_integration_logs"; rm -rf "$OUTD"; mkdir -p "$OUTD"
+echo "== (A) owner replay CL-30"
+git checkout -q main && git pull -q --ff-only || { echo "main not up to date or dirty"; exit 1; }
+BASE=$(git rev-parse HEAD)
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tracked changes present; stop"; exit 1; }
+grep -q "^CL-30	" tools/owner/comparison_queue.tsv || printf 'CL-30\tcandidates/CL-30/45b0e1ad967b41149c649f31aef3f1dc\t0916769d802883153b12953dacde1fa3b908a983d1077e0140f996920e0dee0b\n' >> tools/owner/comparison_queue.tsv
+bash tools/owner/replay_comparison.sh CL-30 | tee "$OUTD/A1_replay_CL30.log"
+if grep -q "RESULT CL-30 PASS" "$OUTD/A1_replay_CL30.log"; then
+  git add tools/owner/comparison_queue.tsv knowledge/owner_replays/CL-30
+  git commit -q -m "Owner replay CL-30 (queue entry and evidence)"
+  TARGET=$(git rev-parse HEAD)
+  G=$(mktemp -d)
+  ( set -o pipefail
+    git clone -q https://github.com/antaris82/CNNA-Research.git "$G/c" && cd "$G/c" && git fetch -q "$REPO" main \
+    && git checkout -q --detach "$TARGET" \
+    && env -u PYTHONPATH -u PYTHONSTARTUP python3 -E -s -B knowledge/validate_publication.py --base "$BASE" --target "$TARGET" ) > "$OUTD/A2_gate.log" 2>&1
+  RC=$?
+  echo "gate rc=$RC"; tail -1 "$OUTD/A2_gate.log" | cut -c1-160
+  if [ $RC -eq 0 ] && grep -q '"status": "STATIC_PASS_ONLY"' "$OUTD/A2_gate.log" && grep -q "\"target\": \"$TARGET\"" "$OUTD/A2_gate.log" \
+     && [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE" ] && git merge-base --is-ancestor "$BASE" "$TARGET"; then
+    git push --force-with-lease=refs/heads/main:"$BASE" origin "$TARGET":refs/heads/main 2>&1 | tee "$OUTD/A3_push.log"
+    echo "remote main now: $(git ls-remote origin refs/heads/main | cut -f1)" | tee -a "$OUTD/A3_push.log"
+  else
+    echo "NOT PUBLISHED: gate failed or main moved. Commit $TARGET stays local; tell Claude." | tee "$OUTD/A3_push.log"
+  fi
+  rm -rf "$G"
+else
+  echo "CL-30 replay did not PASS; nothing committed." | tee "$OUTD/A3_push.log"
+  git checkout -q -- tools/owner/comparison_queue.tsv
+fi
+echo "== (B) integration build of batch 4"
+EXPECT=567ced3429e407f72d0872d00eef64ec9cca92be
+{ git fetch -q origin integration/batch-4 && git checkout -q --detach $EXPECT
+  echo "HEAD=$(git rev-parse HEAD) expected=$EXPECT"; echo "porcelain:"; git status --porcelain --untracked-files=no | head -5
+  lean --version; lake --version; } > "$OUTD/00_checkout.log" 2>&1
+( lake build +Phase3_0002.Approximation +Phase3_0007.ChainCoordinates +Phase3_0024.UnitSign +Phase3_0054.GlobalProjectorMap +Phase3_0099.RankFamilyBridge +Phase3_0100.GlobalCommutant +Phase3_0100.RankBlockSpan +Phase3_0104.BinaryAtoms +Phase3_0105.Trace +Phase3_0117.WordBudget +Phase3_0126.SpinChartTransport +Phase3_0133.DarkWords +Phase3_0152.PrimitiveWordEval +Phase3_0152.PrimitiveWordSupport +Phase3_0153.CrossingResidual +Phase3_0172.GenesisLateralNamed +Phase3_0172.GenesisLateralNormObstruction +Phase3_0173.GenesisLateralCaptureLaws +Phase3_0196.GenesisDRPWordDistance +Phase3_0201.FoilR249SiblingRotations +Phase3_0212.CL104Outlet +Phase3_0212.CompletedBranchingRelations +RESEARCH_R249_GENERAL_BLOCKS.R249C_PathProjectors +RESEARCH_R249_GENERAL_BLOCKS.R249_BlockDensity +RESEARCH_R251_GEOMETRIC_CLASSIFICATION.R251_SectorGeometry +RESEARCH_R252_GENERAL_COMPLEX_SUPPORT.R252_RebaseSupport +Rootless_Ends.H1e5dBackwardForwardSeparation +Rootless_Global.G398LevelHaarForm +Rootless_Global.G463BinaryHaarSeries +Rootless_Global.G465StrictHaarOperatorDomain +Rootless_Global.G492RealSectorFluxLimit +Rootless_Global.G547HaarCompletionEmbedding +Rootless_Global.G548HaarCompletionDiagonal +Rootless_Global.G552HaarCompletionProjectionLaws +Rootless_Global.G556HaarCompletionProjectionGeometry +Rootless_Global.G593HaarFiniteEdgeProjection +Rootless_Global.G713HaarDepthResistanceNormalization +Rootless_Global.G723HaarJumpGradientGeometry +Rootless_Global.G730HaarWordRotationObstruction +Phase3_0212.CR19b74Algebra +Phase3_0212.CL41Native +Phase3_0212.CL57Native +Phase3_0212.CR19b74ConstantRead +Phase3_0212.CR19b74CutQuotient +Phase3_0212.CR19b74FiniteRankRoute +Phase3_0212.CR19b74LateralNonfinite +Phase3_0212.CR19b74OutletNonfinite +Phase3_0212.CR19b74SameArityTail +Phase3_0212.CR19b74TailBand +Phase3_0212.CR19b74WordParity; echo "exit=$?" ) > "$OUTD/01_native_build.log" 2>&1
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+( lake exe cache get; echo "exit=$?" ) > "$OUTD/02_mathlib_cache.log" 2>&1
+( lake build +Bridge.WordApproximation.ActualBank +Bridge.ReflectionNoWord.ActualBlockPivot +Bridge.HeightKMS.ActualCanonical +Bridge.WordApproximation.ActualCoreComplete +Bridge.HeightKMS.ActualHeight +Bridge.ReflectionNoWord.ActualOrientationCore +Bridge.ReflectionNoWord.ActualOrientationObstruction +Bridge.WordApproximation.ActualPrimitiveWords +Bridge.ReflectionNoWord.ActualShallowRank +Bridge.WordApproximation.AmbientIsometry +Bridge.SectorHeat.BoundaryHeat +Bridge.SectorHeat.BoundaryHeatNative +Bridge.SectorHeat.BoundaryHeatOperator +Bridge.SectorHeat.BoundaryHeatWitness +Bridge.ReflectionNoWord.CL104RankReflectionNoWord +Bridge.CoMovingAtlas.CL41Atlas +Bridge.CoMovingAtlas.CL41Binding +Bridge.RootBlock.CL56Actual +Bridge.RootBlock.CL56Circle +Bridge.RootBlock.CL56Classify +Bridge.RootBlock.CL56Gram +Bridge.RootBlock.CL56NativeCases +Bridge.RootBlock.CL56Orientation +Bridge.RootBlock.CL56RootBlock +Bridge.RootBlock.CL56Small +Bridge.RootBlock.CL56Three +Bridge.JointTorus.CL57Bridge +Bridge.JointTorus.CL57Joint +Bridge.JointTorus.CL57Scalar +Bridge.JointTorus.CL57Torus +Bridge.WordApproximation.CalibratedGainResolution +Bridge.HeightKMS.CanonicalMoments +Bridge.ReflectionNoWord.CommonFrontier +Bridge.CompactIdeal.CompactOrbit +Bridge.CompactIdeal.CompactQuotient +Bridge.CompactIdeal.CompactRepresentations +Bridge.CompactIdeal.CompactTransport +Bridge.OscillatorAccess.ContinuumAccess +Bridge.WordApproximation.ExactGainCountable +Bridge.ReflectionNoWord.FiniteCoreDet +Bridge.ReflectionNoWord.FiniteFrontier +Bridge.HeightKMS.FiniteMoment +Bridge.ReflectionNoWord.FiniteOrientation +Bridge.ReflectionNoWord.FrontierProduct +Bridge.HeightKMS.HeightKMS +Bridge.ReflectionNoWord.InvariantSpan +Bridge.HeightKMS.KMSCutBound +Bridge.WordApproximation.MultiCross +Bridge.CompactIdeal.OmegaCompactClosure +Bridge.EdgeCStar.OmegaEdgeBinaryDiagonal +Bridge.EdgeCStar.OmegaEdgeCStarCore +Bridge.EdgeCStar.OmegaEdgeComplex +Bridge.EdgeCStar.OmegaEdgeRealCarrier +Bridge.EdgeCStar.OmegaEdgeRealOnto +Bridge.EdgeCStar.OmegaEdgeRealOperators +Bridge.EdgeCStar.OmegaEdgeRealRank +Bridge.InvariantState.OmegaEscapingEdges +Bridge.InvariantState.OmegaInvariantState +Bridge.InvariantState.OmegaNormalCriterion +Bridge.InvariantState.OmegaNormalObstruction +Bridge.WordApproximation.OptimalWordApprox +Bridge.WordApproximation.PrimitiveGap +Bridge.ReflectionNoWord.RebasedFrontier +Bridge.SectorHeat.SectorAssociatedForm +Bridge.SectorHeat.SectorAverages +Bridge.SectorHeat.SectorBinaryWitness +Bridge.SectorHeat.SectorCylinders +Bridge.SectorHeat.SectorFiniteGraph +Bridge.SectorHeat.SectorForm +Bridge.SectorHeat.SectorGenerator +Bridge.SectorHeat.SectorHeat +Bridge.SectorHeat.SectorHeatGenerator +Bridge.SectorHeat.SectorMeasure +Bridge.SectorHeat.SectorNative +Bridge.SectorHeat.SectorNativeTower +Bridge.SectorHeat.SectorSpectrum +Bridge.SectorHeat.SectorVariance +Bridge.ReflectionNoWord.ShallowDimension +Bridge.ReflectionNoWord.ShallowParitySum +Bridge.ReflectionNoWord.TailParity +Bridge.ReflectionNoWord.TailSignBands +Bridge.WordApproximation.WeakCross; echo "exit=$?" ) > "$OUTD/03_bridge_integration_build.log" 2>&1
+P="$(mktemp -d)/AxiomDump.lean"
+cat > "$P" <<'LEAN'
+import Lean
+import Phase3_0212.CR19b74Algebra
+import Phase3_0212.CL41Native
+import Phase3_0212.CL57Native
+import Phase3_0212.CR19b74ConstantRead
+import Phase3_0212.CR19b74CutQuotient
+import Phase3_0212.CR19b74FiniteRankRoute
+import Phase3_0212.CR19b74LateralNonfinite
+import Phase3_0212.CR19b74OutletNonfinite
+import Phase3_0212.CR19b74SameArityTail
+import Phase3_0212.CR19b74TailBand
+import Phase3_0212.CR19b74WordParity
+import Bridge.WordApproximation.ActualBank
+import Bridge.ReflectionNoWord.ActualBlockPivot
+import Bridge.HeightKMS.ActualCanonical
+import Bridge.WordApproximation.ActualCoreComplete
+import Bridge.HeightKMS.ActualHeight
+import Bridge.ReflectionNoWord.ActualOrientationCore
+import Bridge.ReflectionNoWord.ActualOrientationObstruction
+import Bridge.WordApproximation.ActualPrimitiveWords
+import Bridge.ReflectionNoWord.ActualShallowRank
+import Bridge.WordApproximation.AmbientIsometry
+import Bridge.SectorHeat.BoundaryHeat
+import Bridge.SectorHeat.BoundaryHeatNative
+import Bridge.SectorHeat.BoundaryHeatOperator
+import Bridge.SectorHeat.BoundaryHeatWitness
+import Bridge.ReflectionNoWord.CL104RankReflectionNoWord
+import Bridge.CoMovingAtlas.CL41Atlas
+import Bridge.CoMovingAtlas.CL41Binding
+import Bridge.RootBlock.CL56Actual
+import Bridge.RootBlock.CL56Circle
+import Bridge.RootBlock.CL56Classify
+import Bridge.RootBlock.CL56Gram
+import Bridge.RootBlock.CL56NativeCases
+import Bridge.RootBlock.CL56Orientation
+import Bridge.RootBlock.CL56RootBlock
+import Bridge.RootBlock.CL56Small
+import Bridge.RootBlock.CL56Three
+import Bridge.JointTorus.CL57Bridge
+import Bridge.JointTorus.CL57Joint
+import Bridge.JointTorus.CL57Scalar
+import Bridge.JointTorus.CL57Torus
+import Bridge.WordApproximation.CalibratedGainResolution
+import Bridge.HeightKMS.CanonicalMoments
+import Bridge.ReflectionNoWord.CommonFrontier
+import Bridge.CompactIdeal.CompactOrbit
+import Bridge.CompactIdeal.CompactQuotient
+import Bridge.CompactIdeal.CompactRepresentations
+import Bridge.CompactIdeal.CompactTransport
+import Bridge.OscillatorAccess.ContinuumAccess
+import Bridge.WordApproximation.ExactGainCountable
+import Bridge.ReflectionNoWord.FiniteCoreDet
+import Bridge.ReflectionNoWord.FiniteFrontier
+import Bridge.HeightKMS.FiniteMoment
+import Bridge.ReflectionNoWord.FiniteOrientation
+import Bridge.ReflectionNoWord.FrontierProduct
+import Bridge.HeightKMS.HeightKMS
+import Bridge.ReflectionNoWord.InvariantSpan
+import Bridge.HeightKMS.KMSCutBound
+import Bridge.WordApproximation.MultiCross
+import Bridge.CompactIdeal.OmegaCompactClosure
+import Bridge.EdgeCStar.OmegaEdgeBinaryDiagonal
+import Bridge.EdgeCStar.OmegaEdgeCStarCore
+import Bridge.EdgeCStar.OmegaEdgeComplex
+import Bridge.EdgeCStar.OmegaEdgeRealCarrier
+import Bridge.EdgeCStar.OmegaEdgeRealOnto
+import Bridge.EdgeCStar.OmegaEdgeRealOperators
+import Bridge.EdgeCStar.OmegaEdgeRealRank
+import Bridge.InvariantState.OmegaEscapingEdges
+import Bridge.InvariantState.OmegaInvariantState
+import Bridge.InvariantState.OmegaNormalCriterion
+import Bridge.InvariantState.OmegaNormalObstruction
+import Bridge.WordApproximation.OptimalWordApprox
+import Bridge.WordApproximation.PrimitiveGap
+import Bridge.ReflectionNoWord.RebasedFrontier
+import Bridge.SectorHeat.SectorAssociatedForm
+import Bridge.SectorHeat.SectorAverages
+import Bridge.SectorHeat.SectorBinaryWitness
+import Bridge.SectorHeat.SectorCylinders
+import Bridge.SectorHeat.SectorFiniteGraph
+import Bridge.SectorHeat.SectorForm
+import Bridge.SectorHeat.SectorGenerator
+import Bridge.SectorHeat.SectorHeat
+import Bridge.SectorHeat.SectorHeatGenerator
+import Bridge.SectorHeat.SectorMeasure
+import Bridge.SectorHeat.SectorNative
+import Bridge.SectorHeat.SectorNativeTower
+import Bridge.SectorHeat.SectorSpectrum
+import Bridge.SectorHeat.SectorVariance
+import Bridge.ReflectionNoWord.ShallowDimension
+import Bridge.ReflectionNoWord.ShallowParitySum
+import Bridge.ReflectionNoWord.TailParity
+import Bridge.ReflectionNoWord.TailSignBands
+import Bridge.WordApproximation.WeakCross
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Phase3_0212.CR19b74Algebra, `Phase3_0212.CL41Native, `Phase3_0212.CL57Native, `Phase3_0212.CR19b74ConstantRead, `Phase3_0212.CR19b74CutQuotient, `Phase3_0212.CR19b74FiniteRankRoute, `Phase3_0212.CR19b74LateralNonfinite, `Phase3_0212.CR19b74OutletNonfinite, `Phase3_0212.CR19b74SameArityTail, `Phase3_0212.CR19b74TailBand, `Phase3_0212.CR19b74WordParity, `Bridge.WordApproximation.ActualBank, `Bridge.ReflectionNoWord.ActualBlockPivot, `Bridge.HeightKMS.ActualCanonical, `Bridge.WordApproximation.ActualCoreComplete, `Bridge.HeightKMS.ActualHeight, `Bridge.ReflectionNoWord.ActualOrientationCore, `Bridge.ReflectionNoWord.ActualOrientationObstruction, `Bridge.WordApproximation.ActualPrimitiveWords, `Bridge.ReflectionNoWord.ActualShallowRank, `Bridge.WordApproximation.AmbientIsometry, `Bridge.SectorHeat.BoundaryHeat, `Bridge.SectorHeat.BoundaryHeatNative, `Bridge.SectorHeat.BoundaryHeatOperator, `Bridge.SectorHeat.BoundaryHeatWitness, `Bridge.ReflectionNoWord.CL104RankReflectionNoWord, `Bridge.CoMovingAtlas.CL41Atlas, `Bridge.CoMovingAtlas.CL41Binding, `Bridge.RootBlock.CL56Actual, `Bridge.RootBlock.CL56Circle, `Bridge.RootBlock.CL56Classify, `Bridge.RootBlock.CL56Gram, `Bridge.RootBlock.CL56NativeCases, `Bridge.RootBlock.CL56Orientation, `Bridge.RootBlock.CL56RootBlock, `Bridge.RootBlock.CL56Small, `Bridge.RootBlock.CL56Three, `Bridge.JointTorus.CL57Bridge, `Bridge.JointTorus.CL57Joint, `Bridge.JointTorus.CL57Scalar, `Bridge.JointTorus.CL57Torus, `Bridge.WordApproximation.CalibratedGainResolution, `Bridge.HeightKMS.CanonicalMoments, `Bridge.ReflectionNoWord.CommonFrontier, `Bridge.CompactIdeal.CompactOrbit, `Bridge.CompactIdeal.CompactQuotient, `Bridge.CompactIdeal.CompactRepresentations, `Bridge.CompactIdeal.CompactTransport, `Bridge.OscillatorAccess.ContinuumAccess, `Bridge.WordApproximation.ExactGainCountable, `Bridge.ReflectionNoWord.FiniteCoreDet, `Bridge.ReflectionNoWord.FiniteFrontier, `Bridge.HeightKMS.FiniteMoment, `Bridge.ReflectionNoWord.FiniteOrientation, `Bridge.ReflectionNoWord.FrontierProduct, `Bridge.HeightKMS.HeightKMS, `Bridge.ReflectionNoWord.InvariantSpan, `Bridge.HeightKMS.KMSCutBound, `Bridge.WordApproximation.MultiCross, `Bridge.CompactIdeal.OmegaCompactClosure, `Bridge.EdgeCStar.OmegaEdgeBinaryDiagonal, `Bridge.EdgeCStar.OmegaEdgeCStarCore, `Bridge.EdgeCStar.OmegaEdgeComplex, `Bridge.EdgeCStar.OmegaEdgeRealCarrier, `Bridge.EdgeCStar.OmegaEdgeRealOnto, `Bridge.EdgeCStar.OmegaEdgeRealOperators, `Bridge.EdgeCStar.OmegaEdgeRealRank, `Bridge.InvariantState.OmegaEscapingEdges, `Bridge.InvariantState.OmegaInvariantState, `Bridge.InvariantState.OmegaNormalCriterion, `Bridge.InvariantState.OmegaNormalObstruction, `Bridge.WordApproximation.OptimalWordApprox, `Bridge.WordApproximation.PrimitiveGap, `Bridge.ReflectionNoWord.RebasedFrontier, `Bridge.SectorHeat.SectorAssociatedForm, `Bridge.SectorHeat.SectorAverages, `Bridge.SectorHeat.SectorBinaryWitness, `Bridge.SectorHeat.SectorCylinders, `Bridge.SectorHeat.SectorFiniteGraph, `Bridge.SectorHeat.SectorForm, `Bridge.SectorHeat.SectorGenerator, `Bridge.SectorHeat.SectorHeat, `Bridge.SectorHeat.SectorHeatGenerator, `Bridge.SectorHeat.SectorMeasure, `Bridge.SectorHeat.SectorNative, `Bridge.SectorHeat.SectorNativeTower, `Bridge.SectorHeat.SectorSpectrum, `Bridge.SectorHeat.SectorVariance, `Bridge.ReflectionNoWord.ShallowDimension, `Bridge.ReflectionNoWord.ShallowParitySum, `Bridge.ReflectionNoWord.TailParity, `Bridge.ReflectionNoWord.TailSignBands, `Bridge.WordApproximation.WeakCross]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{n.isInternal}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
+LEAN
+cp "$P" "$OUTD/AxiomDump.lean.txt"
+( lake env lean "$P"; echo "exit=$?" ) > "$OUTD/04_axiom_dump.log" 2>&1
+cd "$REPO"
+( git ls-tree -r HEAD --name-only | grep -E '^CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/(CoMovingAtlas|CompactIdeal|EdgeCStar|HeightKMS|InvariantState|JointTorus|OscillatorAccess|ReflectionNoWord|RootBlock|SectorHeat|WordApproximation)/|^PHASE_III/Phase3_0212/(CL41Native|CL57Native|CR19b74)' | xargs sha256sum ) > "$OUTD/05_source_hashes.txt"
+git checkout -q main 2>/dev/null || true
+tar -czf "$HOME/batch4_integration_logs.tar.gz" -C "$HOME" batch4_integration_logs
+echo "Fertig. Bitte ~/batch4_integration_logs.tar.gz an Claude schicken."
+grep -h "exit=" "$OUTD"/0*.log
+grep -h "^COUNT" "$OUTD/04_axiom_dump.log"
