@@ -1163,6 +1163,15 @@ import Phase3_0212.CriticalShellMoment
 import Phase3_0212.TripodIsospectral
 import Phase3_0212.CR1aefTrace
 import Phase3_0212.PhaseInstrument
+import Phase3_0212.NativeRingCertificate
+import Phase3_0212.NativeCompositionCore
+import Phase3_0212.NativeActualCarrier
+import Phase3_0212.NativeSixPfaffian
+import Phase3_0212.NativeHadamardBridge
+import Phase3_0212.ThreeSevenNonsquare
+import Phase3_0212.NativeFourObstruction
+import Phase3_0212.NativeSixObstruction
+import Phase3_0212.NativeCompositionObstruction
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3734,7 +3743,16 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.CriticalShellMoment,
   `Phase3_0212.TripodIsospectral,
   `Phase3_0212.CR1aefTrace,
-  `Phase3_0212.PhaseInstrument
+  `Phase3_0212.PhaseInstrument,
+  `Phase3_0212.NativeRingCertificate,
+  `Phase3_0212.NativeCompositionCore,
+  `Phase3_0212.NativeActualCarrier,
+  `Phase3_0212.NativeSixPfaffian,
+  `Phase3_0212.NativeHadamardBridge,
+  `Phase3_0212.ThreeSevenNonsquare,
+  `Phase3_0212.NativeFourObstruction,
+  `Phase3_0212.NativeSixObstruction,
+  `Phase3_0212.NativeCompositionObstruction
 ]
 
 def exportKindOf : ConstantInfo → String
