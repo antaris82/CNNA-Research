@@ -1183,6 +1183,40 @@ import Phase3_0212.CR19b74OutletNonfinite
 import Phase3_0212.CR19b74SameArityTail
 import Phase3_0212.CR19b74TailBand
 import Phase3_0212.CR19b74WordParity
+import Phase3_0212.C102Split
+import Phase3_0212.C102Pad
+import Phase3_0212.C103Gram
+import Phase3_0212.C103Frame
+import Phase3_0212.C103Ledger
+import Phase3_0212.C105Scan
+import Phase3_0212.C105Budget
+import Phase3_0212.C105Deficit
+import Phase3_0212.C105Obstruction
+import Phase3_0212.C99Core
+import Phase3_0212.C99Carrier
+import Phase3_0213.CL100Powers
+import Phase3_0213.CL100Selection
+import Phase3_0212.CL106Phase
+import Phase3_0212.CL106Covariance
+import Phase3_0212.CL110Flux
+import Phase3_0212.CL110Dipole
+import Phase3_0212.CL110Variance
+import Phase3_0212.CL112Hull
+import Phase3_0212.CL112Channel
+import Phase3_0215.CL113Update
+import Phase3_0215.CL113Inverse
+import Phase3_0215.CL113Leverage
+import Phase3_0215.CL113Metric
+import Phase3_0215.CL113FullEdge
+import Phase3_0215.CL113Quartet
+import Phase3_0215.CL113Matrix
+import Phase3_0214.CL111Pulled
+import Phase3_0214.CL111Comparison
+import Phase3_0212.CL114Ritz
+import Phase3_0212.CL114Filter
+import Phase3_0212.CR7656Necessity
+import Phase3_0216.CRf579Sharp
+import Phase3_0212.CL101Spectral
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3774,7 +3808,41 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.CR19b74OutletNonfinite,
   `Phase3_0212.CR19b74SameArityTail,
   `Phase3_0212.CR19b74TailBand,
-  `Phase3_0212.CR19b74WordParity
+  `Phase3_0212.CR19b74WordParity,
+  `Phase3_0212.C102Split,
+  `Phase3_0212.C102Pad,
+  `Phase3_0212.C103Gram,
+  `Phase3_0212.C103Frame,
+  `Phase3_0212.C103Ledger,
+  `Phase3_0212.C105Scan,
+  `Phase3_0212.C105Budget,
+  `Phase3_0212.C105Deficit,
+  `Phase3_0212.C105Obstruction,
+  `Phase3_0212.C99Core,
+  `Phase3_0212.C99Carrier,
+  `Phase3_0213.CL100Powers,
+  `Phase3_0213.CL100Selection,
+  `Phase3_0212.CL106Phase,
+  `Phase3_0212.CL106Covariance,
+  `Phase3_0212.CL110Flux,
+  `Phase3_0212.CL110Dipole,
+  `Phase3_0212.CL110Variance,
+  `Phase3_0212.CL112Hull,
+  `Phase3_0212.CL112Channel,
+  `Phase3_0215.CL113Update,
+  `Phase3_0215.CL113Inverse,
+  `Phase3_0215.CL113Leverage,
+  `Phase3_0215.CL113Metric,
+  `Phase3_0215.CL113FullEdge,
+  `Phase3_0215.CL113Quartet,
+  `Phase3_0215.CL113Matrix,
+  `Phase3_0214.CL111Pulled,
+  `Phase3_0214.CL111Comparison,
+  `Phase3_0212.CL114Ritz,
+  `Phase3_0212.CL114Filter,
+  `Phase3_0212.CR7656Necessity,
+  `Phase3_0216.CRf579Sharp,
+  `Phase3_0212.CL101Spectral
 ]
 
 def exportKindOf : ConstantInfo → String
