@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Owner-host run, batch 6 (CNNA-Research), prepared by Claude. No publication, no push.
+# Integration build at the exact commit 02504bb of branch integration/batch-6:
+#   native: Phase3_0212.CL95ActualSiblingList (CR-524 adoption), CL30NativeFactorization, CL107Window, CL107Actual, CL108
+#   comparison: Bridge.SiblingBeat.ActualSiblingList (now a pure import of the native module) and
+#               Bridge.SelectedFactorization.CanonicalState (CL-30)
+# plus an axiom dump of EVERY constant of these 7 modules (internal ones flagged) in one environment that imports
+# both the native module and the Bridge re-export (= joint-import check).
+# Run from the root of ~/Workspace/Lean/cnna-checkout:   bash BATCH6_OWNER_RUN.sh
+# Writes ~/batch6_integration_logs.tar.gz (send it to Claude) and returns to main.
+set -u
+REPO="$(pwd)"; EXPECT=02504bb33e568c95c3ab5b3dcc7f08e4bef1639e
+OUTD="$HOME/batch6_integration_logs"; rm -rf "$OUTD"; mkdir -p "$OUTD"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tracked changes in checkout; stop"; exit 1; }
+{ git fetch -q origin integration/batch-6 && git checkout -q --detach $EXPECT
+  echo "HEAD=$(git rev-parse HEAD) expected=$EXPECT"; lean --version; lake --version; } > "$OUTD/00_checkout.log" 2>&1
+[ "$(git rev-parse HEAD)" = "$EXPECT" ] || { echo "checkout failed, see $OUTD/00_checkout.log"; exit 1; }
+( lake build +Phase3_0212.CL95ActualSiblingList +Phase3_0212.CL30NativeFactorization +Phase3_0212.CL107Window +Phase3_0212.CL107Actual +Phase3_0212.CL108; echo "exit=$?" ) > "$OUTD/01_native_build.log" 2>&1
+cd CONTINUUM_RESEARCH/MATHLIB_BRIDGE
+( lake exe cache get; echo "exit=$?" ) > "$OUTD/02_mathlib_cache.log" 2>&1
+( lake build +Bridge.SiblingBeat.ActualSiblingList +Bridge.SelectedFactorization.CanonicalState; echo "exit=$?" ) > "$OUTD/03_bridge_integration_build.log" 2>&1
+P="$(mktemp -d)/AxiomDump.lean"
+cat > "$P" <<'LEAN'
+import Lean
+import Phase3_0212.CL95ActualSiblingList
+import Phase3_0212.CL30NativeFactorization
+import Phase3_0212.CL107Window
+import Phase3_0212.CL107Actual
+import Phase3_0212.CL108
+import Bridge.SiblingBeat.ActualSiblingList
+import Bridge.SelectedFactorization.CanonicalState
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mods : Array Name := #[`Phase3_0212.CL95ActualSiblingList, `Phase3_0212.CL30NativeFactorization,
+    `Phase3_0212.CL107Window, `Phase3_0212.CL107Actual, `Phase3_0212.CL108,
+    `Bridge.SiblingBeat.ActualSiblingList, `Bridge.SelectedFactorization.CanonicalState]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if mods.contains m then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{n.isInternal}\t{axs.toList}"
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
+LEAN
+cp "$P" "$OUTD/AxiomDump.lean.txt"
+( lake env lean "$P"; echo "exit=$?" ) > "$OUTD/04_axiom_dump.log" 2>&1
+cd "$REPO"
+( for f in PHASE_III/Phase3_0212/CL95ActualSiblingList.lean PHASE_III/Phase3_0212/CL30NativeFactorization.lean PHASE_III/Phase3_0212/CL107Window.lean PHASE_III/Phase3_0212/CL107Actual.lean PHASE_III/Phase3_0212/CL108.lean CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SelectedFactorization/CanonicalState.lean; do sha256sum "$f"; done ) > "$OUTD/05_source_hashes.txt"
+git checkout -q main 2>/dev/null || true
+tar -czf "$HOME/batch6_integration_logs.tar.gz" -C "$HOME" batch6_integration_logs
+echo "Fertig. Bitte ~/batch6_integration_logs.tar.gz an Claude schicken."
+grep -h "exit=" "$OUTD"/0*.log
+grep -h "^COUNT" "$OUTD/04_axiom_dump.log"

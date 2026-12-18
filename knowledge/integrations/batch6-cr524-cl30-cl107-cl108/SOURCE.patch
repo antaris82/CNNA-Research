@@ -1,0 +1,1599 @@
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SelectedFactorization/CanonicalState.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SelectedFactorization/CanonicalState.lean
+new file mode 100644
+index 0000000..405d2c7
+--- /dev/null
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SelectedFactorization/CanonicalState.lean
+@@ -0,0 +1,129 @@
++import Phase3_0212.CL30NativeFactorization
++import Mathlib.Analysis.SpecialFunctions.Log.Basic
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.FieldSimp
++-- CL-30 (claim 45b0e1ad967b41149c649f31aef3f1dc): accepted candidate CanonicalState.lean, body verbatim; integrated as comparison module Bridge.SelectedFactorization.CanonicalState.
++-- Only import lines were renamed: candidate-local imports to the integrated module paths; all other lines are unchanged.
++
++open LocalStar LocalStar.Rootless ListOps
++
++namespace CNNAComparison.CL30
++
++private theorem length_mapL {A B : Type} (f : A → B) (l : List A) :
++        (mapL f l).length = l.length := by
++    induction l with
++    | nil => rfl
++    | cons a l ih => simp only [mapL, List.length_cons, ih]
++
++private theorem length_appL {A : Type} (l m : List A) :
++        (appL l m).length = l.length + m.length := by
++    induction l with
++    | nil => simp only [appL, List.length_nil, Nat.zero_add]
++    | cons a l ih => simp only [appL, List.length_cons, ih, Nat.add_right_comm l.length]
++
++private theorem enum_length (b : TreeN) : (Child.enum b).length = b.length := by
++    induction b with
++    | nil => rfl
++    | cons a b ih =>
++      rw [Child.enum, length_appL, length_mapL, ih]
++      rfl
++
++theorem selected_count (b : TreeN) : (omegaSelectedChildIndices b).length = b.length + 1 := by
++    rw [omegaSelectedChildIndices, length_mapL, enum_length]
++    rfl
++
++theorem selected_count_strict {b d : TreeN} (h : TreeN.PathLT b d) :
++        (omegaSelectedChildIndices b).length < (omegaSelectedChildIndices d).length := by
++    have hl : b.length < d.length := by
++        induction h with
++        | zero_lt a l => exact Nat.zero_lt_succ _
++        | succ_lt a b h ih => exact Nat.succ_lt_succ ih
++    rw [selected_count, selected_count]
++    exact Nat.succ_lt_succ hl
++
++variable (p : OmegaNode TreeN.zero)
++
++local notation "H" => OmegaHaarNamedEnergyCompletion p
++local notation "L" => omegaSelectedChildIndices
++local notation "S" => cl22Child p
++local notation "T" => cl22Back p
++
++def childRange (c : TreeN) : H → H := fun x => S c (T c x)
++
++noncomputable def canonicalDepthOne (φ : (H → H) → ℝ) (b : TreeN) :=
++    ∀ c, InL c (L b) → φ (childRange p c) = 1 / ((L b).length : ℝ)
++
++theorem no_joint_canonical_marginals (φ : (H → H) → ℝ) (b d : TreeN)
++        (hbd : TreeN.PathLT b d)
++        (hb : canonicalDepthOne p φ b) (hd : canonicalDepthOne p φ d) : False := by
++    have hh := (hb _ (LocalStar.Rootless.CL30.selected_zero_mem b)).symm.trans
++        (hd _ (LocalStar.Rootless.CL30.selected_zero_mem d))
++    have hb' : (0 : ℝ) < ((L b).length : ℝ) := by
++        rw [selected_count, Nat.cast_add, Nat.cast_one]
++        exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
++    have hd' : ((L b).length : ℝ) < ((L d).length : ℝ) := by
++        exact_mod_cast selected_count_strict hbd
++    have hlt : 1 / ((L d).length : ℝ) < 1 / ((L b).length : ℝ) :=
++        one_div_lt_one_div_of_lt hb' hd'
++    exact (ne_of_lt hlt) hh.symm
++
++theorem distinct_arity_marginal_error (φ : (H → H) → ℝ) (b d : TreeN)
++        (hbd : TreeN.PathLT b d) (ε : ℝ)
++        (hb : ∀ c, InL c (L b) → |φ (childRange p c) - 1 / ((L b).length : ℝ)| ≤ ε)
++        (hd : ∀ c, InL c (L d) → |φ (childRange p c) - 1 / ((L d).length : ℝ)| ≤ ε) :
++        (1 / ((L b).length : ℝ) - 1 / ((L d).length : ℝ)) / 2 ≤ ε := by
++    have hb' := (abs_le.mp (hb _ (LocalStar.Rootless.CL30.selected_zero_mem b))).1
++    have hd' := (abs_le.mp (hd _ (LocalStar.Rootless.CL30.selected_zero_mem d))).2
++    have hcard : ((L b).length : ℝ) < ((L d).length : ℝ) := by
++        exact_mod_cast selected_count_strict hbd
++    have hpos : (0 : ℝ) < ((L b).length : ℝ) := by
++        rw [selected_count, Nat.cast_add, Nat.cast_one]
++        exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
++    have he : 0 < 1 / ((L b).length : ℝ) - 1 / ((L d).length : ℝ) :=
++        sub_pos.mpr (one_div_lt_one_div_of_lt hpos hcard)
++    linarith
++
++theorem binary_ternary_marginal_error (φ : (H → H) → ℝ) (ε : ℝ)
++        (hb : |φ (childRange p TreeN.zero) - 1/2| ≤ ε)
++        (hd : |φ (childRange p TreeN.zero) - 1/3| ≤ ε) : (1:ℝ)/12 ≤ ε := by
++    have hl := (abs_le.mp hb).1
++    have hr := (abs_le.mp hd).2
++    linarith
++
++theorem no_joint_canonical_GNS_seed (φ : (H → H) → ℝ) (b d : TreeN)
++        (hbd : TreeN.PathLT b d)
++        (hb : ∀ c, InL c (L b) → φ (childRange p c) =
++          Real.exp (-Real.log ((L b).length : ℝ)))
++        (hd : ∀ c, InL c (L d) → φ (childRange p c) =
++          Real.exp (-Real.log ((L d).length : ℝ))) : False := by
++    apply no_joint_canonical_marginals p φ b d hbd
++    · intro c hc
++      have hpos : (0 : ℝ) < ((L b).length : ℝ) := by
++          rw [selected_count, Nat.cast_add, Nat.cast_one]
++          exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
++      rw [hb c hc, Real.exp_neg, Real.exp_log hpos, one_div]
++    · intro c hc
++      have hpos : (0 : ℝ) < ((L d).length : ℝ) := by
++          rw [selected_count, Nat.cast_add, Nat.cast_one]
++          exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
++      rw [hd c hc, Real.exp_neg, Real.exp_log hpos, one_div]
++
++theorem binary_ternary_selected_counts :
++        (L (TreeN.succ TreeN.zero)).length = 2 ∧
++        (L (TreeN.succ (TreeN.succ TreeN.zero))).length = 3 :=
++    ⟨rfl, rfl⟩
++
++theorem binary_ternary_scalar_midpoint :
++        |(5:ℝ)/12 - 1/2| = 1/12 ∧ |(5:ℝ)/12 - 1/3| = 1/12 := by
++    norm_num
++
++end CNNAComparison.CL30
++
++#print axioms CNNAComparison.CL30.selected_count_strict
++#print axioms CNNAComparison.CL30.no_joint_canonical_marginals
++#print axioms CNNAComparison.CL30.distinct_arity_marginal_error
++#print axioms CNNAComparison.CL30.binary_ternary_marginal_error
++#print axioms CNNAComparison.CL30.no_joint_canonical_GNS_seed
++
++#print axioms CNNAComparison.CL30.binary_ternary_selected_counts
+diff --git a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean
+index 53b6975..ee905dc 100644
+--- a/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean
++++ b/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SiblingBeat/ActualSiblingList.lean
+@@ -1,345 +1,3 @@
+-import Phase3_0202.FoilMultiChannelSpectrum
+--- CL-95 (claim 1fcb5aa780774077b5c8e3ccafc98b91): accepted candidate ActualSiblingList.lean, body verbatim; integrated as comparison module Bridge.SiblingBeat.ActualSiblingList.
+--- No import line was renamed; all other lines are unchanged.
+-
+-open CSR CRing TField TOField TreeR ListOps
+-namespace LocalStar.Rootless
+-open PolyId
+-
+-set_option maxHeartbeats 600000
+-local notation "o" => TreeN.zero
+-local notation "N" => OmegaNode o
+-local notation "H" => OmegaHaarNamedEnergyCompletion
+-local notation "F" => TreeR QStar
+-local notation "B" => omegaHaarCompletion_pair
+-local notation "G" => omegaHaarCompletion_add
+-local notation "S" => omegaHaarCompletion_scale
+-local notation "P" => omegaHaarCompletion_reminimize
+-local notation "T" => omegaRealTwo
+-local notation "Z" => omegaHaarCompletion_zero
+-local notation "D" => omegaHaarCompletion_difference
+-local notation "R" => omegaHaarCompletion_reflection
+-local notation "C" => ffMCSibCut
+-local notation "A" => ffMCSiblingSum
+-local notation "J" k => Child (r248Arity k)
+-
+-private theorem c95_cons (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p) :
+-    A p k (i::L) x = G p (P p (C p k i) x) (A p k L x) := by
+-    change G p (S p 𝟙 (P p (C p k i) x)) (A p k L x) = _
+-    rw [omegaHaarCompletion_scale_one]
+-
+-private theorem c95_disjoint (p : N) (k : TreeN) (i j : J k) (h : i ≠ j) :
+-    R251EdgeDisjoint (C p k i) (C p k j) :=
+-  p3gp_sibling_disjoint p (TreeN.succ k) (TreeN.succ k) i.idx j.idx
+-    (fun h' => h (Child.ext h'))
+-
+-private theorem c95_sum_congr (p : N) (k : TreeN) (L : List (J k)) (x y : H p)
+-    (h : ∀ i, InL i L → P p (C p k i) x = P p (C p k i) y) : A p k L x = A p k L y := by
+-    induction L with
+-    | nil => rfl
+-    | cons j L ih =>
+-      rw [c95_cons,c95_cons,h j (Or.inl rfl),ih (fun i hi => h i (Or.inr hi))]
+-
+-private theorem c95_absent (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p)
+-    (h : ¬ InL i L) : P p (C p k i) (A p k L x) = Z p := by
+-    induction L with
+-    | nil => exact omegaHaarCompletion_reminimize_zero p _
+-    | cons j L ih =>
+-      rw [c95_cons,omegaHaarCompletion_reminimize_add,
+-        omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k i j
+-          (fun hij => h (Or.inl hij))),ih (fun hi => h (Or.inr hi)),omegaHaarCompletion_zero_add]
+-
+-private theorem c95_present (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p)
+-    (hn : NodupL L) (hi : InL i L) : P p (C p k i) (A p k L x) = P p (C p k i) x := by
+-    induction L with
+-    | nil => exact False.elim hi
+-    | cons j L ih =>
+-      change (¬ InL j L) ∧ NodupL L at hn
+-      rcases hi with h | h
+-      · subst j
+-        rw [c95_cons,omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_idem,
+-            c95_absent p k i L x hn.1,omegaHaarCompletion_add_zero]
+-      · have hij : i ≠ j := fun h' => hn.1 (h' ▸ h)
+-        rw [c95_cons,omegaHaarCompletion_reminimize_add,
+-          omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k i j hij),
+-          ih hn.2 h,omegaHaarCompletion_zero_add]
+-
+-private theorem c95_idem (p : N) (k : TreeN) (L : List (J k)) (hn : NodupL L) (x : H p) :
+-    A p k L (A p k L x) = A p k L x :=
+-    c95_sum_congr p k L _ _ (fun i hi => c95_present p k i L x hn hi)
+-
+-private theorem c95_self (p : N) (k : TreeN) (L : List (J k)) (x y : H p) :
+-    B p (A p k L x) y = B p x (A p k L y) := by
+-    induction L with
+-    | nil =>
+-      exact (omegaHaarCompletion_pair_zero_left p y).trans
+-        (omegaHaarCompletion_pair_zero_right p x).symm
+-    | cons i L ih =>
+-      rw [c95_cons,c95_cons,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
+-        omegaHaarCompletion_reminimize_selfAdjoint,ih]
+-
+-def ewComplement (p : N) (a : OmegaHaarAnchorIndex) (x : H p) : H p :=
+-    D p x (S p T (P p a x))
+-
+-def ewComplementWord (p : N) (L : List OmegaHaarAnchorIndex) (x : H p) : H p :=
+-    L.foldl (fun y a => ewComplement p a y) x
+-
+-def ewWordParity {α : Type} : List α → F
+-    | [] => 𝟙
+-    | _::L => -ewWordParity L
+-
+-private theorem ewComplement_scale (p : N) (a : OmegaHaarAnchorIndex) (s : F) (x : H p) :
+-    ewComplement p a (S p s x) = S p s (ewComplement p a x) := by
+-    unfold ewComplement
+-    rw [omegaHaarCompletion_reminimize_scale]
+-    apply omegaHaarCompletion_pair_ext p
+-    intro y
+-    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
+-    let t := PE.var o
+-    let aa := PE.var TreeN.one
+-    let b := PE.var (TreeN.succ TreeN.one)
+-    let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
+-    have hc : polyCheck (aa*b + -(t*(aa*c))) (aa*(b+-(t*c))) = true := by decide +kernel
+-    exact polyCheck_sound (ρ := lookup [T,s,B p y x,B p y (P p a x)]) hc
+-
+-private theorem ewComplementWord_scale (p : N) (L : List OmegaHaarAnchorIndex) (s : F) (x : H p) :
+-    ewComplementWord p L (S p s x) = S p s (ewComplementWord p L x) := by
+-    induction L generalizing x with
+-    | nil => rfl
+-    | cons a L ih =>
+-      change ewComplementWord p L (ewComplement p a (S p s x)) =
+-        S p s (ewComplementWord p L (ewComplement p a x))
+-      rw [ewComplement_scale,ih]
+-
+-private theorem ewReflection_complement (p : N) (a : OmegaHaarAnchorIndex) (x : H p) :
+-    R p a x = S p (-𝟙) (ewComplement p a x) := by
+-    apply omegaHaarCompletion_pair_ext p
+-    intro y
+-    rw [omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_pair_scale_right,ewComplement,
+-        omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
+-    rw [neg_mul,one_mul,neg_add,neg_neg,add_comm]
+-
+-theorem ff_ew_word_complement_sign (p : N) (L : List OmegaHaarAnchorIndex) (x : H p) :
+-    p3psWord p L x = S p (ewWordParity L) (ewComplementWord p L x) := by
+-    induction L generalizing x with
+-    | nil => exact (omegaHaarCompletion_scale_one p x).symm
+-    | cons a L ih =>
+-      change p3psWord p L (R p a x) =
+-        S p (-ewWordParity L) (ewComplementWord p L (ewComplement p a x))
+-      rw [ih,ewReflection_complement,ewComplementWord_scale,omegaHaarCompletion_scale_mul,
+-        mul_neg,mul_one]
+-
+-private theorem c95_preserve (p : N) (k : TreeN) (i j : J k) (hne : j ≠ i) (x : H p) :
+-    P p (C p k j) (ewComplement p (C p k i) x) = P p (C p k j) x := by
+-    unfold ewComplement
+-    rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
+-        omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k j i hne),
+-        omegaHaarCompletion_scale_zeroVector]
+-    apply omegaHaarCompletion_pair_ext p
+-    intro y
+-    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
+-
+-theorem ff_ew_sibling_list_word (p : N) (k : TreeN) (L : List (J k)) (hn : NodupL L) (x : H p) :
+-    ewComplementWord p (L.map (C p k)) x = D p x (S p T (A p k L x)) := by
+-    induction L generalizing x with
+-    | nil =>
+-      apply omegaHaarCompletion_pair_ext p
+-      intro y
+-      change B p y x = B p y (D p x (S p T (Z p)))
+-      rw [omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_pair_difference_right,
+-          omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
+-    | cons i L ih =>
+-      change (¬ InL i L) ∧ NodupL L at hn
+-      change ewComplementWord p (L.map (C p k)) (ewComplement p (C p k i) x) = _
+-      rw [ih hn.2]
+-      have h := c95_sum_congr p k L (ewComplement p (C p k i) x) x
+-        (fun j hj => c95_preserve p k i j (fun h' => hn.1 (h' ▸ hj)) x)
+-      rw [h,c95_cons]
+-      apply omegaHaarCompletion_pair_ext p
+-      intro y
+-      unfold ewComplement
+-      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
+-        omegaHaarCompletion_pair_add_right]
+-      let t := PE.var o
+-      let a := PE.var TreeN.one
+-      let b := PE.var (TreeN.succ TreeN.one)
+-      let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
+-      have hc : polyCheck ((a + -(t*b)) + -(t*c)) (a + -(t*(b+c))) = true := by decide +kernel
+-      exact polyCheck_sound (ρ := lookup [T,B p y x,B p y (P p (C p k i) x),B p y (A p k L x)]) hc
+-
+-theorem ff_ew_sibling_list_defect_plane (p : N) (k : TreeN) (q : OmegaHaarAnchorIndex)
+-    (L : List (J k)) (hn : NodupL L) (v : H p) (l : F)
+-    (hv : P p q v = v) (he : P p q (A p k L v) = S p l v) :
+-    let x := omegaHaarCompletion_residual p q (A p k L v)
+-    let u := fun z => R p q (ewComplementWord p (L.map (C p k)) z)
+-    B p v x = 𝟘 ∧ B p x x = (l + -(l*l))*B p v v ∧
+-        u v = G p (S p (𝟙 + -(T*l)) v) (S p T x) ∧
+-        u x = G p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x) := by
+-    dsimp only
+-    let U := A p k L
+-    let x := omegaHaarCompletion_residual p q (U v)
+-    change P p q (U v) = S p l v at he
+-    have hsplit : G p (S p l v) x = U v := by
+-        rw [← he]
+-        exact omegaHaarCompletion_residual_decompose p q (U v)
+-    have hdark : P p q x = Z p := by
+-        change P p q (D p (U v) (P p q (U v))) = Z p
+-        rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_idem]
+-        exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
+-    have hself (y z : H p) : B p (U y) z = B p y (U z) := c95_self p k L y z
+-    have hvx : B p v x = 𝟘 := by
+-        calc
+-            B p v x = B p (P p q v) x := by rw [hv]
+-            _ = B p v (P p q x) := omegaHaarCompletion_reminimize_selfAdjoint p q v x
+-            _ = 𝟘 := by rw [hdark,omegaHaarCompletion_pair_zero_right]
+-    have hxx : B p x x = (l + -(l*l))*B p v v := by
+-        have h : B p (U v) (U v) = l*B p v v := by
+-            rw [hself v (U v)]
+-            change B p v (U (U v)) = _
+-            rw [show U (U v) = U v from c95_idem p k L hn v]
+-            calc
+-                B p v (U v) = B p (P p q v) (U v) := by rw [hv]
+-                _ = B p v (P p q (U v)) := omegaHaarCompletion_reminimize_selfAdjoint p q v (U v)
+-                _ = _ := by rw [he,omegaHaarCompletion_pair_scale_right]
+-        have hxl : B p x v = 𝟘 := (omegaHaarCompletion_pair_comm p x v).trans hvx
+-        rw [← hsplit,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
+-            omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_left,
+-            omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,
+-            omegaHaarCompletion_pair_scale_left,hvx,hxl,
+-            mul_zero,add_zero,zero_add,← mul_assoc] at h
+-        have hb := congrArg (fun k : F => -(l*l*B p v v)+k) h
+-        rw [← add_assoc,neg_add_cancel,zero_add,add_comm (-(l*l*B p v v)),← neg_mul,← right_distrib] at hb
+-        exact hb
+-    have ax : U x = S p (𝟙 + -l) (U v) := by
+-        have hxd : x = D p (U v) (S p l v) := by
+-            change D p (U v) (P p q (U v)) = _
+-            rw [he]
+-        apply omegaHaarCompletion_pair_ext p
+-        intro y
+-        rw [hxd,← hself y,omegaHaarCompletion_pair_difference_right,
+-            omegaHaarCompletion_pair_scale_right,hself y (U v),hself y v,
+-            show U (U v) = U v from c95_idem p k L hn v,
+-            omegaHaarCompletion_pair_scale_right,right_distrib,one_mul,neg_mul]
+-    refine ⟨hvx,hxx,?_,?_⟩
+-    · change R p q (ewComplementWord p (L.map (C p k)) v) = _
+-      rw [ff_ew_sibling_list_word p k L hn v]
+-      apply omegaHaarCompletion_pair_ext p
+-      intro y
+-      rw [omegaHaarCompletion_pair_reflection_right,
+-          omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,hv,he]
+-      change T * B p y (D p v (S p T (S p l v))) + -B p y (D p v (S p T (U v))) = _
+-      rw [← hsplit]
+-      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
+-          omegaHaarCompletion_pair_add_right]
+-      let t := PE.one+PE.one
+-      let k := PE.var o
+-      let a := PE.var TreeN.one
+-      let b := PE.var (TreeN.succ TreeN.one)
+-      have c : polyCheck (t*(a+-(t*(k*a))) + -(a+-(t*(k*a+b))))
+-          ((PE.one + -(t*k))*a+t*b) = true := by decide +kernel
+-      exact polyCheck_sound (ρ := lookup [l,B p y v,B p y x]) c
+-    · change R p q (ewComplementWord p (L.map (C p k)) x) = _
+-      have hp : P p q (ewComplementWord p (L.map (C p k)) x) = S p (-(T*(l+-(l*l)))) v := by
+-        rw [ff_ew_sibling_list_word p k L hn x,omegaHaarCompletion_reminimize_difference,
+-          omegaHaarCompletion_reminimize_scale,hdark]
+-        change D p (Z p) (S p T (P p q (U x))) = _
+-        rw [ax,omegaHaarCompletion_reminimize_scale,he,omegaHaarCompletion_scale_mul]
+-        apply omegaHaarCompletion_pair_ext p
+-        intro y
+-        simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
+-          omegaHaarCompletion_pair_scale_right,zero_add]
+-        let t := PE.var o
+-        let k := PE.var TreeN.one
+-        let a := PE.var (TreeN.succ TreeN.one)
+-        have hc : polyCheck (-(t*(PE.one+-k)*(k*a))) ((-(t*(k+-(k*k))))*a) = true := by decide +kernel
+-        exact polyCheck_sound (ρ := lookup [T,l,B p y v]) hc
+-      apply omegaHaarCompletion_pair_ext p
+-      intro y
+-      rw [omegaHaarCompletion_pair_reflection_right,hp,
+-          ff_ew_sibling_list_word p k L hn x]
+-      change T * B p y (S p (-(T*(l+-(l*l)))) v) + - B p y (D p x (S p T (U x))) = _
+-      rw [ax,← hsplit]
+-      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
+-          omegaHaarCompletion_pair_add_right]
+-      let t := PE.one+PE.one
+-      let k := PE.var o
+-      let a := PE.var TreeN.one
+-      let b := PE.var (TreeN.succ TreeN.one)
+-      have c : polyCheck (t*((-(t*(k+-(k*k))))*a) + -(b+-(t*((PE.one+-k)*(k*a+b)))))
+-          ((-(t*(k+-(k*k))))*a+(PE.one+-(t*k))*b) = true := by decide +kernel
+-      exact polyCheck_sound (ρ := lookup [l,B p y v,B p y x]) c
+-
+-
+-private theorem c95_reflection_scale (p : N) (q : OmegaHaarAnchorIndex) (s : F) (x : H p) :
+-    R p q (S p s x) = S p s (R p q x) := by
+-    apply omegaHaarCompletion_pair_ext p
+-    intro y
+-    rw [omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_scale,
+-        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,
+-        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_reflection_right]
+-    let t := PE.var o
+-    let a := PE.var TreeN.one
+-    let b := PE.var (TreeN.succ TreeN.one)
+-    let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
+-    have hc : polyCheck (t*(a*b)+ -(a*c)) (a*(t*b+ -c)) = true := by decide +kernel
+-    exact polyCheck_sound (ρ := lookup [T,s,B p y (P p q x),B p y x]) hc
+-
+-theorem ff_ew_sibling_actual_word_sign (p : N) (k : TreeN) (q : OmegaHaarAnchorIndex)
+-    (L : List (J k)) (x : H p) :
+-    p3psWord p (L.map (C p k) ++ [q]) x =
+-        S p (ewWordParity (L.map (C p k))) (R p q (ewComplementWord p (L.map (C p k)) x)) := by
+-    unfold p3psWord
+-    rw [List.foldl_append]
+-    change R p q (p3psWord p (L.map (C p k)) x) = _
+-    rw [ff_ew_word_complement_sign,c95_reflection_scale]
+-
+-private theorem c95_chart_fixed (p : N) (k : TreeN) (L : List (J k)) (f : (J k) → QStar) :
+-    P p (r249Base p k) (ffMCSiblingChart p k L f) = ffMCSiblingChart p k L f := by
+-    induction L with
+-    | nil => exact omegaHaarCompletion_reminimize_zero p _
+-    | cons i L ih =>
+-      change P p (r249Base p k)
+-          (G p (S p (ofQ (f i)) (ffMCSibV p k i)) (ffMCSiblingChart p k L f)) =
+-          G p (S p (ofQ (f i)) (ffMCSibV p k i)) (ffMCSiblingChart p k L f)
+-      rw [omegaHaarCompletion_reminimize_add, omegaHaarCompletion_reminimize_scale,
+-          r249_eval_fixed p k [] i, ih]
+-
+-theorem ff_ew_sibling_actual_list (p : N) (k : TreeN) (L : List (J k))
+-    (hn : NodupL L) (f : (J k) → QStar) (mode : Bool)
+-    (hc : mode = true → sumL L f = 𝟘) :
+-    let q := r249Base p k
+-    let v := ffMCSiblingChart p k L (if mode then f else fun _ => 𝟙)
+-    let l : F := if mode then ofQ (inv (r249P k) * inv (r249P k)) else
+-      ofQ (((inv (r249P k)*inv (r249P k))*inv (r249P k)) *
+-        (r249P k + -natCast (K := QStar) (Word.depth L)))
+-    let x := omegaHaarCompletion_residual p q (A p k L v)
+-    let s := ewWordParity (L.map (C p k))
+-    let u := p3psWord p (L.map (C p k) ++ [q])
+-    B p v x = 𝟘 ∧ B p x x = (l + -(l*l))*B p v v ∧
+-        u v = S p s (G p (S p (𝟙 + -(T*l)) v) (S p T x)) ∧
+-        u x = S p s (G p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x)) := by
+-    dsimp only
+-    rw [ff_ew_sibling_actual_word_sign,ff_ew_sibling_actual_word_sign]
+-    let v := ffMCSiblingChart p k L (if mode then f else fun _ => 𝟙)
+-    let l : F := if mode then ofQ (inv (r249P k) * inv (r249P k)) else
+-      ofQ (((inv (r249P k)*inv (r249P k))*inv (r249P k)) *
+-        (r249P k + -natCast (K := QStar) (Word.depth L)))
+-    have he : P p (r249Base p k) (A p k L v) = S p l v := by
+-      cases mode
+-      · simp only [v,l,Bool.false_eq_true,ite_false]
+-        exact ff_mc_sibling_collective_eigen p k L hn
+-      · simp only [v,l,ite_true]
+-        exact ff_mc_sibling_contrast_eigen p k L hn f (hc rfl)
+-    have h := ff_ew_sibling_list_defect_plane p k (r249Base p k) L hn v l
+-      (c95_chart_fixed p k L _) he
+-    exact ⟨h.1,h.2.1,congrArg (S p _) h.2.2.1,congrArg (S p _) h.2.2.2⟩
+-
+-end LocalStar.Rootless
+-
+-#print axioms LocalStar.Rootless.ff_ew_word_complement_sign
+-#print axioms LocalStar.Rootless.ff_ew_sibling_list_word
+-
+-#print axioms LocalStar.Rootless.ff_ew_sibling_list_defect_plane
+-
+-#print axioms LocalStar.Rootless.ff_ew_sibling_actual_word_sign
+-#print axioms LocalStar.Rootless.ff_ew_sibling_actual_list
++import Phase3_0212.CL95ActualSiblingList
++-- CR-claude-524a82d2 (claim 6f71d817): native adoption of the CL-95 module. The single implementation is the native module
++-- Phase3_0212.CL95ActualSiblingList; this comparison-package module only re-exports it by import (no declarations).
+diff --git a/PHASE_III/Phase3_0212/CL107Actual.lean b/PHASE_III/Phase3_0212/CL107Actual.lean
+new file mode 100644
+index 0000000..2eb0a6c
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CL107Actual.lean
+@@ -0,0 +1,151 @@
++import Phase3_0212.CL107Window
++-- CL-107 (claim 107026bc2db34afa9a0fa4fce3b7dd2f): accepted candidate file candidates/CL-107/107026bc2db34afa9a0fa4fce3b7dd2f/CL107Actual.lean, body verbatim; integrated as native module Phase3_0212.CL107Actual; import lines renamed to integrated module names.
++
++open CSR CRing TField TOField TreeR ListOps LocalStar.PolyId
++namespace LocalStar.Rootless
++
++local notation "F" => TreeR QStar
++local notation "Z" => r173RotationCoord
++local notation "M" => r173RotationMul
++local notation "D" => r173RotationNorm
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "E" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "T" => omegaRealTwo
++
++def c107Chart (p : N) (v x : H p) (b : F) (z : Z) : H p :=
++    A p (S p (b*z.1) v) (S p z.2 x)
++
++def c107WordCoord (sign l b : F) : Z :=
++    (sign*(𝟙 + -(T*l)), sign*(T*b))
++
++def c107Iter {α : Type} (f : α → α) : TreeN → α → α
++    | [], x => x
++    | UnitChild.only :: n, x => f (c107Iter f n x)
++
++theorem c107_parity_unit {α : Type} (L : List α) :
++    (ewWordParity L)*(ewWordParity L) = 𝟙 := by
++    induction L with
++    | nil => exact mul_one _
++    | cons h L ih =>
++      change (-ewWordParity L)*(-ewWordParity L) = 𝟙
++      rw [neg_mul_neg,ih]
++
++theorem c107_coord_unit (e l b : F) (he : e*e = 𝟙) (hb : b*b = l + -(l*l)) :
++    r173RotationUnit (c107WordCoord e l b) := by
++    change (e*(𝟙 + -(T*l)))*(e*(𝟙 + -(T*l))) + (e*(T*b))*(e*(T*b)) = 𝟙
++    rw [mul_mul_mul_comm e (𝟙 + -(T*l)) e (𝟙 + -(T*l)),
++      mul_mul_mul_comm e (T*b) e (T*b),he,one_mul,one_mul,mul_mul_mul_comm T b T b,hb]
++    let x := PE.var TreeN.zero
++    let t := PE.one+PE.one
++    have hc : polyCheck ((PE.one + -(t*x))*(PE.one + -(t*x)) + (t*t)*(x + -(x*x))) PE.one = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [l]) hc
++
++theorem c107_word_action (p : N) (cuts : List OmegaHaarAnchorIndex) (v x : H p)
++    (e l b : F) (z : Z) (hb : b*b = l + -(l*l))
++    (hv : p3psWord p cuts v = S p e (A p (S p (𝟙 + -(T*l)) v) (S p T x)))
++    (hx : p3psWord p cuts x = S p e (A p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x))) :
++    p3psWord p cuts (c107Chart p v x b z) = c107Chart p v x b (M (c107WordCoord e l b) z) := by
++    unfold c107Chart
++    rw [p3ps_word_existing,r181ResponseEval_add,r181ResponseEval_scale,r181ResponseEval_scale,
++      ← p3ps_word_existing p cuts v,← p3ps_word_existing p cuts x,hv,hx,← hb]
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right]
++    let s := PE.var TreeN.zero
++    let q := PE.var TreeN.one
++    let d := PE.var TreeN.two
++    let a := PE.var (TreeN.succ TreeN.two)
++    let c := PE.var (TreeN.succ (TreeN.succ TreeN.two))
++    let i := PE.var (TreeN.succ (TreeN.succ (TreeN.succ TreeN.two)))
++    let j := PE.var (TreeN.succ (TreeN.succ (TreeN.succ (TreeN.succ TreeN.two))))
++    let t := PE.one+PE.one
++    have hc : polyCheck
++      ((d*a)*(s*(q*i+t*j))+c*(s*((-(t*(d*d)))*i+q*j)))
++      ((d*((s*q)*a + -((s*(t*d))*c)))*i + ((s*(t*d))*a+(s*q)*c)*j) = true := by
++        decide +kernel
++    exact polyCheck_sound (ρ := lookup [e,𝟙 + -(T*l),b,z.1,z.2,E p y v,E p y x]) hc
++
++theorem c107_iter_action (p : N) (cuts : List OmegaHaarAnchorIndex) (v x : H p)
++    (e l b : F) (z : Z) (n : TreeN) (hb : b*b = l + -(l*l))
++    (hv : p3psWord p cuts v = S p e (A p (S p (𝟙 + -(T*l)) v) (S p T x)))
++    (hx : p3psWord p cuts x = S p e (A p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x))) :
++    c107Iter (p3psWord p cuts) n (c107Chart p v x b z) =
++      c107Chart p v x b (M (r240Powers (c107WordCoord e l b) n) z) := by
++    induction n with
++    | nil =>
++      change c107Chart p v x b z = c107Chart p v x b (M r173RotationOne z)
++      rw [r173Rotation_mul_comm r173RotationOne,r173Rotation_mul_one]
++    | cons u n ih =>
++      cases u
++      change p3psWord p cuts (c107Iter (p3psWord p cuts) n (c107Chart p v x b z)) =
++        c107Chart p v x b (M (M (c107WordCoord e l b) (r240Powers (c107WordCoord e l b) n)) z)
++      rw [ih,c107_word_action p cuts v x e l b _ hb hv hx,r173Rotation_mul_assoc]
++
++def c107SiblingLambda (k : TreeN) (L : List (Child (r248Arity k))) (mode : Bool) : F :=
++    if mode then ofQ (inv (r249P k)*inv (r249P k)) else
++      ofQ (((inv (r249P k)*inv (r249P k))*inv (r249P k)) *
++        (r249P k + -natCast (K := QStar) (Word.depth L)))
++
++theorem c107_actual_word (p : N) (k : TreeN) (L : List (Child (r248Arity k)))
++    (hn : NodupL L) (f : Child (r248Arity k) → QStar) (mode : Bool)
++    (hc : mode = true → sumL L f = 𝟘) (b : F) (z : Z) (n : TreeN)
++    (hb : b*b = c107SiblingLambda k L mode + -(c107SiblingLambda k L mode*c107SiblingLambda k L mode)) :
++    let l := c107SiblingLambda k L mode
++    let q := r249Base p k
++    let v := ffMCSiblingChart p k L (if mode then f else fun _ => 𝟙)
++    let x := omegaHaarCompletion_residual p q (ffMCSiblingSum p k L v)
++    let cs := L.map (ffMCSibCut p k)
++    let e := ewWordParity cs
++    let u := c107WordCoord e l b
++    r173RotationUnit u ∧
++      c107Iter (p3psWord p (cs ++ [q])) n (c107Chart p v x b z) =
++        c107Chart p v x b (M (r240Powers u n) z) := by
++    dsimp only
++    refine ⟨c107_coord_unit _ _ _ (c107_parity_unit _) hb,?_⟩
++    have h := ff_ew_sibling_actual_list p k L hn f mode hc
++    exact c107_iter_action p _ _ _ _ _ b z n hb h.2.2.1 h.2.2.2
++
++theorem c107_parity_cancels (e lc lk bc bk : F) (he : e*e = 𝟙) :
++    c106Cross (c107WordCoord e lc bc) (c107WordCoord e lk bk) =
++      c106Cross (c107WordCoord 𝟙 lc bc) (c107WordCoord 𝟙 lk bk) := by
++    have hu : r173RotationUnit ((e,𝟘) : Z) := (c106_scalar_norm e).trans he
++    have hs (l b : F) : M ((e,𝟘) : Z) (c107WordCoord 𝟙 l b) = c107WordCoord e l b := by
++      unfold c107WordCoord
++      apply Prod.ext
++      · change e*(𝟙*(𝟙+ -(T*l))) + -(𝟘*(𝟙*(T*b))) = _
++        rw [one_mul,zero_mul,neg_zero,add_zero]
++      · change 𝟘*(𝟙*(𝟙+ -(T*l))) + e*(𝟙*(T*b)) = _
++        rw [zero_mul,zero_add,one_mul]
++    rw [← hs lc bc,← hs lk bk,c106_cross_common_unit _ _ _ hu]
++
++theorem c107_chart_energy (p : N) (v x : H p) (b : F) (z : Z)
++    (hvx : E p v x = 𝟘) (hx : E p x x = (b*b)*E p v v) :
++    E p (c107Chart p v x b z) (c107Chart p v x b z) = ((b*b)*E p v v)*D z := by
++    have hxv : E p x v = 𝟘 := by
++      rw [omegaHaarCompletion_pair_comm p x v,hvx]
++    unfold c107Chart
++    simp only [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++      omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,hvx,hxv,hx,mul_zero,
++      add_zero,zero_add]
++    let a := PE.var TreeN.zero
++    let x := PE.var TreeN.one
++    let y := PE.var TreeN.two
++    let c := PE.var (TreeN.succ TreeN.two)
++    have hc : polyCheck
++      ((a*x)*((a*x)*c)+y*(y*((a*a)*c))) (((a*a)*c)*(x*x+y*y)) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [b,z.1,z.2,E p v v]) hc
++
++end LocalStar.Rootless
++
++#print axioms LocalStar.Rootless.c107_parity_unit
++#print axioms LocalStar.Rootless.c107_coord_unit
++#print axioms LocalStar.Rootless.c107_word_action
++#print axioms LocalStar.Rootless.c107_iter_action
++#print axioms LocalStar.Rootless.c107_actual_word
++#print axioms LocalStar.Rootless.c107_parity_cancels
++#print axioms LocalStar.Rootless.c107_chart_energy
+diff --git a/PHASE_III/Phase3_0212/CL107Window.lean b/PHASE_III/Phase3_0212/CL107Window.lean
+new file mode 100644
+index 0000000..2e31eef
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CL107Window.lean
+@@ -0,0 +1,135 @@
++import Phase3_0212.CL106Covariance
++import Phase3_0212.CL95ActualSiblingList
++-- CL-107 (claim 107026bc2db34afa9a0fa4fce3b7dd2f): accepted candidate file candidates/CL-107/107026bc2db34afa9a0fa4fce3b7dd2f/CL107Window.lean, body verbatim; integrated as native module Phase3_0212.CL107Window; import lines renamed to integrated module names.
++
++open CSR CRing TField TOField TreeR ListOps LocalStar.PolyId
++namespace LocalStar.Rootless
++
++local notation "F" => TreeR QStar
++local notation "Z" => r173RotationCoord
++local notation "M" => r173RotationMul
++local notation "D" => r173RotationNorm
++local notation "J" => r173RotationInv
++local notation "oneZ" => r173RotationOne
++local notation "zeroZ" => ((𝟘,𝟘) : Z)
++local notation "S" => c106Add
++local notation "P" => r240Powers
++local notation "T" => c106Cross
++
++def c107Sum (f : TreeN → Z) : TreeN → Z
++    | [] => zeroZ
++    | UnitChild.only :: n => S (c107Sum f n) (f n)
++
++theorem c107_mul_zero (z : Z) : M zeroZ z = zeroZ := by
++    apply Prod.ext
++    · change 𝟘*z.1 + -(𝟘*z.2) = 𝟘
++      rw [zero_mul,zero_mul,neg_zero,add_zero]
++    · change 𝟘*z.1 + 𝟘*z.2 = 𝟘
++      rw [zero_mul,zero_mul,add_zero]
++
++theorem c107_add_zero (z : Z) : S z zeroZ = z := by
++    apply Prod.ext
++    · exact add_zero z.1
++    · exact add_zero z.2
++
++theorem c107_zero_add (z : Z) : S zeroZ z = z := by
++    apply Prod.ext
++    · exact zero_add z.1
++    · exact zero_add z.2
++
++theorem c107_add_assoc (x y z : Z) : S (S x y) z = S x (S y z) := by
++    apply Prod.ext
++    · exact add_assoc x.1 y.1 z.1
++    · exact add_assoc x.2 y.2 z.2
++
++theorem c107_sum_mul (f : TreeN → Z) (n : TreeN) (z : Z) :
++    c107Sum (fun j => M (f j) z) n = M (c107Sum f n) z := by
++    induction n with
++    | nil => exact (c107_mul_zero z).symm
++    | cons u n ih =>
++      cases u
++      change S (c107Sum (fun j => M (f j) z) n) (M (f n) z) =
++        M (S (c107Sum f n) (f n)) z
++      rw [ih,c106_mul_add_right]
++
++theorem c107_sum_congr (f g : TreeN → Z) (h : ∀ j, f j = g j) (n : TreeN) :
++    c107Sum f n = c107Sum g n := by
++    induction n with
++    | nil => rfl
++    | cons u n ih =>
++      cases u
++      change S (c107Sum f n) (f n) = S (c107Sum g n) (g n)
++      rw [ih,h]
++
++theorem c107_relative_power (u v : Z) (n : TreeN) :
++    T (P u n) (P v n) = P (T u v) n := by
++    induction n with
++    | nil =>
++      change T oneZ oneZ = oneZ
++      exact r173Rotation_mul_inv _ r173Rotation_one_unit
++    | cons w n ih =>
++      cases w
++      change T (M u (P u n)) (M v (P v n)) = M (T u v) (P (T u v) n)
++      rw [c106_cross_separate,ih]
++
++def c107Geo (q : Z) (n : TreeN) : Z := c107Sum (P q) n
++
++theorem c107_geometric_balanced (q : Z) (n : TreeN) :
++    S (c107Geo q n) (P q n) = S oneZ (M (c107Geo q n) q) := by
++    induction n with
++    | nil =>
++      change S zeroZ oneZ = S oneZ (M zeroZ q)
++      rw [c107_zero_add,c107_mul_zero,c107_add_zero]
++    | cons u n ih =>
++      cases u
++      change S (S (c107Geo q n) (P q n)) (M q (P q n)) =
++        S oneZ (M (S (c107Geo q n) (P q n)) q)
++      rw [c106_mul_add_right,← c107_add_assoc,← ih,r173Rotation_mul_comm q]
++
++def c107MeanCross (u v z w : Z) (n : TreeN) (d : F) : Z :=
++    M ((d,𝟘) : Z) (c107Sum (fun j => T (M (P u j) z) (M (P v j) w)) n)
++
++def c107Factor (q : Z) (n : TreeN) (d : F) : Z :=
++    M ((d,𝟘) : Z) (c107Geo q n)
++
++theorem c107_window_factor (u v z w : Z) (n : TreeN) (d : F) :
++    c107MeanCross u v z w n d = M (c107Factor (T u v) n d) (T z w) := by
++    unfold c107MeanCross c107Factor
++    have h : ∀ j, T (M (P u j) z) (M (P v j) w) = M (P (T u v) j) (T z w) := by
++      intro j
++      rw [c106_cross_separate,c107_relative_power]
++    rw [c107_sum_congr _ _ h,c107_sum_mul,r173Rotation_mul_assoc]
++    rfl
++
++theorem c107_window_diagonal (u z : Z) (hu : r173RotationUnit u) (n : TreeN) :
++    D (M (P u n) z) = D z := by
++    rw [r173Rotation_norm_mul,show D (P u n) = 𝟙 from c106_power_unit u hu n,one_mul]
++
++theorem c107_window_determinant (u v z w : Z) (n : TreeN) (d : F) :
++    D z*D w + -(D (c107MeanCross u v z w n d)) =
++      (D z*D w)*(𝟙 + -(D (c107Factor (T u v) n d))) := by
++    rw [c107_window_factor,r173Rotation_norm_mul,c106_cross_norm,left_distrib,mul_one,mul_neg,
++        mul_comm (D z*D w) (D (c107Factor (T u v) n d))]
++
++theorem c107_characteristic_square (a b k e : F) :
++    ((e+e) + -(a+b))*((e+e) + -(a+b)) +
++      -((a+ -b)*(a+ -b)+(k+k+k+k)) =
++    (𝟙+𝟙+𝟙+𝟙)*(e*e+ -((a+b)*e)+(a*b+ -k)) := by
++    let x := PE.var TreeN.zero
++    let y := PE.var TreeN.one
++    let z := PE.var TreeN.two
++    let t := PE.var (TreeN.succ TreeN.two)
++    have h : polyCheck
++      (((t+t) + -(x+y))*((t+t) + -(x+y)) + -((x+ -y)*(x+ -y)+(z+z+z+z)))
++      ((PE.one+PE.one+PE.one+PE.one)*(t*t+ -((x+y)*t)+(x*y+ -z))) = true := by
++        decide +kernel
++    exact polyCheck_sound (ρ := lookup [a,b,k,e]) h
++
++end LocalStar.Rootless
++
++#print axioms LocalStar.Rootless.c107_geometric_balanced
++#print axioms LocalStar.Rootless.c107_relative_power
++#print axioms LocalStar.Rootless.c107_window_factor
++#print axioms LocalStar.Rootless.c107_window_diagonal
++#print axioms LocalStar.Rootless.c107_window_determinant
++#print axioms LocalStar.Rootless.c107_characteristic_square
+diff --git a/PHASE_III/Phase3_0212/CL108.lean b/PHASE_III/Phase3_0212/CL108.lean
+new file mode 100644
+index 0000000..c601764
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CL108.lean
+@@ -0,0 +1,186 @@
++import Phase3_0212.CL107Actual
++import Phase3_0203.FoilSiblingChartEnergy
++import Phase3_0203.FoilThermalTurn
++-- CL-108 (claim 6e701c550a784e10a7b823d161043caa): accepted candidate file candidates/CL-108/6e701c550a784e10a7b823d161043caa/CL108.lean, body verbatim; integrated as native module Phase3_0212.CL108; import lines renamed to integrated module names.
++
++open CSR CRing TField TOField TreeR ListOps LocalStar.PolyId
++namespace LocalStar.Rootless
++
++local notation "F" => TreeR QStar
++local notation "Z" => r173RotationCoord
++local notation "D" => r173RotationNorm
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "V" => ffMCSibV
++local notation "C" => ffMCChart
++local notation "two" => ((𝟙 : F) + 𝟙)
++local notation "four" => (two+two)
++local notation "p0" => PE.var TreeN.zero
++local notation "p1" => PE.var TreeN.one
++local notation "p2" => PE.var TreeN.two
++local notation "p3" => PE.var (TreeN.succ TreeN.two)
++
++theorem c108_actual_gram_diag (p : N) (k : TreeN) (i : Child (r248Arity k)) :
++    B p (V p k i) (V p k i) = 𝟙 := by
++    change B p (r249Block p k [] (r249Amplitude k i)) (r249Eval p k [] i) = 𝟙
++    rw [r249_eval_pair p k [] i _ (r249_amp_balanced k i),
++        r249_amp_selected,ofQ_one]
++
++theorem c108_actual_gram_off (p : N) (k : TreeN) (i j : Child (r248Arity k))
++    (h : i ≠ j) : B p (V p k i) (V p k j) = ofQ (-inv (r249M k)) := by
++    change B p (r249Block p k [] (r249Amplitude k i)) (r249Eval p k [] j) = _
++    rw [r249_eval_pair p k [] j _ (r249_amp_balanced k i),
++        r249_amp_other k i j (Ne.symm h)]
++
++theorem c108_actual_not_orthogonal (p : N) (k : TreeN) (i j : Child (r248Arity k))
++    (h : i ≠ j) : B p (V p k i) (V p k j) ≠ 𝟘 := by
++    rw [c108_actual_gram_off p k i j h]
++    intro hz
++    have hh := TreeR.ofQ_injective (hz.trans (ofQ_zero (K := QStar)).symm)
++    have h' := congrArg Neg.neg hh
++    rw [neg_neg,neg_zero] at h'
++    exact inv_ne_zero (TField.natCast_succ_ne_zero (K := QStar) k) h'
++
++theorem c108_base_position_only (p : N) (k : TreeN) (i : Child (r248Arity k))
++    (v u : H p) (b : F) (z : Z) :
++    B p (c107Chart p v (omegaHaarCompletion_residual p (r249Base p k) u) b z) (V p k i)
++      = (b*z.1)*B p v (V p k i) := by
++    have hd := omegaHaarCompletion_reminimize_residual_pair_zero p (r249Base p k) u (V p k i)
++    rw [r249_eval_fixed p k [] i,omegaHaarCompletion_pair_comm p (V p k i)] at hd
++    unfold c107Chart
++    rw [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++      omegaHaarCompletion_pair_scale_left,hd,mul_zero,add_zero]
++
++theorem c108_actual_position_iter (p : N) (k : TreeN) (L : List (Child (r248Arity k)))
++    (hn : NodupL L) (f : Child (r248Arity k) → QStar) (mode : Bool)
++    (hc : mode = true → sumL L f = 𝟘) (b : F) (z : Z) (n : TreeN)
++    (hb : b*b = c107SiblingLambda k L mode + -(c107SiblingLambda k L mode*c107SiblingLambda k L mode))
++    (i : Child (r248Arity k)) (hi : InL i L) :
++    let l := c107SiblingLambda k L mode
++    let q := r249Base p k
++    let a := (if mode then f else fun _ => 𝟙)
++    let v := ffMCSiblingChart p k L a
++    let x := omegaHaarCompletion_residual p q (ffMCSiblingSum p k L v)
++    let cs := L.map (ffMCSibCut p k)
++    let u := c107WordCoord (ewWordParity cs) l b
++    B p (c107Iter (p3psWord p (cs ++ [q])) n (c107Chart p v x b z)) (V p k i) =
++      (b*(r173RotationMul (r240Powers u n) z).1)*ofQ (inv (r249M k)*(r249P k*a i + -sumL L a)) := by
++    dsimp only
++    have hh := (c107_actual_word p k L hn f mode hc b z n hb).2
++    rw [hh,c108_base_position_only,ff_mc_sibling_chart_gram_read p k L hn _ i hi]
++
++def c108Scale (a : F) (z : Z) : Z := (a*z.1,a*z.2)
++
++def c108Read (a b : F) (u v : Z) (mode : Bool) : Z :=
++    if mode then c106Diff (c108Scale a u) (c108Scale b v)
++    else c106Add (c108Scale a u) (c108Scale b v)
++
++theorem c108_quadrature_difference (u v : Z) :
++    D (c106Add u v) + -D (c106Diff u v) = four*(c106Cross u v).1 := by
++    let o := PE.one
++    let t := o+o
++    have hc : polyCheck
++      ((p0+p2)*(p0+p2)+(p1+p3)*(p1+p3)+ -((p0+ -p2)*(p0+ -p2)+(p1+ -p3)*(p1+ -p3)))
++      ((t+t)*(p0*p2 + -(p1*(-p3)))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [u.1,u.2,v.1,v.2]) hc
++
++theorem c108_cross_scale (a b : F) (u v : Z) :
++    (c106Cross (c108Scale a u) (c108Scale b v)).1 = (a*b)*(c106Cross u v).1 := by
++    let x := PE.var (TreeN.succ (TreeN.succ TreeN.two))
++    let y := PE.var (TreeN.succ (TreeN.succ (TreeN.succ TreeN.two)))
++    have hc : polyCheck (((p0*p2)*(p1*x)) + -((p0*p3)*(-(p1*y))))
++      ((p0*p1)*(p2*x + -(p3*(-y)))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [a,b,u.1,u.2,v.1,v.2]) hc
++
++theorem c108_read_contrast (a b : F) (u v : Z) :
++    D (c108Read a b u v false) + -D (c108Read a b u v true) =
++      four*((a*b)*(c106Cross u v).1) := by
++    change D (c106Add (c108Scale a u) (c108Scale b v)) + -D (c106Diff (c108Scale a u) (c108Scale b v)) = _
++    rw [c108_quadrature_difference,c108_cross_scale]
++
++theorem c108_quadrature_cancel (u v : Z) :
++    c106Diff u v = ((𝟘,𝟘) : Z) ↔ u = v := by
++    constructor
++    · intro h
++      apply Prod.ext
++      · have h' := congrArg Prod.fst h
++        change u.1 + -v.1 = 𝟘 at h'
++        have hh := congrArg (fun x : F => x+v.1) h'
++        rwa [add_assoc,neg_add_cancel,add_zero,zero_add] at hh
++      · have h' := congrArg Prod.snd h
++        change u.2 + -v.2 = 𝟘 at h'
++        have hh := congrArg (fun x : F => x+v.2) h'
++        rwa [add_assoc,neg_add_cancel,add_zero,zero_add] at hh
++    · intro h
++      subst v
++      exact Prod.ext (add_neg_cancel _) (add_neg_cancel _)
++
++theorem c108_mirror_square (a b x y : F) :
++    (a*x+b*y)*(a*x+b*y) + -((a*x+ -(b*y))*(a*x+ -(b*y))) = four*(a*b*x*y) := by
++    let t := PE.one+PE.one
++    have hc : polyCheck
++      ((p0*p2+p1*p3)*(p0*p2+p1*p3)+ -((p0*p2+ -(p1*p3))*(p0*p2+ -(p1*p3))))
++      ((t+t)*(p0*p1*p2*p3)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [a,b,x,y]) hc
++
++def c108First (p : N) (u v w s : H p) : F := B p (C p u v w 𝟙 𝟘 𝟘) s
++
++theorem c108_actual_first (p : N) (u v w : H p) (h : FFMCGram p u v w) (a b c : F) :
++    c108First p u v w (C p u v w a b c) = a := by
++    unfold c108First
++    rw [ff_mc_chart_pair p u v w h,one_mul,zero_mul,zero_mul,add_zero,add_zero]
++
++theorem c108_actual_mirror (p : N) (u v w : H p) (h : FFMCGram p u v w)
++    (c s x y z : F) (hn : c*c+s*s = 𝟙) :
++    let l := c108First p u v w (ffMCTurn p u v c s (C p u v w x (-y) z))
++    let r := c108First p u v w (ffMCTurn p u v c s (C p u v w x y z))
++    l*l + -(r*r) = four*(ffTurnCos c s*ffTurnSin c s*x*y) := by
++    dsimp only
++    rw [ff_turn_chart_rotation p u v w h c s x (-y) z hn,
++        ff_turn_chart_rotation p u v w h c s x y z hn,
++        c108_actual_first p u v w h,c108_actual_first p u v w h,mul_neg,neg_neg]
++    exact c108_mirror_square _ _ _ _
++
++def c108Mix (a b : F) (l r : F) : F × F := (a*l+b*r,b*l+a*r)
++
++theorem c108_mix_gap (a b l r : F) :
++    (c108Mix a b l r).1 + -(c108Mix a b l r).2 = (a+ -b)*(l+ -r) := by
++    have hc : polyCheck (p0*p2+p1*p3+ -(p1*p2+p0*p3)) ((p0+ -p1)*(p2+ -p3)) = true := by
++      decide +kernel
++    exact polyCheck_sound (ρ := lookup [a,b,l,r]) hc
++
++theorem c108_mix_sum (a b l r : F) (h : a+b = 𝟙) :
++    (c108Mix a b l r).1 + (c108Mix a b l r).2 = l+r := by
++    have hc : polyCheck (p0*p2+p1*p3+(p1*p2+p0*p3)) ((p0+p1)*(p2+p3)) = true := by
++      decide +kernel
++    have hh := polyCheck_sound (ρ := lookup [a,b,l,r]) hc
++    change (c108Mix a b l r).1 + (c108Mix a b l r).2 = (a+b)*(l+r) at hh
++    rwa [h,one_mul] at hh
++
++theorem c108_mirror_generates_mix (a b x y : F) :
++    (a*x+ -(b*y))*(a*x+ -(b*y))+(a*x+b*y)*(a*x+b*y) =
++      (c108Mix (a*a) (b*b) (x*x) (y*y)).1+(c108Mix (a*a) (b*b) (x*x) (y*y)).1 ∧
++    (b*x+ -(a*y))*(b*x+ -(a*y))+(b*x+a*y)*(b*x+a*y) =
++      (c108Mix (a*a) (b*b) (x*x) (y*y)).2+(c108Mix (a*a) (b*b) (x*x) (y*y)).2 := by
++    constructor
++    · change _ = (a*a*(x*x)+b*b*(y*y))+(a*a*(x*x)+b*b*(y*y))
++      simp only [← mul_assoc]
++      exact ff_turn_symmetric_energy_sum a b x y
++    · change _ = (b*b*(x*x)+a*a*(y*y))+(b*b*(x*x)+a*a*(y*y))
++      simp only [← mul_assoc]
++      exact ff_turn_symmetric_energy_sum b a x y
++
++end LocalStar.Rootless
++
++#print axioms LocalStar.Rootless.c108_actual_gram_diag
++#print axioms LocalStar.Rootless.c108_actual_gram_off
++#print axioms LocalStar.Rootless.c108_actual_not_orthogonal
++#print axioms LocalStar.Rootless.c108_base_position_only
++#print axioms LocalStar.Rootless.c108_read_contrast
++#print axioms LocalStar.Rootless.c108_quadrature_cancel
++#print axioms LocalStar.Rootless.c108_actual_mirror
++#print axioms LocalStar.Rootless.c108_mix_gap
++#print axioms LocalStar.Rootless.c108_mix_sum
++#print axioms LocalStar.Rootless.c108_actual_position_iter
++#print axioms LocalStar.Rootless.c108_mirror_generates_mix
+diff --git a/PHASE_III/Phase3_0212/CL30NativeFactorization.lean b/PHASE_III/Phase3_0212/CL30NativeFactorization.lean
+new file mode 100644
+index 0000000..8c43e22
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CL30NativeFactorization.lean
+@@ -0,0 +1,225 @@
++import Phase3_0212.CompletedBranchingRelations
++import Rootless_Global.G554HaarCompletionScalarPairing
++-- CL-30 (claim 45b0e1ad967b41149c649f31aef3f1dc): accepted candidate file candidates/CL-30/45b0e1ad967b41149c649f31aef3f1dc/NativeFactorization.lean, body verbatim; integrated as native module Phase3_0212.CL30NativeFactorization.
++
++open LocalStar LocalStar.Rootless CSR CRing TField TOField TreeR ListOps
++
++namespace LocalStar.Rootless.CL30
++
++variable (p : OmegaNode TreeN.zero)
++
++local notation "H" => OmegaHaarNamedEnergyCompletion p
++local notation "B" => omegaHaarCompletion_pair p
++local notation "E" => omegaHaarCompletion_energy p
++local notation "D" => omegaHaarCompletion_difference p
++local notation "S" => cl22Child p
++local notation "Z" => omegaHaarCompletion_zero p
++local notation "L" => omegaSelectedChildIndices
++local notation "η" => r163EdgeUnit p
++
++def word (c d : TreeN) (X : H) := S c (S d X)
++
++theorem word_energy (c d : TreeN) (X : H) : E (word p c d X) = E X := by
++    exact (cl22_child_energy p c (S d X)).trans (cl22_child_energy p d X)
++
++theorem word_pair_orthogonal (c d i j : TreeN) (h : c ≠ i ∨ d ≠ j) (X Y : H) :
++        B (word p c d X) (word p i j Y) = 𝟘 := by
++    by_cases hci : c = i
++    · subst i
++      have hdj : d ≠ j := h.elim (fun h => False.elim (h rfl)) id
++      change B (S c (S d X)) (S c (S j Y)) = 𝟘
++      rw [cl22_child_pair]
++      exact cl22_cross p d j (Ne.symm hdj) X Y
++    · exact cl22_cross p c i (Ne.symm hci) _ _
++
++theorem word_labels_unique (c d i j : TreeN) (X : H) (hX : E X ≠ 𝟘)
++        (he : word p c d X = word p i j X) : c = i ∧ d = j := by
++    have hu : ∀ h : c ≠ i ∨ d ≠ j, False := by
++        intro h
++        have hOrth := word_pair_orthogonal p c d i j h X X
++        rw [← he, omegaHaarCompletion_pair_self, word_energy] at hOrth
++        exact hX hOrth
++    refine ⟨?_, ?_⟩
++    · by_cases hc : c = i
++      · exact hc
++      · exact False.elim (hu (Or.inl hc))
++    · by_cases hd : d = j
++      · exact hd
++      · exact False.elim (hu (Or.inr hd))
++
++def CanExchange (F G : List TreeN) (X : H) : Prop :=
++    ∀ c, InL c F → ∀ d, InL d G →
++        ∃ i j, InL i G ∧ InL j F ∧ word p c d X = word p i j X
++
++theorem exchange_iff_same_labels (F G : List TreeN) (X : H) (hX : E X ≠ 𝟘)
++        (hF : ∃ c, InL c F) (hG : ∃ d, InL d G) :
++        CanExchange p F G X ↔ ∀ c, InL c F ↔ InL c G := by
++    constructor
++    · intro h c
++      constructor
++      · intro hc
++        obtain ⟨d,hd⟩ := hG
++        obtain ⟨i,j,hi,_,he⟩ := h c hc d hd
++        obtain ⟨rfl,_⟩ := word_labels_unique p c d i j X hX he
++        exact hi
++      · intro hc
++        obtain ⟨d,hd⟩ := hF
++        obtain ⟨i,j,_,hj,he⟩ := h d hd c hc
++        obtain ⟨_,rfl⟩ := word_labels_unique p d c i j X hX he
++        exact hj
++    · intro h c hc d hd
++      exact ⟨c,d,(h c).mp hc,(h d).mpr hd,rfl⟩
++
++theorem selected_zero_mem (b : TreeN) : InL TreeN.zero (L b) :=
++    (omegaSelectedChildIndices_mem_iff _ _).mpr (TreeN.zero_lt_succ b)
++
++theorem selected_extra_mem (b d : TreeN) (h : TreeN.PathLT b d) :
++        InL (TreeN.succ b) (L d) ∧ ¬ InL (TreeN.succ b) (L b) := by
++    constructor
++    · apply (omegaSelectedChildIndices_mem_iff _ _).mpr
++      exact TreeN.PathLT.succ_lt _ _ h
++    · intro hm
++      exact TreeN.lt_irrefl _ ((omegaSelectedChildIndices_mem_iff _ _).mp hm)
++
++theorem selected_no_exchange (b d : TreeN) (h : TreeN.PathLT b d) (X : H) (hX : E X ≠ 𝟘) :
++        ¬ CanExchange p (L d) (L b) X := by
++    intro he
++    have hh := (exchange_iff_same_labels p _ _ X hX
++        ⟨TreeN.zero, selected_zero_mem d⟩ ⟨TreeN.zero, selected_zero_mem b⟩).mp he
++    have hx := selected_extra_mem b d h
++    exact hx.2 ((hh (TreeN.succ b)).mp hx.1)
++
++theorem energy_of_edge_unit (e : p3emEdge) : E (η e) = 𝟙 := by
++    rw [← omegaHaarCompletion_pair_self, r163EdgeUnit_pair_self]
++
++theorem smaller_resolution_misses_unit (b d : TreeN) (h : TreeN.PathLT b d) :
++        ∃ X : H, cl22AllowedHistory p (L d) X ∧ E X = 𝟙 ∧
++          cl22Resolve p X (L b) = Z := by
++    let x := η (cl24SpineEdge TreeZ.zeroZ)
++    let c := TreeN.succ b
++    have hc := selected_extra_mem b d h
++    have ha := cl24_spine_unit_selected p (L d) (selected_zero_mem d) TreeZ.zeroZ
++    have hs := cl22_history_child p hc.1 ha
++    have hmiss := cl24_omitted_range p (L b) (omegaSelectedChildIndices_nodup b) c hc.2 x
++    exact ⟨S c x, hs, hmiss.2.trans (energy_of_edge_unit p _), hmiss.1⟩
++
++abbrev Term := TreeN × TreeN × TreeR QStar
++
++def readCombination (X : H) : List Term → H
++    | [] => Z
++    | t :: ts => omegaHaarCompletion_add p
++        (omegaHaarCompletion_scale p t.2.2 (word p t.1 t.2.1 X)) (readCombination X ts)
++
++theorem excluded_outer_pair (c d : TreeN) (X : H) (ts : List Term)
++        (hs : ∀ t, InL t ts → t.1 ≠ c) :
++        B (word p c d X) (readCombination p X ts) = 𝟘 := by
++    induction ts with
++    | nil => exact omegaHaarCompletion_pair_zero_right p _
++    | cons t ts ih =>
++      have h := word_pair_orthogonal p c d t.1 t.2.1 (Or.inl (Ne.symm (hs t (Or.inl rfl)))) X X
++      have ht := ih (fun u hu => hs u (Or.inr hu))
++      rw [readCombination, omegaHaarCompletion_pair_add_right, omegaHaarCompletion_pair_scale_right,
++          h, ht, mul_zero, add_zero]
++
++theorem excluded_outer_energy_gap (c d : TreeN) (X : H) (ts : List Term)
++        (hs : ∀ t, InL t ts → t.1 ≠ c) :
++        E (D (word p c d X) (readCombination p X ts)) = E X + E (readCombination p X ts) := by
++    have h := excluded_outer_pair p c d X ts hs
++    have h' : B (readCombination p X ts) (word p c d X) = 𝟘 :=
++        (omegaHaarCompletion_pair_comm p _ _).trans h
++    rw [← omegaHaarCompletion_pair_self, omegaHaarCompletion_pair_difference_left,
++        omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_difference_right,
++        h, h', neg_zero, add_zero, zero_add, neg_neg, omegaHaarCompletion_pair_self,
++        omegaHaarCompletion_pair_self, word_energy]
++
++theorem selected_reverse_unit_gap (b d : TreeN) (h : TreeN.PathLT b d) (e : p3emEdge)
++        (ts : List Term) (hB : ∀ t, InL t ts → InL t.1 (L b)) :
++        𝟙 ≤ E (D (word p (TreeN.succ b) TreeN.zero (η e)) (readCombination p (η e) ts)) := by
++    have hy := (selected_extra_mem b d h).2
++    have hx : ∀ t, InL t ts → t.1 ≠ TreeN.succ b := by
++        intro t ht hv
++        exact hy (hv ▸ hB t ht)
++    rw [excluded_outer_energy_gap p _ _ _ _ hx, energy_of_edge_unit]
++    have hn := omegaHaarCompletion_energy_nonneg p (readCombination p (η e) ts)
++    have hsum := TreeR.add_le_add (TreeR.le_refl (𝟙 : TreeR QStar)) hn
++    rw [add_zero] at hsum
++    exact hsum
++
++theorem outer_resolution_orthogonal (F : List TreeN) (hF : NodupL F)
++        (c : TreeN) (hc : ¬ InL c F) (X Y : H) (hY : cl22Resolve p Y F = Y) :
++        B (S c X) Y = 𝟘 := by
++    have hback : cl22Back p c Y = Z := by
++        apply r164EdgeCoord_ext
++        intro e
++        rw [cl22_back_coord]
++        have hsupport := (cl22_resolve_fixed_iff p Y F hF).mp hY
++        rw [hsupport (p3emChildEdge c e) hc]
++        exact (omegaHaarCompletion_pair_zero_left p _).symm
++    rw [cl22_adjoint, hback, omegaHaarCompletion_pair_zero_right]
++
++theorem outer_resolution_energy_gap (F : List TreeN) (hF : NodupL F)
++        (c : TreeN) (hc : ¬ InL c F) (X Y : H) (hY : cl22Resolve p Y F = Y) :
++        E (D (S c X) Y) = E X + E Y := by
++    have h := outer_resolution_orthogonal p F hF c hc X Y hY
++    have h' : B Y (S c X) = 𝟘 := (omegaHaarCompletion_pair_comm p _ _).trans h
++    rw [← omegaHaarCompletion_pair_self, omegaHaarCompletion_pair_difference_left,
++        omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_difference_right,
++        h, h', neg_zero, add_zero, zero_add, neg_neg, omegaHaarCompletion_pair_self,
++        omegaHaarCompletion_pair_self, cl22_child_energy]
++
++theorem selected_outer_unit_sharp (b d : TreeN) (h : TreeN.PathLT b d) (e : p3emEdge) :
++        ∃ c, InL c (L d) ∧ ¬ InL c (L b) ∧
++        (∀ Y : H, cl22Resolve p Y (L b) = Y →
++            𝟙 ≤ E (D (word p c TreeN.zero (η e)) Y)) ∧
++          E (D (word p c TreeN.zero (η e)) Z) = 𝟙 := by
++    let c := TreeN.succ b
++    have hmem := selected_extra_mem b d h
++    have hn := omegaSelectedChildIndices_nodup b
++    have hzero : cl22Resolve p Z (L b) = Z :=
++        (cl22_resolve_fixed_iff p Z _ hn).mpr (fun e _ => omegaHaarCompletion_pair_zero_left p _)
++    refine ⟨c, hmem.1, hmem.2, ?_, ?_⟩
++    · intro Y hY
++      rw [word, outer_resolution_energy_gap p _ hn c hmem.2 _ _ hY, cl22_child_energy, energy_of_edge_unit]
++      have h := TreeR.add_le_add (TreeR.le_refl (𝟙 : TreeR QStar))
++          (omegaHaarCompletion_energy_nonneg p Y)
++      rw [add_zero] at h
++      exact h
++    · rw [word, outer_resolution_energy_gap p _ hn c hmem.2 _ _ hzero, cl22_child_energy, energy_of_edge_unit,
++          ← omegaHaarCompletion_pair_self p Z, omegaHaarCompletion_pair_zero_left, add_zero]
++
++
++theorem child_sign_distinct (c : TreeN) (e : p3emEdge) :
++        (fun X => omegaHaarCompletion_scale p (-𝟙) (S c X)) ≠ S c := by
++    intro he
++    have hu := congrFun he (η e)
++    have h := congrArg (fun Y => B Y (S c (η e))) hu
++    change B (omegaHaarCompletion_scale p (-𝟙) (S c (η e))) (S c (η e)) =
++        B (S c (η e)) (S c (η e)) at h
++    rw [omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_self,
++        cl22_child_energy, energy_of_edge_unit, mul_one] at h
++    have hz : (𝟘 : TreeR QStar) < 𝟙 := TreeR.zero_lt_one
++    have hn := TreeR.add_lt_add_right (-𝟙) hz
++    rw [zero_add, add_neg_cancel, h] at hn
++    exact TreeR.lt_irrefl _ (TreeR.lt_trans hz hn)
++
++theorem no_independent_colour_sign (b d : TreeN) (e : p3emEdge)
++        (τ : (H → H) → (H → H))
++        (hb : ∀ c, InL c (L b) → τ (S c) = fun X => omegaHaarCompletion_scale p (-𝟙) (S c X))
++        (hd : ∀ c, InL c (L d) → τ (S c) = S c) : False :=
++    child_sign_distinct p TreeN.zero e
++      ((hb _ (selected_zero_mem b)).symm.trans (hd _ (selected_zero_mem d)))
++
++
++end LocalStar.Rootless.CL30
++
++#print axioms LocalStar.Rootless.CL30.word_labels_unique
++#print axioms LocalStar.Rootless.CL30.exchange_iff_same_labels
++#print axioms LocalStar.Rootless.CL30.selected_no_exchange
++#print axioms LocalStar.Rootless.CL30.smaller_resolution_misses_unit
++#print axioms LocalStar.Rootless.CL30.excluded_outer_energy_gap
++#print axioms LocalStar.Rootless.CL30.selected_reverse_unit_gap
++
++#print axioms LocalStar.Rootless.CL30.outer_resolution_energy_gap
++#print axioms LocalStar.Rootless.CL30.selected_outer_unit_sharp
++
++#print axioms LocalStar.Rootless.CL30.no_independent_colour_sign
+diff --git a/PHASE_III/Phase3_0212/CL95ActualSiblingList.lean b/PHASE_III/Phase3_0212/CL95ActualSiblingList.lean
+new file mode 100644
+index 0000000..16409d1
+--- /dev/null
++++ b/PHASE_III/Phase3_0212/CL95ActualSiblingList.lean
+@@ -0,0 +1,344 @@
++import Phase3_0202.FoilMultiChannelSpectrum
++-- CR-claude-524a82d2f12546a29d44861ec895dd23 (claim 6f71d817f88842b29c9976f1fdcd1847): accepted candidate file candidates/CR-claude-524a82d2f12546a29d44861ec895dd23/6f71d817f88842b29c9976f1fdcd1847/CL95ActualSiblingList.lean, body verbatim; integrated as native module Phase3_0212.CL95ActualSiblingList.
++
++open CSR CRing TField TOField TreeR ListOps
++namespace LocalStar.Rootless
++open PolyId
++
++set_option maxHeartbeats 600000
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "G" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "T" => omegaRealTwo
++local notation "Z" => omegaHaarCompletion_zero
++local notation "D" => omegaHaarCompletion_difference
++local notation "R" => omegaHaarCompletion_reflection
++local notation "C" => ffMCSibCut
++local notation "A" => ffMCSiblingSum
++local notation "J" k => Child (r248Arity k)
++
++private theorem c95_cons (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p) :
++    A p k (i::L) x = G p (P p (C p k i) x) (A p k L x) := by
++    change G p (S p 𝟙 (P p (C p k i) x)) (A p k L x) = _
++    rw [omegaHaarCompletion_scale_one]
++
++private theorem c95_disjoint (p : N) (k : TreeN) (i j : J k) (h : i ≠ j) :
++    R251EdgeDisjoint (C p k i) (C p k j) :=
++  p3gp_sibling_disjoint p (TreeN.succ k) (TreeN.succ k) i.idx j.idx
++    (fun h' => h (Child.ext h'))
++
++private theorem c95_sum_congr (p : N) (k : TreeN) (L : List (J k)) (x y : H p)
++    (h : ∀ i, InL i L → P p (C p k i) x = P p (C p k i) y) : A p k L x = A p k L y := by
++    induction L with
++    | nil => rfl
++    | cons j L ih =>
++      rw [c95_cons,c95_cons,h j (Or.inl rfl),ih (fun i hi => h i (Or.inr hi))]
++
++private theorem c95_absent (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p)
++    (h : ¬ InL i L) : P p (C p k i) (A p k L x) = Z p := by
++    induction L with
++    | nil => exact omegaHaarCompletion_reminimize_zero p _
++    | cons j L ih =>
++      rw [c95_cons,omegaHaarCompletion_reminimize_add,
++        omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k i j
++          (fun hij => h (Or.inl hij))),ih (fun hi => h (Or.inr hi)),omegaHaarCompletion_zero_add]
++
++private theorem c95_present (p : N) (k : TreeN) (i : J k) (L : List (J k)) (x : H p)
++    (hn : NodupL L) (hi : InL i L) : P p (C p k i) (A p k L x) = P p (C p k i) x := by
++    induction L with
++    | nil => exact False.elim hi
++    | cons j L ih =>
++      change (¬ InL j L) ∧ NodupL L at hn
++      rcases hi with h | h
++      · subst j
++        rw [c95_cons,omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_idem,
++            c95_absent p k i L x hn.1,omegaHaarCompletion_add_zero]
++      · have hij : i ≠ j := fun h' => hn.1 (h' ▸ h)
++        rw [c95_cons,omegaHaarCompletion_reminimize_add,
++          omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k i j hij),
++          ih hn.2 h,omegaHaarCompletion_zero_add]
++
++private theorem c95_idem (p : N) (k : TreeN) (L : List (J k)) (hn : NodupL L) (x : H p) :
++    A p k L (A p k L x) = A p k L x :=
++    c95_sum_congr p k L _ _ (fun i hi => c95_present p k i L x hn hi)
++
++private theorem c95_self (p : N) (k : TreeN) (L : List (J k)) (x y : H p) :
++    B p (A p k L x) y = B p x (A p k L y) := by
++    induction L with
++    | nil =>
++      exact (omegaHaarCompletion_pair_zero_left p y).trans
++        (omegaHaarCompletion_pair_zero_right p x).symm
++    | cons i L ih =>
++      rw [c95_cons,c95_cons,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_reminimize_selfAdjoint,ih]
++
++def ewComplement (p : N) (a : OmegaHaarAnchorIndex) (x : H p) : H p :=
++    D p x (S p T (P p a x))
++
++def ewComplementWord (p : N) (L : List OmegaHaarAnchorIndex) (x : H p) : H p :=
++    L.foldl (fun y a => ewComplement p a y) x
++
++def ewWordParity {α : Type} : List α → F
++    | [] => 𝟙
++    | _::L => -ewWordParity L
++
++private theorem ewComplement_scale (p : N) (a : OmegaHaarAnchorIndex) (s : F) (x : H p) :
++    ewComplement p a (S p s x) = S p s (ewComplement p a x) := by
++    unfold ewComplement
++    rw [omegaHaarCompletion_reminimize_scale]
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
++    let t := PE.var o
++    let aa := PE.var TreeN.one
++    let b := PE.var (TreeN.succ TreeN.one)
++    let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
++    have hc : polyCheck (aa*b + -(t*(aa*c))) (aa*(b+-(t*c))) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [T,s,B p y x,B p y (P p a x)]) hc
++
++private theorem ewComplementWord_scale (p : N) (L : List OmegaHaarAnchorIndex) (s : F) (x : H p) :
++    ewComplementWord p L (S p s x) = S p s (ewComplementWord p L x) := by
++    induction L generalizing x with
++    | nil => rfl
++    | cons a L ih =>
++      change ewComplementWord p L (ewComplement p a (S p s x)) =
++        S p s (ewComplementWord p L (ewComplement p a x))
++      rw [ewComplement_scale,ih]
++
++private theorem ewReflection_complement (p : N) (a : OmegaHaarAnchorIndex) (x : H p) :
++    R p a x = S p (-𝟙) (ewComplement p a x) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_pair_scale_right,ewComplement,
++        omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
++    rw [neg_mul,one_mul,neg_add,neg_neg,add_comm]
++
++theorem ff_ew_word_complement_sign (p : N) (L : List OmegaHaarAnchorIndex) (x : H p) :
++    p3psWord p L x = S p (ewWordParity L) (ewComplementWord p L x) := by
++    induction L generalizing x with
++    | nil => exact (omegaHaarCompletion_scale_one p x).symm
++    | cons a L ih =>
++      change p3psWord p L (R p a x) =
++        S p (-ewWordParity L) (ewComplementWord p L (ewComplement p a x))
++      rw [ih,ewReflection_complement,ewComplementWord_scale,omegaHaarCompletion_scale_mul,
++        mul_neg,mul_one]
++
++private theorem c95_preserve (p : N) (k : TreeN) (i j : J k) (hne : j ≠ i) (x : H p) :
++    P p (C p k j) (ewComplement p (C p k i) x) = P p (C p k j) x := by
++    unfold ewComplement
++    rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
++        omegaHaarCompletion_reminimize_disjoint_zero p _ _ x (c95_disjoint p k j i hne),
++        omegaHaarCompletion_scale_zeroVector]
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
++
++theorem ff_ew_sibling_list_word (p : N) (k : TreeN) (L : List (J k)) (hn : NodupL L) (x : H p) :
++    ewComplementWord p (L.map (C p k)) x = D p x (S p T (A p k L x)) := by
++    induction L generalizing x with
++    | nil =>
++      apply omegaHaarCompletion_pair_ext p
++      intro y
++      change B p y x = B p y (D p x (S p T (Z p)))
++      rw [omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_pair_difference_right,
++          omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
++    | cons i L ih =>
++      change (¬ InL i L) ∧ NodupL L at hn
++      change ewComplementWord p (L.map (C p k)) (ewComplement p (C p k i) x) = _
++      rw [ih hn.2]
++      have h := c95_sum_congr p k L (ewComplement p (C p k i) x) x
++        (fun j hj => c95_preserve p k i j (fun h' => hn.1 (h' ▸ hj)) x)
++      rw [h,c95_cons]
++      apply omegaHaarCompletion_pair_ext p
++      intro y
++      unfold ewComplement
++      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_add_right]
++      let t := PE.var o
++      let a := PE.var TreeN.one
++      let b := PE.var (TreeN.succ TreeN.one)
++      let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
++      have hc : polyCheck ((a + -(t*b)) + -(t*c)) (a + -(t*(b+c))) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [T,B p y x,B p y (P p (C p k i) x),B p y (A p k L x)]) hc
++
++theorem ff_ew_sibling_list_defect_plane (p : N) (k : TreeN) (q : OmegaHaarAnchorIndex)
++    (L : List (J k)) (hn : NodupL L) (v : H p) (l : F)
++    (hv : P p q v = v) (he : P p q (A p k L v) = S p l v) :
++    let x := omegaHaarCompletion_residual p q (A p k L v)
++    let u := fun z => R p q (ewComplementWord p (L.map (C p k)) z)
++    B p v x = 𝟘 ∧ B p x x = (l + -(l*l))*B p v v ∧
++        u v = G p (S p (𝟙 + -(T*l)) v) (S p T x) ∧
++        u x = G p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x) := by
++    dsimp only
++    let U := A p k L
++    let x := omegaHaarCompletion_residual p q (U v)
++    change P p q (U v) = S p l v at he
++    have hsplit : G p (S p l v) x = U v := by
++        rw [← he]
++        exact omegaHaarCompletion_residual_decompose p q (U v)
++    have hdark : P p q x = Z p := by
++        change P p q (D p (U v) (P p q (U v))) = Z p
++        rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_idem]
++        exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++    have hself (y z : H p) : B p (U y) z = B p y (U z) := c95_self p k L y z
++    have hvx : B p v x = 𝟘 := by
++        calc
++            B p v x = B p (P p q v) x := by rw [hv]
++            _ = B p v (P p q x) := omegaHaarCompletion_reminimize_selfAdjoint p q v x
++            _ = 𝟘 := by rw [hdark,omegaHaarCompletion_pair_zero_right]
++    have hxx : B p x x = (l + -(l*l))*B p v v := by
++        have h : B p (U v) (U v) = l*B p v v := by
++            rw [hself v (U v)]
++            change B p v (U (U v)) = _
++            rw [show U (U v) = U v from c95_idem p k L hn v]
++            calc
++                B p v (U v) = B p (P p q v) (U v) := by rw [hv]
++                _ = B p v (P p q (U v)) := omegaHaarCompletion_reminimize_selfAdjoint p q v (U v)
++                _ = _ := by rw [he,omegaHaarCompletion_pair_scale_right]
++        have hxl : B p x v = 𝟘 := (omegaHaarCompletion_pair_comm p x v).trans hvx
++        rw [← hsplit,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++            omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_left,
++            omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,
++            omegaHaarCompletion_pair_scale_left,hvx,hxl,
++            mul_zero,add_zero,zero_add,← mul_assoc] at h
++        have hb := congrArg (fun k : F => -(l*l*B p v v)+k) h
++        rw [← add_assoc,neg_add_cancel,zero_add,add_comm (-(l*l*B p v v)),← neg_mul,← right_distrib] at hb
++        exact hb
++    have ax : U x = S p (𝟙 + -l) (U v) := by
++        have hxd : x = D p (U v) (S p l v) := by
++            change D p (U v) (P p q (U v)) = _
++            rw [he]
++        apply omegaHaarCompletion_pair_ext p
++        intro y
++        rw [hxd,← hself y,omegaHaarCompletion_pair_difference_right,
++            omegaHaarCompletion_pair_scale_right,hself y (U v),hself y v,
++            show U (U v) = U v from c95_idem p k L hn v,
++            omegaHaarCompletion_pair_scale_right,right_distrib,one_mul,neg_mul]
++    refine ⟨hvx,hxx,?_,?_⟩
++    · change R p q (ewComplementWord p (L.map (C p k)) v) = _
++      rw [ff_ew_sibling_list_word p k L hn v]
++      apply omegaHaarCompletion_pair_ext p
++      intro y
++      rw [omegaHaarCompletion_pair_reflection_right,
++          omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,hv,he]
++      change T * B p y (D p v (S p T (S p l v))) + -B p y (D p v (S p T (U v))) = _
++      rw [← hsplit]
++      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++          omegaHaarCompletion_pair_add_right]
++      let t := PE.one+PE.one
++      let k := PE.var o
++      let a := PE.var TreeN.one
++      let b := PE.var (TreeN.succ TreeN.one)
++      have c : polyCheck (t*(a+-(t*(k*a))) + -(a+-(t*(k*a+b))))
++          ((PE.one + -(t*k))*a+t*b) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [l,B p y v,B p y x]) c
++    · change R p q (ewComplementWord p (L.map (C p k)) x) = _
++      have hp : P p q (ewComplementWord p (L.map (C p k)) x) = S p (-(T*(l+-(l*l)))) v := by
++        rw [ff_ew_sibling_list_word p k L hn x,omegaHaarCompletion_reminimize_difference,
++          omegaHaarCompletion_reminimize_scale,hdark]
++        change D p (Z p) (S p T (P p q (U x))) = _
++        rw [ax,omegaHaarCompletion_reminimize_scale,he,omegaHaarCompletion_scale_mul]
++        apply omegaHaarCompletion_pair_ext p
++        intro y
++        simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++          omegaHaarCompletion_pair_scale_right,zero_add]
++        let t := PE.var o
++        let k := PE.var TreeN.one
++        let a := PE.var (TreeN.succ TreeN.one)
++        have hc : polyCheck (-(t*(PE.one+-k)*(k*a))) ((-(t*(k+-(k*k))))*a) = true := by decide +kernel
++        exact polyCheck_sound (ρ := lookup [T,l,B p y v]) hc
++      apply omegaHaarCompletion_pair_ext p
++      intro y
++      rw [omegaHaarCompletion_pair_reflection_right,hp,
++          ff_ew_sibling_list_word p k L hn x]
++      change T * B p y (S p (-(T*(l+-(l*l)))) v) + - B p y (D p x (S p T (U x))) = _
++      rw [ax,← hsplit]
++      simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++          omegaHaarCompletion_pair_add_right]
++      let t := PE.one+PE.one
++      let k := PE.var o
++      let a := PE.var TreeN.one
++      let b := PE.var (TreeN.succ TreeN.one)
++      have c : polyCheck (t*((-(t*(k+-(k*k))))*a) + -(b+-(t*((PE.one+-k)*(k*a+b)))))
++          ((-(t*(k+-(k*k))))*a+(PE.one+-(t*k))*b) = true := by decide +kernel
++      exact polyCheck_sound (ρ := lookup [l,B p y v,B p y x]) c
++
++
++private theorem c95_reflection_scale (p : N) (q : OmegaHaarAnchorIndex) (s : F) (x : H p) :
++    R p q (S p s x) = S p s (R p q x) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_scale,
++        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_reflection_right]
++    let t := PE.var o
++    let a := PE.var TreeN.one
++    let b := PE.var (TreeN.succ TreeN.one)
++    let c := PE.var (TreeN.succ (TreeN.succ TreeN.one))
++    have hc : polyCheck (t*(a*b)+ -(a*c)) (a*(t*b+ -c)) = true := by decide +kernel
++    exact polyCheck_sound (ρ := lookup [T,s,B p y (P p q x),B p y x]) hc
++
++theorem ff_ew_sibling_actual_word_sign (p : N) (k : TreeN) (q : OmegaHaarAnchorIndex)
++    (L : List (J k)) (x : H p) :
++    p3psWord p (L.map (C p k) ++ [q]) x =
++        S p (ewWordParity (L.map (C p k))) (R p q (ewComplementWord p (L.map (C p k)) x)) := by
++    unfold p3psWord
++    rw [List.foldl_append]
++    change R p q (p3psWord p (L.map (C p k)) x) = _
++    rw [ff_ew_word_complement_sign,c95_reflection_scale]
++
++private theorem c95_chart_fixed (p : N) (k : TreeN) (L : List (J k)) (f : (J k) → QStar) :
++    P p (r249Base p k) (ffMCSiblingChart p k L f) = ffMCSiblingChart p k L f := by
++    induction L with
++    | nil => exact omegaHaarCompletion_reminimize_zero p _
++    | cons i L ih =>
++      change P p (r249Base p k)
++          (G p (S p (ofQ (f i)) (ffMCSibV p k i)) (ffMCSiblingChart p k L f)) =
++          G p (S p (ofQ (f i)) (ffMCSibV p k i)) (ffMCSiblingChart p k L f)
++      rw [omegaHaarCompletion_reminimize_add, omegaHaarCompletion_reminimize_scale,
++          r249_eval_fixed p k [] i, ih]
++
++theorem ff_ew_sibling_actual_list (p : N) (k : TreeN) (L : List (J k))
++    (hn : NodupL L) (f : (J k) → QStar) (mode : Bool)
++    (hc : mode = true → sumL L f = 𝟘) :
++    let q := r249Base p k
++    let v := ffMCSiblingChart p k L (if mode then f else fun _ => 𝟙)
++    let l : F := if mode then ofQ (inv (r249P k) * inv (r249P k)) else
++      ofQ (((inv (r249P k)*inv (r249P k))*inv (r249P k)) *
++        (r249P k + -natCast (K := QStar) (Word.depth L)))
++    let x := omegaHaarCompletion_residual p q (A p k L v)
++    let s := ewWordParity (L.map (C p k))
++    let u := p3psWord p (L.map (C p k) ++ [q])
++    B p v x = 𝟘 ∧ B p x x = (l + -(l*l))*B p v v ∧
++        u v = S p s (G p (S p (𝟙 + -(T*l)) v) (S p T x)) ∧
++        u x = S p s (G p (S p (-(T*(l + -(l*l)))) v) (S p (𝟙 + -(T*l)) x)) := by
++    dsimp only
++    rw [ff_ew_sibling_actual_word_sign,ff_ew_sibling_actual_word_sign]
++    let v := ffMCSiblingChart p k L (if mode then f else fun _ => 𝟙)
++    let l : F := if mode then ofQ (inv (r249P k) * inv (r249P k)) else
++      ofQ (((inv (r249P k)*inv (r249P k))*inv (r249P k)) *
++        (r249P k + -natCast (K := QStar) (Word.depth L)))
++    have he : P p (r249Base p k) (A p k L v) = S p l v := by
++      cases mode
++      · simp only [v,l,Bool.false_eq_true,ite_false]
++        exact ff_mc_sibling_collective_eigen p k L hn
++      · simp only [v,l,ite_true]
++        exact ff_mc_sibling_contrast_eigen p k L hn f (hc rfl)
++    have h := ff_ew_sibling_list_defect_plane p k (r249Base p k) L hn v l
++      (c95_chart_fixed p k L _) he
++    exact ⟨h.1,h.2.1,congrArg (S p _) h.2.2.1,congrArg (S p _) h.2.2.2⟩
++
++end LocalStar.Rootless
++
++#print axioms LocalStar.Rootless.ff_ew_word_complement_sign
++#print axioms LocalStar.Rootless.ff_ew_sibling_list_word
++
++#print axioms LocalStar.Rootless.ff_ew_sibling_list_defect_plane
++
++#print axioms LocalStar.Rootless.ff_ew_sibling_actual_word_sign
++#print axioms LocalStar.Rootless.ff_ew_sibling_actual_list
+diff --git a/lakefile.toml b/lakefile.toml
+index f08c5e2..0dc8c18 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -1363,4 +1363,4 @@ globs = ["RESEARCH_R222_HISTORY_LORENTZ.R222_HistoricalLorentzBridge", "RESEARCH
+ [[lean_lib]]
+ name = "Phase3_CompletionMilestone"
+ srcDir = "PHASE_III"
+-globs = ["Phase3_0205.FoilO6CutoffPhase","Phase3_0205.FoilO6EnergyPhaseBlindness","Phase3_0206.FoilO6RewindBudget","Phase3_0206.GenesisDRPResidualCoupling","Phase3_0204.FoilO6BilateralEnergyObstruction","Phase3_0204.FoilO6EnergyGaps","Phase3_0204.FoilO6EnergyTransportBoundary","Phase3_0204.FoilO6MirroredEnergy","Phase3_0204.FoilSkyLogicalCalibration","Phase3_0203.FoilAffineChartDeterminant","Phase3_0203.FoilAxisEnergyExclusion","Phase3_0203.FoilLayeredEnergy","Phase3_0203.FoilO6QuadratureUncertainty","Phase3_0203.FoilResponseSky","Phase3_0203.FoilSiblingChartEnergy","Phase3_0203.FoilThermalTurn","Phase3_0202.FoilMultiChannelChart","Phase3_0202.FoilMultiChannelCycle","Phase3_0202.FoilMultiChannelList","Phase3_0202.FoilMultiChannelSpectrum","Phase3_0201.FoilFeederCrossingRank","Phase3_0201.FoilO4GlobalClock","Phase3_0201.FoilO6AveragedWindow","Phase3_0201.FoilO6LateralLadder","Phase3_0201.FoilO6LieContraction","Phase3_0201.FoilO6TaperedWindow","Phase3_0201.FoilO6WeightedWindow","Phase3_0201.FoilO6WindowReadout","Phase3_0201.FoilPrimitiveFeederBoundary","Phase3_0201.FoilProtectedFeeder","Phase3_0201.FoilProtectedOverlap","Phase3_0201.FoilR249Crossing","Phase3_0201.FoilR249CrossingRange","Phase3_0201.FoilR249FixedPathWords","Phase3_0201.FoilR249RotationPowers","Phase3_0201.FoilR249SiblingRotations","Phase3_0200.FoilCutBackAction","Phase3_0200.FoilDecisionTransfer","Phase3_0200.FoilEnergyNative","Phase3_0200.FoilGreenClockBoundary","Phase3_0200.FoilNativeFlow","Phase3_0200.FoilRegionalNative","Phase3_0199.GenesisFoilAdjacentTransport","Phase3_0199.GenesisFoilExactComparison","Phase3_0199.GenesisFoilFutureQuotient","Phase3_0198.GenesisDRPPhaseMeasure","Phase3_0198.GenesisDRPPhaseReadBoundary","Phase3_0198.GenesisDRPRecordLogic","Phase3_0198.GenesisDRPXorBoundary","Phase3_0198.GenesisFoilAutonomy","Phase3_0175.GenesisExteriorOutlet","Phase3_0175.GenesisPolarKernel","Phase3_0176.GenesisOutletIteration","Phase3_0176.GenesisPersistentPhaseAccess","Phase3_0176.GenesisPersistentPhaseReadout","Phase3_0176.GenesisPhaseStationarity","Phase3_0176.GenesisResponseRankFrontier","Phase3_0177.GenesisOutletBlock","Phase3_0177.GenesisOutletInformationRank","Phase3_0177.GenesisOutletReturnFree","Phase3_0177.GenesisPhaseRouting","Phase3_0178.GenesisCellObservability","Phase3_0178.GenesisMixedRecord","Phase3_0178.GenesisOutletHistoryRank","Phase3_0178.GenesisRecordAperture","Phase3_0179.GenesisObservationFactor","Phase3_0179.GenesisPrimitivePhaseProbe","Phase3_0179.GenesisRegionalSeparation","Phase3_0180.GenesisAtlasReturnSpectrum","Phase3_0180.GenesisPrimitivePhasePartnerReadout","Phase3_0180.GenesisRegionPreservingPhase","Phase3_0180.GenesisResponseComplementAtlas","Phase3_0181.GenesisAlgebraicDarkProjector","Phase3_0181.GenesisComplementBudget","Phase3_0181.GenesisComplementReconstruction","Phase3_0182.GenesisCofinalComplements","Phase3_0182.GenesisPrimitiveEndpointCapacity","Phase3_0182.GenesisPrimitiveHistoryCapacity","Phase3_0182.GenesisR249DarkReflection","Phase3_0183.GenesisDRPCountBridge","Phase3_0183.GenesisDRPRecordBridge","Phase3_0183.GenesisDRPSerialCounter","Phase3_0183.GenesisDRPStationaryPort","Phase3_0183.GenesisDRPTwoChannel","Phase3_0183.GenesisRationalQuotientStability","Phase3_0184.GenesisDRPBatchCount","Phase3_0184.GenesisDRPProtectedBridge","Phase3_0184.GenesisDRPProtectedTrain","Phase3_0184.GenesisDRPSharpPackets","Phase3_0184.GenesisDRPStationaryMoments","Phase3_0185.GenesisDRPCollectiveDelay","Phase3_0185.GenesisDRPDarkReserve","Phase3_0185.GenesisDRPDelayDilation","Phase3_0185.GenesisDRPIntrinsicLists","Phase3_0185.GenesisDRPLoadOptimality","Phase3_0185.GenesisDRPMatchedLoading","Phase3_0185.GenesisDRPMetastability","Phase3_0185.GenesisDRPPhasePreparation","Phase3_0185.GenesisDRPPhaseRelease","Phase3_0185.GenesisDRPReadyCapacity","Phase3_0185.GenesisDRPReservoirObstruction","Phase3_0185.GenesisDRPReservoirPhase","Phase3_0186.GenesisDRPAccessCondition","Phase3_0186.GenesisDRPBankNoDrain","Phase3_0186.GenesisDRPCorrelatedFeed","Phase3_0186.GenesisDRPFivePulse","Phase3_0186.GenesisDRPFixedLag","Phase3_0186.GenesisDRPFixedReference","Phase3_0186.GenesisDRPFixedWindow","Phase3_0186.GenesisDRPHomometric","Phase3_0186.GenesisDRPNightSupport","Phase3_0186.GenesisDRPOrthogonalSource","Phase3_0186.GenesisDRPPrimitiveRecurrence","Phase3_0186.GenesisDRPPrimitiveSide","Phase3_0186.GenesisDRPProtectedBurst","Phase3_0186.GenesisDRPReserveTrace","Phase3_0186.GenesisDRPStationaryContrast","Phase3_0186.GenesisDRPTraceInversion","Phase3_0187.GenesisDRPBeforeRead","Phase3_0187.GenesisDRPPortInverse","Phase3_0187.GenesisDRPSourceCalibration","Phase3_0187.GenesisDRPStepLemmas","Phase3_0188.GenesisDRPRegionalReadBoundary","Phase3_0188.GenesisDRPSiblingBoxes","Phase3_0188.GenesisDRPSiblingRecord","Phase3_0189.GenesisDRPExclusiveRecord","Phase3_0189.GenesisDRPRateIdentifiability","Phase3_0189.GenesisDRPRateRigidity","Phase3_0189.GenesisDRPStationaryLabelComparison","Phase3_0189.GenesisFoilSelection","Phase3_0190.GenesisFoilAngleCayley","Phase3_0190.GenesisFoilResidualRace","Phase3_0190.GenesisFoilSelectionNoGo","Phase3_0190.GenesisFoilSpectralSelection","Phase3_0191.GenesisFoilAffineSegment","Phase3_0191.GenesisFoilCellMixing","Phase3_0191.GenesisFoilRaceBudget","Phase3_0191.GenesisFoilRotationMoments","Phase3_0192.GenesisFoilExteriorBudget","Phase3_0193.GenesisDRPRecordPullback","Phase3_0193.GenesisFoilPulledFeedback","Phase3_0194.GenesisFoilOutgoingOrientation","Phase3_0195.GenesisFoilProductBoundary","Phase3_0195.GenesisFoilProjectiveBoundary","Phase3_0196.GenesisDRPExclusiveDistance","Phase3_0196.GenesisDRPFourSourceSharp","Phase3_0196.GenesisDRPPolynomialBudget","Phase3_0196.GenesisDRPProductVisible","Phase3_0196.GenesisDRPWordBank","Phase3_0196.GenesisDRPWordDistance","Phase3_0197.G768NonvacuityWitnesses","Phase3_0197.GenesisDRPAffineResponse","Phase3_0197.GenesisFoilLogicalBoundary","Phase3_0197.HaarLimitNamedSup","Phase3_0197.R221SignedSplitP55Plane","Phase3_0197.R55PB01DepthNoDigits","Phase3_0197.R55PB04CylinderEntourages","Phase3_0197.R55PB11DistanceToResponse","Phase3_0197.R71C_OneEdgeReuse","Phase3_0174.GenesisDtNOrientation","Phase3_0174.GenesisHaarExteriorReturn","Phase3_0174.GenesisHaarNonRelaxation","Phase3_0174.GenesisLocalComplexCut","Phase3_0174.GenesisOrientedAdjacency","Phase3_0174.GenesisPairedLateralEntry","Phase3_0174.GenesisParallelCommutation","Phase3_0173.GenesisComplexCutObstruction","Phase3_0173.GenesisLateralCaptureLaws","Phase3_0173.GenesisParallelChannels","Phase3_0171.GenesisJointDelayedInlet","Phase3_0171.GenesisJointGateLaws","Phase3_0171.GenesisLocalInlet","Phase3_0171.GenesisPointerRetention","Phase3_0172.GenesisBilateralBuffer","Phase3_0172.GenesisFixedReadout","Phase3_0172.GenesisGeometricLabel","Phase3_0172.GenesisJointAperture","Phase3_0172.GenesisLateralCapture","Phase3_0172.GenesisLateralCycle","Phase3_0172.GenesisLateralNamed","Phase3_0172.GenesisLateralNormObstruction","Phase3_0172.GenesisLateralTailModulus","Phase3_0172.GenesisLateralWindow","Phase3_0170.GenesisJointComposition","Phase3_0170.GenesisReadyEnergy","Phase3_0169.GenesisBinarySymmetry","Phase3_0169.GenesisDetectorBudget","Phase3_0169.GenesisExteriorSelfEnergy","Phase3_0169.GenesisFlagEdgeWitness","Phase3_0169.GenesisPhaseDiscrimination","Phase3_0168.GenesisRegionalPhaseFilter","Phase3_0168.GenesisSelfEnergyCertificate","Phase3_0167.GenesisFeedbackWedge","Phase3_0167.GenesisRegionalFeedback","Phase3_0166.GenesisCutBudget","Phase3_0166.GenesisSpectralReadout","Phase3_0165.GenesisCrossTransverse","Phase3_0165.GenesisFlagArityTail","Phase3_0164.GenesisCrossBargmann","Phase3_0164.GenesisCrossCutCoupling","Phase3_0164.GenesisFlagCoupling","Phase3_0164.GenesisProfileWedge","Phase3_0163.ComplementInteraction","Phase3_0163.GenesisComplementEnergy","Phase3_0163.GenesisMassBoostCriterion","Phase3_0163.GenesisMassTransport","Phase3_0163.GenesisResponseGapSelection","Phase3_0163.GenesisResponseTransportGap","Phase3_0163.GenesisSignedLaws","Phase3_0163.GenesisStoredSuperselection","Phase3_0162.GenesisStoredContrastBound","Phase3_0162.GenesisStoredPhaseDisturbance","Phase3_0162.GenesisStoredPhaseHorizon","Phase3_0162.GenesisStoredPhaseRegion","Phase3_0162.GenesisStoredShallowAccess","Phase3_0161.GenesisRightPrecursorSector","Phase3_0161.GenesisStoredPhaseGeometry","Phase3_0161.GenesisStoredPhaseMouth","Phase3_0161.GenesisStoredPhaseWitness","Phase3_0160.GenesisCorrectionCertificate","Phase3_0160.GenesisCorrectionProjection","Phase3_0160.GenesisDelayedVisibility","Phase3_0160.GenesisRecordFeedback","Phase3_0160.GenesisRegionalReduction","Phase3_0159.GenesisEntryObstruction","Phase3_0159.GenesisFiniteDetectorEffects","Phase3_0159.GenesisFirstDetectorEffects","Phase3_0159.GenesisSilentCorrection","Phase3_0158.GenesisCutCertificate","Phase3_0158.GenesisEscapeGram","Phase3_0158.GenesisEscapeSilence","Phase3_0158.GenesisResponseGramBridge","Phase3_0158.SharedRecordBankCertificate","Phase3_0158.SharedRecordBankDark","Phase3_0158.SharedRecordBankScalarQ","Phase3_0158.SharedRecordBankShadow","Phase3_0158.SharedRecordEscapeGeometry","Phase3_0158.SharedRecordFirstJointGram","Phase3_0158.SharedRecordJointCut","Phase3_0154.ExteriorActBase","Phase3_0154.ExteriorActChildL","Phase3_0154.ExteriorActChildR","Phase3_0154.ExteriorActOuterL","Phase3_0154.ExteriorActOuterR","Phase3_0154.ExteriorBinaryRelay","Phase3_0154.ExteriorClear","Phase3_0154.ExteriorComputablePhases","Phase3_0154.ExteriorCoordinates","Phase3_0154.ExteriorCrossProfile","Phase3_0154.ExteriorCrossTransfer","Phase3_0154.ExteriorCutBank","Phase3_0154.ExteriorEdgeDecoding","Phase3_0154.ExteriorEndToEnd","Phase3_0154.ExteriorFixedDescent","Phase3_0154.ExteriorFixedRight","Phase3_0154.ExteriorFixedScale","Phase3_0154.ExteriorFixedSibling","Phase3_0154.ExteriorJoin","Phase3_0154.ExteriorLetters","Phase3_0154.ExteriorLocalPrefixRead","Phase3_0154.ExteriorMixedEdge","Phase3_0154.ExteriorMixedProjection","Phase3_0154.ExteriorPacketCompiler","Phase3_0154.ExteriorPacketEntry","Phase3_0154.ExteriorPacketExample","Phase3_0154.ExteriorPackets","Phase3_0154.ExteriorParallelPrefix","Phase3_0154.ExteriorParallelStations","Phase3_0154.ExteriorParkGeometry","Phase3_0154.ExteriorPhaseCorrection","Phase3_0154.ExteriorPrivateMarker","Phase3_0154.ExteriorRelay","Phase3_0154.ExteriorRoutingPlan","Phase3_0154.ExteriorSeamedRelay","Phase3_0154.ExteriorShorterPackets","Phase3_0154.ExteriorSpectators","Phase3_0154.ExteriorTrace","Phase3_0154.ExteriorTwoLetterEntry","Phase3_0154.ExteriorWordBridge","Phase3_0154.FirstRecordLocal","Phase3_0154.FirstRecordNumeric","Phase3_0154.FirstRecordOnset","Phase3_0154.FirstRecordStations","Phase3_0154.NonlocalPencil","Phase3_0154.SharedRecordAutonomous","Phase3_0154.SharedRecordAutonomousDual","Phase3_0154.SharedRecordAutonomousDualInlet","Phase3_0154.SharedRecordAutonomousTail","Phase3_0154.SharedRecordCapture","Phase3_0154.SharedRecordCore","Phase3_0154.SharedRecordCutVisibility","Phase3_0154.SharedRecordDarkCapacity","Phase3_0154.SharedRecordDarkRows","Phase3_0154.SharedRecordDelayedInlet","Phase3_0154.SharedRecordDetector","Phase3_0154.SharedRecordDualCapture","Phase3_0154.SharedRecordDualReadout","Phase3_0154.SharedRecordExact","Phase3_0154.SharedRecordFiniteHistory","Phase3_0154.SharedRecordPreparation","Phase3_0154.SharedRecordProtection","Phase3_0154.SharedRecordSideOrbit","Phase3_0154.SharedRecordStoredLabels","Phase3_0154.SharedRecordTwoPorts","Phase3_0153.DirectedCrossingEnergy","Phase3_0153.DirectedWordSupport","Phase3_0153.HaarEdgeControl","Phase3_0152.DirectionalAutonomy","Phase3_0152.PrimitiveSeedTotality","Phase3_0152.PrimitiveWordEval","Phase3_0152.PrimitiveWordSupport","Phase3_0152.StrongPrimitiveSeed","Phase3_0151.CrossedDyads","Phase3_0151.CrossedMeet","Phase3_0151.ReducedAutonomy","Phase3_0151.SideChildCompletion","Phase3_0151.SideChildHidden","Phase3_0150.ArityPersistence","Phase3_0150.ComplementMatrixUnits","Phase3_0150.JointResponseFiniteRanks","Phase3_0150.JointResponseInfiniteDefect","Phase3_0150.JointResponseMatrixBank","Phase3_0149.AdjointComplementResponse","Phase3_0149.AdjointHaarPackets","Phase3_0149.AdjointLayerOscillation","Phase3_0149.AdjointPrimitiveBoundary","Phase3_0149.AdjointWordPair","Phase3_0149.BinaryTernaryMixedReadout","Phase3_0149.ComplementForkDynamics","Phase3_0149.ComplementMixedEdge","Phase3_0149.ComplementPhaseRecovery","Phase3_0149.ComplementReflectionWords","Phase3_0149.ComplementWordGenesis","Phase3_0149.ComplementWordResponse","Phase3_0149.CoreSign","Phase3_0149.StructuralDirection","Phase3_0148.CellCovariance","Phase3_0148.CoreNetworkLaws","Phase3_0148.DirectedAperture","Phase3_0148.GenesisEdgePreparation","Phase3_0148.GenesisResponseOrder","Phase3_0148.IntrinsicActualAdapter","Phase3_0148.IntrinsicAuxCompletion","Phase3_0148.IntrinsicAuxHistory","Phase3_0148.IntrinsicHistoryBridge","Phase3_0148.IntrinsicLaneRead","Phase3_0148.ResponseComplementNet","Phase3_0148.ResponseCoreResolution","Phase3_0148.TimeSymmetricObstruction","Phase3_0147.ActualWander","Phase3_0147.LaneGeometry","Phase3_0147.PreparationRule","Phase3_0147.SideSeed","Phase3_0146.ActualSparseInlet","Phase3_0146.AuxiliaryLabels","Phase3_0146.OutputRecord","Phase3_0146.ProvenanceMoments","Phase3_0145.ChannelStep","Phase3_0145.ConverterWord","Phase3_0145.GlobalOutput","Phase3_0145.HoldingApply","Phase3_0145.PacketPassage","Phase3_0145.PrimitiveFront","Phase3_0145.RecordApply","Phase3_0145.TranslatedPackets","Phase3_0144.FrontOperators","Phase3_0144.FrontPackets","Phase3_0144.OutputTransport","Phase3_0143.ConcreteOutput","Phase3_0143.ProtectedRecord","Phase3_0143.TwoStepLabels","Phase3_0142.CorrectedOutput","Phase3_0142.FrontShadow","Phase3_0141.HoldingInvariance","Phase3_0140.GlobalHolding","Phase3_0139.CaptureControl","Phase3_0139.DiagonalReadout","Phase3_0139.HoldingRotation","Phase3_0139.PlaneSaturation","Phase3_0138.SpectralTransfer","Phase3_0137.BranchingResolution","Phase3_0137.TwoNonSquare","Phase3_0137.ZornQuaternion","Phase3_0136.BranchingAdjoint","Phase3_0136.BranchingWord","Phase3_0135.BranchingBalance","Phase3_0135.BranchingDegree","Phase3_0135.BranchingNormalForm","Phase3_0135.EdgeBranching","Phase3_0134.BackwardExit","Phase3_0134.RegionalDynamics","Phase3_0134.RegionalGNS","Phase3_0134.RootShell","Phase3_0134.SpineTwist","Phase3_0133.BoxWrite","Phase3_0133.CaptureKernel","Phase3_0133.CarrierBank","Phase3_0133.DarkWords","Phase3_0133.DirectedCapture","Phase3_0133.SideBaseDisjoint","Phase3_0133.ThresholdReach","Phase3_0133.TwoBox","Phase3_0132.ForwardBoundary","Phase3_0132.ResolutionStep","Phase3_0132.ResolutionSum","Phase3_0131.DetectorWindow","Phase3_0131.ResolutionEnergy","Phase3_0131.WindowEnergy","Phase3_0130.ArityCofinality","Phase3_0130.DiagonalWindow","Phase3_0130.EssentialSign","Phase3_0130.MonotoneDiagonal","Phase3_0130.WindowTransport","Phase3_0129.DarkWindowError","Phase3_0129.SpineCofinality","Phase3_0128.SpineExhaustion","Phase3_0127.TransportedIncrement","Phase3_0125.MarkedChart","Phase3_0125.QuaternionFixture","Phase3_0125.ResponseSpin","Phase3_0126.MarkedAlgebras","Phase3_0126.SpinAction","Phase3_0126.SpinChartTransport","Phase3_0126.SpinFaithfulness","Phase3_0126.SpinHamilton","Phase3_0126.SpinWanderBridge","Phase3_0126.WanderingIncrement","Phase3_0126.WanderingWindowBound","Phase3_0124.DarkAccess","Phase3_0124.JointRead","Phase3_0124.RecordMonotonicity","Phase3_0124.RecordObstruction","Phase3_0124.SideProjectionLaws","Phase3_0124.SplitPulse","Phase3_0123.ResponseGeometry", "Phase3_0123.ScheduleControls", "Phase3_0123.SideExhaustion", "Phase3_0123.SideLimitOperator", "Phase3_0123.WaveLift", "Phase3_0122.SideLayerModulus", "Phase3_0122.WaveReadout", "Phase3_0121.LayerLimits", "Phase3_0121.LayerWave", "Phase3_0120.AggregateAngle","Phase3_0120.BranchAccess","Phase3_0120.ParallelLayers","Phase3_0119.CovariantUnique","Phase3_0119.EdgeTransport","Phase3_0119.SelectionGeometry","Phase3_0119.SelectionTransport","Phase3_0118.RegionalAccess","Phase3_0118.RegionalAutonomy","Phase3_0117.PlaneConnectivity","Phase3_0117.WordBudget","Phase3_0116.AngleBridge","Phase3_0116.PrimitiveWordGroup","Phase3_0116.ResidualEscape","Phase3_0116.EscapeBank","Phase3_0115.PrimitiveObservation","Phase3_0115.RegionalCoherence","Phase3_0115.FutureObservation","Phase3_0115.ResidualCoherence","Phase3_0115.CoherenceTransfer","Phase3_0114.AngleMultiplicity","Phase3_0114.AxisBridge","Phase3_0114.StateReduction","Phase3_0113.FixedArityWords","Phase3_0113.RankReadout","Phase3_0112.AnchorExistence","Phase3_0112.ExteriorConnectivity","Phase3_0112.GeneratedWord","Phase3_0112.ResidualCells","Phase3_0112.ResidualProjectors","Phase3_0111.AlignedResidual","Phase3_0111.DotCoherent","Phase3_0111.DotExterior","Phase3_0111.DotLateralThree","Phase3_0111.ExteriorMinimum","Phase3_0111.InvariantReadout","Phase3_0111.RankTransport","Phase3_0110.BlockContraction","Phase3_0110.PastTrace","Phase3_0110.ResidualGram","Phase3_0109.IncrementReadout","Phase3_0109.LateralEntry","Phase3_0109.NestedIncrement","Phase3_0109.TailTrace","Phase3_0108.CollectiveGreen","Phase3_0108.NestedTail","Phase3_0108.ProfileGram","Phase3_0108.ResponsePrefix","Phase3_0108.SecondOrderReadout","Phase3_0108.TernaryProfiles","Phase3_0107.DepthContraction","Phase3_0107.ModeLadder","Phase3_0107.OmegaPast","Phase3_0107.RegionalSign","Phase3_0107.RotationSupport","Phase3_0107.ShellWord","Phase3_0107.TwoProbes","Phase3_0106.GlobalBridge","Phase3_0106.HeightLorentz","Phase3_0106.InvariantForm","Phase3_0106.Neighbor","Phase3_0105.Memory","Phase3_0105.ShiftLapse","Phase3_0105.SixDiag","Phase3_0105.Trace","Phase3_0105.TransportSeparation","Phase3_0104.BinaryAtoms","Phase3_0104.MixedWitness","Phase3_0104.RecordReturn","Phase3_0103.BinaryBlockReadout","Phase3_0103.HistoryRobustness","Phase3_0103.MonitoredEffects","Phase3_0102.AngleContinuant","Phase3_0102.AngleIterationReadout","Phase3_0102.FixedArityDynamics","Phase3_0102.MonitoredAngleIteration","Phase3_0101.AnglePersistence","Phase3_0101.HistoryPersistence","Phase3_0101.MonitoredResponse","Phase3_0101.SectorPersistenceObstruction","Phase3_0100.CompletedGroup","Phase3_0100.DetectorResponse","Phase3_0100.GlobalCommutant","Phase3_0100.RankBlockSpan","Phase3_0099.ActionContinuant","Phase3_0099.AmbientPureResponse","Phase3_0099.CoreCompletion","Phase3_0099.PureResponse","Phase3_0099.RankFamilyBridge","Phase3_0099.RegionalScalar","Phase3_0099.SameArityRegion","Phase3_0098.CoreProductForm","Phase3_0098.GreenInformation","Phase3_0098.ResolutionInformation","Phase3_0098.WaveVariation","Phase3_0097.CoreBudget","Phase3_0097.CoreDistance","Phase3_0097.CoreGauge","Phase3_0097.CoreIteration","Phase3_0096.GreenScheduleBudget","Phase3_0096.TransportDefect","Phase3_0096.TransportWitness","Phase3_0096.WaveCoreRead","Phase3_0096.WaveFiniteBudget","Phase3_0095.GreenOrthogonality","Phase3_0095.HaarFullMatrix","Phase3_0095.ShellWaveTransport","Phase3_0095.GreenCommonLevel","Phase3_0095.WaveChartBridge","Phase3_0095.WaveTransportGap","Phase3_0094.AdaptiveGreenBudget","Phase3_0094.CylinderTowerMask","Phase3_0094.HaarCoordinateTrace","Phase3_0093.AdaptiveGreenBlock","Phase3_0093.CylinderMask","Phase3_0093.DynamicSchur","Phase3_0093.NetworkPerturbation","Phase3_0093.PhaseCliffordBridge","Phase3_0093.TraceTransport","Phase3_0093.WaveClosedDifference","Phase3_0093.WaveMaskTransport","Phase3_0092.AdaptiveGreenSplit","Phase3_0092.GradientNecessity","Phase3_0092.HaarBasisBridge","Phase3_0092.HaarTailCarrier","Phase3_0092.ParallelError","Phase3_0092.WaveCore","Phase3_0092.WaveDifference","Phase3_0091.AmbientSimplification","Phase3_0091.CylinderComparison","Phase3_0091.GradientComparison","Phase3_0091.HurwitzBounds","Phase3_0091.PairCertification","Phase3_0091.SpectralCut","Phase3_0091.SpectralTrace","Phase3_0090.ErrorDecomposition","Phase3_0090.HurwitzComparison","Phase3_0089.AmbientSectorProjection","Phase3_0089.NamedEdgeMask","Phase3_0089.SectorProjectionEndpoint","Phase3_0088.GalerkinEstimate","Phase3_0088.NamedGalerkinDensity","Phase3_0088.SectorKernelDecomposition","Phase3_0087.CutFlowContinuation","Phase3_0087.FrontierBalance","Phase3_0087.FrontierFlow","Phase3_0087.GalerkinCutFlow","Phase3_0087.RadialFlowTail","Phase3_0086.NamedNormalSource","Phase3_0086.RealGalerkin","Phase3_0085.GalerkinWitness","Phase3_0085.GroundedNormalAction","Phase3_0084.FinitePotentialBridge","Phase3_0084.RootGroundedGreen","Phase3_0083.SectorSupport","Phase3_0083.SectorAnnihilator","Phase3_0083.SectorCutModulus","Phase3_0082.SectorFlowCharacterization","Phase3_0081.BestApproximation","Phase3_0081.ReminimizeCone","Phase3_0081.SectorScaling","Phase3_0081.SectorTraceKernel","Phase3_0080.SectorBestApproximation","Phase3_0079.SectorOverlap","Phase3_0078.RadialProjection","Phase3_0078.RadialVariational","Phase3_0077.AncestorAverage", "Phase3_0077.RadialCapacity", "Phase3_0076.AncestorFit","Phase3_0076.CrossArity","Phase3_0076.MarkingVector","Phase3_0076.RadialLimit","Phase3_0075.AncestorMarking","Phase3_0075.RadialCauchy","Phase3_0074.FixedMarking","Phase3_0074.RadialEnergyTransfer","Phase3_0074.DisjointMarkingFit","Phase3_0001.Dynamics", "Phase3_0001.Reduction", "Phase3_0001.FiniteObservation", "Phase3_0001.CompletionContracts", "Phase3_0001.MultiPair", "Phase3_0002.Defect", "Phase3_0002.Lie", "Phase3_0002.Arity", "Phase3_0002.Approximation", "Phase3_0002.Independence", "Phase3_0002.ArityChain", "Phase3_0003.NamedProjectionLimit", "Phase3_0003.LimitGeometry", "Phase3_0003.LimitContracts", "Phase3_0004.ChainGeometry", "Phase3_0004.ProfileScale", "Phase3_0006.ChainHilbert", "Phase3_0006.ProfileLimit", "Phase3_0006.ComplexLie", "Phase3_0006.NamedSeries", "Phase3_0007.OuterNorm", "Phase3_0007.ChainCoordinates", "Phase3_0007.SquareSeries", "Phase3_0007.PairedSeries", "Phase3_0008.LinearSeries", "Phase3_0008.PairedAlgebra", "Phase3_0008.PairSpace", "Phase3_0008.PairSpaceLaws", "Phase3_0009.ComplexModule", "Phase3_0009.ProperSubspace", "Phase3_0009.PairMasks", "Phase3_0009.ProjectionLimits", "Phase3_0009.PairDynamics", "Phase3_0009.ApproximationClosure", "Phase3_0010.LimitInSpan", "Phase3_0010.MaskGeometry", "Phase3_0010.CutParity", "Phase3_0010.DiagonalObstruction", "Phase3_0010.OrthogonalComponent", "Phase3_0010.PresentedClosure", "Phase3_0011.ResponseCoupling", "Phase3_0011.MatrixUnits", "Phase3_0011.ResponseComplexClosure", "Phase3_0011.ResponseExpressions", "Phase3_0011.GlobalMatrixUnits", "Phase3_0012.ComponentExtension", "Phase3_0012.Compression", "Phase3_0012.FrameResponse", "Phase3_0012.ResidualRank", "Phase3_0012.Commutant", "Phase3_0013.AdjacentPairing", "Phase3_0013.OrderedPair", "Phase3_0013.HistoryTransport", "Phase3_0013.SpectralOrientation", "Phase3_0013.QuaternionTransport", "Phase3_0014.MatchingExistence", "Phase3_0014.DirectedCoupling", "Phase3_0014.BandwidthSelection", "Phase3_0014.ResidualCouplings", "Phase3_0014.ResidualNorm", "Phase3_0014.QuaternionVolume", "Phase3_0014.PairExchange", "Phase3_0015.ControlLaws", "Phase3_0015.PrefixSelection", "Phase3_0015.DirectedNormalization", "Phase3_0015.FullCouplingObstruction", "Phase3_0015.QuadraticScore", "Phase3_0015.PairQuadraticScore", "Phase3_0015.QuaternionReadout", "Phase3_0015.ResidualExact", "Phase3_0016.DirectedRigidity", "Phase3_0016.TransferBounds", "Phase3_0016.TransferLoss", "Phase3_0016.CutSaturation", "Phase3_0016.ResponseWeightDiagonal", "Phase3_0016.QuaternionUniqueness", "Phase3_0016.LayerComparison", "Phase3_0017.JSaturation", "Phase3_0017.RationalApproximation", "Phase3_0017.SkewPivot", "Phase3_0017.OddRationalKernel", "Phase3_0017.LayerExpansion", "Phase3_0017.ConditionalOptimality", "Phase3_0017.MatrixEnergy", "Phase3_0018.NormalizedKernel", "Phase3_0018.Deflation", "Phase3_0018.ApproximateKernel", "Phase3_0018.OddBoundClosure", "Phase3_0019.TransferTail", "Phase3_0019.TransferCompletion", "Phase3_0019.LimitRigidity", "Phase3_0019.ParityObstruction", "Phase3_0020.DirectedContraction", "Phase3_0020.CofinalOptimality", "Phase3_0020.EnergyRigidity", "Phase3_0021.BirthSchedule", "Phase3_0021.SignedClassification", "Phase3_0022.SignActions", "Phase3_0022.SignCovariance", "Phase3_0022.SignedResponse", "Phase3_0024.UnitSign", "Phase3_0024.SignCompleteness", "Phase3_0025.SignGeometry", "Phase3_0026.PlaneConjugation", "Phase3_0026.QuaternionPath", "Phase3_0026.ConjugatedResponse", "Phase3_0027.FrameBridge", "Phase3_0027.PlaneControls", "Phase3_0027.SignedStages", "Phase3_0027.WindowScore", "Phase3_0028.FrameOperators", "Phase3_0028.StageTail", "Phase3_0028.CircleParameter", "Phase3_0028.ParametrizedStages", "Phase3_0028.PrefixScore", "Phase3_0029.ShiftedStreams", "Phase3_0029.ParallelEndpoint", "Phase3_0029.ShiftedRotation", "Phase3_0030.HostControls", "Phase3_0030.RealRotation", "Phase3_0030.RotationChord", "Phase3_0030.ParallelPath", "Phase3_0030.GradientRead", "Phase3_0031.CrossWitness", "Phase3_0031.PathRigidity", "Phase3_0031.DiscretePaths", "Phase3_0032.BitBisection", "Phase3_0032.UnitIntervalBits", "Phase3_0032.OptimalContinuity", "Phase3_0033.BallBits", "Phase3_0033.PrefixChart", "Phase3_0034.PrefixObservers", "Phase3_0034.SignedTopology", "Phase3_0034.OptimalBalls", "Phase3_0035.OperatorTopology", "Phase3_0035.EndEncoding", "Phase3_0035.LimitProbe", "Phase3_0036.HostControls", "Phase3_0036.OrbitGeometry", "Phase3_0036.OrbitWeights", "Phase3_0036.OrbitCarrier", "Phase3_0038.PrefixBridge", "Phase3_0038.CylinderLimit", "Phase3_0038.OrbitUltrametric", "Phase3_0039.UnitMetricBridge", "Phase3_0041.IntrinsicPhase", "Phase3_0041.ReductionDefect", "Phase3_0042.ComplexLine", "Phase3_0042.EnergySeparation", "Phase3_0043.PairTopology", "Phase3_0043.LineBestApproximation", "Phase3_0044.ProjectiveDistance", "Phase3_0045.ProjectiveOrientation", "Phase3_0046.ProjectiveContrast", "Phase3_0047.ResponseGeometryBridge", "Phase3_0048.EdgeCarrierBridge", "Phase3_0049.CarrierTail", "Phase3_0050.EdgeProfiles", "Phase3_0050.GeometricElimination", "Phase3_0051.LimitCoordinates", "Phase3_0051.RootProbes", "Phase3_0051.FiniteCarrier", "Phase3_0051.ProjectionRealization", "Phase3_0052.WeightedTail", "Phase3_0052.EdgeTail", "Phase3_0052.CarrierTransport", "Phase3_0053.FiniteDensity", "Phase3_0053.EdgeDomination", "Phase3_0053.FiniteProjection", "Phase3_0054.ComputedEdgeBudget", "Phase3_0054.NamedFiniteBudget", "Phase3_0054.GlobalProjection", "Phase3_0054.GlobalProjectorMap", "Phase3_0055.ProjectorBlocks", "Phase3_0055.CompressedReturn", "Phase3_0055.ShellCoupling", "Phase3_0056.AdjointReturn", "Phase3_0056.ShellCoefficients", "Phase3_0056.ShellSeries", "Phase3_0056.ShellLimit", "Phase3_0057.KappaMonotonicity", "Phase3_0058.DedupBudget", "Phase3_0058.PairShift", "Phase3_0058.AmbientShift", "Phase3_0058.LeftInverseObstruction", "Phase3_0059.ShiftDefect", "Phase3_0059.AmbientShiftLaws", "Phase3_0059.SplitPrecision", "Phase3_0060.DefectTransport", "Phase3_0060.OmegaDefectBridge", "Phase3_0061.ContrastDefect", "Phase3_0061.FiniteLineElement", "Phase3_0061.PairChartTransport", "Phase3_0061.SpectralMoments", "Phase3_0061.TightPrecision", "Phase3_0061.AmbientChartTransport", "Phase3_0062.ContrastTransportLimits", "Phase3_0062.LineHolonomy", "Phase3_0062.SpectralRemainder", "Phase3_0062.LineHolonomyWitness", "Phase3_0063.GeneratedTriangle", "Phase3_0063.OrientationAverage", "Phase3_0063.RootPinResponse", "Phase3_0064.GlobalPinResponse", "Phase3_0064.ImplicitComposition", "Phase3_0064.NamedPremiseReduction", "Phase3_0064.ShellDefectBridge", "Phase3_0064.ShiftHolonomy", "Phase3_0065.AdjacentDefect", "Phase3_0066.EmbeddedGram", "Phase3_0066.RelativeMoments", "Phase3_0067.CoupledAlgebra", "Phase3_0067.CoupledDepthLie", "Phase3_0067.CoupledElimination", "Phase3_0067.GreenPinDual", "Phase3_0068.GreenRelativeMoments", "Phase3_0068.NormalContextTransport", "Phase3_0068.OutgoingCoherence", "Phase3_0069.ImplicitOperatorObstruction", "Phase3_0069.NamedEdgeModulus", "Phase3_0069.RegularizedGreen", "Phase3_0069.SingleDepthShift", "Phase3_0070.NamedNormPrecision", "Phase3_0070.ShiftIncidence", "Phase3_0070.SingleShiftAdjoint", "Phase3_0070.SymmetricGreen", "Phase3_0071.FullOmegaWiring", "Phase3_0071.HarmonicScale", "Phase3_0071.NormalGalerkin", "Phase3_0071.RadialGreen", "Phase3_0071.ShiftMultiplicity", "Phase3_0072.BlaschkeCoordinates", "Phase3_0072.NestedGalerkin", "Phase3_0072.OmegaWiredComparison", "Phase3_0072.WiredGreenBridge", "Phase3_0073.TwoCenterNormalFit", "Phase3_0073.UnrestrictedVariation", "Phase3_0073.WiredOptimizer","Phase3_0153.CrossingResidual","Phase3_0137.CompletedBranching","Phase3_0183.GenesisDRPExactRealDrain","Phase3_0207.CylinderJumpForm","Phase3_0207.CylinderImplicitOrder","Phase3_0208.ConstructiveWindow","Phase3_0208.ExhaustionMetastability","Phase3_0209.PairLLPO","Phase3_0209.CalibratedPairLLPO","Phase3_0210.CompressedLeakage","Phase3_0210.CompressedLeakageDecisions","Phase3_0210.CompressedLeakageRecord","Phase3_0210.ArchLeastBound","Phase3_0210.ArchLeastClient","Phase3_0210.ZeroNumeratorAlphabet","Phase3_0117.FiniteResponseWordSpan","Phase3_0186.GenesisDRPNontrivialHomometry","Phase3_0211.A01FiniteGram","Phase3_0211.A01ActualR249","Phase3_0211.A01FiniteWitness","Phase3_0211.A01BinaryCalibration","Phase3_0212.C45Trail","Phase3_0212.C45Sweep","Phase3_0212.C45Parking","Phase3_0212.C45Level","Phase3_0212.C45FinitePacket","Phase3_0212.PaddingDefect","Phase3_0212.C68Transport","Phase3_0212.C68GreedyGeometry","Phase3_0212.C68Drain","Phase3_0212.C68Selector","Phase3_0212.C68Matcher","Phase3_0212.C68Optimal","Phase3_0212.CutRayEdges","Phase3_0212.CutRayDistance","Phase3_0212.ConstructiveCutEscape","Phase3_0212.SiblingCoupling","Phase3_0212.SiblingDarkGram","Phase3_0212.SiblingOrder","Phase3_0212.SiblingInteraction","Phase3_0212.SiblingBinary","Phase3_0212.GenesisDRPRealCountBridge","Phase3_0212.EnergyHistoryLag","Phase3_0212.CompletedBranchingRelations","Phase3_0212.PassiveLayerSupport","Phase3_0212.ComplementaryCounter","Phase3_0212.NativeAccessFactor","Phase3_0212.RayLocalityDescent","Phase3_0212.CL104TwoTick","Phase3_0212.CL104Outlet","Phase3_0212.HoldingShell","Phase3_0212.C109Feeder","Phase3_0212.C109Trace","Phase3_0212.C109Clock","Phase3_0212.C109Main","Phase3_0212.DtNPerturbation","Phase3_0212.CriticalShellMoment","Phase3_0212.TripodIsospectral","Phase3_0212.CR1aefTrace","Phase3_0212.PhaseInstrument","Phase3_0212.NativeRingCertificate","Phase3_0212.NativeCompositionCore","Phase3_0212.NativeActualCarrier","Phase3_0212.NativeSixPfaffian","Phase3_0212.NativeHadamardBridge","Phase3_0212.ThreeSevenNonsquare","Phase3_0212.NativeFourObstruction","Phase3_0212.NativeSixObstruction","Phase3_0212.NativeCompositionObstruction","Phase3_0212.CR19b74Algebra","Phase3_0212.CL41Native","Phase3_0212.CL57Native","Phase3_0212.CR19b74ConstantRead","Phase3_0212.CR19b74FiniteRankRoute","Phase3_0212.CR19b74CutQuotient","Phase3_0212.CR19b74LateralNonfinite","Phase3_0212.CR19b74OutletNonfinite","Phase3_0212.CR19b74SameArityTail","Phase3_0212.CR19b74TailBand","Phase3_0212.CR19b74WordParity","Phase3_0212.C102Split","Phase3_0212.C102Pad","Phase3_0212.C103Gram","Phase3_0212.C103Frame","Phase3_0212.C103Ledger","Phase3_0212.C105Scan","Phase3_0212.C105Budget","Phase3_0212.C105Deficit","Phase3_0212.C105Obstruction","Phase3_0212.C99Core","Phase3_0212.C99Carrier","Phase3_0213.CL100Powers","Phase3_0213.CL100Selection","Phase3_0212.CL106Phase","Phase3_0212.CL106Covariance","Phase3_0212.CL110Flux","Phase3_0212.CL110Dipole","Phase3_0212.CL110Variance","Phase3_0212.CL112Hull","Phase3_0212.CL112Channel","Phase3_0215.CL113Update","Phase3_0215.CL113Inverse","Phase3_0215.CL113Leverage","Phase3_0215.CL113Metric","Phase3_0215.CL113FullEdge","Phase3_0215.CL113Quartet","Phase3_0215.CL113Matrix","Phase3_0214.CL111Pulled","Phase3_0214.CL111Comparison","Phase3_0212.CL114Ritz","Phase3_0212.CL114Filter","Phase3_0212.CR7656Necessity","Phase3_0216.CRf579Sharp","Phase3_0212.CL101Spectral"]
++globs = ["Phase3_0205.FoilO6CutoffPhase","Phase3_0205.FoilO6EnergyPhaseBlindness","Phase3_0206.FoilO6RewindBudget","Phase3_0206.GenesisDRPResidualCoupling","Phase3_0204.FoilO6BilateralEnergyObstruction","Phase3_0204.FoilO6EnergyGaps","Phase3_0204.FoilO6EnergyTransportBoundary","Phase3_0204.FoilO6MirroredEnergy","Phase3_0204.FoilSkyLogicalCalibration","Phase3_0203.FoilAffineChartDeterminant","Phase3_0203.FoilAxisEnergyExclusion","Phase3_0203.FoilLayeredEnergy","Phase3_0203.FoilO6QuadratureUncertainty","Phase3_0203.FoilResponseSky","Phase3_0203.FoilSiblingChartEnergy","Phase3_0203.FoilThermalTurn","Phase3_0202.FoilMultiChannelChart","Phase3_0202.FoilMultiChannelCycle","Phase3_0202.FoilMultiChannelList","Phase3_0202.FoilMultiChannelSpectrum","Phase3_0201.FoilFeederCrossingRank","Phase3_0201.FoilO4GlobalClock","Phase3_0201.FoilO6AveragedWindow","Phase3_0201.FoilO6LateralLadder","Phase3_0201.FoilO6LieContraction","Phase3_0201.FoilO6TaperedWindow","Phase3_0201.FoilO6WeightedWindow","Phase3_0201.FoilO6WindowReadout","Phase3_0201.FoilPrimitiveFeederBoundary","Phase3_0201.FoilProtectedFeeder","Phase3_0201.FoilProtectedOverlap","Phase3_0201.FoilR249Crossing","Phase3_0201.FoilR249CrossingRange","Phase3_0201.FoilR249FixedPathWords","Phase3_0201.FoilR249RotationPowers","Phase3_0201.FoilR249SiblingRotations","Phase3_0200.FoilCutBackAction","Phase3_0200.FoilDecisionTransfer","Phase3_0200.FoilEnergyNative","Phase3_0200.FoilGreenClockBoundary","Phase3_0200.FoilNativeFlow","Phase3_0200.FoilRegionalNative","Phase3_0199.GenesisFoilAdjacentTransport","Phase3_0199.GenesisFoilExactComparison","Phase3_0199.GenesisFoilFutureQuotient","Phase3_0198.GenesisDRPPhaseMeasure","Phase3_0198.GenesisDRPPhaseReadBoundary","Phase3_0198.GenesisDRPRecordLogic","Phase3_0198.GenesisDRPXorBoundary","Phase3_0198.GenesisFoilAutonomy","Phase3_0175.GenesisExteriorOutlet","Phase3_0175.GenesisPolarKernel","Phase3_0176.GenesisOutletIteration","Phase3_0176.GenesisPersistentPhaseAccess","Phase3_0176.GenesisPersistentPhaseReadout","Phase3_0176.GenesisPhaseStationarity","Phase3_0176.GenesisResponseRankFrontier","Phase3_0177.GenesisOutletBlock","Phase3_0177.GenesisOutletInformationRank","Phase3_0177.GenesisOutletReturnFree","Phase3_0177.GenesisPhaseRouting","Phase3_0178.GenesisCellObservability","Phase3_0178.GenesisMixedRecord","Phase3_0178.GenesisOutletHistoryRank","Phase3_0178.GenesisRecordAperture","Phase3_0179.GenesisObservationFactor","Phase3_0179.GenesisPrimitivePhaseProbe","Phase3_0179.GenesisRegionalSeparation","Phase3_0180.GenesisAtlasReturnSpectrum","Phase3_0180.GenesisPrimitivePhasePartnerReadout","Phase3_0180.GenesisRegionPreservingPhase","Phase3_0180.GenesisResponseComplementAtlas","Phase3_0181.GenesisAlgebraicDarkProjector","Phase3_0181.GenesisComplementBudget","Phase3_0181.GenesisComplementReconstruction","Phase3_0182.GenesisCofinalComplements","Phase3_0182.GenesisPrimitiveEndpointCapacity","Phase3_0182.GenesisPrimitiveHistoryCapacity","Phase3_0182.GenesisR249DarkReflection","Phase3_0183.GenesisDRPCountBridge","Phase3_0183.GenesisDRPRecordBridge","Phase3_0183.GenesisDRPSerialCounter","Phase3_0183.GenesisDRPStationaryPort","Phase3_0183.GenesisDRPTwoChannel","Phase3_0183.GenesisRationalQuotientStability","Phase3_0184.GenesisDRPBatchCount","Phase3_0184.GenesisDRPProtectedBridge","Phase3_0184.GenesisDRPProtectedTrain","Phase3_0184.GenesisDRPSharpPackets","Phase3_0184.GenesisDRPStationaryMoments","Phase3_0185.GenesisDRPCollectiveDelay","Phase3_0185.GenesisDRPDarkReserve","Phase3_0185.GenesisDRPDelayDilation","Phase3_0185.GenesisDRPIntrinsicLists","Phase3_0185.GenesisDRPLoadOptimality","Phase3_0185.GenesisDRPMatchedLoading","Phase3_0185.GenesisDRPMetastability","Phase3_0185.GenesisDRPPhasePreparation","Phase3_0185.GenesisDRPPhaseRelease","Phase3_0185.GenesisDRPReadyCapacity","Phase3_0185.GenesisDRPReservoirObstruction","Phase3_0185.GenesisDRPReservoirPhase","Phase3_0186.GenesisDRPAccessCondition","Phase3_0186.GenesisDRPBankNoDrain","Phase3_0186.GenesisDRPCorrelatedFeed","Phase3_0186.GenesisDRPFivePulse","Phase3_0186.GenesisDRPFixedLag","Phase3_0186.GenesisDRPFixedReference","Phase3_0186.GenesisDRPFixedWindow","Phase3_0186.GenesisDRPHomometric","Phase3_0186.GenesisDRPNightSupport","Phase3_0186.GenesisDRPOrthogonalSource","Phase3_0186.GenesisDRPPrimitiveRecurrence","Phase3_0186.GenesisDRPPrimitiveSide","Phase3_0186.GenesisDRPProtectedBurst","Phase3_0186.GenesisDRPReserveTrace","Phase3_0186.GenesisDRPStationaryContrast","Phase3_0186.GenesisDRPTraceInversion","Phase3_0187.GenesisDRPBeforeRead","Phase3_0187.GenesisDRPPortInverse","Phase3_0187.GenesisDRPSourceCalibration","Phase3_0187.GenesisDRPStepLemmas","Phase3_0188.GenesisDRPRegionalReadBoundary","Phase3_0188.GenesisDRPSiblingBoxes","Phase3_0188.GenesisDRPSiblingRecord","Phase3_0189.GenesisDRPExclusiveRecord","Phase3_0189.GenesisDRPRateIdentifiability","Phase3_0189.GenesisDRPRateRigidity","Phase3_0189.GenesisDRPStationaryLabelComparison","Phase3_0189.GenesisFoilSelection","Phase3_0190.GenesisFoilAngleCayley","Phase3_0190.GenesisFoilResidualRace","Phase3_0190.GenesisFoilSelectionNoGo","Phase3_0190.GenesisFoilSpectralSelection","Phase3_0191.GenesisFoilAffineSegment","Phase3_0191.GenesisFoilCellMixing","Phase3_0191.GenesisFoilRaceBudget","Phase3_0191.GenesisFoilRotationMoments","Phase3_0192.GenesisFoilExteriorBudget","Phase3_0193.GenesisDRPRecordPullback","Phase3_0193.GenesisFoilPulledFeedback","Phase3_0194.GenesisFoilOutgoingOrientation","Phase3_0195.GenesisFoilProductBoundary","Phase3_0195.GenesisFoilProjectiveBoundary","Phase3_0196.GenesisDRPExclusiveDistance","Phase3_0196.GenesisDRPFourSourceSharp","Phase3_0196.GenesisDRPPolynomialBudget","Phase3_0196.GenesisDRPProductVisible","Phase3_0196.GenesisDRPWordBank","Phase3_0196.GenesisDRPWordDistance","Phase3_0197.G768NonvacuityWitnesses","Phase3_0197.GenesisDRPAffineResponse","Phase3_0197.GenesisFoilLogicalBoundary","Phase3_0197.HaarLimitNamedSup","Phase3_0197.R221SignedSplitP55Plane","Phase3_0197.R55PB01DepthNoDigits","Phase3_0197.R55PB04CylinderEntourages","Phase3_0197.R55PB11DistanceToResponse","Phase3_0197.R71C_OneEdgeReuse","Phase3_0174.GenesisDtNOrientation","Phase3_0174.GenesisHaarExteriorReturn","Phase3_0174.GenesisHaarNonRelaxation","Phase3_0174.GenesisLocalComplexCut","Phase3_0174.GenesisOrientedAdjacency","Phase3_0174.GenesisPairedLateralEntry","Phase3_0174.GenesisParallelCommutation","Phase3_0173.GenesisComplexCutObstruction","Phase3_0173.GenesisLateralCaptureLaws","Phase3_0173.GenesisParallelChannels","Phase3_0171.GenesisJointDelayedInlet","Phase3_0171.GenesisJointGateLaws","Phase3_0171.GenesisLocalInlet","Phase3_0171.GenesisPointerRetention","Phase3_0172.GenesisBilateralBuffer","Phase3_0172.GenesisFixedReadout","Phase3_0172.GenesisGeometricLabel","Phase3_0172.GenesisJointAperture","Phase3_0172.GenesisLateralCapture","Phase3_0172.GenesisLateralCycle","Phase3_0172.GenesisLateralNamed","Phase3_0172.GenesisLateralNormObstruction","Phase3_0172.GenesisLateralTailModulus","Phase3_0172.GenesisLateralWindow","Phase3_0170.GenesisJointComposition","Phase3_0170.GenesisReadyEnergy","Phase3_0169.GenesisBinarySymmetry","Phase3_0169.GenesisDetectorBudget","Phase3_0169.GenesisExteriorSelfEnergy","Phase3_0169.GenesisFlagEdgeWitness","Phase3_0169.GenesisPhaseDiscrimination","Phase3_0168.GenesisRegionalPhaseFilter","Phase3_0168.GenesisSelfEnergyCertificate","Phase3_0167.GenesisFeedbackWedge","Phase3_0167.GenesisRegionalFeedback","Phase3_0166.GenesisCutBudget","Phase3_0166.GenesisSpectralReadout","Phase3_0165.GenesisCrossTransverse","Phase3_0165.GenesisFlagArityTail","Phase3_0164.GenesisCrossBargmann","Phase3_0164.GenesisCrossCutCoupling","Phase3_0164.GenesisFlagCoupling","Phase3_0164.GenesisProfileWedge","Phase3_0163.ComplementInteraction","Phase3_0163.GenesisComplementEnergy","Phase3_0163.GenesisMassBoostCriterion","Phase3_0163.GenesisMassTransport","Phase3_0163.GenesisResponseGapSelection","Phase3_0163.GenesisResponseTransportGap","Phase3_0163.GenesisSignedLaws","Phase3_0163.GenesisStoredSuperselection","Phase3_0162.GenesisStoredContrastBound","Phase3_0162.GenesisStoredPhaseDisturbance","Phase3_0162.GenesisStoredPhaseHorizon","Phase3_0162.GenesisStoredPhaseRegion","Phase3_0162.GenesisStoredShallowAccess","Phase3_0161.GenesisRightPrecursorSector","Phase3_0161.GenesisStoredPhaseGeometry","Phase3_0161.GenesisStoredPhaseMouth","Phase3_0161.GenesisStoredPhaseWitness","Phase3_0160.GenesisCorrectionCertificate","Phase3_0160.GenesisCorrectionProjection","Phase3_0160.GenesisDelayedVisibility","Phase3_0160.GenesisRecordFeedback","Phase3_0160.GenesisRegionalReduction","Phase3_0159.GenesisEntryObstruction","Phase3_0159.GenesisFiniteDetectorEffects","Phase3_0159.GenesisFirstDetectorEffects","Phase3_0159.GenesisSilentCorrection","Phase3_0158.GenesisCutCertificate","Phase3_0158.GenesisEscapeGram","Phase3_0158.GenesisEscapeSilence","Phase3_0158.GenesisResponseGramBridge","Phase3_0158.SharedRecordBankCertificate","Phase3_0158.SharedRecordBankDark","Phase3_0158.SharedRecordBankScalarQ","Phase3_0158.SharedRecordBankShadow","Phase3_0158.SharedRecordEscapeGeometry","Phase3_0158.SharedRecordFirstJointGram","Phase3_0158.SharedRecordJointCut","Phase3_0154.ExteriorActBase","Phase3_0154.ExteriorActChildL","Phase3_0154.ExteriorActChildR","Phase3_0154.ExteriorActOuterL","Phase3_0154.ExteriorActOuterR","Phase3_0154.ExteriorBinaryRelay","Phase3_0154.ExteriorClear","Phase3_0154.ExteriorComputablePhases","Phase3_0154.ExteriorCoordinates","Phase3_0154.ExteriorCrossProfile","Phase3_0154.ExteriorCrossTransfer","Phase3_0154.ExteriorCutBank","Phase3_0154.ExteriorEdgeDecoding","Phase3_0154.ExteriorEndToEnd","Phase3_0154.ExteriorFixedDescent","Phase3_0154.ExteriorFixedRight","Phase3_0154.ExteriorFixedScale","Phase3_0154.ExteriorFixedSibling","Phase3_0154.ExteriorJoin","Phase3_0154.ExteriorLetters","Phase3_0154.ExteriorLocalPrefixRead","Phase3_0154.ExteriorMixedEdge","Phase3_0154.ExteriorMixedProjection","Phase3_0154.ExteriorPacketCompiler","Phase3_0154.ExteriorPacketEntry","Phase3_0154.ExteriorPacketExample","Phase3_0154.ExteriorPackets","Phase3_0154.ExteriorParallelPrefix","Phase3_0154.ExteriorParallelStations","Phase3_0154.ExteriorParkGeometry","Phase3_0154.ExteriorPhaseCorrection","Phase3_0154.ExteriorPrivateMarker","Phase3_0154.ExteriorRelay","Phase3_0154.ExteriorRoutingPlan","Phase3_0154.ExteriorSeamedRelay","Phase3_0154.ExteriorShorterPackets","Phase3_0154.ExteriorSpectators","Phase3_0154.ExteriorTrace","Phase3_0154.ExteriorTwoLetterEntry","Phase3_0154.ExteriorWordBridge","Phase3_0154.FirstRecordLocal","Phase3_0154.FirstRecordNumeric","Phase3_0154.FirstRecordOnset","Phase3_0154.FirstRecordStations","Phase3_0154.NonlocalPencil","Phase3_0154.SharedRecordAutonomous","Phase3_0154.SharedRecordAutonomousDual","Phase3_0154.SharedRecordAutonomousDualInlet","Phase3_0154.SharedRecordAutonomousTail","Phase3_0154.SharedRecordCapture","Phase3_0154.SharedRecordCore","Phase3_0154.SharedRecordCutVisibility","Phase3_0154.SharedRecordDarkCapacity","Phase3_0154.SharedRecordDarkRows","Phase3_0154.SharedRecordDelayedInlet","Phase3_0154.SharedRecordDetector","Phase3_0154.SharedRecordDualCapture","Phase3_0154.SharedRecordDualReadout","Phase3_0154.SharedRecordExact","Phase3_0154.SharedRecordFiniteHistory","Phase3_0154.SharedRecordPreparation","Phase3_0154.SharedRecordProtection","Phase3_0154.SharedRecordSideOrbit","Phase3_0154.SharedRecordStoredLabels","Phase3_0154.SharedRecordTwoPorts","Phase3_0153.DirectedCrossingEnergy","Phase3_0153.DirectedWordSupport","Phase3_0153.HaarEdgeControl","Phase3_0152.DirectionalAutonomy","Phase3_0152.PrimitiveSeedTotality","Phase3_0152.PrimitiveWordEval","Phase3_0152.PrimitiveWordSupport","Phase3_0152.StrongPrimitiveSeed","Phase3_0151.CrossedDyads","Phase3_0151.CrossedMeet","Phase3_0151.ReducedAutonomy","Phase3_0151.SideChildCompletion","Phase3_0151.SideChildHidden","Phase3_0150.ArityPersistence","Phase3_0150.ComplementMatrixUnits","Phase3_0150.JointResponseFiniteRanks","Phase3_0150.JointResponseInfiniteDefect","Phase3_0150.JointResponseMatrixBank","Phase3_0149.AdjointComplementResponse","Phase3_0149.AdjointHaarPackets","Phase3_0149.AdjointLayerOscillation","Phase3_0149.AdjointPrimitiveBoundary","Phase3_0149.AdjointWordPair","Phase3_0149.BinaryTernaryMixedReadout","Phase3_0149.ComplementForkDynamics","Phase3_0149.ComplementMixedEdge","Phase3_0149.ComplementPhaseRecovery","Phase3_0149.ComplementReflectionWords","Phase3_0149.ComplementWordGenesis","Phase3_0149.ComplementWordResponse","Phase3_0149.CoreSign","Phase3_0149.StructuralDirection","Phase3_0148.CellCovariance","Phase3_0148.CoreNetworkLaws","Phase3_0148.DirectedAperture","Phase3_0148.GenesisEdgePreparation","Phase3_0148.GenesisResponseOrder","Phase3_0148.IntrinsicActualAdapter","Phase3_0148.IntrinsicAuxCompletion","Phase3_0148.IntrinsicAuxHistory","Phase3_0148.IntrinsicHistoryBridge","Phase3_0148.IntrinsicLaneRead","Phase3_0148.ResponseComplementNet","Phase3_0148.ResponseCoreResolution","Phase3_0148.TimeSymmetricObstruction","Phase3_0147.ActualWander","Phase3_0147.LaneGeometry","Phase3_0147.PreparationRule","Phase3_0147.SideSeed","Phase3_0146.ActualSparseInlet","Phase3_0146.AuxiliaryLabels","Phase3_0146.OutputRecord","Phase3_0146.ProvenanceMoments","Phase3_0145.ChannelStep","Phase3_0145.ConverterWord","Phase3_0145.GlobalOutput","Phase3_0145.HoldingApply","Phase3_0145.PacketPassage","Phase3_0145.PrimitiveFront","Phase3_0145.RecordApply","Phase3_0145.TranslatedPackets","Phase3_0144.FrontOperators","Phase3_0144.FrontPackets","Phase3_0144.OutputTransport","Phase3_0143.ConcreteOutput","Phase3_0143.ProtectedRecord","Phase3_0143.TwoStepLabels","Phase3_0142.CorrectedOutput","Phase3_0142.FrontShadow","Phase3_0141.HoldingInvariance","Phase3_0140.GlobalHolding","Phase3_0139.CaptureControl","Phase3_0139.DiagonalReadout","Phase3_0139.HoldingRotation","Phase3_0139.PlaneSaturation","Phase3_0138.SpectralTransfer","Phase3_0137.BranchingResolution","Phase3_0137.TwoNonSquare","Phase3_0137.ZornQuaternion","Phase3_0136.BranchingAdjoint","Phase3_0136.BranchingWord","Phase3_0135.BranchingBalance","Phase3_0135.BranchingDegree","Phase3_0135.BranchingNormalForm","Phase3_0135.EdgeBranching","Phase3_0134.BackwardExit","Phase3_0134.RegionalDynamics","Phase3_0134.RegionalGNS","Phase3_0134.RootShell","Phase3_0134.SpineTwist","Phase3_0133.BoxWrite","Phase3_0133.CaptureKernel","Phase3_0133.CarrierBank","Phase3_0133.DarkWords","Phase3_0133.DirectedCapture","Phase3_0133.SideBaseDisjoint","Phase3_0133.ThresholdReach","Phase3_0133.TwoBox","Phase3_0132.ForwardBoundary","Phase3_0132.ResolutionStep","Phase3_0132.ResolutionSum","Phase3_0131.DetectorWindow","Phase3_0131.ResolutionEnergy","Phase3_0131.WindowEnergy","Phase3_0130.ArityCofinality","Phase3_0130.DiagonalWindow","Phase3_0130.EssentialSign","Phase3_0130.MonotoneDiagonal","Phase3_0130.WindowTransport","Phase3_0129.DarkWindowError","Phase3_0129.SpineCofinality","Phase3_0128.SpineExhaustion","Phase3_0127.TransportedIncrement","Phase3_0125.MarkedChart","Phase3_0125.QuaternionFixture","Phase3_0125.ResponseSpin","Phase3_0126.MarkedAlgebras","Phase3_0126.SpinAction","Phase3_0126.SpinChartTransport","Phase3_0126.SpinFaithfulness","Phase3_0126.SpinHamilton","Phase3_0126.SpinWanderBridge","Phase3_0126.WanderingIncrement","Phase3_0126.WanderingWindowBound","Phase3_0124.DarkAccess","Phase3_0124.JointRead","Phase3_0124.RecordMonotonicity","Phase3_0124.RecordObstruction","Phase3_0124.SideProjectionLaws","Phase3_0124.SplitPulse","Phase3_0123.ResponseGeometry", "Phase3_0123.ScheduleControls", "Phase3_0123.SideExhaustion", "Phase3_0123.SideLimitOperator", "Phase3_0123.WaveLift", "Phase3_0122.SideLayerModulus", "Phase3_0122.WaveReadout", "Phase3_0121.LayerLimits", "Phase3_0121.LayerWave", "Phase3_0120.AggregateAngle","Phase3_0120.BranchAccess","Phase3_0120.ParallelLayers","Phase3_0119.CovariantUnique","Phase3_0119.EdgeTransport","Phase3_0119.SelectionGeometry","Phase3_0119.SelectionTransport","Phase3_0118.RegionalAccess","Phase3_0118.RegionalAutonomy","Phase3_0117.PlaneConnectivity","Phase3_0117.WordBudget","Phase3_0116.AngleBridge","Phase3_0116.PrimitiveWordGroup","Phase3_0116.ResidualEscape","Phase3_0116.EscapeBank","Phase3_0115.PrimitiveObservation","Phase3_0115.RegionalCoherence","Phase3_0115.FutureObservation","Phase3_0115.ResidualCoherence","Phase3_0115.CoherenceTransfer","Phase3_0114.AngleMultiplicity","Phase3_0114.AxisBridge","Phase3_0114.StateReduction","Phase3_0113.FixedArityWords","Phase3_0113.RankReadout","Phase3_0112.AnchorExistence","Phase3_0112.ExteriorConnectivity","Phase3_0112.GeneratedWord","Phase3_0112.ResidualCells","Phase3_0112.ResidualProjectors","Phase3_0111.AlignedResidual","Phase3_0111.DotCoherent","Phase3_0111.DotExterior","Phase3_0111.DotLateralThree","Phase3_0111.ExteriorMinimum","Phase3_0111.InvariantReadout","Phase3_0111.RankTransport","Phase3_0110.BlockContraction","Phase3_0110.PastTrace","Phase3_0110.ResidualGram","Phase3_0109.IncrementReadout","Phase3_0109.LateralEntry","Phase3_0109.NestedIncrement","Phase3_0109.TailTrace","Phase3_0108.CollectiveGreen","Phase3_0108.NestedTail","Phase3_0108.ProfileGram","Phase3_0108.ResponsePrefix","Phase3_0108.SecondOrderReadout","Phase3_0108.TernaryProfiles","Phase3_0107.DepthContraction","Phase3_0107.ModeLadder","Phase3_0107.OmegaPast","Phase3_0107.RegionalSign","Phase3_0107.RotationSupport","Phase3_0107.ShellWord","Phase3_0107.TwoProbes","Phase3_0106.GlobalBridge","Phase3_0106.HeightLorentz","Phase3_0106.InvariantForm","Phase3_0106.Neighbor","Phase3_0105.Memory","Phase3_0105.ShiftLapse","Phase3_0105.SixDiag","Phase3_0105.Trace","Phase3_0105.TransportSeparation","Phase3_0104.BinaryAtoms","Phase3_0104.MixedWitness","Phase3_0104.RecordReturn","Phase3_0103.BinaryBlockReadout","Phase3_0103.HistoryRobustness","Phase3_0103.MonitoredEffects","Phase3_0102.AngleContinuant","Phase3_0102.AngleIterationReadout","Phase3_0102.FixedArityDynamics","Phase3_0102.MonitoredAngleIteration","Phase3_0101.AnglePersistence","Phase3_0101.HistoryPersistence","Phase3_0101.MonitoredResponse","Phase3_0101.SectorPersistenceObstruction","Phase3_0100.CompletedGroup","Phase3_0100.DetectorResponse","Phase3_0100.GlobalCommutant","Phase3_0100.RankBlockSpan","Phase3_0099.ActionContinuant","Phase3_0099.AmbientPureResponse","Phase3_0099.CoreCompletion","Phase3_0099.PureResponse","Phase3_0099.RankFamilyBridge","Phase3_0099.RegionalScalar","Phase3_0099.SameArityRegion","Phase3_0098.CoreProductForm","Phase3_0098.GreenInformation","Phase3_0098.ResolutionInformation","Phase3_0098.WaveVariation","Phase3_0097.CoreBudget","Phase3_0097.CoreDistance","Phase3_0097.CoreGauge","Phase3_0097.CoreIteration","Phase3_0096.GreenScheduleBudget","Phase3_0096.TransportDefect","Phase3_0096.TransportWitness","Phase3_0096.WaveCoreRead","Phase3_0096.WaveFiniteBudget","Phase3_0095.GreenOrthogonality","Phase3_0095.HaarFullMatrix","Phase3_0095.ShellWaveTransport","Phase3_0095.GreenCommonLevel","Phase3_0095.WaveChartBridge","Phase3_0095.WaveTransportGap","Phase3_0094.AdaptiveGreenBudget","Phase3_0094.CylinderTowerMask","Phase3_0094.HaarCoordinateTrace","Phase3_0093.AdaptiveGreenBlock","Phase3_0093.CylinderMask","Phase3_0093.DynamicSchur","Phase3_0093.NetworkPerturbation","Phase3_0093.PhaseCliffordBridge","Phase3_0093.TraceTransport","Phase3_0093.WaveClosedDifference","Phase3_0093.WaveMaskTransport","Phase3_0092.AdaptiveGreenSplit","Phase3_0092.GradientNecessity","Phase3_0092.HaarBasisBridge","Phase3_0092.HaarTailCarrier","Phase3_0092.ParallelError","Phase3_0092.WaveCore","Phase3_0092.WaveDifference","Phase3_0091.AmbientSimplification","Phase3_0091.CylinderComparison","Phase3_0091.GradientComparison","Phase3_0091.HurwitzBounds","Phase3_0091.PairCertification","Phase3_0091.SpectralCut","Phase3_0091.SpectralTrace","Phase3_0090.ErrorDecomposition","Phase3_0090.HurwitzComparison","Phase3_0089.AmbientSectorProjection","Phase3_0089.NamedEdgeMask","Phase3_0089.SectorProjectionEndpoint","Phase3_0088.GalerkinEstimate","Phase3_0088.NamedGalerkinDensity","Phase3_0088.SectorKernelDecomposition","Phase3_0087.CutFlowContinuation","Phase3_0087.FrontierBalance","Phase3_0087.FrontierFlow","Phase3_0087.GalerkinCutFlow","Phase3_0087.RadialFlowTail","Phase3_0086.NamedNormalSource","Phase3_0086.RealGalerkin","Phase3_0085.GalerkinWitness","Phase3_0085.GroundedNormalAction","Phase3_0084.FinitePotentialBridge","Phase3_0084.RootGroundedGreen","Phase3_0083.SectorSupport","Phase3_0083.SectorAnnihilator","Phase3_0083.SectorCutModulus","Phase3_0082.SectorFlowCharacterization","Phase3_0081.BestApproximation","Phase3_0081.ReminimizeCone","Phase3_0081.SectorScaling","Phase3_0081.SectorTraceKernel","Phase3_0080.SectorBestApproximation","Phase3_0079.SectorOverlap","Phase3_0078.RadialProjection","Phase3_0078.RadialVariational","Phase3_0077.AncestorAverage", "Phase3_0077.RadialCapacity", "Phase3_0076.AncestorFit","Phase3_0076.CrossArity","Phase3_0076.MarkingVector","Phase3_0076.RadialLimit","Phase3_0075.AncestorMarking","Phase3_0075.RadialCauchy","Phase3_0074.FixedMarking","Phase3_0074.RadialEnergyTransfer","Phase3_0074.DisjointMarkingFit","Phase3_0001.Dynamics", "Phase3_0001.Reduction", "Phase3_0001.FiniteObservation", "Phase3_0001.CompletionContracts", "Phase3_0001.MultiPair", "Phase3_0002.Defect", "Phase3_0002.Lie", "Phase3_0002.Arity", "Phase3_0002.Approximation", "Phase3_0002.Independence", "Phase3_0002.ArityChain", "Phase3_0003.NamedProjectionLimit", "Phase3_0003.LimitGeometry", "Phase3_0003.LimitContracts", "Phase3_0004.ChainGeometry", "Phase3_0004.ProfileScale", "Phase3_0006.ChainHilbert", "Phase3_0006.ProfileLimit", "Phase3_0006.ComplexLie", "Phase3_0006.NamedSeries", "Phase3_0007.OuterNorm", "Phase3_0007.ChainCoordinates", "Phase3_0007.SquareSeries", "Phase3_0007.PairedSeries", "Phase3_0008.LinearSeries", "Phase3_0008.PairedAlgebra", "Phase3_0008.PairSpace", "Phase3_0008.PairSpaceLaws", "Phase3_0009.ComplexModule", "Phase3_0009.ProperSubspace", "Phase3_0009.PairMasks", "Phase3_0009.ProjectionLimits", "Phase3_0009.PairDynamics", "Phase3_0009.ApproximationClosure", "Phase3_0010.LimitInSpan", "Phase3_0010.MaskGeometry", "Phase3_0010.CutParity", "Phase3_0010.DiagonalObstruction", "Phase3_0010.OrthogonalComponent", "Phase3_0010.PresentedClosure", "Phase3_0011.ResponseCoupling", "Phase3_0011.MatrixUnits", "Phase3_0011.ResponseComplexClosure", "Phase3_0011.ResponseExpressions", "Phase3_0011.GlobalMatrixUnits", "Phase3_0012.ComponentExtension", "Phase3_0012.Compression", "Phase3_0012.FrameResponse", "Phase3_0012.ResidualRank", "Phase3_0012.Commutant", "Phase3_0013.AdjacentPairing", "Phase3_0013.OrderedPair", "Phase3_0013.HistoryTransport", "Phase3_0013.SpectralOrientation", "Phase3_0013.QuaternionTransport", "Phase3_0014.MatchingExistence", "Phase3_0014.DirectedCoupling", "Phase3_0014.BandwidthSelection", "Phase3_0014.ResidualCouplings", "Phase3_0014.ResidualNorm", "Phase3_0014.QuaternionVolume", "Phase3_0014.PairExchange", "Phase3_0015.ControlLaws", "Phase3_0015.PrefixSelection", "Phase3_0015.DirectedNormalization", "Phase3_0015.FullCouplingObstruction", "Phase3_0015.QuadraticScore", "Phase3_0015.PairQuadraticScore", "Phase3_0015.QuaternionReadout", "Phase3_0015.ResidualExact", "Phase3_0016.DirectedRigidity", "Phase3_0016.TransferBounds", "Phase3_0016.TransferLoss", "Phase3_0016.CutSaturation", "Phase3_0016.ResponseWeightDiagonal", "Phase3_0016.QuaternionUniqueness", "Phase3_0016.LayerComparison", "Phase3_0017.JSaturation", "Phase3_0017.RationalApproximation", "Phase3_0017.SkewPivot", "Phase3_0017.OddRationalKernel", "Phase3_0017.LayerExpansion", "Phase3_0017.ConditionalOptimality", "Phase3_0017.MatrixEnergy", "Phase3_0018.NormalizedKernel", "Phase3_0018.Deflation", "Phase3_0018.ApproximateKernel", "Phase3_0018.OddBoundClosure", "Phase3_0019.TransferTail", "Phase3_0019.TransferCompletion", "Phase3_0019.LimitRigidity", "Phase3_0019.ParityObstruction", "Phase3_0020.DirectedContraction", "Phase3_0020.CofinalOptimality", "Phase3_0020.EnergyRigidity", "Phase3_0021.BirthSchedule", "Phase3_0021.SignedClassification", "Phase3_0022.SignActions", "Phase3_0022.SignCovariance", "Phase3_0022.SignedResponse", "Phase3_0024.UnitSign", "Phase3_0024.SignCompleteness", "Phase3_0025.SignGeometry", "Phase3_0026.PlaneConjugation", "Phase3_0026.QuaternionPath", "Phase3_0026.ConjugatedResponse", "Phase3_0027.FrameBridge", "Phase3_0027.PlaneControls", "Phase3_0027.SignedStages", "Phase3_0027.WindowScore", "Phase3_0028.FrameOperators", "Phase3_0028.StageTail", "Phase3_0028.CircleParameter", "Phase3_0028.ParametrizedStages", "Phase3_0028.PrefixScore", "Phase3_0029.ShiftedStreams", "Phase3_0029.ParallelEndpoint", "Phase3_0029.ShiftedRotation", "Phase3_0030.HostControls", "Phase3_0030.RealRotation", "Phase3_0030.RotationChord", "Phase3_0030.ParallelPath", "Phase3_0030.GradientRead", "Phase3_0031.CrossWitness", "Phase3_0031.PathRigidity", "Phase3_0031.DiscretePaths", "Phase3_0032.BitBisection", "Phase3_0032.UnitIntervalBits", "Phase3_0032.OptimalContinuity", "Phase3_0033.BallBits", "Phase3_0033.PrefixChart", "Phase3_0034.PrefixObservers", "Phase3_0034.SignedTopology", "Phase3_0034.OptimalBalls", "Phase3_0035.OperatorTopology", "Phase3_0035.EndEncoding", "Phase3_0035.LimitProbe", "Phase3_0036.HostControls", "Phase3_0036.OrbitGeometry", "Phase3_0036.OrbitWeights", "Phase3_0036.OrbitCarrier", "Phase3_0038.PrefixBridge", "Phase3_0038.CylinderLimit", "Phase3_0038.OrbitUltrametric", "Phase3_0039.UnitMetricBridge", "Phase3_0041.IntrinsicPhase", "Phase3_0041.ReductionDefect", "Phase3_0042.ComplexLine", "Phase3_0042.EnergySeparation", "Phase3_0043.PairTopology", "Phase3_0043.LineBestApproximation", "Phase3_0044.ProjectiveDistance", "Phase3_0045.ProjectiveOrientation", "Phase3_0046.ProjectiveContrast", "Phase3_0047.ResponseGeometryBridge", "Phase3_0048.EdgeCarrierBridge", "Phase3_0049.CarrierTail", "Phase3_0050.EdgeProfiles", "Phase3_0050.GeometricElimination", "Phase3_0051.LimitCoordinates", "Phase3_0051.RootProbes", "Phase3_0051.FiniteCarrier", "Phase3_0051.ProjectionRealization", "Phase3_0052.WeightedTail", "Phase3_0052.EdgeTail", "Phase3_0052.CarrierTransport", "Phase3_0053.FiniteDensity", "Phase3_0053.EdgeDomination", "Phase3_0053.FiniteProjection", "Phase3_0054.ComputedEdgeBudget", "Phase3_0054.NamedFiniteBudget", "Phase3_0054.GlobalProjection", "Phase3_0054.GlobalProjectorMap", "Phase3_0055.ProjectorBlocks", "Phase3_0055.CompressedReturn", "Phase3_0055.ShellCoupling", "Phase3_0056.AdjointReturn", "Phase3_0056.ShellCoefficients", "Phase3_0056.ShellSeries", "Phase3_0056.ShellLimit", "Phase3_0057.KappaMonotonicity", "Phase3_0058.DedupBudget", "Phase3_0058.PairShift", "Phase3_0058.AmbientShift", "Phase3_0058.LeftInverseObstruction", "Phase3_0059.ShiftDefect", "Phase3_0059.AmbientShiftLaws", "Phase3_0059.SplitPrecision", "Phase3_0060.DefectTransport", "Phase3_0060.OmegaDefectBridge", "Phase3_0061.ContrastDefect", "Phase3_0061.FiniteLineElement", "Phase3_0061.PairChartTransport", "Phase3_0061.SpectralMoments", "Phase3_0061.TightPrecision", "Phase3_0061.AmbientChartTransport", "Phase3_0062.ContrastTransportLimits", "Phase3_0062.LineHolonomy", "Phase3_0062.SpectralRemainder", "Phase3_0062.LineHolonomyWitness", "Phase3_0063.GeneratedTriangle", "Phase3_0063.OrientationAverage", "Phase3_0063.RootPinResponse", "Phase3_0064.GlobalPinResponse", "Phase3_0064.ImplicitComposition", "Phase3_0064.NamedPremiseReduction", "Phase3_0064.ShellDefectBridge", "Phase3_0064.ShiftHolonomy", "Phase3_0065.AdjacentDefect", "Phase3_0066.EmbeddedGram", "Phase3_0066.RelativeMoments", "Phase3_0067.CoupledAlgebra", "Phase3_0067.CoupledDepthLie", "Phase3_0067.CoupledElimination", "Phase3_0067.GreenPinDual", "Phase3_0068.GreenRelativeMoments", "Phase3_0068.NormalContextTransport", "Phase3_0068.OutgoingCoherence", "Phase3_0069.ImplicitOperatorObstruction", "Phase3_0069.NamedEdgeModulus", "Phase3_0069.RegularizedGreen", "Phase3_0069.SingleDepthShift", "Phase3_0070.NamedNormPrecision", "Phase3_0070.ShiftIncidence", "Phase3_0070.SingleShiftAdjoint", "Phase3_0070.SymmetricGreen", "Phase3_0071.FullOmegaWiring", "Phase3_0071.HarmonicScale", "Phase3_0071.NormalGalerkin", "Phase3_0071.RadialGreen", "Phase3_0071.ShiftMultiplicity", "Phase3_0072.BlaschkeCoordinates", "Phase3_0072.NestedGalerkin", "Phase3_0072.OmegaWiredComparison", "Phase3_0072.WiredGreenBridge", "Phase3_0073.TwoCenterNormalFit", "Phase3_0073.UnrestrictedVariation", "Phase3_0073.WiredOptimizer","Phase3_0153.CrossingResidual","Phase3_0137.CompletedBranching","Phase3_0183.GenesisDRPExactRealDrain","Phase3_0207.CylinderJumpForm","Phase3_0207.CylinderImplicitOrder","Phase3_0208.ConstructiveWindow","Phase3_0208.ExhaustionMetastability","Phase3_0209.PairLLPO","Phase3_0209.CalibratedPairLLPO","Phase3_0210.CompressedLeakage","Phase3_0210.CompressedLeakageDecisions","Phase3_0210.CompressedLeakageRecord","Phase3_0210.ArchLeastBound","Phase3_0210.ArchLeastClient","Phase3_0210.ZeroNumeratorAlphabet","Phase3_0117.FiniteResponseWordSpan","Phase3_0186.GenesisDRPNontrivialHomometry","Phase3_0211.A01FiniteGram","Phase3_0211.A01ActualR249","Phase3_0211.A01FiniteWitness","Phase3_0211.A01BinaryCalibration","Phase3_0212.C45Trail","Phase3_0212.C45Sweep","Phase3_0212.C45Parking","Phase3_0212.C45Level","Phase3_0212.C45FinitePacket","Phase3_0212.PaddingDefect","Phase3_0212.C68Transport","Phase3_0212.C68GreedyGeometry","Phase3_0212.C68Drain","Phase3_0212.C68Selector","Phase3_0212.C68Matcher","Phase3_0212.C68Optimal","Phase3_0212.CutRayEdges","Phase3_0212.CutRayDistance","Phase3_0212.ConstructiveCutEscape","Phase3_0212.SiblingCoupling","Phase3_0212.SiblingDarkGram","Phase3_0212.SiblingOrder","Phase3_0212.SiblingInteraction","Phase3_0212.SiblingBinary","Phase3_0212.GenesisDRPRealCountBridge","Phase3_0212.EnergyHistoryLag","Phase3_0212.CompletedBranchingRelations","Phase3_0212.PassiveLayerSupport","Phase3_0212.ComplementaryCounter","Phase3_0212.NativeAccessFactor","Phase3_0212.RayLocalityDescent","Phase3_0212.CL104TwoTick","Phase3_0212.CL104Outlet","Phase3_0212.HoldingShell","Phase3_0212.C109Feeder","Phase3_0212.C109Trace","Phase3_0212.C109Clock","Phase3_0212.C109Main","Phase3_0212.DtNPerturbation","Phase3_0212.CriticalShellMoment","Phase3_0212.TripodIsospectral","Phase3_0212.CR1aefTrace","Phase3_0212.PhaseInstrument","Phase3_0212.NativeRingCertificate","Phase3_0212.NativeCompositionCore","Phase3_0212.NativeActualCarrier","Phase3_0212.NativeSixPfaffian","Phase3_0212.NativeHadamardBridge","Phase3_0212.ThreeSevenNonsquare","Phase3_0212.NativeFourObstruction","Phase3_0212.NativeSixObstruction","Phase3_0212.NativeCompositionObstruction","Phase3_0212.CR19b74Algebra","Phase3_0212.CL41Native","Phase3_0212.CL57Native","Phase3_0212.CR19b74ConstantRead","Phase3_0212.CR19b74FiniteRankRoute","Phase3_0212.CR19b74CutQuotient","Phase3_0212.CR19b74LateralNonfinite","Phase3_0212.CR19b74OutletNonfinite","Phase3_0212.CR19b74SameArityTail","Phase3_0212.CR19b74TailBand","Phase3_0212.CR19b74WordParity","Phase3_0212.C102Split","Phase3_0212.C102Pad","Phase3_0212.C103Gram","Phase3_0212.C103Frame","Phase3_0212.C103Ledger","Phase3_0212.C105Scan","Phase3_0212.C105Budget","Phase3_0212.C105Deficit","Phase3_0212.C105Obstruction","Phase3_0212.C99Core","Phase3_0212.C99Carrier","Phase3_0213.CL100Powers","Phase3_0213.CL100Selection","Phase3_0212.CL106Phase","Phase3_0212.CL106Covariance","Phase3_0212.CL110Flux","Phase3_0212.CL110Dipole","Phase3_0212.CL110Variance","Phase3_0212.CL112Hull","Phase3_0212.CL112Channel","Phase3_0215.CL113Update","Phase3_0215.CL113Inverse","Phase3_0215.CL113Leverage","Phase3_0215.CL113Metric","Phase3_0215.CL113FullEdge","Phase3_0215.CL113Quartet","Phase3_0215.CL113Matrix","Phase3_0214.CL111Pulled","Phase3_0214.CL111Comparison","Phase3_0212.CL114Ritz","Phase3_0212.CL114Filter","Phase3_0212.CR7656Necessity","Phase3_0216.CRf579Sharp","Phase3_0212.CL101Spectral","Phase3_0212.CL95ActualSiblingList","Phase3_0212.CL30NativeFactorization","Phase3_0212.CL107Window","Phase3_0212.CL107Actual","Phase3_0212.CL108"]
+diff --git a/tools/export/ExportDeps_All.lean b/tools/export/ExportDeps_All.lean
+index de40194..19cc683 100644
+--- a/tools/export/ExportDeps_All.lean
++++ b/tools/export/ExportDeps_All.lean
+@@ -1217,6 +1217,11 @@ import Phase3_0212.CL114Filter
+ import Phase3_0212.CR7656Necessity
+ import Phase3_0216.CRf579Sharp
+ import Phase3_0212.CL101Spectral
++import Phase3_0212.CL95ActualSiblingList
++import Phase3_0212.CL30NativeFactorization
++import Phase3_0212.CL107Window
++import Phase3_0212.CL107Actual
++import Phase3_0212.CL108
+ -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
+ -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
+ 
+@@ -3842,7 +3847,12 @@ def exportProjectModules : Array Name := #[
+   `Phase3_0212.CL114Filter,
+   `Phase3_0212.CR7656Necessity,
+   `Phase3_0216.CRf579Sharp,
+-  `Phase3_0212.CL101Spectral
++  `Phase3_0212.CL101Spectral,
++  `Phase3_0212.CL95ActualSiblingList,
++  `Phase3_0212.CL30NativeFactorization,
++  `Phase3_0212.CL107Window,
++  `Phase3_0212.CL107Actual,
++  `Phase3_0212.CL108
+ ]
+ 
+ def exportKindOf : ConstantInfo → String
