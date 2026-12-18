@@ -1,5 +1,7 @@
 # Paper E/F · Was die relative Phase am gemeinsamen Speicher verändert
 
+[Fortsetzung zu CL-150 bis CL-154](feedback/README.md) mit der Prüfung einer zustandsabhängigen Wahl der nächsten Kopplung.
+
 **Forschungsstand vom 18. Dezember 2026.** Die Entwürfe CL-143 bis CL-149 sind offene Vorschläge. [CL-127 bis CL-136](BRIDGE.md) und [CL-137 bis CL-142](ACCESS.md) liefern die Vorgeschichte. Die neue Rechnung beantwortet drei verschiedene Fragen.
 
 * Wie lange bleibt der Kontakt wirksam? Der fest wiederholte lineare Kontakt bleibt für einen geeigneten neuen Eingang empfänglich, auch nach vollständiger Entleerung.

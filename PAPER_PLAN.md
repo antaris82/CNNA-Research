@@ -59,6 +59,8 @@ Paper F studies when a regional read, a protected record and a counted event rep
 
 [Ground modes, phase and duration](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/DURATION.md) covers CL-143 through CL-149. A calibrated sibling phase prepares two mirrored ground components in a fixed ordered two-port model. Interference controls the duration of fresh emission and redistributes cumulative energy. Both late outputs vanish together. The preparation map, the choice of sampling time and an autonomous detector event still require separate derivations.
 
+[Response feedback and reachability](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/feedback/README.md) covers CL-150 through CL-154. A fixed sequence can reactivate energy transfer. Preservation of all pairings rules out genuine pointwise selection between two distinct sibling reflections. Even unrestricted switching over finitely many fixed cuts with a fixed linear read cannot reproduce the full CL-104 bank trajectory.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
