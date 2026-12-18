@@ -70,8 +70,8 @@ private theorem left_square_polarization (x y k : F) :
     ((x+y)*(x+y))*k = (x*x+y*y)*k+(x*y)*(k+k) := by
   let X := PE.var o
   let Y := PE.var (s o)
-  let K := PE.var (s (s o))
-  have hc : polyCheck (((X+Y)*(X+Y))*K) (((X*X+Y*Y)*K)+(X*Y)*(K+K)) = true := by
+  let pk := PE.var (s (s o))
+  have hc : polyCheck (((X+Y)*(X+Y))*pk) (((X*X+Y*Y)*pk)+(X*Y)*(pk+pk)) = true := by
     decide +kernel
   exact polyCheck_sound (ρ := lookup [x,y,k]) hc
 

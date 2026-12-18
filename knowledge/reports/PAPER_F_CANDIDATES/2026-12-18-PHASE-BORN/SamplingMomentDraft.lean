@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.GroupWithZero
 import Phase3_0212.CL104Outlet
 import Bridge.RealEvaluation
 import FoilCandidate.FoilFlowBridge
@@ -74,6 +79,7 @@ theorem finite_zero_harmonic_equal_weights (L : Finset ℕ) (mass : ℕ → ℝ)
     (∑ k ∈ L, mass k * complementaryWeight (z k)) = (∑ k ∈ L, mass k)/2 := by
   rw [finite_weighted_response_unnormalized, finite_weighted_complementary_response,
     h, add_zero, sub_zero]
+  exact ⟨rfl, rfl⟩
 
 private theorem geometric_prefix {K : Type*} [CommRing K] (q : K) (N : ℕ) :
     (1-q) * (∑ k ∈ Finset.range N, q^k) = 1-q^N := by
@@ -150,14 +156,15 @@ theorem outlet_finite_moment_closed (r : ℝ) (z : ℂ) (N : ℕ)
 
 section NativeOutlet
 
-open CSR CRing TreeR LocalStar.Rootless CNNAComparison CNNA.FoilClassical
+open LocalStar.Rootless CNNAComparison CNNA.FoilClassical
 
 def nativeOutletSurvival (b : TreeN) : ℝ := realValue (cl104A b)^2
 
 theorem native_outlet_amplitude (n : ℕ) :
     realValue (cl104A (path n)) = 1-8*adjacentLambda n*(1-adjacentLambda n) := by
   rw [cl104_a_closed]
-  simp only [real_add, real_neg, real_mul, real_one, real_ofQ, adjacent_lambda_value] <;> ring
+  simp only [real_add, real_neg, real_mul, real_one, real_ofQ, adjacent_lambda_value]
+  ring
 
 theorem native_outlet_survival_value (n : ℕ) :
     nativeOutletSurvival (path n) = (1-8*adjacentLambda n*(1-adjacentLambda n))^2 := by
@@ -252,7 +259,7 @@ theorem native_outlet_tail_mass (p : OmegaNode TreeN.zero) (g : FFLateralSite)
       ∑ j ∈ Finset.range N, outletMass (nativeOutletSurvival b) j := by
   rw [outlet_mass_prefix, ← omegaHaarCompletion_pair_self, cl104_tail_energy p g k ho hi]
   simp only [real_add, real_neg, real_mul, real_one, native_outlet_power_evaluated,
-    nativeOutletSurvival, pow_two, mul_pow] <;> ring
+    nativeOutletSurvival, pow_two, mul_pow, sub_eq_add_neg]
 
 end NativeOutlet
 

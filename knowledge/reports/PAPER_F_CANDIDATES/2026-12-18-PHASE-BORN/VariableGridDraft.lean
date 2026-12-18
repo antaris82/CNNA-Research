@@ -34,7 +34,7 @@ theorem variable_grid_trace (q : TreeN) (h e : Q)
     t.2.1+t.2.2 = 𝟙 ∧ 𝟘 < t.2.1 ∧ t.2.1 < 𝟙 ∧ ffEWGrid h e t.2.1 := by
   induction xs generalizing r with
   | nil =>
-      exact ⟨fun _ hmem => nomatch hmem, rfl, hr, hr0, hr1, hg⟩
+      exact ⟨(fun _ hmem => nomatch hmem), rfl, hr, hr0, hr1, hg⟩
   | cons m xs ih =>
       have hm := hxs m (List.Mem.head _)
       let step := ffDRPParallelCountStep r (cn m * e, 𝟙 + -(cn m * e))

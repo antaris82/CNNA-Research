@@ -29,6 +29,7 @@ local notation "rem" => ffDRPSiblingRemainder p src
 theorem sibling_read_after (n : TreeN) (v : H p) :
     B p v (post n) = (B p v src + -(B p mode src * B p v mode)) +
       B p mode src * B p v (bin n) := by
+  dsimp only
   rw [ff_drp_sibling_record_orbit, omegaHaarCompletion_pair_add_right,
     omegaHaarCompletion_pair_scale_right, ffDRPSiblingRemainder,
     omegaHaarCompletion_pair_difference_right, omegaHaarCompletion_pair_scale_right]

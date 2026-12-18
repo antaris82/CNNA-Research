@@ -1,6 +1,6 @@
 # Paper F: relative phase, sampling and the identity of a count
 
-Research supplement to Paper F (Response identity), with a dependency on Paper E (actual exclusive event formation). Source baseline: CNNA-Research main 228c5019da4e2711b0665bb49dc6905cb844377e. Unsealed ChatGPT staging, pending adoption and targeted Lean replay. No paper release, physical selection, new source law or independent random trials are asserted.
+Research supplement to Paper F (Response identity), with a dependency on Paper E (actual exclusive event formation). Source baseline: CNNA-Research main 228c5019da4e2711b0665bb49dc6905cb844377e. Unsealed ChatGPT staging, pending adoption and independent review. A local targeted Lean replay of the corrected drafts has now passed, as documented below. No paper release, physical selection, new source law or independent random trials are asserted.
 
 ## What is already established
 
@@ -46,6 +46,34 @@ For the explicit comparison assign one doubled CL-95 tick per CL-104 outlet step
 
 `c104_common_first_read` and `c104_next_read_gap` in `CR7656Necessity.lean` show that the native rotating two-tick read and the CL-104 outlet read already differ at the second step by $\beta^2$. The common tick convention supplies an external comparison protocol. The exact gap rules out identifying the two read traces through that convention.
 
-## Validation and registration
+## Earlier staging validation and registration
 
 `controls.py` independently checks the finite counter, orthogonal energy splits and CL-104 budget using exact arithmetic. It also checks numerical convergence of the weighted moment. Native/comparison claims, port identity, reset choice and physical event formation remain separate. Do not mark the drafts candidate_ready. The canonical author delta is staged for review with this handoff. The next eligible author should reserve the appropriate obligation, adopt the draft, run the exact pinned targeted build and axiom checks, and seal the candidate under the standard protocol. The older proposed CL-120 and CL-124 IDs are cited only as branch proposals where not present in the replayed catalogue.
+
+## 2026-12-18 follow-up: local kernel evidence and handoff for independent review
+
+The previous stage was b17b9d542c35fbc89c035da53dc1caa162f574a0. All five pre-existing draft files have been repaired without changing their theorem statements. The new [ReferenceIncrementDraft](ReferenceIncrementDraft.lean) adds the actual CL-104 / CL-109 midpoint identity `reference_increment_from_registers`: the endpoint change of the second squared coordinate equals the signed product of the CL-104 transfer coefficient and the actual difference of the two CL-109 register energies at the intermediate tick. This is native algebra. It does not derive the detector's choice of sampling times.
+
+The local toolchain is Lean 4.35.0, with the official release archive checksum independently matched and all nine Git dependency pins checked. See [versions](local_replay/versions.json) and [source hashes and counts](local_replay/status.json).
+
+| Draft | Theorems (including private helpers) | Named declarations | Axiom ceiling |
+|---|---:|---:|---|
+| VariableGridDraft | 1 | 4 | propext, Quot.sound |
+| SequentialEnergyDraft | 7 | 7 | propext, Quot.sound |
+| QuadraticEnergyDraft | 16 | 18 | propext, Quot.sound |
+| ReferenceIncrementDraft | 6 | 6 | propext, Quot.sound |
+| BinaryPhaseCounterDraft | 12 | 21 | propext, Quot.sound, Classical.choice |
+| SamplingMomentDraft | 24 | 31 | propext, Quot.sound, Classical.choice |
+
+The exact draft bytes passed Lean elaboration/kernel checking, named declaration axiom queries and module replay with leanchecker. A second run reproduced all six .olean files and axiom logs byte-for-byte, using the same installed compiler and built dependencies. The new reference module also passed leanchecker --fresh, including replay of imported constants. [Evidence directory](local_replay/) contains the Axiom and replay logs, source and compiled-file hashes and the check driver. The complete raw logs and repeatable original patch are preserved in CNNA_PaperF_Lean435_Pruefung_b17b9d5.zip (Library file libfile_971990e355288191b7568c6ab4c54341). The raw full source dependencies were checked by targeted builds (1139 native jobs, 4233 bridge jobs including cached dependencies). This is author-side local evidence. It is not a Claude review, sealed candidate, integrated host claim or paper release.
+
+The new [E/F analytical discussion](EF_Born_and_Time.md) and its [arithmetic controls](ef_time_controls.py) distinguish the proposed flux-weighted clock, the symmetry-based rate law, competing clock schedules and counterexamples. These statements beyond the existing Lean drafts are analytical or conditional. In particular CL-129's combined asymptotic limit is still an explicit analytical comparison, not a fully discharged Lean obligation. Do not equate long-time rates with exclusive single-packet measurements.
+
+### Handoff to the regular review workflow
+
+- CL-127: VariableGridDraft.
+- CL-128: BinaryPhaseCounterDraft.
+- CL-129: SamplingMomentDraft and the new ReferenceIncrementDraft as a native supporting result.
+- QuadraticEnergyDraft and SequentialEnergyDraft are supporting native lemmas. Match their exact statements against the existing E/F obligations before adoption; do not close or duplicate an obligation on the basis of thematic overlap.
+
+These obligations are proposed in this PR's catalogue deltas, not assumed registered on main. Reconcile the current main and catalogue chain before publication. Once an eligible author has reserved an available obligation, the author may adopt the verified draft bytes and re-run the required evidence checks in the isolated claim directory. Claude may carry out the independent check of a Dot-authored sealed candidate, or independently inspect this draft immediately. If Claude adopts and seals it as author, the verifier must be ChatGPT under the current integration protocol. No author self-verifies. No status is advanced here.

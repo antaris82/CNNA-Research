@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.Real.Irrational
 import FoilCandidate.FoilFlowBridge
 import Phase3_0212.C109Feeder
 
@@ -19,7 +19,7 @@ theorem phase_norm (n : ℕ) :
   induction n with
   | zero => norm_num [phaseOrbit]
   | succ n ih =>
-      simp only [phaseOrbit, phaseStep, Prod.fst, Prod.snd]
+      simp only [phaseOrbit, phaseStep]
       nlinarith only [ih]
 
 noncomputable def phasePoint (n : ℕ) : ℂ :=
@@ -36,11 +36,11 @@ theorem phase_power (n : ℕ) : phasePoint n = binaryMultiplier^n := by
       have hs : (Real.sqrt 7)^2 = (7 : ℝ) := Real.sq_sqrt (by norm_num)
       apply Complex.ext
       · simp only [phasePoint, phaseOrbit, phaseStep, binaryMultiplier,
-          Complex.mul_re, Complex.mk_re, Complex.mk_im]
+          Complex.mul_re]
         push_cast
         linear_combination ((phaseOrbit n).2 : ℝ) / 4 * hs
       · simp only [phasePoint, phaseOrbit, phaseStep, binaryMultiplier,
-          Complex.mul_im, Complex.mk_re, Complex.mk_im]
+          Complex.mul_im]
         push_cast
         ring
 
@@ -52,7 +52,7 @@ theorem weight_is_register_square (n : ℕ) :
   have hn : ((phaseOrbit n).1 : ℝ)^2 + 7*((phaseOrbit n).2 : ℝ)^2 = 1 := by
     exact_mod_cast phase_norm n
   have hs : (Real.sqrt 7)^2 = (7 : ℝ) := Real.sq_sqrt (by norm_num)
-  simp only [weight, phasePoint, Complex.mk_re, Complex.mk_im, Rat.cast_mul]
+  simp only [weight, phasePoint, Rat.cast_mul]
   calc
     _ = (1 + 2*((phaseOrbit n).1 : ℝ)*((phaseOrbit n).2 : ℝ)*Real.sqrt 7)/2 := by ring
     _ = _ := by
@@ -60,14 +60,15 @@ theorem weight_is_register_square (n : ℕ) :
       linear_combination -( ((phaseOrbit n).2 : ℝ)^2 / 2) * hs
 
 private theorem adjacent_binary_multiplier : adjacentResponse 0 = binaryMultiplier := by
-  have hλ : adjacentLambda 0 = (1:ℝ)/8 := by norm_num [adjacentLambda]
+  have hlam : adjacentLambda 0 = (1:ℝ)/8 := by norm_num [adjacentLambda]
   have hs : Real.sqrt ((1-(1:ℝ)/8)*(1/8)) = Real.sqrt 7/8 := by
     rw [show (1-(1:ℝ)/8)*(1/8) = 7/64 by norm_num,
       Real.sqrt_div (by norm_num : (0:ℝ) ≤ 7)]
     norm_num
-  rw [adjacentResponse, hλ, hs]
+  rw [adjacentResponse, hlam, hs]
   apply Complex.ext <;> norm_num [binaryMultiplier, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.mul_im] <;> ring
+    Complex.mul_re, Complex.mul_im]
+  ring
 
 theorem binary_phase_evaluation (p : OmegaNode TreeN.zero)
     (c : Child (r248Arity (path 0))) (n : ℕ) :
@@ -98,7 +99,7 @@ theorem binary_register_weight (g : FFLateralSite) (hg : g.arity = TreeN.zero)
   have hx := congrArg Complex.re hz
   have hy := congrArg Complex.im hz
   simp only [evaluatedCoord, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, mul_one,
+    Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
     sub_zero, add_zero, zero_add] at hx hy
   have hh := congrArg realValue c109_half_double
   rw [real_add, real_one] at hh
@@ -106,13 +107,14 @@ theorem binary_register_weight (g : FFLateralSite) (hg : g.arity = TreeN.zero)
   change realValue (omegaHaarCompletion_energy _ (omegaHaarCompletion_reminimize _
     (ffDRPRegisterCut g false) (c109State g (path 0) f m c z.1 z.2))) = weight n
   rw [(c109_feeder_register_energies g hg (path 0) f m c z.1 z.2).1,
-    real_mul, real_mul, real_add, hx, hy, hhalf, weight_is_register_square] <;> ring
+    real_mul, real_mul, real_add, hx, hy, hhalf, weight_is_register_square]
+  ring
 
 theorem weight_bounds (n : ℕ) : 0 ≤ weight n ∧ weight n ≤ 1 := by
   have hn : (phasePoint n).re^2 + (phasePoint n).im^2 = 1 := by
     have hu : ((phaseOrbit n).1 : ℝ)^2 + 7*((phaseOrbit n).2 : ℝ)^2 = 1 := by
       exact_mod_cast phase_norm n
-    simp only [phasePoint, Complex.mk_re, Complex.mk_im, mul_pow]
+    simp only [phasePoint, mul_pow]
     rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 7)]
     nlinarith only [hu]
   rw [weight_is_register_square]
@@ -127,7 +129,7 @@ noncomputable def prefixWeight (n : ℕ) : ℝ :=
   (n : ℝ)/2 + (prefixCoeff n : ℝ)*Real.sqrt 7
 
 theorem prefix_succ (n : ℕ) : prefixWeight (n+1) = prefixWeight n + weight n := by
-  simp [prefixWeight, prefixCoeff, weight, Finset.sum_range_succ, Nat.cast_succ]
+  simp only [prefixWeight, prefixCoeff, weight, Finset.sum_range_succ, Nat.cast_succ, Rat.cast_add]
   ring
 
 theorem quarter_noncollision (seed : ℚ) (hs : seed = 1/4 ∨ seed = 3/4)
@@ -137,7 +139,9 @@ theorem quarter_noncollision (seed : ℚ) (hs : seed = 1/4 ∨ seed = 3/4)
   · have hn : seed + (n : ℚ)/2 = (k : ℚ) := by
       unfold prefixWeight at he
       simp only [hb, Rat.cast_zero, zero_mul, add_zero] at he
-      exact_mod_cast he
+      apply (Rat.cast_injective (α := ℝ))
+      push_cast
+      exact he
     rcases hs with rfl | rfl
     · have hq : (1 : ℚ) + 2*(n : ℚ) = 4*(k : ℚ) := by linarith
       have hi : (1 : ℤ) + 2*(n : ℤ) = 4*k := by exact_mod_cast hq
@@ -146,7 +150,7 @@ theorem quarter_noncollision (seed : ℚ) (hs : seed = 1/4 ∨ seed = 3/4)
       have hi : (3 : ℤ) + 2*(n : ℤ) = 4*k := by exact_mod_cast hq
       omega
   · have hirr : Irrational (Real.sqrt 7) := by
-      simpa using (by decide : Nat.Prime 7).irrational_sqrt
+      simpa only [Nat.cast_ofNat] using (by decide : Nat.Prime 7).irrational_sqrt
     apply hirr
     refine ⟨((k : ℚ)-seed-(n : ℚ)/2)/prefixCoeff n, ?_⟩
     push_cast
