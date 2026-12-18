@@ -1,6 +1,8 @@
 # Paper E and F | Does a first response suppress its competitors?
 
-Native research drafts, 18 December 2026. CL-127 through CL-136 are open proposals on this branch. Their status requires independent adoption, verification and integration. This is the current account of the research. The older [report](REPORT.md) and its comparison sources document the earlier calculation.
+[Follow-up on adaptive access, symmetry and switching times](ACCESS.md) covers CL-137 through CL-142.
+
+Native research drafts, 18 December 2026. CL-127 through CL-142 are open proposals on this branch. Their status requires independent adoption, verification and integration. This is the current account of the research. The older [report](REPORT.md) and its comparison sources document the earlier calculation.
 
 ## What changes when a record forms?
 
@@ -174,13 +176,13 @@ A probabilistic corollary, outside Lean, is that a common input-independent thre
 
 The [native inventory](bridge_replay/inventory.json) indexes every Lean file in the 38 source directories of the native lakefile. The 2,620 files were searched by declaration and topic. The list records the central source anchors. The review also checked the catalogue, candidate copies and research reports. This is a source search and targeted proof review, with no assertion of a semantic proof about every conceivable CNNA update.
 
-The earlier `ff_shared_dark_other_reopens` already reopens a dark channel in two rounds. `ff_entry_unit_both_records_persist` retains first-entry weights $4/9,1/9$ on a common initially dark unit state. `ff_genesis_stored_no_future_feedback` concerns the dual bank, a different operator from the protected round. `ff_foil_pulled_feedback_read_locked` assumes compatibility with the pulled projection. The proposed [CL-111 feedback](../../GEOMETRIC_FEEDBACK_CANDIDATES/2026-12-14/REPORT.md) supplies a contrast weight and an evolution rule. The sign of a tangent alone does not determine a finite update. None of these statements derives a physical propagation speed from cone disjointness on the tree.
+The earlier `ff_shared_dark_other_reopens` already reopens a dark channel in two rounds. `ff_entry_unit_both_records_persist` retains first-entry weights $4/9,1/9$ on a common initially dark unit state. `ff_genesis_stored_no_future_feedback` concerns the dual bank, a different operator from the protected round. `ff_foil_pulled_feedback_read_locked` assumes compatibility with the pulled projection. The integrated [CL-111 contrast](../../../../PHASE_III/Phase3_0214/CL111Pulled.lean) supplies a contrast weight and an evolution rule. The sign of a tangent alone does not determine a finite update. None of these statements derives a physical propagation speed from cone disjointness on the tree.
 
 The decisive remaining experiment is to derive an accessible set of joint source and detector states and a **specific active path** from one nascent write to the other port. At fixed total energy and the same incoming history compare future fresh reads with that path enabled and disabled. A physical single-event claim needs a derived activation and stabilization law, both orders, and controls for no event, delayed reactivation and multiple independent records. The suppressed sign, the threshold, the first trigger time and exhaustion of one indivisible unit cannot be assumptions of that claim.
 
 ### Reproduction
 
-The native source inventory was unchanged across `0df035d`, `435c292`, `1326727` and `f417b56`. Lean 4.35.0 recompiled the 30 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 806 named declarations and a dependency closure of 1,160 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
+The native source inventory was unchanged across `0df035d`, `435c292`, `1326727` and `f417b56`. Lean 4.35.0 recompiled the 38 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 959 named declarations and a dependency closure of 1,162 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
 
 From the root after building the required native prerequisites, with a fresh external output directory and only native prerequisites on the Lean path, run
 
@@ -190,6 +192,7 @@ python3 -B "$f/inventory.py"
 lake env python3 -B "$f/replay_native.py" "$(mktemp -d)"
 python3 -B "$f/competition.py"
 python3 -B "$f/collective.py"
+python3 -B "$f/access.py"
 python3 -B "$f/threshold_control.py"
 python3 -B "$f/controls_native.py"
 ```
