@@ -63,6 +63,21 @@ $$
 
 When $A_i=-A_j$, the other amplitude is multiplied by $1-\delta_n$. For $A_i=A_j$ it is multiplied by $1+\delta_n$. The same laws hold with the roles exchanged in a second experiment. For $P=4$ the two balanced inputs $(1,1,-1,-1)$ and $(1,-1,-1,1)$ have the same energy, the same initial squared reads and the same outgoing vector at every time when connected at index zero. The squared read at index one is respectively above and below one at every positive finite time. These nonorthogonal reads cannot be summed as disjoint channel energies. The proof does not activate both connections simultaneously.
 
+### An exact aggregate law for the competing reads
+
+[Collective competition](NativeCollectiveCompetitionDraft.lean) isolates what the chosen outlet suppresses for **every** balanced input. Let $S_j(n)=\sum_{i\ne j} A_i(n)^2$ and let $D$ be the CL-102 residual orthogonal to the selected direction. For $P\ge2$ the factor that converts the sum of all the squared reads to the block energy is $(P-1)/P$. Pythagoras and the unchanged residual give
+
+$$
+(P-1) S_j(n)=P\,E(D)+a^{2n}A_j^2,\qquad
+(P-1)[S_j(0)-S_j(n)]=E_{\rm out}(n)=(1-a^{2n})A_j^2.
+$$
+
+The native endpoints are `collective_split`, `collective_outlet` and `strict_every_step`. The sum decreases strictly at every finite step if $A_j\ne0$. At zero selected amplitude all reads stay fixed. The same relation holds for any choice of $j$ in separate experiments. $S_j$ is a sum of overlapping quadratic reads. Adding it to the emitted energy as another independent energy reservoir would double count. The orthogonal part $D$ is untouched, and a particular neighboring read can still grow.
+
+Two consequences follow algebraically. At fixed arity the residual gives the limiting floor $P\,E(D)/(P-1)$. Across arities, even arbitrarily long waiting cannot suppress more than $A_j^2/(P-1)$ of this sum. For a family of bounded input energy the absolute decrease therefore vanishes uniformly in time as $P$ grows. This leaves relative effects on individually weak responses possible. The bound is specific to one connected direction and does not cover simultaneous adaptive connections.
+
+[Exact controls](bridge_replay/collective.py) propagate all individual amplitudes separately over 44,520 transitions on balanced blocks of arities 2 through 5. The sum fell on every one of the 36,168 steps with nonzero selected amplitude. The 8,352 dark steps left the sum fixed. These are test counts, with no frequency interpretation.
+
 [Ordered writers](NativeWriterSuppressionDraft.lean) compares the unmodified input read by B with the same input after the actual protected sibling writer A and an arbitrary delay. B is an explicitly scheduled second rank reflection on a fresh mode. The two directions have overlap $-1/18$. Their write amplitudes are
 
 $$
@@ -165,7 +180,7 @@ The decisive remaining experiment is to derive an accessible set of joint source
 
 ### Reproduction
 
-The native source inventory was unchanged across `0df035d`, `435c292`, `1326727` and `f417b56`. Lean 4.35.0 recompiled the 29 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 796 named declarations and a dependency closure of 1,160 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
+The native source inventory was unchanged across `0df035d`, `435c292`, `1326727` and `f417b56`. Lean 4.35.0 recompiled the 30 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 806 named declarations and a dependency closure of 1,160 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
 
 From the root after building the required native prerequisites, with a fresh external output directory and only native prerequisites on the Lean path, run
 
@@ -174,6 +189,7 @@ f=knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/bridge_replay
 python3 -B "$f/inventory.py"
 lake env python3 -B "$f/replay_native.py" "$(mktemp -d)"
 python3 -B "$f/competition.py"
+python3 -B "$f/collective.py"
 python3 -B "$f/threshold_control.py"
 python3 -B "$f/controls_native.py"
 ```
