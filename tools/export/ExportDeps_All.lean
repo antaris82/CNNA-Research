@@ -1217,6 +1217,11 @@ import Phase3_0212.CL114Filter
 import Phase3_0212.CR7656Necessity
 import Phase3_0216.CRf579Sharp
 import Phase3_0212.CL101Spectral
+import Phase3_0212.CL95ActualSiblingList
+import Phase3_0212.CL30NativeFactorization
+import Phase3_0212.CL107Window
+import Phase3_0212.CL107Actual
+import Phase3_0212.CL108
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3842,7 +3847,12 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.CL114Filter,
   `Phase3_0212.CR7656Necessity,
   `Phase3_0216.CRf579Sharp,
-  `Phase3_0212.CL101Spectral
+  `Phase3_0212.CL101Spectral,
+  `Phase3_0212.CL95ActualSiblingList,
+  `Phase3_0212.CL30NativeFactorization,
+  `Phase3_0212.CL107Window,
+  `Phase3_0212.CL107Actual,
+  `Phase3_0212.CL108
 ]
 
 def exportKindOf : ConstantInfo → String
