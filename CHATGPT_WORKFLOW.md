@@ -173,3 +173,7 @@ Use the local-first restoration, synchronization and validation instructions abo
 ## Shared validation preflight
 
 Follow WORKFLOW_VALIDATION.md and the production `knowledge/validate_review.py` helpers locally. The permanent PR-only Exact review validation path is retained as an exceptional CI fallback, not routine operation; use it only with explicit owner authorization. Do not generate per-batch YAML, bypass required checks or treat a successful request as publication. No role, evidence or release gate is relaxed.
+
+### Native-first formalization (owner instruction, 2026-12-18)
+
+For new CNNA formalizations search the entire available native Lean source inventory and canonical catalogue first, including existing number, root, complex/rotation, order, convergence and energy constructions. Follow dependencies and reuse actual native endpoints; document the search and any genuine missing theorem. Do not write, extend, or build a Mathlib-based candidate without first obtaining the owner's explicit approval for that specific use. Existing classical comparison artefacts may be retained and read as references; their existence is not permission to build or extend them. Establish native finite identities and native limit statements wherever possible, and distinguish a missing native derivation from an impossible one. This instruction does not relax independent review, sealing, publication or integration gates.
