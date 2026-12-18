@@ -2,6 +2,10 @@
 
 Owner-directed manuscript chain, 2026-12-14. Working draft and registration specification, not a released catalogue profile or a peer-reviewed paper. Reuse the broader P56–P63 chain in [MEASUREMENT_REVIEW.md](MEASUREMENT_REVIEW.md). The proof-source snapshot is 2074c50d90ee7526e2fbd5ac6c2032e004865fe2; exact source blob identities and declaration anchors are listed below. Native Lean carrier and existing results are distinguished from elementary analytical consequences, comparisons and open extensions. No new kernel run or host export is claimed by this document.
 
+## Native response competition follow-up, 18 December 2026
+
+[The joint Paper E/F investigation](PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/BRIDGE.md) stages CL-127 through CL-136. CL-133 through CL-136 isolate the effect of stored energy, active residuals and delayed feedback. The original source snapshot and its claim boundaries below remain unchanged.
+
 ## Abstract
 
 An explicitly calibrated discrete response system has two persistent register channels whose energies are quadratic in the real source coefficients with a common, geometrically constructed gain. Completeness of the register energy ledger yields normalized squared-amplitude weights on the nonzero-energy domain. Yet a superposed input produces both persistent records, not an exclusive record. Positive quadratic rate functions with the stated calibrations are rigid; even all quadratic preparation moments fail to distinguish an ensemble of exclusively occupied register states from an ensemble with both registers occupied in every member. Equal-energy exclusive targets are separated from a mixed-support state by an attained energy-distance bound. Independent native logical and symmetry results delimit the admissible selection rules. An orthogonal finite-list channel construction extends the energy/readout identities, but not the complete two-register dynamics, to larger arities. These are exact statements about a constructed real response model, not an identification with a physical detector, a derivation of the Born probability law, or a general impossibility theorem for measurement.
