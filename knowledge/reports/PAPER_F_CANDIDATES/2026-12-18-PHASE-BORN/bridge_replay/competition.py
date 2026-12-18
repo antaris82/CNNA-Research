@@ -29,6 +29,18 @@ def switched():
         assert c*c+y*y<=a*a+b*b
         print("ordered",a,b,"first",c,"second",y)
         assert (y==0)==(b==-12)
+    d=Q(1,18)
+    for a in range(-18,19):
+        for b in range(-18,19):
+            u,v=Q(2,3)*a-d*b,Q(b)
+            forward,reverse=v+d*u,Q(2,3)*a
+            assert forward**2+reverse**2==(1-d)**2*(u*u+v*v)+2*d*(u+v)**2
+            assert (forward==reverse==0)==(a==b==0)
+            if (a,b)==(17,-12):
+                assert u==-v==12 and reverse==-forward==Q(34,3)
+                assert 1-forward**2/v**2==1-reverse**2/u**2==Q(35,324)
+                print("matched orders",u,v,forward,reverse)
+    print("order identity for 1369 integer preparations PASS")
     p=4
     t=Q(p-1,p**3)
     a=1-8*t*(1-t)

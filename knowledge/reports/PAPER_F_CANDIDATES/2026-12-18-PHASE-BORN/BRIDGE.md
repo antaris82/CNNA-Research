@@ -72,6 +72,16 @@ $$
 
 For $(a,b)=(323,-12)$ the undisturbed B read is $-12$ and A changes it to zero. For $(1,0)$ it changes from zero to $1/27$. Both are exact substitutions, with general witnesses in `exact_suppression`, `reverse_suppression` and `induced_response`. The separate alternating protocol uses fresh orthogonal ages, preserves global energy and every earlier record, and satisfies $y_0=u$, $y_1=v$, $y_{n+2}=y_{n+1}/18$. The whole later sequence can vanish for tuned data or remain nonzero at every finite stage. The schedule and choice of modes have been specified.
 
+### How much suppression is possible in both orders for one preparation?
+
+Keep the input fixed. Let $u=2a/3-b/18$ and $v=b$ be the two amplitudes each writer would read first, and put $d=1/18$. The second reads in two separate order experiments are $v+du$ and $u+dv$. The forward protocol allows any delay. The reverse experiment uses a distinct storage slot and applies the other writer immediately. The slot index in the latter experiment is not an extra elapsed time. The theorem `order_identity` gives
+
+$$
+(v+du)^2+(u+dv)^2=(1-d)^2(u^2+v^2)+2d(u+v)^2.
+$$
+
+The sum on the left compares two runs. It is not a single energy budget. The sharp ratio to the sum of the two first-read squares is at least $289/324$ for a nonzero input. Complete cancellation of the second read in both experiments is impossible on that input. The direct constructive statement `no_double_cancellation` implies $a=b=0$ from both second reads being zero. The lower bound is attained for $u=-v$ as realized in `matched_order_suppression`. For example $(a,b)=(17,-12)$ gives first reads $12,-12$ and second reads $-34/3,34/3$. The reciprocal reduction in each squared read is $35/324$. Inputs with $u=v$ increase both read magnitudes. Neither comparison assumes a threshold or a single indivisible excitation.
+
 ## CL-136 | A general obstruction to inhibition independent of relative sign
 
 [Sign balance](NativeSignObstructionDraft.lean) considers $Q(x)=\sum_{n\in W} E(T_n x)$ for any finite list of times, common additive observations $T_n$ and the native quadratic energy. Pythagoras and polarization give
@@ -137,7 +147,7 @@ The decisive remaining experiment is to derive an accessible set of joint source
 
 ### Reproduction
 
-The native source inventory was unchanged between `0df035d`, `435c292` and `1326727`. Lean 4.35.0 recompiled the 29 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 787 named declarations and a dependency closure of 1,160 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
+The native source inventory was unchanged between `0df035d`, `435c292` and `1326727`. Lean 4.35.0 recompiled the 29 isolated drafts against built native prerequisites, with one `leanchecker` replay per draft and named axiom checks including the explicitly declared private helpers. [Status and SHA-256 digests](bridge_replay/status.json) cover 796 named declarations and a dependency closure of 1,160 native modules. [Axioms](bridge_replay/named_axioms.log) and [replays](bridge_replay/kernel_replay.log) are separate from the catalogue gate. This was a targeted check, with no full-project rebuild, no new audit module and no Mathlib build. All named axiom sets are subsets of `{propext, Quot.sound}`. Historical comparison files and old logs remain unchanged as provenance. Only the following replay applies to this branch.
 
 From the root after building the required native prerequisites, with a fresh external output directory and only native prerequisites on the Lean path, run
 

@@ -1,4 +1,5 @@
 import Phase3_0188.GenesisDRPSiblingRecord
+import Phase3_0212.C109Clock
 
 open CSR CRing TField TreeR LocalStar LocalStar.Rootless PolyId
 namespace CNNA.PaperFWriterSuppression
@@ -379,5 +380,98 @@ theorem calibrated_coefficients :
       _ = _ := by rw [he,one_mul]
   · change (omegaRealTwo+𝟙)*(𝟙 + -(omegaRealTwo*k)) = _
     rw [left_distrib,mul_one,mul_neg,he,add_assoc,add_neg_cancel,add_zero]
+
+def afterA (p : N) (a b : F) (n : TreeN) : F :=
+    B p (Y p o) (store p o (late p a b n))
+
+def afterB (p : N) (a b : F) (n : TreeN) : F :=
+    B p (Y p o) (A p (store p (s n) (X p a b)))
+
+theorem order_pair (p : N) (a b : F) (n : TreeN) :
+    afterA p a b n = b + d₁*coeff a b ∧ afterB p a b n = coeff a b + d₁*b := by
+  rw [afterA,afterB,(forward p a b n).2.1,(reverse_order p a b n).2.1,mul_comm (coeff a b)]
+  exact ⟨rfl,by rw [coeff,add_assoc,neg_add_cancel,add_zero]⟩
+
+theorem order_identity (p : N) (a b : F) (n m : TreeN) :
+    let u := coeff a b
+    let h := 𝟙 + -d₁
+    afterA p a b n * afterA p a b n + afterB p a b m * afterB p a b m =
+      h*h*(u*u+b*b)+(d₁+d₁)*((u+b)*(u+b)) := by
+  dsimp only
+  rw [(order_pair p a b n).1,(order_pair p a b m).2]
+  let i := PE.var o
+  let j := PE.var TreeN.one
+  let d := PE.var TreeN.two
+  exact polyCheck_sound (lookup [coeff a b,b,d₁]) (show polyCheck
+    ((j+d*i)*(j+d*i)+(i+d*j)*(i+d*j))
+    ((PE.one + -d)*(PE.one + -d)*(i*i+j*j)+(d+d)*((i+j)*(i+j))) = true from by decide +kernel)
+
+theorem overlap_positive : 𝟘 < d₁ := by
+  have ht := TreeR.add_lt_add_right (𝟙 : F) TreeR.zero_lt_one
+  rw [zero_add] at ht
+  have ht' : 𝟘 < omegaRealTwo := TreeR.lt_trans TreeR.zero_lt_one ht
+  have h3 := c109_pos_add (TreeR.le_of_lt ht') TreeR.zero_lt_one
+  apply c109_pos_of_mul_pos (TreeR.mul_pos (TreeR.mul_pos h3 h3) ht')
+  rw [mul_comm d₁,calibrated_coefficients.1]
+  exact TreeR.zero_lt_one
+
+theorem order_floor (p : N) (a b : F) (n m : TreeN) :
+    (𝟙 + -d₁)*(𝟙 + -d₁)*(coeff a b*coeff a b+b*b) ≤
+      afterA p a b n * afterA p a b n + afterB p a b m * afterB p a b m := by
+  rw [order_identity]
+  have h := c109_mul_nonneg (c109_add_nonneg (TreeR.le_of_lt overlap_positive)
+    (TreeR.le_of_lt overlap_positive)) (c109_mul_self_nonneg (coeff a b+b))
+  have hr := TreeR.add_le_add_left ((𝟙 + -d₁)*(𝟙 + -d₁)*(coeff a b*coeff a b+b*b)) h
+  rw [add_zero] at hr
+  exact hr
+
+theorem matched_order_suppression (p : N) (q : F) (n m : TreeN) :
+    let a := q+d₁*(-q)
+    let b := d₂*(-q)
+    coeff a b = d₂*q ∧ b = -(d₂*q) ∧
+    afterA p a b n = (𝟙 + -d₁)*b ∧ afterB p a b m = (𝟙 + -d₁)*coeff a b := by
+  dsimp only
+  rw [(order_pair p _ _ n).1,(order_pair p _ _ m).2,tune,mul_neg,
+    right_distrib,one_mul,neg_mul,mul_neg,neg_neg,right_distrib,one_mul,neg_mul]
+  exact ⟨rfl,rfl,rfl,rfl⟩
+
+theorem residual_factor_ne : 𝟙 + -(d₁*d₁) ≠ 𝟘 := by
+  let t := omegaRealTwo
+  let r := t+𝟙
+  let u := r*r*t
+  have ht : 𝟙 < t := by
+    have hh := TreeR.add_lt_add_right (𝟙 : F) TreeR.zero_lt_one
+    rw [zero_add] at hh
+    exact hh
+  have hr : 𝟙 < r := by
+    have hh := TreeR.add_lt_add_right (𝟙 : F) (TreeR.lt_trans TreeR.zero_lt_one ht)
+    rw [zero_add] at hh
+    exact hh
+  have hmul {x y : F} (hx : 𝟙 < x) (hy : 𝟙 < y) : 𝟙 < x*y := by
+    have hh := TreeR.mul_lt_mul_of_pos_left (TreeR.lt_trans TreeR.zero_lt_one hx) hy
+    rw [mul_one] at hh
+    exact TreeR.lt_trans hx hh
+  have hu : 𝟙 < u := hmul (hmul hr hr) ht
+  have hi : u*d₁ = 𝟙 := calibrated_coefficients.1
+  intro h
+  have he := congrArg (fun x : F => x + d₁*d₁) h
+  rw [add_assoc,neg_add_cancel,add_zero,zero_add] at he
+  have bad : u*u = 𝟙 := by
+    calc
+      _ = u*u*(d₁*d₁) := by rw [← he,mul_one]
+      _ = 𝟙 := by rw [mul_mul_mul_comm u u,hi,one_mul]
+  exact TreeR.ne_of_apart (Or.inl (hmul hu hu)) bad.symm
+
+theorem no_double_cancellation (p : N) (a b : F) (n m : TreeN)
+    (ha : afterA p a b n = 𝟘) (hb : afterB p a b m = 𝟘) :
+    a = 𝟘 ∧ b = 𝟘 := by
+  rw [afterB,(reverse_order p a b m).2.1] at hb
+  have hz := TreeR.eq_zero_of_mul_eq_zero_of_ne ff_drp_sibling_match_nonzero.2 hb
+  rw [(order_pair p a b n).1,coeff,hz,mul_zero,zero_add,mul_neg,← mul_assoc] at ha
+  have hs : b*(𝟙 + -(d₁*d₁)) = 𝟘 := by
+    rw [mul_comm,right_distrib,one_mul,neg_mul]
+    exact ha
+  rw [mul_comm] at hs
+  exact ⟨hz,TreeR.eq_zero_of_mul_eq_zero_of_ne residual_factor_ne hs⟩
 
 end CNNA.PaperFWriterSuppression
