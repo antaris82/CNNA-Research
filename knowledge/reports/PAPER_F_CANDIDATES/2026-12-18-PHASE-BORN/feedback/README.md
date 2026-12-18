@@ -4,6 +4,8 @@
 
 Für die betrachteten Ω-Reflexionen entsteht bereits bei festem Ablauf eine messbare Änderung der übertragenen Energie. Bei einem bestimmten Wort kann eine exakte Auslöschung nur einen Kontakt anhalten. Die Menge aller durch freie Fortsetzung erreichbaren Zustände bleibt erhalten. Eine stärkere Aussage betrifft jede Abbildung auf dem ganzen Haar-Raum, die alle Paarungen erhält und pro Zustand eine der beiden Geschwisterreflexionen realisiert. Sie muss mit einer der beiden Reflexionen auf dem **gesamten** Raum übereinstimmen. Eine echte Wahl des Zweigs bräuchte also eine andere mathematische Realisierung.
 
+[Weiterführende Untersuchung CL-155 bis CL-158](../moving/README.md) mit der tatsächlichen zeitlichen Ablesefamilie und Kopplungskovarianz.
+
 ## CL-150 · Beitrag der beiden Vorlagen von Dot
 
 [SwitchPhaseDraft.lean](SwitchPhaseDraft.lean) und [SwitchBlockDraft.lean](SwitchBlockDraft.lean) sind unveränderte native Quellen aus den beiden Nachträgen. Die in beiden Paketen enthaltene erste Datei war bytegleich. Die drei tatsächlichen Projektionen auf dem benannten Ω-Haar-Raum seien $Q$ (Basis), $A$ und $B$ (zwei verschiedene Geschwister). Das Repository verwendet $R_C=2C-I$. Wir schreiben
