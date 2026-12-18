@@ -1,0 +1,20 @@
+import Lean
+import Phase3_0212.CL95ActualSiblingList
+import Phase3_0212.TmpShim
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  let mut shim := 0
+  for (n, _) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if m == `Phase3_0212.CL95ActualSiblingList then
+        let axs ← Lean.collectAxioms n
+        out := out.push s!"AXIOMS\t{n}\t{m}\t{n.isInternal}\t{axs.toList}"
+      if m == `Phase3_0212.TmpShim then shim := shim + 1
+    | none => pure ()
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"
+  IO.println s!"SHIM_CONSTANTS\t{shim}"

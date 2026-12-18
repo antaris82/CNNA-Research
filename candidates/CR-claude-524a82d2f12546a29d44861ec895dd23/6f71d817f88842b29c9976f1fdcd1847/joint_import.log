@@ -1,0 +1,32 @@
+LocalStar.Rootless.ff_ew_sibling_actual_list : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (L : List (Child (LocalStar.Rootless.r248Arity k))),
+  ListOps.NodupL L →
+    ∀ (f : Child (LocalStar.Rootless.r248Arity k) → QStar) (mode : Bool),
+      (mode = true → LocalStar.sumL L f = 𝟘) →
+        have q := LocalStar.Rootless.r249Base p k;
+        have v := LocalStar.Rootless.ffMCSiblingChart p k L (if mode = true then f else fun x => 𝟙);
+        have l :=
+          if mode = true then
+            TreeR.ofQ (TField.inv (LocalStar.Rootless.r249P k) * TField.inv (LocalStar.Rootless.r249P k))
+          else
+            TreeR.ofQ
+              (TField.inv (LocalStar.Rootless.r249P k) * TField.inv (LocalStar.Rootless.r249P k) *
+                  TField.inv (LocalStar.Rootless.r249P k) *
+                (LocalStar.Rootless.r249P k + -TField.natCast (Word.depth L)));
+        have x := LocalStar.Rootless.omegaHaarCompletion_residual p q (LocalStar.Rootless.ffMCSiblingSum p k L v);
+        have s := LocalStar.Rootless.ewWordParity (List.map (LocalStar.Rootless.ffMCSibCut p k) L);
+        have u := LocalStar.Rootless.p3psWord p (List.map (LocalStar.Rootless.ffMCSibCut p k) L ++ [q]);
+        LocalStar.Rootless.omegaHaarCompletion_pair p v x = 𝟘 ∧
+          LocalStar.Rootless.omegaHaarCompletion_pair p x x =
+              (l + -(l * l)) * LocalStar.Rootless.omegaHaarCompletion_pair p v v ∧
+            u v =
+                LocalStar.Rootless.omegaHaarCompletion_scale p s
+                  (LocalStar.Rootless.omegaHaarCompletion_add p
+                    (LocalStar.Rootless.omegaHaarCompletion_scale p (𝟙 + -(LocalStar.Rootless.omegaRealTwo * l)) v)
+                    (LocalStar.Rootless.omegaHaarCompletion_scale p LocalStar.Rootless.omegaRealTwo x)) ∧
+              u x =
+                LocalStar.Rootless.omegaHaarCompletion_scale p s
+                  (LocalStar.Rootless.omegaHaarCompletion_add p
+                    (LocalStar.Rootless.omegaHaarCompletion_scale p
+                      (-(LocalStar.Rootless.omegaRealTwo * (l + -(l * l)))) v)
+                    (LocalStar.Rootless.omegaHaarCompletion_scale p (𝟙 + -(LocalStar.Rootless.omegaRealTwo * l)) x))
