@@ -1,0 +1,37 @@
+import Lean
+import ArmVacuumDraft
+import FixedPhaseReadDraft
+import FixedPhaseWitnessDraft
+import NativeO6AgeReadDraft
+import TransportVacuumDraft
+import NativeSamplingMomentDraft
+import NativeO6SeamResponseDraft
+import NativeO6ConcurrentDraft
+import NativeO6OutletAgeDraft
+import NativeO6PortReadDraft
+import NativePhaseDurationDraft
+import NativePhaseIncrementDraft
+import NativePhaseSharpDraft
+import NativeRotatingOutletDraft
+import NativeSeamDurationDraft
+import NativeTwoPortBudgetDraft
+import NativeSiblingBeatDraft
+import NativeSiblingWordDraft
+import NativeOutletLimitDraft
+import NativeTwoPortTimeDraft
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let m := env.header.moduleNames[idx.toNat]!
+      if m == `ArmVacuumDraft || m == `FixedPhaseReadDraft || m == `FixedPhaseWitnessDraft || m == `NativeO6AgeReadDraft || m == `TransportVacuumDraft || m == `NativeSamplingMomentDraft || m == `NativeO6SeamResponseDraft || m == `NativeO6ConcurrentDraft || m == `NativeO6OutletAgeDraft || m == `NativeO6PortReadDraft || m == `NativePhaseDurationDraft || m == `NativePhaseIncrementDraft || m == `NativePhaseSharpDraft || m == `NativeRotatingOutletDraft || m == `NativeSeamDurationDraft || m == `NativeTwoPortBudgetDraft || m == `NativeSiblingBeatDraft || m == `NativeSiblingWordDraft || m == `NativeOutletLimitDraft || m == `NativeTwoPortTimeDraft then
+        let axs ← Lean.collectAxioms n
+        if axs.any (fun a => a != `propext && a != `Quot.sound) then
+          throwError "disallowed axiom at {n}: {axs.toList}"
+        out := out.push s!"{m}\t{n}\t{n.isInternal}\t{axs.toList}"
+  if out.isEmpty then throwError "no draft constants"
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"COUNT\t{out.size}"

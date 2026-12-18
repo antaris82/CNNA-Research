@@ -49,6 +49,16 @@ Owner-directed follow-up: section 13 of the linked chain specifies research exte
 
 Section 14 restores the temporal-weight/phase-clock and nested detector (inverse-Galton) investigation as a cross-chain component of all nine units. It explicitly reuses the native lag counterexamples and Phase 3.0203 layered energy conservation, distinguishes the compatible classical clock from actual event timing, and tests native symmetric rotation drift against conditional absorption models. Register the existing native theorems and separately scoped missing endpoints through the canonical workflow.
 
+### Paper F — Response identity, relative phase and counting
+
+Paper F studies when a regional read, a protected record and a counted event represent the same history. Paper E remains the programme for the dynamical formation of exclusive records.
+
+[Phase, response competition and the identity of a count](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/BRIDGE.md) links CL-127 through CL-136. The native drafts derive the sibling clock and outlet moments, test cumulative thresholds and compare controlled writes against the autonomous protected reserve. A sign-dependent change of the active residual can cancel a competing read. Swapping the stored side at fixed source leaves new reads unchanged in the rotating outlet. The two-bin lower bound, a late return after a one-sided protected write and a matched-energy sign test delimit the hypotheses needed for a physical exclusion claim. The coupled schedule and the event criterion remain distinct model choices. These registrations await independent adoption.
+
+[Adaptive access and timing](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/ACCESS.md) stages CL-137 through CL-142. Under sequential attachments an occupied first direction always has a competitor that could emit after any finite run of one-label output. Equal service with a chosen start gives an order bias. Threshold crossings, nonzero output, protection and physical events have distinct criteria. The finite identities and the analytic limit have separate evidence levels.
+
+[Ground modes, phase and duration](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/DURATION.md) covers CL-143 through CL-149. A calibrated sibling phase prepares two mirrored ground components in a fixed ordered two-port model. Interference controls the duration of fresh emission and redistributes cumulative energy. Both late outputs vanish together. The preparation map, the choice of sampling time and an autonomous detector event still require separate derivations.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
