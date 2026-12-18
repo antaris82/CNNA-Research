@@ -1,8 +1,11 @@
 import Mathlib
+import FoilCandidate.FoilFlowBridge
+import Phase3_0212.C109Feeder
 
 namespace CNNA.PaperFPhaseBorn
 
 open scoped BigOperators
+open LocalStar.Rootless CNNAComparison CNNA.FoilClassical
 
 def phaseStep (z : ℚ × ℚ) : ℚ × ℚ :=
   ((-3*z.1-7*z.2)/4, (z.1-3*z.2)/4)
@@ -55,6 +58,55 @@ theorem weight_is_register_square (n : ℕ) :
     _ = _ := by
       rw [← hn]
       linear_combination -( ((phaseOrbit n).2 : ℝ)^2 / 2) * hs
+
+private theorem adjacent_binary_multiplier : adjacentResponse 0 = binaryMultiplier := by
+  have hλ : adjacentLambda 0 = (1:ℝ)/8 := by norm_num [adjacentLambda]
+  have hs : Real.sqrt ((1-(1:ℝ)/8)*(1/8)) = Real.sqrt 7/8 := by
+    rw [show (1-(1:ℝ)/8)*(1/8) = 7/64 by norm_num,
+      Real.sqrt_div (by norm_num : (0:ℝ) ≤ 7)]
+    norm_num
+  rw [adjacentResponse, hλ, hs]
+  apply Complex.ext <;> norm_num [binaryMultiplier, Complex.add_re, Complex.add_im,
+    Complex.mul_re, Complex.mul_im] <;> ring
+
+theorem binary_phase_evaluation (p : OmegaNode TreeN.zero)
+    (c : Child (r248Arity (path 0))) (n : ℕ) :
+    evaluatedCoord (r240Powers (ffFoilAdjacentCoord (path 0)) (path n)) = phasePoint n := by
+  have hx : realInput ((1 : ℂ).re) = (𝟙 : TreeR QStar) := by
+    apply real_injective
+    rw [realInput_spec, real_one, Complex.one_re]
+  have hy : realInput ((1 : ℂ).im) = (𝟘 : TreeR QStar) := by
+    apply real_injective
+    rw [realInput_spec, real_zero, Complex.one_im]
+  have he := observed_exact p 0 n c (1 : ℂ)
+  unfold observed at he
+  dsimp only at he
+  rw [hx, hy, ff_foil_adjacent_actual_read,
+    show ((𝟙 : TreeR QStar), (𝟘 : TreeR QStar)) = r173RotationOne from rfl,
+    r173Rotation_mul_one, mul_one, adjacent_binary_multiplier, ← phase_power] at he
+  exact he
+
+theorem binary_register_weight (g : FFLateralSite) (hg : g.arity = TreeN.zero)
+    (f m : TreeN) (c : Child (r248Arity (path 0))) (n : ℕ) :
+    let p := ffFoilFeederAnchor g
+    let z := r240Powers (ffFoilAdjacentCoord (path 0)) (path n)
+    realValue (omegaHaarCompletion_energy p (omegaHaarCompletion_reminimize p
+      (ffDRPRegisterCut g false) (c109State g (path 0) f m c z.1 z.2))) = weight n := by
+  dsimp only
+  let z := r240Powers (ffFoilAdjacentCoord (path 0)) (path n)
+  have hz : evaluatedCoord z = phasePoint n := binary_phase_evaluation (ffFoilFeederAnchor g) c n
+  have hx := congrArg Complex.re hz
+  have hy := congrArg Complex.im hz
+  simp only [evaluatedCoord, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, mul_one,
+    sub_zero, add_zero, zero_add] at hx hy
+  have hh := congrArg realValue c109_half_double
+  rw [real_add, real_one] at hh
+  have hhalf : realValue c109Half = 1/2 := by linarith only [hh]
+  change realValue (omegaHaarCompletion_energy _ (omegaHaarCompletion_reminimize _
+    (ffDRPRegisterCut g false) (c109State g (path 0) f m c z.1 z.2))) = weight n
+  rw [(c109_feeder_register_energies g hg (path 0) f m c z.1 z.2).1,
+    real_mul, real_mul, real_add, hx, hy, hhalf, weight_is_register_square] <;> ring
 
 theorem weight_bounds (n : ℕ) : 0 ≤ weight n ∧ weight n ≤ 1 := by
   have hn : (phasePoint n).re^2 + (phasePoint n).im^2 = 1 := by
@@ -151,6 +203,8 @@ theorem each_tick (seed : ℚ) (hs : seed = 1/4 ∨ seed = 3/4) (n : ℕ) :
 
 #print axioms phase_power
 #print axioms weight_is_register_square
+#print axioms binary_phase_evaluation
+#print axioms binary_register_weight
 #print axioms quarter_noncollision
 #print axioms each_tick
 
