@@ -10,6 +10,8 @@
 
 [Regional dynamics on Ω, CL-215–220](local_global/README.md) gives the extension tests, the limits of prediction from one regional read, a classification of closed sampling intervals for the admitted star and the logical cost of compatible detector histories.
 
+[Resonant stars and common clocks, CL-221–226](selection/README.md) tests the two linked resonances on one carrier, the stable mean, the ternary simplex comparison and the strong limit of later operations.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.

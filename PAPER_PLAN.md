@@ -79,6 +79,8 @@ The [supplement on construction order](knowledge/reports/PAPER_H/order/README.md
 
 The [local and global dynamics supplement](knowledge/reports/PAPER_H/local_global/README.md) registers CL-215–220. It separates dense extension from projected evolution, classifies sampling for the adjacent pair and the admitted star, and tests the logical cost of a detector history.
 
+The [resonance and refinement supplement](knowledge/reports/PAPER_H/selection/README.md) registers CL-221–226. It tests the joined ternary read, the invariant mean, floating centers and strong limits of outward words and histories.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
