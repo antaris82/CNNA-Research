@@ -134,3 +134,6 @@ lake env python3 -B "$d/replay/replay.py" "$(mktemp -d)/run"
 ```
 
 Die exakten Python-Gegenrechnungen prüfen die Kreisidentitäten, die Energieerhaltung bei der konkreten Kopplung, die Wiederkehr und die geometrische Auslöschungsenergie. Sie ersetzen keine Lean-Sätze. Die Dot-Entwürfe sind per SHA-256 mit dem Lieferpaket abgeglichen. Der Katalogvorschlag bleibt offen und unreserviert. Unabhängige Übernahme, Integration und Paper-Freigabe stehen aus.
+
+
+Continuation: [Closed return and the retention budget (CL-159–162)](../loop/README.md) changes the open route itself, thereby allowing feedback with exact loss of retained energy.

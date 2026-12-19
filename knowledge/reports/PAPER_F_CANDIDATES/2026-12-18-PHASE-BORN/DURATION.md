@@ -2,6 +2,8 @@
 
 [Fortsetzung zu CL-155 bis CL-158](moving/README.md) mit zeitabhängigem Komplementraum, minimaler Auslöschungsenergie, transportierter Kopplung und dauerhafter Gegenprobe.
 
+[Closed return and the retention budget (CL-159–162)](loop/README.md): actual inverse transport, lifetime of cancellation, native fourth-power scaling and general Pythagorean obstruction.
+
 [Fortsetzung zu CL-150 bis CL-154](feedback/README.md) mit der Prüfung einer zustandsabhängigen Wahl der nächsten Kopplung.
 
 **Forschungsstand vom 18. Dezember 2026.** Die Entwürfe CL-143 bis CL-149 sind offene Vorschläge. [CL-127 bis CL-136](BRIDGE.md) und [CL-137 bis CL-142](ACCESS.md) liefern die Vorgeschichte. Die neue Rechnung beantwortet drei verschiedene Fragen.

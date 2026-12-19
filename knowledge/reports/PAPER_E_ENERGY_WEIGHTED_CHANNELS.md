@@ -353,3 +353,8 @@ EW-C1 → CL-90 (finite passive-layer support/read); EW-C2 → CL-91 (complement
 ### CL-104 primitive-closure cross-chain (2026-12-15)
 
 [Primitive closure follow-up](PAPER_E_CANDIDATES/2026-12-15-BRIDGE-OUTLET/PRIMITIVE_CLOSURE_FOLLOWUP.md) reuses the actual finite-alphabet native span (Phase3_0117), CL-23 and CL-55. Analytically, every finite primitive reflection word W satisfies finite-rank W²−I in the compatible Hilbert model; the outlet F and transport L have infinite-rank/noncompact F²−I, L²−I. Hence neither is a finite word or operator-norm limit of words. Under the compatible totality and representation bindings, strong-star approximability remains possible, with a finite-horizon telescoping bound. No primitive exact realization, word-length clock, dynamic necessity or event selection claimed. Reuse existing CR-claude-19b74b63 and CR-claude-7656f2a1; conditional comparison and unformalized analytical deductions only.
+
+
+### E/F continuation: actual closed return and retention budget (CL-159–162)
+
+See [Closed return, retention budget and the lifetime of a dark read](PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/loop/README.md). A native reverse lateral transport followed by the two actual outlet steps gives phase-dependent feedback from the old left mode to the right fresh read. Full energy retention of an additive stored component precludes feedback to an orthogonal active read. The tuned full first-axis state leaks on the next round and is not a protected record. The result limits a proposed measurement mechanism; it does not establish exclusive events or the Born distribution.
