@@ -2,6 +2,10 @@
 
 ## Governing principle
 
+Introduce each construction once. The [series reference guide](knowledge/reports/PAPER_INTERFACES.md) assigns a primary paper to each profile, resolves shared anchors and identifies the numbered Foundation results. At first use elsewhere, give the end object, domain, assumptions and operative identity with one precise source reference. Use that local name throughout the argument. A new identification of carriers needs its own proof. Place source hashes and detailed verification in Z.
+
+For the current submission see the [E/F review index](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md). The paper of exposition is determined by the claim. In particular, the GF1–5 programme contributes to D1, D2 and E. Paper F concerns the identity, timing and counting of responses.
+
 The published papers are selected, rigorously stated construction chains. The complete, reproducible inventory belongs in a versioned artefact, not in any one manuscript. No priority/novelty claim. Related work supplies context, not a substitute for proof. Distinguish native kernel theorems, analytical deductions, comparison-layer theorems and physical hypotheses.
 
 ## F0 — Existing Foundation manuscript
@@ -38,6 +42,7 @@ Target length is provisional; completeness of the selected proof chain matters m
 | D1 | Response geometry and spectral networks | DtN, inverse geometry, Green operators, capacity, Haar spectrum, two distinct zeta constructions, adaptive resolution, static and dynamic Schur reduction. |
 | D2 | Dynamics and continuum comparisons | Reversible modal evolution, transport defects, operator limits, semigroups, variational dynamics, KMS/branching and continuum interfaces with their separate assumptions. May be merged with D1 only if the resulting argument remains coherent. |
 | E | Regional observation, control and measurement | Regional algebras and states, exact global conservation with regional inaccessibility, recovery, synthesis bounds, phase retrieval and records. Explain MI1/MI2/MD/MC as related questions; no claim to solve them. Split operational control and measurement into separate papers if their proof chains require it. |
+| F | Response identity, relative phase and counting | Start with the protected reads from E. Identify histories, sample relative phases and test when a label can be counted. State clock, reset, threshold and sampling hypotheses beside each result. |
 
 The historical thread IDs and Claude's v0.17 sections are navigation aids, not the proof dependency graph. Each companion cites A/F0 and a fixed artefact; cross-references do not assert common domains or identical operators.
 
@@ -49,6 +54,16 @@ Owner-directed follow-up: section 13 of the linked chain specifies research exte
 
 Section 14 restores the temporal-weight/phase-clock and nested detector (inverse-Galton) investigation as a cross-chain component of all nine units. It explicitly reuses the native lag counterexamples and Phase 3.0203 layered energy conservation, distinguishes the compatible classical clock from actual event timing, and tests native symmetric rotation drift against conditional absorption models. Register the existing native theorems and separately scoped missing endpoints through the canonical workflow.
 
+### Paper F — Response identity, relative phase and counting
+
+F asks when a history of regional reads supports the identity of a count. State the two labelled outputs and the available control once. In the axis-fed example E supplies P149's pair ((x+y)²/2,(x−y)²/2) for the specified binary feeder. Their difference is 2xy. Here the index is a contact count. The sign convention, sampling times and reset choice stay visible in F. A nonzero energy, an accumulated crossing and a protected event are different predicates.
+
+1. Define trace compatibility, continuation and a shared discrete carry with [CL-120–122 and CL-124–125](knowledge/reports/PAPER_E_CANDIDATES/HANDOFF_REVIEW.md). Test the distinction between retained and reset residues using [CL-127–133](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/BRIDGE.md). The counter output is conditional on its update.
+2. Use [CL-141–142](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/ACCESS.md) for dwell and timing. Apply the [fixed phase reference](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/PHASE_DURATION.md) and [CL-149 budget](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/DURATION.md) to the experiment supplied by E. Compare y=+a and y=−a from round two. An observed duration does not by itself calibrate a physical time.
+3. For [CL-157](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/moving/README.md) apply the minimum cancellation cost to a finite observation window. For [CL-172 and CL-179](knowledge/reports/EF_D2_BRIDGE/2026-12-19/README.md) distinguish a signed change of reference from new output energy. State the required sampling mass and its variation.
+
+[Detailed claim map and import order](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md) · [All tasks and sources](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md)
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
@@ -59,6 +74,7 @@ A frozen public release (e.g. Zenodo) may contain the slim source tree, canonica
 2. Develop A's proof-chain map alongside Z's release specification; review claims before turning them into manuscript statements.
 3. Develop E after the actual regional dynamics/control review is sufficient, given its concrete comparison with the open DRP questions.
 4. Develop C, D1/D2 and B as the respective chains mature. The order can change with evidence.
+5. Develop F from the established response interface in E. Separate timing and aggregation from the question of whether an exclusive record arises.
 
 Every manuscript claim should have a catalogue ID, an exact statement and scope, source/declaration anchors, explicit logical assumptions, kernel or analytical status, an independent review decision and a second author countercheck. A mathematically correct conditional result stays conditional. A change request stays visible until verified and closed. Priorities and novelty-ledger classifications remain internal aids, not publication claims.
 
@@ -75,4 +91,4 @@ A task that is necessary to establish an asserted claim is a `required_proof`. A
 
 ### Owner-directed cross-paper geometric feedback programme
 
-[GF1–5 research handoff](knowledge/reports/GEOMETRIC_FEEDBACK_CANDIDATES/2026-12-14/REPORT.md) (proposed CL-110–114) connects native Green dipoles/cut-flux, pulled detector feedback, mass-like rate and transport criteria, and conditional weighted geometry deformation. Use D1/D2/C/E rather than assert a new physical theory. Prior Born-weight structure is a foundation of E; actual event counts remain open. No gravitational dynamics or physical mass claimed; explicit comparison assumptions and no-go tests are integral to the programme.
+[GF1–5 research handoff](knowledge/reports/GEOMETRIC_FEEDBACK_CANDIDATES/2026-12-14/REPORT.md) (integrated CL-110–114, proposed profiles P150–P154) connects native Green dipoles/cut-flux, pulled detector feedback, mass-like rate and transport criteria, and conditional weighted geometry deformation. Use D1 for GF1 and GF4, E for GF2 and D2 for GF3 and GF5. C may be cited for algebraic inputs. Prior Born-weight structure is a foundation of E; actual event counts remain open. No gravitational dynamics or physical mass claimed; explicit comparison assumptions and no-go tests are integral to the programme.

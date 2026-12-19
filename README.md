@@ -6,6 +6,12 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 **Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification.**
 
+## December research handoff
+
+[Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
+
+Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.
+
 ## Rules and responsibilities
 
 - Antaris owns the repository and decides research direction, permissions, and publication.
