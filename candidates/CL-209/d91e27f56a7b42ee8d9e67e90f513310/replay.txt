@@ -1,0 +1,52 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+DEST="$(cd "$(dirname "$0")" && pwd)"
+E="$(mktemp -d)"
+trap 'rm -rf -- "$E"' EXIT
+cd "$ROOT"
+echo "SOURCE $(git rev-parse HEAD) TREE $(git rev-parse HEAD^{tree})"
+lake env lean --version
+while IFS=$'\t' read -r path expected; do
+    if [[ "$path" == source ]]; then continue; fi
+    printf '%s  %s\n' "$expected" "$path" | sha256sum --check
+done < "$DEST/support.tsv"
+deps=(Rootless_Global.G716HaarResponseHistories Rootless_Global.G568HaarResponseCovariance Phase3_0148.GenesisEdgePreparation Phase3_0201.FoilO4GlobalClock Phase3_0152.PrimitiveWordEval Phase3_0199.GenesisFoilAdjacentTransport TreeAnalysis.DyadicPrecision)
+echo "lake build ${deps[*]}"
+if ! lake build "${deps[@]}" > "$E/deps.log" 2>&1; then cat "$E/deps.log"; exit 1; fi
+if grep -E '(^|[ :])warning:' "$E/deps.log"; then exit 1; fi
+tail -n1 "$E/deps.log"
+export LEAN_PATH="$E:$(lake env printenv LEAN_PATH)"
+while IFS=$'\t' read -r path expected; do
+    if [[ "$path" == source ]]; then continue; fi
+    mod="$(basename "$path" .lean)"
+    echo "lean -o $mod.olean $path"
+    lean -o "$E/$mod.olean" "$path"
+done < "$DEST/support.tsv"
+cd "$E"
+cp "$DEST/ChordCountComposition.lean" .
+echo "lean -o ChordCountComposition.olean ChordCountComposition.lean"
+lean -o ChordCountComposition.olean ChordCountComposition.lean
+echo "leanchecker -v ChordCountComposition"
+leanchecker -v ChordCountComposition
+cat > ScanPrivate.lean <<'LEAN'
+import Lean
+import ChordCountComposition
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      if env.header.moduleNames[idx.toNat]! == `ChordCountComposition then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        out := out.push s!"ChordCountComposition\t{n}\t{ax.toList}"
+  for l in out.qsort (· < ·) do IO.println l
+LEAN
+echo "lean ScanPrivate.lean (temporary, non-production)"
+lean ScanPrivate.lean
+echo "python3 $DEST/control.py"
+python3 "$DEST/control.py"
+echo REPLAY_PASS
