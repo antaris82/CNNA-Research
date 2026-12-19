@@ -22,6 +22,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Recurrent views and time, CL-227–234](knowledge/reports/PAPER_H/reactivation/README.md) · [Switching](knowledge/reports/PAPER_H/reactivation/SWITCH.md) · [Arbitrary powers](knowledge/reports/PAPER_H/reactivation/POWER.md)
 
+[Paper H · Frustration, CL-235–240](knowledge/reports/PAPER_H/frustration/README.md) · [Local choice](knowledge/reports/PAPER_H/frustration/CHOICE.md) · [Growing views](knowledge/reports/PAPER_H/frustration/GLOBAL.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.

@@ -83,6 +83,8 @@ The [resonance and refinement supplement](knowledge/reports/PAPER_H/selection/RE
 
 The [recurrent views supplement](knowledge/reports/PAPER_H/reactivation/README.md) registers CL-227–234 on reactivation, two-read prediction, repeated visits and the strong-limit obstruction to divisible time.
 
+The [frustration supplement](knowledge/reports/PAPER_H/frustration/README.md) registers CL-235–240 on common readings, switching decisions, two-center relaxation and finite versus global compatibility.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
