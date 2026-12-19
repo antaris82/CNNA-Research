@@ -77,6 +77,8 @@ The [working manuscript](knowledge/reports/PAPER_H/README.md) examines method, [
 
 The [supplement on construction order](knowledge/reports/PAPER_H/order/README.md) adds CL-211–214. It tests the sign of the paired operator, preservation of preparations and reads, successive arities with two transport rules and the distinction between first and permanent detector records.
 
+The [local and global dynamics supplement](knowledge/reports/PAPER_H/local_global/README.md) registers CL-215–220. It separates dense extension from projected evolution, classifies sampling for the adjacent pair and the admitted star, and tests the logical cost of a detector history.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.

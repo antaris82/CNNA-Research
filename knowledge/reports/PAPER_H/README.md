@@ -8,6 +8,8 @@
 
 **Subsequent work.** [Construction order and selection, CL-211–214](order/README.md) examines a signed first coupling, the transfer of variance, successive arities on one edge and two actual register writes. The counts in §3 below describe the initial H registration. The supplement gives the updated totals.
 
+[Regional dynamics on Ω, CL-215–220](local_global/README.md) gives the extension tests, the limits of prediction from one regional read, a classification of closed sampling intervals for the admitted star and the logical cost of compatible detector histories.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.
