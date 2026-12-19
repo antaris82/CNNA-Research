@@ -93,6 +93,14 @@ The [coupled response supplement](knowledge/reports/PAPER_H/coupling/README.md) 
 
 The [three-site supplement](knowledge/reports/PAPER_H/triple/README.md) registers CL-260–267 on reversible memory, selected counts under an explicit calibration rule, overlapping dynamics and its conflict with the original regional reads at positive energy.
 
+The [relative phase supplement](knowledge/reports/PAPER_H/phase_reference/README.md) registers CL-268–275 on protected references, synchronized relative reads, competing resolutions, common late frequency, phase instability and the loss of persistent records.
+
+The [regional access supplement](knowledge/reports/PAPER_H/regional_access/README.md) separates capture of an evolving orbit in refining harmonic sectors, programmed quadrature reads on compact time windows (CL-280), the native orthogonal-record energy budget (CL-281), and open autonomous feedback and regeneration (CL-282).
+
+The [monotone reference supplement](knowledge/reports/PAPER_H/monotone_reference/README.md) distinguishes a fixed covariant time effect, exact latch obstruction, hard threshold and scalar-feedback limits, and positive noncommuting gap regeneration and spectral-weighted asymptotic stabilization as five separately reviewable analytical targets CL-283–287.
+
+The [active-reference supplement](knowledge/reports/PAPER_H/active_reference/README.md) registers CL-276–280 on matched active writes, persistent spectral phase, collective clock coordinates, regional access obstructions and covariant record writing.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
