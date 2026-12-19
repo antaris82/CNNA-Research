@@ -18,6 +18,8 @@
 
 [Transport of the signed discrepancy, CL-241–246](transport/README.md) compares [paired clocks](transport/JOINT.md), [controlled continuous rotations](transport/MIX.md) and [microscopic sampling](transport/MICRO.md).
 
+[Ordered passages and carried response, CL-247–252](passages/README.md) separates [equal endpoints](passages/SWAPS.md) from [common time](passages/TAIL.md), with [state-dependent waiting](passages/RELATIVE.md) and [variance under refinement](passages/SCALE.md).
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.

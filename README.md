@@ -26,6 +26,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Transport and time, CL-241–246](knowledge/reports/PAPER_H/transport/README.md) · [Two rates](knowledge/reports/PAPER_H/transport/JOINT.md) · [Fixed-edge rotation](knowledge/reports/PAPER_H/transport/MIX.md)
 
+[Paper H · Ordered passages, CL-247–252](knowledge/reports/PAPER_H/passages/README.md) · [Global limit](knowledge/reports/PAPER_H/passages/DIAGONAL.md) · [Carried feedback](knowledge/reports/PAPER_H/passages/RELATIVE.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.
