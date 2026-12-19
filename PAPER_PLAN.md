@@ -71,6 +71,10 @@ The [working manuscript](knowledge/reports/PAPER_G/README.md) compares twelve ap
 
 The [dynamics supplement](knowledge/reports/PAPER_G/dynamics/README.md) adds CL-190–203. It compares a binary global count derivation with repeated histories, separates normal and quotient states on the represented algebra, tests a ternary extension, and examines signed operators against the causal action. Its [operator inventory](knowledge/reports/PAPER_G/dynamics/types/README.md) distinguishes integrated statements from classical type interpretations.
 
+### Paper H — Which constructions survive a change of scale?
+
+The [working manuscript](knowledge/reports/PAPER_H/README.md) examines method, [the spin-closure hypothesis](knowledge/reports/PAPER_H/ORIGINS.md) and [open work across the series](knowledge/reports/PAPER_H/OPEN.md). CL-204–210 compare marked symmetries, observable time, state-dependent transport and [semiclassical limits](knowledge/reports/PAPER_H/LIMITS.md). H tests common assumptions across existing papers. Its review groups leave individual task identities and release decisions intact.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.

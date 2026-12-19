@@ -8,6 +8,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 ## December research handoff
 
+[Paper H · From spin closure to physical time, CL-204–210](knowledge/reports/PAPER_H/README.md) · [Clocks and semiclassical limits](knowledge/reports/PAPER_H/LIMITS.md) · [Open work across the series](knowledge/reports/PAPER_H/OPEN.md)
+
 [Paper G · CNNA and formulations of quantum field theory](knowledge/reports/PAPER_G/README.md) · [CL-181–189 and draft sources](knowledge/reports/PAPER_G/README.md#6-adoption-and-evidence) · [Joint Lean replay](knowledge/reports/PAPER_G/joint/README.md)
 
 [Paper G follow-up · Dynamics and ground states, CL-190–203](knowledge/reports/PAPER_G/dynamics/README.md) · [Operator algebras and types](knowledge/reports/PAPER_G/dynamics/types/README.md) · [Signed responses](knowledge/reports/PAPER_G/dynamics/cfs/README.md)
