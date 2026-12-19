@@ -1222,6 +1222,32 @@ import Phase3_0212.CL30NativeFactorization
 import Phase3_0212.CL107Window
 import Phase3_0212.CL107Actual
 import Phase3_0212.CL108
+import Phase3_0217.CL215ProjectiveDynamics
+import Phase3_0217.CL215ScalarTrack
+import Phase3_0218.CL216CompletionDynamics
+import Phase3_0218.CL216OutputStability
+import Phase3_0219.CL217RegionalRigidity
+import Phase3_0219.CL217VisibleStride
+import Phase3_0219.CL217Grid
+import Phase3_0219.CL217ExactStride
+import Phase3_0219.CL217EqualEnergy
+import Phase3_0219.CL217ReadHistory
+import Phase3_0220.CL218StarOverlap
+import Phase3_0220.CL218CrossCoupling
+import Phase3_0220.CL218NativeStarCancellation
+import Phase3_0220.CL218StarCompression
+import Phase3_0220.CL218CrossingSpan
+import Phase3_0220.CL218CollectiveSpectrum
+import Phase3_0220.CL218NativeFirstPlane
+import Phase3_0220.CL218NativeStarReturn
+import Phase3_0220.CL218NativeCompoundFrame
+import Phase3_0220.CL218NativeCompoundClosure
+import Phase3_0220.CL218NativeCompoundCouplings
+import Phase3_0220.CL218NativeCompoundMatrix
+import Phase3_0220.CL218NativeCompoundCoordinates
+import Phase3_0220.CL218NativeCompoundDeterminant
+import Phase3_0220.CL218NativeCompoundGram
+import Phase3_0220.CL218NativeCompoundEndpoint
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3852,7 +3878,33 @@ def exportProjectModules : Array Name := #[
   `Phase3_0212.CL30NativeFactorization,
   `Phase3_0212.CL107Window,
   `Phase3_0212.CL107Actual,
-  `Phase3_0212.CL108
+  `Phase3_0212.CL108,
+  `Phase3_0217.CL215ProjectiveDynamics,
+  `Phase3_0217.CL215ScalarTrack,
+  `Phase3_0218.CL216CompletionDynamics,
+  `Phase3_0218.CL216OutputStability,
+  `Phase3_0219.CL217RegionalRigidity,
+  `Phase3_0219.CL217VisibleStride,
+  `Phase3_0219.CL217Grid,
+  `Phase3_0219.CL217ExactStride,
+  `Phase3_0219.CL217EqualEnergy,
+  `Phase3_0219.CL217ReadHistory,
+  `Phase3_0220.CL218StarOverlap,
+  `Phase3_0220.CL218CrossCoupling,
+  `Phase3_0220.CL218NativeStarCancellation,
+  `Phase3_0220.CL218StarCompression,
+  `Phase3_0220.CL218CrossingSpan,
+  `Phase3_0220.CL218CollectiveSpectrum,
+  `Phase3_0220.CL218NativeFirstPlane,
+  `Phase3_0220.CL218NativeStarReturn,
+  `Phase3_0220.CL218NativeCompoundFrame,
+  `Phase3_0220.CL218NativeCompoundClosure,
+  `Phase3_0220.CL218NativeCompoundCouplings,
+  `Phase3_0220.CL218NativeCompoundMatrix,
+  `Phase3_0220.CL218NativeCompoundCoordinates,
+  `Phase3_0220.CL218NativeCompoundDeterminant,
+  `Phase3_0220.CL218NativeCompoundGram,
+  `Phase3_0220.CL218NativeCompoundEndpoint
 ]
 
 def exportKindOf : ConstantInfo → String
