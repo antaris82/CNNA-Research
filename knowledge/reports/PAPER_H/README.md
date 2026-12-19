@@ -6,6 +6,8 @@
 
 [Method and origins](ORIGINS.md) · [Finite clocks and semiclassical limits](LIMITS.md) · [Series-wide obligations](OPEN.md) · [Full list at the source revision](OPEN.tsv) · [Replay](joint/README.md)
 
+**Subsequent work.** [Construction order and selection, CL-211–214](order/README.md) examines a signed first coupling, the transfer of variance, successive arities on one edge and two actual register writes. The counts in §3 below describe the initial H registration. The supplement gives the updated totals.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.

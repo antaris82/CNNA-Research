@@ -14,6 +14,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper G follow-up · Dynamics and ground states, CL-190–203](knowledge/reports/PAPER_G/dynamics/README.md) · [Operator algebras and types](knowledge/reports/PAPER_G/dynamics/types/README.md) · [Signed responses](knowledge/reports/PAPER_G/dynamics/cfs/README.md)
 
+[Paper H supplement · Construction order, CL-211–214](knowledge/reports/PAPER_H/order/README.md) · [Refinement clock](knowledge/reports/PAPER_H/order/CLOCK.md) · [First and permanent records](knowledge/reports/PAPER_H/order/EVENT.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.

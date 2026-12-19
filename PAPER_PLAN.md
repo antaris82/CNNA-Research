@@ -75,6 +75,8 @@ The [dynamics supplement](knowledge/reports/PAPER_G/dynamics/README.md) adds CL-
 
 The [working manuscript](knowledge/reports/PAPER_H/README.md) examines method, [the spin-closure hypothesis](knowledge/reports/PAPER_H/ORIGINS.md) and [open work across the series](knowledge/reports/PAPER_H/OPEN.md). CL-204–210 compare marked symmetries, observable time, state-dependent transport and [semiclassical limits](knowledge/reports/PAPER_H/LIMITS.md). H tests common assumptions across existing papers. Its review groups leave individual task identities and release decisions intact.
 
+The [supplement on construction order](knowledge/reports/PAPER_H/order/README.md) adds CL-211–214. It tests the sign of the paired operator, preservation of preparations and reads, successive arities with two transport rules and the distinction between first and permanent detector records.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
