@@ -20,6 +20,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Resonant stars and common clocks, CL-221–226](knowledge/reports/PAPER_H/selection/README.md) · [Stable mean](knowledge/reports/PAPER_H/selection/TICKS.md) · [Outward histories](knowledge/reports/PAPER_H/selection/HISTORY.md)
 
+[Paper H · Recurrent views and time, CL-227–234](knowledge/reports/PAPER_H/reactivation/README.md) · [Switching](knowledge/reports/PAPER_H/reactivation/SWITCH.md) · [Arbitrary powers](knowledge/reports/PAPER_H/reactivation/POWER.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.
