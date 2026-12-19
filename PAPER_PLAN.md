@@ -43,6 +43,7 @@ Target length is provisional; completeness of the selected proof chain matters m
 | D2 | Dynamics and continuum comparisons | Reversible modal evolution, transport defects, operator limits, semigroups, variational dynamics, KMS/branching and continuum interfaces with their separate assumptions. May be merged with D1 only if the resulting argument remains coherent. |
 | E | Regional observation, control and measurement | Regional algebras and states, exact global conservation with regional inaccessibility, recovery, synthesis bounds, phase retrieval and records. Explain MI1/MI2/MD/MC as related questions; no claim to solve them. Split operational control and measurement into separate papers if their proof chains require it. |
 | F | Response identity, relative phase and counting | Start with the protected reads from E. Identify histories, sample relative phases and test when a label can be counted. State clock, reset, threshold and sampling hypotheses beside each result. |
+| G | CNNA and formulations of quantum field theory | Compare selected axioms on named carriers. Test which regional, state, oscillator, correlation and thermal structures coexist. Specify counterexamples and missing maps. |
 
 The historical thread IDs and Claude's v0.17 sections are navigation aids, not the proof dependency graph. Each companion cites A/F0 and a fixed artefact; cross-references do not assert common domains or identical operators.
 
@@ -63,6 +64,10 @@ F asks when a history of regional reads supports the identity of a count. State 
 3. For [CL-157](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/moving/README.md) apply the minimum cancellation cost to a finite observation window. For [CL-172 and CL-179](knowledge/reports/EF_D2_BRIDGE/2026-12-19/README.md) distinguish a signed change of reference from new output energy. State the required sampling mass and its variation.
 
 [Detailed claim map and import order](knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md) · [All tasks and sources](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md)
+
+### Paper G — CNNA and formulations of quantum field theory
+
+The [working manuscript](knowledge/reports/PAPER_G/README.md) compares twelve approaches and records CL-181–189. G owns the comparison maps and obstruction tests. It cites A–F for the constructions and keeps the native algebra, its domains and the classical realizations separate. The first joint test asks whether the exterior state descends through the oscillator action. The second asks which clock samples can pass a scalar reflection test. The [literature notes](knowledge/reports/PAPER_G/LITERATURE.md) specify external hypotheses. These unsealed research drafts carry no paper approval.
 
 ## Z — Versioned reproducibility artefact
 

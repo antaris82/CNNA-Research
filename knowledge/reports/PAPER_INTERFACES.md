@@ -12,7 +12,7 @@ Give each mathematical construction one home. At the first use of a result elsew
 
 A reader can check the calculation on this page. The source paper is needed to audit the construction. Use a single preliminary paragraph for several sections that share exactly the same data. Keep a hypothesis beside a result if removing it would change a quantifier, a carrier or the meaning of observation. Give the proof of a new comparison map in the first paper that needs it. Store the declaration and revision crosswalk in Z. Never insert an invented theorem number for an unwritten manuscript.
 
-The order of mathematical use is **F0 and its separately cited addendum → A → B, D1 and C → D2 → E → F**. B, C and D1 each start from A. A specific application in C that needs D1's static energy must import just that value. An application of B's choice or limit theorems must list the extra data even if the primary paper normally works with named representatives. GF threads through these papers. Z indexes all of them. This is a proposed order of exposition, independent of file imports and of the order in which the papers are written.
+The order of mathematical use is **F0 and its separately cited addendum → A → B, D1 and C → D2 → E → F → G**. B, C and D1 each start from A. A specific application in C that needs D1's static energy must import just that value. An application of B's choice or limit theorems must list the extra data even if the primary paper normally works with named representatives. GF threads through these papers. Z indexes all of them. This is a proposed order of exposition, independent of file imports and of the order in which the papers are written.
 
 ## F0 and F0-A1 are distinct references
 
@@ -29,7 +29,7 @@ Use the [frozen F0 manuscript](https://github.com/antaris82/b-ary_tree/blob/402f
 
 **Example for A.** “We use the unary counts and normalized differences of F0 §§5–6. Our outward step raises the signed height by one. With F0's prepending convention, following a word w and then a word t is descent along t ++ w.” The last two assertions belong to A. They are `omegaHeight_step` and `omega_descend_comp` in [PrimitiveOmegaCore](../../GlobalOmega/Primitive/Rootless_F0_A0/PrimitiveOmegaCore.lean).
 
-## A through F, by mathematical object
+## A through G, by mathematical object
 
 ### A · Rootless geometry and the response interface
 
@@ -72,6 +72,10 @@ Define the source, age, pulled records, protected reserve, intervention, effect 
 Start with a trace indexed by a specified clock. State what is fresh at tick n, what persists from older ticks, and which observation or equivalence relation identifies one event. Use P86 for temporal ambiguity. Treat P88's proposed stationary contrast only at its actual review status. The [P48 counting result](../../PHASE_III/Phase3_0183/GenesisDRPCountBridge.lean) requires nonnegative input, sufficient fuel and the stated residual bounds. Unit drainage and a finite balance count supplied increments. They do not generate those increments. The [joint-residual examples](../../PHASE_III/Phase3_0206/GenesisDRPResidualCoupling.lean) distinguish marginal lists from a joint control.
 
 **Example for F.** “For the specified arity-zero lateral site and E's protected feeder state, use E's two register energies E_L = (x+y)²/2 and E_R = (x−y)²/2, in false/true order (`c109_feeder_register_energies`). In the adjacent axis experiment both stay apart from zero at each finite iterate (`c109_axis_fed_records_both_lit`). We now fix an observation clock and ask which traces count as one event.” Keep the feeder's storage index separate from the response iterate. Any threshold, reset, free phase distribution, fresh trial assumption or averaging law is extra input until derived. A conditional calculation of counts or weights leaves the actual event process unresolved.
+
+### G · Which structures coexist on the same carrier?
+
+[Paper G](PAPER_G/README.md) uses A for the geometry, B for the scope of limits, C for algebraic actions, D1 for modes and multiplicities, D2 for dynamics and E/F for records and clocks. G tests the maps connecting these data to specified QFT requirements. A restriction to one arm can erase an observable difference seen by a global state. Two autocorrelations sharing a coefficient can give different outcomes on the same reflected test. Give the domain and clock at each comparison. CL-181–189 are separate from the historical profile census below.
 
 ## The E/F bridge and GF
 
