@@ -91,6 +91,8 @@ The [ordered passage supplement](knowledge/reports/PAPER_H/passages/README.md) r
 
 The [coupled response supplement](knowledge/reports/PAPER_H/coupling/README.md) registers CL-253–259 on reciprocal activation, execution and decision times, one-copy detector access, delayed stabilization and interval limits on connected regions.
 
+The [three-site supplement](knowledge/reports/PAPER_H/triple/README.md) registers CL-260–267 on reversible memory, selected counts under an explicit calibration rule, overlapping dynamics and its conflict with the original regional reads at positive energy.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
