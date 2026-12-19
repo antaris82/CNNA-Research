@@ -32,6 +32,12 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Three-site dynamics, CL-260–267](knowledge/reports/PAPER_H/triple/README.md) · [Calibration](knowledge/reports/PAPER_H/triple/CALIBRATION.md) · [Positive energy and local reads](knowledge/reports/PAPER_H/triple/LOCALITY.md)
 
+[Paper H · Relative phase and persistent records, CL-268–275](knowledge/reports/PAPER_H/phase_reference/README.md) · [Protected reference](knowledge/reports/PAPER_H/phase_reference/RELATIVE_RECORD.md) · [Late phase and dispersal](knowledge/reports/PAPER_H/phase_reference/SPECTRAL.md)
+
+[Paper H · Active reference and collective clock, CL-276–280](knowledge/reports/PAPER_H/active_reference/README.md) · [Spectral clock](knowledge/reports/PAPER_H/active_reference/SPECTRAL_CLOCK.md) · [Primary literature](knowledge/reports/PAPER_H/active_reference/LITERATURE.md)
+
+[Paper H · Growing regional access and record cost, CL-280–282](knowledge/reports/PAPER_H/regional_access/README.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.

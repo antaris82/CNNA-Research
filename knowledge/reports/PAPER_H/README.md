@@ -24,6 +24,12 @@
 
 [Three-site dynamics, CL-260–267](triple/README.md) tests [memory](triple/RULE.md), [the number of cycles](triple/CALIBRATION.md), [overlapping evolution](triple/GLOBAL_TIME.md) and [regional measurements](triple/LOCALITY.md).
 
+[Relative phase and records, CL-268–275](phase_reference/README.md) compares [passive reference protection](phase_reference/RELATIVE_RECORD.md), [global phase and dispersal](phase_reference/SPECTRAL.md) and [competing resolutions](phase_reference/COMPETITION.md).
+
+[Active reference and spectral clock, CL-276–280](active_reference/README.md) derives [matched native relative-sign stability](active_reference/ACTIVE.md) and a [nonvanishing collective phase](active_reference/SPECTRAL_CLOCK.md) for the conditional group; it separates clock coordinates from physical regional access and tick records.
+
+[Growing regional access and record cost, CL-280–282](regional_access/README.md) proves conditional capture of evolving states, finite native-turn phase-read approximation on compact horizons, and the exact native orthogonal-record energy bound. Autonomous feedback and event selection remain open.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.
