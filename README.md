@@ -28,6 +28,8 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Ordered passages, CL-247–252](knowledge/reports/PAPER_H/passages/README.md) · [Global limit](knowledge/reports/PAPER_H/passages/DIAGONAL.md) · [Carried feedback](knowledge/reports/PAPER_H/passages/RELATIVE.md)
 
+[Paper H · Coupled responses, CL-253–259](knowledge/reports/PAPER_H/coupling/README.md) · [Real firings](knowledge/reports/PAPER_H/coupling/FIRING.md) · [Connected limits](knowledge/reports/PAPER_H/coupling/CONNECTED.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
 Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.

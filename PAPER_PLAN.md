@@ -89,6 +89,8 @@ The [transport supplement](knowledge/reports/PAPER_H/transport/README.md) regist
 
 The [ordered passage supplement](knowledge/reports/PAPER_H/passages/README.md) registers CL-247–252 on confluence, the fixed-carrier time obstruction, state-dependent advancement and unresolved energy.
 
+The [coupled response supplement](knowledge/reports/PAPER_H/coupling/README.md) registers CL-253–259 on reciprocal activation, execution and decision times, one-copy detector access, delayed stabilization and interval limits on connected regions.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
