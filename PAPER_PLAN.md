@@ -69,6 +69,8 @@ F asks when a history of regional reads supports the identity of a count. State 
 
 The [working manuscript](knowledge/reports/PAPER_G/README.md) compares twelve approaches and records CL-181–189. G owns the comparison maps and obstruction tests. It cites A–F for the constructions and keeps the native algebra, its domains and the classical realizations separate. The first joint test asks whether the exterior state descends through the oscillator action. The second asks which clock samples can pass a scalar reflection test. The [literature notes](knowledge/reports/PAPER_G/LITERATURE.md) specify external hypotheses. These unsealed research drafts carry no paper approval.
 
+The [dynamics supplement](knowledge/reports/PAPER_G/dynamics/README.md) adds CL-190–203. It compares a binary global count derivation with repeated histories, separates normal and quotient states on the represented algebra, tests a ternary extension, and examines signed operators against the causal action. Its [operator inventory](knowledge/reports/PAPER_G/dynamics/types/README.md) distinguishes integrated statements from classical type interpretations.
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
