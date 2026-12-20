@@ -12,6 +12,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sqlite3
+import tomllib
 import sys
 import tempfile
 import uuid
@@ -127,7 +129,7 @@ class Git:
             result.append((path, oldmode, newmode, status))
         return result
 
-    def commit_files(self, parent, files, message):
+    def commit_files(self, parent, files, message, evidence=()):
         # Temporary index: no change to the caller's checkout or index.
         with tempfile.TemporaryDirectory(prefix="cnna-queue-index-") as tmp:
             env = dict(self.env, GIT_INDEX_FILE=str(Path(tmp) / "index"))
@@ -138,6 +140,10 @@ class Git:
                          f"100644,{blob},{path}", env=env)
             tree = self.text("write-tree", env=env)
             args = ["commit-tree", tree] + (["-p", parent] if parent else [])
+            for oid in dict.fromkeys(evidence):
+                self.exact(oid)
+                if oid != parent:
+                    args += ["-p", oid]
             return self.text(*args, data=(message + "\n").encode())
 
     def remote_refs(self):
@@ -187,14 +193,21 @@ class Git:
     def atomic_publish(self, old_control, new_control, base, target):
         require(self.ancestor(base, target) and base != target, "publication must advance main")
         require(self.ancestor(old_control, new_control), "control must advance")
-        p = self.run("push", "--atomic", f"--force-with-lease={MAIN}:{base}",
+        require(self.remote_refs().get(MAIN) == base, "atomic publication not confirmed: main already moved before push")
+        p = self.run("push", "--porcelain", "--atomic", f"--force-with-lease={MAIN}:{base}",
                      f"--force-with-lease={CONTROL}:{old_control}", self.remote,
                      f"{target}:{MAIN}", f"{new_control}:{CONTROL}", check=False)
         after = self.remote_refs()
         require(after[MAIN] == target and after.get(CONTROL) == new_control,
                 f"atomic publication not confirmed (push exit {p.returncode}); "
                 "inspect both refs, never retry a stale gate")
-        return after
+        # Git may omit an already-up-to-date ref from the transaction. Readback
+        # proves postconditions, not unconditional two-ref advancement.
+        reports = [line for line in p.stdout.decode(errors="replace").splitlines()
+                   if ":" + MAIN + "\t" in line]
+        main_noop = reports[0].startswith("=\t") if len(reports) == 1 and p.returncode == 0 else None
+        return {"refs": after, "push_exit": p.returncode, "main_noop": main_noop,
+                "guarantee": "exact_postconditions_only"}
 
 
 def valid_request(x, ref, envelope, g):
@@ -214,8 +227,8 @@ def valid_request(x, ref, envelope, g):
     for field in ("slot", "supersedes"):
         require(x[field] is None or isinstance(x[field], str) and UID.fullmatch(x[field]),
                 f"bad {field}")
-    require((x["kind"] == "full") == (x["slot"] is not None),
-            "full proposal requires exact granted slot; other requests cannot name a slot")
+    require(x["kind"] == "full" or x["slot"] is None,
+            "only a full proposal can name a slot")
     g.exact(x["base"]); g.exact(x["target"])
     require(g.parents(envelope) == [x["target"]], "request envelope parent is not its target")
     require(g.changes(x["target"], envelope) == [(REQUEST, "000000", "100644", "A")],
@@ -227,6 +240,61 @@ def valid_request(x, ref, envelope, g):
                 "proposal must advance exact base")
         check_proposal(g, x)
     return x
+
+
+# Normal full batches transport data and proof sources, not executable gate
+# infrastructure or policy. Default deny unknown paths (including Python import
+# shadows, symlinks, git config and new executable extensions).
+SOURCE_ROOTS = {"Foundation", "GlobalOmega", "Interdisciplinary", "Interfaces",
+                "LocalStars", "Pending", "Research", "Verification",
+                "CONTINUUM_RESEARCH", "PHASE_II", "PHASE_III"}
+DATA_ROOTS = ("knowledge/catalogue_events/", "knowledge/config_migrations/",
+              "knowledge/integrations/", "knowledge/reports/", "knowledge/ci_evidence/")
+DATA_SUFFIXES = {".json", ".txt", ".md", ".tsv", ".csv", ".log", ".patch", ".lean"}
+IMPORT_LINE = re.compile(r"import [A-Za-z0-9_.'«»]+(?:\.[A-Za-z0-9_.'«»]+)*")
+
+
+def ordered_subset(old, new):
+    it = iter(new)
+    return all(any(x == y for y in it) for x in old)
+
+
+def normal_full_path(g, parent, commit, path, oldmode, newmode, status):
+    require(status in {"A", "M"} and newmode == "100644" and oldmode in {"000000", "100644"},
+            "normal full lane accepts only regular added/modified data files")
+    if EVENT.fullmatch(path):
+        return
+    if path == "lakefile.toml":
+        # Permit only additive glob declarations in existing libraries, and
+        # only additive default targets. No new dependencies, flags or hooks.
+        def parsed(c):
+            return tomllib.loads(g.file(c, path).decode())
+        a, b = parsed(parent), parsed(commit)
+        def take(d):
+            return d.pop("lean_lib", []), d.pop("defaultTargets", [])
+        al, at = take(a); bl, bt = take(b)
+        require(a == b and len(al) == len(bl) and
+                isinstance(at, list) and isinstance(bt, list) and
+                ordered_subset(at, bt), "MAINTENANCE_REQUIRED: lakefile configuration changed")
+        for old, new in zip(al, bl):
+            og, ng = old.pop("globs", []), new.pop("globs", [])
+            require(old == new and isinstance(og, list) and isinstance(ng, list) and
+                    ordered_subset(og, ng) and all(isinstance(z, str) for z in ng),
+                    "MAINTENANCE_REQUIRED: only appended library globs allowed")
+        return
+    if path == "tools/export/ExportDeps_All.lean":
+        old = g.file(parent, path).decode().splitlines()
+        new = g.file(commit, path).decode().splitlines()
+        require(ordered_subset(old, new) and all(IMPORT_LINE.fullmatch(z) for z in new if z not in old),
+                "MAINTENANCE_REQUIRED: export import list must be append-only")
+        return
+    ext = Path(path).suffix
+    # Inert data names; no .py, .sh, .so, executable modes or policy files.
+    allowed = (path.split("/", 1)[0] in SOURCE_ROOTS and ext in {".lean", ".md", ".txt", ".tsv", ".json"}) or (
+        path.startswith(DATA_ROOTS) and ext in DATA_SUFFIXES)
+    require(allowed, "MAINTENANCE_REQUIRED: protected or unknown path " + path)
+    if re.fullmatch(r"knowledge/integrations/[0-9a-f]{32}\.json", path):
+        require(status == "A", "published integration receipts are immutable")
 
 
 def check_proposal(g, x):
@@ -255,6 +323,8 @@ def check_proposal(g, x):
                         "catalogue delta actor/id mismatch")
             if path.startswith("candidates/") and x["kind"] == "full":
                 raise QueueError("full requests may not edit candidate directories; submit via reduced tier")
+            if x["kind"] == "full":
+                normal_full_path(g, parent, c, path, oldmode, newmode, status)
             if x["kind"] == "events":
                 claim = CLAIM.fullmatch(path)
                 require(m or claim, "non-reduced path in events request")
@@ -262,6 +332,8 @@ def check_proposal(g, x):
                     require(status in {"A", "M", "D"} and
                             (newmode == "100644" or status == "D" and oldmode == "100644"),
                             "invalid candidate mode or change")
+                    require(not g.has(parent, f"candidates/{claim[1]}/{claim[2]}/MANIFEST.json"),
+                            "sealed candidate manifest already exists")
                     # The actual active/immutable claim is additionally checked by production replay.
                     reservation = f"knowledge/events/{actor}/{claim[2]}.json"
                     require(g.has(parent, reservation), "candidate not reserved by request actor")
@@ -296,7 +368,7 @@ def get_request(g, refs, ref):
 
 
 def empty_state():
-    return {"schema": 1, "generation": 0, "phase": "idle", "batch": None, "history": []}
+    return {"schema": 1, "generation": 0, "phase": "idle", "batch": None, "history": [], "retired": [], "pause": None, "maintenance": []}
 
 
 def state_at(g, refs):
@@ -305,9 +377,11 @@ def state_at(g, refs):
     x = read_json(g.file(refs[CONTROL], STATE), CONTROL)
     require(isinstance(x, dict) and set(x) == set(empty_state()) and x["schema"] == 1 and
             type(x["generation"]) is int and x["generation"] > 0 and
-            x["phase"] in {"idle", "collecting", "sealed"} and isinstance(x["history"], list),
+            x["phase"] in {"idle", "collecting", "sealed", "paused"} and isinstance(x["history"], list) and isinstance(x["retired"], list),
             "invalid control state")
-    require((x["phase"] == "idle") == (x["batch"] is None), "invalid active batch state")
+    require((x["phase"] in {"idle", "paused"}) == (x["batch"] is None) and
+            (x["phase"] == "paused") == (x["pause"] is not None) and isinstance(x["maintenance"], list),
+            "invalid active batch state")
     if x["batch"] is not None:
         b = x["batch"]
         require(set(b) == {"id","mode","base","tip","intent","items","created_utc"} and
@@ -318,10 +392,11 @@ def state_at(g, refs):
         require((b["mode"] == "full") == (b["intent"] is not None), "bad full slot")
         tip = b["base"]
         for item in b["items"]:
-            require(set(item) == {"ref", "envelope", "actor", "kind", "base", "target"} and
-                    item["base"] == tip and item["actor"] in ACTORS, "broken train item")
-            g.exact(item["envelope"]); g.exact(item["target"])
-            tip = item["target"]
+            require(set(item) == {"ref", "envelope", "actor", "kind", "base", "target", "parent", "composed"} and
+                    item["parent"] == tip and item["actor"] in ACTORS, "broken train item")
+            g.exact(item["envelope"]); g.exact(item["target"]); g.exact(item["composed"])
+            require(g.ancestor(tip, item["composed"]), "composed item ancestry mismatch")
+            tip = item["composed"]
         require(tip == b["tip"], "train tip differs from items")
     return x
 
@@ -332,19 +407,22 @@ def activate_check(g, refs):
     require(p == POLICY_ACTIVE and type(p["schema"]) is int,
             "publication queue is draft/inactive; no coordinator transition")
     require(not g.has(refs[MAIN], HOLD), "genuine publication hold; use separate hold/repair procedure")
+    require(g.has(refs[MAIN], "knowledge/publication_queue.py") and
+            g.file(refs[MAIN], "knowledge/publication_queue.py") == Path(__file__).read_bytes(),
+            "coordinator script differs from active canonical version")
 
 
-def advance(g, refs, s, message, extra=None, push=True):
+def advance(g, refs, s, message, extra=None, push=True, evidence=()):
     s["generation"] += 1
     files = {STATE: encode(s), **(extra or {})}
-    target = g.commit_files(refs.get(CONTROL), files, "CNNA queue: " + message)
+    target = g.commit_files(refs.get(CONTROL), files, "CNNA queue: " + message, evidence=evidence)
     if push:
         g.cas(CONTROL, refs.get(CONTROL), target)
     return target
 
 
 def used_refs(s):
-    out = set()
+    out = {z["ref"] for z in s["retired"]}
     for previous in s["history"]:
         if previous.get("outcome") == "published":
             out.update(z["ref"] for z in previous["batch"]["items"])
@@ -359,6 +437,132 @@ def used_refs(s):
     return out
 
 
+def replacement_chain(g, refs, s, ref, x):
+    """Only same-actor, same-kind, unconsumed chains are eligible; no cycles."""
+    seen, chain = {ref}, []
+    retired = {z["ref"]: z for z in s["retired"]}
+    while x["supersedes"]:
+        old = INBOX + x["actor"] + "/" + x["supersedes"]
+        require(old not in seen, "replacement cycle")
+        require(old not in used_refs(s) or old in retired and retired[old]["successor"] == ref,
+                "replacement predecessor already consumed by another request")
+        y, env = get_request(g, refs, old)
+        require(y["kind"] == x["kind"], "replacement must preserve request kind")
+        if old in retired:
+            require(retired[old]["envelope"] == env, "retired request envelope changed")
+        else:
+            chain.append({"ref": old, "envelope": env, "successor": ref})
+        seen.add(old)
+        x = y
+    return chain
+
+
+def reject_pending_replacement(g, refs, s, ref):
+    for other in refs:
+        if not other.startswith(INBOX) or other == ref or other in used_refs(s):
+            continue
+        try:
+            y, _ = get_request(g, refs, other)
+            chain = replacement_chain(g, refs, s, other, y)
+        except (QueueError, KeyError, TypeError, ValueError):
+            continue
+        require(not any(z["ref"] == ref for z in chain),
+                "request has an unconsumed replacement; admit successor instead")
+
+
+def retire_replaced(g, refs, s, ref, x):
+    reject_pending_replacement(g, refs, s, ref)
+    chain = replacement_chain(g, refs, s, ref, x)
+    s["retired"].extend(chain)
+    return [z["envelope"] for z in chain]
+
+
+def event_keys(g, base, target):
+    """Reduced composition deliberately limited to pure event additions."""
+    keys, paths = set(), set()
+    for path, oldmode, newmode, status in g.changes(base, target):
+        require(EVENT.fullmatch(path) and status == "A" and newmode == "100644",
+                "NEEDS_REFRESH: composition requires pure event additions on both sides")
+        e = read_json(g.file(target, path), path)
+        kind = e.get("type")
+        require(kind in {"change", "followup_change", "review", "open_change"},
+                "NEEDS_REFRESH: unsupported event type for composition")
+        paths.add(path)
+        keys.add(("event", e["id"]))
+        for fld in ("previous", "approval", "submission", "claim_id", "worker_previous"):
+            if e.get(fld):
+                keys.add(("reference", e[fld]))
+        if kind in {"change", "followup_change"}:
+            require(isinstance(e.get("change_id"), str), "NEEDS_REFRESH: missing task identity")
+            keys.add(("task", e["change_id"]))
+            # Dot's change events share a global worker_previous chain.
+            if e["actor"] == "dot":
+                keys.add(("worker", "dot"))
+        else:
+            require(isinstance(e.get("target_id"), str) and isinstance(e.get("target_kind"), str),
+                    "NEEDS_REFRESH: missing review identity")
+            keys.add(("record", e["target_kind"], e["target_id"]))
+            if kind == "open_change":
+                keys.add(("task", "CR-" + e["actor"] + "-" + e["id"]))
+    return keys, paths
+
+
+def composition_allowed(g, x, tip):
+    require(x["kind"] == "events" and g.ancestor(x["base"], tip),
+            "NEEDS_REFRESH: only ancestor-based reduced requests may compose")
+    a, ap = event_keys(g, x["base"], x["target"])
+    b, bp = event_keys(g, x["base"], tip)
+    require(not (ap & bp or a & b), "NEEDS_REFRESH: overlapping event paths or decision targets")
+    # Cross-references to any newly added decision must be refreshed, not
+    # silently repaired. Common predecessor references also block.
+    require(not any(("reference", k[1]) in b for k in a if k[0] == "event") and
+            not any(("reference", k[1]) in a for k in b if k[0] == "event"),
+            "NEEDS_REFRESH: cross-request decision dependency")
+    # A linked record may be affected by a task action. Conservatively avoid
+    # mixing record review/open-change with task decisions across sibling ranges.
+    require(not (any(k[0] == "task" for k in a) and any(k[0] == "record" for k in b) or
+                 any(k[0] == "record" for k in a) and any(k[0] == "task" for k in b)),
+            "NEEDS_REFRESH: possible task/record dependency")
+
+
+def compose(g, x, tip):
+    if x["base"] == tip:
+        return x["target"]
+    composition_allowed(g, x, tip)
+    parent = x["base"]
+    for c in g.text("rev-list", "--reverse", f"{parent}..{x['target']}").splitlines():
+        changes = g.changes(parent, c)
+        require(all(EVENT.fullmatch(p) and status == "A" and mode == "100644"
+                    for p, _, mode, status in changes), "NEEDS_REFRESH: non-additive event chain")
+        files = {p: g.file(c, p) for p, _, _, _ in changes}
+        require(all(not g.has(tip, p) for p in files), "NEEDS_REFRESH: event path exists")
+        tip = g.commit_files(tip, files, "CNNA composition of authored commit " + c)
+        parent = c
+    return tip
+
+
+def check_composition(g, item):
+    if item["base"] == item["parent"]:
+        require(item["composed"] == item["target"], "exact-tip proposal changed")
+        return
+    composition_allowed(g, item, item["parent"])
+    original = g.changes(item["base"], item["target"])
+    actual = g.changes(item["parent"], item["composed"])
+    require(original == actual and all(g.file(item["target"], p) == g.file(item["composed"], p)
+                                      for p, _, _, _ in actual),
+            "composed event bytes or paths changed")
+    # Preserve the per-commit sequence as well as the final bytes.
+    a = g.text("rev-list", "--reverse", f"{item['base']}..{item['target']}").splitlines()
+    b = g.text("rev-list", "--reverse", f"{item['parent']}..{item['composed']}").splitlines()
+    require(len(a) == len(b), "composed commit sequence changed")
+    pa, pb = item["base"], item["parent"]
+    for ca, cb in zip(a, b):
+        require(g.parents(cb) == [pb] and g.changes(pa, ca) == g.changes(pb, cb) and
+                all(g.file(ca, p) == g.file(cb, p) for p, _, _, _ in g.changes(pa, ca)),
+                "composed commit does not preserve authored events")
+        pa, pb = ca, cb
+
+
 def begin(g, mode, intent_ref=None):
     refs = g.snapshot()
     activate_check(g, refs)
@@ -366,15 +570,24 @@ def begin(g, mode, intent_ref=None):
     require(s["phase"] == "idle" and mode in MODES, "publication window already active or bad mode")
     require((mode == "full") == bool(intent_ref), "full window requires one published full intent")
     intent = None
+    retained = []
     if intent_ref:
         require(intent_ref not in used_refs(s), "full intent already consumed")
         x, env = get_request(g, refs, intent_ref)
-        require(x["kind"] == "full_intent", "not a full intent")
+        require(x["kind"] in {"full_intent", "full"}, "not a full intent or ready proposal")
+        if x["kind"] == "full":
+            require(x["slot"] is None and x["base"] == refs[MAIN], "ready full proposal must match canonical main")
+        retained = retire_replaced(g, refs, s, intent_ref, x) + [env]
         intent = {"ref": intent_ref, "envelope": env, "actor": x["actor"], "ticket": x["ticket"]}
     s["phase"] = "collecting"
     s["batch"] = {"id": uuid.uuid4().hex,"mode": mode,"base": refs[MAIN],"tip": refs[MAIN],
                   "intent": intent,"items": [],"created_utc": utc()}
-    advance(g, refs, s, "open publication window")
+    if intent and x["kind"] == "full":
+        s["batch"]["items"].append({"ref": intent_ref, "envelope": env,
+            **{k: x[k] for k in ("actor", "kind", "base", "target")},
+            "parent": x["base"], "composed": x["target"]})
+        s["batch"]["tip"] = x["target"]
+    advance(g, refs, s, "open publication window", evidence=retained)
     return s
 
 
@@ -413,12 +626,14 @@ def validate_frozen(g, refs, s, phase):
             require(x["kind"] == "events", "non-event item in reduced train")
         else:
             require(x["kind"] == "full" and x["actor"] == b["intent"]["actor"] and
-                    x["slot"] == b["id"], "full item does not match frozen grant")
+                    (x["slot"] == b["id"] or x["slot"] is None and item["ref"] == b["intent"]["ref"]),
+                    "full item does not match frozen grant")
         check_published_claims(g, x, b["base"])
+        check_composition(g, item)
     if b["intent"]:
         i = b["intent"]
         x, env = get_request(g, refs, i["ref"])
-        require(env == i["envelope"] and x["kind"] == "full_intent" and
+        require(env == i["envelope"] and x["kind"] in {"full_intent", "full"} and
                 x["actor"] == i["actor"] and x["ticket"] == i["ticket"], "intent changed")
     return b
 
@@ -430,22 +645,22 @@ def append(g, ref):
     require(ref not in used_refs(s), "inbox request already staged or published")
     x, env = get_request(g, refs, ref)
     if b["mode"] == "full":
+        require(dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(b["created_utc"]) < dt.timedelta(minutes=10),
+                "short finalization grant expired; abort and resubmit ready full proposal")
         require(not b["items"] and x["kind"] == "full" and
                 x["actor"] == b["intent"]["actor"] and x["slot"] == b["id"],
                 "full slot only accepts one exact proposal from its granted author")
     else:
         require(x["kind"] == "events", "event train only accepts reduced-tier requests")
-    require(x["base"] == b["tip"],
-            "NEEDS_REFRESH: original author must regenerate on the exact train tip; no automatic rebase")
     check_published_claims(g, x, b["base"])
-    if x["supersedes"]:
-        superseded = INBOX + x["actor"] + "/" + x["supersedes"]
-        require(superseded in refs and superseded not in used_refs(s),
-                "superseded request must be an unconsumed request of the same actor")
+    retained = retire_replaced(g, refs, s, ref, x)
+    composed = compose(g, x, b["tip"])
     b["items"].append({"ref": ref, "envelope": env,
-                       **{k: x[k] for k in ("actor","kind","base","target")}})
-    b["tip"] = x["target"]
-    advance(g, refs, s, "append exact authored proposal")
+                       **{k: x[k] for k in ("actor","kind","base","target")},
+                       "parent": b["tip"], "composed": composed})
+    b["tip"] = composed
+    advance(g, refs, s, "append authored event bytes or exact full proposal",
+            evidence=retained + [env, composed])
     return s
 
 
@@ -459,9 +674,98 @@ def seal(g):
     return s
 
 
-def abort(g, reason):
+def pause(g, reason):
+    """Owner-coordinated maintenance/fallback fence, not a bypass publisher."""
+    require(isinstance(reason, str) and reason.strip(), "pause reason required")
+    refs = g.snapshot()
+    require(g.has(refs[MAIN], POLICY) and read_json(g.file(refs[MAIN], POLICY), POLICY) == POLICY_ACTIVE,
+            "only an activated queue can be paused")
+    s = state_at(g, refs)
+    require(s["phase"] != "paused", "queue is already paused")
+    if s["batch"]:
+        s["history"].append({"outcome": "aborted", "batch": s["batch"], "reason": reason,
+                             "observed_main": refs[MAIN], "utc": utc()})
+    s["phase"], s["batch"] = "paused", None
+    s["pause"] = {"base": refs[MAIN], "reason": reason, "utc": utc()}
+    advance(g, refs, s, "owner maintenance fence")
+    return s
+
+
+def maintenance_evidence(g, s, manifest_path):
+    require(s["phase"] == "paused", "owner must pause queue before maintenance")
+    p = Path(manifest_path).resolve()
+    require(not p.is_relative_to(g.path), "maintenance manifest must be outside checkout")
+    m = read_json(p.read_bytes(), str(p))
+    require(isinstance(m, dict) and set(m) == {"schema", "base", "target", "tree", "authors", "reviews", "gate"}
+            and m["schema"] == 1, "bad maintenance manifest schema")
+    base, target = g.exact(m["base"]), g.exact(m["target"])
+    require(base == s["pause"]["base"] and g.ancestor(base, target) and base != target and
+            m["tree"] == g.tree(target), "maintenance identity differs from paused base/target/tree")
+    authors = m["authors"]
+    require(isinstance(authors, list) and authors and len(authors) == len(set(authors)) and
+            set(authors) <= ACTORS and len(authors) < len(ACTORS), "invalid maintenance authorship")
+    def artifact(ref):
+        require(isinstance(ref, dict) and set(ref) == {"path", "sha256"}, "bad evidence reference")
+        path = (p.parent / ref["path"]).resolve()
+        require(not path.is_relative_to(g.path), "maintenance evidence must be outside checkout")
+        data = path.read_bytes()
+        require(sha256(data) == ref["sha256"], "maintenance evidence digest mismatch")
+        return data
+    # Owner must inspect/authenticate actual independent reviewers; neither
+    # strings nor hashes prove which AI authored the evidence.
+    seen, attached = set(), {}
+    require(isinstance(m["reviews"], list) and m["reviews"], "independent maintenance review required")
+    for r in m["reviews"]:
+        require(isinstance(r, dict) and set(r) == {"actor", "base", "target", "tree", "decision", "evidence"} and
+                r["actor"] in ACTORS - set(authors) and r["actor"] not in seen and
+                (r["base"], r["target"], r["tree"], r["decision"]) == (base, target, m["tree"], "approved"),
+                "maintenance reviewer must be independent and bind exact revision")
+        seen.add(r["actor"])
+        attached["review-" + r["actor"] + ".txt"] = artifact(r["evidence"])
+    gate = artifact(m["gate"])
+    marker(gate, "full", base, target, m["tree"])
+    attached["gate.log"] = gate
+    attached["manifest.json"] = encode(m)
+    return m, attached
+
+
+def check_maintenance(g, manifest_path):
+    """Read-only preflight; does not execute changed gate code or publish."""
+    refs = g.snapshot()
+    s = state_at(g, refs)
+    m, _ = maintenance_evidence(g, s, manifest_path)
+    require(refs[MAIN] in {m["base"], m["target"]}, "main not at reviewed maintenance boundary")
+    return {"base": m["base"], "target": m["target"], "tree": m["tree"],
+            "approval_identity": "owner_attested_not_authenticated_by_queue"}
+
+
+def resume(g, expected_main, review_note, manifest_path=None):
+    require(isinstance(review_note, str) and review_note.strip(), "owner reconciliation evidence required")
+    refs = g.snapshot()
+    activate_check(g, refs)
+    require(refs[MAIN] == g.exact(expected_main), "maintenance main does not match expected revision")
+    s = state_at(g, refs)
+    require(s["phase"] == "paused" and g.ancestor(s["pause"]["base"], expected_main),
+            "maintenance must be paused and canonical history fast-forward")
+    extra = {}
+    if s["pause"]["base"] != expected_main:
+        require(manifest_path, "changed main requires exact independently reviewed maintenance manifest")
+        m, attached = maintenance_evidence(g, s, manifest_path)
+        require(m["target"] == expected_main, "maintenance manifest is not canonical main")
+        extra = {f"maintenance/{expected_main}/{k}": data for k, data in attached.items()}
+    s["maintenance"].append({**s["pause"], "resumed_main": expected_main,
+                             "review_note": review_note, "resumed_utc": utc(),
+                             "manifest_sha256": sha256(encode(m)) if extra else None})
+    s["phase"], s["pause"] = "idle", None
+    advance(g, refs, s, "resume reviewed maintenance", extra=extra)
+    return s
+
+
+def abort(g, reason, expected_control=None):
     require(isinstance(reason, str) and reason.strip(), "abort reason required")
     refs = g.snapshot()
+    require(expected_control is None or refs.get(CONTROL) == expected_control,
+            "expired grant was already replaced; do not abort another batch")
     s = state_at(g, refs)
     require(s["phase"] in {"collecting","sealed"}, "no active batch")
     s["history"].append({"outcome": "aborted", "batch": s["batch"], "reason": reason,
@@ -484,6 +788,62 @@ def marker(log, mode, base, target, tree):
     return data
 
 
+def acceptance_bindings(g, b):
+    """Bind new integration receipts to currently accepted canonical claims.
+    The trusted base replay, not an author's note or target event, is decisive.
+    """
+    base, target = b["base"], b["tip"]
+    receipts = [p for p, _, _, status in g.changes(base, target)
+                if re.fullmatch(r"knowledge/integrations/[0-9a-f]{32}\.json", p) and status == "A"]
+    if not receipts:
+        return []
+    with tempfile.TemporaryDirectory(prefix="cnna-queue-acceptances-") as tmp:
+        work = Path(tmp) / "base"
+        g.run("worktree", "add", "--detach", str(work), base)
+        try:
+            for args in (("rebuild",), ("conflicts", "--assert-clear")):
+                p = subprocess.run([sys.executable, "-E", "-s", "-B", "knowledge/review.py", *args],
+                                   cwd=work, env=g.env, capture_output=True)
+                require(p.returncode == 0, "canonical acceptance replay failed: " +
+                        p.stderr.decode(errors="replace")[-2000:])
+            dbpath = work / "knowledge/RESEARCH.sqlite"
+            require(dbpath.is_file(), "canonical replay did not produce projection")
+            with sqlite3.connect(dbpath.as_uri() + "?mode=ro", uri=True) as db:
+                db.row_factory = sqlite3.Row
+                bindings = []
+                for path in receipts:
+                    receipt = read_json(g.file(target, path), path)
+                    claim = Path(path).stem
+                    row = db.execute("SELECT id,status,claim_id,candidate_digest,latest,proof_authors,"
+                                     "candidate_verifier,candidate_acceptor FROM _review_changes "
+                                     "WHERE id=?", (receipt.get("change_id"),)).fetchone()
+                    require(row is not None and row["status"] == "candidate_accepted" and
+                            row["claim_id"] == claim and row["candidate_digest"] == receipt.get("candidate_sha256"),
+                            "receipt has no current exact canonical acceptance: " + path)
+                    authors = set((row["proof_authors"] or "").split(","))
+                    require(bool(authors) and authors <= ACTORS and
+                            row["candidate_verifier"] in ACTORS - authors and
+                            row["candidate_acceptor"] in ACTORS - authors,
+                            "receipt acceptance is not independently provenance-bound: " + path)
+                    actor, eid = row["candidate_acceptor"], row["latest"]
+                    require(isinstance(eid, str) and UID.fullmatch(eid), "bad acceptance event identity")
+                    ep = f"knowledge/events/{actor}/{eid}.json"
+                    event = read_json(g.file(base, ep), ep)
+                    require(event.get("state") == "candidate_accepted" and
+                            event.get("change_id") == row["id"] and
+                            event.get("resolution_revision") == row["candidate_digest"] and
+                            event.get("actor") == actor and event.get("id") == eid,
+                            "canonical acceptance event does not bind receipt")
+                    bindings.append({"receipt": path, "receipt_sha256": sha256(g.file(target, path)),
+                                     "candidate_sha256": row["candidate_digest"], "acceptance": ep,
+                                     "acceptance_sha256": sha256(g.file(base, ep)),
+                                     "proof_authors": sorted(authors), "verifier": row["candidate_verifier"],
+                                     "acceptor": actor})
+                return bindings
+        finally:
+            g.run("worktree", "remove", "--force", str(work))
+
+
 def run_gate(g, b, log_path):
     base, target = b["base"], b["tip"]
     with tempfile.TemporaryDirectory(prefix="cnna-queue-gate-") as tmp:
@@ -494,6 +854,8 @@ def run_gate(g, b, log_path):
                     not g.text("status","--porcelain", cwd=work), "wrong or dirty gate checkout")
             script = ("knowledge/validate_event_publication.py" if b["mode"] == "events"
                       else "knowledge/validate_publication.py")
+            require(g.file(base, script) == g.file(target, script),
+                    "trusted base gate script changed: use separate maintenance")
             args = [sys.executable, "-E", "-s", "-B", script]
             if b["mode"] == "events": args += ["check"]
             args += ["--base", base, "--target", target]
@@ -517,6 +879,7 @@ def publish(g, log_path, review_note):
     require(b["items"] and b["base"] != b["tip"], "empty sealed train")
     log_path = Path(log_path).resolve()
     require(not log_path.is_relative_to(g.path), "gate log must be outside publisher checkout")
+    approvals = acceptance_bindings(g, b) if b["mode"] == "full" else []
     data = run_gate(g, b, log_path)
     log = Path(log_path).resolve().read_bytes()
     # Gate identity is rechecked on exact bytes that are retained in the receipt commit.
@@ -530,13 +893,13 @@ def publish(g, log_path, review_note):
             "control or main moved while gate was running; do not publish")
     validate_frozen(g, fresh, s, "sealed")
     receipt = {"outcome": "published", "batch": b, "gate": data, "gate_log_sha256": sha256(log),
-               "review_note": review_note, "utc": utc()}
+               "acceptance_bindings": approvals, "review_note": review_note, "transport_guarantee": "exact_postconditions_only", "utc": utc()}
     s["history"].append(receipt)
     s["phase"], s["batch"] = "idle", None
     new_ctl = advance(g, refs, s, "publish validated window",
                       {f"gates/{b['id']}.log": log}, push=False)
-    g.atomic_publish(refs[CONTROL], new_ctl, b["base"], b["tip"])
-    return {"main": b["tip"], "control": new_ctl, "batch": b["id"], "gate": data,
+    transport = g.atomic_publish(refs[CONTROL], new_ctl, b["base"], b["tip"])
+    return {"transport": transport,"main": b["tip"], "control": new_ctl, "batch": b["id"], "gate": data,
             "gate_log_sha256": receipt["gate_log_sha256"]}
 
 
@@ -554,22 +917,28 @@ def status(g):
         # A malformed untrusted inbox must not hide all healthy requests.
         try:
             x, _ = get_request(g, refs, ref)
+            replacement_chain(g, refs, s, ref, x)
             if x["kind"] == "full_intent":
                 label = "awaiting_slot"
             elif x["kind"] == "full":
                 b = s["batch"]
-                label = ("eligible" if s["phase"] == "collecting" and b["mode"] == "full" and
+                label = "ready_full" if x["slot"] is None and x["base"] == refs[MAIN] and s["phase"] == "idle" else ("eligible" if s["phase"] == "collecting" and b["mode"] == "full" and
                          b["intent"]["actor"] == x["actor"] and b["id"] == x["slot"]
                          and x["base"] == tip and not b["items"] else "needs_grant_or_refresh")
             else:
-                label = "eligible" if x["base"] == tip and (
-                    s["phase"] == "idle" or s["phase"] == "collecting" and s["batch"]["mode"] == "events"
-                ) else "queued_or_needs_refresh"
+                label = "queued_or_needs_refresh"
+                if s["phase"] == "idle" or s["phase"] == "collecting" and s["batch"]["mode"] == "events":
+                    try:
+                        if x["base"] != tip:
+                            composition_allowed(g, x, tip)
+                        label = "eligible"
+                    except QueueError:
+                        pass
             pending.append({"ref":ref,"envelope":env,"status":label,"request":x})
         except (QueueError, KeyError, TypeError, ValueError) as e:
             pending.append({"ref":ref,"envelope":env,"status":"invalid","reason":str(e)})
     superseded = {INBOX + i["request"]["actor"] + "/" + i["request"]["supersedes"]
-                  for i in pending if i.get("request", {}).get("supersedes")}
+                  for i in pending if i.get("request", {}).get("supersedes") and i["status"] != "invalid"}
     for i in pending:
         if i["ref"] in superseded and i["status"] != "invalid":
             i["status"] = "superseded_pending_audit"
@@ -581,23 +950,31 @@ def status(g):
 def collect(g, max_items=16, seal_when_ready=False):
     """One bounded coordinator pass, never publishes main or invents an author decision.
 
-    Full grants precede preparation; alternate with available event batches after a
+    Ready full proposals precede a short publishing window; alternate after a
     successful full window. Within a class created_utc/ref order is advisory.
     """
     require(type(max_items) is int and 1 <= max_items <= 256, "max_items must be 1..256")
     view = status(g)
     s = view["state"]
-    if s["phase"] == "sealed":
+    if s["phase"] in {"sealed", "paused"}:
         return view
+    if s["phase"] == "collecting" and s["batch"]["mode"] == "full" and not s["batch"]["items"]:
+        age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(s["batch"]["created_utc"])
+        if age >= dt.timedelta(minutes=10):
+            abort(g, "short finalization grant expired before completed proposal",
+                  expected_control=view["control"])
+            return status(g)
     if s["phase"] == "idle":
-        intents = [x for x in view["pending"] if x["status"] == "awaiting_slot"]
+        intents = [x for x in view["pending"] if x["status"] == "ready_full"]
         events = [x for x in view["pending"] if x["status"] == "eligible" and
                   x["request"]["kind"] == "events"]
         done = [x for x in s["history"] if x.get("outcome") == "published"]
         prefer_events = bool(done and done[-1]["batch"]["mode"] == "full" and events)
         if intents and not prefer_events:
             begin(g, "full", intents[0]["ref"])
-            return status(g)  # grant first; the author must now prepare on the frozen base
+            if seal_when_ready:
+                seal(g)
+            return status(g)  # complete ready proposal; no long preparation lock
         if not events:
             return view
         begin(g, "events")
@@ -634,6 +1011,9 @@ def parser():
     a = sub.add_parser("append"); a.add_argument("ref")
     a = sub.add_parser("collect"); a.add_argument("--max-items", type=int, default=16); a.add_argument("--seal", action="store_true")
     sub.add_parser("seal")
+    a = sub.add_parser("pause"); a.add_argument("--reason", required=True)
+    a = sub.add_parser("resume"); a.add_argument("--expected-main", required=True); a.add_argument("--review-note", required=True); a.add_argument("--manifest")
+    a = sub.add_parser("check-maintenance"); a.add_argument("--manifest", required=True)
     a = sub.add_parser("abort"); a.add_argument("--reason", required=True)
     a = sub.add_parser("publish"); a.add_argument("--log", required=True); a.add_argument("--review-note", required=True)
     return p
@@ -651,6 +1031,9 @@ def main():
     elif a.cmd == "append": result = append(g, a.ref)
     elif a.cmd == "collect": result = collect(g,a.max_items,a.seal)
     elif a.cmd == "seal": result = seal(g)
+    elif a.cmd == "pause": result = pause(g, a.reason)
+    elif a.cmd == "resume": result = resume(g, a.expected_main, a.review_note, a.manifest)
+    elif a.cmd == "check-maintenance": result = check_maintenance(g, a.manifest)
     elif a.cmd == "abort": result = abort(g, a.reason)
     elif a.cmd == "publish": result = publish(g, a.log, a.review_note)
     else: raise QueueError("unknown command")

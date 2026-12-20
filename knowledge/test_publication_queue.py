@@ -46,6 +46,7 @@ class QueueTests(unittest.TestCase):
         self.config(self.repo)
         (self.repo / "knowledge").mkdir()
         (self.repo / q.POLICY).write_bytes(q.encode(q.POLICY_ACTIVE))
+        (self.repo / "knowledge/publication_queue.py").write_bytes(Path(q.__file__).read_bytes())
         (self.repo / "knowledge/validate_event_publication.py").write_bytes(fixture_gate("events"))
         (self.repo / "knowledge/validate_publication.py").write_bytes(fixture_gate("full"))
         git(self.repo, "add", "."); git(self.repo,"commit","-m","fixture baseline")
@@ -175,7 +176,7 @@ class QueueTests(unittest.TestCase):
         other,_ = self.event(self.h,"claude",self.base)
         later = self.request(self.h,"claude","events",self.base,other)
         self.assertEqual(self.main(),self.base)
-        target = self.g.commit_files(self.base,{"source.lean":b"fixture only\n"},"fixture full")
+        target = self.g.commit_files(self.base,{"Research/source.lean":b"fixture only\n"},"fixture full")
         bad = self.request(self.g,"chatgpt","full",self.base,target,slot=b["id"])
         with self.assertRaisesRegex(q.QueueError,"granted author"):
             q.append(self.g,bad["ref"])
@@ -191,9 +192,16 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(result["main"],target)
         self.assertEqual(result["gate"]["status"],"STATIC_PASS_ONLY")
 
+    def baseline_update(self, files):
+        target = self.g.commit_files(self.base, files, "trusted fixture setup")
+        self.g.cas(q.MAIN, self.base, target)
+        self.base = target
+        self.h.snapshot()
+
     def test_failed_gate_no_publish_and_abort(self):
+        self.baseline_update({"knowledge/validate_publication.py":fixture_gate("full",bad=True)})
         b,_=self.full()
-        target=self.g.commit_files(self.base,{"knowledge/validate_publication.py":fixture_gate("full",bad=True)},"failing fixture")
+        target=self.g.commit_files(self.base,{"Research/source.lean":b"x"},"failing fixture")
         r=self.request(self.g,"dot","full",self.base,target,b["id"])
         q.append(self.g,r["ref"]);q.seal(self.g)
         old=self.ctl()
@@ -204,8 +212,9 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(q.abort(self.g,"failed fixture")["phase"],"idle")
 
     def test_marker_mismatch_refused(self):
+        self.baseline_update({"knowledge/validate_publication.py":fixture_gate("full",mismatch=True)})
         b,_=self.full()
-        target=self.g.commit_files(self.base,{"knowledge/validate_publication.py":fixture_gate("full",mismatch=True)},"wrong fixture marker")
+        target=self.g.commit_files(self.base,{"Research/source.lean":b"x"},"wrong fixture marker")
         r=self.request(self.g,"dot","full",self.base,target,b["id"])
         q.append(self.g,r["ref"]);q.seal(self.g)
         with self.assertRaisesRegex(q.QueueError,"gate identity/status mismatch"):
@@ -266,25 +275,21 @@ class QueueTests(unittest.TestCase):
             q.begin(self.g,"events")
         self.assertNotIn(q.CONTROL,self.g.remote_refs())
 
-    def test_collect_grants_full_then_prefers_waiting_event_batch(self):
+    def test_collect_ready_full_then_prefers_waiting_event_batch(self):
         a,_ = self.event(self.g,"chatgpt",self.base)
         event=self.request(self.g,"chatgpt","events",self.base,a)
-        intent=self.request(self.g,"dot","full_intent",self.base,self.base)
-        v=q.collect(self.g,seal_when_ready=True)
-        self.assertEqual(v["state"]["phase"],"collecting")
-        b=v["state"]["batch"]
-        self.assertEqual(b["intent"]["ref"],intent["ref"])
-        self.assertEqual(b["tip"],self.base)
-        self.assertEqual(self.main(),self.base)
-        target=self.g.commit_files(self.base,{"source.txt":b"fixture"},"full fixture")
-        r=self.request(self.g,"dot","full",self.base,target,b["id"])
+        target=self.g.commit_files(self.base,{"Research/source.txt":b"fixture"},"full fixture")
+        r=self.request(self.g,"dot","full",self.base,target)
         v=q.collect(self.g,seal_when_ready=True)
         self.assertEqual(v["state"]["phase"],"sealed")
+        self.assertEqual(v["state"]["batch"]["tip"],target)
+        self.assertEqual(self.main(),self.base)
         q.publish(self.g,self.root/"collected-full.log","fixture")
         refreshed,_=self.event(self.g,"chatgpt",target)
         self.request(self.g,"chatgpt","events",target,refreshed,
                      supersedes=event["request"]["ticket"])
-        self.request(self.g,"claude","full_intent",target,target)
+        second=self.g.commit_files(target,{"Research/source2.txt":b"fixture"},"second full")
+        self.request(self.g,"claude","full",target,second)
         v=q.collect(self.g,seal_when_ready=True)
         self.assertEqual(v["state"]["batch"]["mode"],"events")
         self.assertEqual(v["state"]["phase"],"sealed")
@@ -297,9 +302,9 @@ class QueueTests(unittest.TestCase):
         result=q.collect(self.g)
         self.assertEqual(result["state"]["phase"],"idle")
         new=self.request(self.g,"dot","full_intent",self.base,self.base)
-        v=q.collect(self.g)
-        self.assertEqual(v["state"]["batch"]["intent"]["ref"],new["ref"])
-        old=self.g.commit_files(self.base,{"source.txt":b"old slot"},"old fixture")
+        v=q.begin(self.g, "full", new["ref"])
+        self.assertEqual(v["batch"]["intent"]["ref"],new["ref"])
+        old=self.g.commit_files(self.base,{"Research/source.txt":b"old slot"},"old fixture")
         r=self.request(self.g,"dot","full",self.base,old,b["id"])
         with self.assertRaisesRegex(q.QueueError,"granted author"):
             q.append(self.g,r["ref"])
@@ -320,6 +325,227 @@ class QueueTests(unittest.TestCase):
         with self.assertRaisesRegex(q.QueueError,"outside publisher checkout"):
             q.publish(self.g,self.repo/"bad.log","fixture")
         self.assertEqual(self.main(),self.base)
+
+    def test_disjoint_siblings_compose_and_fresh_clone_recovers(self):
+        a, pa = self.event(self.g, "claude", self.base, change_id="CL-1")
+        b, pb = self.event(self.h, "chatgpt", self.base, change_id="CL-2")
+        ar = self.request(self.g, "claude", "events", self.base, a)
+        br = self.request(self.h, "chatgpt", "events", self.base, b)
+        q.begin(self.g, "events"); q.append(self.g, ar["ref"])
+        state = q.append(self.g, br["ref"])
+        tip = state["batch"]["tip"]
+        self.assertNotEqual(tip, b)
+        self.assertEqual(self.g.file(tip, pb), self.h.file(b, pb))
+        self.assertEqual(self.g.file(tip, pa), self.g.file(a, pa))
+        # Control must keep composed commits reachable on other machines.
+        q.seal(self.h)
+        result = q.publish(self.h, self.root/"composed.log", "fixture")
+        self.assertEqual(result["main"], tip)
+        self.assertEqual(q.status(self.g)["state"]["history"][-1]["batch"]["items"][-1]["target"], b)
+
+    def test_dot_worker_chain_and_non_event_changes_refuse_composition(self):
+        a,_ = self.event(self.g,"dot",self.base,change_id="CL-1")
+        b,_ = self.event(self.h,"dot",self.base,change_id="CL-2")
+        ar = self.request(self.g,"dot","events",self.base,a)
+        br = self.request(self.h,"dot","events",self.base,b)
+        q.begin(self.g,"events"); q.append(self.g,ar["ref"])
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.append(self.g,br["ref"])
+
+    def test_late_disjoint_event_after_canonical_publication(self):
+        a,_=self.event(self.g,"claude",self.base,change_id="CL-1")
+        b,pb=self.event(self.h,"chatgpt",self.base,change_id="CL-2")
+        ar=self.request(self.g,"claude","events",self.base,a)
+        br=self.request(self.h,"chatgpt","events",self.base,b)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"]);q.seal(self.g)
+        q.publish(self.g,self.root/"first.log","fixture")
+        v=q.collect(self.g,seal_when_ready=True)
+        self.assertEqual(v["state"]["phase"],"sealed")
+        final=q.publish(self.g,self.root/"second.log","fixture")
+        self.assertEqual(self.g.file(final["main"],pb),self.h.file(b,pb))
+
+    def test_replacement_durable_after_publication_or_abort(self):
+        old=self.request(self.g,"dot","full_intent",self.base,self.base)
+        new=self.request(self.g,"dot","full_intent",self.base,self.base,supersedes=old["request"]["ticket"])
+        with self.assertRaisesRegex(q.QueueError,"unconsumed replacement"):
+            q.begin(self.g,"full",old["ref"])
+        s=q.begin(self.g,"full",new["ref"])
+        target=self.g.commit_files(self.base,{"Research/source.txt":b"x"},"fixture")
+        ready=self.request(self.g,"dot","full",self.base,target,slot=s["batch"]["id"])
+        q.append(self.g,ready["ref"]);q.seal(self.g)
+        q.publish(self.g,self.root/"replacement.log","fixture")
+        self.assertFalse(any(z["ref"]==old["ref"] for z in q.status(self.h)["pending"]))
+        self.assertEqual(q.collect(self.g)["state"]["phase"],"idle")
+        with self.assertRaisesRegex(q.QueueError,"consumed"):
+            q.begin(self.g,"full",old["ref"])
+        old2=self.request(self.g,"claude","full_intent",target,target)
+        new2=self.request(self.g,"claude","full_intent",target,target,supersedes=old2["request"]["ticket"])
+        q.begin(self.g,"full",new2["ref"]);q.abort(self.g,"cancel successor")
+        self.assertFalse(any(z["ref"]==old2["ref"] for z in q.status(self.h)["pending"]))
+
+    def test_exact_target_external_before_push_and_race(self):
+        target,_=self.prep_events()
+        old=self.ctl()
+        new=self.g.commit_files(old,{"fixture.txt":b"x"},"receipt")
+        # Between final precheck and receive-pack the exact target can appear.
+        self.h.snapshot()
+        original=self.g.run
+        def race(*args, **kw):
+            if args[:2]==("push","--porcelain"):
+                self.h.cas(q.MAIN,self.base,target)
+            return original(*args,**kw)
+        with mock.patch.object(self.g,"run",side_effect=race):
+            res=self.g.atomic_publish(old,new,self.base,target)
+        self.assertTrue(res["main_noop"])
+        self.assertEqual(res["guarantee"],"exact_postconditions_only")
+        self.assertEqual(self.ctl(),new)
+        next_ctl=self.g.commit_files(new,{"other.txt":b"x"},"fixture")
+        with self.assertRaisesRegex(q.QueueError,"already moved"):
+            self.g.atomic_publish(new,next_ctl,self.base,target)
+        self.assertEqual(self.ctl(),new)
+
+    def test_workflow_changes_cannot_self_validate(self):
+        for path in ("knowledge/validate_publication.py","knowledge/review.py",
+                     "knowledge/__init__.py","knowledge/publication_queue_policy.json",
+                     "tools/export/prepare_scoped.py",".github/workflows/catalogue.yml",
+                     "build.py","AGENTS.md","knowledge/task_provenance.json"):
+            with self.subTest(path=path):
+                target=self.g.commit_files(self.base,{path:b"malicious fixture"},"fixture")
+                with self.assertRaisesRegex(q.QueueError,"MAINTENANCE_REQUIRED"):
+                    self.request(self.g,"dot","full",self.base,target)
+        self.assertEqual(self.main(),self.base)
+
+    def test_manifest_protects_sealed_candidate_at_admission(self):
+        a,p=self.event(self.g,"chatgpt",self.base)
+        ident=Path(p).stem
+        path=f"candidates/CL-999/{ident}/MANIFEST.json"
+        sealed=self.g.commit_files(a,{path:b"{}"},"sealed fixture")
+        self.g.cas(q.MAIN,self.base,sealed);self.base=sealed
+        target=self.g.commit_files(sealed,{path:b"changed"},"bad fixture")
+        with self.assertRaisesRegex(q.QueueError,"sealed candidate"):
+            self.request(self.g,"chatgpt","events",sealed,target)
+
+    def test_intent_does_not_freeze_automatic_collection(self):
+        intent=self.request(self.g,"dot","full_intent",self.base,self.base)
+        a,_=self.event(self.g,"claude",self.base)
+        self.request(self.g,"claude","events",self.base,a)
+        view=q.collect(self.g,seal_when_ready=True)
+        self.assertEqual(view["state"]["batch"]["mode"],"events")
+        q.publish(self.g,self.root/"event-before-integration.log","fixture")
+        self.assertEqual(self.main(),a)
+
+    def test_pause_fences_and_resume_requires_exact_main(self):
+        target,_=self.prep_events()
+        old=self.ctl()
+        receipt=self.g.commit_files(old,{"fixture.txt":b"x"},"receipt")
+        q.pause(self.g,"owner reviewed maintenance")
+        self.assertEqual(q.collect(self.h)["state"]["phase"],"paused")
+        with self.assertRaisesRegex(q.QueueError,"atomic publication not confirmed"):
+            self.g.atomic_publish(old,receipt,self.base,target)
+        with self.assertRaisesRegex(q.QueueError,"does not match"):
+            q.resume(self.g,target,"fixture")
+        q.resume(self.g,self.base,"fixture")
+        self.assertEqual(q.status(self.h)["state"]["phase"],"idle")
+
+    def test_unaccepted_receipt_stops_before_gate(self):
+        # Fixture base replay produces an empty accepted-claim projection.
+        script=b"""import sqlite3,sys
+if sys.argv[1]=='rebuild':
+ c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+ c.execute('CREATE TABLE _review_changes (id,status,claim_id,candidate_digest,latest,proof_authors,candidate_verifier,candidate_acceptor)')
+ c.commit()
+"""
+        self.baseline_update({"knowledge/review.py":script})
+        claim=uuid.uuid4().hex
+        target=self.g.commit_files(self.base,{f"knowledge/integrations/{claim}.json":q.encode({"change_id":"CL-1","candidate_sha256":"a"*64})},"fixture")
+        r=self.request(self.g,"dot","full",self.base,target)
+        q.begin(self.g,"full",r["ref"]);q.seal(self.g)
+        with self.assertRaisesRegex(q.QueueError,"no current exact canonical acceptance"):
+            q.publish(self.g,self.root/"no.log","fixture")
+        self.assertFalse((self.root/"no.log").exists())
+        self.assertEqual(self.main(),self.base)
+
+    def test_accepted_receipt_structurally_bound_to_canonical_event(self):
+        claim, eid=uuid.uuid4().hex, uuid.uuid4().hex
+        digest="a"*64
+        event={"id":eid,"actor":"claude","state":"candidate_accepted",
+               "change_id":"CL-1","resolution_revision":digest}
+        row=("CL-1","candidate_accepted",claim,digest,eid,"chatgpt,dot","claude","claude")
+        script=("import sqlite3,sys\nif sys.argv[1]=='rebuild':\n"
+                " c=sqlite3.connect('knowledge/RESEARCH.sqlite')\n"
+                " c.execute('CREATE TABLE _review_changes (id,status,claim_id,candidate_digest,latest,proof_authors,candidate_verifier,candidate_acceptor)')\n"
+                f" c.execute('INSERT INTO _review_changes VALUES (?,?,?,?,?,?,?,?)',{row!r})\n"
+                " c.commit()\n").encode()
+        ep=f"knowledge/events/claude/{eid}.json"
+        self.baseline_update({"knowledge/review.py":script,ep:q.encode(event)})
+        path=f"knowledge/integrations/{claim}.json"
+        target=self.g.commit_files(self.base,{path:q.encode({"change_id":"CL-1","candidate_sha256":digest})},"fixture")
+        r=self.request(self.g,"dot","full",self.base,target)
+        q.begin(self.g,"full",r["ref"]);q.seal(self.g)
+        q.publish(self.g,self.root/"accepted.log","fixture")
+        binding=q.status(self.h)["state"]["history"][-1]["acceptance_bindings"][0]
+        self.assertEqual(binding["acceptance"],ep)
+        self.assertEqual(binding["acceptance_sha256"],q.sha256(q.encode(event)))
+        self.assertEqual(binding["candidate_sha256"],digest)
+
+    def test_only_additive_lakefile_and_export_imports(self):
+        lake=b'name="fixture"\ndefaultTargets=["A"]\n[[lean_lib]]\nname="A"\nglobs=["A"]\n'
+        export=b"import A\n"
+        self.baseline_update({"lakefile.toml":lake,"tools/export/ExportDeps_All.lean":export})
+        good=self.g.commit_files(self.base,
+            {"lakefile.toml":lake.replace(b'globs=["A"]',b'globs=["A","A.B"]'),
+             "tools/export/ExportDeps_All.lean":b"import A\nimport B\n"},"fixture")
+        self.request(self.g,"dot","full",self.base,good)
+        for path,data in (("lakefile.toml",lake.replace(b'name="fixture"',b'name="new"')),
+                          ("tools/export/ExportDeps_All.lean",b"import A\n#eval IO.println 1\n")):
+            target=self.g.commit_files(self.base,{path:data},"bad config")
+            with self.assertRaisesRegex(q.QueueError,"MAINTENANCE_REQUIRED"):
+                self.request(self.g,"dot","full",self.base,target)
+
+    def test_expired_short_finalization_grant_releases_queue(self):
+        b,_=self.full()
+        refs=self.g.snapshot()
+        s=q.state_at(self.g,refs)
+        s["batch"]["created_utc"]="2000-01-01T00:00:00+00:00"
+        q.advance(self.g,refs,s,"fixture expired clock")
+        view=q.collect(self.g)
+        self.assertEqual(view["state"]["phase"],"idle")
+        self.assertEqual(view["state"]["history"][-1]["outcome"],"aborted")
+
+    def test_changed_maintenance_requires_exact_independent_manifest(self):
+        q.pause(self.g,"owner reviewed maintenance")
+        target=self.g.commit_files(self.base,{"AGENTS.md":b"fixture change"},"fixture")
+        self.g.cas(q.MAIN,self.base,target) # owner-only fixture maintenance
+        with self.assertRaisesRegex(q.QueueError,"requires exact"):
+            q.resume(self.g,target,"fixture")
+        review=self.root/"review.txt";review.write_text("fixture review only")
+        gate=self.root/"maintenance.log"
+        tree=self.g.tree(target)
+        # Use a normal single-line JSON marker.
+        gate.write_text("CNNA_LOCAL_PUBLICATION "+json.dumps({"schema":1,"base":self.base,
+                        "target":target,"tree":tree,"status":"STATIC_PASS_ONLY"})+"\n")
+        def artifact(p): return {"path":p.name,"sha256":q.sha256(p.read_bytes())}
+        m={"schema":1,"base":self.base,"target":target,"tree":tree,"authors":["chatgpt"],
+           "reviews":[{"actor":"chatgpt","base":self.base,"target":target,"tree":tree,
+                       "decision":"approved","evidence":artifact(review)}],"gate":artifact(gate)}
+        mp=self.root/"manifest.json";mp.write_bytes(q.encode(m))
+        with self.assertRaisesRegex(q.QueueError,"independent"):
+            q.check_maintenance(self.g,mp)
+        m["reviews"][0]["actor"]="claude";mp.write_bytes(q.encode(m))
+        self.assertEqual(q.check_maintenance(self.g,mp)["target"],target)
+        self.assertEqual(q.resume(self.g,target,"fixture",mp)["phase"],"idle")
+        self.assertTrue(self.g.has(self.ctl(),f"maintenance/{target}/manifest.json"))
+
+    def test_expiry_cannot_abort_replacement_window(self):
+        old,_=self.full()
+        control=self.ctl()
+        q.abort(self.h,"old grant ended")
+        q.begin(self.h,"events")
+        new=self.ctl()
+        with self.assertRaisesRegex(q.QueueError,"already replaced"):
+            q.abort(self.g,"old grant expired",expected_control=control)
+        self.assertEqual(self.ctl(),new)
+        self.assertEqual(q.status(self.g)["state"]["phase"],"collecting")
 
     def test_duplicate_json_and_missing_final_marker(self):
         with self.assertRaisesRegex(q.QueueError,"duplicate JSON key"):
