@@ -93,6 +93,20 @@ The [coupled response supplement](knowledge/reports/PAPER_H/coupling/README.md) 
 
 The [three-site supplement](knowledge/reports/PAPER_H/triple/README.md) registers CL-260–267 on reversible memory, selected counts under an explicit calibration rule, overlapping dynamics and its conflict with the original regional reads at positive energy.
 
+The [relative phase supplement](knowledge/reports/PAPER_H/phase_reference/README.md) proposes CL-268–275 for registration on protected references, synchronized relative reads, competing resolutions, common late frequency, phase instability and the loss of persistent records.
+
+The [regional access supplement](knowledge/reports/PAPER_H/regional_access/README.md) separates capture of an evolving orbit in refining harmonic sectors, programmed quadrature reads on compact time windows (CL-280), the native orthogonal-record energy budget (CL-281), and open autonomous feedback and regeneration (CL-282).
+
+The [monotone reference supplement](knowledge/reports/PAPER_H/monotone_reference/README.md) distinguishes a fixed covariant time effect, exact latch obstruction, hard threshold and scalar-feedback limits, and positive noncommuting gap regeneration and spectral-weighted asymptotic stabilization as five proposed, separately reviewable analytical targets CL-283–287.
+
+The [conserved-energy reference supplement](knowledge/reports/PAPER_H/conserved_reference/README.md) gives native finite-word conservation rigidity, degenerate sibling coherence with a common monotone read under a selected conservative law, conserved-record obstruction and ancestor relative sign, and strong versus norm realization boundaries (proposed CL-288–291, open analytical drafts).
+
+The [ancestral steering supplement](knowledge/reports/PAPER_H/ancestral_steering/README.md) verifies actual backward reference existence, bounds jointly conserved guards, and constructs a swap-covariant H-preserving even-return comparison with nonzero ancestor-sensitive response slopes and asymptotic signed imbalance (proposed CL-292–295, unsealed, no autonomous selection).
+
+The [active-reference supplement](knowledge/reports/PAPER_H/active_reference/README.md) proposes CL-276–280 for registration on matched active writes, persistent spectral phase, collective clock coordinates, regional access obstructions and covariant record writing.
+
+**Staging status:** CL-268–295 above are proposed until the canonical catalogue replay, collision/reservation check, author delta and exact publication gate are completed. See [host registration handoff](knowledge/reports/PAPER_H/ancestral_steering/registration/README.md).
+
 ## Z — Versioned reproducibility artefact
 
 A frozen public release (e.g. Zenodo) may contain the slim source tree, canonical catalogue and its generated readable index, current build evidence and exact revision-bound review states. Use a version-specific DOI and source commit in each paper; a concept DOI may link later versions. The current private repository and reviewer drafts are not public artefacts by default. Generate any printed catalogue from the database, not an independent editable duplicate.
