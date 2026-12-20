@@ -1,5 +1,7 @@
 # CNNA Research — shared working repository
 
+**Publication queue proposal (not active):** [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) separates parallel authorship/inbox writes from canonical publication. Only an independently reviewed, owner-activated policy enables the coordinator; the existing main publication protocol remains active until then.
+
 Private working repository for the native CNNA / LocalStar / rootless Omega project. This is a research workspace, not a public release or a claim of novelty.
 
 **Source baseline:** HOST_0206, Lean 4.35.0; slim host replay PASS with the CL-77 exporter fix. Comparison replay (CL-10) remains open. Initial catalogue: Unified Research 12. The collaboration schema is a new working layer, not a new mathematical release. The native host result is inherited from the unchanged Lean sources; the modified snapshot-reading part of the build wrapper has only been checked statically here.

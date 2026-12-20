@@ -1,5 +1,7 @@
 # Agent entry point
 
+Proposed shared publication queue: see [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). **Draft until the canonical policy is independently activated.** Once active, prepare authored proposals in inbox refs, never directly update main in routine work; the designated coordinator alone publishes sealed, exact-gate-validated batches. Canonical reservations, proof authorship, review independence and all existing gate/evidence obligations remain unchanged.
+
 Read `README.md` and `PAPER_PLAN.md` before working. Follow the actor-specific responsibilities and revision-bound review protocol. Start from the latest Git revision and rebuild the local catalogue. Never commit generated SQLite/Markdown projections, overwrite published events, or add new Lean audits. All actors create isolated candidate code under candidates/ before accepted integration; follow DOT_WORKFLOW.md and the mandatory REPORT.md template in candidates/README.md. Never attack a task reserved by any other actor, and never close a candidate without independent review and integrated release documentation.
 
 Claude must follow CLAUDE_WORKFLOW.md, including the independent review and host validation rules. ChatGPT counterchecks Claude-approved catalogue revisions before release; proof obligations follow the shared consensus protocol.
