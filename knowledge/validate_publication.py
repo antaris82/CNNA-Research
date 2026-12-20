@@ -20,6 +20,7 @@ TESTS = (
     "knowledge/test_identity_scopes.py",
     "knowledge/test_validate_publication.py",
     "knowledge/test_validate_event_publication.py",
+    "knowledge/test_publication_queue.py",
 )
 
 # A committed hold blocks every publication until a full-gate repair removes it.

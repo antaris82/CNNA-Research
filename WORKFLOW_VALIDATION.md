@@ -1,5 +1,7 @@
 # Validation, review identity and concurrency — pilot 2026-12-13
 
+**Publication queue proposal — inactive until independently reviewed owner activation.** See [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). Once active, the existing reduced/full validators operate on the exact sealed linear train; only the coordinator publishes canonical main by authenticated atomic dual-ref lease. All three use immutable inbox refs. Direct-main routine publication instructions below describe the pre-activation transport and gate semantics; after activation replace their final push with the coordinator, retaining their exact gates and all safety rules. No blind rebase, no stale events, no self-review. The genuine failure hold/repair path stays distinct.
+
 These rules supplement all three actor workflows. No new Lean audit modules are introduced. GitHub Pages and public data publication are deferred.
 
 ## Independent axes of status

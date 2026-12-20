@@ -1,5 +1,7 @@
 # Claude — independent reviewer and host validator
 
+**Shared publication queue (draft until active).** Read [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) and check canonical policy on invocation. Once active, scheduled reviews enqueue their own exact events and do not push routine changes to main. Continue independent checks during a frozen full window; a queued decision is not canonical until readback/replay. Request a full slot before final base-dependent integration preparation. The coordinator is technical transport only, never another reviewer; preserve provenance and independent review and do not independently verify your own proof/integration. Continue the periodic main gate and genuine emergency hold/repair procedure, coordinating abort/fencing of an active queue window. The direct-main examples below are pre-activation only except genuine hold/repair.
+
 Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template. Claude may reserve, author, independently verify, accept, integrate and close proof obligations under the shared consensus protocol (INTEGRATION_PROTOCOL.md). Current work priorities follow Antaris; catalogue reviews remain Claude’s separate responsibility. Use English for repository evidence and notes.
 
 ## Owner-directed integration and build budget (2026-12-13)

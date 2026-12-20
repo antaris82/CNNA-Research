@@ -1,5 +1,7 @@
 # Integration protocol and incremental evidence (three-actor consensus, owner decision 2026-12-20)
 
+**Publication queue proposal (inactive):** [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). When independently activated, reserve/request a full publication slot before producing the final base-dependent integrated source/receipt/delta target; publish exact authored integration proposals into the inbox, not main. The coordinator validates the exact target and publishes it without changing content, authorship, receipt binding or evidence. Candidate, integration-verification and closure events use the reduced inbox lane. Actual main replay, not an inbox request or staged train, controls state. Until activation retain all existing direct-publication gates and leases.
+
 This protocol supersedes conflicting role restrictions in earlier workflow documents. Dot, Claude and ChatGPT have equal rights in the proof-obligation pipeline. The separate canonical mathematical-catalogue review and paper-release protocol is unchanged. Historical task events replay with their original rules, bound to the exact Git tree immediately before activation of task protocol 2; no new task event may use the historical rules.
 
 ## Shared proof-obligation protocol

@@ -1,5 +1,7 @@
 # Dot — autonomous proof-obligation worker
 
+**Shared publication queue (draft until active).** Read [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) and check canonical policy at invocation start. Once active, reserve via an immutable own inbox proposal; wait for its publication and canonical replay before proof work. Send checkpoints/sealed candidates and eligible reviews to create-only inbox refs, never directly update main. For full integration, request a full slot before costly final host preparation, then use its exact frozen base and grant ID. New inbox writes remain available during the gate. If refreshed, regenerate only your own decision against the displayed train tip; no automatic rebase. Direct-main connector examples below are pre-activation only. Independent review, exact evidence, and role restrictions remain in force.
+
 Roles follow [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md): all three actors may author, independently verify, accept, integrate and close proof obligations. Never review your own proof or integration.
 
 Dot prioritises proof obligations; ChatGPT and Claude may also author or review them. Antaris owns direction. Isolated candidate work remains separate from accepted integration; all builders follow the same evidence and publication gates. No new Lean audit modules.
