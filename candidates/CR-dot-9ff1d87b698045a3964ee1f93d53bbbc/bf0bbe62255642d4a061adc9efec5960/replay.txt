@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+DEST="$(cd "$(dirname "$0")" && pwd)"
+E="$(mktemp -d)"
+trap 'rm -rf -- "$E"' EXIT
+cd "$ROOT"
+echo "SOURCE $(git rev-parse HEAD) TREE $(git rev-parse HEAD^{tree})"
+lake env lean --version
+while IFS=$'\t' read -r path expected; do
+    if [[ "$path" == source ]]; then continue; fi
+    printf '%s  %s\n' "$expected" "$path" | sha256sum --check
+done < "$DEST/support.tsv"
+lake build TreeAnalysis.RationalOrder TreeAnalysis.FoundationsClosure LocalStar.NormalFormCompatibility LocalStar.PolyIdentity > "$E/deps.log" 2>&1 || { cat "$E/deps.log"; exit 1; }
+if grep -E '(^|[ :])warning:' "$E/deps.log"; then exit 1; fi
+tail -n1 "$E/deps.log"
+export LEAN_PATH="$E:$(lake env printenv LEAN_PATH)"
+A=candidates/CR-dot-9ff1d87b698045a3964ee1f93d53bbbc/ea6be37edc2d486aae4382ff09cbe8c8/SuccessorFactorSeparation
+B=candidates/CR-dot-9ff1d87b698045a3964ee1f93d53bbbc/0ad003d3549f445180d26f86492a1dc5/SuccessorSquareGap
+mkdir -p "$E/$(dirname "$A")" "$E/$(dirname "$B")"
+lean --root="$ROOT" -o "$E/$A.olean" "$A.lean"
+lean --root="$ROOT" -o "$E/$B.olean" "$B.lean"
+cd "$E"
+for mod in NativeSquareDescent SuccessorProductObstruction; do
+    cp "$DEST/$mod.lean" .
+    lean -o "$mod.olean" "$mod.lean"
+    leanchecker -v "$mod"
+done
+cat > ScanPrivate.lean <<'LEAN'
+import Lean
+import NativeSquareDescent
+import SuccessorProductObstruction
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let m := env.header.moduleNames[idx.toNat]!
+      if m == `NativeSquareDescent || m == `SuccessorProductObstruction then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        out := out.push s!"{m}\t{n}\t{ax.toList}"
+  if out.isEmpty then throwError "No candidate constants"
+  for l in out.qsort (· < ·) do IO.println l
+LEAN
+lean ScanPrivate.lean
+echo REPLAY_PASS
