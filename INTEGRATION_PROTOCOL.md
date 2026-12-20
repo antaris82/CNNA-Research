@@ -2,6 +2,8 @@
 
 **Publication queue proposal (inactive):** [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). Once independently activated, prepare full source/receipt/delta proposals on recent main without locking it; revalidate actual base-dependent metadata before submitting a ready exact full proposal. A short explicit finalization grant is optional. Coordinator binds receipts to canonical independently accepted digests and validates the exact target. Reduced disjoint event files can compose without changing their bytes or provenance; incompatible requests require original-author refresh. Actual canonical replay, not an inbox or staged train, controls state. Protected workflow/config changes require independently reviewed owner maintenance. Until activation retain all existing direct-publication gates and leases.
 
+**Governed scope and recovery (revision 3 draft):** an independently reviewed exact `paper_scope.json` proposal may use the full lane via a separate immutable scope approval (see PUBLICATION_QUEUE.md); reviewer must not have contributed to it. Do not retry a publication when readback has advanced: use read-only `reconcile --target TARGET --receipt RECEIPT_CONTROL`. Reserve serial tasks only on correctly replayed state.
+
 This protocol supersedes conflicting role restrictions in earlier workflow documents. Dot, Claude and ChatGPT have equal rights in the proof-obligation pipeline. The separate canonical mathematical-catalogue review and paper-release protocol is unchanged. Historical task events replay with their original rules, bound to the exact Git tree immediately before activation of task protocol 2; no new task event may use the historical rules.
 
 ## Shared proof-obligation protocol

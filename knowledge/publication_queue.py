@@ -21,6 +21,10 @@ import uuid
 MAIN = "refs/heads/main"
 CONTROL = "refs/heads/publication/control"
 INBOX = "refs/heads/publication/inbox/"
+APPROVALS = "refs/heads/publication/scope-approval/"
+SCOPE = "knowledge/paper_scope.json"
+SCOPE_APPROVAL = ".cnna-scope-approval.json"
+SCOPE_REPORT = ".cnna-scope-review.txt"
 MIRROR = "refs/cnna-publication/mirror/"
 POLICY = "knowledge/publication_queue_policy.json"
 HOLD = "knowledge/PUBLICATION_HOLD.json"
@@ -35,6 +39,7 @@ EVENT = re.compile(r"knowledge/events/(chatgpt|claude|dot)/([0-9a-f]{32})\.json"
 CATALOGUE = re.compile(r"knowledge/catalogue_events/(chatgpt|claude|dot)/([0-9a-f]{32})\.json")
 CLAIM = re.compile(r"candidates/((?:CL-[0-9]+[a-z]?|CR-[a-z]+-[0-9a-f]{32}))/([0-9a-f]{32})/.+")
 REF = re.compile(re.escape(INBOX) + r"(chatgpt|claude|dot)/([0-9a-f]{32})")
+APPROVAL_REF = re.compile(re.escape(APPROVALS) + r"(chatgpt|claude|dot)/([0-9a-f]{32})")
 POLICY_DRAFT = {"schema": 1, "status": "draft"}
 POLICY_ACTIVE = {"schema": 1, "status": "active"}
 
@@ -147,11 +152,11 @@ class Git:
             return self.text(*args, data=(message + "\n").encode())
 
     def remote_refs(self):
-        raw = self.text("ls-remote", "--refs", self.remote, MAIN, CONTROL, INBOX + "*")
+        raw = self.text("ls-remote", "--refs", self.remote, MAIN, CONTROL, INBOX + "*", APPROVALS + "*")
         out = {}
         for line in raw.splitlines():
             oid, ref = line.split("\t")
-            require(SHA.fullmatch(oid) and (ref in {MAIN, CONTROL} or REF.fullmatch(ref)),
+            require(SHA.fullmatch(oid) and (ref in {MAIN, CONTROL} or REF.fullmatch(ref) or APPROVAL_REF.fullmatch(ref)),
                     f"unexpected publication ref {ref}")
             require(ref not in out, "duplicate remote ref")
             out[ref] = oid
@@ -197,22 +202,33 @@ class Git:
         p = self.run("push", "--porcelain", "--atomic", f"--force-with-lease={MAIN}:{base}",
                      f"--force-with-lease={CONTROL}:{old_control}", self.remote,
                      f"{target}:{MAIN}", f"{new_control}:{CONTROL}", check=False)
-        after = self.remote_refs()
-        require(after[MAIN] == target and after.get(CONTROL) == new_control,
-                f"atomic publication not confirmed (push exit {p.returncode}); "
-                "inspect both refs, never retry a stale gate")
+        try:
+            after = self.remote_refs()
+            exact = after[MAIN] == target and after.get(CONTROL) == new_control
+        except (QueueError, OSError):
+            exact = False
+        if not exact:
+            # A later publication/window may already have advanced the refs.
+            # Only read/fetch evidence, never resend this push.
+            try:
+                recovered = reconcile_publication(self, target, new_control)
+                after = recovered["refs"]
+            except (QueueError, OSError, ValueError, KeyError, TypeError) as e:
+                raise QueueError(f"atomic publication not confirmed (push exit {p.returncode}); "
+                                 f"inspect with reconcile --target {target} --receipt {new_control}; "
+                                 f"never retry a stale gate: {e}") from e
         # Git may omit an already-up-to-date ref from the transaction. Readback
         # proves postconditions, not unconditional two-ref advancement.
         reports = [line for line in p.stdout.decode(errors="replace").splitlines()
                    if ":" + MAIN + "\t" in line]
         main_noop = reports[0].startswith("=\t") if len(reports) == 1 and p.returncode == 0 else None
         return {"refs": after, "push_exit": p.returncode, "main_noop": main_noop,
-                "guarantee": "exact_postconditions_only"}
+                "guarantee": "exact_postconditions_only" if exact else "receipt_history_and_main_ancestry"}
 
 
 def valid_request(x, ref, envelope, g):
     keys = {"schema", "actor", "ticket", "kind", "created_utc", "base", "target",
-            "slot", "supersedes", "note"}
+            "slot", "supersedes", "note", "scope_approval"}
     require(isinstance(x, dict) and set(x) == keys and type(x["schema"]) is int and
             x["schema"] == 1, "invalid request schema")
     require(x["actor"] in ACTORS and x["kind"] in KINDS and UID.fullmatch(x["ticket"]),
@@ -234,11 +250,17 @@ def valid_request(x, ref, envelope, g):
     require(g.changes(x["target"], envelope) == [(REQUEST, "000000", "100644", "A")],
             "request envelope must add exactly its metadata file")
     if x["kind"] == "full_intent":
-        require(x["base"] == x["target"], "intent must not contain a proposal")
+        require(x["base"] == x["target"] and x["scope_approval"] is None, "intent must not contain a proposal or approval")
     else:
         require(x["base"] != x["target"] and g.ancestor(x["base"], x["target"]),
                 "proposal must advance exact base")
-        check_proposal(g, x)
+        scope_changed = check_proposal(g, x)
+        a = x["scope_approval"]
+        require((a is not None) == scope_changed, "paper_scope changes require exact independent scope approval (and only those changes)")
+        if a is not None:
+            require(isinstance(a, dict) and set(a) == {"ref", "envelope"} and
+                    isinstance(a["ref"], str) and APPROVAL_REF.fullmatch(a["ref"]), "invalid scope approval reference")
+            g.exact(a["envelope"])
     return x
 
 
@@ -251,7 +273,10 @@ SOURCE_ROOTS = {"Foundation", "GlobalOmega", "Interdisciplinary", "Interfaces",
 DATA_ROOTS = ("knowledge/catalogue_events/", "knowledge/config_migrations/",
               "knowledge/integrations/", "knowledge/reports/", "knowledge/ci_evidence/")
 DATA_SUFFIXES = {".json", ".txt", ".md", ".tsv", ".csv", ".log", ".patch", ".lean"}
-IMPORT_LINE = re.compile(r"import [A-Za-z0-9_.'«»]+(?:\.[A-Za-z0-9_.'«»]+)*")
+NAME = r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*"
+IMPORT_LINE = re.compile(r"import (" + NAME + r")\n")
+MODULE_LINE = re.compile(r"  `(" + NAME + r")(,?)\n")
+EXPORT_HEADER = "def exportProjectModules : Array Name := #[\n"
 
 
 def ordered_subset(old, new):
@@ -259,10 +284,64 @@ def ordered_subset(old, new):
     return all(any(x == y for y in it) for x in old)
 
 
+def export_parts(data):
+    """Parse only the canonical top-level import block and literal module array.
+
+    The remaining program is opaque and must remain byte-identical.
+    """
+    lines = data.decode("utf-8").splitlines(keepends=True)
+    pos = 0
+    imports = []
+    while pos < len(lines) and IMPORT_LINE.fullmatch(lines[pos]):
+        imports.append(IMPORT_LINE.fullmatch(lines[pos]).group(1))
+        pos += 1
+    require(imports and len(imports) == len(set(imports)),
+            "MAINTENANCE_REQUIRED: noncanonical export imports")
+    require(lines.count(EXPORT_HEADER) == 1, "MAINTENANCE_REQUIRED: export module array header")
+    start = lines.index(EXPORT_HEADER)
+    require(start >= pos and "]\n" in lines[start+1:], "MAINTENANCE_REQUIRED: export module array boundary")
+    end = lines.index("]\n", start+1)
+    entries, layout, commas = [], [], []
+    for line in lines[start+1:end]:
+        if line == "\n":
+            layout.append(("blank", line))
+            continue
+        m = MODULE_LINE.fullmatch(line)
+        require(m is not None, "MAINTENANCE_REQUIRED: export module array is not literal names")
+        name, comma = m.groups()
+        entries.append(name)
+        layout.append(("name", name))
+        commas.append(comma == ",")
+    require(entries and len(entries) == len(set(entries)) and all(commas[:-1]),
+            "MAINTENANCE_REQUIRED: duplicated or malformed export module list")
+    return imports, tuple(lines[pos:start+1]), entries, layout, commas, tuple(lines[end:])
+
+
+def additive_export(old, new):
+    ai, am, ae, al, ac, az = export_parts(old)
+    bi, bm, be, bl, bc, bz = export_parts(new)
+    require(am == bm and az == bz and ordered_subset(ai, bi) and ordered_subset(ae, be),
+            "MAINTENANCE_REQUIRED: export program changed or existing entries removed/reordered")
+    # Keep blank lines and every original name in place relative to old entries.
+    # Only new names, new imports and the required former-last comma may differ.
+    old_names = set(ae)
+    require([z for z in bl if z[0] == "blank" or z[1] in old_names] == al,
+            "MAINTENANCE_REQUIRED: export module array layout changed")
+    new_commas = dict(zip(be, bc))
+    for k, was_comma in zip(ae, ac):
+        require(new_commas[k] == was_comma or not was_comma and new_commas[k] and be[-1] != k,
+                "MAINTENANCE_REQUIRED: existing export comma changed unexpectedly")
+    require(set(bi) - set(ai) <= set(be),
+            "MAINTENANCE_REQUIRED: new imports missing from canonical module list")
+
+
 def normal_full_path(g, parent, commit, path, oldmode, newmode, status):
     require(status in {"A", "M"} and newmode == "100644" and oldmode in {"000000", "100644"},
             "normal full lane accepts only regular added/modified data files")
     if EVENT.fullmatch(path):
+        return
+    if path == SCOPE:
+        require(status == "M", "governed scope must modify existing data")
         return
     if path == "lakefile.toml":
         # Permit only additive glob declarations in existing libraries, and
@@ -283,10 +362,7 @@ def normal_full_path(g, parent, commit, path, oldmode, newmode, status):
                     "MAINTENANCE_REQUIRED: only appended library globs allowed")
         return
     if path == "tools/export/ExportDeps_All.lean":
-        old = g.file(parent, path).decode().splitlines()
-        new = g.file(commit, path).decode().splitlines()
-        require(ordered_subset(old, new) and all(IMPORT_LINE.fullmatch(z) for z in new if z not in old),
-                "MAINTENANCE_REQUIRED: export import list must be append-only")
+        additive_export(g.file(parent, path), g.file(commit, path))
         return
     ext = Path(path).suffix
     # Inert data names; no .py, .sh, .so, executable modes or policy files.
@@ -302,12 +378,15 @@ def check_proposal(g, x):
     base, target, actor = x["base"], x["target"], x["actor"]
     commits = g.text("rev-list", "--reverse", f"{base}..{target}").splitlines()
     parent = base
+    scope_changed = False
     for c in commits:
         require(g.parents(c) == [parent], "proposal must be a linear sequence of direct children")
         changes = g.changes(parent, c)
         require(changes, "empty proposal commit")
         for path, oldmode, newmode, status in changes:
-            require(path != REQUEST and path != HOLD, "envelope/hold cannot enter normal train")
+            require(path not in {REQUEST, HOLD, SCOPE_APPROVAL, SCOPE_REPORT}, "envelope/hold cannot enter normal train")
+            if path == SCOPE:
+                scope_changed = True
             m = EVENT.fullmatch(path)
             if path.startswith("knowledge/events/"):
                 require(m and m[1] == actor and status == "A" and newmode == "100644",
@@ -343,17 +422,82 @@ def check_proposal(g, x):
                             "candidate reservation does not match request actor/task")
         parent = c
     require(parent == target, "proposal target mismatch")
+    return scope_changed
 
 
-def make_request(g, actor, kind, base, target, note, slot=None, supersedes=None, push=False):
+def scope_approval_binding(g, refs, x):
+    """Check separately submitted, revision-bound scope-review evidence.
+
+    The shared credential cannot authenticate which AI prepared the artifact.
+    Coordinator/owner must inspect authorship and actual independent findings.
+    """
+    binding = x["scope_approval"]
+    if binding is None:
+        return None
+    ref, env = binding["ref"], binding["envelope"]
+    require(refs.get(ref) == env, "scope approval ref missing or changed")
+    m = APPROVAL_REF.fullmatch(ref)
+    require(m is not None and g.parents(env) == [x["target"]] and
+            g.changes(x["target"], env) == sorted([
+                (SCOPE_APPROVAL, "000000", "100644", "A"),
+                (SCOPE_REPORT, "000000", "100644", "A")]),
+            "scope approval envelope not bound to exact target")
+    a = read_json(g.file(env, SCOPE_APPROVAL), ref)
+    fields = {"schema", "actor", "ticket", "author", "authors", "base", "target",
+              "tree", "decision", "scope_sha256", "report_sha256"}
+    require(isinstance(a, dict) and set(a) == fields and a["schema"] == 1 and
+            (a["actor"], a["ticket"]) == (m[1], m[2]) and a["decision"] == "approved",
+            "invalid scope approval identity or decision")
+    authors = a["authors"]
+    require(isinstance(authors, list) and all(z in ACTORS for z in authors) and
+            authors == sorted(set(authors)) and a["author"] == x["actor"] in authors and
+            a["actor"] not in authors, "scope approval reviewer must be independent of all contributors")
+    require((a["base"], a["target"], a["tree"]) == (x["base"], x["target"], g.tree(x["target"])) and
+            a["scope_sha256"] == sha256(g.file(x["target"], SCOPE)),
+            "scope approval does not bind exact base/target/tree/scope")
+    report = g.file(env, SCOPE_REPORT)
+    require(report.strip() and a["report_sha256"] == sha256(report),
+            "scope approval report missing or digest mismatch")
+    return {"ref": ref, "envelope": env, **a}
+
+
+def approve_scope(g, reviewer, author, base, target, report, coauthors=(), push=False):
+    """Independent reviewer creates evidence, never publishes the proposal."""
+    require(author in ACTORS and reviewer in ACTORS, "invalid scope actors")
+    authors = sorted(set([author, *coauthors]))
+    require(set(authors) <= ACTORS and reviewer not in authors,
+            "scope approval reviewer must be independent of all contributors")
+    g.exact(base); g.exact(target)
+    require(base != target and g.ancestor(base, target), "scope review must match advancing proposal")
+    require(check_proposal(g, {"kind":"full", "actor":author, "base":base, "target":target}),
+            "proposal does not modify governed scope")
+    require(isinstance(report, bytes) and report.strip(), "independent scope review report required")
+    ticket = uuid.uuid4().hex
+    ref = APPROVALS + reviewer + "/" + ticket
+    a = {"schema":1,"actor":reviewer,"ticket":ticket,"author":author,"authors":authors,
+         "base":base,"target":target,"tree":g.tree(target),"decision":"approved",
+         "scope_sha256":sha256(g.file(target,SCOPE)),"report_sha256":sha256(report)}
+    env = g.commit_files(target, {SCOPE_APPROVAL:encode(a),SCOPE_REPORT:report},
+                         "CNNA independent scope approval " + ticket)
+    scope_approval_binding(g, {ref:env}, {"actor":author,"base":base,"target":target,
+                                           "scope_approval":{"ref":ref,"envelope":env}})
+    if push:
+        g.cas(ref,None,env)
+    return {"ref":ref,"envelope":env,"approval":a,"published_to_inbox":push}
+
+
+def make_request(g, actor, kind, base, target, note, slot=None, supersedes=None, push=False, scope_approval=None):
     g.exact(base); g.exact(target)
     require(not g.has(target, REQUEST), "reserved envelope filename already present")
     x = {"schema": 1,"actor": actor,"ticket": uuid.uuid4().hex,"kind": kind,
          "created_utc": utc(),"base": base,"target": target,"slot": slot,
-         "supersedes": supersedes,"note": note}
+         "supersedes": supersedes,"note": note,"scope_approval":scope_approval}
     ref = INBOX + actor + "/" + x["ticket"]
     env = g.commit_files(target, {REQUEST: encode(x)}, "CNNA queue request " + x["ticket"])
+    approval_refs = g.snapshot() if scope_approval is not None else {}
     valid_request(x, ref, env, g)
+    if scope_approval is not None:
+        scope_approval_binding(g, approval_refs, x)
     if push:
         g.cas(ref, None, env)
     return {"ref": ref, "envelope": env, "request": x, "published_to_inbox": push}
@@ -364,6 +508,7 @@ def get_request(g, refs, ref):
     env = refs[ref]
     x = read_json(g.file(env, REQUEST), ref)
     valid_request(x, ref, env, g)
+    scope_approval_binding(g, refs, x)
     return x, env
 
 
@@ -437,23 +582,57 @@ def used_refs(s):
     return out
 
 
+def published_refs(s):
+    out = set()
+    for entry in s["history"]:
+        if entry.get("outcome") == "published":
+            out.update(z["ref"] for z in entry["batch"]["items"])
+            if entry["batch"]["intent"]:
+                out.add(entry["batch"]["intent"]["ref"])
+    return out
+
+
 def replacement_chain(g, refs, s, ref, x):
-    """Only same-actor, same-kind, unconsumed chains are eligible; no cycles."""
+    """Validate each immediate successor edge, including durable retired links.
+
+    An aborted grant remains non-runnable, but the author may explicitly replace
+    it. Published predecessors or active staged work cannot be superseded.
+    """
     seen, chain = {ref}, []
+    current = ref
     retired = {z["ref"]: z for z in s["retired"]}
+    active = set()
+    if s["batch"]:
+        active.update(z["ref"] for z in s["batch"]["items"])
+        if s["batch"]["intent"]:
+            active.add(s["batch"]["intent"]["ref"])
+    published = published_refs(s)
     while x["supersedes"]:
         old = INBOX + x["actor"] + "/" + x["supersedes"]
         require(old not in seen, "replacement cycle")
-        require(old not in used_refs(s) or old in retired and retired[old]["successor"] == ref,
-                "replacement predecessor already consumed by another request")
-        y, env = get_request(g, refs, old)
-        require(y["kind"] == x["kind"], "replacement must preserve request kind")
+        require(old not in active and old not in published,
+                "replacement predecessor already staged or published")
         if old in retired:
-            require(retired[old]["envelope"] == env, "retired request envelope changed")
+            record = retired[old]
+            require(record["successor"] == current,
+                    "replacement predecessor already consumed by another request")
+            # A retired envelope remains reachable through control evidence.
+            require(old not in refs or refs[old] == record["envelope"],
+                    "retired request envelope changed")
+            source_refs = {**refs, old: record["envelope"]}
+            archived = read_json(g.file(record["envelope"], REQUEST), old)
+            approval = archived.get("scope_approval")
+            if approval and approval["ref"] not in source_refs:
+                # Only this permanently retired predecessor may use its archived
+                # evidence; a new/runnable request must have a live approval ref.
+                source_refs[approval["ref"]] = approval["envelope"]
+            y, env = get_request(g, source_refs, old)
         else:
-            chain.append({"ref": old, "envelope": env, "successor": ref})
+            y, env = get_request(g, refs, old)
+            chain.append({"ref": old, "envelope": env, "successor": current})
+        require(y["kind"] == x["kind"], "replacement must preserve request kind")
         seen.add(old)
-        x = y
+        current, x = old, y
     return chain
 
 
@@ -474,7 +653,12 @@ def retire_replaced(g, refs, s, ref, x):
     reject_pending_replacement(g, refs, s, ref)
     chain = replacement_chain(g, refs, s, ref, x)
     s["retired"].extend(chain)
-    return [z["envelope"] for z in chain]
+    retained = [z["envelope"] for z in chain]
+    for z in chain:
+        predecessor = read_json(g.file(z["envelope"], REQUEST), z["ref"])
+        if predecessor["scope_approval"]:
+            retained.append(predecessor["scope_approval"]["envelope"])
+    return retained
 
 
 def event_keys(g, base, target):
@@ -492,12 +676,18 @@ def event_keys(g, base, target):
         for fld in ("previous", "approval", "submission", "claim_id", "worker_previous"):
             if e.get(fld):
                 keys.add(("reference", e[fld]))
+        dependencies = e.get("blocking_dependencies", [])
+        require(isinstance(dependencies, list) and all(isinstance(z, str) and UID.fullmatch(z) for z in dependencies),
+                "NEEDS_REFRESH: malformed blocking_dependencies")
+        keys.update(("reference", z) for z in dependencies)
         if kind in {"change", "followup_change"}:
             require(isinstance(e.get("change_id"), str), "NEEDS_REFRESH: missing task identity")
             keys.add(("task", e["change_id"]))
             # Dot's change events share a global worker_previous chain.
             if e["actor"] == "dot":
                 keys.add(("worker", "dot"))
+            elif e.get("state") == "in_progress":
+                keys.add(("actor-claim", e["actor"]))
         else:
             require(isinstance(e.get("target_id"), str) and isinstance(e.get("target_kind"), str),
                     "NEEDS_REFRESH: missing review identity")
@@ -578,6 +768,8 @@ def begin(g, mode, intent_ref=None):
         if x["kind"] == "full":
             require(x["slot"] is None and x["base"] == refs[MAIN], "ready full proposal must match canonical main")
         retained = retire_replaced(g, refs, s, intent_ref, x) + [env]
+        if x["scope_approval"]:
+            retained.append(x["scope_approval"]["envelope"])
         intent = {"ref": intent_ref, "envelope": env, "actor": x["actor"], "ticket": x["ticket"]}
     s["phase"] = "collecting"
     s["batch"] = {"id": uuid.uuid4().hex,"mode": mode,"base": refs[MAIN],"tip": refs[MAIN],
@@ -654,6 +846,8 @@ def append(g, ref):
         require(x["kind"] == "events", "event train only accepts reduced-tier requests")
     check_published_claims(g, x, b["base"])
     retained = retire_replaced(g, refs, s, ref, x)
+    if x["scope_approval"]:
+        retained.append(x["scope_approval"]["envelope"])
     composed = compose(g, x, b["tip"])
     b["items"].append({"ref": ref, "envelope": env,
                        **{k: x[k] for k in ("actor","kind","base","target")},
@@ -788,6 +982,47 @@ def marker(log, mode, base, target, tree):
     return data
 
 
+def reconcile_publication(g, target, receipt_commit):
+    """Read-only remote reconciliation; verify the exact historical receipt and
+    first-parent control ancestry, not just a matching main commit or a message.
+    """
+    refs = None
+    for _ in range(3):
+        try:
+            refs = g.snapshot()
+            break
+        except (QueueError, OSError):
+            continue
+    require(refs is not None, "unable to obtain stable remote snapshot")
+    g.exact(target); g.exact(receipt_commit)
+    require(CONTROL in refs and g.ancestor(target, refs[MAIN]),
+            "target not reachable from observed canonical main")
+    chain = g.text("rev-list", "--first-parent", refs[CONTROL]).splitlines()
+    require(receipt_commit in chain, "receipt is not on canonical first-parent control history")
+    at = state_at(g, {CONTROL: receipt_commit})
+    parent = g.parents(receipt_commit)
+    require(parent and at["phase"] == "idle" and at["history"],
+            "receipt commit does not complete a publication")
+    prior = state_at(g, {CONTROL: parent[0]})
+    receipt = at["history"][-1]
+    require(receipt.get("outcome") == "published" and receipt["batch"]["tip"] == target and
+            prior["phase"] == "sealed" and prior["batch"] == receipt["batch"] and
+            at["history"] == prior["history"] + [receipt] and
+            at["generation"] == prior["generation"] + 1,
+            "receipt does not bind the exact sealed batch/target")
+    batch = receipt["batch"]
+    log = g.file(receipt_commit, f"gates/{batch['id']}.log")
+    require(sha256(log) == receipt["gate_log_sha256"] and
+            marker(log, batch["mode"], batch["base"], target, g.tree(target)) == receipt["gate"],
+            "historical receipt gate evidence mismatch")
+    now = state_at(g, {CONTROL: refs[CONTROL]})
+    require(sum(entry == receipt for entry in now["history"]) == 1,
+            "current control does not preserve exact publication receipt")
+    return {"target": target, "receipt": receipt_commit, "batch": batch["id"],
+            "refs": {MAIN: refs[MAIN], CONTROL: refs[CONTROL]},
+            "guarantee": "receipt_history_and_main_ancestry"}
+
+
 def acceptance_bindings(g, b):
     """Bind new integration receipts to currently accepted canonical claims.
     The trusted base replay, not an author's note or target event, is decisive.
@@ -880,6 +1115,12 @@ def publish(g, log_path, review_note):
     log_path = Path(log_path).resolve()
     require(not log_path.is_relative_to(g.path), "gate log must be outside publisher checkout")
     approvals = acceptance_bindings(g, b) if b["mode"] == "full" else []
+    governed_bindings = []
+    for item in b["items"]:
+        x, _ = get_request(g, refs, item["ref"])
+        binding = scope_approval_binding(g, refs, x)
+        if binding:
+            governed_bindings.append(binding)
     data = run_gate(g, b, log_path)
     log = Path(log_path).resolve().read_bytes()
     # Gate identity is rechecked on exact bytes that are retained in the receipt commit.
@@ -893,7 +1134,7 @@ def publish(g, log_path, review_note):
             "control or main moved while gate was running; do not publish")
     validate_frozen(g, fresh, s, "sealed")
     receipt = {"outcome": "published", "batch": b, "gate": data, "gate_log_sha256": sha256(log),
-               "acceptance_bindings": approvals, "review_note": review_note, "transport_guarantee": "exact_postconditions_only", "utc": utc()}
+               "acceptance_bindings": approvals, "governed_data_bindings": governed_bindings, "review_note": review_note, "transport_guarantee": "exact_postconditions_only", "utc": utc()}
     s["history"].append(receipt)
     s["phase"], s["batch"] = "idle", None
     new_ctl = advance(g, refs, s, "publish validated window",
@@ -1006,6 +1247,14 @@ def parser():
     a.add_argument("--base", required=True); a.add_argument("--target", required=True)
     a.add_argument("--note", required=True); a.add_argument("--slot")
     a.add_argument("--supersedes"); a.add_argument("--push", action="store_true")
+    a.add_argument("--scope-approval", help="exact published scope-approval ref")
+    a.add_argument("--scope-envelope", help="exact approval envelope commit")
+    a = sub.add_parser("approve-scope", help="independent reviewer submits exact governed-data review")
+    a.add_argument("--reviewer", choices=sorted(ACTORS), required=True)
+    a.add_argument("--author", choices=sorted(ACTORS), required=True)
+    a.add_argument("--coauthor", choices=sorted(ACTORS), action="append", default=[])
+    a.add_argument("--base", required=True); a.add_argument("--target", required=True)
+    a.add_argument("--report", required=True); a.add_argument("--push", action="store_true")
     sub.add_parser("status")
     a = sub.add_parser("begin"); a.add_argument("--mode", required=True, choices=sorted(MODES)); a.add_argument("--intent")
     a = sub.add_parser("append"); a.add_argument("ref")
@@ -1016,6 +1265,7 @@ def parser():
     a = sub.add_parser("check-maintenance"); a.add_argument("--manifest", required=True)
     a = sub.add_parser("abort"); a.add_argument("--reason", required=True)
     a = sub.add_parser("publish"); a.add_argument("--log", required=True); a.add_argument("--review-note", required=True)
+    a = sub.add_parser("reconcile"); a.add_argument("--target", required=True); a.add_argument("--receipt", required=True)
     return p
 
 
@@ -1024,8 +1274,13 @@ def main():
     a = parser().parse_args()
     g = Git(a.repo, a.remote)
     if a.cmd == "request":
+        require(bool(a.scope_approval) == bool(a.scope_envelope), "scope approval requires ref and exact envelope")
+        approval = {"ref":a.scope_approval,"envelope":a.scope_envelope} if a.scope_approval else None
         result = make_request(g, a.actor, a.kind, a.base, a.target, a.note,
-                              a.slot, a.supersedes, a.push)
+                              a.slot, a.supersedes, a.push, approval)
+    elif a.cmd == "approve-scope":
+        result = approve_scope(g, a.reviewer, a.author, a.base, a.target,
+                               Path(a.report).read_bytes(), a.coauthor, a.push)
     elif a.cmd == "status": result = status(g)
     elif a.cmd == "begin": result = begin(g, a.mode, a.intent)
     elif a.cmd == "append": result = append(g, a.ref)
@@ -1036,6 +1291,7 @@ def main():
     elif a.cmd == "check-maintenance": result = check_maintenance(g, a.manifest)
     elif a.cmd == "abort": result = abort(g, a.reason)
     elif a.cmd == "publish": result = publish(g, a.log, a.review_note)
+    elif a.cmd == "reconcile": result = reconcile_publication(g, a.target, a.receipt)
     else: raise QueueError("unknown command")
     print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
 

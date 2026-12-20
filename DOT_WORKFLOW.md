@@ -2,6 +2,8 @@
 
 **Shared publication queue (draft until active).** Read [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) and check canonical policy on invocation. Once activated reserve via own immutable inbox proposal; wait for canonical publication before proof work. Enqueue checkpoints, sealed candidates and review events, never routine direct main pushes. Prepare full build/export/evidence before a publication window and submit complete exact full proposals. Short explicit finalization grants are optional. Disjoint pure event additions can compose byte-for-byte; refresh own conflicting requests. Protected workflow/config changes require independently reviewed owner maintenance. Exact evidence, independent review and role restrictions remain in force. Direct-main examples below are pre-activation except coordinated maintenance/hold.
 
+**Governed scope and recovery (revision 3 draft):** an independently reviewed exact `paper_scope.json` proposal may use the full lane via a separate immutable scope approval (see PUBLICATION_QUEUE.md); reviewer must not have contributed to it. Do not retry a publication when readback has advanced: use read-only `reconcile --target TARGET --receipt RECEIPT_CONTROL`. Reserve serial tasks only on correctly replayed state.
+
 Roles follow [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md): all three actors may author, independently verify, accept, integrate and close proof obligations. Never review your own proof or integration.
 
 Dot prioritises proof obligations; ChatGPT and Claude may also author or review them. Antaris owns direction. Isolated candidate work remains separate from accepted integration; all builders follow the same evidence and publication gates. No new Lean audit modules.

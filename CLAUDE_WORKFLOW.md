@@ -2,6 +2,8 @@
 
 **Shared publication queue (draft until active).** Read [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) and check canonical policy on invocation. At coordinated activation update scheduled review prompts: enqueue own exact events, never routine direct main pushes. Independent checks continue during a gate; queued decisions are not canonical. Prepare full proposals before the slot; only final metadata may use a short explicit grant. The coordinator can compose disjoint pure event additions but may not alter them. Preserve independent proof/receipt review and provenance. Protected workflow changes need independently reviewed owner maintenance; use the pause fence for maintenance/hold. Direct-main examples below are pre-activation or owner-coordinated emergency/maintenance only.
 
+**Governed scope and recovery (revision 3 draft):** an independently reviewed exact `paper_scope.json` proposal may use the full lane via a separate immutable scope approval (see PUBLICATION_QUEUE.md); reviewer must not have contributed to it. Do not retry a publication when readback has advanced: use read-only `reconcile --target TARGET --receipt RECEIPT_CONTROL`. Reserve serial tasks only on correctly replayed state.
+
 Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template. Claude may reserve, author, independently verify, accept, integrate and close proof obligations under the shared consensus protocol (INTEGRATION_PROTOCOL.md). Current work priorities follow Antaris; catalogue reviews remain Claude’s separate responsibility. Use English for repository evidence and notes.
 
 ## Owner-directed integration and build budget (2026-12-13)

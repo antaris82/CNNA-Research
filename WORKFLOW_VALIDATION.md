@@ -2,6 +2,8 @@
 
 **Publication queue proposal — inactive until independently reviewed owner activation.** See [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). Once active, existing validators judge the exact sealed train; normal full submissions cannot change the gate or its policy. Pure disjoint event additions may compose without changing bytes/identity; conflicts go back to authors. Full integrations prepare before requesting a slot. One designated coordinator attempts authenticated atomic dual-ref push; exact readback proves postconditions, not unconditional two-ref advancement. Protected changes use owner-paused independently reviewed maintenance with exact manifest. Direct-main routine instructions below are pre-activation only. No stale evidence, no self-review. Genuine hold/repair stays distinct.
 
+**Governed scope and recovery (revision 3 draft):** an independently reviewed exact `paper_scope.json` proposal may use the full lane via a separate immutable scope approval (see PUBLICATION_QUEUE.md); reviewer must not have contributed to it. Do not retry a publication when readback has advanced: use read-only `reconcile --target TARGET --receipt RECEIPT_CONTROL`. Reserve serial tasks only on correctly replayed state.
+
 These rules supplement all three actor workflows. No new Lean audit modules are introduced. GitHub Pages and public data publication are deferred.
 
 ## Independent axes of status

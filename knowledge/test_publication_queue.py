@@ -490,11 +490,11 @@ if sys.argv[1]=='rebuild':
 
     def test_only_additive_lakefile_and_export_imports(self):
         lake=b'name="fixture"\ndefaultTargets=["A"]\n[[lean_lib]]\nname="A"\nglobs=["A"]\n'
-        export=b"import A\n"
+        export=b"import A\n\nopen Lean Meta Elab Command\n\ndef exportProjectModules : Array Name := #[\n  `A\n]\n\ndef unchanged := 1\n"
         self.baseline_update({"lakefile.toml":lake,"tools/export/ExportDeps_All.lean":export})
         good=self.g.commit_files(self.base,
             {"lakefile.toml":lake.replace(b'globs=["A"]',b'globs=["A","A.B"]'),
-             "tools/export/ExportDeps_All.lean":b"import A\nimport B\n"},"fixture")
+             "tools/export/ExportDeps_All.lean":export.replace(b"import A\n",b"import A\nimport B\n").replace(b"  `A\n",b"  `A,\n  `B\n")},"fixture")
         self.request(self.g,"dot","full",self.base,good)
         for path,data in (("lakefile.toml",lake.replace(b'name="fixture"',b'name="new"')),
                           ("tools/export/ExportDeps_All.lean",b"import A\n#eval IO.println 1\n")):
@@ -546,6 +546,179 @@ if sys.argv[1]=='rebuild':
             q.abort(self.g,"old grant expired",expected_control=control)
         self.assertEqual(self.ctl(),new)
         self.assertEqual(q.status(self.g)["state"]["phase"],"collecting")
+
+    def test_replacement_chain_survives_aborted_reduced_batch_and_further_replacements(self):
+        a,_=self.event(self.g,"claude",self.base,change_id="CL-1")
+        old=self.request(self.g,"claude","events",self.base,a)
+        b,_=self.event(self.g,"claude",self.base,change_id="CL-2")
+        successor=self.request(self.g,"claude","events",self.base,b,supersedes=old["request"]["ticket"])
+        q.begin(self.g,"events");q.append(self.g,successor["ref"]);q.abort(self.g,"fixture")
+        c,_=self.event(self.g,"claude",self.base,change_id="CL-3")
+        newest=self.request(self.g,"claude","events",self.base,c,supersedes=successor["request"]["ticket"])
+        pending={z["ref"]:z["status"] for z in q.status(self.h)["pending"]}
+        self.assertNotIn(old["ref"],pending)
+        self.assertEqual(pending[successor["ref"]],"superseded_pending_audit")
+        self.assertEqual(pending[newest["ref"]],"eligible")
+        q.collect(self.g,seal_when_ready=True);q.abort(self.g,"fixture retry")
+        d,_=self.event(self.g,"claude",self.base,change_id="CL-4")
+        final=self.request(self.g,"claude","events",self.base,d,supersedes=newest["request"]["ticket"])
+        q.collect(self.g,seal_when_ready=True)
+        self.assertEqual(q.publish(self.g,self.root/"replacement-chain.log","fixture")["main"],d)
+        s=q.status(self.h)
+        self.assertEqual({z["ref"]:z["successor"] for z in s["state"]["retired"]},
+                         {old["ref"]:successor["ref"],successor["ref"]:newest["ref"],newest["ref"]:final["ref"]})
+        self.assertFalse(s["pending"])
+
+    def test_chain_admitted_at_once_then_replaced_after_abort(self):
+        tickets=[]
+        for i in range(3):
+            target,_=self.event(self.g,"chatgpt",self.base,change_id="CL-"+str(i+1))
+            tickets.append(self.request(self.g,"chatgpt","events",self.base,target,
+                                        supersedes=tickets[-1]["request"]["ticket"] if tickets else None))
+        q.collect(self.g,seal_when_ready=True);q.abort(self.g,"fixture")
+        target,_=self.event(self.g,"chatgpt",self.base,change_id="CL-4")
+        final=self.request(self.g,"chatgpt","events",self.base,target,supersedes=tickets[-1]["request"]["ticket"])
+        self.assertEqual(next(z for z in q.status(self.h)["pending"] if z["ref"]==final["ref"])["status"],"eligible")
+        q.collect(self.g,seal_when_ready=True)
+        self.assertEqual(q.publish(self.g,self.root/"multi-chain.log","fixture")["main"],target)
+
+    def test_aborted_full_intent_can_be_explicitly_replaced_but_not_reopened(self):
+        b,old=self.full()
+        q.abort(self.g,"fixture")
+        new=self.request(self.g,"dot","full_intent",self.base,self.base,supersedes=old["request"]["ticket"])
+        self.assertEqual(q.begin(self.g,"full",new["ref"])["batch"]["intent"]["ref"],new["ref"])
+        q.abort(self.g,"fixture")
+        with self.assertRaisesRegex(q.QueueError,"consumed"):
+            q.begin(self.g,"full",old["ref"])
+
+    def test_published_predecessor_cannot_be_replaced(self):
+        target,old=self.prep_events()
+        q.publish(self.g,self.root/"published.log","fixture")
+        newtarget,_=self.event(self.g,"chatgpt",target,change_id="CL-2")
+        new=self.request(self.g,"chatgpt","events",target,newtarget,supersedes=old["request"]["ticket"])
+        self.assertEqual(next(z for z in q.status(self.g)["pending"] if z["ref"]==new["ref"])["status"],"invalid")
+
+    def test_serial_actor_claims_and_blocking_dependency_keys(self):
+        a,_=self.event(self.g,"claude",self.base,change_id="CL-1")
+        b,_=self.event(self.h,"claude",self.base,change_id="CL-2")
+        ar=self.request(self.g,"claude","events",self.base,a)
+        br=self.request(self.h,"claude","events",self.base,b)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"])
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.append(self.g,br["ref"])
+        q.abort(self.g,"fixture")
+        dep=uuid.uuid4().hex
+        c,_=self.event(self.g,"claude",self.base,change_id="CL-3",state="verified",blocking_dependencies=[dep])
+        d,_=self.event(self.h,"chatgpt",self.base,change_id="CL-4",state="verified",blocking_dependencies=[dep])
+        self.request(self.g,"claude","events",self.base,c)
+        self.request(self.h,"chatgpt","events",self.base,d)
+        self.g.snapshot()
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"base":self.base,"target":d,"kind":"events"},c)
+
+    def test_export_module_list_additions_and_negative_controls(self):
+        old=b"import A\nimport Lean\n-- keep\n\nopen Lean Meta Elab Command\n\ndef exportProjectModules : Array Name := #[\n  `A,\n\n  `Transitive.B\n]\n\ndef unchanged := 1\n"
+        new=old.replace(b"import Lean\n",b"import Lean\nimport C\n").replace(b"  `Transitive.B\n",b"  `Transitive.B,\n  `C\n")
+        q.additive_export(old,new)
+        for bad in (new.replace(b"def unchanged := 1",b"def unchanged := 2"),
+                    new.replace(b"  `A,\n",b"  `D,\n"),
+                    new.replace(b"  `Transitive.B,",b"  `Transitive.B"),
+                    new.replace(b"  `C\n",b"  `C,\n  `C\n"),
+                    new.replace(b"import C\n",b"import Unknown\n"),
+                    new.replace(b"  `C\n",b"  maliciousExpression\n"),
+                    new.replace(b"-- keep",b"-- changed"),
+                    new.replace(b"  `A,\n\n  `Transitive.B,",b"  `Transitive.B,\n\n  `A,")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(q.QueueError,"MAINTENANCE_REQUIRED"):
+                    q.additive_export(old,bad)
+
+    def test_scope_approval_exact_independence_and_retention(self):
+        self.baseline_update({q.SCOPE:b'{"records":{}}\n'})
+        target=self.g.commit_files(self.base,{q.SCOPE:b'{"records":{"P144":{}}}\n'},"scope fixture")
+        with self.assertRaisesRegex(q.QueueError,"require exact independent scope approval"):
+            self.request(self.g,"chatgpt","full",self.base,target)
+        for reviewer,coauthors in (("chatgpt",()),("claude",("claude",))):
+            with self.assertRaisesRegex(q.QueueError,"independent"):
+                q.approve_scope(self.g,reviewer,"chatgpt",self.base,target,b"fixture",coauthors)
+        review=q.approve_scope(self.g,"claude","chatgpt",self.base,target,b"fixture independent review",push=True)
+        binding={k:review[k] for k in ("ref","envelope")}
+        other=self.g.commit_files(self.base,{q.SCOPE:b'{"records":{"P145":{}}}\n'},"different scope")
+        with self.assertRaisesRegex(q.QueueError,"exact target"):
+            q.make_request(self.g,"chatgpt","full",self.base,other,"fixture",scope_approval=binding)
+        req=q.make_request(self.g,"chatgpt","full",self.base,target,"fixture",push=True,scope_approval=binding)
+        q.begin(self.h,"full",req["ref"]);q.seal(self.h)
+        result=q.publish(self.h,self.root/"scope.log","fixture")
+        self.assertEqual(result["main"],target)
+        state=q.status(self.g)["state"]
+        self.assertEqual(state["history"][-1]["governed_data_bindings"][0]["envelope"],review["envelope"])
+        self.assertTrue(self.g.ancestor(review["envelope"],self.ctl()))
+
+    def test_approval_disappears_before_publish(self):
+        self.baseline_update({q.SCOPE:b"{}"})
+        target=self.g.commit_files(self.base,{q.SCOPE:b'{"x":1}'},"scope fixture")
+        review=q.approve_scope(self.g,"dot","claude",self.base,target,b"fixture",push=True)
+        binding={k:review[k] for k in ("ref","envelope")}
+        req=q.make_request(self.g,"claude","full",self.base,target,"fixture",push=True,scope_approval=binding)
+        q.begin(self.g,"full",req["ref"]);q.seal(self.g)
+        git(self.remote,"update-ref","-d",review["ref"],review["envelope"])
+        with self.assertRaisesRegex(q.QueueError,"scope approval ref missing"):
+            q.publish(self.g,self.root/"missing-scope.log","fixture")
+        self.assertEqual(self.main(),self.base)
+
+    def test_reconcile_after_next_window_opens_or_main_advances(self):
+        target,_=self.prep_events()
+        original=self.g.run
+        pushed=0
+        def race(*args, **kw):
+            nonlocal pushed
+            r=original(*args,**kw)
+            if args[:2]==("push","--porcelain"):
+                pushed+=1
+                self.assertEqual(r.returncode,0)
+                q.begin(self.h,"events")
+            return r
+        with mock.patch.object(self.g,"run",side_effect=race):
+            out=q.publish(self.g,self.root/"race.log","fixture")
+        self.assertEqual(pushed,1)
+        self.assertEqual(out["transport"]["guarantee"],"receipt_history_and_main_ancestry")
+        self.assertNotEqual(self.ctl(),out["control"])
+        self.assertEqual(q.reconcile_publication(self.h,target,out["control"])["batch"],out["batch"])
+        nexttarget,_=self.event(self.h,"claude",target,change_id="CL-2")
+        req=self.request(self.h,"claude","events",target,nexttarget)
+        q.append(self.h,req["ref"]);q.seal(self.h)
+        q.publish(self.h,self.root/"next.log","fixture")
+        self.assertEqual(q.reconcile_publication(self.g,target,out["control"])["refs"][q.MAIN],nexttarget)
+        fake=self.g.commit_files(out["control"],{"fake.txt":b"x"},"not published")
+        with self.assertRaisesRegex(q.QueueError,"not on canonical first-parent"):
+            q.reconcile_publication(self.g,target,fake)
+        with self.assertRaisesRegex(q.QueueError,"exact sealed batch"):
+            q.reconcile_publication(self.g,nexttarget,out["control"])
+
+    def test_scope_approval_cannot_authorize_workflow_code(self):
+        self.baseline_update({q.SCOPE:b"{}"})
+        target=self.g.commit_files(self.base,{q.SCOPE:b'{"x":1}',"knowledge/validate_publication.py":b"malicious"},"scope plus code")
+        with self.assertRaisesRegex(q.QueueError,"MAINTENANCE_REQUIRED"):
+            q.approve_scope(self.g,"claude","chatgpt",self.base,target,b"fixture",push=True)
+
+    def test_retired_scope_approval_is_recoverable_without_live_ref(self):
+        self.baseline_update({q.SCOPE:b"{}"})
+        requests=[];reviews=[]
+        for i in range(3):
+            target=self.g.commit_files(self.base,{q.SCOPE:q.encode({"x":i+1})},"scope fixture")
+            review=q.approve_scope(self.g,"claude","chatgpt",self.base,target,b"fixture",push=True)
+            reviews.append(review)
+            req=q.make_request(self.g,"chatgpt","full",self.base,target,"fixture",push=True,
+                               scope_approval={k:review[k] for k in ("ref","envelope")},
+                               supersedes=requests[-1]["request"]["ticket"] if requests else None)
+            requests.append(req)
+            if i==1:
+                q.begin(self.g,"full",req["ref"]);q.abort(self.g,"fixture")
+                # Retired predecessor's approval is reachable from control,
+                # independent of its now-deleted live ref.
+                self.assertTrue(self.g.ancestor(reviews[0]["envelope"],self.ctl()))
+                git(self.remote,"update-ref","-d",reviews[0]["ref"],reviews[0]["envelope"])
+        q.collect(self.g,seal_when_ready=True)
+        self.assertEqual(q.publish(self.g,self.root/"archived-scope.log","fixture")["main"],target)
 
     def test_duplicate_json_and_missing_final_marker(self):
         with self.assertRaisesRegex(q.QueueError,"duplicate JSON key"):
