@@ -1,0 +1,58 @@
+# What contact order, marked holonomy and two circular channels can determine
+
+## Statement and scope
+
+CR-chatgpt-bb48f6c0df6341458ceeb12d5ab2407f. Claim c4ea080e2dee49f49aa2028ee540bace. Native Lean 4.35.0. Source base bc76d557b8712f40cb583aa842b43e378c1d4d05. The authorized reservation was published in ad90f17afd90677b112f99e500004227ed882f2c. See [the German derivation](README.md) for formulas.
+
+Test every native pin, every admissible ordered pair of CL-104 ports and any fixed finite parameter b. A and B here denote two full forward rounds, one for each order. The common bank, arm labels, empty contact slots and missing inlet signals are explicit. The strongest initial-state and spectral claims use the unit bank U. Time is the discrete iteration count. All complex coordinates are explicit pairs of TreeR QStar values. A test phase in the unit circle is an argument of a generating function. No physical time scale, preferred Fourier convention, positive-frequency projection, particle normalization, material Hamiltonian or choice of detector response is inferred.
+
+## Reuse and dependencies
+
+The replayed source inventory includes CL-100, CL-104, CL-160, CL-178, CL-218, the transverse records C2.12:291 and C2.12:296, the parent CR-chatgpt-270e0dabaf3343189b965a90434166f6 and its other children. CL-178 tests a different prescribed uptake/return splice. The CL-160 return undoes the first lateral displacement. PairedRadiation.out_stream and ContactRank's same_state_gap distinguish it from the two forward contacts. Their SwitchArea switched_bank comparison gave opposite two-sample areas for prescribed changes. This work asks which changes can come from one step, which can be inferred, and what the entire frequency response and actual marked holonomy imply.
+
+The 29 exact files in support.tsv comprise 16 earlier drafts including the corrected CL-160 chain and all 13 modules of the parent (claim 4034d43f3c97473cbc93f18fcad5e4ae, submitted in 746e5dcb75246dd806e2fe8402e81487dd7299a0). Integrated anchors include Phase3_0213.CL100Selection.c100_no_fixed_selector (in LocalStar.Rootless), ff_joint_swap_pair, ff_foil_fixed_symmetry_orbit, CL-218 contrast modes, G636 based paths, G637 rotation coordinates, G656 r176Marked_holonomy_rotation and ConsolidatedRun2.B04MarkedHolonomy. In particular run2B04_holonomies_commute_on_members applies only on the common marked plane. The DtN comparison ff_dtn_order_retained_by_history already distinguishes different intermediate histories with the same final response. It does not choose between them.
+
+## Derivation and countercheck
+
+**Proof authors are ChatGPT and Dot.** ChatGPT authored all fifteen additions and the parent modules. Dot's ArmVacuumDraft.lean and TransportVacuumDraft.lean are unchanged substantive dependencies via the O6 seam. See the first two hashes of support.tsv, 99870cdfeba4de01b21923904fa01d4a37988678, knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/DURATION.md line 17 and O6.md section 5. The remaining support files follow the parent REPORT.md, including the corrected CL-160 attempt 4e7093fd688142d78a3ae445c3448210. No scientific approval by either contributor is requested. The independent reviewer must check the actual sources and evidence.
+
+| File | Principal declarations and limits |
+|---|---|
+| IntrinsicOrder | exchange_whole, no_total_order, no_first_contact, scaled_bank. The isometric reflection swaps the first free modes, fixes the bank and exchanges distinct complete first images. Equivariance forbids choosing one of them at the fixed point. The reflection is not claimed to be a global automorphism of the genesis. |
+| MarkArity | two_axes_iff, distinct_markings. Spanning plus jointly surjective readings hold exactly for the ternary visible star. Four distinct children already give inequivalent marked contrast planes. The star width is not the number of paired leads. |
+| EmissionBalance | snapshot, insensitive, recover, stock_limit, window_limit. Every order word gives the same bank and total outgoing budget. Resolved arm energies recover each past bit at every later delay under strict initial excitation. |
+| FeedbackLaw | weaker_iff, stronger_iff, unique, alternating_recurrence, detect, no_same_sign. The time-independent partial rules are deterministic on the post-emission orbit and disagree there. They are undefined at the initial tie. Successive nonzero areas in adjacent comparisons have opposite signs for every binary word. |
+| OrbitRigidity | defect, order_unique, common_iff. The mixed pairing loses the square of the amplitude contrast times the later bank coordinate. Compare every step with step zero. A single pairing-preserving map reproduces the full orbit exactly iff the word is constant. No linearity assumption is needed. |
+| EndpointTransport, DirectionWalk | closed_iff, no_closed_loop_realization, acts, is_turn, increment, endpoint_transport. The unique rotations between the two emission directions telescope on any finite word. True marked holonomy can move the base vector. |
+| ContactCharacters | imbalance, neither_pure, disjoint, no_fixed_holonomies. Signed imbalance of the unnormalized circular coordinates equals four times the temporal determinant. Two fixed closed loops on one marked plane cannot encode the AB/BA difference by the same final readout. |
+| LoopCharacters | channels_restore, intertwines, distinguished_characters, no_mixed_common_eigen. Three open paths and a common return produce two actual loops distinguishing the conjugate characters jointly at every marking. No continuity or density is required. |
+| ScreenSpin | little_decomposition, shear_kernel, frameChange_cocycle, closed_choice_positive, closed_choice_negative. The stabilizer fixes the reference null vector exactly. Its oriented screen action is a rotation. Null shears are precisely the kernel. A frame reflection can reverse the phase. |
+| LoopScreenBridge | marked_inverse, frame_pair, marked_separation, every_direction. A chosen marked frame maps isometrically onto a screen. Explicit Lorentz maps realize the marked action with arbitrary shear. This is a comparison, without a derived relation between physical paths and null momentum. |
+| WeightedPair, PairSpectrum, FullSpectrum | channels_transform, factor, denominator inversion in convergent_inverse, every_frequency, all_prefixes, no_pure_spectrum. For the two verified feedback rules, consecutive blocks have an exact geometric factor. The two numerator terms have unequal norms, the tail tends to zero and the even and odd partial sums agree in the limit. Each circular component is nonzero for every unit phase. This is not a theorem about all possible contact histories or filtered positive-frequency states. |
+| MaterialTest | gap, inferred, conditional_budget, unresolved_order. The single-collision energy equation and a common calibration are assumptions. The loss exceeds the kinetic energy of the escaping secondary when the barrier is positive and the signed binding energy nonpositive. Both orders pass the same budget test. |
+
+A second calculation in controls.py uses exact rational arithmetic on the two scalar contacts, with amplitudes divided by beta and the actual beta squared restored for energies. It covers nine widths, every seven-round word, two feedback choices, both hands, both starting orders, rational test phases and the missing stereographic point. It checks bank loss, overlap defect, orientation, rotation products and finite sums. It supplies regression evidence only. No detector data were fitted.
+
+## Primary sources
+
+- P. Caban and J. Rembieliński, [Photon polarization and Wigner's little group](https://arxiv.org/pdf/quant-ph/0304120), Phys. Rev. A 68, 042107 (2003), section on one-photon states, especially the induced representation and Eq. (45). The physical construction uses momentum eigenstates, the Poincaré action and the two helicities. Our result concerns the algebraic rotation weights and a chosen screen comparison.
+- [Jakito, Einsteins Kisten, 20 December 2026 at 15:30](https://www.physikerboard.de/topic,71596,200,-einsteins-kisten.html), last post on page 6 when read. The proposed process distinguishes the scattered primary and emitted secondary from the electron and hole created in a decay. Coincidence alone does not demonstrate entanglement.
+- W. S. M. Werner et al., [Role of surface and bulk plasmon decay in secondary electron emission](https://doi.org/10.1103/PhysRevB.78.233403), Phys. Rev. B 78, 233403 (2008). The [author abstract](https://iris.uniroma3.it/handle/11590/121921) reports the dominant single-pair channel for 100 eV incidence on Al(100). Only the abstract was used for this claim.
+- W. S. M. Werner et al., [Energy Dissipation of Fast Electrons in Polymethylmethacrylate](https://doi.org/10.1103/PhysRevLett.132.186203), Phys. Rev. Lett. 132, 186203 (2024). [Supplement II, Eqs. (1) and (2)](https://journals.aps.org/prl/supplemental/10.1103/PhysRevLett.132.186203/suppshort.pdf#page=2) give the signed binding energy convention and surface barrier. The equations were checked in the indexed supplement text. PMMA and Al are different experiments. No identification of either with the forum author's apparatus is made.
+
+## Implementation and build evidence
+
+Run python3 replay.py /path/to/clean-base /path/to/new-output with Lean 4.35.0 on PATH and the exact claim base. The first setup used a link at the Lake directory itself and stopped at the clean-tree check. A clean checkout with a real ignored Lake directory and a shared native build cache passed. The isolated temporary directory for the 44 research files was fresh. The replay verifies every support hash, requests the targeted Lake imports, compiles each file with warnings as errors, runs leanchecker on each module and traverses the actual declaration environment for prohibited axioms. See build.log and axioms.log for commands, results and the exact public endpoint list. 1,176 targeted Lake jobs, 44 successful module replays, 3,115 declarations including dependencies and 254 public theorems from the 15 additions. Only propext and Quot.sound appeared. Run python3 controls.py for the separate exact checks in controls.log. This is an isolated pass. Full production integration and external scientific review remain outstanding.
+
+## Result and remaining obligations
+
+The exact two-order source problem has conditional impossibility results and positive feedback witnesses. Neither a unique initial order, a physical selection of arity, a canonical screen frame nor photon quantization is claimed. New nonblocking extensions address strictly broader systems.
+
+- CR-chatgpt-5901637b8ed94da7a1434711531bd455 covers a larger memory carrier, recovery of the missing overlaps, actual marked history and a positive-frequency sector.
+- CR-chatgpt-c4412bc1aa1b4cd890bc40981ff56694 covers measurable material, coincidence and detector laws.
+
+Reuse CR-chatgpt-d885a546ed604ed0be1469024fc4caec for global Lorentz compatibility and CR-chatgpt-0b25114c288743cb8e069f09fec94356 for physical wavelets, helicity, quantization and QED. None is discharged by this isolated comparison.
+
+## Integration and paper placement
+
+Paper H owns ordering, holonomy, screen and carrier constraints. Paper E owns the local energy and memory comparison. Paper G should reference the character and spectral tests with their restrictions. Integrate the parent and support files only once after independent review and accepted dependency resolution. Update the import registry, declaration anchors and source-bound catalogue through the current full procedure. No production imports, release records or protected workflow files change here.
