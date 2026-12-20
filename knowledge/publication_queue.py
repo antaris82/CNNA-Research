@@ -696,6 +696,13 @@ def sealed_manifest(g, commit, directory, task, claim, digest):
     return m
 
 
+def reservation_order(e):
+    return (e.get("type") == "change" and e.get("state") == "in_progress"
+            and e.get("task_protocol") == 2 and e.get("actor") in {"claude", "chatgpt"}
+            and isinstance(e.get("base_commit"), str) and SHA.fullmatch(e["base_commit"])
+            and isinstance(e.get("claim_baseline"), str) and re.fullmatch(r"[0-9a-f]{64}", e["claim_baseline"]))
+
+
 def range_footprint(g, base, target, allow_new_sealed_candidates=False):
     """Inspect every direct-child delta, not just the net diff of a range.
 
@@ -741,11 +748,11 @@ def range_footprint(g, base, target, allow_new_sealed_candidates=False):
             for fld in ("previous", "approval", "submission", "claim_id", "worker_previous"):
                 if e.get(fld):
                     require(isinstance(e[fld], str), "NEEDS_REFRESH: malformed event reference")
-                    keys.add(("reference", e[fld]))
+                    keys.add(("previous" if fld == "previous" else "reference", e[fld]))
             dependencies = e.get("blocking_dependencies", [])
             require(isinstance(dependencies, list) and all(isinstance(z, str) and UID.fullmatch(z) for z in dependencies),
                     "NEEDS_REFRESH: malformed blocking_dependencies")
-            keys.update(("reference", z) for z in dependencies)
+            keys.update(("reservation-order" if reservation_order(e) else "reference", z) for z in dependencies)
             if kind in {"change", "followup_change"}:
                 require(isinstance(e.get("change_id"), str), "NEEDS_REFRESH: missing task identity")
                 keys.add(("task", e["change_id"]))
@@ -824,19 +831,62 @@ def check_candidate_reviews(g, base, tip, events):
                 "NEEDS_REFRESH: predecessor does not bind the same candidate")
 
 
+REFERENCE_KEYS = {"reference", "previous", "reservation-order"}
+
+
+def reference_footprint(keys):
+    out = {}
+    for key in keys:
+        if key[0] in REFERENCE_KEYS:
+            out.setdefault(key[1], set()).add(key[0])
+    return out
+
+
+def independent_order_pair(g, base, tip, ident, orders, decisions):
+    """The only relaxed overlap is an author's order edge vs an independent review edge."""
+    reservations = [e for e in orders.values() if ident in e.get("blocking_dependencies", [])]
+    reviews = {k: e for k, e in decisions.items() if e.get("previous") == ident}
+    require(reservations and reviews and all(reservation_order(e) for e in reservations),
+            "NEEDS_REFRESH: overlapping decision references are not reservation order edges")
+    require(all(e.get("type") == "change" and e.get("state") in {"candidate_verified", "candidate_accepted"}
+                and all(o["actor"] != e["actor"] for o in reservations) for e in reviews.values()),
+            "NEEDS_REFRESH: overlapping order edge requires independent candidate review")
+    check_candidate_reviews(g, base, tip, reviews)
+    for review in reviews.values():
+        _, reviewed_claim = exact_event(g, base, review["claim_id"])
+        require(all(o["actor"] == reviewed_claim["actor"] and g.ancestor(o["base_commit"], tip)
+                    for o in reservations), "NEEDS_REFRESH: overlapping order edge not bound to reviewed proof author's claim history")
+
+
+def check_composed_reservation_bases(g, request_base, events):
+    for e in events.values():
+        if e.get("type") == "change" and e.get("state") == "in_progress" and (
+                "base_commit" in e or "claim_baseline" in e):
+            source = e.get("base_commit")
+            require(isinstance(source, str) and SHA.fullmatch(source)
+                    and g.ancestor(source, request_base),
+                    "NEEDS_REFRESH: reservation base_commit would leave canonical ancestry after composition")
+
+
 def composition_allowed(g, x, tip):
     require(x["kind"] == "events" and g.ancestor(x["base"], tip),
             "NEEDS_REFRESH: only ancestor-based reduced requests may compose")
     a, ap, incoming, _ = range_footprint(g, x["base"], x["target"])
-    b, bp, _, directories = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
+    b, bp, intervening, directories = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
     if directories:
         check_candidate_reviews(g, x["base"], tip, incoming)
     require(not (ap & bp or a & b), "NEEDS_REFRESH: overlapping event paths or decision targets")
-    # Cross-references to any newly added decision must be refreshed, not
-    # silently repaired. Common predecessor references also block.
-    require(not any(("reference", k[1]) in b for k in a if k[0] == "event") and
-            not any(("reference", k[1]) in a for k in b if k[0] == "event"),
+    ar, br = reference_footprint(a), reference_footprint(b)
+    require(not (incoming.keys() & br.keys() or intervening.keys() & ar.keys()),
             "NEEDS_REFRESH: cross-request decision dependency")
+    check_composed_reservation_bases(g, x["base"], incoming)
+    for ident in sorted(ar.keys() & br.keys()):
+        if ar[ident] == {"reservation-order"} and br[ident] == {"previous"}:
+            independent_order_pair(g, x["base"], tip, ident, incoming, intervening)
+        elif br[ident] == {"reservation-order"} and ar[ident] == {"previous"}:
+            independent_order_pair(g, x["base"], tip, ident, intervening, incoming)
+        else:
+            raise QueueError("NEEDS_REFRESH: overlapping decision references")
     # A linked record may be affected by a task action. Conservatively avoid
     # mixing record review/open-change with task decisions across sibling ranges.
     require(not (any(k[0] == "task" for k in a) and any(k[0] == "record" for k in b) or

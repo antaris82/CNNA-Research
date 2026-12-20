@@ -425,6 +425,61 @@ class QueueTests(unittest.TestCase):
         q.publish(self.g,self.root/"review-late.log","fixture")
         self.assertEqual(self.g.file(self.main(),path),self.h.file(target,path))
 
+    def test_reservation_order_vs_independent_review_both_directions(self):
+        base, _, _, _, review, _ = self.candidate_review_fixture()
+        reserved, _ = self.reserve_fixture(self.g,"chatgpt",base,"CL-3",blocking_dependencies=[review["previous"]])
+        checked, _ = self.event(self.g,"claude",base,**review)
+        for source, tip in ((reserved,checked),(checked,reserved)):
+            with self.subTest(source=source):
+                x={"kind":"events","base":base,"target":source}
+                composed=q.compose(self.g,x,tip)
+                q.check_composition(self.g,dict(x,parent=tip,composed=composed))
+                self.assertEqual(self.g.changes(tip,composed),self.g.changes(base,source))
+        target,_=self.event(self.g,"chatgpt",base,change_id="CL-1",state="integration_blocked",previous=review["previous"])
+        for source, tip in ((target,reserved),(reserved,target)):
+            with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+                q.composition_allowed(self.g,{"kind":"events","base":base,"target":source},tip)
+        wrong,_=self.event(self.g,"claude",base,**dict(review,resolution_revision="0"*64))
+        with self.assertRaisesRegex(q.QueueError,"digest mismatch"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":wrong},reserved)
+        other,_=self.reserve_fixture(self.g,"claude",base,"CL-4",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},other)
+        foreign,_=self.event(self.g,"claude",base,**dict(review,blocking_dependencies=[review["previous"]]))
+        with self.assertRaisesRegex(q.QueueError,"overlapping decision references"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":foreign},reserved)
+        same,_=self.reserve_fixture(self.g,"chatgpt",base,"CL-1",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},same)
+
+    def test_reservation_source_base_survives_composition(self):
+        for actor in sorted(q.ACTORS):
+            with self.subTest(actor=actor):
+                base,claim=self.reserve_fixture(self.g,actor,self.base,"CL-1")
+                released,p=self.event(self.g,actor,base,change_id="CL-1",state="blocked",previous=claim,claim_id=claim)
+                dependency={"worker_previous":Path(p).stem} if actor=="dot" else {"blocking_dependencies":[Path(p).stem]}
+                # Authentic CLI base after committing release, but that author-side commit would disappear from main.
+                unsafe,_=self.reserve_fixture(self.g,actor,released,"CL-2",**dependency)
+                sibling,_=self.event(self.g,"claude" if actor=="dot" else "dot",base,change_id="CL-9",state="verified")
+                x={"kind":"events","base":base,"target":unsafe}
+                self.assertEqual(q.compose(self.g,x,base),unsafe)
+                with self.assertRaisesRegex(q.QueueError,"reservation base_commit would leave canonical ancestry"):
+                    q.compose(self.g,x,sibling)
+                # Generate both events against the same HEAD before committing either one.
+                ident=uuid.uuid4().hex; path=f"knowledge/events/{actor}/{ident}.json"
+                e=dict(id=ident,actor=actor,type="change",change_id="CL-2",state="in_progress",task_protocol=2,
+                       base_commit=base,claim_baseline="a"*64,**dependency)
+                safe=self.g.commit_files(base,{p:self.g.file(released,p),path:q.encode(e)},"same-HEAD handoff")
+                req={"kind":"events","base":base,"target":safe}
+                composed=q.compose(self.g,req,sibling)
+                q.check_composition(self.g,dict(req,parent=sibling,composed=composed))
+                self.assertTrue(self.g.ancestor(e["base_commit"],composed))
+                self.assertEqual(self.g.file(composed,path),self.g.file(safe,path))
+                # Never relax a cross-request dependency, including a reservation order edge.
+                cross,_=self.reserve_fixture(self.g,"claude" if actor=="dot" else actor,base,"CL-3",blocking_dependencies=[Path(p).stem])
+                with self.assertRaisesRegex(q.QueueError,"cross-request decision dependency"):
+                    q.composition_allowed(self.g,{"kind":"events","base":base,"target":cross},released)
+
     def test_candidate_extension_refuses_wrong_review_binding(self):
         base, advance, _, _, review, other = self.candidate_review_fixture()
         cases=[("claude",dict(review,resolution_revision="0"*64),"digest mismatch"),
