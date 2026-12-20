@@ -1248,6 +1248,7 @@ import Phase3_0220.CL218NativeCompoundCoordinates
 import Phase3_0220.CL218NativeCompoundDeterminant
 import Phase3_0220.CL218NativeCompoundGram
 import Phase3_0220.CL218NativeCompoundEndpoint
+import Phase3_0221.CL188WordPartition
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -3904,7 +3905,8 @@ def exportProjectModules : Array Name := #[
   `Phase3_0220.CL218NativeCompoundCoordinates,
   `Phase3_0220.CL218NativeCompoundDeterminant,
   `Phase3_0220.CL218NativeCompoundGram,
-  `Phase3_0220.CL218NativeCompoundEndpoint
+  `Phase3_0220.CL218NativeCompoundEndpoint,
+  `Phase3_0221.CL188WordPartition
 ]
 
 def exportKindOf : ConstantInfo → String
