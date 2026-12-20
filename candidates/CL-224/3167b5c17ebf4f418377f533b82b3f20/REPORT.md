@@ -1,0 +1,30 @@
+## Statement and scope
+
+CL-224, claim 3167b5c17ebf4f418377f533b82b3f20. Source 84175fde8576b7ee131fcd408d67e653b316742a; isolated reservation 710c6db5c9220f3a582dcc35cdbcad4d6c4bd6ea, tree 4a1d18a7ddbadf6333d29367571a2862f1e76812. Fix two finite marked Ω stars with one shared unit edge, positive outer counts n,m and fixed outer rational data. The pinned proof verifies the coupled minimizer, unique on the two free potentials, the nonnegative excess energy, effective coupling between the outer means, and the criterion that independently taking those two means minimizes the joint energy iff the means agree. The graph interpretation assumes duplicate-free lists and excludes the shared-edge label from the first outer list. The algebra counts repeated marks with multiplicity; it does not assert a global extension or new geometry of Ω.
+
+The new theorem concerns the specified alternating minimizer, with a state sampled on the line (x,F_D(x)) after the right-centre minimization. A return takes one left-centre minimization then one right-centre minimization. Both deviations from the coupled minimizer are multiplied by g=1/((n+1)(m+1)). The excess energy, not the energy minimum or the absolute energy, is therefore multiplied exactly by g² each return. The gain g is at most 1/4, attained exactly when both counts are one. The optimal uniform factor for excess energy is 1/16, including an attained nonzero-gap case. The finite iteration identity is geometric with no numerical approximation. No statement about physical time, dynamical damping on the completed Response carrier, a resonance, or any other update rule is implied.
+
+## Reuse and dependencies
+
+Replayed the previously unsealed JoinedSchurDraft pinned in support.tsv. Reused LocalStar.Rootless.JoinedSchur.primitive/primitive_excess, flux, solved/solve_iff, excess/minimal/unique, reduced/independent_minimal_iff, fixed/update_error/return_error and gain_bounds/no_unit_return. Source comparison: FiniteSubgraphSchurRealization.twoStarOuterB_cross_closed and the first/second group theorems already cover the finite-tree response matrix at n=b−1,m=b; they do not prove this marked-star energy-gap contraction for independent counts. The new proof uses only stock native order arithmetic and rational positivity. Source and candidate search found no matching two-centre full-return energy theorem.
+
+## Derivation and countercheck
+
+The marked edge energy is the sum of the two outer star energies and the shared edge's square counted once. At the stationary pair the linear excess terms cancel. The residual quadratic is n·dx²+m·dy²+(dx−dy)² and the reduced energy contains both outer variances plus the bridge current times the mean difference. With the right potential on its update graph, the already proved left error return and the affine dependence of the right potential give the same multiplier for each deviation. Homogeneity of the residual quadratic gives g². Nonempty lists imply n,m≥1, so each inverse factor is at most 1/2; if either count is larger, g is strictly below 1/4. The Lean sharpness proof takes two singleton sides and x one unit from its minimizing left potential, ensuring a strictly positive initial gap. The independently computed rational fixture has initial gap 3/2 and next gap 3/32. The Python control tests 8,960 exact rational inputs; it is separate from the universal proofs.
+
+## Primary sources
+
+Project primary source: [SCHUR](https://github.com/antaris82/CNNA-Research/blob/84175fde8576b7ee131fcd408d67e653b316742a/knowledge/reports/PAPER_H/selection/SCHUR.md). F. Dörfler and F. Bullo, *Kron Reduction of Graphs with Applications to Electrical Networks*, IEEE TCAS-I 60(1), 150–163 (2013), [DOI](https://doi.org/10.1109/TCSI.2012.2215780), [author version](https://arxiv.org/pdf/1102.2950). Checked §2.1, equation (2.1) and Lemma 2.1: eliminate internal nodes by the Schur complement of a finite graph Laplacian. This is the comparison for the static elimination. It does not impose an alternating solver or supply a claim about a physical evolution. The specific uniform and optimal energy rate here comes from the actual two-variable rational update and the nonempty marked lists.
+
+## Implementation and build evidence
+
+JoinedSchurRate.lean: gap_is_excess, gap_nonneg, full_return, squared_return, repeated_return, size_ge_one, gain_le_quarter, maximal_gain, energy_rate_bound and optimal_uniform_rate. With Lean 4.35.0 on the reservation source, run bash replay.txt from the isolated checkout with the toolchain on PATH. It verifies all support hashes, builds registered native dependencies, compiles the stock draft and candidate, replays the kernel with leanchecker, enumerates all constants (including private and generated auxiliaries) for the isolated modules, and runs an exact rational control. See build.log, axioms.log, control.log and claim-gate.log. The temporary axiom probe is not part of any production import path or registered audit.
+Final isolated replay exit 0, zero warnings, 144 constants across the two modules, including 54 in the new module. The first development run failed on the missing native strict-multiplication lemma import and the singleton membership witness; the final source uses the existing FoundationsClosure import and the correct constructive witness.
+
+## Result and remaining obligations
+
+Candidate-ready for the scoped CL-224 checks. Independent replay and acceptance are still required. The exact geometric return is for states sampled after one side has been minimized, not a simultaneous update of arbitrary unprepared pairs. It does not model a periodic Response word or establish a semiclassical/covariant time law. No duplicate child obligation is created.
+
+## Integration and paper placement
+
+Paper H, selection/SCHUR.md. Keep the finite marked graph, the static Schur response and the explicitly chosen numerical solver distinct. A contraction of excess energy for this solver should not be read as dissipation of the underlying Ω-Response dynamics.
