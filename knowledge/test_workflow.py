@@ -597,6 +597,45 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(replay(a,b,dict(second,blocking_dependencies=[b['id']])),{'CL-1':'candidate_ready','CL-2':'in_progress'})
             finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
 
+    def test_protocol2_atomic_claim_handoff_all_actors(self):
+        import shutil
+        from unittest.mock import patch
+        t=review.tasks
+        for author in sorted(t.AUTHORS):
+            for release_state in ("candidate_ready", "partial", "blocked"):
+                with self.subTest(author=author,release=release_state), tempfile.TemporaryDirectory() as td:
+                    root=Path(td)
+                    (root/'knowledge').mkdir();shutil.copyfile(t.ROOT/t.PROVENANCE_TABLE,root/t.PROVENANCE_TABLE)
+                    def event(i,task,state,previous=None,**kw):
+                        return dict(id=i*32,actor=author,type='change',change_id=task,state=state,
+                                    previous=previous,task_protocol=2,note='Synthetic handoff evidence',**kw)
+                    first=event('c','CL-1','in_progress',base_commit='a'*40,claim_baseline='a'*64)
+                    old=t.init_change(dict(id='CL-1',status='open',note='Task',resolution_revision=None,target_kind=None))
+                    t.transition(root,{'CL-1':old},old,first)
+                    folder=root/t.candidate_dir(old);folder.mkdir(parents=True)
+                    (folder/'REPORT.md').write_text(''.join(f'## {h}\nSynthetic evidence.\n\n' for h in t.REPORT_HEADINGS))
+                    directory,digest=t.seal(root,old,'no_lean_change' if release_state=='candidate_ready' else 'not_run',[author])
+                    release=event('f','CL-1',release_state,first['id'],claim_id=first['id'],candidate_dir=directory,
+                                  resolution_revision=digest,proof_authors=[author])
+                    next_claim=event('0','CL-2','in_progress',base_commit='b'*40,claim_baseline='a'*64)
+                    if author=='dot':
+                        first['worker_previous']=None;release['worker_previous']=first['id']
+                        next_claim['worker_previous']=release['id']
+                        premature=dict(next_claim,worker_previous=first['id'])
+                    else:
+                        next_claim['blocking_dependencies']=[release['id']]
+                        premature=dict(next_claim,blocking_dependencies=[first['id']])
+                    def replay(*evs):
+                        with closing(self.mem()) as c:
+                            c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                            for task in ('CL-1','CL-2'):c.execute("INSERT INTO workflow_legacy_changes VALUES (?,'open','Synthetic')",(task,))
+                            with patch.multiple(review,ROOT=root,CONFLICT_REPAIRS=root/'repairs'):
+                                review.replay(c,{}, {e['id']:e for e in evs})
+                            return {r['id']:(r['status'],r['assignee']) for r in c.execute('SELECT * FROM _review_changes')}
+                    with self.assertRaisesRegex(ValueError,'already has an active claim'):
+                        replay(first,premature)
+                    self.assertEqual(replay(first,release,next_claim),{'CL-1':(release_state,None),'CL-2':('in_progress',author)})
+
     def test_three_actor_proof_consensus(self):
         import hashlib
         from itertools import permutations
