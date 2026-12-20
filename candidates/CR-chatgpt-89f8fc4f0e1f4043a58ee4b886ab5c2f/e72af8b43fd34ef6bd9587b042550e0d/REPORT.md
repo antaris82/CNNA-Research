@@ -1,0 +1,36 @@
+# CR-chatgpt-89f8fc4f0e1f4043a58ee4b886ab5c2f | Can a charged memory divert a second write?
+
+## Statement and scope
+
+Base 2ef3a25acef7a6e3327fe1e2a5be34e5ac539678, Lean 4.35.0. At an arbitrary pin p, binary site g (internal arity zero) and permitted port parameter f, compare the ordinary protected round with an additional deterministic interaction on the same completed energy carrier. The observable is the full family of packet coordinates at that site, in both lanes at every recorded age. A fresh packet is a nonzero coordinate at age zero. A detector sensitive to other modes may report a different result. All preparation and observation claims below are conditional on this choice of carrier and readout.
+
+## Reuse and dependencies
+
+The parent CR-chatgpt-3ae2248293c14b90a8aacfdb6b87ecfa gives the no-veto theorem for the ordinary round and supplies AutonomousWrites.start, load_step, start_dark and ledger. CR-chatgpt-56640a52a9cd412787f4334c28c6f63f supplies MemoryTrain.profile, PacketAge.slot, MemoryOrigin.length and the JointWriter support. The DRP bridge supplies packets and contrasts in each register and their motion. The existing linear transport and the parent distance test do not implement a charge-responsive interaction. Here the control is reconstructed from the vector and the energy accounting is carried out in the native cuts. support.tsv lists exact prerequisites in replay order.
+
+## Derivation and countercheck
+
+Sole proof contributor ChatGPT, including the prerequisite draft knowledge/reports/PAPER_H/order/EventOrderDraft.lean introduced in 95d4fbe5a3ce4848c95b3a5da02c3a9d4366c42e, the four memory modules from 4e0e86bdd90821da32df986894b7c15c2fc77b99 and the parent source from the stated base. This is author-side evidence. No independent vote is inferred.
+
+* Feedback.Reads quantifies over all packet lanes and ages. On vectors admitting a finite packet profile the sum r of its squared amplitudes is independent of the representing list, including trailing zeros (read_unique). In the mixed trains this counts packet energy divided by two and ignores contrast energy. The chosen value one is a free calibration. A full profile can involve arbitrarily old packets. No finite-aperture algorithm for recovering r on unknown supports is assumed.
+* ChargeTurn.Law defines the two coefficients by (1+r²)a = 1−r² and (1+r²)b = 2r. The denominator is positive and the solution unique. Squaring gives a²+b²=1. The chord identity and bound quantify the dependence on charge. For r nonnegative, a vanishes exactly at r=1. This rational choice is an extra constitutive law. It is not selected by energy conservation.
+* Feedback.Step reads the old charge and computes the ordinary protected round. It subtracts the fresh packet of amplitude pair v and replaces it by a packet with amplitudes av and an orthogonal contrast with amplitudes bv. It takes no prior winner, order flag or sequence argument. Existence is proved on the finite-read domain, uniqueness wherever a step exists. Feedback.route_step and exact_step prove closure for a nonempty prepared source word plus arbitrary finite packet and contrast history, conservation of total energy and gain 2v_c² in each cut c. This proof does not extend the energy statement to all vectors admitting finite packet reads, where the subtracted component can have other correlations.
+* At r=0 the fresh packet is unchanged. For first power one, calibrated_run handles arbitrary subsequent finite words and unspent suffixes. Every further fresh amplitude pair goes entirely to contrast. For either order of opposite unit pulses, Feedback.holds gives the unique trajectory after 2+n rounds for every native n. Total energy remains four, both cuts have energy two and precisely the first packet reads one at age 1+n. All other packet coordinates vanish. Feedback.opponent_mode identifies the actual opposite cut with the contrast at slot n. The matched contrast pairing is two (opponent_visible). Even indefinite packet silence leaves a fully retrievable competitor.
+* FeedbackGeometry.symmetric_contact checks simultaneous arrivals. Equal nonzero amplitudes write twice on an empty memory. Feedback.reopens uses (1,1) followed by a unit pulse on either lane. Both initial packets survive and the fresh amplitude is −3/5. First nonzero and calibrated are distinct conditions. Under unit calibration the response also diverts repetitions on the first lane. It cannot distinguish an independent later experiment.
+* With the same incoming unit pulse, compare a virgin and an oppositely primed state. The respective single-state energies stay at two and four. Their pairing changes from two to zero, so squared distance changes from two to six (FeedbackGeometry.distance). No common pairing-preserving map on this carrier can realize both outputs. A derivation from a common unitary evolution would need extra structure and another account of distinguishability.
+
+## Primary sources
+
+Source definitions at the pinned base in PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean, register definitions and fixed reads, protected transport and contrasts (especially lines 471–779), and PHASE_III/Phase3_0187/GenesisDRPPortInverse.lean, ff_drp_port_inverse_backward. For the age convention and native shadow observation see the pinned PacketAge and MemoryTrain sources. These are direct local mathematical derivations. No external empirical law or priority claim is used.
+
+## Implementation and build evidence
+
+Run python3 replay.py CHECKOUT FRESH_OUTPUT from this directory on a clean checkout at the pinned base. The included build.log and axioms.log record the commands and hashes. The six modules ChargeTurn, ContrastBank, Feedback, FeedbackRun, FeedbackHold and FeedbackGeometry and six support sources passed targeted Lake builds, warning-as-error Lean elaboration and leanchecker. Lean.collectAxioms checked all 845 declarations including support with only propext and Quot.sound allowed. All 75 public theorem probes passed. Preliminary unsealed proofs required fixes to additive reassociation and the pinned zero criterion. No production-wide build or empirical test is claimed.
+
+## Result and remaining obligations
+
+Solved as a conditional construction with a recoverable competing response. The conjecture that this interaction suppresses all later detections after any first nonzero signal is refuted. Two nonblocking children remain open. CR-chatgpt-f7c48f211ddd488596f4d5f5740fc63d asks for a causal native origin, calibration, accessibility and geometric cost of the new coupling. CR-chatgpt-7349bcdbebf749bcb6b381b922867ff5 tests which physical downstream detectors can exploit the contrast, simultaneous and unequal contacts and eventual outcome frequencies. Neither obligation is discharged by identifying a coordinate that goes dark.
+
+## Integration and paper placement
+
+Paper H, protected memory and dynamics, with the detector counterexample in E. Integrate verified dependencies before adding the mixed train, the comparison step and its two tests. Bind the real source graph, declarations and released revision at integration. Keep the unmodified writer and the conditional feedback as distinct dynamics. No production import, paper release, physical elapsed time or collapse mechanism is claimed.
