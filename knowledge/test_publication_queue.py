@@ -644,8 +644,8 @@ if sys.argv[1]=='rebuild':
         binding={k:review[k] for k in ("ref","envelope")}
         other=self.g.commit_files(self.base,{q.SCOPE:b'{"records":{"P145":{}}}\n'},"different scope")
         with self.assertRaisesRegex(q.QueueError,"exact target"):
-            q.make_request(self.g,"chatgpt","full",self.base,other,"fixture",scope_approval=binding)
-        req=q.make_request(self.g,"chatgpt","full",self.base,target,"fixture",push=True,scope_approval=binding)
+            q.make_request(self.g,"chatgpt","full",self.base,other,"fixture",scope_approval=binding,scope_authors=["chatgpt"])
+        req=q.make_request(self.g,"chatgpt","full",self.base,target,"fixture",push=True,scope_approval=binding,scope_authors=["chatgpt"])
         q.begin(self.h,"full",req["ref"]);q.seal(self.h)
         result=q.publish(self.h,self.root/"scope.log","fixture")
         self.assertEqual(result["main"],target)
@@ -653,12 +653,57 @@ if sys.argv[1]=='rebuild':
         self.assertEqual(state["history"][-1]["governed_data_bindings"][0]["envelope"],review["envelope"])
         self.assertTrue(self.g.ancestor(review["envelope"],self.ctl()))
 
+    def test_scope_submitter_declaration_blocks_p144_self_review(self):
+        self.baseline_update({q.SCOPE:b"{}"})
+        target=self.g.commit_files(self.base,{q.SCOPE:b'{"records":{"P144":{}}}'},
+                                   "Dot submits ChatGPT contribution")
+        declared=["chatgpt","dot"]
+        # A contributor omits themselves from the approval.
+        false_review=q.approve_scope(self.g,"chatgpt","dot",self.base,target,b"fixture",push=True)
+        binding={k:false_review[k] for k in ("ref","envelope")}
+        with self.assertRaisesRegex(q.QueueError,"authors differ from submitter declaration"):
+            q.make_request(self.g,"dot","full",self.base,target,"fixture",push=True,
+                           scope_approval=binding,scope_authors=declared)
+        self.assertFalse(any(ref.startswith(q.INBOX) for ref in self.g.snapshot()))
+        self.assertEqual(self.main(),self.base)
+        honest=q.approve_scope(self.g,"claude","dot",self.base,target,b"independent fixture",
+                               coauthors=("chatgpt",),push=True)
+        binding={k:honest[k] for k in ("ref","envelope")}
+        for malformed in (None,[],["chatgpt"],["dot","chatgpt"],["chatgpt","dot","dot"],
+                          ["dot","unknown"],["dot",{}]):
+            with self.subTest(declaration=malformed):
+                with self.assertRaisesRegex(q.QueueError,"scope author"):
+                    q.make_request(self.g,"dot","full",self.base,target,"fixture",push=True,
+                                   scope_approval=binding,scope_authors=malformed)
+        with self.assertRaisesRegex(q.QueueError,"authors differ from submitter declaration"):
+            q.make_request(self.g,"dot","full",self.base,target,"fixture",push=True,
+                           scope_approval=binding,scope_authors=["dot"])
+        # A low-level Git/connector writer can bypass the submitting CLI.
+        # The coordinator must still reject the forged approval binding.
+        pending=q.make_request(self.g,"dot","full",self.base,target,"fixture",
+                               scope_approval=binding,scope_authors=declared)
+        forged={**pending["request"],"scope_approval":{
+            k:false_review[k] for k in ("ref","envelope")}}
+        badenv=self.g.commit_files(target,{q.REQUEST:q.encode(forged)},"forged request fixture")
+        self.g.cas(pending["ref"],None,badenv)
+        with self.assertRaisesRegex(q.QueueError,"authors differ from submitter declaration"):
+            q.get_request(self.h,self.h.snapshot(),pending["ref"])
+        git(self.remote,"update-ref","-d",pending["ref"],badenv)
+        self.assertEqual(self.main(),self.base)
+        req=q.make_request(self.g,"dot","full",self.base,target,"fixture",push=True,
+                           scope_approval=binding,scope_authors=declared)
+        self.assertEqual(req["request"]["scope_authors"],declared)
+        q.begin(self.h,"full",req["ref"]);q.seal(self.h)
+        self.assertEqual(q.publish(self.h,self.root/"p144.log","fixture")["main"],target)
+        self.assertEqual(q.status(self.g)["state"]["history"][-1]
+                         ["governed_data_bindings"][0]["authors"],declared)
+
     def test_approval_disappears_before_publish(self):
         self.baseline_update({q.SCOPE:b"{}"})
         target=self.g.commit_files(self.base,{q.SCOPE:b'{"x":1}'},"scope fixture")
         review=q.approve_scope(self.g,"dot","claude",self.base,target,b"fixture",push=True)
         binding={k:review[k] for k in ("ref","envelope")}
-        req=q.make_request(self.g,"claude","full",self.base,target,"fixture",push=True,scope_approval=binding)
+        req=q.make_request(self.g,"claude","full",self.base,target,"fixture",push=True,scope_approval=binding,scope_authors=["claude"])
         q.begin(self.g,"full",req["ref"]);q.seal(self.g)
         git(self.remote,"update-ref","-d",review["ref"],review["envelope"])
         with self.assertRaisesRegex(q.QueueError,"scope approval ref missing"):
@@ -708,7 +753,7 @@ if sys.argv[1]=='rebuild':
             review=q.approve_scope(self.g,"claude","chatgpt",self.base,target,b"fixture",push=True)
             reviews.append(review)
             req=q.make_request(self.g,"chatgpt","full",self.base,target,"fixture",push=True,
-                               scope_approval={k:review[k] for k in ("ref","envelope")},
+                               scope_approval={k:review[k] for k in ("ref","envelope")},scope_authors=["chatgpt"],
                                supersedes=requests[-1]["request"]["ticket"] if requests else None)
             requests.append(req)
             if i==1:

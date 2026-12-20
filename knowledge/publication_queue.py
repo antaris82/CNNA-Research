@@ -228,7 +228,7 @@ class Git:
 
 def valid_request(x, ref, envelope, g):
     keys = {"schema", "actor", "ticket", "kind", "created_utc", "base", "target",
-            "slot", "supersedes", "note", "scope_approval"}
+            "slot", "supersedes", "note", "scope_approval", "scope_authors"}
     require(isinstance(x, dict) and set(x) == keys and type(x["schema"]) is int and
             x["schema"] == 1, "invalid request schema")
     require(x["actor"] in ACTORS and x["kind"] in KINDS and UID.fullmatch(x["ticket"]),
@@ -245,6 +245,12 @@ def valid_request(x, ref, envelope, g):
                 f"bad {field}")
     require(x["kind"] == "full" or x["slot"] is None,
             "only a full proposal can name a slot")
+    authors = x["scope_authors"]
+    require(isinstance(authors, list) and all(isinstance(z, str) and z in ACTORS for z in authors)
+            and authors == sorted(set(authors)), "invalid scope author declaration")
+    require((x["scope_approval"] is not None and x["actor"] in authors) or
+            (x["scope_approval"] is None and not authors),
+            "scope approval requires submitter-declared scope authors (and only scope approvals)")
     g.exact(x["base"]); g.exact(x["target"])
     require(g.parents(envelope) == [x["target"]], "request envelope parent is not its target")
     require(g.changes(x["target"], envelope) == [(REQUEST, "000000", "100644", "A")],
@@ -449,9 +455,10 @@ def scope_approval_binding(g, refs, x):
             (a["actor"], a["ticket"]) == (m[1], m[2]) and a["decision"] == "approved",
             "invalid scope approval identity or decision")
     authors = a["authors"]
-    require(isinstance(authors, list) and all(z in ACTORS for z in authors) and
+    require(isinstance(authors, list) and all(isinstance(z, str) and z in ACTORS for z in authors) and
             authors == sorted(set(authors)) and a["author"] == x["actor"] in authors and
             a["actor"] not in authors, "scope approval reviewer must be independent of all contributors")
+    require(authors == x["scope_authors"], "scope approval authors differ from submitter declaration")
     require((a["base"], a["target"], a["tree"]) == (x["base"], x["target"], g.tree(x["target"])) and
             a["scope_sha256"] == sha256(g.file(x["target"], SCOPE)),
             "scope approval does not bind exact base/target/tree/scope")
@@ -480,18 +487,21 @@ def approve_scope(g, reviewer, author, base, target, report, coauthors=(), push=
     env = g.commit_files(target, {SCOPE_APPROVAL:encode(a),SCOPE_REPORT:report},
                          "CNNA independent scope approval " + ticket)
     scope_approval_binding(g, {ref:env}, {"actor":author,"base":base,"target":target,
+                                           "scope_authors":authors,
                                            "scope_approval":{"ref":ref,"envelope":env}})
     if push:
         g.cas(ref,None,env)
     return {"ref":ref,"envelope":env,"approval":a,"published_to_inbox":push}
 
 
-def make_request(g, actor, kind, base, target, note, slot=None, supersedes=None, push=False, scope_approval=None):
+def make_request(g, actor, kind, base, target, note, slot=None, supersedes=None, push=False,
+                 scope_approval=None, scope_authors=None):
     g.exact(base); g.exact(target)
     require(not g.has(target, REQUEST), "reserved envelope filename already present")
     x = {"schema": 1,"actor": actor,"ticket": uuid.uuid4().hex,"kind": kind,
          "created_utc": utc(),"base": base,"target": target,"slot": slot,
-         "supersedes": supersedes,"note": note,"scope_approval":scope_approval}
+         "supersedes": supersedes,"note": note,"scope_approval":scope_approval,
+         "scope_authors":[] if scope_authors is None else scope_authors}
     ref = INBOX + actor + "/" + x["ticket"]
     env = g.commit_files(target, {REQUEST: encode(x)}, "CNNA queue request " + x["ticket"])
     approval_refs = g.snapshot() if scope_approval is not None else {}
@@ -1249,10 +1259,13 @@ def parser():
     a.add_argument("--supersedes"); a.add_argument("--push", action="store_true")
     a.add_argument("--scope-approval", help="exact published scope-approval ref")
     a.add_argument("--scope-envelope", help="exact approval envelope commit")
+    a.add_argument("--scope-author", choices=sorted(ACTORS), action="append", default=[],
+                   help="submitter declaration: repeat for every scope contributor, including submitter")
     a = sub.add_parser("approve-scope", help="independent reviewer submits exact governed-data review")
     a.add_argument("--reviewer", choices=sorted(ACTORS), required=True)
     a.add_argument("--author", choices=sorted(ACTORS), required=True)
-    a.add_argument("--coauthor", choices=sorted(ACTORS), action="append", default=[])
+    a.add_argument("--coauthor", choices=sorted(ACTORS), action="append", default=[],
+                   help="confirm each additional contributor declared by the submitter")
     a.add_argument("--base", required=True); a.add_argument("--target", required=True)
     a.add_argument("--report", required=True); a.add_argument("--push", action="store_true")
     sub.add_parser("status")
@@ -1277,7 +1290,7 @@ def main():
         require(bool(a.scope_approval) == bool(a.scope_envelope), "scope approval requires ref and exact envelope")
         approval = {"ref":a.scope_approval,"envelope":a.scope_envelope} if a.scope_approval else None
         result = make_request(g, a.actor, a.kind, a.base, a.target, a.note,
-                              a.slot, a.supersedes, a.push, approval)
+                              a.slot, a.supersedes, a.push, approval, sorted(a.scope_author))
     elif a.cmd == "approve-scope":
         result = approve_scope(g, a.reviewer, a.author, a.base, a.target,
                                Path(a.report).read_bytes(), a.coauthor, a.push)
