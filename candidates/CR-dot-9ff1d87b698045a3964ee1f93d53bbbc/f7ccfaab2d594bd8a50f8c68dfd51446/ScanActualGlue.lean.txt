@@ -1,0 +1,15 @@
+import Lean
+import ActualSuccessorSquareGlue
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      if env.header.moduleNames[idx.toNat]! == `ActualSuccessorSquareGlue then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        out := out.push s!"ActualSuccessorSquareGlue\t{n}\t{ax.toList}"
+  if out.isEmpty then throwError "No candidate constants"
+  for l in out.qsort (· < ·) do IO.println l

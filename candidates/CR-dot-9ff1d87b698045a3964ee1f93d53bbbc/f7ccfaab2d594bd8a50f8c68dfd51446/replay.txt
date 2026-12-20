@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+R="$(git rev-parse --show-toplevel)"
+DEST="$(cd "$(dirname "$0")" && pwd)"
+E="$(mktemp -d)"
+trap 'rm -rf -- "$E"' EXIT
+cd "$R"
+ID=CR-dot-9ff1d87b698045a3964ee1f93d53bbbc
+S=candidates/$ID/7d7d344c3f3643d3abc4778f54b0025c
+ARITH="${ARITH_DIR:-$R/candidates/$ID/bf0bbe62255642d4a061adc9efec5960}"
+test "$(sha256sum "$ARITH/MANIFEST.json" | cut -d' ' -f1)" = 1d16c817a3298b86873cee8598e7a0245d08181202d5444ed4b3c09d91e48eb4
+python3 - "$R" "$S" "$ARITH" <<'PY'
+import sys,pathlib,hashlib,json
+root=pathlib.Path(sys.argv[1])
+for path in (root/sys.argv[2],pathlib.Path(sys.argv[3])):
+    for f,h in json.loads((path/'MANIFEST.json').read_text())['files'].items():
+        assert hashlib.sha256((path/f).read_bytes()).hexdigest()==h,f
+    for line in (path/'support.tsv').read_text().splitlines()[1:]:
+        f,h=line.split('\t')
+        assert hashlib.sha256((root/f).read_bytes()).hexdigest()==h,f
+PY
+lake env lean --version
+lake build Rootless_Global.G563HaarSectorReflection Phase3_0154.ExteriorEdgeDecoding Phase3_0201.FoilO4GlobalClock TreeAnalysis.ApartnessStrength LocalStar.FiveNonSquare TreeAnalysis.FoundationsClosure LocalStar.NormalFormCompatibility LocalStar.PolyIdentity
+export LEAN_PATH="$E:$(lake env printenv LEAN_PATH)"
+while IFS=$'\t' read -r p sha; do
+    if [[ "$p" == source ]]; then continue; fi
+    m="$(basename "$p" .lean)"; lean -o "$E/$m.olean" "$p"
+done < "$S/support.tsv"
+for m in RationalRegisterLinear WordRegisterTail ActualRegisterProjection RegisterCutUpdate RegisterWordTransport RegisterPrefixMask RegisterDirectSum ActualAnchorRegister ActualRegisterWord ActualRegisterSeed; do
+    lean -o "$E/$m.olean" "$S/$m.lean"
+done
+A=candidates/$ID/ea6be37edc2d486aae4382ff09cbe8c8/SuccessorFactorSeparation
+B=candidates/$ID/0ad003d3549f445180d26f86492a1dc5/SuccessorSquareGap
+mkdir -p "$E/$(dirname "$A")" "$E/$(dirname "$B")"
+lean --root="$R" -o "$E/$A.olean" "$A.lean"
+lean --root="$R" -o "$E/$B.olean" "$B.lean"
+cp "$ARITH"/{NativeSquareDescent,SuccessorProductObstruction}.lean "$E/"
+cp "$DEST/ActualSuccessorSquareGlue.lean" "$E/"
+cp "$DEST/ScanActualGlue.lean.txt" "$E/ScanActualGlue.lean"
+cd "$E"
+for m in NativeSquareDescent SuccessorProductObstruction ActualSuccessorSquareGlue; do
+    lean -o "$m.olean" "$m.lean"
+done
+leanchecker -v ActualSuccessorSquareGlue
+lean ScanActualGlue.lean
+echo REPLAY_PASS
