@@ -30,7 +30,7 @@ EVENTS = KB / 'events'
 CATALOGUE_ROOT = KB / 'catalogue_events'
 CATALOGUE_EVENTS = CATALOGUE_ROOT / 'chatgpt'  # legacy name: ChatGPT author deltas
 # Owner decision 2026-12-13: Claude maintains integration-related catalogue rows only.
-CATALOGUE_ACTORS = {'chatgpt': None, 'claude': {'module_queue', 'anchors', 'record_anchor_links'}}
+CATALOGUE_ACTORS = {'chatgpt': None, 'claude': {'module_queue', 'anchors', 'record_anchor_links'}, 'dot': {'module_queue', 'anchors', 'record_anchor_links'}}
 CONFLICT_REPAIRS = KB / 'conflict_repairs'
 PROTECTED_TABLES = {'workflow_initial_revisions','workflow_legacy_changes','workflow_legacy_change_document'}
 META = KB / 'BASELINE.json'
@@ -214,6 +214,7 @@ def entities(c):
 
 def read_events():
     out = {}
+    legacy_tasks = None
     for p in sorted(EVENTS.rglob('*.json')):
         e = json.loads(p.read_text()); eid = e['id']
         require(eid == p.stem and e['actor'] == p.parent.name, f'event path mismatch: {p}')
@@ -222,6 +223,7 @@ def read_events():
         require(eid not in out, f'duplicate event {eid}')
         require(e['actor'] in ROLES and e['schema'] == 1, f'invalid event {eid}')
         require(isinstance(e.get('note'), str) and e['note'].strip(), f'missing evidence note {eid}')
+        legacy_tasks=tasks.event_protocol(ROOT,p,e,legacy_tasks)
         out[eid] = e
     return out
 
@@ -305,6 +307,7 @@ def replay(c, ent, events):
                     old['resolution_revision']=e['resolution_revision'];old['integrator']=actor
                 if state in ('verified','closed'):
                     require(e.get('resolution_revision')==old['resolution_revision'], 'verification must reference identical resolution')
+                    if state=='verified': old['resolution_verifier']=actor
                 old.update(status=state,latest=eid,note=e['note'])
             else:
                 raise ValueError(f'unknown event type {typ}')
@@ -419,6 +422,8 @@ def rebuild():
 
 def emit(e):
     e.update(schema=1,id=uuid.uuid4().hex,created_utc=datetime.now(timezone.utc).isoformat())
+    if e['type'] in tasks.TASK_EVENTS:
+        e['task_protocol']=tasks.TASK_PROTOCOL
     if e['actor']=='dot' and e['type'] in ('change','followup_change'):
         active,_,_,_,worker_blocked=forks.partition(read_events(),CONFLICT_REPAIRS)
         require(not worker_blocked,'Dot worker conflict requires explicit repair')
@@ -459,7 +464,7 @@ def repair_conflict(group_id,replacement_path,note):
             target=active.get(e.get('target_event'))
             require(target is not None and target['type']!='erratum' and target['actor']==e['actor'], 'erratum replacement requires the original actor and active non-erratum target')
         else:
-            require(e['type'] in {'change','followup_change'} and e['state'] in {'open','partial','blocked','in_progress'},'repair may not accept or close a candidate')
+            require(e['type'] in {'change','followup_change'} and e['state'] in {'open','partial','blocked','in_progress'} and e.get('task_protocol')==tasks.TASK_PROTOCOL,'repair may not accept or close a candidate and must use current task protocol')
             if e['state']=='in_progress':
                 require(e.get('claim_baseline')==sha(META) and not c.execute('SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1').fetchone(),'replacement claim baseline mismatch')
     rp=CONFLICT_REPAIRS/(group_id+'.json');ep=EVENTS/e['actor']/(e['id']+'.json')
@@ -484,9 +489,10 @@ def build_parser():
     s=sub.add_parser('changes');s.add_argument('--status')
     s=sub.add_parser('review');s.add_argument('actor',choices=ROLES);s.add_argument('phase');s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id');s.add_argument('revision');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--approval')
     s=sub.add_parser('open-change');s.add_argument('actor',choices=ROLES);s.add_argument('kind',choices=['record','anchor','module']);s.add_argument('id');s.add_argument('revision');s.add_argument('--note',required=True)
-    s=sub.add_parser('change');s.add_argument('actor',choices=ROLES);s.add_argument('id');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--resolution-revision');s.add_argument('--candidate');s.add_argument('--integration')
-    s=sub.add_parser('followup');s.add_argument('actor',choices=['dot','claude']);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
+    s=sub.add_parser('change');s.add_argument('actor',choices=ROLES);s.add_argument('id');s.add_argument('state');s.add_argument('--note',required=True);s.add_argument('--resolution-revision');s.add_argument('--candidate');s.add_argument('--integration');s.add_argument('--proof-author',action='append',choices=tasks.AUTHORS);s.add_argument('--provenance-checked',action='store_true')
+    s=sub.add_parser('followup');s.add_argument('actor',choices=tasks.AUTHORS);s.add_argument('id');s.add_argument('--note',required=True);s.add_argument('--blocking',action='store_true')
     s=sub.add_parser('dot-queue');s.add_argument('--limit',type=int,default=30)
+    s=sub.add_parser('task-queue');s.add_argument('actor',choices=tasks.AUTHORS);s.add_argument('--limit',type=int,default=30)
     s=sub.add_parser('conflicts');s.add_argument('--assert-clear',action='store_true')
     s=sub.add_parser('erratum');s.add_argument('actor',choices=ROLES);s.add_argument('event');s.add_argument('--note',required=True,help='complete corrected note text');s.add_argument('--reason',required=True)
     s=sub.add_parser('notes')
@@ -518,12 +524,14 @@ def main():
         elif a.cmd=='conflicts':
             out=[json.loads(r[0]) for r in c.execute('SELECT payload FROM _review_conflicts ORDER BY id')]
             if a.assert_clear: require(not out,'unresolved published event forks; inspect conflicts')
-        elif a.cmd=='dot-queue':
-            require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
+        elif a.cmd in ('dot-queue','task-queue'):
+            actor='dot' if a.cmd=='dot-queue' else a.actor
+            if actor=='dot': require(not c.execute('SELECT dot_worker_blocked FROM _review_conflict_state').fetchone()[0],'Dot worker conflict requires explicit repair')
             # Owner assignments (knowledge/dot_assignments.json) put listed open/partial tasks of any
             # layer ahead of ordinary native work, in the owner's priority order.
-            assigned={t['id']:t for t in (json.loads(DOT_ASSIGNMENTS.read_text())['tasks'] if DOT_ASSIGNMENTS.is_file() else [])}
-            out=rows(c,"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee='dot') OR (ch.status IN ('open','partial') AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id")
+            assigned={t['id']:t for t in (json.loads(DOT_ASSIGNMENTS.read_text())['tasks'] if actor=='dot' and DOT_ASSIGNMENTS.is_file() else [])}
+            layer_filter=" AND (p.layer='NATIVE' OR ch.parent_id IS NOT NULL)" if a.cmd=='dot-queue' else ""
+            out=rows(c,f"SELECT ch.*,p.layer,p.target,p.reuse,p.evidence_and_scope FROM _review_changes ch LEFT JOIN proof_obligations p ON p.id=ch.id WHERE (ch.status='in_progress' AND ch.assignee=?) OR (ch.status IN ('open','partial'){layer_filter}) ORDER BY CASE WHEN ch.status='in_progress' THEN 0 WHEN p.layer='NATIVE' THEN 1 ELSE 2 END,ch.id",(actor,))
             seen={r['id'] for r in out}
             if assigned:
                 q=','.join('?' for _ in assigned)
@@ -562,7 +570,9 @@ def main():
             require(old['status']!='conflict','change conflict requires explicit repair')
             if a.cmd=='followup':
                 c.close();emit(dict(type='followup_change',actor=a.actor,change_id=a.id,state='open',note=a.note,previous=old['latest'],claim_id=old['claim_id'],blocking=a.blocking));return
-            e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'])
+            e=dict(type='change',actor=a.actor,change_id=a.id,state=a.state,note=a.note,previous=old['latest'],resolution_revision=a.resolution_revision,claim_id=old['claim_id'],task_protocol=tasks.TASK_PROTOCOL)
+            if a.proof_author: e['proof_authors']=sorted(set(a.proof_author))
+            if a.provenance_checked: e['provenance_checked']=True
             if a.actor in tasks.AUTHORS and a.state=='in_progress' and old['status']!='in_progress':
                 require(not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'source baseline mismatch')
                 e.update(base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),claim_baseline=sha(META))
@@ -570,10 +580,14 @@ def main():
                     # Non-Dot authors have no worker chain; replay is topological, so a new claim must
                     # follow the latest event of every earlier claim by the same author (serial-claim check).
                     e['blocking_dependencies']=[x['latest'] for x in rows(c,'SELECT latest FROM _review_changes WHERE author=? AND latest IS NOT NULL ORDER BY id',(a.actor,))]
-            if a.state in ('candidate_ready','candidate_verified','candidate_accepted'):
+            if a.state in ('candidate_ready','candidate_verified','candidate_accepted') or (a.state in ('resolved_pending_review','verified','closed') and old.get('candidate_digest')):
                 require(old['baseline_matches'] and not c.execute("SELECT 1 FROM _review_status WHERE source_matches=0 LIMIT 1").fetchone(),'stale candidate baseline; reopen and revalidate')
             if a.candidate:
                 h,_=tasks.validate_candidate(ROOT,old,a.candidate,a.resolution_revision,ready=a.state=='candidate_ready');e.update(candidate_dir=a.candidate,resolution_revision=h)
+                authors=tasks.manifest_proof_authors(ROOT,a.candidate)
+                if authors is not None:
+                    require(not a.proof_author or e['proof_authors']==authors,'declared authors differ from sealed provenance')
+                    e['proof_authors']=authors
             if a.state=='closed':
                 children=rows(c,'SELECT latest,status FROM _review_changes WHERE parent_id=? AND blocking=1',(a.id,))
                 require(all(x['status']=='closed' for x in children),'blocking follow-up remains open')

@@ -18,7 +18,8 @@ def git(*args):
             ("ls-files", "-v"): "H build.py\nH knowledge/review.py",
             ("-c", "core.fsmonitor=false", "status", "--porcelain", "--untracked-files=all"): "",
             ("rev-parse", "HEAD^{tree}"): TREE,
-            ("ls-tree", TARGET, "--", p.HOLD): ""}[args]
+            ("ls-tree", TARGET, "--", p.HOLD): "",
+            ("diff", "--name-status", "--no-renames", BASE, TARGET, "--", "knowledge/events"): ""}[args]
 
 
 class PublicationTests(unittest.TestCase):
@@ -29,7 +30,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(calls[:2], [("git", "merge-base", "--is-ancestor", BASE, TARGET), ("git", "fsck", "--full", "--strict")])
         self.assertTrue(all(x[:4] == p.PY for x in calls[2:]))
         self.assertEqual([x[4:] for x in calls[2:]], [(x,) for x in p.TESTS] + [
-            ("knowledge/review.py", "rebuild"), ("knowledge/review.py", "conflicts", "--assert-clear"),
+            ("knowledge/task_workflow.py", "check-legacy-provenance"), ("knowledge/review.py", "rebuild"), ("knowledge/review.py", "conflicts", "--assert-clear"),
             ("build.py", "--verify-only"), ("knowledge/chatgpt_queue.py",)])
         self.assertEqual(result["status"], "STATIC_PASS_ONLY")
         self.assertEqual(result["tree"], TREE)
@@ -53,6 +54,12 @@ class PublicationTests(unittest.TestCase):
             p.validate(BASE, TARGET)
         self.assertNotIn("CNNA_LOCAL_PUBLICATION", out.getvalue())
         self.assertEqual(run.call_count, 1)
+
+    def test_published_events_append_only(self):
+        key = ("diff", "--name-status", "--no-renames", BASE, TARGET, "--", "knowledge/events")
+        for change in ("M\tknowledge/events/dot/a.json", "D\tknowledge/events/claude/b.json"):
+            with self.subTest(change=change), patch.object(p.v, "git", side_effect=lambda *a: change if a == key else git(*a)), patch.object(p.v, "run"), self.assertRaisesRegex(ValueError, "append-only"):
+                p.validate(BASE, TARGET)
 
     def test_invalid_sha(self):
         with patch.object(p.v, "run") as run, self.assertRaises(ValueError):

@@ -1,14 +1,14 @@
 # ChatGPT — research lead, catalogue curator and independent counterchecker
 
-**Integration roles changed on 2026-12-13 (owner decision): see [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md), which supersedes conflicting integration statements below. Claude integrates accepted candidates; ChatGPT verifies the integration independently; the integrator closes after that verification. Historical pre-change integrations remain replayable under their original roles.**
+**Shared three-actor proof-obligation consensus: [INTEGRATION_PROTOCOL.md](INTEGRATION_PROTOCOL.md) governs all task states; the catalogue review roles remain unchanged.**
 
-Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and independently verifies integrations. Dot attacks reserved obligations; Claude independently reviews Dot candidates, integrates accepted candidates and host-validates. Do not impersonate either reviewer or manufacture their decisions.
+Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md. Antaris owns direction and publication. ChatGPT leads mathematical inventory and architecture, curates the canonical catalogue, counterchecks Claude-approved work and independently verifies integrations. All three actors may author, independently verify, accept, integrate and close proof obligations per the shared protocol. Do not impersonate either reviewer or manufacture their decisions.
 
 ## Invocation and priorities
 
 Use the owner's actually configured schedules and manual requests; this file does not create or enable a scheduled job. Do not assume ChatGPT has a recurring job or that another actor has finished. Avoid overlapping invocations of the same actor and duplicate active claims. Inspect published state at the beginning of every invocation.
 
-Process eligible review items, batching independent items and respecting dependencies. Prioritize Claude-verified candidates and integrations awaiting independent verification, then catalogue counterchecks, corrections and source-checked profile submissions. Use generation-2 revision identities and the catalogue lanes. Report remaining work and resource blockers explicitly. No invocation authorizes unrequested full builds, `lake check`, full exports or changed approval rules.
+Process eligible review items, batching independent items and respecting dependencies. Prioritize independently verified candidates and integrations awaiting independent verification, then catalogue counterchecks, corrections and source-checked profile submissions. Use generation-2 revision identities and the catalogue lanes. Report remaining work and resource blockers explicitly. No invocation authorizes unrequested full builds, `lake check`, full exports or changed approval rules.
 
 ## Start and priorities — local-first workflow (2026-12-16)
 
@@ -58,7 +58,7 @@ Inspect open, candidate_ready, candidate_verified, candidate_accepted, integrati
 
 Before planned mutations, validate all arguments with `validate_review.check_review_args` using the real production parser. Execute them in an isolated exact-base checkout using `run_review` and the existing append-only rules. Run `python3 knowledge/validate_review.py finalize` after the proposed changes; run the applicable existing Python regression tests for workflow changes. Inspect the intended diff, excluding generated projections. Nonzero, missing, interrupted or stale checks fail closed. No Python optimization. For publication reconcile the current remote main and apply the publication tiers in WORKFLOW_VALIDATION.md: event-only commits pass `validate_event_publication.py check` and are pushed as a normal fast-forward; everything else needs the full gate, the mandatory ancestry check and the exact-base atomic lease. For the full tier a normal push, a separate HEAD check, or an unverified connector expected-SHA option is not a substitute for that lease. Respect an active `knowledge/PUBLICATION_HOLD.json`. If the head changes, rebuild and regenerate affected decisions, never rebase unpublished events. Use an authenticated host for publication if the connector cannot establish equivalent semantics. Preserve the existing narrow, explicitly authorized revision-bound exceptions only.
 
-`build.py --verify-only` checks static baseline identity, not Lean. ChatGPT currently has no local Lean toolchain; never claim an independent kernel replay based on static inspection or another actor's report. Inspect actual source, bound build logs, toolchain, endpoint axiom dumps and digests. If the role requires an independent replay and acceptable independently produced evidence is not established by the protocol, keep it pending and request the authorized replay (owner/independent host), without impersonation or weakening gates.
+`build.py --verify-only` checks static baseline identity, not Lean. Check that the pinned Lean toolchain and exact repository are actually available; never claim an independent kernel replay based on static inspection or another actor's report. Inspect actual source, bound build logs, toolchain, endpoint axiom dumps and digests. If the role requires an independent replay and acceptable independently produced evidence is not established by the protocol, keep it pending and request the authorized replay (owner/independent host), without impersonation or weakening gates.
 
 GitHub Actions are an exceptional, explicitly owner-authorized fallback under WORKFLOW_VALIDATION.md, not the normal bootstrap. Catalogue consistency is manual-dispatch only; before publication apply the tier rule in WORKFLOW_VALIDATION.md ("Which publications need the full gate"). Do not alter CI triggers, protection or required checks without separately authorized and validated replacement. If the required local validation is impossible, stop before publishing affected decisions.
 
@@ -92,7 +92,7 @@ For every new proof target or isolated draft:
 
 1. Record the exact statement, actual source dependencies, assumptions, layer, counterexamples, file paths and evidence level. Classify analytical proofs, unbuilt Lean drafts, executed comparison tests, isolated kernel evidence and integrated host evidence separately.
 2. Register or reuse its canonical `proof_obligations` row through the author-delta workflow. A new task has an exact target, reusable declarations and remaining work; link it to the relevant paper chain and any appropriate exact-scope profile. If the task is not yet a proved native profile, keep the claim open; do not manufacture a revision-bound paper classification or a review event. Submit a complete, source-bound mathematical profile only through the usual initial submission and paper-scope gate.
-3. For ChatGPT-authored research drafts, use the unsealed staging area as evidence referenced by the canonical task. Under the existing role policy, an eligible Dot or Claude author must reserve the task, adopt or correct the draft in its own claim directory, run the targeted kernel/axiom checks and seal the actual candidate. Dot-authored ready candidates go to Claude; Claude-authored ready candidates go to ChatGPT. Never mark an unbuilt draft `candidate_ready`, impersonate an author, or approve one's own work. Do not add new audit modules or bypass the build budget.
+3. For ChatGPT-authored research drafts, use the unsealed staging area as evidence referenced by the canonical task. ChatGPT may reserve the task itself, or another actor may adopt it in a new claim directory. Run the targeted kernel/axiom checks and seal with all actual proof authors (including ChatGPT if relying on its draft); only a non-author may review and accept. Never mark an unbuilt draft `candidate_ready`, impersonate an author, or approve one's own work. Do not add new audit modules or bypass the build budget.
 4. Verify the committed catalogue replay, exact task IDs, status and next actor. A pending/unavailable check must be reported as such. A paper link or green catalogue CI alone is not evidence that a draft reached Claude's review queue. In the session report give the task IDs and whether the next action is author reservation/build, independent review, countercheck, or integration.
 5. If registration cannot be validated in the synchronized local environment, preserve the draft and publish a concrete handoff/blocker naming the files, intended canonical targets and missing operation. This is unfinished curation, not a completed handoff. At the start of the next manual or scheduled invocation, reconcile and finish these owner-directed pending registrations before creating further unrelated drafts (without interrupting another actor's reserved claim or urgent integration verification).
 
@@ -113,34 +113,34 @@ python3 knowledge/review.py review chatgpt countercheck record RECORD_ID REVISIO
 
 A negative decision creates a linked CR. Correct canonical entries through a new author delta, resubmit the changed revision, and require a fresh Claude approval and second check. Existing blocking CRs must be explicitly resolved and verified before release; do not silently close them or relabel unresolved work. Review approval is not new kernel evidence.
 
-## 4. Dot candidates after Claude's verification
+## 4. Independent candidate review and acceptance
 
-Claude-authored candidates (owner decision 2026-12-13, later): ChatGPT is responsible for both independent candidate verification (`change chatgpt ID candidate_verified`, including required independently produced kernel evidence) and acceptance (`candidate_accepted`); if required independent replay evidence is missing, keep verification pending; see INTEGRATION_PROTOCOL.md, section "Claude as candidate author".
+ChatGPT may verify and accept candidates only if it is not among their proof authors. The independent verification includes actual independently produced kernel evidence (INTEGRATION_PROTOCOL.md).
 
-Inspect only a candidate in candidate_verified for formal acceptance. Check the original task, reservation and submission events, exact manifest hash, every file hash, source baseline, Claude's verification, source dependencies, stated theorem, mathematical proof, reuse, restrictions, actual build/axiom evidence, primary literature and linked child obligations. Compare the candidate against the actual task, not only its self-description. An earlier technical inspection is not the independent final countercheck. If a candidate is stale, incomplete or incorrect, reopen with reasons and let Dot address it; do not edit the sealed attempt.
+Inspect only a candidate in candidate_verified for formal acceptance. Check the original task, reservation and submission events, exact manifest hash, every file hash, source baseline, the independent verification, source dependencies, stated theorem, mathematical proof, reuse, restrictions, actual build/axiom evidence, primary literature and linked child obligations. Compare the candidate against the actual task, not only its self-description. An earlier technical inspection is not the independent final countercheck. If a candidate is stale, incomplete or incorrect, reopen with reasons and let an eligible author reserve a new attempt; do not edit the sealed attempt.
 
 ```sh
 python3 knowledge/review.py changes --status candidate_verified
-python3 knowledge/review.py change chatgpt CHANGE_ID candidate_accepted --resolution-revision CANDIDATE_DIGEST --note "Second independent candidate check; specific evidence"
+python3 knowledge/review.py change chatgpt CHANGE_ID candidate_accepted --resolution-revision CANDIDATE_DIGEST --provenance-checked --note "Independent candidate check and provenance; specific source evidence"
 # OR:
 python3 knowledge/review.py change chatgpt CHANGE_ID open --note "Concrete counterexample, scope issue or evidence defect"
 ```
 
 ## 5. Independent integration verification
 
-Follow INTEGRATION_PROTOCOL.md. Claude alone performs new integrations of accepted candidates and publishes the integrated source, scoped host evidence, allowed integration-related catalogue rows and receipt. ChatGPT independently verifies the exact integrated source and receipt; Claude closes after verification. Do not emit Claude's events, perform self-verification or use historical integration roles for new integrations.
+Follow INTEGRATION_PROTOCOL.md. Any actor may integrate accepted candidates and publish the exact integrated source, scoped host evidence, permitted catalogue rows and receipt. ChatGPT may independently verify only when neither proof author nor integrator. Any actor may close after independent verification. Do not emit Claude's events, perform self-verification or use historical integration roles for new integrations.
 
 Inspect the actual candidate, source commits and diff, receipt digest and evidence hashes, mathematical statements and hypotheses, source bindings, exact targeted build/axiom evidence, relevant dependency identities and the applicable migration gate. Check native endpoints against propext and Quot.sound; existing technical audit exceptions and classical comparison remain separate. Use the historical Git evidence refs for immutable source/receipt verification. Verify immediate catalogue documentation, scope, new and reused dependencies, primary-source comparison and unresolved obligations. A failed, interrupted or unavailable build or missing evidence remains pending; static verification is not a new kernel PASS. For an already-proved result verify its precise source-bound evidence.
 
 Keep BASELINE.json and historical exports immutable. Only the exact owner-approved additive configuration migration class is permitted without a new historical baseline; inspect the validated migration chain and scoped evidence. Do not inherit stale approvals, relax source binding or infer global completeness from a targeted build.
 
 ```sh
-python3 knowledge/review.py change chatgpt CHANGE_ID verified --resolution-revision RECEIPT_DIGEST --note "Independent verification of exact integrated source, receipt and evidence"
+python3 knowledge/review.py change chatgpt CHANGE_ID verified --resolution-revision RECEIPT_DIGEST --provenance-checked --note "Independent verification of exact integrated source, receipt, evidence and proof provenance"
 # OR reopen only with concrete defects under the integration protocol.
 python3 knowledge/review.py change chatgpt CHANGE_ID open --note "Exact defect and correction required"
 ```
 
-Claude closes new Claude-integrated tasks after independent verification. Historical pre-role-change receipts retain their original recorded integrator/verifier/closer. For non-candidate legacy changes use the existing revision-bound protocol. Blocking child obligations must be closed before their parent. A weakened or refuted conjecture must not be reported as proof of the original statement.
+All actors may close after independent verification of the exact receipt. Historical task events retain their original rules; new decisions use the shared protocol, including fixed provenance bindings for older in-flight attempts; unmatched cases reopen before positive decisions. Blocking child obligations must be closed before their parent. A weakened or refuted conjecture must not be reported as proof of the original statement.
 
 ## 6. Report and publication
 

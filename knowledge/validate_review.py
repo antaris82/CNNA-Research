@@ -37,12 +37,16 @@ def review_args(actor, phase, kind, target, revision, state, *, note, approval=N
 
 
 def change_args(actor, target, state, *, note, resolution_revision=None,
-                candidate=None, integration=None):
+                candidate=None, integration=None, proof_authors=None, provenance_checked=False):
     args = ["change", actor, target, state, "--note", note]
     for flag, value in (("--resolution-revision", resolution_revision),
                         ("--candidate", candidate), ("--integration", integration)):
         if value is not None:
             args += [flag, value]
+    if provenance_checked:
+        args.append("--provenance-checked")
+    for author in (proof_authors or []):
+        args += ['--proof-author', author]
     check_review_args(*args)
     return args
 

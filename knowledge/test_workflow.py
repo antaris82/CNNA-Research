@@ -19,19 +19,47 @@ class WorkflowTests(unittest.TestCase):
         self.addCleanup(db.close)
         return db
 
-    def test_chatgpt_queue_claude_candidate_ready(self):
+    def test_equivalent_actor_queue(self):
         import chatgpt_queue
         with closing(sqlite3.connect(':memory:')) as c, c:
-            c.execute('CREATE TABLE _review_changes(id,status,author)')
-            c.executemany('INSERT INTO _review_changes VALUES (?,?,?)',[
-                ('CL-1','candidate_ready','dot'),
-                ('CL-2','candidate_ready','claude'),
-                ('CL-3','candidate_verified','dot'),
-                ('CL-4','resolved_pending_review','dot'),
-                ('CL-5','integration_blocked','dot'),
-                ('CL-6','closed','claude')])
-            self.assertEqual([r[0] for r in chatgpt_queue.select_changes(c)],
-                             ['CL-2','CL-3','CL-4','CL-5'])
+            c.row_factory=sqlite3.Row
+            c.execute('CREATE TABLE _review_changes(id,status,author,proof_authors,integrator)')
+            c.executemany('INSERT INTO _review_changes VALUES (?,?,?,?,?)',[
+                ('CL-1','candidate_ready','dot','chatgpt,dot',None),
+                ('CL-2','candidate_ready','claude','claude',None),
+                ('CL-3','candidate_verified','dot','dot',None),
+                ('CL-4','resolved_pending_review','dot','dot','claude'),
+                ('CL-5','integration_blocked','dot','dot',None),
+                ('CL-6','closed','claude','claude','claude'),
+                ('CL-7','verified','chatgpt','chatgpt','chatgpt'),
+                ('CL-8','candidate_accepted','chatgpt','chatgpt',None)])
+            self.assertEqual([r[0] for r in chatgpt_queue.select_changes(c,'chatgpt')],
+                             ['CL-7','CL-4','CL-2','CL-3','CL-8','CL-5'])
+            self.assertEqual([r[0] for r in chatgpt_queue.select_changes(c,'claude')],
+                             ['CL-7','CL-1','CL-3','CL-8','CL-5'])
+            self.assertEqual([r[0] for r in chatgpt_queue.select_changes(c,'dot')],
+                             ['CL-7','CL-2','CL-8'])
+
+    def test_legacy_provenance_queue(self):
+        import chatgpt_queue
+        c=self.mem()
+        c.execute('CREATE TABLE _review_changes(id,status,author,proof_authors,integrator,claim_id,candidate_digest,base_commit)')
+        rows=review.tasks.provenance_table(review.tasks.ROOT)['entries']
+        c.executemany('INSERT INTO _review_changes VALUES (?,?,?,?,?,?,?,?)',[
+            (r['id'],'candidate_verified','dot',None,None,r['claim_id'],r['candidate_digest'],r['base_commit']) for r in rows])
+        c.execute("INSERT INTO _review_changes VALUES ('CL-999','candidate_verified','dot',NULL,NULL,'x','y','z')")
+        self.assertEqual(len(chatgpt_queue.select_changes(c,'claude')),16)
+        self.assertEqual(chatgpt_queue.select_changes(c,'chatgpt'),[])
+        self.assertEqual(chatgpt_queue.select_changes(c,'dot'),[])
+        c.execute("UPDATE _review_changes SET status='candidate_accepted' WHERE id=?",(rows[0]['id'],))
+        self.assertEqual([r['id'] for r in chatgpt_queue.select_changes(c,'chatgpt')],[rows[0]['id']])
+        self.assertEqual([r['id'] for r in chatgpt_queue.select_changes(c,'dot')],[rows[0]['id']])
+        c.execute('ALTER TABLE _review_changes ADD COLUMN candidate_verifier')
+        c.execute('ALTER TABLE _review_changes ADD COLUMN candidate_acceptor')
+        c.execute("UPDATE _review_changes SET candidate_verifier='claude',candidate_acceptor='chatgpt' WHERE id=?",(rows[0]['id'],))
+        self.assertEqual(chatgpt_queue.select_changes(c,'dot'),[])
+        self.assertEqual(chatgpt_queue.select_changes(c,'chatgpt'),[])
+        self.assertEqual(len(chatgpt_queue.select_changes(c,'claude')),16)
 
     def test_exact_malformed_revision_repair(self):
         with tempfile.TemporaryDirectory() as td:
@@ -265,12 +293,13 @@ class WorkflowTests(unittest.TestCase):
         # Published event ids are 32 lowercase hex digits; only the six historical 33-hex ChatGPT
         # events are accepted, bound to actor and exact file bytes, and still usable as references.
         import shutil
+        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:
             old=review.EVENTS;review.EVENTS=Path(td)
             try:
                 def write(actor,eid,**kw):
                     d=Path(td)/actor;d.mkdir(exist_ok=True)
-                    e=dict(schema=1,id=eid,actor=actor,type='change',state='open',change_id='CL-1',note='Synthetic',**{'previous':None,**kw})
+                    e=dict(schema=1,id=eid,actor=actor,type='change',state='open',change_id='CL-1',note='Synthetic',task_protocol=2,**{'previous':None,**kw})
                     f=d/(eid+'.json');f.write_text(json.dumps(e));return f
                 def clear():
                     for d in Path(td).iterdir(): shutil.rmtree(d)
@@ -283,10 +312,14 @@ class WorkflowTests(unittest.TestCase):
                 src=review.KB/'events'/'chatgpt'/(legacy+'.json')
                 (Path(td)/'chatgpt').mkdir();shutil.copy(src,Path(td)/'chatgpt'/src.name)
                 write('claude','b'*32,previous=legacy)
-                events=review.read_events();self.assertEqual(events['b'*32]['previous'],legacy)
+                raw=src.read_bytes(); import hashlib
+                frozen={'knowledge/events/chatgpt/'+src.name:hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()}
+                with patch.object(review.tasks,'legacy_event_blobs',return_value=frozen):
+                    events=review.read_events()
+                self.assertEqual(events['b'*32]['previous'],legacy)
                 self.assertIn(legacy,forks.dependencies(events['b'*32]))
                 f=Path(td)/'chatgpt'/src.name;f.write_text(f.read_text()+' ')
-                with self.assertRaises(ValueError):review.read_events()
+                with patch.object(review.tasks,'legacy_event_blobs',return_value=frozen), self.assertRaises(ValueError):review.read_events()
                 clear()
                 write('chatgpt','a754c7f53804cfda6d5f735ef95a12106')
                 with self.assertRaises(ValueError):review.read_events()
@@ -320,6 +353,8 @@ class WorkflowTests(unittest.TestCase):
                 e['tables']={'anchors':{'columns':[],'delete':[],'insert':[]}};(d/(e['id']+'.json')).write_text(json.dumps(e))
                 self.assertEqual([x['id'] for x in review.catalogue_events()],[e['id']])
                 (Path(td)/'dot').mkdir();x=dict(e,id='d'*32,actor='dot',previous=e['id']);(Path(td)/'dot'/(x['id']+'.json')).write_text(json.dumps(x))
+                self.assertEqual([z['id'] for z in review.catalogue_events()],[e['id'],x['id']])
+                x['tables']={'records':{'columns':[],'delete':[],'insert':[]}};(Path(td)/'dot'/(x['id']+'.json')).write_text(json.dumps(x))
                 with self.assertRaises(ValueError):review.catalogue_events()
             finally:review.CATALOGUE_ROOT=old
 
@@ -561,5 +596,146 @@ class WorkflowTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'already has an active claim'):replay(a,b,second)
                 self.assertEqual(replay(a,b,dict(second,blocking_dependencies=[b['id']])),{'CL-1':'candidate_ready','CL-2':'in_progress'})
             finally:review.ROOT,review.CONFLICT_REPAIRS=oldroot,oldrep
+
+    def test_three_actor_proof_consensus(self):
+        import hashlib
+        from itertools import permutations
+        t=review.tasks
+        h=lambda b:hashlib.sha256(b).hexdigest()
+        # Every ordered pair can carry a complete two-actor route; a third can close.
+        for author, verifier in permutations(t.AUTHORS,2):
+            with self.subTest(author=author,verifier=verifier), tempfile.TemporaryDirectory() as td:
+                root=Path(td)
+                import shutil
+                (root/'knowledge').mkdir();shutil.copyfile(t.ROOT/t.PROVENANCE_TABLE,root/t.PROVENANCE_TABLE)
+                old=t.init_change(dict(id='CL-1',status='open',note='Task',resolution_revision=None,target_kind=None))
+                changes={'CL-1':old}
+                events={}
+                worker_head=None
+                def step(actor,state,**kw):
+                    nonlocal worker_head
+                    e=dict(id=hashlib.md5((actor+state).encode()).hexdigest(),type='change',actor=actor,state=state,task_protocol=2,change_id='CL-1',note='Synthetic evidence for transition',previous=old.get('latest'),**kw)
+                    if state in {'candidate_verified','candidate_accepted','verified'}: e.setdefault('provenance_checked',True)
+                    if actor=='dot': e['worker_previous']=worker_head
+                    result=t.transition(root,changes,old,e)
+                    events[e['id']]=e
+                    if actor=='dot': worker_head=e['id']
+                    return result
+                step(author,'in_progress',base_commit='a'*40,claim_baseline='a'*64)
+                folder=root/t.candidate_dir(old);folder.mkdir(parents=True)
+                (folder/'REPORT.md').write_text(''.join(f'## {x}\nSynthetic evidence.\n\n' for x in t.REPORT_HEADINGS))
+                directory,digest=t.seal(root,old,'no_lean_change',[author])
+                step(author,'candidate_ready',claim_id=old['claim_id'],candidate_dir=directory,resolution_revision=digest,proof_authors=[author])
+                with self.assertRaisesRegex(ValueError,'own candidate'):
+                    step(author,'candidate_verified',resolution_revision=digest)
+                with self.assertRaisesRegex(ValueError,'provenance check required'):
+                    step(verifier,'candidate_verified',resolution_revision=digest,provenance_checked=False)
+                step(verifier,'candidate_verified',resolution_revision=digest)
+                with self.assertRaisesRegex(ValueError,'non-author'):
+                    step(author,'candidate_accepted',resolution_revision=digest)
+                with self.assertRaisesRegex(ValueError,'provenance check required'):
+                    step(verifier,'candidate_accepted',resolution_revision=digest,provenance_checked=False)
+                step(verifier,'candidate_accepted',resolution_revision=digest)
+                r=root/'knowledge/integrations';r.mkdir(parents=True);ep=r/'e.txt';ep.write_text('evidence')
+                receipt=r/(old['claim_id']+'.json')
+                receipt.write_text(json.dumps(dict(schema=1,change_id='CL-1',candidate_sha256=digest,source_commit='a'*40,
+                    catalogue_records=['P1'],documentation='Synthetic release',build_status='existing_result_confirmed',evidence={'knowledge/integrations/e.txt':h(ep.read_bytes())})))
+                rd=h(receipt.read_bytes())
+                step(author,'resolved_pending_review',integration_receipt=str(receipt.relative_to(root)),resolution_revision=rd)
+                with self.assertRaises(ValueError):step(author,'closed',resolution_revision=rd)
+                with self.assertRaisesRegex(ValueError,'own proof or integration'):step(author,'verified',resolution_revision=rd)
+                with self.assertRaises(ValueError):step(verifier,'verified',resolution_revision='b'*64)
+                with self.assertRaisesRegex(ValueError,'provenance check required'):
+                    step(verifier,'verified',resolution_revision=rd,provenance_checked=False)
+                step(verifier,'verified',resolution_revision=rd)
+                closer=next(x for x in t.AUTHORS if x not in {author,verifier})
+                changes['CL-2']=t.init_change(dict(id='CL-2',status='open',note='Blocking child',parent_id='CL-1',blocking=1))
+                with self.assertRaisesRegex(ValueError,'blocking follow-up'):step(closer,'closed',resolution_revision=rd)
+                changes['CL-2']['status']='closed'
+                import copy
+                for administrative_closer in t.AUTHORS:
+                    trial=copy.deepcopy(old)
+                    t.transition(root,changes,trial,dict(id='e'*32,type='change',actor=administrative_closer,state='closed',task_protocol=2,change_id='CL-1',note='Administrative closure',resolution_revision=rd))
+                    self.assertEqual(trial['status'],'closed')
+                step(closer,'closed',resolution_revision=rd)
+                self.assertEqual(old['status'],'closed')
+                # Replay the successful event sequence through the actual projection.
+                # The separate blocking-child rejection above is not a published event.
+                c=self.mem()
+                c.executescript('CREATE TABLE workflow_legacy_changes(id,initial_status,description);CREATE TABLE proof_obligations(id,problem,target);CREATE TABLE workflow_initial_revisions(target_kind,target_id,revision);CREATE TABLE dot_module_coverage(module);CREATE TABLE records(id,kind);')
+                c.execute("INSERT INTO workflow_legacy_changes VALUES ('CL-1','open','Synthetic')")
+                from unittest.mock import patch
+                with patch.multiple(review,ROOT=root,CONFLICT_REPAIRS=root/'repairs'):
+                    review.replay(c,{},events)
+                result=dict(c.execute("SELECT * FROM _review_changes WHERE id='CL-1'").fetchone())
+                self.assertEqual([result[k] for k in ('status','author','proof_authors','candidate_verifier','candidate_acceptor','integrator','resolution_verifier')],
+                                 ['closed',author,author,verifier,verifier,author,verifier])
+                c.close()
+
+    def test_provenance_and_legacy_downgrade(self):
+        import hashlib,subprocess
+        from unittest.mock import patch
+        t=review.tasks
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            import shutil,copy
+            (root/'knowledge').mkdir();shutil.copyfile(t.ROOT/t.PROVENANCE_TABLE,root/t.PROVENANCE_TABLE)
+            row=t.provenance_table(root)['entries'][0]
+            old=t.init_change(dict(id=row['id'],status='candidate_verified',note='Copied draft',author='dot',
+                claim_id=row['claim_id'],base_commit=row['base_commit'],candidate_digest=row['candidate_digest'],candidate_verifier='claude'))
+            changes={old['id']:old}
+            e=dict(id='b'*32,type='change',actor='chatgpt',state='candidate_accepted',task_protocol=2,change_id=old['id'],
+                resolution_revision=row['candidate_digest'],note='Synthetic attribution review',provenance_checked=True)
+            # Claude's precise attack: first new event tries to erase the draft author.
+            with self.assertRaisesRegex(ValueError,'cannot change'):
+                t.transition(root,changes,copy.deepcopy(old),dict(e,proof_authors=['dot']))
+            with self.assertRaisesRegex(ValueError,'non-author'):
+                t.transition(root,changes,copy.deepcopy(old),e)
+            with self.assertRaisesRegex(ValueError,'non-author'):
+                t.transition(root,changes,copy.deepcopy(old),dict(e,proof_authors=['chatgpt','dot']))
+            with self.assertRaisesRegex(ValueError,'provenance check required'):
+                t.transition(root,changes,copy.deepcopy(old),dict(e,actor='claude',provenance_checked=False))
+            # Unknown or changed ID, claim, base or digest must not accept even a truthful self-declaration.
+            for field,value in [('id','CL-1'),('claim_id','a'*32),('base_commit','a'*40),('candidate_digest','a'*64)]:
+                bad=dict(old,**{field:value})
+                with self.assertRaisesRegex(ValueError,'unmapped historical'):
+                    t.transition(root,changes,bad,dict(e,actor='claude',resolution_revision=bad['candidate_digest'],proof_authors=['chatgpt','dot']))
+            # A mapped attempt permits the independent verifier to accept without declaring authors.
+            t.transition(root,changes,old,dict(e,actor='claude'))
+            self.assertEqual(old['proof_authors'],'chatgpt,dot')
+            self.assertEqual(old['candidate_acceptor'],'claude')
+            with self.assertRaisesRegex(ValueError,'no independent verifier'):
+                t.transition(root,changes,old,dict(e,actor='claude',state='resolved_pending_review'))
+            # A new claim cannot erase a known reused source from its author list.
+            folder=root/'new';folder.mkdir()
+            (folder/'support.tsv').write_text(row['draft_path']+'\t'+row['draft_sha256']+'\n')
+            with self.assertRaisesRegex(ValueError,'known ChatGPT proof draft'):
+                t.check_known_draft_reuse(root,'new',{},['dot'])
+            t.check_known_draft_reuse(root,'new',{},['chatgpt','dot'])
+            with self.assertRaisesRegex(ValueError,'known ChatGPT proof draft'):
+                t.check_known_draft_reuse(root,'new',{'copy.lean':row['draft_sha256']},['dot'])
+            # Tampering with the map cannot grant authority.
+            p=root/t.PROVENANCE_TABLE;original=p.read_bytes()
+            p.write_bytes(original+b' ')
+            with self.assertRaisesRegex(ValueError,'table missing or altered'):
+                t.provenance_table(root)
+            p.write_bytes(original)
+            # Freeze old bytes, not timestamps.
+            subprocess.run(['git','init','-q',str(root)],check=True)
+            file=root/'knowledge/events/dot'/('c'*32+'.json');file.parent.mkdir(parents=True)
+            legacy=dict(id='c'*32,actor='dot',type='change',state='open')
+            file.write_text(json.dumps(legacy))
+            env={'GIT_AUTHOR_NAME':'t','GIT_AUTHOR_EMAIL':'t@invalid','GIT_COMMITTER_NAME':'t','GIT_COMMITTER_EMAIL':'t@invalid'}
+            import os
+            def git(*args):return subprocess.check_output(['git','-C',str(root),*args],env=dict(os.environ,**env)).decode().strip()
+            git('add','.');git('commit','-qm','legacy')
+            base=git('rev-parse','HEAD')
+            with patch.object(t,'LEGACY_TASK_BASE',base):
+                t.event_protocol(root,file,legacy)
+                file.write_text(json.dumps(dict(legacy,note='Changed')))
+                with self.assertRaisesRegex(ValueError,'historical protocol'):t.event_protocol(root,file,legacy)
+                t.event_protocol(root,file,dict(legacy,task_protocol=2))
+                with self.assertRaisesRegex(ValueError,'unsupported'):t.event_protocol(root,file,dict(legacy,task_protocol=1))
+
 
 if __name__=='__main__':unittest.main(verbosity=2)

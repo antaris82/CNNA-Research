@@ -291,7 +291,7 @@ def active_hashes(root, base):
     for sequence,p in enumerate(sorted((root/MIGRATIONS).glob('*.json')),1):
         e=json.loads(p.read_text())
         require(p.name==f'{sequence:04d}.json' and e.get('schema')==1 and e.get('sequence')==sequence
-                and e.get('actor')=='claude' and e.get('previous')==previous
+                and e.get('actor') in {'dot','claude','chatgpt'} and e.get('previous')==previous
                 and e.get('baseline_sha256')==baseline, 'invalid migration chain or baseline binding')
         require(isinstance(e.get('modules'),dict) and e['modules'], 'missing module mapping')
         before,added,ot,export=check_tree(root,e,hashes,base)

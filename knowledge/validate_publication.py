@@ -68,6 +68,9 @@ def validate(base, target):
     tree = check_tree(target)
     require(not v.git("ls-tree", target, "--", HOLD),
             "publication hold is active (" + HOLD + "); the repair commit must remove it")
+    event_changes = v.git("diff", "--name-status", "--no-renames", base, target, "--", "knowledge/events")
+    require(all(line.startswith("A\tknowledge/events/") for line in event_changes.splitlines()),
+            "published review events are append-only")
     # Grandchildren started by the suites inherit env, not flags: strip PYTHON*.
     env = {k: x for k, x in os.environ.items()
            if not k.startswith("PYTHON") or k in PY_ENV_OK - {"PYTHONOPTIMIZE"}}
@@ -78,7 +81,8 @@ def validate(base, target):
         v.run(*PY, path, env=env)
         steps.append(path)
         require(check_tree(target) == tree, "validated tree changed")
-    for args in (("knowledge/review.py", "rebuild"),
+    for args in (("knowledge/task_workflow.py", "check-legacy-provenance"),
+                 ("knowledge/review.py", "rebuild"),
                  ("knowledge/review.py", "conflicts", "--assert-clear"),
                  ("build.py", "--verify-only"),
                  ("knowledge/chatgpt_queue.py",)):

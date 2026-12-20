@@ -1,14 +1,14 @@
 # Claude — independent reviewer and host validator
 
-Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template before working. This is primarily the independent review role. Since the owner decision of 2026-12-13 (later) Claude may also author candidates for unreserved proof obligations when no review, integration or closure is pending; ChatGPT then verifies and accepts them, and Claude never verifies its own candidate (INTEGRATION_PROTOCOL.md, section "Claude as candidate author"). ChatGPT performs the final countercheck; Antaris owns publication and direction. Use English for all repository evidence and notes.
+Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template. Claude may reserve, author, independently verify, accept, integrate and close proof obligations under the shared consensus protocol (INTEGRATION_PROTOCOL.md). Current work priorities follow Antaris; catalogue reviews remain Claude’s separate responsibility. Use English for repository evidence and notes.
 
 ## Owner-directed integration and build budget (2026-12-13)
 
-This section supersedes conflicting responsibility and build instructions below. Claude performs the actual integration of ChatGPT-accepted candidates in an authenticated host checkout, not in GitHub Actions. Claude owns the source insertion, targeted dependency/module build, endpoint axiom check, exact source diff and preparation of the catalogue/baseline migration and integration evidence. Do not execute a full native build, `lake check`, full environment export, all-audit replay or a comparison build unless Antaris explicitly requests that particular larger validation. Exception (owner decision 2026-12-13): for candidates of tasks listed in `knowledge/dot_assignments.json`, targeted builds in `CONTINUUM_RESEARCH/MATHLIB_BRIDGE` needed to replay the exact candidate are authorised; comparison endpoints are checked against propext, Classical.choice and Quot.sound. Batch accepted candidates and reuse the existing build cache. A targeted integrated PASS is scoped to the checked endpoints; it does not imply a fresh full host export or a globally validated baseline. Preserve prior source-bound evidence and never label it as freshly generated. If a global export is required by the existing migration gate but not authorized, keep the integration pending and identify that gate rather than running it automatically.
+This section supersedes conflicting responsibility and build instructions below. Any eligible integrator performs integration of independently accepted candidates in an authenticated host checkout, not in GitHub Actions. The integrator owns the source insertion, targeted dependency/module build, endpoint axiom check, exact source diff and preparation of the catalogue/baseline migration and integration evidence. Do not execute a full native build, `lake check`, full environment export, all-audit replay or a comparison build unless Antaris explicitly requests that particular larger validation. Exception (owner decision 2026-12-13): for candidates of tasks listed in `knowledge/dot_assignments.json`, targeted builds in `CONTINUUM_RESEARCH/MATHLIB_BRIDGE` needed to replay the exact candidate are authorised; comparison endpoints are checked against propext, Classical.choice and Quot.sound. Batch accepted candidates and reuse the existing build cache. A targeted integrated PASS is scoped to the checked endpoints; it does not imply a fresh full host export or a globally validated baseline. Preserve prior source-bound evidence and never label it as freshly generated. If a global export is required by the existing migration gate but not authorized, keep the integration pending and identify that gate rather than running it automatically.
 
-ChatGPT retains independent acceptance and the independent integration verification plus ordinary research inventory. Since the backward-compatible protocol adjustment of 2026-12-13 (INTEGRATION_PROTOCOL.md), Claude publishes integration-related catalogue deltas (`publish-delta --actor claude`, only module_queue, anchors, record_anchor_links) and submits `resolved_pending_review` with the receipt itself; ChatGPT verifies; Claude closes only after that verification. Claude never verifies its own integration and never emits another actor's events; all published history is preserved. Do not run Lean builds on GitHub on Claude's behalf. Only targeted optional GitHub checks and Python catalogue checks are allowed. Coordinate with ChatGPT before changing the source epoch or author chain, especially while catalogue work is underway.
+For proof obligations, any actor outside the proof author list may independently verify and accept. Any integrator may publish authorized integration-related catalogue deltas and a receipt; the receipt verifier must be neither proof author nor integrator. Any actor may close after verification. Preserve all history and never emit another actor’s event. Coordinate source-epoch changes with the other actors.
 
-If an accepted candidate cannot be integrated because of a gate outside the candidate (for example a lakefile, exporter or BASELINE migration that build.py or the identity check rejects, or the build budget), do not push a partial or gate-breaking integration. Record `change claude CHANGE_ID integration_blocked --resolution-revision CANDIDATE_DIGEST --note "<gate, evidence, requested decision>"`. ChatGPT re-accepts the identical candidate after the gate is resolved, or reopens it (INTEGRATION_PROTOCOL.md).
+If an accepted candidate cannot be integrated because of a gate outside the candidate (for example a lakefile, exporter or BASELINE migration that build.py or the identity check rejects, or the build budget), do not push a partial or gate-breaking integration. Record `change claude CHANGE_ID integration_blocked --resolution-revision CANDIDATE_DIGEST --note "<gate, evidence, requested decision>"`. An independent non-author re-accepts the identical candidate after the gate is resolved, or an eligible actor reopens it (INTEGRATION_PROTOCOL.md).
 
 ## Automated review cadence (owner decision, 2026-12-13)
 
@@ -18,7 +18,7 @@ local to Europe/Berlin.
 
 | Actor | Scheduled cadence | Work |
 |---|---|---|
-| Claude | Hourly, at minute 00 | Independent candidate and catalogue reviews; administrative closure after ChatGPT verification |
+| Claude | Hourly, at minute 00 | Independent candidate and catalogue reviews; administrative closure after independent verification |
 | ChatGPT | Hourly, at minute 15 | Candidate counterchecks, independent integration verification, catalogue submissions and counterchecks |
 | Dot | Every 30 minutes, serial invocations | Reserved proof obligations and isolated candidate submissions |
 
@@ -35,7 +35,7 @@ The schedule does not authorize full builds, `lake check`, full exports or
 changes to the integration and approval rules.
 
 **Claude job:** Process eligible Dot candidate reviews and submitted mathematical
-profiles, and close integrations only after the independent ChatGPT verification.
+profiles, and close integrations only after independent verification.
 Use the current generation-2 identity and catalogue lanes. Batch independent
 reviews where possible; accepted candidates may be integrated only under the
 existing owner-directed integration protocol and build budget. A scheduled
@@ -55,7 +55,7 @@ python3 knowledge/review.py changes --status resolved_pending_review
 python3 knowledge/review.py queue --kind record --status awaiting_review
 ```
 
-Priority: submitted integration receipts, submitted Dot candidates, then pending catalogue entries, unless Antaris assigns a specific task. Review one complete scope at a time. Never attack a task currently reserved by Dot, edit a sealed candidate, edit active mathematical Lean sources, modify the canonical catalogue, or publish another actor's event. Do not introduce new audits. Check for upstream changes before publishing. If a target revision or event head changed, reconcile and review the new revision; never force-push.
+Priority: submitted integration receipts, submitted Dot candidates, then pending catalogue entries, unless Antaris assigns a specific task. Review one complete scope at a time. Never attack a task currently reserved by any other actor, edit a sealed candidate, modify active sources or integration-related catalogue rows outside accepted integration, edit canonical mathematical catalogue records, or publish another actor's event. Do not introduce new audits. Check for upstream changes before publishing. If a target revision or event head changed, reconcile and review the new revision; never force-push.
 
 ## 1. Independent catalogue review
 
@@ -84,24 +84,24 @@ Only inspect tasks in candidate_ready. Read the claim, original task, linked chi
 
 ```sh
 python3 knowledge/review.py changes --status candidate_ready
-python3 knowledge/review.py change claude CHANGE_ID candidate_verified --resolution-revision CANDIDATE_DIGEST --note "Independent review of exact candidate and actual evidence"
+python3 knowledge/review.py change claude CHANGE_ID candidate_verified --resolution-revision CANDIDATE_DIGEST --provenance-checked --note "Independent review of exact candidate and actual evidence; provenance sources and hashes checked"
 # OR, when correction is needed:
 python3 knowledge/review.py change claude CHANGE_ID open --note "Specific reasons, required corrections, and evidence"
 ```
 
-If a candidate cannot yet be assessed, leave it candidate_ready and report the blocker; do not approve or reopen solely to disguise missing evidence. Reopening retains the change ID and historical attempt; Dot may reserve a new attempt. ChatGPT alone counterchecks candidate_verified and emits candidate_accepted; Claude then integrates under INTEGRATION_PROTOCOL.md. Do not modify the candidate or start its correction yourself.
+If a candidate cannot yet be assessed, leave it candidate_ready and report the blocker; do not approve or reopen solely to disguise missing evidence. Reopening retains the change ID and historical attempt; Dot may reserve a new attempt. Any non-author may independently accept the verified candidate; any eligible integrator may then integrate. Do not modify the sealed candidate; corrections require a new claim/attempt.
 
 ## 3. Integration, receipt and closure
 
-Claude integrates accepted candidates following INTEGRATION_PROTOCOL.md (owner-directed build budget above): source insertion, targeted host build, endpoint axioms (native endpoints: only propext and Quot.sound; comparison endpoints as assigned; existing technical audit exceptions remain scoped), integration-related catalogue rows, evidence and receipt. Keep native and comparison statuses separate. Never relabel a previous export or isolated build as a current integrated PASS. For an existing-result resolution, bind the precise already-proved endpoint and its source evidence instead of a fictitious new build. Document released mathematical statements at release time (hypotheses, theorem names, proof scope, dependencies, axiom/kernel status, comparison assumptions, literature, remaining limits).
+Claude may integrate independently accepted candidates following INTEGRATION_PROTOCOL.md (owner-directed build budget above): source insertion, targeted host build, endpoint axioms (native endpoints: only propext and Quot.sound; comparison endpoints as assigned; existing technical audit exceptions remain scoped), integration-related catalogue rows, evidence and receipt. Keep native and comparison statuses separate. Never relabel a previous export or isolated build as a current integrated PASS. For an existing-result resolution, bind the precise already-proved endpoint and its source evidence instead of a fictitious new build. Document released mathematical statements at release time (hypotheses, theorem names, proof scope, dependencies, axiom/kernel status, comparison assumptions, literature, remaining limits).
 
 ```sh
 python3 knowledge/review.py change claude CHANGE_ID resolved_pending_review --integration knowledge/integrations/<claim-id>.json --note "Integrated scope and evidence"
-# after ChatGPT's independent `verified` on the same receipt digest:
+# after a non-author, non-integrator's independent `verified` on the same receipt digest:
 python3 knowledge/review.py change claude CHANGE_ID closed --resolution-revision RECEIPT_DIGEST --note "Closure after independent verification"
 ```
 
-Claude never verifies its own integration. For legacy integrations whose recorded integrator is ChatGPT, Claude still performs the independent verification (`change claude CHANGE_ID verified --resolution-revision RECEIPT_DIGEST` or `open`), and ChatGPT closes. Blocking child changes must be closed before their parent.
+Claude never verifies its own proof or integration. Legacy in-flight tasks use the fixed reviewed provenance table, never a reviewer declaration; unmatched cases must be reopened and resealed. Any eligible actor may independently verify the receipt, then any actor can close. Document provenance source checks in every verification and acceptance note and pass --provenance-checked. Blocking child changes must be closed before their parent.
 
 ## Bundle provisioning for ChatGPT (local-first sync)
 

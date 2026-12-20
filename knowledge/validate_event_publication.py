@@ -97,7 +97,7 @@ def open_claim(evs, d, active):
     task, claim = d.split("/")[1:3]
     actor = active.get((task, claim))
     reservation = evs.get(f"knowledge/events/{actor}/{claim}.json", {})
-    reserved = (actor in {"dot", "claude"} and reservation.get("state") == "in_progress"
+    reserved = (actor in {"dot", "claude", "chatgpt"} and reservation.get("state") == "in_progress"
                 and reservation.get("change_id") == task and reservation.get("actor") == actor)
     sealed = any(x.get("candidate_dir") == d for x in evs.values())
     return reserved, sealed

@@ -145,7 +145,7 @@ main gate below; this is an explicit trade-off, not an equivalent replacement.
 | Publication | Required check |
 |---|---|
 | Dot reservation, progress, checkpoint drafts in its open claim directory | reduced tier |
-| Dot or Claude sealed candidate submission (`candidate_ready`/`partial`/`blocked`) | reduced tier (manifest and source binding enforced by the replay) |
+| Any actor’s sealed candidate submission (`candidate_ready`/`partial`/`blocked`) | reduced tier (manifest and source binding enforced by the replay) |
 | Review events of any actor (`review.py review`/`change`) without other files | reduced tier; all review duties unchanged |
 | Integrations, receipts, catalogue deltas, sources, host evidence, reports, conflict repairs | full gate and exact lease |
 | Gate/workflow code, configuration, YAML, documentation | full gate, exact lease and independent review |
@@ -163,6 +163,8 @@ inside an open claim directory `candidates/<task>/<claim>/` (the production
 replay on the exact parent must report `in_progress`, the same claim ID
 and assignee; the reservation must match, and no event may name the
 directory as `candidate_dir`). Historical reservations alone do not suffice.
+Task protocol 2 requires an independent non-author for candidate review and acceptance, and a non-author/non-integrator for receipt verification. A closure is permitted only after that verification. The full gate additionally rejects any modification or deletion under knowledge/events. The pre-activation Git tree freezes the legacy task protocol; new events cannot downgrade. The full gate verifies the separately digest-pinned historical provenance table against original Git objects; no positive decision may invent missing historical provenance. Independent candidate verification, acceptance and receipt verification require a provenance-check attestation on the exact bound evidence.
+
 The parent replay is executed in a disposable worktree only when candidate
 paths or new sealing events require it. Holds use the separate path below. Published events,
 sealed candidate directories and all other paths cannot be modified or deleted;
