@@ -32,9 +32,21 @@ Private working repository for the native CNNA / LocalStar / rootless Omega proj
 
 [Paper H · Three-site dynamics, CL-260–267](knowledge/reports/PAPER_H/triple/README.md) · [Calibration](knowledge/reports/PAPER_H/triple/CALIBRATION.md) · [Positive energy and local reads](knowledge/reports/PAPER_H/triple/LOCALITY.md)
 
+[Paper H · Relative phase and persistent records, proposed CL-268–275](knowledge/reports/PAPER_H/phase_reference/README.md) · [Protected reference](knowledge/reports/PAPER_H/phase_reference/RELATIVE_RECORD.md) · [Late phase and dispersal](knowledge/reports/PAPER_H/phase_reference/SPECTRAL.md)
+
+[Paper H · Active reference and collective clock, proposed CL-276–280](knowledge/reports/PAPER_H/active_reference/README.md) · [Spectral clock](knowledge/reports/PAPER_H/active_reference/SPECTRAL_CLOCK.md) · [Primary literature](knowledge/reports/PAPER_H/active_reference/LITERATURE.md)
+
+[Paper H · Growing regional access and record cost, proposed CL-280–282](knowledge/reports/PAPER_H/regional_access/README.md)
+
+[Paper H · Monotone reference and coupled regeneration, proposed CL-283–287](knowledge/reports/PAPER_H/monotone_reference/README.md)
+
+[Paper H · Conserved-energy degenerate reference, proposed CL-288–291](knowledge/reports/PAPER_H/conserved_reference/README.md)
+
+[Paper H · Ancestral coherent steering, proposed CL-292–295](knowledge/reports/PAPER_H/ancestral_steering/README.md)
+
 [Paper E, Paper F and the bridges](knowledge/reports/EF_WORKFLOW_2026-12-19/README.md) · [Task and source index](knowledge/reports/EF_WORKFLOW_2026-12-19/TASKS.md) · [Construction sites and cross-references](knowledge/reports/PAPER_INTERFACES.md)
 
-Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.
+**Staging status of CL-268–295:** proposed IDs, no registration or release implied. Use the canonical replay for current assignments and approvals. The index distinguishes archived drafts, submissions for paper review and open research.
 
 ## Rules and responsibilities
 
