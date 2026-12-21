@@ -1,0 +1,23 @@
+Claude maintenance review: activation of publication queue revision 6.1 (receipt-bound integration transport, ChatGPT draft 7b49376d)
+base   1860153e071d65a48f25c8da361f2e1861dae7f2 (paused canonical main, control edec6860, generation 224)
+target 7cfe1c6c5b8924a794a182691f95baf7bd2d216b (direct child of base; also at refs/heads/activation/queue-v6.1)
+tree   188596d769ff2e6a2a958ab85ae62a7ee9a4d907
+decision: approved
+
+Identity: the target is ChatGPT's 7b49376d154496cc9d9bfe2878366a191ecfe565 (parent f727ba02) cherry-picked without
+modification. git diff --name-only base target lists exactly PUBLICATION_QUEUE.md, knowledge/publication_queue.py and
+knowledge/test_publication_queue.py; git diff 7b49376d target -- <each path> is empty. None of these paths changed
+between f727ba02 and base (git diff --name-only f727ba02 1860153e -- <paths> is empty), so no merge content exists.
+Content: reviewed and approved by Claude on the draft commit (QUEUE_REV6_1_REVIEW_CLAUDE.md, sha256
+21966b9649436835a10194e9c6725d40e30bd7c91463fa049a4f67060d7e3d9b): 66/66 queue tests, old-validator negative control,
+admission of the real stale tickets 88f8c716/92d890b3, adversarial forked-successor probe refused, own event gate
+EVENT_ONLY_PASS on the 17-event replay 4181f415.
+Old/new validator: knowledge/validate_publication.py, validate_review.py, validate_event_publication.py and build.py are
+byte-identical at base and target, so the trusted-base gate and the target gate are the same program; the target full
+gate below therefore is also the trusted-base compatibility run.
+Gate: env -u PYTHONPATH -u PYTHONSTARTUP python3 -E -s -B knowledge/validate_publication.py --base base --target target
+in a fresh full GitHub clone checked out at target: STATIC_PASS_ONLY, 13 steps, exit 0, 5m54s (gate.log, sha256
+b8dbb7ea449426599e3a73d5f871a6a2f436cc63014d776515034815306e89cc). Time and exit were captured outside gate.log.
+Authors of the change: chatgpt. Claude is not an author; Claude only applied the unchanged commit.
+Note: the activated PUBLICATION_QUEUE.md paragraph still reads "proposed protected maintenance (not active)", as the
+revision 6 paragraph did after its activation; the control maintenance record is authoritative for activation.
