@@ -1,6 +1,6 @@
 # Gegenläufiger Transport als endliches Ω-Wort
 
-**Anschluss an D2 und H, Zeitvergleich in F.** Die Datei OmegaCell.lean realisiert die reelle Entwicklung aus dispersion.md auf dem benannten Ω-Energieträger für jeden endlichen Beobachtungshorizont. Sie importiert SixArm und JointStep. Die dortige Quelle mit einseitigem Gedächtnis wird hier durch eine neue Verschaltung von Drehungen ersetzt. Der Schritt hängt von der gewählten Fensterbreite ab. Innerhalb des Fensters bleibt er bei jeder Wiederholung identisch.
+**Anschluss an D2 und H, Zeitvergleich in F. Vergleichsrechnung, nicht nativ.** Die Lean-Studie `OmegaCell.lean` verwendet native reelle Energievektoren und Drehungen des benannten Ω-Energieträgers, aber externe diskrete Indizes für die endliche Realisierung der Entwicklung aus dispersion.md. Sie benutzt die eingebauten Typen `Int` und `Nat` (unter anderem `label : Int → Nat`, Fenster, Präfixe und Iterationszähler). Die resultierenden Adressen sind zwar Wörter, doch ihre Nummerierung und Nachbarschaft sind damit nicht aus der nativen NumberFoundation hergeleitet. Der Kernel-Replay gilt für diese gemischte Vergleichsrechnung, nicht für einen vollständig nativen Kandidaten. Sie importiert SixArm und JointStep. Die dortige Quelle mit einseitigem Gedächtnis wird hier durch eine neue Verschaltung von Drehungen ersetzt. Der Schritt hängt von der gewählten Fensterbreite ab. Innerhalb des Fensters bleibt er bei jeder Wiederholung identisch.
 
 ## Geometrie und Schaltung
 
@@ -31,7 +31,7 @@ $$
 - **coherent und profile_isometry.** Andere ausreichende Trägerradien und Horizonte liefern auf demselben endlichen Paket exakt denselben resultierenden Vektor. Die vollständige Paarung zweier Gitterprofile bleibt erhalten.
 - **error_energy.** Für je zwei globale Zustände bleibt unter demselben endlichen Wort die Energie des Differenzvektors exakt erhalten. Die Übertragung einer anfangs gegebenen Fehlerschranke auf spätere Schritte erfordert daher keinen wachsenden Fehlerfaktor.
 
-Diese Sätze definieren kompatible Entwicklungen auf endlich getragenen Paketen. Die Konstruktion eines einzigen nativen, überall definierten unendlichen Wortes mit der geforderten Fortsetzung ist ein weiterer Schritt. Komplexe Fourierkoordinaten, die physikalische Auswahl der Adressierung, die Spektralzweigwahl sowie die Identifikation von Gangrate und physikalischer Eigenzeit bleiben getrennte Fragen. Der Nachweis der Schaltung rechtfertigt den endlichen Transportteil des Vergleichsmodells.
+Diese Sätze definieren kompatible Entwicklungen auf endlich getragenen Paketen im Vergleichsmodell. Für **CL-291** müssen die externen Zell-, Fenster- und Schrittkoordinaten durch Konstruktionen der NumberFoundation ersetzt und Adressinjektivität, Nachbarschaft, endliche Propagation und Kohärenz mit nativen Typen erneut bewiesen werden. Auch dann bleibt die Konstruktion einer einzigen nativen, überall definierten autonomen Isometrie mit Inverser und kontrollierten Eingangsresten ein weiterer Schritt. Komplexe Fourierkoordinaten, die physikalische Auswahl der Adressierung, die Spektralzweigwahl sowie die Identifikation von Gangrate und physikalischer Eigenzeit bleiben getrennte Fragen. Der Nachweis der Schaltung rechtfertigt den endlichen Transportteil des Vergleichsmodells.
 
 ## Prüfung
 
