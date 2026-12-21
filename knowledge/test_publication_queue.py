@@ -364,6 +364,219 @@ class QueueTests(unittest.TestCase):
         final=q.publish(self.g,self.root/"second.log","fixture")
         self.assertEqual(self.g.file(final["main"],pb),self.h.file(b,pb))
 
+    def reserve_fixture(self, g, actor, base, task, **kw):
+        target, path = self.event(g, actor, base, change_id=task, task_protocol=2,
+                                  base_commit=base, claim_baseline="a"*64, **kw)
+        return target, Path(path).stem
+
+    def seal_fixture(self, g, actor, base, task, claim, state="candidate_ready", **kw):
+        reservation = q.read_json(g.file(base, f"knowledge/events/{actor}/{claim}.json"), "fixture")
+        directory = f"candidates/{task}/{claim}"
+        report = b"fixture sealed attempt"
+        manifest = q.encode(dict(schema=1, change_id=task, claim_id=claim,
+                                 base_commit=reservation["base_commit"], baseline_sha256=reservation["claim_baseline"],
+                                 proof_authors=[actor], files={"REPORT.md":q.sha256(report)}))
+        ident = uuid.uuid4().hex
+        e = dict(id=ident, type="change", task_protocol=2, actor=actor, change_id=task, state=state,
+                 previous=claim, claim_id=claim, candidate_dir=directory, resolution_revision=q.sha256(manifest), **kw)
+        commit = g.commit_files(base, {directory+"/MANIFEST.json":manifest, directory+"/REPORT.md":report,
+                                       f"knowledge/events/{actor}/{ident}.json":q.encode(e)}, "fixture sealed candidate")
+        return commit, directory, e
+
+    def candidate_review_fixture(self):
+        base, claim = self.reserve_fixture(self.g,"chatgpt",self.base,"CL-1")
+        base, directory, sealed = self.seal_fixture(self.g,"chatgpt",base,"CL-1",claim)
+        base, other_claim = self.reserve_fixture(self.g,"dot",base,"CL-2")
+        self.g.cas(q.MAIN,self.base,base)
+        self.h.snapshot()
+        advance, other_dir, other_seal = self.seal_fixture(self.g,"dot",base,"CL-2",other_claim,state="partial")
+        review = dict(change_id="CL-1", state="candidate_verified", task_protocol=2, claim_id=claim,
+                      previous=sealed["id"], resolution_revision=sealed["resolution_revision"], provenance_checked=True)
+        return base, advance, directory, other_dir, review, other_seal
+
+    def test_candidate_review_crosses_staged_sealed_additions(self):
+        base, advance, directory, other_dir, review, _ = self.candidate_review_fixture()
+        decision, path = self.event(self.h,"claude",base,**review)
+        next_review = dict(review, state="candidate_accepted", previous=Path(path).stem)
+        target, p2 = self.event(self.h,"claude",decision,**next_review)
+        ar = self.request(self.g,"dot","events",base,advance)
+        br = self.request(self.h,"claude","events",base,target)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"])
+        s=q.append(self.g,br["ref"])
+        tip=s["batch"]["tip"]
+        self.assertEqual(self.g.changes(advance,tip),self.g.changes(base,target))
+        for p in (path,p2):self.assertEqual(self.g.file(tip,p),self.h.file(target,p))
+        for d in (directory,other_dir):
+            self.assertEqual(self.g.text("rev-parse",f"{advance}:{d}"),self.g.text("rev-parse",f"{tip}:{d}"))
+        self.assertEqual(self.main(),base)
+        q.seal(self.g);q.publish(self.g,self.root/"asymmetric.log","fixture transport only")
+        self.assertEqual(self.main(),tip)
+
+    def test_late_candidate_review_crosses_canonical_sealed_additions(self):
+        base, advance, _, _, review, _ = self.candidate_review_fixture()
+        target,path=self.event(self.h,"claude",base,**review)
+        ar=self.request(self.g,"dot","events",base,advance)
+        br=self.request(self.h,"claude","events",base,target)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"]);q.seal(self.g)
+        q.publish(self.g,self.root/"candidate-first.log","fixture")
+        s=q.collect(self.g,seal_when_ready=True)["state"]
+        self.assertEqual(s["phase"],"sealed")
+        self.assertEqual(s["batch"]["items"][0]["ref"],br["ref"])
+        q.publish(self.g,self.root/"review-late.log","fixture")
+        self.assertEqual(self.g.file(self.main(),path),self.h.file(target,path))
+
+    def test_reservation_order_vs_independent_review_both_directions(self):
+        base, _, _, _, review, _ = self.candidate_review_fixture()
+        reserved, _ = self.reserve_fixture(self.g,"chatgpt",base,"CL-3",blocking_dependencies=[review["previous"]])
+        checked, _ = self.event(self.g,"claude",base,**review)
+        for source, tip in ((reserved,checked),(checked,reserved)):
+            with self.subTest(source=source):
+                x={"kind":"events","base":base,"target":source}
+                composed=q.compose(self.g,x,tip)
+                q.check_composition(self.g,dict(x,parent=tip,composed=composed))
+                self.assertEqual(self.g.changes(tip,composed),self.g.changes(base,source))
+        target,_=self.event(self.g,"chatgpt",base,change_id="CL-1",state="integration_blocked",previous=review["previous"])
+        for source, tip in ((target,reserved),(reserved,target)):
+            with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+                q.composition_allowed(self.g,{"kind":"events","base":base,"target":source},tip)
+        wrong,_=self.event(self.g,"claude",base,**dict(review,resolution_revision="0"*64))
+        with self.assertRaisesRegex(q.QueueError,"digest mismatch"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":wrong},reserved)
+        other,_=self.reserve_fixture(self.g,"claude",base,"CL-4",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},other)
+        foreign,_=self.event(self.g,"claude",base,**dict(review,blocking_dependencies=[review["previous"]]))
+        with self.assertRaisesRegex(q.QueueError,"overlapping decision references"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":foreign},reserved)
+        same,_=self.reserve_fixture(self.g,"chatgpt",base,"CL-1",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},same)
+
+    def test_reservation_source_base_survives_composition(self):
+        for actor in sorted(q.ACTORS):
+            with self.subTest(actor=actor):
+                base,claim=self.reserve_fixture(self.g,actor,self.base,"CL-1")
+                released,p=self.event(self.g,actor,base,change_id="CL-1",state="blocked",previous=claim,claim_id=claim)
+                dependency={"worker_previous":Path(p).stem} if actor=="dot" else {"blocking_dependencies":[Path(p).stem]}
+                # Authentic CLI base after committing release, but that author-side commit would disappear from main.
+                unsafe,_=self.reserve_fixture(self.g,actor,released,"CL-2",**dependency)
+                sibling,_=self.event(self.g,"claude" if actor=="dot" else "dot",base,change_id="CL-9",state="verified")
+                x={"kind":"events","base":base,"target":unsafe}
+                self.assertEqual(q.compose(self.g,x,base),unsafe)
+                with self.assertRaisesRegex(q.QueueError,"reservation base_commit would leave canonical ancestry"):
+                    q.compose(self.g,x,sibling)
+                # Generate both events against the same HEAD before committing either one.
+                ident=uuid.uuid4().hex; path=f"knowledge/events/{actor}/{ident}.json"
+                e=dict(id=ident,actor=actor,type="change",change_id="CL-2",state="in_progress",task_protocol=2,
+                       base_commit=base,claim_baseline="a"*64,**dependency)
+                safe=self.g.commit_files(base,{p:self.g.file(released,p),path:q.encode(e)},"same-HEAD handoff")
+                req={"kind":"events","base":base,"target":safe}
+                composed=q.compose(self.g,req,sibling)
+                q.check_composition(self.g,dict(req,parent=sibling,composed=composed))
+                self.assertTrue(self.g.ancestor(e["base_commit"],composed))
+                self.assertEqual(self.g.file(composed,path),self.g.file(safe,path))
+                # Never relax a cross-request dependency, including a reservation order edge.
+                cross,_=self.reserve_fixture(self.g,"claude" if actor=="dot" else actor,base,"CL-3",blocking_dependencies=[Path(p).stem])
+                with self.assertRaisesRegex(q.QueueError,"cross-request decision dependency"):
+                    q.composition_allowed(self.g,{"kind":"events","base":base,"target":cross},released)
+
+    def test_candidate_extension_refuses_wrong_review_binding(self):
+        base, advance, _, _, review, other = self.candidate_review_fixture()
+        cases=[("claude",dict(review,resolution_revision="0"*64),"digest mismatch"),
+               ("claude",dict(review,previous=uuid.uuid4().hex),"missing or ambiguous"),
+               ("claude",dict(review,previous=review["claim_id"]),"predecessor does not bind"),
+               ("claude",dict(review,provenance_checked=False),"only exact independent"),
+               ("claude",dict(review,state="candidate_accepted"),"predecessor does not bind"),
+               ("chatgpt",review,"independent candidate authorship"),
+               ("claude",dict(review,change_id="CL-2",claim_id=other["claim_id"],previous=other["id"],
+                              resolution_revision=other["resolution_revision"]),"missing sealed manifest"),
+               ("claude",dict(review,state="in_progress"),"only exact independent"),
+               ("claude",dict(review,state="verified"),"only exact independent"),
+               ("claude",dict(review,type="review",target_kind="record",target_id="P1"),"only exact independent")]
+        for actor, fields, reason in cases:
+            with self.subTest(actor=actor,fields=fields):
+                target,_=self.event(self.g,actor,base,**fields)
+                with self.assertRaisesRegex(q.QueueError,reason):
+                    q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+
+    def test_candidate_extension_refuses_shared_task_reference_and_worker_chain(self):
+        base, advance, _, _, review, other = self.candidate_review_fixture()
+        target,_=self.event(self.g,"claude",base,**dict(review,blocking_dependencies=[other["claim_id"]]))
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+        target,_=self.event(self.g,"dot",base,**review)
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+        advance,_=self.event(self.g,"chatgpt",advance,change_id="CL-1",state="open")
+        target,_=self.event(self.g,"claude",base,**review)
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+
+    def test_candidate_extension_refuses_non_additive_or_unsealed_intervening_range(self):
+        base, advance, directory, other_dir, review, _ = self.candidate_review_fixture()
+        target,_=self.event(self.g,"claude",base,**review)
+        x={"kind":"events","base":base,"target":target}
+        cases=[(self.g.commit_files(advance,{directory+"/extra.log":b"x"},"append to old candidate"),"pre-existed"),
+               (self.g.commit_files(advance,{other_dir+"/extra.log":b"x"},"append to sealed candidate"),"already sealed"),
+               (self.g.commit_files(advance,{other_dir+"/REPORT.md":b"changed"},"modify candidate"),"regular additions"),
+               (self.g.commit_files(advance,{"knowledge/config_migrations/1234.json":b"{}"},"source/data edit"),"unsupported path"),
+               (self.g.commit_files(advance,{"knowledge/publication_queue.py":b"changed"},"policy edit"),"regular additions")]
+        claim,_=self.reserve_fixture(self.g,"chatgpt",advance,"CL-3")
+        # Use the actual reservation from the intermediate commit, but omit a manifest and seal.
+        reservation_path=self.g.changes(advance,claim)[0][0]
+        pending=f"candidates/CL-3/{Path(reservation_path).stem}/draft.lean"
+        cases.append((self.g.commit_files(claim,{pending:b"draft"},"unsealed draft"),"sealed once"))
+        for tip, reason in cases:
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(q.QueueError,reason):q.composition_allowed(self.g,x,tip)
+        bad_event=f"knowledge/events/claude/{uuid.uuid4().hex}.json"
+        malformed=self.g.commit_files(base,{bad_event:b"[]"},"malformed event object")
+        with self.assertRaisesRegex(q.QueueError,"malformed event object"):
+            q.composition_allowed(self.g,dict(x,target=malformed),advance)
+        with self.assertRaisesRegex(q.QueueError,"manifest does not bind"):
+            malformed_path=f"{other_dir}/MANIFEST.json"
+            q.sealed_manifest(self.g,self.g.commit_files(advance,{malformed_path:b"[]"},"malformed manifest"),
+                              other_dir,"CL-2",other_dir.split("/")[-1],q.sha256(b"[]"))
+        # A transient non-event change that disappears in the net diff must still be rejected.
+        shadow=self.g.commit_files(advance,{"shadow.py":b"x"},"temporary file")
+        with tempfile.TemporaryDirectory() as td:
+            env=dict(self.g.env,GIT_INDEX_FILE=str(Path(td)/"index"))
+            self.g.run("read-tree",shadow,env=env)
+            self.g.run("update-index","--force-remove","shadow.py",env=env)
+            tree=self.g.text("write-tree",env=env)
+            tip=self.g.text("commit-tree",tree,"-p",shadow,data=b"remove temporary file\n")
+        self.assertEqual(self.g.tree(tip),self.g.tree(advance))
+        with self.assertRaisesRegex(q.QueueError,"unsupported path"):
+            q.composition_allowed(self.g,x,tip)
+
+    def test_candidate_payload_itself_is_never_reparented(self):
+        base, advance, _, _, review, _ = self.candidate_review_fixture()
+        event,_=self.event(self.g,"claude",base,**review)
+        with self.assertRaisesRegex(q.QueueError,"unsupported path"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":advance},event)
+
+    def test_atomic_claim_handoff_in_one_request(self):
+        for actor in sorted(q.ACTORS):
+            with self.subTest(actor=actor):
+                start=self.main()
+                task=f"CL-{70+sorted(q.ACTORS).index(actor)}"
+                next_task=f"CL-{80+sorted(q.ACTORS).index(actor)}"
+                base,claim=self.reserve_fixture(self.g,actor,start,task)
+                self.g.cas(q.MAIN,start,base)
+                submitted,_,seal=self.seal_fixture(self.g,actor,base,task,claim)
+                dep={"worker_previous":seal["id"]} if actor=="dot" else {"blocking_dependencies":[seal["id"]]}
+                handoff,next_claim=self.reserve_fixture(self.g,actor,submitted,next_task,**dep)
+                req=self.request(self.g,actor,"events",base,handoff)
+                q.begin(self.g,"events");q.append(self.g,req["ref"])
+                # No use of the next claim is allowed while it is merely staged.
+                premature=self.g.commit_files(handoff,{f"candidates/{next_task}/{next_claim}/draft.lean":b"x"},"premature draft")
+                blocked=self.request(self.g,actor,"events",handoff,premature)
+                with self.assertRaisesRegex(q.QueueError,"already published on canonical main"):
+                    q.append(self.g,blocked["ref"])
+                self.assertEqual(self.main(),base)
+                q.seal(self.g);q.publish(self.g,self.root/f"handoff-{actor}.log","fixture transport only")
+                self.assertEqual(self.main(),handoff)
+
     def test_replacement_durable_after_publication_or_abort(self):
         old=self.request(self.g,"dot","full_intent",self.base,self.base)
         new=self.request(self.g,"dot","full_intent",self.base,self.base,supersedes=old["request"]["ticket"])
