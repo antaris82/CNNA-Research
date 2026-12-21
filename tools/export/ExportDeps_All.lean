@@ -1484,6 +1484,31 @@ import Phase3_0258.CL239SharedRowDiscrepancy
 import Phase3_0259.CL240FiniteEscape
 import Phase3_0259.CL240EscapingAgreement
 import Phase3_0259.CL240EscapingUnitTolerance
+import Phase3_0260.CL241MixedRadialGram
+import Phase3_0260.CL241MixedChildProjection
+import Phase3_0260.CL241ParentRootReduction
+import Phase3_0260.CL241RootBlockFlowSpan
+import Phase3_0260.CL241AdjacentBalancedSpan
+import Phase3_0260.CL241AdjacentOrbitPlane
+import Phase3_0260.CL241AdjacentPreparedState
+import Phase3_0260.CL241AdjacentConeSupport
+import Phase3_0260.CL241AdjacentChildPreparation
+import Phase3_0260.CL241AdjacentGainClassification
+import Phase3_0260.CL241AdjacentNarrowSplit
+import Phase3_0260.CL241AdjacentOrbitCoordinates
+import Phase3_0260.CL241AdjacentOrbitRow
+import Phase3_0260.CL241AdjacentOrbitEqualization
+import Phase3_0260.CL241AdjacentOrbitReturns
+import Phase3_0260.CL241AdjacentOrbitAffineEqualization
+import Phase3_0260.CL241AdjacentOrbitGenericWeights
+import Phase3_0260.CL241AdjacentOrbitGenericSplit
+import Phase3_0260.CL241AdjacentOrbitGenericPrepared
+import Phase3_0260.CL241AdjacentThreeSixWitness
+import Phase3_0260.CL241AdjacentOrbitRational
+import Phase3_0260.CL241AdjacentOrbitReadout
+import Phase3_0260.CL241AdjacentOrbitSeparation
+import Phase3_0260.CL241EdgeTransfer
+import Phase3_0260.CL241SelectedEdgeReturn
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4376,7 +4401,32 @@ def exportProjectModules : Array Name := #[
   `Phase3_0258.CL239SharedRowDiscrepancy,
   `Phase3_0259.CL240FiniteEscape,
   `Phase3_0259.CL240EscapingAgreement,
-  `Phase3_0259.CL240EscapingUnitTolerance
+  `Phase3_0259.CL240EscapingUnitTolerance,
+  `Phase3_0260.CL241MixedRadialGram,
+  `Phase3_0260.CL241MixedChildProjection,
+  `Phase3_0260.CL241ParentRootReduction,
+  `Phase3_0260.CL241RootBlockFlowSpan,
+  `Phase3_0260.CL241AdjacentBalancedSpan,
+  `Phase3_0260.CL241AdjacentOrbitPlane,
+  `Phase3_0260.CL241AdjacentPreparedState,
+  `Phase3_0260.CL241AdjacentConeSupport,
+  `Phase3_0260.CL241AdjacentChildPreparation,
+  `Phase3_0260.CL241AdjacentGainClassification,
+  `Phase3_0260.CL241AdjacentNarrowSplit,
+  `Phase3_0260.CL241AdjacentOrbitCoordinates,
+  `Phase3_0260.CL241AdjacentOrbitRow,
+  `Phase3_0260.CL241AdjacentOrbitEqualization,
+  `Phase3_0260.CL241AdjacentOrbitReturns,
+  `Phase3_0260.CL241AdjacentOrbitAffineEqualization,
+  `Phase3_0260.CL241AdjacentOrbitGenericWeights,
+  `Phase3_0260.CL241AdjacentOrbitGenericSplit,
+  `Phase3_0260.CL241AdjacentOrbitGenericPrepared,
+  `Phase3_0260.CL241AdjacentThreeSixWitness,
+  `Phase3_0260.CL241AdjacentOrbitRational,
+  `Phase3_0260.CL241AdjacentOrbitReadout,
+  `Phase3_0260.CL241AdjacentOrbitSeparation,
+  `Phase3_0260.CL241EdgeTransfer,
+  `Phase3_0260.CL241SelectedEdgeReturn
 ]
 
 def exportKindOf : ConstantInfo → String
