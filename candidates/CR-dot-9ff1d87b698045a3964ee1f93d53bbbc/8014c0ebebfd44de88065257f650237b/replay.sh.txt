@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+s=$(cd "$(dirname "$0")" && pwd)
+repo=$(cd "$1" && pwd)
+cache=$(cd "$2" && pwd)
+w=$(mktemp -d)
+trap 'rm -rf -- "$w"' EXIT
+cd "$w"
+export LEAN_PATH="$w:$cache"
+lean --version
+git -C "$repo" rev-parse HEAD
+while IFS=$'\t' read -r p h; do
+  [[ "$p" == source ]] && continue
+  test "$(sha256sum "$repo/$p" | cut -d' ' -f1)" = "$h"
+  f=${p##*/}
+  test ! -e "$f"
+  cp "$repo/$p" "$f"
+  lean -DwarningAsError=true -o "${f%.lean}.olean" "$f"
+  case "$f" in
+    SuccessorFactorSeparation.lean|SuccessorSquareGap.lean)
+      mkdir -p "$(dirname "$p")"; cp "$f" "$p"; lean -DwarningAsError=true -o "${p%.lean}.olean" "$p";;
+  esac
+  printf 'dependency exit 0: %s %s\n' "$p" "$h"
+done <"$s/replay_sources.tsv"
+for m in RegisterCoefficientGrid ProjectedCoefficientGrid SeedPlacementGrid MaskedRateGrid ActualWordGrid FiniteWordGrid SelectedEdgeGrid; do
+  cp "$s/$m.lean" "$m.lean"
+  lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+  leanchecker -v "$m"
+  printf 'candidate + kernel exit 0: %s\n' "$m"
+done
+cp "$s/ScanCoefficientGrids.lean.txt" ScanCoefficientGrids.lean
+lean -DwarningAsError=true ScanCoefficientGrids.lean > "$w/axioms.tsv"
+cut -f1 "$w/axioms.tsv" | uniq -c
+if [[ -f "$s/axioms.tsv" ]]; then cmp "$s/axioms.tsv" "$w/axioms.tsv"; fi
