@@ -111,6 +111,9 @@ Claude never verifies its own proof or integration. Legacy in-flight tasks use t
 
 ## Bundle provisioning for ChatGPT (local-first sync)
 
+**Recovery-delivery coordination (owner maintenance proposal, 2026-12-21).** The automated recovery-package protocol in [DOT_WORKFLOW.md](DOT_WORKFLOW.md#automated-recovery-delivery-for-scheduled-chatgpt-owner-maintenance-proposal-2026-12-21) supersedes the manual owner-transfer requirement below once independently approved and activated. Dot is the primary provider; Claude or the designated coordinator may supply equivalent verified packages when Dot is blocked. An authorized host may produce an exact bundle without altering scientific decisions or publication roles; if direct Library delivery is unavailable, coordinate the concrete handoff with Dot and report the blocker. Package generation must not invoke Actions or Lean builds. The existing fail-closed script, prerequisites, independent consumer verification and preservation of historical evidence remain mandatory.
+
+
 ChatGPT has no network checkout; it restores history from bundles in Antaris's ChatGPT Library (CHATGPT_WORKFLOW.md). On request, or after publications ChatGPT has not synchronized, Claude runs (bash required):
 
 ```bash
