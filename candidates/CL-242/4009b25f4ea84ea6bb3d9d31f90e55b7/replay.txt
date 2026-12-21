@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+candidate=$(cd -- "$(dirname -- "$0")" && pwd)
+root=$(git -C "$candidate" rev-parse --show-toplevel)
+cd "$root"
+while IFS=$'\t' read -r path digest; do
+  test "$(sha256sum "$path" | cut -d' ' -f1)" = "$digest"
+done <"$candidate/support.tsv"
+(cd "$candidate"; sha256sum --check source-sha256.txt)
+lean --version
+if [[ -z "${CNNA_REPLAY_LEAN_PATH:-}" ]]; then
+  lake build +Phase3_0231.CL229RootLayer +Phase3_0220.CL218StarOverlap +TreeAnalysis.ApproxClosure \
+    +Phase3_0231.CL229OtherPower +Phase3_0001.CompletionContracts +Phase3_0220.CL218NativeCompoundFrame
+  CNNA_REPLAY_LEAN_PATH=$(lake env printenv LEAN_PATH)
+fi
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+export LEAN_PATH="$scratch:$CNNA_REPLAY_LEAN_PATH"
+mods=(FixedEdgeReturn FixedEdgeMatrix FixedEdgeEntryLimit FixedEdgePhase FixedEdgePhaseLimit FixedEdgeOffRow
+  FixedCarrierWeakExtension FixedCarrierOperatorWeak FixedCarrierClock FixedCarrierClockLimit FixedCarrierChordScale)
+for mod in "${mods[@]}"; do
+  printf 'compile %s\n' "$mod"
+  (cd "$scratch"; cp "$candidate/$mod.lean" .; lean -o "$mod.olean" "$mod.lean")
+  leanchecker "$mod"
+  printf 'kernel %s PASS\n' "$mod"
+done
+cp "$candidate/AuditAll.lean.txt" "$scratch/AuditAll.lean"
+(cd "$scratch"; lean AuditAll.lean)
+python3 -E -s -B knowledge/reports/PAPER_H/transport/clock.py
