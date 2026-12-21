@@ -1,5 +1,7 @@
 # CNNA · Relationale Zeit, Bewegung und Messung
 
+**Native Nachfolgestudien:** [TreeN-Umbau mit Prüfprotokoll](native_port/README.md). Die zwei ursprünglich nichtnativen Vergleichsrechnungen haben jetzt native Fassungen mit 119 öffentlichen Studien- und Hilfssätzen sowie 26 Kontrollsätzen. Diese sind unversiegelt und noch nicht integriert; die historischen 342 Theoreme sind davon getrennt zu zählen.
+
 **21. Dezember 2026 · Paper H mit Anschlüssen an A bis G · offene Forschungsaufgaben CL-283 bis CL-294**
 
 [Uhren und Bewegung](CLOCK_MOTION.md) untersucht Änderungen des Taktes, relative Geschwindigkeiten, Energiezufuhr und die Grenzen einer Trägheitsdeutung. [Ω-Prozess und Einzelauswahl](CNNA_Omega_Prozess.md) untersucht die Eingänge aus dem Außenraum und ihre Wirkung auf Energiespur, Interferenz und Messung. [Quellenprüfung](analysis/prior.md) ordnet die vorhandenen Intervalle, Boosts und Hindernisse ein.
