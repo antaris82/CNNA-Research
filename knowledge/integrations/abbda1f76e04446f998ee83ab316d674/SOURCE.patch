@@ -1,0 +1,3441 @@
+diff --git a/PHASE_III/Phase3_0244/CL205ArmRotation.lean b/PHASE_III/Phase3_0244/CL205ArmRotation.lean
+new file mode 100644
+index 00000000..071d04b4
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205ArmRotation.lean
+@@ -0,0 +1,70 @@
++import Phase3_0244.CL205HArmBoost
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.ResponseDynamics
++open Energy PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "i" => TreeN.one
++local notation "N" => OmegaNode o
++local notation "H" => R174Vector
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "A" => omegaHaarCompletion_add
++local notation "R" => r181AlgebraRep
++local notation "X" => ffLateralOut
++
++theorem dyad_derivative (p : N) (g : FFLateralSite) (hg : g.arity = o)
++    (m n : TreeN) (u : H p) :
++    R p (globalClock p g hg (hArmDyad p g m n)) u =
++        S p ((ffO6LadderCount m + -ffO6LadderCount n) * B p (X p g n) u) (X p g m) := by
++    obtain ⟨k,hk⟩ := globalClock_eventually p g hg (hArmDyad p g m n)
++    let l := TreeN.succ (TreeN.maxN (TreeN.maxN m n) k)
++    have h₁ : TreeN.PathLE k l := TreeN.le_trans (TreeN.le_maxN_right _ _) (TreeN.le_succ _)
++    have h₂ : TreeN.PathLT (TreeN.maxN m n) l :=
++        TreeN.lt_of_le_of_lt (TreeN.le_maxN_left _ _) (TreeN.lt_succ_self _)
++    have hm := (clockCut_mode p g l m).2 (TreeN.lt_of_le_of_lt (TreeN.le_maxN_left m n) h₂)
++    have hn := (clockCut_mode p g l n).2 (TreeN.lt_of_le_of_lt (TreeN.le_maxN_right m n) h₂)
++    have he := r181AlgebraStar_adjoint p (clockCut p g l) (X p g n) u
++    rw [clockCut_star, hn, omegaHaarCompletion_pair_scale_left] at he
++    rw [hk l h₁, clockBracket, r181AlgebraAdd_rep, r181AlgebraScale_rep,
++        r181AlgebraMul_rep, r181AlgebraMul_rep, h_arm_dyad_read, h_arm_dyad_read,
++        r181AlgebraRep_scale, hm, ← he]
++    apply omegaHaarCompletion_pair_ext p
++    intro v
++    simp only [omegaHaarCompletion_pair_add_right, omegaHaarCompletion_pair_scale_right,
++        neg_mul, one_mul, right_distrib, mul_assoc]
++    rw [← mul_assoc, mul_comm (B p (X p g n) u), mul_assoc]
++
++def armTurn (p : N) (g : FFLateralSite) (hg : g.arity = o) :=
++    R p (globalClock p g hg (hArmBoost p g))
++
++theorem arm_turn_eq (p : N) (g : FFLateralSite) (hg : g.arity = o) :
++    armTurn p g hg = r175SimpleAction p (X p g i) (X p g o) := by
++    funext u
++    have h1 : ffO6LadderCount i = 𝟙 := by
++        change ofQ ((𝟙 : QStar) + 𝟘) = _
++        rw [add_zero,ofQ_one]
++    have h0 : ffO6LadderCount o = 𝟘 := ofQ_zero
++    rw [armTurn,hArmBoost,globalClock_add,r181AlgebraAdd_rep,
++        dyad_derivative,dyad_derivative,h1,h0,zero_add,neg_zero,add_zero,neg_mul,
++        one_mul,one_mul,omegaHaarCompletion_pair_comm p (X p g i),
++        omegaHaarCompletion_pair_comm p (X p g o),omegaHaarCompletion_add_comm]
++    rfl
++
++theorem arm_turn_skew (p : N) (g : FFLateralSite) (hg : g.arity = o) :
++    OmegaHaarSkewOperator p (armTurn p g hg) := by
++    rw [arm_turn_eq]
++    exact r175SimpleAction_skew _ _ _
++
++theorem arm_frame (p : N) (g : FFLateralSite) :
++    r170OrthonormalFrame p (X p g i) (X p g o) :=
++    ⟨ff_o6_lateral_unit p g _, ff_o6_lateral_unit p g _,
++     (ff_buffer_arm_gram p g.node g.arity g.out).2 o i (fun h => nomatch h)⟩
++
++theorem arm_turn_square (p : N) (g : FFLateralSite) (hg : g.arity = o) (u : H p) :
++    armTurn p g hg (armTurn p g hg u) =
++    omegaHaarCompletion_neg p (r174PlaneProjection p (X p g i) (X p g o) u) := by
++    rw [arm_turn_eq,r176Simple_square p _ _ (arm_frame p g)]
++
++end LocalStar.Rootless.ResponseDynamics
+diff --git a/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean b/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean
+new file mode 100644
+index 00000000..a7f9a5f2
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean
+@@ -0,0 +1,396 @@
++import Phase3_0099.RegionalScalar
++import Phase3_0100.GlobalCommutant
++import Rootless_Global.G706HaarRegionalBoundaryObstruction
++import Rootless_Global.G0j46RealZeroEnergyRigidity
++import Phase3_0150.JointResponseMatrixBank
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open Energy
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "I" => OmegaHaarAnchorIndex
++local notation "K" => TreeR QStar
++local notation "A" => R181ResponseAlgebra
++local notation "V" => r185VectorState
++local notation "C" => r181AlgebraClass
++local notation "M" => r181AlgebraMul
++local notation "S" => r181AlgebraStar
++local notation "L" => r181AlgebraScale
++local notation "D" => r181AlgebraAdd
++local notation "U" => r181AlgebraOne
++local notation "O" => r181AlgebraZero
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "R" => r185ConeRegion
++local notation "X" => R181ResponseExpr
++local notation "σ" => p3cwOutsideScalar
++
++def gEscapeProbe (p : N) (a : I) : H p :=
++    r163EdgeUnit p (omegaParent TreeN.zero a.root, omegaIncoming TreeN.zero a.root)
++
++theorem g_escape_probe_unit (p : N) (a : I) :
++    B p (gEscapeProbe p a) (gEscapeProbe p a) = 𝟙 :=
++    r163EdgeUnit_pair_self p _
++
++theorem g_escape_probe_expr (p : N) (a : I) (x : X) (hx : r185RegionExpr (R a) x) :
++    V p (gEscapeProbe p a) (C p x) = σ x := by
++    change B p (gEscapeProbe p a) (r181ResponseEval p x (gEscapeProbe p a)) = _
++    have hz : P p a (gEscapeProbe p a) = Z p :=
++        r185Omitted_unit_zero p a _ (r185OmitRegion_incoming a)
++    rw [p3cw_cone_expr_outside p a x hx _ hz, omegaHaarCompletion_pair_scale_right,
++        g_escape_probe_unit, mul_one]
++
++theorem g_escape_envelope (p : N) (x : X) :
++    ∃ a : I, r185RegionExpr (R a) x := by
++    induction x with
++    | unit => exact ⟨⟨p,TreeN.zero⟩, trivial⟩
++    | sector a => exact ⟨a, omegaHaarAnchorLE_refl a⟩
++    | scale _ _ ih => exact ih
++    | sum x y ix iy | product x y ix iy =>
++        obtain ⟨a,ha⟩ := ix
++        obtain ⟨b,hb⟩ := iy
++        obtain ⟨d,hda,hdb⟩ := omegaHaarAnchorLE_common a b
++        exact ⟨d, r185RegionExpr_mono (R a) (R d)
++            (fun v h => omegaHaarAnchorLE_trans v a d h hda) x ha,
++            r185RegionExpr_mono (R b) (R d)
++            (fun v h => omegaHaarAnchorLE_trans v b d h hdb) y hb⟩
++
++theorem g_escape_respects_eval (p : N) (x y : X) (h : r181ResponseRel p x y) :
++    σ x = σ y := by
++    obtain ⟨a,hx,hy⟩ := g_escape_envelope p (.sum x y)
++    rw [← g_escape_probe_expr p a x hx, ← g_escape_probe_expr p a y hy,
++        show C p x = C p y from Quot.sound h]
++
++def gEscape (p : N) : A p → K :=
++    Quot.lift p3cwOutsideScalar (g_escape_respects_eval p)
++
++local notation "W" => gEscape
++
++theorem g_escape_one (p : N) : W p (U p) = 𝟙 := rfl
++
++theorem g_escape_zero (p : N) : W p (O p) = 𝟘 := zero_mul (𝟙 : K)
++
++theorem g_escape_sector (p : N) (a : I) : W p (C p (.sector a)) = 𝟘 := rfl
++
++theorem g_escape_add (p : N) (x y : A p) : W p (D p x y) = W p x + W p y := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        induction y using Quot.inductionOn with
++        | _ y => rfl
++
++theorem g_escape_scale (p : N) (s : K) (x : A p) : W p (L p s x) = s * W p x := by
++    induction x using Quot.inductionOn with
++    | _ x => rfl
++
++theorem g_escape_mul (p : N) (x y : A p) : W p (M p x y) = W p x * W p y := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        induction y using Quot.inductionOn with
++        | _ y => rfl
++
++theorem g_escape_star (p : N) (x : A p) : W p (S p x) = W p x := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        change σ (r181ResponseStar x) = σ x
++        induction x with
++        | unit | sector _ => rfl
++        | sum x y hx hy =>
++            change σ (r181ResponseStar x) + σ (r181ResponseStar y) = σ x + σ y
++            rw [hx,hy]
++        | scale s x hx => exact congrArg (fun t : K => s * t) hx
++        | product x y hx hy =>
++            change σ (r181ResponseStar y) * σ (r181ResponseStar x) = σ x * σ y
++            rw [hy,hx,mul_comm]
++
++theorem g_escape_rebase (p t : N) (x : A p) : W t (r182AlgebraRebase p t x) = W p x := by
++    induction x using Quot.inductionOn with
++    | _ x => rfl
++
++theorem g_escape_pair (p : N) (x y : A p) :
++    W p (M p (S p x) y) = W p x * W p y := by
++    rw [g_escape_mul, g_escape_star]
++
++theorem g_escape_positive (p : N) (x : A p) : 𝟘 ≤ W p (M p (S p x) x) := by
++    rw [g_escape_pair]
++    exact omegaReal_square_nonneg _
++
++theorem g_escape_null (p : N) (x : A p) : W p (M p (S p x) x) = 𝟘 ↔ W p x = 𝟘 := by
++    rw [g_escape_pair, omegaReal_square_eq_zero_iff]
++
++theorem g_escape_cone (p : N) (a : I) (x : A p) (h : r185RegionAlgebra p (R a) x) :
++    V p (gEscapeProbe p a) x = W p x := by
++    obtain ⟨y,hy,rfl⟩ := h
++    exact g_escape_probe_expr p a y hy
++
++theorem g_escape_finite_envelope (p : N) (xs : List (A p)) :
++    ∃ a : I, ∀ x ∈ xs, r185RegionAlgebra p (R a) x := by
++    induction xs with
++    | nil => exact ⟨⟨p,TreeN.zero⟩, fun _ h => nomatch h⟩
++    | cons x xs ih =>
++        obtain ⟨a,ha⟩ := ih
++        induction x using Quot.inductionOn with
++        | _ y =>
++            obtain ⟨b,hb⟩ := g_escape_envelope p y
++            obtain ⟨d,hda,hdb⟩ := omegaHaarAnchorLE_common a b
++            refine ⟨d,?_⟩
++            intro z hz
++            cases hz with
++            | head => exact r185Cone_isotony p b d hdb _ ⟨y,hb,rfl⟩
++            | tail _ h => exact r185Cone_isotony p a d hda z (ha z h)
++
++theorem g_escape_finite_vector (p : N) (xs : List (A p)) :
++    ∃ a : I, ∀ d : I, OmegaHaarAnchorLE a d →
++        ∀ x ∈ xs, V p (gEscapeProbe p d) x = W p x := by
++    obtain ⟨a,ha⟩ := g_escape_finite_envelope p xs
++    exact ⟨a,fun d hd x hx => g_escape_cone p d x (r185Cone_isotony p a d hd x (ha x hx))⟩
++
++theorem g_escape_no_vector (p : N) (u : H p) :
++    ¬ ∀ x : A p, V p u x = W p x := by
++    intro h
++    have hu : u = Z p := by
++        apply r186AllProjectors_zero p
++        intro a
++        let q := C p (.sector a)
++        have hq : W p (M p (S p q) q) = 𝟘 :=
++            (g_escape_null p q).mpr (g_escape_sector p a)
++        exact (r185VectorState_null p u q).mp ((h _).trans hq)
++    have h1 : B p u u = 𝟙 := (h (U p)).trans (g_escape_one p)
++    rw [hu, omegaHaarCompletion_pair_zero_right] at h1
++    exact r171Positive_ne_zero (𝟙 : K) (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) h1.symm
++
++theorem g_escape_isometry_invariant (p : N) (t x : A p) (ht : M p (S p t) t = U p) :
++    W p (M p (M p (S p t) x) t) = W p x := by
++    have h := congrArg (gEscape p) ht
++    rw [g_escape_pair, g_escape_one] at h
++    rw [g_escape_mul, g_escape_pair, mul_comm (W p t) (W p x), mul_assoc, h, mul_one]
++
++theorem g_escape_history_invariant (p : N) (w : List (I × I)) (x : A p) :
++    let t := C p (r186HistoryExpr w)
++    W p (M p (M p (S p t) x) t) = W p x := by
++    apply g_escape_isometry_invariant
++    apply r181AlgebraRep_injective p
++    funext u
++    exact r186History_star_left p w u
++
++theorem g_escape_invisible_sector (p : N) (a : I) :
++    let q := C p (.sector a)
++    q ≠ O p ∧ ∀ x y : A p, W p (M p (M p x q) y) = 𝟘 := by
++    constructor
++    · intro he
++      let c : Child (r248Arity a.b) := Child.first (TreeN.zero_lt_succ _)
++      let u := p3cxEtaAt p a [c]
++      have h := congrArg (fun q => B p u (r181AlgebraRep p q u)) he
++      change B p u (P p a u) = B p u (r181AlgebraRep p (O p) u) at h
++      rw [show P p a u = u from p3cx_eta_at_fixed p a [c], r181AlgebraZero_rep,
++          omegaHaarCompletion_pair_zero_right,
++          show B p u u = 𝟙 from p3cx_eta_at_root_unit p a c] at h
++      exact r171Positive_ne_zero (𝟙 : K)
++          (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) h
++    · intro x y
++      rw [g_escape_mul, g_escape_mul, g_escape_sector, mul_zero, zero_mul]
++
++theorem g_escape_scalar_commutator (p : N) (x y : A p) (s : K)
++    (h : M p x y = D p (M p y x) (L p s (U p))) : s = 𝟘 := by
++    have he := congrArg (gEscape p) h
++    rw [g_escape_mul, g_escape_add, g_escape_mul, g_escape_scale, g_escape_one, mul_one,
++        mul_comm (W p y)] at he
++    exact CRing.add_left_cancel (he.symm.trans (add_zero _).symm)
++
++theorem g_escape_fermion_normalization (p : N) (x : A p) (s : K)
++    (hn : M p x x = O p)
++    (ha : D p (M p x (S p x)) (M p (S p x) x) = L p s (U p)) : s = 𝟘 := by
++    have hh := congrArg (gEscape p) hn
++    rw [g_escape_mul, g_escape_zero] at hh
++    have he := congrArg (gEscape p) ha
++    rw [g_escape_add, g_escape_mul, g_escape_mul, g_escape_star, hh, add_zero,
++        g_escape_scale, g_escape_one, mul_one] at he
++    exact he.symm
++
++def gEscapeGramRel (p : N) (x y : A p) : Prop :=
++    let z := D p x (L p (-𝟙) y)
++    W p (M p (S p z) z) = 𝟘
++
++theorem g_escape_gram_iff (p : N) (x y : A p) : gEscapeGramRel p x y ↔ W p x = W p y := by
++    unfold gEscapeGramRel
++    dsimp only
++    rw [g_escape_null, g_escape_add, g_escape_scale, neg_mul, one_mul]
++    exact LocalStar.sub_eq_zero_iff _ _
++
++def GEscapeOrbit (p : N) := Quot (gEscapeGramRel p)
++
++def gEscapeRead (p : N) : GEscapeOrbit p → K :=
++    Quot.lift (gEscape p) (fun x y h => (g_escape_gram_iff p x y).mp h)
++
++def gEscapeEmbed (p : N) (s : K) : GEscapeOrbit p :=
++    Quot.mk (gEscapeGramRel p) (L p s (U p))
++
++theorem g_escape_read_embed (p : N) (s : K) : gEscapeRead p (gEscapeEmbed p s) = s := by
++    change W p (L p s (U p)) = s
++    rw [g_escape_scale, g_escape_one, mul_one]
++
++theorem g_escape_embed_read (p : N) (v : GEscapeOrbit p) : gEscapeEmbed p (gEscapeRead p v) = v := by
++    induction v using Quot.inductionOn with
++    | _ x =>
++        apply Quot.sound
++        apply (g_escape_gram_iff p _ _).mpr
++        exact g_escape_read_embed p (W p x)
++
++def gEscapeAct (p : N) (x : A p) : GEscapeOrbit p → GEscapeOrbit p :=
++    Quot.lift (fun y => Quot.mk (gEscapeGramRel p) (M p x y)) (fun y z h => by
++        apply Quot.sound
++        apply (g_escape_gram_iff p _ _).mpr
++        rw [g_escape_mul, g_escape_mul, (g_escape_gram_iff p y z).mp h])
++
++theorem g_escape_scalar_action (p : N) (x : A p) (v : GEscapeOrbit p) :
++    gEscapeRead p (gEscapeAct p x v) = W p x * gEscapeRead p v := by
++    induction v using Quot.inductionOn with
++    | _ y => exact g_escape_mul p x y
++
++theorem g_escape_cyclic (p : N) (v : GEscapeOrbit p) :
++    ∃ x : A p, gEscapeAct p x (Quot.mk (gEscapeGramRel p) (U p)) = v := by
++    induction v using Quot.inductionOn with
++    | _ x =>
++        refine ⟨x,?_⟩
++        exact congrArg (Quot.mk (gEscapeGramRel p)) (r181AlgebraMul_one p x)
++
++theorem g_escape_nonfaithful (p : N) (a : I) :
++    let q := C p (.sector a)
++    q ≠ O p ∧ gEscapeAct p q = gEscapeAct p (O p) := by
++    refine ⟨(g_escape_invisible_sector p a).1,?_⟩
++    funext v
++    rw [← g_escape_embed_read p (gEscapeAct p _ v), ← g_escape_embed_read p (gEscapeAct p (O p) v),
++        g_escape_scalar_action, g_escape_scalar_action, g_escape_sector, g_escape_zero]
++
++theorem g_escape_twisted_isometries (p : N) (x y : A p) (s : K)
++    (hx : M p (S p x) x = U p) (hy : M p (S p y) y = U p)
++    (h : M p x y = L p s (M p y x)) : s = 𝟙 := by
++    have ix := congrArg (gEscape p) hx
++    have iy := congrArg (gEscape p) hy
++    rw [g_escape_pair, g_escape_one] at ix iy
++    have he := congrArg (gEscape p) h
++    rw [g_escape_mul, g_escape_scale, g_escape_mul, mul_comm (W p y)] at he
++    have hg := congrArg (fun r : K => (r * W p y) * W p x) he
++    rw [mul_assoc (W p x) (W p y) (W p y), iy, mul_one, ix, mul_assoc s _ (W p y),
++        mul_assoc (W p x) (W p y) (W p y), iy, mul_one, mul_assoc, ix, mul_one] at hg
++    exact hg.symm
++
++def gModeUnit (p : N) (z : TreeZ) (b i j : TreeN) : A p :=
++    C p (p3jbMatrixUnit p z b i j)
++
++local notation "E" => gModeUnit
++
++theorem g_mode_star (p : N) (z : TreeZ) (b i j : TreeN) :
++    S p (E p z b i j) = E p z b j i := by
++    apply r181AlgebraRep_injective p
++    funext u
++    exact (p3jr_star_dyad p _ _ _ (p3jb_actual_matrix_unit p z b i j) u).trans
++        (p3jb_actual_matrix_unit p z b j i u).symm
++
++theorem g_mode_mul (p : N) (z : TreeZ) (b i j l : TreeN) :
++    M p (E p z b i j) (E p z b j l) = E p z b i l := by
++    apply r181AlgebraRep_injective p
++    funext u
++    have h := p3jb_matrix_multiplication p z b i j j l u
++    rw [ite_eq_left rfl] at h
++    exact h
++
++theorem g_mode_cross (p : N) (z : TreeZ) (b i j k l : TreeN) (hjk : j ≠ k) :
++    M p (E p z b i j) (E p z b k l) = O p := by
++    apply r181AlgebraRep_injective p
++    funext u
++    have h := p3jb_matrix_multiplication p z b i j k l u
++    rw [ite_eq_right hjk] at h
++    rw [r181AlgebraZero_rep]
++    exact h
++
++theorem g_mode_nonzero (p : N) (z : TreeZ) (b i j : TreeN) : E p z b i j ≠ O p := by
++    intro he
++    let x := p3jdDefectVector p z b i
++    let y := p3jdDefectVector p z b j
++    have h := congrArg (fun q => B p x (r181AlgebraRep p q y)) he
++    change B p x (r181ResponseEval p (p3jbMatrixUnit p z b i j) y) =
++        B p x (r181AlgebraRep p (O p) y) at h
++    rw [r181AlgebraZero_rep, omegaHaarCompletion_pair_zero_right,
++        p3jb_actual_matrix_unit, p3jrDyad, omegaHaarCompletion_pair_scale_right] at h
++    change B p y y * B p x x = 𝟘 at h
++    rw [show B p x x = 𝟙 from p3jd_defect_unit _ _ _ _,
++        show B p y y = 𝟙 from p3jd_defect_unit _ _ _ _, mul_one] at h
++    exact r171Positive_ne_zero (𝟙 : K)
++        (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) h
++
++theorem g_escape_mode_zero (p : N) (z : TreeZ) (b i j : TreeN) :
++    W p (E p z b i j) = 𝟘 := by
++    let k := TreeN.succ i
++    have hki : k ≠ i := Ne.symm (TreeN.ne_of_lt (TreeN.lt_succ_self i))
++    have hh := congrArg (gEscape p) (g_mode_cross p z b i k i k hki)
++    rw [g_escape_mul, g_escape_zero] at hh
++    have he := (omegaReal_square_eq_zero_iff _).mp hh
++    rw [← g_mode_mul p z b i k j, g_escape_mul, he, zero_mul]
++
++def gModeCorner (p : N) (z : TreeZ) (b i j : TreeN) : A p :=
++    D p (E p z b i i) (E p z b j j)
++
++theorem g_mode_car (p : N) (z : TreeZ) (b i j : TreeN) (hij : i ≠ j) :
++    let a := E p z b i j
++    let q := gModeCorner p z b i j
++    M p a a = O p ∧ D p (M p a (S p a)) (M p (S p a) a) = q ∧
++        M p q a = a ∧ M p a q = a ∧ S p q = q ∧ M p q q = q ∧
++        a ≠ O p ∧ q ≠ U p ∧ W p q = 𝟘 := by
++    have hz : W p (gModeCorner p z b i j) = 𝟘 := by
++        rw [gModeCorner, g_escape_add, g_escape_mode_zero, g_escape_mode_zero, zero_add]
++    refine ⟨g_mode_cross p z b i j i j (Ne.symm hij), ?_, ?_, ?_, ?_, ?_,
++        g_mode_nonzero p z b i j, ?_, hz⟩
++    · rw [g_mode_star, g_mode_mul, g_mode_mul]
++      rfl
++    · rw [gModeCorner, r181AlgebraAdd_mul, g_mode_mul, g_mode_cross _ _ _ _ _ _ _ (Ne.symm hij),
++          r181AlgebraAdd_zero]
++    · rw [gModeCorner, r181AlgebraMul_add, g_mode_cross _ _ _ _ _ _ _ (Ne.symm hij),
++          g_mode_mul, r181AlgebraAdd_comm, r181AlgebraAdd_zero]
++    · rw [gModeCorner, r181AlgebraStar_add, g_mode_star, g_mode_star]
++    · rw [gModeCorner, r181AlgebraAdd_mul, r181AlgebraMul_add, r181AlgebraMul_add,
++          g_mode_mul, g_mode_cross _ _ _ _ _ _ _ hij, g_mode_cross _ _ _ _ _ _ _ (Ne.symm hij),
++          g_mode_mul, r181AlgebraAdd_zero, r181AlgebraAdd_comm p (O p), r181AlgebraAdd_zero]
++    · intro he
++      rw [he, g_escape_one] at hz
++      exact r171Positive_ne_zero (𝟙 : K)
++          (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) hz
++
++theorem g_escape_unique_cone_extension (p : N) (f : A p → K)
++    (h : ∀ a x, r185RegionAlgebra p (R a) x → f x = V p (gEscapeProbe p a) x) :
++    f = W p := by
++    funext x
++    obtain ⟨a,ha⟩ := g_escape_finite_envelope p [x]
++    have hx := ha x (List.Mem.head _)
++    exact (h a x hx).trans (g_escape_cone p a x hx)
++
++theorem g_mode_vacuum_pair (p : N) (z : TreeZ) (b i j : TreeN) (hij : i ≠ j) :
++    let a := E p z b i j
++    let u := p3jdDefectVector p z b i
++    let v := p3jdDefectVector p z b j
++    r181AlgebraRep p a u = Z p ∧ r181AlgebraRep p (S p a) u = v ∧
++        r181AlgebraRep p a v = u ∧ r181AlgebraRep p (S p a) v = Z p := by
++    dsimp only
++    rw [g_mode_star]
++    change r181ResponseEval p (p3jbMatrixUnit p z b i j) _ = _ ∧
++        r181ResponseEval p (p3jbMatrixUnit p z b j i) _ = _ ∧
++        r181ResponseEval p (p3jbMatrixUnit p z b i j) _ = _ ∧
++        r181ResponseEval p (p3jbMatrixUnit p z b j i) _ = _
++    simp only [p3jb_actual_matrix_unit, p3jrDyad, p3jd_defect_unit,
++        p3jd_defect_orthogonal p z b i j hij, p3jd_defect_orthogonal p z b j i (Ne.symm hij),
++        omegaHaarCompletion_scale_zero, omegaHaarCompletion_scale_one, and_self]
++
++theorem g_escape_finite_commutator_gap (p : N) (x y : A p) :
++    ∃ a : I, ∀ d : I, OmegaHaarAnchorLE a d →
++        let u := gEscapeProbe p d
++        V p u (D p (M p x y) (L p (-𝟙) (M p y x))) = 𝟘 ∧ V p u (U p) = 𝟙 := by
++    let t := D p (M p x y) (L p (-𝟙) (M p y x))
++    obtain ⟨a,ha⟩ := g_escape_finite_vector p [t]
++    refine ⟨a,fun d hd => ⟨(ha d hd t (List.Mem.head _)).trans ?_,g_escape_probe_unit p d⟩⟩
++    rw [show t = D p (M p x y) (L p (-𝟙) (M p y x)) from rfl, g_escape_add,
++        g_escape_scale, g_escape_mul, g_escape_mul, neg_mul, one_mul, mul_comm (W p y),
++        add_neg_cancel]
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0244/CL205GArmAlgebra.lean b/PHASE_III/Phase3_0244/CL205GArmAlgebra.lean
+new file mode 100644
+index 00000000..3145e663
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GArmAlgebra.lean
+@@ -0,0 +1,253 @@
++import Phase3_0244.CL205GFiniteResponse
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "A" => omegaHaarCompletion_add
++local notation "X" => ffLateralOut
++
++variable {p : N} {g : FFLateralSite}
++
++def stretch (r : F) : Arm p g → Arm p g :=
++    Quot.lift (fun x : ArmRep p g => put ⟨x.size,_,FFO6WindowCore.scale r x.supported⟩)
++        (fun _ _ h => Quot.sound (congrArg (S p r) h))
++
++def joinRep (x y : ArmRep p g) : Arm p g :=
++    put ⟨TreeN.maxN x.size y.size,_,FFO6WindowCore.add
++        (core_mono (TreeN.le_maxN_left _ _) x.supported)
++        (core_mono (TreeN.le_maxN_right _ _) y.supported)⟩
++
++def joinLeft (x : ArmRep p g) : Arm p g → Arm p g :=
++    Quot.lift (joinRep x) (fun _ _ h => Quot.sound (congrArg (A p x.vec) h))
++
++def plus : Arm p g → Arm p g → Arm p g :=
++    Quot.lift joinLeft (by
++        intro a b h
++        funext x
++        induction x using Quot.ind with
++        | mk c => exact Quot.sound (congrArg (fun y => A p y c.vec) h))
++
++theorem stretch_read (r : F) (x : Arm p g) : read (stretch r x) = S p r (read x) := by
++    induction x using Quot.ind with
++    | mk a => rfl
++
++theorem plus_read (x y : Arm p g) : read (plus x y) = A p (read x) (read y) := by
++    induction x using Quot.ind with
++    | mk a =>
++        induction y using Quot.ind with
++        | mk b => rfl
++
++def form (x y : Arm p g) := B p (read x) (read y)
++
++theorem form_comm (x y : Arm p g) : form x y = form y x :=
++    omegaHaarCompletion_pair_comm _ _ _
++
++theorem modes_ext (x y : Arm p g)
++    (h : ∀ j, form (mode p g j) x = form (mode p g j) y) : x = y := by
++    obtain ⟨k,hx⟩ := arm_support x
++    obtain ⟨l,hy⟩ := arm_support y
++    apply read_injective
++    exact ff_o6_core_ext p g (TreeN.maxN k l) _ _
++        (core_mono (TreeN.le_maxN_left _ _) hx) (core_mono (TreeN.le_maxN_right _ _) hy)
++        (fun j _ => h j)
++
++structure Op (p : N) (g : FFLateralSite) where
++    run : Arm p g → Arm p g
++    back : Arm p g → Arm p g
++    adj : ∀ x y, form (run x) y = form x (back y)
++
++def unit (p : N) (g : FFLateralSite) : Op p g := ⟨id,id,fun _ _ => rfl⟩
++
++def star (a : Op p g) : Op p g :=
++    ⟨a.back,a.run,fun x y => by rw [form_comm, ← a.adj, form_comm]⟩
++
++def prod (a b : Op p g) : Op p g :=
++    ⟨fun x => a.run (b.run x),fun x => b.back (a.back x),fun x y => by rw [a.adj,b.adj]⟩
++
++def sum (a b : Op p g) : Op p g :=
++    ⟨fun x => plus (a.run x) (b.run x),fun x => plus (a.back x) (b.back x),by
++        intro x y
++        unfold form
++        rw [plus_read,plus_read,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right]
++        exact congr (congrArg (fun z : F => (z + ·)) (a.adj x y)) (b.adj x y)⟩
++
++def scale (r : F) (a : Op p g) : Op p g :=
++    ⟨fun x => stretch r (a.run x),fun x => stretch r (a.back x),by
++        intro x y
++        unfold form
++        rw [stretch_read,stretch_read,omegaHaarCompletion_pair_scale_left,
++            omegaHaarCompletion_pair_scale_right]
++        exact congrArg (r * ·) (a.adj x y)⟩
++
++theorem op_ext (a b : Op p g) (h : ∀ j, read (a.run (mode p g j)) =
++        read (b.run (mode p g j))) : a = b := by
++    have e : a.back = b.back := by
++        funext x
++        apply modes_ext
++        intro j
++        rw [← a.adj,← b.adj,read_injective _ _ (h j)]
++    have f : a.run = b.run := by
++        funext x
++        apply modes_ext
++        intro j
++        rw [form_comm,a.adj,e,← b.adj,form_comm]
++    cases a
++    cases b
++    cases e
++    cases f
++    rfl
++
++theorem run_scale (a : Op p g) (r : F) (x : Arm p g) :
++    a.run (stretch r x) = stretch r (a.run x) := by
++    apply modes_ext
++    intro j
++    rw [form_comm,a.adj,form_comm _ (stretch r (a.run x))]
++    unfold form
++    rw [stretch_read,stretch_read,omegaHaarCompletion_pair_scale_left,
++        omegaHaarCompletion_pair_scale_left]
++    exact congrArg (r * ·) (a.adj x _).symm
++
++theorem run_add (a : Op p g) (x y : Arm p g) :
++    a.run (plus x y) = plus (a.run x) (a.run y) := by
++    apply modes_ext
++    intro j
++    rw [form_comm,a.adj,form_comm _ (plus (a.run x) (a.run y))]
++    unfold form
++    rw [plus_read,plus_read,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_left]
++    exact congr (congrArg (fun z : F => (z + ·)) (a.adj x (mode p g j)).symm) (a.adj y (mode p g j)).symm
++
++def liftUp (p : N) (g : FFLateralSite) (u : TreeN → F) : Op p g :=
++    ⟨act u false,act u true,arm_adjoint u⟩
++
++def shift (p : N) (g : FFLateralSite) := liftUp p g (fun _ => 𝟙)
++
++def line (p : N) (g : FFLateralSite) (i j : TreeN) : Op p g :=
++    ⟨fun x => stretch (form (mode p g j) x) (mode p g i),
++     fun y => stretch (form (mode p g i) y) (mode p g j),by
++        intro x y
++        unfold form
++        rw [stretch_read,stretch_read,omegaHaarCompletion_pair_scale_left,
++            omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_comm p (read x),mul_comm]⟩
++
++theorem line_realized (p : N) (g : FFLateralSite) (i j : TreeN) :
++    ∃ a : R181ResponseAlgebra p, ∀ x : Arm p g,
++        r181AlgebraRep p a (read x) = read ((line p g i j).run x) := by
++    let m := ffBufferWord g.arity g.out
++    let a := p3jbBlockDyad p ⟨g.node,g.arity⟩ (m i) (m j)
++    refine ⟨r181AlgebraClass p a,fun x => ?_⟩
++    change r181ResponseEval p a (read x) = read (stretch (form (mode p g j) x) (mode p g i))
++    unfold a
++    rw [p3jb_block_dyad,stretch_read]
++    rfl
++
++theorem prod_sum (a b c : Op p g) :
++    prod a (sum b c) = sum (prod a b) (prod a c) := by
++    apply op_ext
++    intro j
++    exact congrArg read (run_add a (b.run (mode p g j)) (c.run (mode p g j)))
++
++theorem prod_scale (a b : Op p g) (r : F) :
++    prod a (scale r b) = scale r (prod a b) := by
++    apply op_ext
++    intro j
++    exact congrArg read (run_scale a r (b.run (mode p g j)))
++
++theorem sum_prod (a b c : Op p g) :
++    prod (sum a b) c = sum (prod a c) (prod b c) := op_ext _ _ (fun _ => rfl)
++
++theorem scale_prod (a b : Op p g) (r : F) :
++    prod (scale r a) b = scale r (prod a b) := op_ext _ _ (fun _ => rfl)
++
++theorem star_prod (a b : Op p g) : star (prod a b) = prod (star b) (star a) := rfl
++
++theorem star_star (a : Op p g) : star (star a) = a := rfl
++
++theorem star_sum (a b : Op p g) : star (sum a b) = sum (star a) (star b) := rfl
++
++theorem star_scale (r : F) (a : Op p g) : star (scale r a) = scale r (star a) := rfl
++
++theorem adj_mode (j : TreeN) :
++    (star (shift p g)).run (mode p g (s j)) = mode p g j := by
++    apply read_injective
++    change read (act (fun _ => 𝟙) true (mode p g (s j))) = X p g j
++    rw [lower_mode,omegaHaarCompletion_scale_one]
++
++theorem shift_mode (j : TreeN) :
++    (shift p g).run (mode p g j) = mode p g (s j) := by
++    apply read_injective
++    change read (act (fun _ => 𝟙) false (mode p g j)) = X p g (s j)
++    rw [raise_mode,omegaHaarCompletion_scale_one]
++
++def nullvec (p : N) (g : FFLateralSite) : Arm p g := stretch 𝟘 (mode p g o)
++
++theorem nullvec_read : read (nullvec p g) = omegaHaarCompletion_zero p := by
++    rw [nullvec,stretch_read,omegaHaarCompletion_scale_zero]
++
++theorem run_null (a : Op p g) : a.run (nullvec p g) = nullvec p g := by
++    unfold nullvec
++    rw [run_scale]
++    apply read_injective
++    rw [stretch_read,stretch_read,omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zero]
++
++theorem adj_null : (star (shift p g)).run (mode p g o) = nullvec p g := by
++    apply read_injective
++    rw [nullvec_read]
++    exact lower_vacuum (fun _ => 𝟙)
++
++theorem shift_isometry (p : N) (g : FFLateralSite) :
++    prod (star (shift p g)) (shift p g) = unit p g := by
++    apply op_ext
++    intro j
++    change read ((star (shift p g)).run ((shift p g).run (mode p g j))) = read (mode p g j)
++    rw [shift_mode,adj_mode]
++
++def bottom (p : N) (g : FFLateralSite) := line p g o o
++
++def tail (p : N) (g : FFLateralSite) := prod (shift p g) (star (shift p g))
++
++def vac (a : Op p g) := form (mode p g o) (a.run (mode p g o))
++
++theorem bottom_action (x : Arm p g) :
++    (bottom p g).run x = stretch (form (mode p g o) x) (mode p g o) := rfl
++
++theorem bottom_star : star (bottom p g) = bottom p g := rfl
++
++theorem bottom_tail (p : N) (g : FFLateralSite) : sum (bottom p g) (tail p g) = unit p g := by
++    apply op_ext
++    intro j
++    change read (plus ((bottom p g).run (mode p g j))
++        ((shift p g).run ((star (shift p g)).run (mode p g j)))) = read (mode p g j)
++    rw [plus_read,bottom_action,stretch_read]
++    change A p (S p (B p (X p g o) (X p g j)) (X p g o)) _ = X p g j
++    cases j with
++    | nil =>
++        change A p (S p (B p (X p g o) (X p g o)) (X p g o)) (read ((shift p g).run ((star (shift p g)).run (mode p g o)))) = X p g o
++        rw [ff_o6_lateral_unit,omegaHaarCompletion_scale_one,adj_null,run_null,nullvec_read,
++            omegaHaarCompletion_add_zero]
++    | cons t j =>
++        cases t
++        have h : B p (X p g o) (X p g (s j)) = 𝟘 :=
++            (ff_buffer_arm_gram p g.node g.arity g.out).2 o (s j)
++                (fun he => TreeN.lt_irrefl _ (he ▸ TreeN.zero_lt_succ j))
++        change A p (S p (B p (X p g o) (X p g (s j))) (X p g o)) (read ((shift p g).run ((star (shift p g)).run (mode p g (s j))))) = X p g (s j)
++        rw [h,omegaHaarCompletion_scale_zero,omegaHaarCompletion_zero_add,adj_mode,shift_mode]
++        rfl
++
++theorem bottom_sandwich (a : Op p g) :
++    prod (prod (bottom p g) a) (bottom p g) = scale (vac a) (bottom p g) := by
++    apply op_ext
++    intro j
++    change read ((bottom p g).run (a.run ((bottom p g).run (mode p g j)))) =
++        read (stretch (vac a) ((bottom p g).run (mode p g j)))
++    rw [bottom_action (mode p g j),run_scale,run_scale,bottom_action,
++        stretch_read,stretch_read,stretch_read,stretch_read,
++        omegaHaarCompletion_scale_mul,omegaHaarCompletion_scale_mul,mul_comm]
++    rfl
++
++end LocalStar.Rootless.PaperG.Dynamics
+diff --git a/PHASE_III/Phase3_0244/CL205GCount.lean b/PHASE_III/Phase3_0244/CL205GCount.lean
+new file mode 100644
+index 00000000..d4fa7d7a
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GCount.lean
+@@ -0,0 +1,427 @@
++import Phase3_0244.CL205GFiniteResponse
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "Z" => omegaHaarCompletion_zero
++local notation "X" => ffLateralOut
++local notation "C" => FFO6WindowCore
++local notation "L" => ffO6LateralLadder
++local notation "w" => ffO6LadderWeight
++local notation "W" => ffO6WeightedWindow
++
++variable {p : N} {g : FFLateralSite}
++
++def countRange (p : N) (g : FFLateralSite) : TreeN → H p → H p
++    | [], x => x
++    | _ :: n, x => L p g false (countRange p g n (L p g true x))
++
++def countSum (p : N) (g : FFLateralSite) : TreeN → H p → H p
++    | [], _ => Z p
++    | _ :: n, x => A p (countSum p g n x) (countRange p g (s n) x)
++
++private theorem ladder_add (v : Bool) (x y : H p) :
++    L p g v (A p x y) = A p (L p g v x) (L p g v y) := by
++    unfold ffO6LateralLadder
++    simp only [omegaHaarCompletion_reminimize_add, ff_lateral_limit_add]
++
++private theorem ladder_scale (v : Bool) (c : F) (x : H p) :
++    L p g v (S p c x) = S p c (L p g v x) := by
++    unfold ffO6LateralLadder
++    simp only [omegaHaarCompletion_reminimize_scale, ff_lateral_limit_scale]
++
++theorem count_range_symmetric (n : TreeN) (x y : H p) :
++    B p (countRange p g n x) y = B p x (countRange p g n y) := by
++    induction n generalizing x y with
++    | nil => rfl
++    | cons h n ih =>
++        rw [countRange, countRange, ff_o6_lateral_ladder_adjoint, ih,
++            omegaHaarCompletion_pair_comm p x, ff_o6_lateral_ladder_adjoint,
++            omegaHaarCompletion_pair_comm p (countRange p g n (L p g true y))]
++
++theorem count_symmetric (n : TreeN) (x y : H p) :
++    B p (countSum p g n x) y = B p x (countSum p g n y) := by
++    induction n with
++    | nil =>
++        rw [countSum, countSum, omegaHaarCompletion_pair_zero_left, omegaHaarCompletion_pair_zero_right]
++    | cons h n ih =>
++        rw [countSum, countSum, omegaHaarCompletion_pair_add_left, omegaHaarCompletion_pair_add_right,
++            ih, count_range_symmetric]
++
++theorem count_add (n : TreeN) (x y : H p) :
++    countSum p g n (A p x y) = A p (countSum p g n x) (countSum p g n y) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [← count_symmetric, omegaHaarCompletion_pair_add_right, omegaHaarCompletion_pair_add_right,
++        count_symmetric, count_symmetric]
++
++theorem count_scale (n : TreeN) (c : F) (x : H p) :
++    countSum p g n (S p c x) = S p c (countSum p g n x) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [← count_symmetric, omegaHaarCompletion_pair_scale_right, omegaHaarCompletion_pair_scale_right,
++        count_symmetric]
++
++theorem count_zero (n : TreeN) :
++    countSum p g n (Z p) = Z p := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [← count_symmetric, omegaHaarCompletion_pair_zero_right, omegaHaarCompletion_pair_zero_right]
++
++theorem count_step (n : TreeN) (x : H p) :
++    countSum p g (s n) x = L p g false (A p (L p g true x) (countSum p g n (L p g true x))) := by
++    induction n with
++    | nil =>
++        change A p (Z p) (L p g false (L p g true x)) = L p g false (A p (L p g true x) (Z p))
++        rw [omegaHaarCompletion_zero_add, omegaHaarCompletion_add_zero]
++    | cons h n ih =>
++        cases h
++        change A p (countSum p g (s n) x) (L p g false (countRange p g (s n) (L p g true x))) =
++            L p g false (A p (L p g true x)
++                (A p (countSum p g n (L p g true x)) (countRange p g (s n) (L p g true x))))
++        rw [ih, ← omegaHaarCompletion_add_assoc, ← ladder_add]
++
++theorem count_vacuum (n : TreeN) : countSum p g n (X p g o) = Z p := by
++    cases n with
++    | nil => rfl
++    | cons t n =>
++        cases t
++        change countSum p g (s n) _ = _
++        rw [count_step, ff_o6_lateral_ladder_lower_first, count_zero,
++            omegaHaarCompletion_add_zero, ff_o6_lateral_ladder_zero]
++
++theorem count_mode (n j : TreeN) (hj : TreeN.PathLE j n) :
++    countSum p g n (X p g j) = S p (ffO6LadderCount j) (X p g j) := by
++    induction hj with
++    | zero_le n =>
++        change countSum p g n (X p g o) = S p 𝟘 (X p g o)
++        rw [count_vacuum, omegaHaarCompletion_scale_zero]
++    | @succ_le j n t u h ih =>
++        cases t
++        cases u
++        have hc : ffO6LadderCount (s j) = 𝟙 + ffO6LadderCount j := by
++            change ofQ ((𝟙 : QStar) + natCast j) = _
++            rw [ofQ_add, ofQ_one]
++            rfl
++        change countSum p g (s n) (X p g (s j)) = S p (ffO6LadderCount (s j)) (X p g (s j))
++        rw [count_step, ff_o6_lateral_ladder_lower, ih, ladder_add, ladder_scale,
++            ff_o6_lateral_ladder_raise, hc, omegaHaarCompletion_scale_add_scalar,
++            omegaHaarCompletion_scale_one]
++
++theorem count_stable (k n m : TreeN) (hn : TreeN.PathLE k n) (hm : TreeN.PathLE k m)
++    {x : H p} (hx : C p g k x) : countSum p g n x = countSum p g m x := by
++    induction hx with
++    | zero => rw [count_zero, count_zero]
++    | mode j hj =>
++        rw [count_mode n j (TreeN.le_trans (TreeN.le_of_lt hj) hn),
++            count_mode m j (TreeN.le_trans (TreeN.le_of_lt hj) hm)]
++    | scale c hx ih => rw [count_scale, count_scale, ih]
++    | add hx hy ix iy => rw [count_add, count_add, ix, iy]
++
++theorem count_preserves_core (k : TreeN) {x : H p} (hx : C p g k x) :
++    C p g k (countSum p g k x) := by
++    induction hx with
++    | zero =>
++        rw [count_zero]
++        exact FFO6WindowCore.zero
++    | mode j hj =>
++        rw [count_mode k j (TreeN.le_of_lt hj)]
++        exact FFO6WindowCore.scale _ (FFO6WindowCore.mode j hj)
++    | scale c hx ih =>
++        rw [count_scale]
++        exact FFO6WindowCore.scale c ih
++    | add hx hy ix iy =>
++        rw [count_add]
++        exact FFO6WindowCore.add ix iy
++
++def countRep (x : ArmRep p g) : ArmRep p g :=
++    ⟨x.size, countSum p g x.size x.vec, count_preserves_core x.size x.supported⟩
++
++def number : Arm p g → Arm p g :=
++    Quot.lift (fun x => put (countRep x)) (by
++        intro a b h
++        apply Quot.sound
++        change a.vec = b.vec at h
++        change countSum p g a.size a.vec = countSum p g b.size b.vec
++        rcases TreeN.le_total a.size b.size with hle | hle
++        · rw [count_stable a.size _ _ (TreeN.le_refl _) hle a.supported, h]
++        · rw [count_stable b.size _ _ (TreeN.le_refl _) hle b.supported, h])
++
++theorem number_read (x : Arm p g) {n : TreeN} (hx : C p g n (read x)) :
++    read (number x) = countSum p g n (read x) := by
++    have e : x = put (⟨n,read x,hx⟩ : ArmRep p g) := read_injective _ _ rfl
++    exact congrArg (fun y : Arm p g => read (number y)) e
++
++theorem number_mode (j : TreeN) :
++    read (number (mode p g j)) = S p (ffO6LadderCount j) (X p g j) :=
++    count_mode (s j) j (TreeN.le_of_lt (TreeN.lt_succ_self _))
++
++theorem count_lift {k : TreeN} {x : H p} (hx : C p g k x) :
++    C p g (s k) (L p g false x) ∧ L p g true (L p g false x) = x := by
++    induction hx with
++    | zero =>
++        rw [ff_o6_lateral_ladder_zero, ff_o6_lateral_ladder_zero]
++        exact ⟨FFO6WindowCore.zero,rfl⟩
++    | mode j hj =>
++        rw [ff_o6_lateral_ladder_raise, ff_o6_lateral_ladder_lower]
++        exact ⟨FFO6WindowCore.mode (s j) (TreeN.PathLT.succ_lt _ _ hj),rfl⟩
++    | scale c hx ih =>
++        rw [ladder_scale, ladder_scale, ih.2]
++        exact ⟨FFO6WindowCore.scale c ih.1,rfl⟩
++    | add hx hy ix iy =>
++        rw [ladder_add, ladder_add, ix.2, iy.2]
++        exact ⟨FFO6WindowCore.add ix.1 iy.1,rfl⟩
++
++theorem count_lower (k : TreeN) {x : H p} (hx : C p g (s k) x) :
++    C p g k (L p g true x) := by
++    induction hx with
++    | zero =>
++        rw [ff_o6_lateral_ladder_zero]
++        exact FFO6WindowCore.zero
++    | mode j hj =>
++        cases j with
++        | nil =>
++            change C p g k (L p g true (X p g o))
++            rw [ff_o6_lateral_ladder_lower_first]
++            exact FFO6WindowCore.zero
++        | cons t j =>
++            cases t
++            cases hj with
++            | succ_lt _ _ hj =>
++                change C p g k (L p g true (X p g (s j)))
++                rw [ff_o6_lateral_ladder_lower]
++                exact FFO6WindowCore.mode j hj
++    | scale c hx ih =>
++        rw [ladder_scale]
++        exact FFO6WindowCore.scale c ih
++    | add hx hy ix iy =>
++        rw [ladder_add]
++        exact FFO6WindowCore.add ix iy
++
++theorem count_unit_window (v : Bool) (k : TreeN) {x : H p} (hx : C p g k x) :
++    W p g (fun _ => 𝟙) v k x = L p g v x := by
++    induction hx with
++    | zero => rw [ff_o6_window_zero, ff_o6_lateral_ladder_zero]
++    | mode j hj =>
++        cases v
++        · exact (ff_o6_window_inside p g (fun _ => 𝟙) false k j hj).trans
++            ((omegaHaarCompletion_scale_one p _).trans (ff_o6_lateral_ladder_raise p g j).symm)
++        · cases j with
++          | nil => exact (ff_o6_window_lower_first p g _ k).trans (ff_o6_lateral_ladder_lower_first p g).symm
++          | cons t i =>
++            cases t
++            have hi := TreeN.lt_trans (TreeN.lt_succ_self i) hj
++            exact (ff_o6_window_inside p g (fun _ => 𝟙) true k i hi).trans
++                ((omegaHaarCompletion_scale_one p _).trans (ff_o6_lateral_ladder_lower p g i).symm)
++    | scale c hx ih => rw [ff_o6_weighted_window_scale, ladder_scale, ih]
++    | add hx hy ix iy => rw [ff_o6_weighted_window_add, ladder_add, ix, iy]
++
++theorem count_unit_read (x : Arm p g) (v : Bool) :
++    read (act (fun _ => 𝟙) v x) = L p g v (read x) := by
++    obtain ⟨k,h⟩ := arm_support x
++    rw [act_from_support _ _ x h, count_unit_window v k h]
++
++theorem number_raise (x : Arm p g) :
++    read (number (act (fun _ => 𝟙) false x)) =
++        A p (L p g false (read x)) (L p g false (read (number x))) := by
++    obtain ⟨k,h⟩ := arm_support x
++    obtain ⟨hu,hd⟩ := count_lift h
++    have hc : C p g (s k) (read (act (fun _ => 𝟙) false x)) := by
++        rw [count_unit_read]
++        exact hu
++    rw [number_read _ hc, count_unit_read, count_step, hd, ladder_add, number_read x h]
++
++theorem number_symmetric (x y : Arm p g) :
++    B p (read (number x)) (read y) = B p (read x) (read (number y)) := by
++    obtain ⟨k,hx⟩ := arm_support x
++    obtain ⟨l,hy⟩ := arm_support y
++    rw [number_read _ (core_mono (TreeN.le_maxN_left k l) hx),
++        number_read _ (core_mono (TreeN.le_maxN_right k l) hy), count_symmetric]
++
++def countExpr (p : N) (g : FFLateralSite) : TreeN → R181ResponseExpr
++    | [] => .scale 𝟘 .unit
++    | _ :: n => .product (windowExpr p g (fun _ => 𝟙) false (s n))
++        (.product (.sum .unit (countExpr p g n)) (windowExpr p g (fun _ => 𝟙) true (s n)))
++
++theorem count_realized (k : TreeN) {x : H p} (hx : C p g k x) :
++    r181ResponseEval p (countExpr p g k) x = countSum p g k x := by
++    induction k generalizing x with
++    | nil => exact omegaHaarCompletion_scale_zero p x
++    | cons t k ih =>
++        cases t
++        have hd := count_lower k hx
++        have hu := core_mono (TreeN.le_of_lt (TreeN.lt_succ_self k))
++            (FFO6WindowCore.add hd (count_preserves_core k hd))
++        let dn := windowExpr p g (fun _ => 𝟙) true (s k)
++        change r181ResponseEval p (windowExpr p g (fun _ => 𝟙) false (s k))
++            (A p (r181ResponseEval p dn x) (r181ResponseEval p (countExpr p g k)
++                (r181ResponseEval p dn x))) = countSum p g (s k) x
++        unfold dn
++        rw [window_realized, window_realized, count_unit_window _ (s k) hx, ih hd,
++            count_unit_window _ _ hu, count_step]
++
++theorem number_response (x : Arm p g) {k : TreeN} (hx : C p g k (read x)) :
++    r181ResponseEval p (countExpr p g k) (read x) = read (number x) := by
++    rw [number_read _ hx, count_realized k hx]
++
++theorem number_factor_iff (p : N) (g : FFLateralSite) (u : TreeN → F) (r : F) :
++    (∀ x : Arm p g, read (act u false (act u true x)) = S p r (read (number x))) ↔
++        ∀ j : TreeN, u j * u j = ffO6LadderCount (s j) * r := by
++    constructor
++    · intro h j
++      have hm := h (mode p g (s j))
++      have hh := FFO6WindowCore.scale (u j)
++          (FFO6WindowCore.mode (p := p) (g := g) j (TreeN.lt_succ_self j))
++      have hh' : C p g (s j) (read (act u true (mode p g (s j)))) := by
++          rw [lower_mode]
++          exact hh
++      have hf : W p g u false (s j) (X p g j) = S p (u j) (X p g (s j)) :=
++          ff_o6_window_inside p g u false (s j) j (TreeN.lt_succ_self j)
++      rw [act_from_support _ _ _ hh', lower_mode, ff_o6_weighted_window_scale, hf,
++          omegaHaarCompletion_scale_mul, number_mode, omegaHaarCompletion_scale_mul,
++          mul_comm r] at hm
++      have hb := congrArg (B p (X p g (s j))) hm
++      rw [omegaHaarCompletion_pair_scale_right, omegaHaarCompletion_pair_scale_right,
++          ff_o6_lateral_unit, mul_one, mul_one] at hb
++      exact hb
++    · intro h x
++      have core (k : TreeN) {y : H p} (hy : C p g k y) :
++          W p g u false k (W p g u true k y) = S p r (countSum p g k y) := by
++          induction hy with
++          | zero =>
++            rw [ff_o6_window_zero, ff_o6_window_zero, count_zero,
++                omegaHaarCompletion_scale_zeroVector]
++          | mode j hj =>
++            rw [count_mode k j (TreeN.le_of_lt hj), omegaHaarCompletion_scale_mul, mul_comm r]
++            cases j with
++            | nil =>
++                change W p g u false k (W p g u true k (X p g o)) = S p (𝟘 * r) _
++                rw [ff_o6_window_lower_first, ff_o6_window_zero, zero_mul,
++                    omegaHaarCompletion_scale_zero]
++            | cons t j =>
++                cases t
++                have hi := TreeN.lt_trans (TreeN.lt_succ_self j) hj
++                have hu : W p g u false k (X p g j) = S p (u j) (X p g (s j)) :=
++                    ff_o6_window_inside p g u false k j hi
++                have hd : W p g u true k (X p g (s j)) = S p (u j) (X p g j) :=
++                    ff_o6_window_inside p g u true k j hi
++                change W p g u false k (W p g u true k (X p g (s j))) = _
++                rw [hd, ff_o6_weighted_window_scale, hu, omegaHaarCompletion_scale_mul, h]
++                rfl
++          | scale c hx ih =>
++            rw [ff_o6_weighted_window_scale, ff_o6_weighted_window_scale, ih,
++                count_scale, omegaHaarCompletion_scale_mul, omegaHaarCompletion_scale_mul,
++                mul_comm c r]
++          | add hx hy ix iy =>
++            rw [ff_o6_weighted_window_add, ff_o6_weighted_window_add, ix, iy, count_add,
++                omegaHaarCompletion_scale_add]
++      obtain ⟨k,hx⟩ := arm_support x
++      have ht := core_mono (TreeN.le_of_lt (TreeN.lt_succ_self k)) hx
++      have hd : C p g (s k) (read (act u true x)) := by
++          rw [act_from_support _ _ _ hx]
++          exact ff_o6_weighted_window_range _ _ _ _ _ _
++      rw [act_from_support _ _ _ hd, act_from_support _ _ _ ht, number_read _ ht, core _ ht]
++
++theorem number_weighted (r : F) (hr : 𝟘 ≤ r) (x : Arm p g) :
++    read (act (w r) false (act (w r) true x)) = S p r (read (number x)) :=
++    (number_factor_iff p g (w r) r).mpr (ff_o6_ladder_weight_squares r hr) x
++
++theorem number_unit (x : Arm p g) :
++    act (w 𝟙) false (act (w 𝟙) true x) = number x := by
++    apply read_injective
++    rw [number_weighted _ (TreeR.le_of_lt TreeR.zero_lt_one), omegaHaarCompletion_scale_one]
++
++theorem count_range_core (n : TreeN) {x : H p} {k : TreeN} (hx : C p g k x) :
++    ∃ l, C p g l (countRange p g n x) := by
++    induction n generalizing x with
++    | nil => exact ⟨k,hx⟩
++    | cons t n ih =>
++        have hd := count_lower k (core_mono (TreeN.le_of_lt (TreeN.lt_succ_self k)) hx)
++        obtain ⟨l,hl⟩ := ih hd
++        exact ⟨s l,(count_lift hl).1⟩
++
++theorem count_range_nested {i j : TreeN} (h : TreeN.PathLE i j)
++    {k : TreeN} {x : H p} (hx : C p g k x) :
++    countRange p g i (countRange p g j x) = countRange p g j x ∧
++        countRange p g j (countRange p g i x) = countRange p g j x := by
++    induction h generalizing x with
++    | zero_le j => exact ⟨rfl,rfl⟩
++    | @succ_le i j a b h ih =>
++        have hd := count_lower k (core_mono (TreeN.le_of_lt (TreeN.lt_succ_self k)) hx)
++        obtain ⟨l,hl⟩ := count_range_core i hd
++        obtain ⟨m,hm⟩ := count_range_core j hd
++        obtain ⟨hi,hj⟩ := ih hd
++        simp only [countRange, (count_lift hl).2, (count_lift hm).2, hi, hj, and_self]
++
++theorem count_range_project (n : TreeN) {k : TreeN} {x : H p} (hx : C p g k x) :
++    countRange p g n (countRange p g n x) = countRange p g n x :=
++    (count_range_nested (TreeN.le_refl n) hx).1
++
++theorem count_range_nonneg (n : TreeN) (x : H p) :
++    𝟘 ≤ B p x (countRange p g n x) := by
++    induction n generalizing x with
++    | nil =>
++        rw [countRange, omegaHaarCompletion_pair_self]
++        exact omegaHaarCompletion_energy_nonneg p x
++    | cons t n ih =>
++        rw [countRange, omegaHaarCompletion_pair_comm, ff_o6_lateral_ladder_adjoint,
++            omegaHaarCompletion_pair_comm]
++        exact ih (L p g true x)
++
++theorem count_nonneg (n : TreeN) (x : H p) :
++    𝟘 ≤ B p x (countSum p g n x) := by
++    induction n with
++    | nil =>
++        rw [countSum, omegaHaarCompletion_pair_zero_right]
++        exact TreeR.le_refl _
++    | cons t n ih =>
++        rw [countSum, omegaHaarCompletion_pair_add_right]
++        have h := TreeR.add_le_add ih (count_range_nonneg (g := g) (s n) x)
++        rw [zero_add] at h
++        exact h
++
++theorem number_nonneg (x : Arm p g) :
++    𝟘 ≤ B p (read x) (read (number x)) := by
++    obtain ⟨k,hx⟩ := arm_support x
++    rw [number_read _ hx]
++    exact count_nonneg _ _
++
++theorem number_no_energy_bound (p : N) (g : FFLateralSite) (b : F) :
++    ∃ x : Arm p g, omegaHaarCompletion_energy p (read x) = 𝟙 ∧
++        b < omegaHaarCompletion_energy p (read (number x)) := by
++    obtain ⟨j,hj⟩ := TreeR.archimedean b
++    have hc : ffO6LadderCount j < ffO6LadderCount (s j) :=
++        TreeR.ofQ_lt_ofQ (TOField.natCast_lt (TreeN.lt_succ_self j))
++    have ht : ffO6LadderCount (s o) ≤ ffO6LadderCount (s j) :=
++        TreeR.ofQ_le_ofQ (TOField.natCast_le (TreeN.PathLE.succ_le _ _ (TreeN.zero_le j)))
++    change ofQ ((𝟙 : QStar) + 𝟘) ≤ _ at ht
++    rw [add_zero, ofQ_one] at ht
++    have h := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_trans (TreeR.le_of_lt TreeR.zero_lt_one) ht) ht
++    rw [mul_one] at h
++    refine ⟨mode p g (s j),?_,?_⟩
++    · rw [← omegaHaarCompletion_pair_self]
++      exact ff_o6_lateral_unit p g (s j)
++    · rw [number_mode, omegaHaarCompletion_energy_scale, ← omegaHaarCompletion_pair_self,
++          ff_o6_lateral_unit, mul_one]
++      exact TreeR.lt_of_lt_of_le (TreeR.lt_trans hj hc) h
++
++theorem number_no_single_response (p : N) (g : FFLateralSite) (f : R181ResponseAlgebra p) :
++    ∃ x : Arm p g, omegaHaarCompletion_energy p (read x) = 𝟙 ∧
++        omegaHaarCompletion_energy p (r181AlgebraRep p f (read x)) <
++        omegaHaarCompletion_energy p (read (number x)) := by
++    induction f using Quot.ind with
++    | mk t =>
++        obtain ⟨c,hc⟩ := response_ball_bound p t 𝟙
++        obtain ⟨x,hx,hlt⟩ := number_no_energy_bound p g c
++        refine ⟨x,hx,?_⟩
++        exact TreeR.lt_of_le_of_lt (hc (read x) (by rw [hx]; exact TreeR.le_refl _)) hlt
++
++end LocalStar.Rootless.PaperG
+diff --git a/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean b/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean
+new file mode 100644
+index 00000000..4a5900b1
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean
+@@ -0,0 +1,148 @@
++import Phase3_0244.CL205GO6Core
++import Phase3_0008.LinearSeries
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "Z" => omegaHaarCompletion_zero
++local notation "X" => ffLateralOut
++local notation "W" => ffO6WeightedWindow
++local notation "C" => FFO6WindowCore
++local notation "w" => ffO6LadderWeight
++local notation "E" => omegaHaarCompletion_energy
++local notation "T" => r181ResponseEval
++
++variable {p : N} {g : FFLateralSite}
++
++def edgeExpr (p : N) (g : FFLateralSite) (u : TreeN → F) (v : Bool) (j : TreeN) :
++    R181ResponseExpr :=
++    let a : OmegaHaarAnchorIndex := ⟨g.node,g.arity⟩
++    let i := ffBufferWord g.arity g.out
++    .scale (u j) (p3jbBlockDyad p a (i (if v then j else s j)) (i (if v then s j else j)))
++
++theorem edge_realized (u : TreeN → F) (v : Bool) (j : TreeN) (x : H p) :
++    T p (edgeExpr p g u v j) x = ffO6WindowEdge p g u v j x := by
++    let a : OmegaHaarAnchorIndex := ⟨g.node,g.arity⟩
++    let i := ffBufferWord g.arity g.out
++    change S p (u j) (T p (p3jbBlockDyad p a (i (if v then j else s j))
++        (i (if v then s j else j))) x) = _
++    rw [p3jb_block_dyad, p3jrDyad, omegaHaarCompletion_scale_mul]
++    cases v <;> rfl
++
++def windowExpr (p : N) (g : FFLateralSite) (u : TreeN → F) (v : Bool) :
++    TreeN → R181ResponseExpr
++    | [] => .scale 𝟘 .unit
++    | _ :: k => .sum (windowExpr p g u v k) (edgeExpr p g u v k)
++
++theorem window_realized (u : TreeN → F) (v : Bool) (k : TreeN) (x : H p) :
++    T p (windowExpr p g u v k) x = W p g u v k x := by
++    induction k with
++    | nil => exact omegaHaarCompletion_scale_zero p x
++    | cons t k ih =>
++        change A p (T p (windowExpr p g u v k) x) (T p (edgeExpr p g u v k) x) =
++            A p (W p g u v k x) (ffO6WindowEdge p g u v k x)
++        rw [ih, edge_realized]
++
++def actWord (u : TreeN → F) : List Bool → Arm p g → Arm p g
++    | [], x => x
++    | v :: vs, x => act u v (actWord u vs x)
++
++def exprWord (p : N) (g : FFLateralSite) (u : TreeN → F) (k : TreeN) :
++    List Bool → R181ResponseExpr
++    | [] => .unit
++    | v :: vs => .product (windowExpr p g u v k) (exprWord p g u k vs)
++
++def allowance : List Bool → TreeN → TreeN
++    | [], k => k
++    | _ :: vs, k => s (allowance vs k)
++
++theorem word_support (u : TreeN → F) (vs : List Bool) (x : Arm p g) {k : TreeN}
++    (h : C p g k (read x)) : C p g (allowance vs k) (read (actWord u vs x)) := by
++    induction vs with
++    | nil => exact h
++    | cons v vs ih =>
++        change C p g (s (allowance vs k)) (read (act u v (actWord u vs x)))
++        rw [act_from_support u v _ ih]
++        exact ff_o6_weighted_window_range _ _ _ _ _ _
++
++theorem word_exact (u : TreeN → F) (vs : List Bool) (x : Arm p g) {k l : TreeN}
++    (h : C p g k (read x)) (hl : TreeN.PathLE (allowance vs k) l) :
++    T p (exprWord p g u l vs) (read x) = read (actWord u vs x) := by
++    induction vs with
++    | nil => rfl
++    | cons v vs ih =>
++        have hs := TreeN.le_trans (TreeN.le_of_lt (TreeN.lt_succ_self (allowance vs k))) hl
++        change T p (windowExpr p g u v l) (T p (exprWord p g u l vs) (read x)) =
++            read (act u v (actWord u vs x))
++        rw [ih hs, window_realized, act_from_support u v _ (core_mono hs (word_support u vs x h))]
++
++theorem response_ball_bound (p : N) (f : R181ResponseExpr) (b : F) :
++    ∃ c : F, ∀ x : H p, E p x ≤ b → E p (T p f x) ≤ c := by
++    induction f generalizing b with
++    | unit => exact ⟨b,fun _ h => h⟩
++    | sector a =>
++        exact ⟨b,fun x h => TreeR.le_trans (omegaHaarCompletion_reminimize_energy_le p a x) h⟩
++    | sum f t hf ht =>
++        obtain ⟨c,hc⟩ := hf b
++        obtain ⟨d,hd⟩ := ht b
++        refine ⟨omegaRealTwo*c + omegaRealTwo*d,fun x h => ?_⟩
++        exact TreeR.le_trans (p3h_energy_add_bound p (T p f x) (T p t x))
++            (TreeR.add_le_add (TreeR.mul_le_mul_of_nonneg_left omegaRealTwo_nonneg (hc x h))
++              (TreeR.mul_le_mul_of_nonneg_left omegaRealTwo_nonneg (hd x h)))
++    | scale r f hf =>
++        obtain ⟨c,hc⟩ := hf b
++        refine ⟨r*r*c,fun x h => ?_⟩
++        change E p (S p r (T p f x)) ≤ _
++        rw [omegaHaarCompletion_energy_scale]
++        exact TreeR.mul_le_mul_of_nonneg_left (omegaReal_square_nonneg r) (hc x h)
++    | product f t hf ht =>
++        obtain ⟨d,hd⟩ := ht b
++        obtain ⟨c,hc⟩ := hf d
++        exact ⟨c,fun x h => hc (T p t x) (hd x h)⟩
++
++theorem no_single_response (p : N) (g : FFLateralSite) (r : F) (hr : 𝟘 < r) (v : Bool)
++    (f : R181ResponseAlgebra p) :
++    ∃ x : Arm p g, E p (read x) = 𝟙 ∧
++        E p (r181AlgebraRep p f (read x)) < E p (read (act (w r) v x)) := by
++    induction f using Quot.ind with
++    | mk t =>
++        obtain ⟨c,hc⟩ := response_ball_bound p t 𝟙
++        obtain ⟨x,hx,hlt⟩ := arm_no_energy_bound r hr c v p g
++        refine ⟨x,hx,?_⟩
++        exact TreeR.lt_of_le_of_lt (hc (read x) (by rw [hx]; exact TreeR.le_refl _)) hlt
++
++theorem cyclic_vacuum (r : F) (hr : 𝟘 < r) (R : H p → Prop)
++    (hv : R (X p g o)) (hz : R (Z p))
++    (hs : ∀ (c : F) (x : H p), R x → R (S p c x))
++    (ha : ∀ x y, R x → R y → R (A p x y))
++    (hu : ∀ x : Arm p g, R (read x) → R (read (act (w r) false x))) :
++    ∀ x : Arm p g, R (read x) := by
++    have hm (j : TreeN) : R (X p g j) := by
++        induction j with
++        | nil => exact hv
++        | cons t j ih =>
++            cases t
++            obtain ⟨a,ht⟩ := TreeR.exists_inv_of_apart (arm_weight_apart r hr j)
++            have h := hs a _ (hu (mode p g j) ih)
++            rw [raise_mode, omegaHaarCompletion_scale_mul, mul_comm a, ht,
++                omegaHaarCompletion_scale_one] at h
++            exact h
++    intro x
++    obtain ⟨k,hk⟩ := arm_support x
++    have ind (y : H p) (hy : C p g k y) : R y := by
++        induction hy with
++        | zero => exact hz
++        | mode j _ => exact hm j
++        | scale c _ ih => exact hs c _ ih
++        | add _ _ ix iy => exact ha _ _ ix iy
++    exact ind _ hk
++
++end LocalStar.Rootless.PaperG
+diff --git a/PHASE_III/Phase3_0244/CL205GGenerator.lean b/PHASE_III/Phase3_0244/CL205GGenerator.lean
+new file mode 100644
+index 00000000..f2165d51
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GGenerator.lean
+@@ -0,0 +1,195 @@
++import Phase3_0244.CL205GArmAlgebra
++import Phase3_0244.CL205GCount
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "A" => omegaHaarCompletion_add
++local notation "X" => ffLateralOut
++
++variable {p : N} {g : FFLateralSite}
++
++def clock (p : N) (g : FFLateralSite) : Op p g := ⟨number,number,number_symmetric⟩
++
++local notation "T" => clock p g
++local notation "U" => shift p g
++local notation "V" => star (shift p g)
++local notation "I" => unit p g
++
++theorem clock_star : star T = T := rfl
++
++theorem clock_first : (T).run (mode p g o) = nullvec p g := by
++    apply read_injective
++    change read (number (mode p g o)) = _
++    rw [number_mode,nullvec_read]
++    change S p (ofQ 𝟘) _ = _
++    rw [ofQ_zero, omegaHaarCompletion_scale_zero]
++
++theorem clock_forward : prod T U = sum U (prod U T) := by
++    apply op_ext
++    intro j
++    let x := mode p g j
++    change read (number (act (fun _ => 𝟙) false x)) =
++        read (plus (act (fun _ => 𝟙) false x) (act (fun _ => 𝟙) false (number x)))
++    rw [number_raise,plus_read,count_unit_read,count_unit_read]
++
++theorem clock_backward : prod V T = sum V (prod T V) := by
++    have h := congrArg star (clock_forward (p := p) (g := g))
++    rw [star_prod,star_sum,star_prod,clock_star] at h
++    exact h
++
++theorem clock_unique (a : Op p g) (h0 : a.run (mode p g o) = nullvec p g)
++    (hs : prod a U = sum U (prod U a)) : a = T := by
++    apply op_ext
++    intro j
++    have go (k : TreeN) : a.run (mode p g k) = (T).run (mode p g k) := by
++        induction k with
++        | nil => exact h0.trans clock_first.symm
++        | cons t k ih =>
++            cases t
++            change a.run (mode p g (s k)) = (T).run (mode p g (s k))
++            rw [← shift_mode]
++            change (prod a U).run (mode p g k) = (prod T U).run (mode p g k)
++            rw [hs,clock_forward]
++            exact congrArg (fun y => plus ((U).run (mode p g k)) ((U).run y)) ih
++    rw [go]
++
++def comm (a : Op p g) : Op p g := sum (prod T a) (scale (-𝟙) (prod a T))
++
++theorem comm_pair (a : Op p g) (x y : Arm p g) :
++    form ((comm a).run x) y = form ((T).run (a.run x)) y + -form (a.run ((T).run x)) y := by
++    change B p (read (plus ((T).run (a.run x)) (stretch (-𝟙) (a.run ((T).run x))))) (read y) = _
++    rw [plus_read,stretch_read,omegaHaarCompletion_pair_add_left,
++        omegaHaarCompletion_pair_scale_left,neg_mul,one_mul]
++    rfl
++
++theorem comm_leibniz (a b : Op p g) :
++    comm (prod a b) = sum (prod (comm a) b) (prod a (comm b)) := by
++    apply op_ext
++    intro j
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    unfold comm
++    rw [prod_sum,prod_scale]
++    dsimp only [sum,prod,scale]
++    simp only [plus_read,stretch_read,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    rw [add_assoc, ← add_assoc (-_),neg_add_cancel,zero_add]
++
++theorem comm_on_shift : comm U = U := by
++    unfold comm
++    rw [clock_forward]
++    apply op_ext
++    intro j
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    dsimp only [sum,scale]
++    simp only [plus_read,stretch_read,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    rw [add_assoc,add_neg_cancel,add_zero]
++
++theorem clock_square : T = prod (liftUp p g (ffO6LadderWeight 𝟙))
++        (star (liftUp p g (ffO6LadderWeight 𝟙))) := by
++    apply op_ext
++    intro j
++    exact congrArg read (number_unit (mode p g j)).symm
++
++theorem clock_nonneg (x : Arm p g) : 𝟘 ≤ form x ((T).run x) := by
++    let a := star (liftUp p g (ffO6LadderWeight 𝟙))
++    rw [clock_square]
++    change 𝟘 ≤ form x (a.back (a.run x))
++    rw [← a.adj]
++    unfold form
++    rw [omegaHaarCompletion_pair_self]
++    exact omegaHaarCompletion_energy_nonneg _ _
++
++theorem comm_on_line (i j : TreeN) :
++    comm (line p g i j) = scale (ffO6LadderCount i + -ffO6LadderCount j) (line p g i j) := by
++    let c := ffO6LadderCount
++    have e (k : TreeN) : (T).run (mode p g k) = stretch (c k) (mode p g k) := by
++        apply read_injective
++        rw [stretch_read]
++        exact number_mode k
++    apply op_ext
++    intro k
++    let x := mode p g k
++    change read (plus ((T).run (stretch (form (mode p g j) x) (mode p g i)))
++        (stretch (-𝟙) (stretch (form (mode p g j) ((T).run x)) (mode p g i)))) =
++        read (stretch (c i + -c j) (stretch (form (mode p g j) x) (mode p g i)))
++    change read (plus ((T).run (stretch (form (mode p g j) x) (mode p g i)))
++        (stretch (-𝟙) (stretch (form (mode p g j) ((T).back x)) (mode p g i)))) = _
++    rw [← (T).adj,run_scale,e i,e j]
++    unfold form
++    simp only [plus_read,stretch_read,omegaHaarCompletion_pair_scale_left,
++        omegaHaarCompletion_scale_mul]
++    rw [← omegaHaarCompletion_scale_add_scalar,right_distrib,neg_mul,one_mul,neg_mul,
++        mul_comm _ (c i)]
++
++structure State (f : Op p g → F) : Prop where
++    norm : f I = 𝟙
++    add : ∀ a b, f (sum a b) = f a + f b
++    hom : ∀ r a, f (scale r a) = r*f a
++    symm : ∀ a, f (star a) = f a
++    pos : ∀ a, 𝟘 ≤ f (prod (star a) a)
++
++theorem vacuum_state (p : N) (g : FFLateralSite) : State (vac (p := p) (g := g)) := by
++    constructor
++    · exact ff_o6_lateral_unit p g o
++    · intro a b
++      unfold vac form
++      dsimp only [sum]
++      rw [plus_read,omegaHaarCompletion_pair_add_right]
++    · intro r a
++      unfold vac form
++      dsimp only [scale]
++      rw [stretch_read,omegaHaarCompletion_pair_scale_right]
++    · intro a
++      change form (mode p g o) (a.back (mode p g o)) = _
++      rw [← a.adj,form_comm]
++      rfl
++    · intro a
++      change 𝟘 ≤ form (mode p g o) (a.back (a.run (mode p g o)))
++      rw [← a.adj]
++      unfold form
++      rw [omegaHaarCompletion_pair_self]
++      exact omegaHaarCompletion_energy_nonneg _ _
++
++def Ground (f : Op p g → F) : Prop :=
++    ∀ a : Op p g, f (prod (prod (star a) a) T) ≤ f (prod (star a) (prod T a))
++
++theorem vacuum_ground (p : N) (g : FFLateralSite) : Ground (vac (p := p) (g := g)) := by
++    intro a
++    change form (mode p g o) ((prod (star a) a).run ((clock p g).run (mode p g o))) ≤
++        form (mode p g o) (a.back ((clock p g).run (a.run (mode p g o))))
++    rw [clock_first,run_null,← a.adj]
++    have h : form (mode p g o) (nullvec p g) = 𝟘 := by
++        unfold form
++        rw [nullvec_read,omegaHaarCompletion_pair_zero_right]
++    rw [h]
++    exact clock_nonneg _
++
++theorem vacuum_stationary (a : Op p g) : vac (comm a) = 𝟘 := by
++    unfold vac
++    rw [form_comm,comm_pair,(T).adj]
++    change form (a.run (mode p g o)) ((T).run (mode p g o)) +
++        -form (a.run ((T).run (mode p g o))) (mode p g o) = 𝟘
++    rw [clock_first,run_null]
++    unfold form
++    rw [nullvec_read,omegaHaarCompletion_pair_zero_left,omegaHaarCompletion_pair_zero_right,
++        neg_zero,add_zero]
++
++theorem ground_tail {f : Op p g → F} (h : State f) (hg : Ground f) : f (tail p g) = 𝟘 := by
++    have hh := hg V
++    change f (prod U (prod V T)) ≤ f (prod U (prod T V)) at hh
++    rw [clock_backward,prod_sum,h.add] at hh
++    have ht := TreeR.add_le_add_right (-(f (prod U (prod T V)))) hh
++    rw [add_assoc,add_neg_cancel,add_zero] at ht
++    exact TreeR.le_antisymm ht (h.pos V)
++
++end LocalStar.Rootless.PaperG.Dynamics
+diff --git a/PHASE_III/Phase3_0244/CL205GGlobalClock.lean b/PHASE_III/Phase3_0244/CL205GGlobalClock.lean
+new file mode 100644
+index 00000000..54a06fb7
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GGlobalClock.lean
+@@ -0,0 +1,342 @@
++import Phase3_0244.CL205GVacuumExtension
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "X" => ffLateralOut
++local notation "R" => r181AlgebraRep
++local notation "M" => r181AlgebraMul
++local notation "D" => r181AlgebraAdd
++local notation "L" => r181AlgebraScale
++local notation "Z" => r181AlgebraZero
++local notation "J" => r181AlgebraStar
++local notation "Alg" => R181ResponseAlgebra
++local notation "S" => omegaHaarCompletion_scale
++local notation "C" => r181AlgebraClass
++local notation "Expr" => R181ResponseExpr
++local notation "leq" => TreeN.PathLE
++
++def clockCell (p : N) (g : FFLateralSite) (j : TreeN) : Alg p :=
++    let i := ffBufferWord g.arity g.out j
++    C p (p3jbBlockDyad p ⟨g.node,g.arity⟩ i i)
++
++theorem clockCell_read (p : N) (g : FFLateralSite) (j : TreeN) (x : H p) :
++    R p (clockCell p g j) x = S p (B p (X p g j) x) (X p g j) :=
++    p3jb_block_dyad p ⟨g.node,g.arity⟩ (ffBufferWord g.arity g.out j)
++        (ffBufferWord g.arity g.out j) x
++
++theorem clockCell_star (p : N) (g : FFLateralSite) (j : TreeN) :
++    J p (clockCell p g j) = clockCell p g j := by
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [← r181AlgebraStar_adjoint, clockCell_read, clockCell_read,
++        omegaHaarCompletion_pair_scale_left, omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_comm p y, mul_comm]
++
++def clockBound (t : Expr) := TreeN.maxN (ffRayBound t) (ffRayBound (r181ResponseStar t))
++
++theorem clock_ray (p : N) (g : FFLateralSite) (hg : g.arity = o) (t : Expr)
++    (j : TreeN) (hj : leq (ffRayBound t) j) :
++    ∃ c : F, R p (C p t) (X p g j) = S p c (X p g j) := by
++    obtain ⟨z,h,hn,w,b,c,d,hd⟩ := g
++    change b = o at hg
++    subst b
++    obtain ⟨r,hr⟩ := ff_ray_expr_eventual_scalar p z h hn w c t j hj
++    exact ⟨r,hr j (TreeN.le_refl _)⟩
++
++theorem clockCell_commutes (p : N) (g : FFLateralSite) (hg : g.arity = o) (t : Expr)
++    (j : TreeN) (hj : leq (clockBound t) j) :
++    M p (clockCell p g j) (C p t) = M p (C p t) (clockCell p g j) := by
++    obtain ⟨r,hr⟩ := clock_ray p g hg t j (TreeN.le_trans (TreeN.le_maxN_left _ _) hj)
++    obtain ⟨v,hv⟩ := clock_ray p g hg (r181ResponseStar t) j
++        (TreeN.le_trans (TreeN.le_maxN_right _ _) hj)
++    change R p (J p (C p t)) (X p g j) = S p v (X p g j) at hv
++    have e := r181AlgebraStar_adjoint p (C p t) (X p g j) (X p g j)
++    rw [hr,hv,omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        ff_o6_lateral_unit,mul_one,mul_one] at e
++    apply r181AlgebraRep_injective p
++    funext x
++    rw [r181AlgebraMul_rep, r181AlgebraMul_rep, clockCell_read, clockCell_read,
++        r181AlgebraRep_scale, hr, omegaHaarCompletion_pair_comm p (X p g j),
++        r181AlgebraStar_adjoint, hv, omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_comm p x, omegaHaarCompletion_scale_mul, e, mul_comm]
++
++def clockCut (p : N) (g : FFLateralSite) : TreeN → Alg p
++    | [] => Z p
++    | _ :: k => D p (clockCut p g k) (L p (ffO6LadderCount k) (clockCell p g k))
++
++def clockBracket (p : N) (g : FFLateralSite) (k : TreeN) (a : Alg p) : Alg p :=
++    D p (M p (clockCut p g k) a) (L p (-𝟙) (M p a (clockCut p g k)))
++
++theorem clockBracket_step (p : N) (g : FFLateralSite) (hg : g.arity = o) (t : Expr)
++    (k : TreeN) (hk : leq (clockBound t) k) :
++    clockBracket p g (s k) (C p t) = clockBracket p g k (C p t) := by
++    have h := clockCell_commutes p g hg t k hk
++    have hd : clockCut p g (s k) =
++        D p (clockCut p g k) (L p (ffO6LadderCount k) (clockCell p g k)) := rfl
++    unfold clockBracket
++    rw [hd, r181AlgebraAdd_mul, r181AlgebraMul_add]
++    have hc : M p (L p (ffO6LadderCount k) (clockCell p g k)) (C p t) =
++        M p (C p t) (L p (ffO6LadderCount k) (clockCell p g k)) := by
++        apply r181AlgebraRep_injective p
++        funext x
++        have hx := congrArg (fun a : Alg p => R p a x) h
++        rw [r181AlgebraMul_rep,r181AlgebraMul_rep] at hx
++        rw [r181AlgebraMul_rep,r181AlgebraMul_rep,r181AlgebraScale_rep,
++            r181AlgebraScale_rep,r181AlgebraRep_scale,hx]
++    rw [hc]
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [r181AlgebraAdd_rep, r181AlgebraScale_rep, omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right, neg_mul, one_mul, neg_add]
++    rw [add_assoc, ← add_assoc _ (-_) (-_), add_comm _ (-_), ← add_assoc (-_),neg_add_cancel,zero_add]
++
++theorem clockBracket_stable (p : N) (g : FFLateralSite) (hg : g.arity = o) (t : Expr)
++    (k : TreeN) (hk : leq (clockBound t) k) :
++    clockBracket p g k (C p t) = clockBracket p g (clockBound t) (C p t) := by
++    obtain ⟨d,rfl⟩ := TreeN.exists_of_le hk
++    clear hk
++    induction d with
++    | nil => exact congrArg (fun k => clockBracket p g k (C p t)) (TreeN.add_zero _)
++    | cons h j ih =>
++        cases h
++        change clockBracket p g (clockBound t + s j) _ = _
++        rw [TreeN.add_succ, clockBracket_step p g hg t _ (TreeN.le_add _ _), ih]
++
++def globalClock (p : N) (g : FFLateralSite) (hg : g.arity = o) : Alg p → Alg p :=
++    Quot.lift (fun t => clockBracket p g (clockBound t) (C p t)) (by
++        intro a b hab
++        have e : C p a = C p b := Quot.sound hab
++        rw [← clockBracket_stable p g hg a _ (TreeN.le_maxN_left _ (clockBound b)),
++            ← clockBracket_stable p g hg b _ (TreeN.le_maxN_right (clockBound a) _), e])
++
++theorem globalClock_eventually (p : N) (g : FFLateralSite) (hg : g.arity = o) (a : Alg p) :
++    ∃ k, ∀ l, leq k l → globalClock p g hg a = clockBracket p g l a := by
++    induction a using Quot.ind with
++    | mk t => exact ⟨clockBound t, fun l h => (clockBracket_stable p g hg t l h).symm⟩
++
++theorem globalClock_common (p : N) (g : FFLateralSite) (hg : g.arity = o)
++    (a b c : Alg p) :
++    ∃ k, globalClock p g hg a = clockBracket p g k a ∧
++        globalClock p g hg b = clockBracket p g k b ∧
++        globalClock p g hg c = clockBracket p g k c := by
++    obtain ⟨i,hi⟩ := globalClock_eventually p g hg a
++    obtain ⟨j,hj⟩ := globalClock_eventually p g hg b
++    obtain ⟨l,hl⟩ := globalClock_eventually p g hg c
++    let m := TreeN.maxN i j
++    have h := TreeN.le_maxN_left m l
++    exact ⟨TreeN.maxN m l,hi _ (TreeN.le_trans (TreeN.le_maxN_left i j) h),
++        hj _ (TreeN.le_trans (TreeN.le_maxN_right i j) h),hl _ (TreeN.le_maxN_right m l)⟩
++
++theorem globalClock_leibniz (p : N) (g : FFLateralSite) (hg : g.arity = o) (a b : Alg p) :
++    globalClock p g hg (M p a b) =
++        D p (M p (globalClock p g hg a) b) (M p a (globalClock p g hg b)) := by
++    obtain ⟨k,ha,hb,hc⟩ := globalClock_common p g hg a b (M p a b)
++    rw [hc,ha,hb]
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [clockBracket,r181AlgebraMul_rep,r181AlgebraAdd_rep,r181AlgebraScale_rep,
++        r181AlgebraRep_add,r181AlgebraRep_scale,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    rw [add_assoc, ← add_assoc (-_), neg_add_cancel, zero_add]
++
++theorem globalClock_add (p : N) (g : FFLateralSite) (hg : g.arity = o) (a b : Alg p) :
++    globalClock p g hg (D p a b) = D p (globalClock p g hg a) (globalClock p g hg b) := by
++    obtain ⟨k,ha,hb,hc⟩ := globalClock_common p g hg a b (D p a b)
++    rw [hc,ha,hb]
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [clockBracket,r181AlgebraMul_rep,r181AlgebraAdd_rep,r181AlgebraScale_rep,
++        r181AlgebraRep_add,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul,neg_add]
++    exact add_add_add_comm _ _ _ _
++
++theorem globalClock_scale (p : N) (g : FFLateralSite) (hg : g.arity = o) (c : F) (a : Alg p) :
++    globalClock p g hg (L p c a) = L p c (globalClock p g hg a) := by
++    obtain ⟨k,ha,hb,_⟩ := globalClock_common p g hg a (L p c a) a
++    rw [hb,ha]
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [clockBracket,r181AlgebraMul_rep,r181AlgebraAdd_rep,r181AlgebraScale_rep,
++        r181AlgebraRep_scale,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul,left_distrib,mul_neg]
++
++theorem clockCut_star (p : N) (g : FFLateralSite) (k : TreeN) :
++    J p (clockCut p g k) = clockCut p g k := by
++    induction k with
++    | nil => rfl
++    | cons h j ih =>
++        rw [clockCut,r181AlgebraStar_add,r181AlgebraStar_scale,ih,clockCell_star]
++
++theorem globalClock_star (p : N) (g : FFLateralSite) (hg : g.arity = o) (a : Alg p) :
++    globalClock p g hg (J p a) = L p (-𝟙) (J p (globalClock p g hg a)) := by
++    obtain ⟨k,ha,hb,_⟩ := globalClock_common p g hg a (J p a) a
++    rw [hb,ha]
++    unfold clockBracket
++    rw [r181AlgebraStar_add,r181AlgebraStar_scale,r181AlgebraStar_mul,r181AlgebraStar_mul,
++        clockCut_star]
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [r181AlgebraAdd_rep,r181AlgebraScale_rep,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,neg_mul,one_mul,neg_add,neg_neg]
++    rw [add_comm]
++
++local notation "O" => omegaHaarCompletion_zero
++local notation "ltp" => TreeN.PathLT
++
++theorem clockCut_mode (p : N) (g : FFLateralSite) (k j : TreeN) :
++    (leq k j → R p (clockCut p g k) (X p g j) = O p) ∧
++    (ltp j k → R p (clockCut p g k) (X p g j) = S p (ffO6LadderCount j) (X p g j)) := by
++    induction k with
++    | nil => exact ⟨fun _ => r181AlgebraZero_rep p _, fun h => (TreeN.not_lt_zero _ h).elim⟩
++    | cons h k ih =>
++        cases h
++        have step (he : k ≠ j) :
++            R p (clockCut p g (s k)) (X p g j) = R p (clockCut p g k) (X p g j) := by
++            have hz : B p (X p g k) (X p g j) = 𝟘 :=
++                (ff_buffer_arm_gram p g.node g.arity g.out).2 k j he
++            change R p (D p (clockCut p g k) (L p (ffO6LadderCount k) (clockCell p g k))) _ = _
++            rw [r181AlgebraAdd_rep,r181AlgebraScale_rep,clockCell_read,hz,
++                omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zeroVector,
++                omegaHaarCompletion_add_zero]
++        constructor
++        · intro h
++          have hlt : ltp k j := TreeN.lt_of_succ_le h
++          exact (step (TreeN.ne_of_lt hlt)).trans (ih.1 (TreeN.le_of_lt hlt))
++        · intro h
++          rcases TreeN.le_or_lt k j with he | he
++          · obtain rfl := TreeN.le_antisymm he (TreeN.le_of_lt_succ h)
++            rw [clockCut,r181AlgebraAdd_rep,ih.1 (TreeN.le_refl _),r181AlgebraScale_rep,
++                clockCell_read,ff_o6_lateral_unit,omegaHaarCompletion_scale_one,
++                omegaHaarCompletion_zero_add]
++          · exact (step (TreeN.ne_of_lt he).symm).trans (ih.2 he)
++
++theorem clockCut_positive (p : N) (g : FFLateralSite) (k : TreeN) (x : H p) :
++    𝟘 ≤ B p x (R p (clockCut p g k) x) := by
++    induction k with
++    | nil =>
++        change 𝟘 ≤ B p x (R p (Z p) x)
++        rw [r181AlgebraZero_rep,omegaHaarCompletion_pair_zero_right]
++        exact TreeR.le_refl _
++    | cons h k ih =>
++        cases h
++        have hn : (𝟘 : F) ≤ ffO6LadderCount k := by
++            change ofQ (𝟘 : QStar) ≤ ofQ (natCast k)
++            exact TreeR.ofQ_le_ofQ (TOField.natCast_nonneg _)
++        have hp := TreeR.mul_le_mul_of_nonneg_left hn (omegaReal_square_nonneg (B p (X p g k) x))
++        rw [mul_zero] at hp
++        rw [clockCut,r181AlgebraAdd_rep,r181AlgebraScale_rep,clockCell_read,
++            omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++            omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_comm p x (X p g k)]
++        have hh := TreeR.add_le_add ih hp
++        rw [zero_add] at hh
++        exact hh
++
++theorem globalClock_first (p : N) (g : FFLateralSite) (hg : g.arity = o)
++    (a : Alg p) (k : TreeN) (hk : ltp o k)
++    (ha : globalClock p g hg a = clockBracket p g k a) :
++    R p (globalClock p g hg a) (X p g o) = R p (clockCut p g k) (R p a (X p g o)) := by
++    have hz : ffO6LadderCount o = 𝟘 := ofQ_zero
++    rw [ha,clockBracket,r181AlgebraAdd_rep,r181AlgebraScale_rep,r181AlgebraMul_rep,
++        r181AlgebraMul_rep,(clockCut_mode p g k o).2 hk,hz,r181AlgebraRep_scale,
++        omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zeroVector,
++        omegaHaarCompletion_add_zero]
++
++theorem globalClock_ground (p : N) (g : FFLateralSite) (hg : g.arity = o) (a : Alg p) :
++    𝟘 ≤ fullVac p g (M p (J p a) (globalClock p g hg a)) := by
++    obtain ⟨k,hk⟩ := globalClock_eventually p g hg a
++    unfold fullVac r185VectorState
++    rw [r181AlgebraMul_rep,← r181AlgebraStar_adjoint,
++        globalClock_first p g hg a (s k) (TreeN.zero_lt_succ _) (hk _ (TreeN.le_succ _))]
++    exact clockCut_positive _ _ _ _
++
++theorem globalClock_nontrivial (p : N) (g : FFLateralSite) (hg : g.arity = o) :
++    R p (globalClock p g hg (swap p g)) (X p g o) = X p g (s o) := by
++    obtain ⟨k,hk⟩ := globalClock_eventually p g hg (swap p g)
++    have hh : R p (swap p g) (X p g o) = X p g (s o) := by
++        rw [swap_read]
++        exact ff_cycle_advance p _ (ff_buffer_arm_gram p g.node g.arity g.out) _ _
++            (TreeN.zero_lt_succ _)
++    let l := s (TreeN.maxN (s o) k)
++    have hl := TreeN.le_trans (TreeN.le_maxN_right (s o) k) (TreeN.le_succ _)
++    have hi : ltp (s o) l := TreeN.lt_of_le_of_lt (TreeN.le_maxN_left _ _) (TreeN.lt_succ_self _)
++    have h1 : ffO6LadderCount (s o) = 𝟙 := by
++        change ofQ ((𝟙 : QStar) + 𝟘) = _
++        rw [add_zero,ofQ_one]
++    rw [globalClock_first p g hg _ l (TreeN.zero_lt_succ _) (hk l hl),hh,
++        (clockCut_mode p g l (s o)).2 hi,h1,omegaHaarCompletion_scale_one]
++
++theorem globalClock_stationary (p : N) (g : FFLateralSite) (hg : g.arity = o) (a : Alg p) :
++    fullVac p g (globalClock p g hg a) = 𝟘 := by
++    obtain ⟨k,hk⟩ := globalClock_eventually p g hg a
++    have hz : ffO6LadderCount o = 𝟘 := ofQ_zero
++    unfold fullVac r185VectorState
++    rw [globalClock_first p g hg a (s k) (TreeN.zero_lt_succ _) (hk _ (TreeN.le_succ _)),
++        ← clockCut_star p g (s k),← r181AlgebraStar_adjoint,
++        (clockCut_mode p g (s k) o).2 (TreeN.zero_lt_succ _), hz,
++        omegaHaarCompletion_scale_zero,omegaHaarCompletion_pair_zero_left]
++
++theorem clockCut_arm (p : N) (g : FFLateralSite) (k : TreeN) (x : Arm p g)
++    (hx : FFO6WindowCore p g k (read x)) :
++    R p (clockCut p g k) (read x) = read ((clock p g).run x) := by
++    have aux (y : H p) (hy : FFO6WindowCore p g k y) :
++        ∀ z : Arm p g, read z = y → R p (clockCut p g k) y = read ((clock p g).run z) := by
++        induction hy with
++        | zero =>
++            intro z hz
++            have he := read_injective z (nullvec p g) (hz.trans nullvec_read.symm)
++            rw [he,run_null,nullvec_read,← omegaHaarCompletion_scale_zero p (X p g o),
++                r181AlgebraRep_scale,omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zero]
++        | mode j hj =>
++            intro z hz
++            have he := read_injective z (mode p g j) hz
++            rw [he,(clockCut_mode p g k j).2 hj]
++            exact (number_mode j).symm
++        | scale c hy ih =>
++            intro z hz
++            let t : Arm p g := put ⟨k,_,hy⟩
++            have he := read_injective z (stretch c t) (hz.trans (stretch_read c t).symm)
++            rw [he,run_scale,stretch_read,r181AlgebraRep_scale,ih t rfl]
++        | add hy hw iy iw =>
++            intro z hz
++            let t : Arm p g := put ⟨k,_,hy⟩
++            let v : Arm p g := put ⟨k,_,hw⟩
++            have he := read_injective z (plus t v) (hz.trans (plus_read t v).symm)
++            rw [he,run_add,plus_read,r181AlgebraRep_add,iy t rfl,iw v rfl]
++    exact aux _ hx x rfl
++
++theorem globalClock_arm (p : N) (g : FFLateralSite) (hg : g.arity = o) (a : Alg p)
++    (b : Op p g) (hab : ∀ x : Arm p g, R p a (read x) = read (b.run x)) (x : Arm p g) :
++    R p (globalClock p g hg a) (read x) = read ((comm b).run x) := by
++    obtain ⟨k,hk⟩ := globalClock_eventually p g hg a
++    obtain ⟨i,hi⟩ := arm_support x
++    obtain ⟨j,hj⟩ := arm_support (b.run x)
++    let l := TreeN.maxN (TreeN.maxN i j) k
++    have hy : leq (TreeN.maxN i j) l := TreeN.le_maxN_left _ _
++    have hx := core_mono (TreeN.le_trans (TreeN.le_maxN_left i j) hy) hi
++    have hb := core_mono (TreeN.le_trans (TreeN.le_maxN_right i j) hy) hj
++    rw [hk l (TreeN.le_maxN_right _ _),clockBracket,r181AlgebraAdd_rep,r181AlgebraScale_rep,
++        r181AlgebraMul_rep,r181AlgebraMul_rep,hab,clockCut_arm p g l x hx,
++        clockCut_arm p g l _ hb,hab]
++    dsimp only [comm,sum,scale,prod]
++    rw [plus_read,stretch_read]
++
++end LocalStar.Rootless.PaperG.Dynamics
+diff --git a/PHASE_III/Phase3_0244/CL205GGround.lean b/PHASE_III/Phase3_0244/CL205GGround.lean
+new file mode 100644
+index 00000000..2eea330b
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GGround.lean
+@@ -0,0 +1,113 @@
++import Phase3_0244.CL205GGenerator
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "F" => TreeR QStar
++
++variable {p : N} {g : FFLateralSite}
++variable {f : Op p g → F} (hf : State f)
++
++def gram (φ : Op p g → F) (x y : Op p g) := φ (prod (star x) y)
++
++include hf
++
++private theorem gram_symm (x y : Op p g) : gram f x y = gram f y x := by
++    unfold gram
++    rw [← hf.symm (prod (star x) y), star_prod, star_star]
++
++private theorem gram_add (x y z : Op p g) :
++    gram f (sum x y) z = gram f x z + gram f y z := by
++    unfold gram
++    rw [star_sum,sum_prod,hf.add]
++
++private theorem gram_scale (r : F) (x y : Op p g) :
++    gram f (scale r x) y = r * gram f x y := by
++    unfold gram
++    rw [star_scale,scale_prod,hf.hom]
++
++theorem gram_null (x y : Op p g) (hx : gram f x x = 𝟘) : gram f x y = 𝟘 := by
++    let r := gram f x y
++    let b := gram f y y
++    let z := sum (scale (-(b + 𝟙)) x) (scale r y)
++    have hzx : gram f z x = r * r := by
++        unfold z
++        rw [gram_add hf,gram_scale hf,gram_scale hf,hx,mul_zero,zero_add,gram_symm hf y x]
++    have hzy : gram f z y = -r := by
++        unfold z
++        rw [gram_add hf,gram_scale hf,gram_scale hf]
++        change -(b + 𝟙) * r + r * b = -r
++        rw [neg_mul,right_distrib,one_mul,mul_comm r b,neg_add,add_comm (-(b * r)),
++            add_assoc,neg_add_cancel,add_zero]
++    have hz : 𝟘 ≤ gram f z z := hf.pos z
++    rw [show z = sum (scale (-(b + 𝟙)) x) (scale r y) from rfl, gram_add hf,gram_scale hf,
++        gram_scale hf,gram_symm hf x,gram_symm hf y,hzx,hzy,neg_mul,mul_neg] at hz
++    have hb : 𝟘 ≤ b + 𝟙 := by
++        have h1 : (𝟘 : F) ≤ 𝟙 := TreeR.le_of_lt
++            (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one))
++        have h := TreeR.add_le_add (hf.pos y) h1
++        rw [zero_add] at h
++        exact h
++    have hr := omegaReal_square_nonneg r
++    have ht := TreeR.mul_le_mul_of_nonneg_left hb hr
++    rw [mul_zero] at ht
++    have hh := TreeR.add_le_add ht hz
++    rw [zero_add,← add_assoc,add_neg_cancel,zero_add] at hh
++    exact (omegaReal_square_eq_zero_iff r).mp (TreeR.rnonneg_antisymm
++        ((TreeR.nonneg_iff _).1 hr) ((TreeR.nonneg_iff _).1 hh))
++
++local notation "P" => bottom p g
++local notation "Q" => tail p g
++local notation "I" => unit p g
++local notation "U" => shift p g
++
++theorem state_from_tail (h : f Q = 𝟘) : f = vac := by
++    have left (a : Op p g) : f (prod Q a) = 𝟘 :=
++        gram_null hf (star U) (prod (star U) a) h
++    have first (a : Op p g) : f (prod P a) = f a := by
++        have ha := congrArg (fun z => f (prod z a)) (bottom_tail p g)
++        change f (prod (sum P Q) a) = f (prod I a) at ha
++        rw [sum_prod,hf.add,left,add_zero] at ha
++        exact ha
++    have last (a : Op p g) : f (prod a P) = f a := by
++        rw [← hf.symm (prod a P), star_prod,bottom_star,first,hf.symm]
++    have hn : f P = 𝟙 := (first I).trans hf.norm
++    funext a
++    have e := congrArg f (bottom_sandwich a)
++    rw [last,first,hf.hom,hn,mul_one] at e
++    exact e
++
++theorem ground_iff : Ground f ↔ f = vac := by
++    constructor
++    · intro h
++      exact state_from_tail hf (ground_tail hf h)
++    · intro he
++      rw [he]
++      exact vacuum_ground _ _
++
++theorem single_probe_iff :
++    f (prod (prod U (star U)) (clock p g)) ≤
++    f (prod U (prod (clock p g) (star U))) ↔ Ground f := by
++    constructor
++    · intro hh
++      change f (prod U (prod (star U) (clock p g))) ≤ _ at hh
++      rw [clock_backward,prod_sum,hf.add] at hh
++      have ht := TreeR.add_le_add_right (-(f (prod U (prod (clock p g) (star U))))) hh
++      rw [add_assoc,add_neg_cancel,add_zero] at ht
++      exact (ground_iff hf).mpr (state_from_tail hf (TreeR.le_antisymm ht (hf.pos (star U))))
++    · intro h
++      exact h (star U)
++
++omit hf in
++theorem character_bottom_zero (f : Op p g → F) (h : State f)
++    (hm : ∀ a b, f (prod a b) = f a * f b) : f P = 𝟘 := by
++    have hq : f Q = 𝟙 := by
++        unfold tail
++        rw [hm,mul_comm,← hm,shift_isometry,h.norm]
++    have ha := congrArg f (bottom_tail p g)
++    rw [h.add,hq,h.norm] at ha
++    exact add_right_cancel (ha.trans (zero_add _).symm)
++
++end LocalStar.Rootless.PaperG.Dynamics
+diff --git a/PHASE_III/Phase3_0244/CL205GO6Core.lean b/PHASE_III/Phase3_0244/CL205GO6Core.lean
+new file mode 100644
+index 00000000..068338dc
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GO6Core.lean
+@@ -0,0 +1,227 @@
++import Phase3_0201.FoilO6WindowReadout
++import TreeAnalysis.ApartnessStrength
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "Z" => omegaHaarCompletion_zero
++local notation "D" => omegaHaarCompletion_difference
++local notation "X" => ffLateralOut
++local notation "W" => ffO6WeightedWindow
++local notation "C" => FFO6WindowCore
++local notation "w" => ffO6LadderWeight
++
++variable {p : N} {g : FFLateralSite}
++
++theorem core_window_independent (u : TreeN → F) (v : Bool) {k l : TreeN}
++    (h : TreeN.PathLE k l) {x : H p} (hx : C p g k x) :
++    W p g u v k x = W p g u v l x := by
++    induction hx with
++    | zero => rw [ff_o6_window_zero, ff_o6_window_zero]
++    | mode j hj =>
++        have hl := TreeN.lt_of_lt_of_le hj h
++        cases v
++        · exact (ff_o6_window_inside p g u false k j hj).trans
++            (ff_o6_window_inside p g u false l j hl).symm
++        · cases j with
++          | nil => exact (ff_o6_window_lower_first p g u k).trans (ff_o6_window_lower_first p g u l).symm
++          | cons t j =>
++            cases t
++            have hk' := TreeN.lt_trans (TreeN.lt_succ_self j) hj
++            have hl' := TreeN.lt_trans (TreeN.lt_succ_self j) hl
++            exact (ff_o6_window_inside p g u true k j hk').trans
++                (ff_o6_window_inside p g u true l j hl').symm
++    | scale c hx ih => rw [ff_o6_weighted_window_scale, ff_o6_weighted_window_scale, ih]
++    | add hx hy ix iy => rw [ff_o6_weighted_window_add, ff_o6_weighted_window_add, ix, iy]
++
++structure ArmRep (p : N) (g : FFLateralSite) where
++    size : TreeN
++    vec : H p
++    supported : C p g size vec
++
++def ArmRel (x y : ArmRep p g) : Prop := x.vec = y.vec
++
++def Arm (p : N) (g : FFLateralSite) := Quot (@ArmRel p g)
++
++def put (x : ArmRep p g) : Arm p g := Quot.mk _ x
++
++def read : Arm p g → H p := Quot.lift ArmRep.vec (fun _ _ h => h)
++
++theorem read_injective (x y : Arm p g) (h : read x = read y) : x = y := by
++    induction x using Quot.ind with
++    | mk a =>
++        induction y using Quot.ind with
++        | mk b => exact Quot.sound (show ArmRel a b from h)
++
++def onRep (u : TreeN → F) (v : Bool) (x : ArmRep p g) : ArmRep p g :=
++    ⟨s x.size, W p g u v x.size x.vec, ff_o6_weighted_window_range p g u v x.size x.vec⟩
++
++theorem onRep_respects (u : TreeN → F) (v : Bool) (x y : ArmRep p g) (h : ArmRel x y) :
++    ArmRel (onRep u v x) (onRep u v y) := by
++    change x.vec = y.vec at h
++    change W p g u v x.size x.vec = W p g u v y.size y.vec
++    rcases TreeN.le_total x.size y.size with hxy | hyx
++    · rw [core_window_independent u v hxy x.supported, h]
++    · rw [core_window_independent u v hyx y.supported, h]
++
++def act (u : TreeN → F) (v : Bool) : Arm p g → Arm p g :=
++    Quot.lift (fun x => put (onRep u v x))
++      (fun x y h => Quot.sound (onRep_respects u v x y h))
++
++theorem act_window (u : TreeN → F) (v : Bool) (x : ArmRep p g) (l : TreeN)
++    (hl : TreeN.PathLE x.size l) :
++    read (act u v (put x)) = W p g u v l x.vec :=
++    core_window_independent u v hl x.supported
++
++theorem arm_adjoint (u : TreeN → F) (x y : Arm p g) :
++    B p (read (act u false x)) (read y) = B p (read x) (read (act u true y)) := by
++    induction x using Quot.ind with
++    | mk a =>
++        induction y using Quot.ind with
++        | mk b =>
++            change B p (read (act u false (put a))) b.vec = B p a.vec (read (act u true (put b)))
++            rcases TreeN.le_total a.size b.size with h | h
++            · rw [act_window u false a b.size h, act_window u true b b.size (TreeN.le_refl _),
++                ff_o6_weighted_window_adjoint]
++            · rw [act_window u true b a.size h, act_window u false a a.size (TreeN.le_refl _),
++                ff_o6_weighted_window_adjoint]
++
++theorem arm_ccr (r : F) (hr : 𝟘 ≤ r) (x : Arm p g) :
++    D p (read (act (w r) true (act (w r) false x)))
++        (read (act (w r) false (act (w r) true x))) = S p r (read x) := by
++    induction x using Quot.ind with
++    | mk a =>
++        have h := TreeN.le_of_lt (TreeN.lt_succ_self a.size)
++        change D p (W p g (w r) true (s a.size) (W p g (w r) false a.size a.vec))
++          (W p g (w r) false (s a.size) (W p g (w r) true a.size a.vec)) = S p r a.vec
++        rw [core_window_independent (w r) false h a.supported,
++            core_window_independent (w r) true h a.supported]
++        exact ff_o6_window_bracket_stabilizes p g r hr a.size (s a.size) h a.vec a.supported
++
++def mode (p : N) (g : FFLateralSite) (j : TreeN) : Arm p g :=
++    put ⟨s j, X p g j, FFO6WindowCore.mode j (TreeN.lt_succ_self _)⟩
++
++theorem raise_mode (u : TreeN → F) (j : TreeN) :
++    read (act u false (mode p g j)) = S p (u j) (X p g (s j)) :=
++    ff_o6_window_inside p g u false (s j) j (TreeN.lt_succ_self _)
++
++theorem lower_mode (u : TreeN → F) (j : TreeN) :
++    read (act u true (mode p g (s j))) = S p (u j) (X p g j) :=
++    ff_o6_window_inside p g u true (s (s j)) j
++      (TreeN.lt_trans (TreeN.lt_succ_self _) (TreeN.lt_succ_self _))
++
++theorem lower_vacuum (u : TreeN → F) :
++    read (act u true (mode p g o)) = Z p :=
++    ff_o6_window_lower_first p g u (s o)
++
++theorem core_mono {k l : TreeN} (h : TreeN.PathLE k l) {x : H p}
++    (hx : C p g k x) : C p g l x := by
++    induction hx with
++    | zero => exact FFO6WindowCore.zero
++    | mode j hj => exact FFO6WindowCore.mode j (TreeN.lt_of_lt_of_le hj h)
++    | scale c hx ih => exact FFO6WindowCore.scale c ih
++    | add hx hy ix iy => exact FFO6WindowCore.add ix iy
++
++theorem arm_support (x : Arm p g) : ∃ k, C p g k (read x) := by
++    induction x using Quot.ind with
++    | mk a => exact ⟨a.size, a.supported⟩
++
++theorem act_from_support (u : TreeN → F) (v : Bool) (x : Arm p g) {k : TreeN}
++    (h : C p g k (read x)) : read (act u v x) = W p g u v k (read x) := by
++    have e : x = put (⟨k,read x,h⟩ : ArmRep p g) := read_injective _ _ rfl
++    exact congrArg (fun y : Arm p g => read (act u v y)) e
++
++theorem arm_scale (c : F) (x : Arm p g) :
++    ∃ z : Arm p g, read z = S p c (read x) ∧
++        ∀ (u : TreeN → F) (v : Bool), read (act u v z) = S p c (read (act u v x)) := by
++    obtain ⟨k,h⟩ := arm_support x
++    refine ⟨put ⟨k,_,FFO6WindowCore.scale c h⟩,rfl,?_⟩
++    intro u v
++    rw [act_from_support u v x h]
++    exact ff_o6_weighted_window_scale p g u v k c (read x)
++
++theorem arm_add (x y : Arm p g) :
++    ∃ z : Arm p g, read z = A p (read x) (read y) ∧
++        ∀ (u : TreeN → F) (v : Bool),
++            read (act u v z) = A p (read (act u v x)) (read (act u v y)) := by
++    obtain ⟨k,hx⟩ := arm_support x
++    obtain ⟨l,hy⟩ := arm_support y
++    have tx := core_mono (TreeN.le_maxN_left k l) hx
++    have ty := core_mono (TreeN.le_maxN_right k l) hy
++    refine ⟨put ⟨_,_,FFO6WindowCore.add tx ty⟩,rfl,?_⟩
++    intro u v
++    rw [act_from_support u v x tx, act_from_support u v y ty]
++    exact ff_o6_weighted_window_add p g u v (TreeN.maxN k l) _ _
++
++theorem arm_weight_apart (r : F) (hr : 𝟘 < r) (j : TreeN) :
++    RApart (w r j) 𝟘 := by
++    have hc : 𝟘 < ffO6LadderCount (s j) :=
++        TreeR.ofQ_lt_ofQ (TOField.natCast_pos (TreeN.zero_lt_succ j))
++    apply TreeR.apart_of_apart_mul_left (y := w r j)
++    rw [ff_o6_ladder_weight_squares r (TreeR.le_of_lt hr)]
++    exact Or.inr (TreeR.mul_pos hc hr)
++
++theorem arm_vacuum_iff (r : F) (hr : 𝟘 < r) (x : Arm p g) :
++    read (act (w r) true x) = Z p ↔ ∃ c : F, read x = S p c (X p g o) := by
++    constructor
++    · intro h
++      obtain ⟨k,hk⟩ := arm_support x
++      refine ⟨B p (X p g o) (read x),?_⟩
++      apply ff_o6_core_ext p g (s k)
++      · exact core_mono (TreeN.le_of_lt (TreeN.lt_succ_self _)) hk
++      · exact FFO6WindowCore.scale _ (FFO6WindowCore.mode o (TreeN.zero_lt_succ _))
++      intro j _
++      rw [omegaHaarCompletion_pair_scale_right]
++      cases j with
++      | nil =>
++        change B p (X p g o) _ = _ * B p (X p g o) (X p g o)
++        rw [ff_o6_lateral_unit, mul_one]
++      | cons t j =>
++        cases t
++        have h0 := (ff_buffer_arm_gram p g.node g.arity g.out).2 (s j) o
++            (fun he => TreeN.lt_irrefl _ (he ▸ TreeN.zero_lt_succ j))
++        change B p (X p g (s j)) (X p g o) = 𝟘 at h0
++        change B p (X p g (s j)) _ = _ * B p (X p g (s j)) (X p g o)
++        rw [h0,mul_zero]
++        have hj := arm_adjoint (w r) (mode p g j) x
++        rw [raise_mode, omegaHaarCompletion_pair_scale_left, h,
++            omegaHaarCompletion_pair_zero_right] at hj
++        exact TreeR.eq_zero_of_mul_eq_zero_of_apart (arm_weight_apart r hr j) hj
++    · rintro ⟨c,hc⟩
++      obtain ⟨k,hk⟩ := arm_support x
++      rw [act_from_support _ _ x hk, hc, ff_o6_weighted_window_scale,
++          ff_o6_window_lower_first, omegaHaarCompletion_scale_zeroVector]
++
++theorem arm_no_energy_bound (r : F) (hr : 𝟘 < r) (b : F) (v : Bool) (p : N) (g : FFLateralSite) :
++    ∃ x : Arm p g, omegaHaarCompletion_energy p (read x) = 𝟙 ∧
++        b < omegaHaarCompletion_energy p (read (act (w r) v x)) := by
++    obtain ⟨ri,hi⟩ := TreeR.exists_inv_of_apart (Or.inr hr : RApart r 𝟘)
++    obtain ⟨j,hj⟩ := TreeR.archimedean (ri*b)
++    have hc : ffO6LadderCount j < ffO6LadderCount (s j) :=
++        TreeR.ofQ_lt_ofQ (TOField.natCast_lt (TreeN.lt_succ_self j))
++    have hm := TreeR.mul_lt_mul_of_pos_left hr (TreeR.lt_trans hj hc)
++    rw [← mul_assoc,hi,one_mul,mul_comm r] at hm
++    have unit (k : TreeN) : omegaHaarCompletion_energy p (read (mode p g k)) = 𝟙 := by
++        rw [← omegaHaarCompletion_pair_self]
++        exact ff_o6_lateral_unit p g k
++    cases v with
++    | false =>
++        refine ⟨mode p g j, unit j, ?_⟩
++        rw [raise_mode, omegaHaarCompletion_energy_scale, ff_o6_ladder_weight_squares r
++            (TreeR.le_of_lt hr), ← omegaHaarCompletion_pair_self, ff_o6_lateral_unit, mul_one]
++        exact hm
++    | true =>
++        refine ⟨mode p g (s j), unit (s j), ?_⟩
++        rw [lower_mode, omegaHaarCompletion_energy_scale, ff_o6_ladder_weight_squares r
++            (TreeR.le_of_lt hr), ← omegaHaarCompletion_pair_self, ff_o6_lateral_unit, mul_one]
++        exact hm
++
++end LocalStar.Rootless.PaperG
+diff --git a/PHASE_III/Phase3_0244/CL205GStateSelection.lean b/PHASE_III/Phase3_0244/CL205GStateSelection.lean
+new file mode 100644
+index 00000000..ff831dd0
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GStateSelection.lean
+@@ -0,0 +1,519 @@
++import Phase3_0244.CL205EscapeCharacter
++import Phase3_0112.ResidualCells
++import Phase3_0122.SideLayerModulus
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open Energy
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "I" => OmegaHaarAnchorIndex
++local notation "K" => TreeR QStar
++local notation "A" => R181ResponseAlgebra
++local notation "C" => r181AlgebraClass
++local notation "M" => r181AlgebraMul
++local notation "S" => r181AlgebraStar
++local notation "L" => r181AlgebraScale
++local notation "D" => r181AlgebraAdd
++local notation "U" => r181AlgebraOne
++local notation "O" => r181AlgebraZero
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "X" => R181ResponseExpr
++local notation "E" => r181ResponseEval
++local notation "T" => omegaHaarCompletion_scale
++local notation "J" => (fun t => OmegaHaarAnchorIndex.mk (OmegaNode.spine t) TreeN.zero)
++local notation "Q" => (fun p a => r181AlgebraClass p (R181ResponseExpr.sector a))
++
++theorem g_child_le (u : N) (b c : TreeN) (hc : TreeN.PathLT c (r248Arity b)) :
++    OmegaHaarAnchorLE ⟨omegaStep TreeN.zero u c,b⟩ ⟨u,b⟩ :=
++    ⟨TreeN.le_refl _, OmegaSelectedWordReach.next u OmegaSelectedWordReach.origin ⟨c,hc⟩⟩
++
++private theorem g_spine_reach (s t : TreeZ) (b : TreeN) (hst : TreeZ.LE s t) :
++    OmegaHaarAnchorLE (J t) ⟨.spine s,b⟩ := by
++    have hh : ∀ k : TreeN, OmegaHaarAnchorLE (J (s + TreeZ.ofN k)) ⟨.spine s,b⟩ := by
++        intro k
++        induction k with
++        | nil =>
++            rw [show ([] : TreeN) = TreeN.zero from rfl, TreeZ.ofN_zero, add_zero]
++            exact ⟨TreeN.zero_le _, OmegaSelectedWordReach.origin⟩
++        | cons d k ih =>
++            cases d
++            change OmegaHaarAnchorLE (J (s + TreeZ.ofN (TreeN.succ k))) _
++            rw [← TreeN.add_one, TreeZ.ofN_add, TreeZ.ofN_one, ← add_assoc]
++            exact omegaHaarAnchorLE_trans _ _ _
++                (g_child_le (.spine (s + TreeZ.ofN k)) TreeN.zero TreeN.zero (TreeN.zero_lt_succ _)) ih
++    have he : s + TreeZ.ofN (t + -s).pos = t := by
++        rw [← TreeZ.nonNeg_eq hst, ← add_assoc, add_comm s t, add_assoc, add_neg_cancel, add_zero]
++    exact he ▸ hh (t + -s).pos
++
++private theorem g_past (s t : TreeZ) (h : TreeZ.LE (s + TreeZ.oneZ) t) : ¬ TreeZ.LE t s := by
++    intro ht
++    have hs := TreeZ.add_le_add_left s (TreeZ.ofN_le_ofN (TreeN.zero_le TreeN.one))
++    rw [TreeZ.ofN_zero, TreeZ.ofN_one, add_zero] at hs
++    have he : s + (𝟙 : TreeZ) = s + 𝟘 := by
++        rw [add_zero]
++        exact TreeZ.le_antisymm (TreeZ.le_trans h ht) hs
++    exact TreeZ.zero_ne_one (CRing.add_left_cancel he).symm
++
++private theorem g_past_side (s t : TreeZ) (b c : TreeN) (hc : c ≠ TreeN.zero)
++    (w : Word TreeN) (h : TreeZ.LE (s + TreeZ.oneZ) t) :
++    R251EdgeDisjoint ⟨.side s c hc w,b⟩ (J t) := by
++    intro e
++    by_cases hb : omegaBase e.1 = s
++    · right
++      intro n hn
++      obtain ⟨v,hv⟩ := (omegaSelectedWordReach_iff_image TreeN.zero _ _ _).mp
++          (r251_edge_source_reach (J t) e n hn)
++      change omegaDescend TreeN.zero (.spine t) (ArityEmbedding.wordOmega v) = e.1 at hv
++      have hm := omegaBase_descend_mono (.spine t) (ArityEmbedding.wordOmega v)
++      rw [hv,hb] at hm
++      exact g_past s t h hm
++    · exact Or.inl (fun n => p3dt_side_edge_omitted _ s c hc w rfl e hb n)
++
++def gSpineValue : N → K
++    | .spine _ => 𝟙
++    | .side _ _ _ _ => 𝟘
++
++def gSpineScalar : X → K
++    | .unit => 𝟙
++    | .sector a => gSpineValue a.root
++    | .sum x y => gSpineScalar x + gSpineScalar y
++    | .scale r x => r * gSpineScalar x
++    | .product x y => gSpineScalar x * gSpineScalar y
++
++local notation "σ" => gSpineScalar
++
++private theorem g_common_height (s t : TreeZ) :
++    ∃ r, TreeZ.LE s r ∧ TreeZ.LE t r := by
++    cases TreeZ.le_total s t with
++    | inl h => exact ⟨t,h,TreeZ.le_refl _⟩
++    | inr h => exact ⟨s,TreeZ.le_refl _,h⟩
++
++theorem g_spine_eventual (p : N) (x : X) :
++    ∃ s : TreeZ, ∀ t, TreeZ.LE s t → ∀ u : H p, P p (J t) u = u → E p x u = T p (σ x) u := by
++    induction x with
++    | unit => exact ⟨TreeZ.zeroZ,fun _ _ u _ => (omegaHaarCompletion_scale_one p u).symm⟩
++    | sector a =>
++        obtain ⟨r,b⟩ := a
++        cases r with
++        | spine s =>
++            refine ⟨s,fun t ht u hu => ?_⟩
++            have he := omegaHaarCompletion_reminimize_nested_up p _ _ (g_spine_reach s t b ht) u
++            rw [hu] at he
++            exact he.trans (omegaHaarCompletion_scale_one p u).symm
++        | side s c hc w =>
++            refine ⟨s + TreeZ.oneZ,fun t ht u hu => ?_⟩
++            have he := omegaHaarCompletion_reminimize_disjoint_zero p _ _ u (g_past_side s t b c hc w ht)
++            rw [hu] at he
++            exact he.trans (omegaHaarCompletion_scale_zero p u).symm
++    | scale r x ih =>
++        obtain ⟨s,hi⟩ := ih
++        refine ⟨s,fun t ht u hu => ?_⟩
++        change T p r (E p x u) = T p (r * σ x) u
++        rw [hi t ht u hu,omegaHaarCompletion_scale_mul]
++    | sum x y ix iy | product x y ix iy =>
++        obtain ⟨a,ha⟩ := ix
++        obtain ⟨b,hb⟩ := iy
++        obtain ⟨s,hsa,hsb⟩ := g_common_height a b
++        refine ⟨s,fun t ht u hu => ?_⟩
++        have hx := ha t (TreeZ.le_trans hsa ht) u hu
++        have hy := hb t (TreeZ.le_trans hsb ht) u hu
++        first
++        | change omegaHaarCompletion_add p (E p x u) (E p y u) = T p (σ x + σ y) u
++          rw [hx,hy,omegaHaarCompletion_scale_add_scalar]
++        | change E p x (E p y u) = T p (σ x * σ y) u
++          rw [hy,r181ResponseEval_scale,hx,omegaHaarCompletion_scale_mul,mul_comm (σ y)]
++
++theorem g_spine_respects_eval (p : N) (x y : X) (h : r181ResponseRel p x y) :
++    σ x = σ y := by
++    obtain ⟨a,ha⟩ := g_spine_eventual p x
++    obtain ⟨b,hb⟩ := g_spine_eventual p y
++    obtain ⟨s,hsa,hsb⟩ := g_common_height a b
++    let c : Child (r248Arity (J s).b) := Child.first (TreeN.zero_lt_succ _)
++    let u := p3cxEtaAt p (J s) [c]
++    have hu : P p (J s) u = u := p3cx_eta_at_fixed p (J s) [c]
++    have hv : B p u u = 𝟙 := p3cx_eta_at_root_unit p (J s) c
++    have he : E p x u = E p y u := congrFun h u
++    rw [ha s hsa u hu,hb s hsb u hu] at he
++    have hh := congrArg (B p u) he
++    rw [omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,
++        hv,mul_one,mul_one] at hh
++    exact hh
++
++def gSpine (p : N) : A p → K := Quot.lift gSpineScalar (g_spine_respects_eval p)
++local notation "W" => gSpine
++
++theorem g_spine_one (p : N) : W p (U p) = 𝟙 := rfl
++
++theorem g_spine_zero (p : N) : W p (O p) = 𝟘 := zero_mul (𝟙 : K)
++
++theorem g_spine_sector (p : N) (a : I) : W p (C p (.sector a)) = gSpineValue a.root := rfl
++
++theorem g_spine_add (p : N) (x y : A p) : W p (D p x y) = W p x + W p y := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        induction y using Quot.inductionOn with
++        | _ y => rfl
++
++theorem g_spine_scale (p : N) (s : K) (x : A p) : W p (L p s x) = s * W p x := by
++    induction x using Quot.inductionOn with
++    | _ x => rfl
++
++theorem g_spine_mul (p : N) (x y : A p) : W p (M p x y) = W p x * W p y := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        induction y using Quot.inductionOn with
++        | _ y => rfl
++
++theorem g_spine_star (p : N) (x : A p) : W p (S p x) = W p x := by
++    induction x using Quot.inductionOn with
++    | _ x =>
++        change σ (r181ResponseStar x) = σ x
++        induction x with
++        | unit | sector _ => rfl
++        | sum x y hx hy =>
++            change σ (r181ResponseStar x) + σ (r181ResponseStar y) = σ x + σ y
++            rw [hx,hy]
++        | scale s x hx => exact congrArg (fun t : K => s * t) hx
++        | product x y hx hy =>
++            change σ (r181ResponseStar y) * σ (r181ResponseStar x) = σ x * σ y
++            rw [hy,hx,mul_comm]
++
++theorem g_spine_rebase (p t : N) (x : A p) : W t (r182AlgebraRebase p t x) = W p x := by
++    induction x using Quot.inductionOn with
++    | _ x => rfl
++
++theorem g_spine_pair (p : N) (x y : A p) :
++    W p (M p (S p x) y) = W p x * W p y := by
++    rw [g_spine_mul, g_spine_star]
++
++theorem g_spine_positive (p : N) (x : A p) : 𝟘 ≤ W p (M p (S p x) x) := by
++    rw [g_spine_pair]
++    exact omegaReal_square_nonneg _
++
++theorem g_spine_null (p : N) (x : A p) : W p (M p (S p x) x) = 𝟘 ↔ W p x = 𝟘 := by
++    rw [g_spine_pair, omegaReal_square_eq_zero_iff]
++
++theorem g_spine_isometry_invariant (p : N) (t x : A p) (ht : M p (S p t) t = U p) :
++    W p (M p (M p (S p t) x) t) = W p x := by
++    have h := congrArg (gSpine p) ht
++    rw [g_spine_pair, g_spine_one] at h
++    rw [g_spine_mul, g_spine_pair, mul_comm (W p t) (W p x), mul_assoc, h, mul_one]
++
++theorem g_spine_history_invariant (p : N) (w : List (I × I)) (x : A p) :
++    let t := C p (r186HistoryExpr w)
++    W p (M p (M p (S p t) x) t) = W p x := by
++    apply g_spine_isometry_invariant
++    apply r181AlgebraRep_injective p
++    funext u
++    exact r186History_star_left p w u
++
++theorem g_spine_ne_escape (p : N) : W p ≠ gEscape p := by
++    intro he
++    have hh : (𝟙 : K) = 𝟘 := congrFun he (Q p (J TreeZ.zeroZ))
++    exact r171Positive_ne_zero (𝟙 : K)
++        (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) hh
++
++structure GRealState (p : N) (f : A p → K) : Prop where
++    unit : f (U p) = 𝟙
++    add : ∀ x y, f (D p x y) = f x + f y
++    scale : ∀ s x, f (L p s x) = s * f x
++    symmetric : ∀ x, f (S p x) = f x
++    positive : ∀ x, 𝟘 ≤ f (M p (S p x) x)
++
++def GInnerInvariant (p : N) (f : A p → K) : Prop :=
++    ∀ t x, M p (S p t) t = U p → f (M p (M p (S p t) x) t) = f x
++
++theorem g_state_nonunique (p : N) :
++    ∃ f g : A p → K, f ≠ g ∧ GRealState p f ∧ GRealState p g ∧
++        GInnerInvariant p f ∧ GInnerInvariant p g ∧
++        (∀ x y, f (M p x y) = f x * f y) ∧ (∀ x y, g (M p x y) = g x * g y) :=
++    ⟨W p,gEscape p,g_spine_ne_escape p,
++        ⟨g_spine_one p,g_spine_add p,g_spine_scale p,g_spine_star p,g_spine_positive p⟩,
++        ⟨g_escape_one p,g_escape_add p,g_escape_scale p,g_escape_star p,g_escape_positive p⟩,
++        g_spine_isometry_invariant p,g_escape_isometry_invariant p,g_spine_mul p,g_escape_mul p⟩
++
++private theorem g_left_scale (p : N) (s : K) (x y : A p) :
++    M p (L p s x) y = L p s (M p x y) := by
++    apply r181AlgebraRep_injective p
++    funext u
++    rw [r181AlgebraMul_rep,r181AlgebraScale_rep,r181AlgebraScale_rep,r181AlgebraMul_rep]
++
++def gStateForm (p : N) (f : A p → K) (x y : A p) : K := f (M p (S p x) y)
++
++local notation "F" => gStateForm
++
++section
++variable {p : N} {f : A p → K} (hf : GRealState p f)
++include hf
++
++private theorem g_form_symm (x y : A p) : F p f x y = F p f y x := by
++    change f (M p (S p x) y) = f (M p (S p y) x)
++    rw [← hf.symmetric (M p (S p x) y),r181AlgebraStar_mul,r181AlgebraStar_involutive]
++
++private theorem g_form_add (x y z : A p) : F p f (D p x y) z = F p f x z + F p f y z := by
++    change f (M p (S p (D p x y)) z) = _
++    rw [r181AlgebraStar_add,r181AlgebraAdd_mul,hf.add]
++    rfl
++
++private theorem g_form_scale (s : K) (x y : A p) : F p f (L p s x) y = s * F p f x y := by
++    change f (M p (S p (L p s x)) y) = _
++    rw [r181AlgebraStar_scale,g_left_scale,hf.scale]
++    rfl
++
++theorem g_state_null_left (x y : A p) (hx : F p f x x = 𝟘) : F p f x y = 𝟘 := by
++    let r := F p f x y
++    let b := F p f y y
++    let z := D p (L p (-(b + 𝟙)) x) (L p r y)
++    have hzx : F p f z x = r * r := by
++        unfold z
++        rw [g_form_add hf,g_form_scale hf,g_form_scale hf,hx,mul_zero,zero_add,g_form_symm hf y x]
++    have hzy : F p f z y = -r := by
++        unfold z
++        rw [g_form_add hf,g_form_scale hf,g_form_scale hf]
++        change -(b + 𝟙) * r + r * b = -r
++        rw [neg_mul,right_distrib,one_mul,mul_comm r b,neg_add,add_comm (-(b * r)),
++            add_assoc,neg_add_cancel,add_zero]
++    have hz : 𝟘 ≤ F p f z z := hf.positive z
++    rw [show z = D p (L p (-(b + 𝟙)) x) (L p r y) from rfl, g_form_add hf,g_form_scale hf,
++        g_form_scale hf,g_form_symm hf x,g_form_symm hf y,hzx,hzy,neg_mul,mul_neg] at hz
++    have hb : 𝟘 ≤ b + 𝟙 := by
++        have h1 : (𝟘 : K) ≤ 𝟙 := TreeR.le_of_lt
++            (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one))
++        have h := TreeR.add_le_add (hf.positive y) h1
++        rw [zero_add] at h
++        exact h
++    have hr := omegaReal_square_nonneg r
++    have ht := TreeR.mul_le_mul_of_nonneg_left hb hr
++    rw [mul_zero] at ht
++    have hh := TreeR.add_le_add ht hz
++    rw [zero_add,← add_assoc,add_neg_cancel,zero_add] at hh
++    exact (omegaReal_square_eq_zero_iff r).mp (TreeR.rnonneg_antisymm
++        ((TreeR.nonneg_iff _).1 hr) ((TreeR.nonneg_iff _).1 hh))
++
++omit hf in
++private theorem g_form_nested (a d : I) (h : OmegaHaarAnchorLE a d) :
++    F p f (Q p d) (Q p a) = f (Q p a) := by
++    apply congrArg f
++    apply r181AlgebraRep_injective p
++    funext u
++    exact omegaHaarCompletion_reminimize_nested_up p a d h u
++
++private theorem g_form_disjoint (a d : I) (h : r185AnchorDisjoint a d) :
++    F p f (Q p a) (Q p d) = 𝟘 := by
++    have he : M p (S p (Q p a)) (Q p d) = O p := by
++        apply r181AlgebraRep_injective p
++        funext u
++        rw [r181AlgebraZero_rep]
++        exact omegaHaarCompletion_reminimize_disjoint_zero p _ _ u h
++    change f (M p (S p (Q p a)) (Q p d)) = 𝟘
++    rw [he,show O p = L p 𝟘 (U p) from rfl,hf.scale,zero_mul]
++
++theorem g_state_split_bound (a c d : I) (hc : OmegaHaarAnchorLE c a)
++    (hd : OmegaHaarAnchorLE d a) (hcd : r185AnchorDisjoint c d) :
++    f (Q p c) + f (Q p d) ≤ f (Q p a) := by
++    let x := Q p a
++    let y := Q p c
++    let z := Q p d
++    let v := D p x (L p (-𝟙) (D p y z))
++    have hxx : F p f x x = f x := g_form_nested a a (omegaHaarAnchorLE_refl _)
++    have hyy : F p f y y = f y := g_form_nested c c (omegaHaarAnchorLE_refl _)
++    have hzz : F p f z z = f z := g_form_nested d d (omegaHaarAnchorLE_refl _)
++    have hxy : F p f x y = f y := g_form_nested c a hc
++    have hxz : F p f x z = f z := g_form_nested d a hd
++    have hyz : F p f y z = 𝟘 := g_form_disjoint hf c d hcd
++    have hv (w : A p) : F p f v w = F p f x w + -(F p f y w + F p f z w) := by
++        unfold v
++        rw [g_form_add hf,g_form_scale hf,g_form_add hf,neg_mul,one_mul]
++    have hvx : F p f x v = f x + -(f y + f z) := by
++        rw [g_form_symm hf,hv,hxx,g_form_symm hf y x,g_form_symm hf z x,hxy,hxz]
++    have hvy : F p f y v = 𝟘 := by
++        rw [g_form_symm hf,hv,hxy,hyy,g_form_symm hf z y,hyz,add_zero,add_neg_cancel]
++    have hvz : F p f z v = 𝟘 := by
++        rw [g_form_symm hf,hv,hxz,hyz,hzz,zero_add,add_neg_cancel]
++    have hh : 𝟘 ≤ F p f v v := hf.positive v
++    rw [hv v,hvx,hvy,hvz,zero_add,neg_zero,add_zero] at hh
++    exact (TreeR.nonneg_iff _).1 hh
++
++theorem g_state_on_sector (a : I) (ha : f (Q p a) = 𝟘) (x : A p) :
++    f (M p (Q p a) x) = 𝟘 :=
++    g_state_null_left hf (Q p a) x ((g_form_nested a a (omegaHaarAnchorLE_refl _)).trans ha)
++
++theorem g_state_unique_from_sectors (h : ∀ a, f (Q p a) = 𝟘) : f = gEscape p := by
++    have hh (t : X) (x : A p) : f (M p (C p t) x) = p3cwOutsideScalar t * f x := by
++        induction t generalizing x with
++        | unit =>
++            change f (M p (U p) x) = 𝟙 * f x
++            rw [r181AlgebraOne_mul,one_mul]
++        | sector a =>
++            change f (M p (Q p a) x) = 𝟘 * f x
++            rw [g_state_on_sector hf a (h a),zero_mul]
++        | scale r y ih =>
++            change f (M p (L p r (C p y)) x) = (r * p3cwOutsideScalar y) * f x
++            rw [g_left_scale,hf.scale,ih,mul_assoc]
++        | sum y z iy iz =>
++            change f (M p (D p (C p y) (C p z)) x) = (p3cwOutsideScalar y + p3cwOutsideScalar z) * f x
++            rw [r181AlgebraAdd_mul,hf.add,iy,iz,right_distrib]
++        | product y z iy iz =>
++            change f (M p (M p (C p y) (C p z)) x) = (p3cwOutsideScalar y * p3cwOutsideScalar z) * f x
++            rw [r181AlgebraMul_assoc,iy,iz,mul_assoc]
++    funext x
++    induction x using Quot.inductionOn with
++    | _ y =>
++        have he := hh y (U p)
++        rw [r181AlgebraMul_one,hf.unit,mul_one] at he
++        exact he
++end
++
++def GChildBalanceAt (p : N) (f : A p → K) (a : I) : Prop :=
++    f (Q p a) + f (Q p a) ≤ f (Q p ⟨omegaStep TreeN.zero a.root TreeN.zero,a.b⟩) +
++        f (Q p ⟨omegaStep TreeN.zero a.root TreeN.one,a.b⟩)
++
++theorem g_state_balance_zero (p : N) (f : A p → K) (hf : GRealState p f) (a : I)
++    (h : GChildBalanceAt p f a) : f (Q p a) = 𝟘 := by
++    obtain ⟨u,b⟩ := a
++    have h0 := g_child_le u b TreeN.zero (TreeN.zero_lt_succ _)
++    have h1 := g_child_le u b TreeN.one (TreeN.lt_succ_of_le (TreeN.succ_le_of_lt (TreeN.zero_lt_succ _)))
++    have hd := cnna111_sibling_anchors_disjoint u b TreeN.zero TreeN.one (fun h => nomatch h)
++    have hh := TreeR.le_trans h (g_state_split_bound hf _ _ _ h0 h1 hd)
++    let x := Q p ⟨u,b⟩
++    have hx := TreeR.add_le_add_right (-f x) hh
++    change f x + f x + -f x ≤ f x + -f x at hx
++    rw [add_assoc,add_neg_cancel,add_zero] at hx
++    have hp : 𝟘 ≤ F p f x x := hf.positive x
++    rw [show F p f x x = f x from g_form_nested _ _ (omegaHaarAnchorLE_refl _)] at hp
++    exact TreeR.le_antisymm hx hp
++
++theorem g_state_cofinal_selection (p : N) (f : A p → K) (hf : GRealState p f) :
++    (∀ a, ∃ d, OmegaHaarAnchorLE a d ∧ GChildBalanceAt p f d) ↔ f = gEscape p := by
++    constructor
++    · intro h
++      apply g_state_unique_from_sectors hf
++      intro a
++      obtain ⟨d,hd,hb⟩ := h a
++      have hz := g_state_balance_zero p f hf d hb
++      exact (g_form_nested a d hd).symm.trans (g_state_null_left hf (Q p d) (Q p a)
++          ((g_form_nested d d (omegaHaarAnchorLE_refl _)).trans hz))
++    · rintro rfl
++      intro a
++      exact ⟨a,omegaHaarAnchorLE_refl _,TreeR.le_refl (𝟘 + 𝟘 : K)⟩
++
++theorem g_state_selection (p : N) (f : A p → K) (hf : GRealState p f) :
++    (∀ a, GChildBalanceAt p f a) ↔ f = gEscape p := by
++    constructor
++    · intro h
++      exact g_state_unique_from_sectors hf (fun a => g_state_balance_zero p f hf a (h a))
++    · rintro rfl
++      intro a
++      exact TreeR.le_refl (𝟘 + 𝟘 : K)
++
++theorem g_state_root_homogeneous (p : N) (f : A p → K) (hf : GRealState p f) :
++    (∀ (u v : N) (b : TreeN), f (Q p ⟨u,b⟩) = f (Q p ⟨v,b⟩)) ↔ f = gEscape p := by
++    constructor
++    · intro h
++      apply (g_state_selection p f hf).mp
++      rintro ⟨u,b⟩
++      unfold GChildBalanceAt
++      rw [h (omegaStep _ _ TreeN.zero) u,h (omegaStep _ _ TreeN.one) u]
++      exact TreeR.le_refl _
++    · rintro rfl
++      exact fun _ _ _ => rfl
++
++def gStateMix (p : N) (r : K) (x : A p) : K :=
++    r * W p x + (𝟙 + -r) * gEscape p x
++
++theorem g_state_mix_injective (p : N) (r s : K) (h : gStateMix p r = gStateMix p s) : r = s := by
++    have hh := congrFun h (Q p (J TreeZ.zeroZ))
++    change r * 𝟙 + (𝟙 + -r) * 𝟘 = s * 𝟙 + (𝟙 + -s) * 𝟘 at hh
++    rw [mul_one,mul_zero,add_zero,mul_one,mul_zero,add_zero] at hh
++    exact hh
++
++theorem g_state_mix (p : N) (r : K) (hr : 𝟘 ≤ r) (hr' : r ≤ 𝟙) :
++    GRealState p (gStateMix p r) ∧ GInnerInvariant p (gStateMix p r) ∧
++        ∀ x y, gStateMix p r (M p x y) = gStateMix p r (M p y x) := by
++    refine ⟨⟨?_,?_,?_,?_,?_⟩,?_,?_⟩
++    · unfold gStateMix
++      rw [g_spine_one,g_escape_one,mul_one,mul_one,add_comm 𝟙,← add_assoc,add_neg_cancel,zero_add]
++    · intro x y
++      unfold gStateMix
++      rw [g_spine_add,g_escape_add,left_distrib,left_distrib,add_assoc,
++          ← add_assoc (r * W p y),add_comm (r * W p y) ((𝟙 + -r) * gEscape p x),
++          add_assoc,add_assoc]
++    · intro s x
++      unfold gStateMix
++      rw [g_spine_scale,g_escape_scale,left_distrib,← mul_assoc,← mul_assoc (𝟙 + -r),
++          mul_comm r s,mul_comm (𝟙 + -r) s,mul_assoc,mul_assoc]
++    · intro x
++      unfold gStateMix
++      rw [g_spine_star,g_escape_star]
++    · intro x
++      have hz : 𝟘 ≤ 𝟙 + -r := (TreeR.nonneg_iff _).2 hr'
++      have h := TreeR.add_le_add (TreeR.mul_le_mul_of_nonneg_left hr (g_spine_positive p x))
++          (TreeR.mul_le_mul_of_nonneg_left hz (g_escape_positive p x))
++      rw [mul_zero,mul_zero,zero_add] at h
++      exact h
++    · intro t x ht
++      unfold gStateMix
++      rw [g_spine_isometry_invariant p t x ht,g_escape_isometry_invariant p t x ht]
++    · intro x y
++      unfold gStateMix
++      rw [g_spine_mul,g_escape_mul,g_spine_mul,g_escape_mul,mul_comm (W p x) (W p y),
++          mul_comm (gEscape p x) (gEscape p y)]
++
++theorem g_spine_constant_read_zero (p : N) (u : H p) (r : K)
++    (h : ∀ s, B p u (P p (J s) u) = r) : r = 𝟘 := by
++    have he (s t : TreeZ) (hst : TreeZ.LE s t) : P p (J s) u = P p (J t) u := by
++        have hst' := g_spine_reach s t TreeN.zero hst
++        apply (omegaHaarCompletion_difference_zero_iff p _ _).mp
++        apply (omegaHaarCompletion_pair_definite p _).mp
++        rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_difference_right,
++            omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_reminimize_selfAdjoint,
++            omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_reminimize_selfAdjoint,
++            omegaHaarCompletion_reminimize_selfAdjoint,
++            omegaHaarCompletion_reminimize_nested_up p _ _ (omegaHaarAnchorLE_refl (J s)),
++            omegaHaarCompletion_reminimize_nested_up p _ _ (omegaHaarAnchorLE_refl (J t)),
++            omegaHaarCompletion_reminimize_nested_up p _ _ hst',
++            omegaHaarCompletion_reminimize_nested_down p _ _ hst',h,h,add_neg_cancel]
++    have hz : P p (J TreeZ.zeroZ) u = Z p := by
++        apply r164EdgeCoord_ext p
++        intro e
++        let s := omegaBase e.1
++        obtain ⟨t,h0,ht⟩ := g_common_height TreeZ.zeroZ (s + TreeZ.oneZ)
++        have ho : r185OmitRegion e (J t) := by
++            intro n hn
++            obtain ⟨v,hv⟩ := (omegaSelectedWordReach_iff_image TreeN.zero _ _ _).mp
++                (r251_edge_source_reach (J t) e n hn)
++            change omegaDescend TreeN.zero (.spine t) (ArityEmbedding.wordOmega v) = e.1 at hv
++            have hm := omegaBase_descend_mono (.spine t) (ArityEmbedding.wordOmega v)
++            rw [hv] at hm
++            exact g_past s t ht hm
++        unfold r164EdgeCoord
++        rw [he _ _ h0,omegaHaarCompletion_reminimize_selfAdjoint,r185Omitted_unit_zero p _ _ ho,
++            omegaHaarCompletion_pair_zero_right,omegaHaarCompletion_pair_zero_left]
++    rw [← h TreeZ.zeroZ,hz,omegaHaarCompletion_pair_zero_right]
++
++theorem g_state_mix_no_vector (p : N) (r : K) (u : H p) :
++    ¬ ∀ x, r185VectorState p u x = gStateMix p r x := by
++    intro h
++    have hr : r = 𝟘 := by
++        apply g_spine_constant_read_zero p u
++        intro s
++        have hh := h (Q p (J s))
++        change B p u (P p (J s) u) = r * 𝟙 + (𝟙 + -r) * 𝟘 at hh
++        rw [mul_one,mul_zero,add_zero] at hh
++        exact hh
++    apply g_escape_no_vector p u
++    intro x
++    rw [h,gStateMix,hr,neg_zero,add_zero,zero_mul,zero_add,one_mul]
++
++theorem g_spine_no_vector (p : N) (u : H p) :
++    ¬ ∀ x, r185VectorState p u x = W p x := by
++    intro h
++    have hh : (𝟙 : K) = 𝟘 := g_spine_constant_read_zero p u 𝟙 (fun s => h (Q p (J s)))
++    exact r171Positive_ne_zero (𝟙 : K)
++        (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one)) hh
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0244/CL205GVacuumExtension.lean b/PHASE_III/Phase3_0244/CL205GVacuumExtension.lean
+new file mode 100644
+index 00000000..8999f1f4
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205GVacuumExtension.lean
+@@ -0,0 +1,165 @@
++import Phase3_0244.CL205GGround
++import Phase3_0244.CL205GStateSelection
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "F" => TreeR QStar
++local notation "B" => omegaHaarCompletion_pair
++local notation "X" => ffLateralOut
++local notation "R" => r181AlgebraRep
++local notation "M" => r181AlgebraMul
++local notation "D" => r181AlgebraAdd
++local notation "L" => r181AlgebraScale
++local notation "I" => r181AlgebraOne
++local notation "J" => r181AlgebraStar
++local notation "Alg" => R181ResponseAlgebra
++local notation "S" => omegaHaarCompletion_scale
++
++def point (p : N) (g : FFLateralSite) : Alg p :=
++    let i := ffBufferWord g.arity g.out o
++    r181AlgebraClass p (p3jbBlockDyad p ⟨g.node,g.arity⟩ i i)
++
++def fullVac (p : N) (g : FFLateralSite) := r185VectorState p (X p g o)
++
++theorem full_state (p : N) (g : FFLateralSite) : GRealState p (fullVac p g) :=
++    ⟨r185VectorState_one p _ (ff_o6_lateral_unit p g o),r185VectorState_add p _,
++        fun r a => r185VectorState_scale p _ a r,r185VectorState_star p _,r185VectorState_positive p _⟩
++
++theorem point_read (p : N) (g : FFLateralSite) (x : H p) :
++    R p (point p g) x = S p (B p (X p g o) x) (X p g o) :=
++    p3jb_block_dyad p ⟨g.node,g.arity⟩ (ffBufferWord g.arity g.out o)
++        (ffBufferWord g.arity g.out o) x
++
++theorem point_arm (p : N) (g : FFLateralSite) (x : Arm p g) :
++    R p (point p g) (read x) = read ((bottom p g).run x) := by
++    rw [point_read,bottom_action,stretch_read]
++    rfl
++
++theorem point_vac (p : N) (g : FFLateralSite) : fullVac p g (point p g) = 𝟙 := by
++    unfold fullVac r185VectorState
++    rw [point_read,ff_o6_lateral_unit,omegaHaarCompletion_scale_one,ff_o6_lateral_unit]
++
++theorem point_sandwich (p : N) (g : FFLateralSite) (a : Alg p) :
++    M p (M p (point p g) a) (point p g) = L p (fullVac p g a) (point p g) := by
++    apply r181AlgebraRep_injective p
++    funext x
++    rw [r181AlgebraMul_rep,r181AlgebraMul_rep,r181AlgebraScale_rep,point_read,
++        point_read,r181AlgebraRep_scale,omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_scale_mul,mul_comm]
++    rfl
++
++theorem point_star (p : N) (g : FFLateralSite) : J p (point p g) = point p g := by
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [← r181AlgebraStar_adjoint,point_read,point_read,omegaHaarCompletion_pair_scale_left,
++        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_comm p y,mul_comm]
++
++theorem point_square (p : N) (g : FFLateralSite) :
++    M p (point p g) (point p g) = point p g := by
++    apply r181AlgebraRep_injective p
++    funext x
++    rw [r181AlgebraMul_rep,point_read,point_read,omegaHaarCompletion_pair_scale_right,
++        ff_o6_lateral_unit,mul_one]
++
++theorem point_unique (p : N) (g : FFLateralSite) (f : Alg p → F) (hf : GRealState p f)
++    (hp : f (point p g) = 𝟙) : f = fullVac p g := by
++    let P := point p g
++    let q := D p (I p) (L p (-𝟙) P)
++    have hq : J p q = q := by
++        unfold q P
++        rw [r181AlgebraStar_add,r181AlgebraStar_scale,point_star]
++        rfl
++    have hs (r : F) (x y : Alg p) : M p (L p r x) y = L p r (M p x y) := by
++        apply r181AlgebraRep_injective p
++        funext z
++        rw [r181AlgebraMul_rep,r181AlgebraScale_rep,r181AlgebraScale_rep,r181AlgebraMul_rep]
++    have hk (a : Alg p) : f (M p q a) = f a + -f (M p P a) := by
++        unfold q
++        rw [r181AlgebraAdd_mul,r181AlgebraOne_mul,hs,hf.add,hf.scale,neg_mul,one_mul]
++    have h0 : gStateForm p f q q = 𝟘 := by
++        unfold gStateForm
++        rw [hq]
++        have h := hf.symmetric (M p q P)
++        rw [r181AlgebraStar_mul,hq,hk,show J p P = P from point_star _ _,
++            show M p P P = P from point_square _ _,add_neg_cancel] at h
++        rw [hk,h,neg_zero,add_zero]
++        unfold q P
++        rw [hf.add,hf.unit,hf.scale,hp,mul_one,add_neg_cancel]
++    have hl (a : Alg p) : f (M p P a) = f a := by
++        have h := g_state_null_left hf q a h0
++        unfold gStateForm at h
++        rw [hq,hk] at h
++        exact add_right_cancel ((add_neg_cancel _).trans h.symm)
++    have hr (a : Alg p) : f (M p a P) = f a := by
++        rw [← hf.symmetric (M p a P),r181AlgebraStar_mul,
++            show J p P = P from point_star _ _,hl,hf.symmetric]
++    funext a
++    have h := congrArg f (point_sandwich p g a)
++    rw [hr,hl,hf.scale,hp,mul_one] at h
++    exact h
++
++def Compatible {p : N} {g : FFLateralSite} (f : Alg p → F) (w : Op p g → F) : Prop :=
++    ∀ a b, (∀ x : Arm p g, R p a (read x) = read (b.run x)) → f a = w b
++
++theorem full_compatible (p : N) (g : FFLateralSite) :
++    Compatible (fullVac p g) (vac (g := g)) := by
++    intro a b h
++    exact congrArg (B p (X p g o)) (h (mode p g o))
++
++theorem global_iff (p : N) (g : FFLateralSite) (f : Alg p → F) (hf : GRealState p f)
++    (w : Op p g → F) (hw : State w) (hg : Ground w) :
++    Compatible f w ↔ f = fullVac p g := by
++    rw [(ground_iff hw).mp hg]
++    constructor
++    · intro h
++      apply point_unique p g f hf
++      rw [h _ _ (point_arm p g),← full_compatible p g _ _ (point_arm p g),point_vac]
++    · intro h
++      rw [h]
++      exact full_compatible p g
++
++def swap (p : N) (g : FFLateralSite) : Alg p :=
++    r181AlgebraClass p (ffBufferCycle p g.node g.arity
++        (ffBufferWord g.arity g.out) (TreeN.succ o))
++
++theorem swap_read (p : N) (g : FFLateralSite) (x : H p) :
++    R p (swap p g) x = ffLateralCycle p (X p g) (TreeN.succ o) x :=
++    ff_buffer_eval_cycle p g.node g.arity (ffBufferWord g.arity g.out) _ x
++        (ff_buffer_arm_gram p g.node g.arity g.out)
++
++theorem swap_isometry (p : N) (g : FFLateralSite) :
++    M p (J p (swap p g)) (swap p g) = I p := by
++    apply r181AlgebraRep_injective p
++    funext x
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [r181AlgebraMul_rep,← r181AlgebraStar_adjoint,swap_read,swap_read,r181AlgebraOne_rep]
++    exact ff_cycle_pair_preserved p _ (ff_buffer_arm_gram p g.node g.arity g.out) _ _ _
++
++theorem swap_loss (p : N) (g : FFLateralSite) :
++    fullVac p g (M p (M p (J p (swap p g)) (point p g)) (swap p g)) = 𝟘 := by
++    have hh : R p (swap p g) (X p g o) = X p g (TreeN.succ o) := by
++        rw [swap_read]
++        exact ff_cycle_advance p _ (ff_buffer_arm_gram p g.node g.arity g.out) _ _
++            (TreeN.zero_lt_succ _)
++    have ho : B p (X p g o) (X p g (TreeN.succ o)) = 𝟘 :=
++        (ff_buffer_arm_gram p g.node g.arity g.out).2 o (TreeN.succ o) (fun h => nomatch h)
++    unfold fullVac r185VectorState
++    rw [r181AlgebraMul_rep,r181AlgebraMul_rep,← r181AlgebraStar_adjoint,hh,
++        point_read,ho,omegaHaarCompletion_scale_zero,omegaHaarCompletion_pair_zero_right]
++
++theorem no_inner_extension (p : N) (g : FFLateralSite) (f : Alg p → F) (hf : GRealState p f)
++    (w : Op p g → F) (hw : State w) (hg : Ground w) (hi : GInnerInvariant p f) :
++    ¬ Compatible f w := by
++    intro hc
++    have h := hi (swap p g) (point p g) (swap_isometry _ _)
++    rw [(global_iff p g f hf w hw hg).mp hc,swap_loss,point_vac] at h
++    exact TreeR.zero_ne_one h
++
++end LocalStar.Rootless.PaperG.Dynamics
+diff --git a/PHASE_III/Phase3_0244/CL205HArmBoost.lean b/PHASE_III/Phase3_0244/CL205HArmBoost.lean
+new file mode 100644
+index 00000000..1edf9be1
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205HArmBoost.lean
+@@ -0,0 +1,133 @@
++import Phase3_0244.CL205HLorentzClock
++import Phase3_0244.CL205GGlobalClock
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless
++open Energy PaperG.Dynamics
++
++local notation "o" => TreeN.zero
++local notation "i" => TreeN.one
++local notation "j" => TreeN.succ TreeN.one
++local notation "k" => TreeN.succ (TreeN.succ TreeN.one)
++local notation "N" => OmegaNode TreeN.zero
++local notation "V" => R175Coordinates
++local notation "H" => R174Vector
++local notation "Z" => omegaHaarCompletion_zero
++local notation "B" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "P" => omegaHaarCompletion_add
++local notation "E" => r175Embed
++local notation "C" => r175Coords
++local notation "A" => R181ResponseAlgebra
++local notation "R" => r181AlgebraRep
++local notation "X" => ffLateralOut
++local notation "g" => r177LorentzSigns
++local notation "O" => (Cliff.V4.mk (𝟘 : R175Scalar) 𝟘 𝟘 𝟘)
++local notation "L" => (r177SignBiv r177LorentzSigns r175E12)
++
++theorem h_lie_clock_compression (p : N) (F : R175Frame p) (site : FFLateralSite) (hs : site.arity = o)
++    (Y M : r175Biv) (hg : ∀ T, r177Generated g Y M T)
++    (h : ∀ n : TreeN, ∃ l, TreeN.PathLE n l ∧
++        HLieCommutes p F (R p (clockCut p site l)) Y ∧ HLieCommutes p F (R p (clockCut p site l)) M)
++    (a : A p) (x : V) : C p F (R p (globalClock p site hs a) (E p F x)) = O := by
++    obtain ⟨n,hn⟩ := globalClock_eventually p site hs a
++    obtain ⟨l,hl,hY,hM⟩ := h n
++    let T := clockCut p site l
++    have ht : HLieLinear p (R p T) := ⟨r181AlgebraRep_add p T,r181AlgebraRep_scale p T⟩
++    obtain ⟨q,hq,hc⟩ := (h_lie_commutant_iff p F _ ht Y M hg).mp ⟨hY,hM⟩
++    rw [hn l hl,clockBracket,r181AlgebraAdd_rep,r181AlgebraScale_rep,r181AlgebraMul_rep,
++        r181AlgebraMul_rep]
++    let u := E p F x
++    change C p F (P p (R p T (R p a u)) (S p (-𝟙) (R p a (R p T (E p F x))))) = O
++    rw [hq,r181AlgebraRep_scale]
++    have hV : C p F (S p q (R p a u)) = Cliff.smulV4 q (C p F (R p a u)) := by
++        apply Cliff.v4_ext <;> simp only [r175Coords,Cliff.smulV4,omegaHaarCompletion_pair_scale_left]
++    have he := (hc (R p a u)).trans hV.symm
++    have hz (v w : H p) (hh : C p F v = C p F w) : C p F (P p v (S p (-𝟙) w)) = O := by
++        have h1 := congrArg Cliff.V4.y1 hh
++        have h2 := congrArg Cliff.V4.y2 hh
++        have h3 := congrArg Cliff.V4.y3 hh
++        have h4 := congrArg Cliff.V4.y4 hh
++        simp only [r175Coords] at h1 h2 h3 h4
++        apply Cliff.v4_ext <;> simp only [r175Coords,omegaHaarCompletion_pair_add_left,
++            omegaHaarCompletion_pair_scale_left,neg_mul,one_mul,h1,h2,h3,h4,add_neg_cancel]
++    exact hz _ _ he
++
++def hArmFrame (p : N) (site : FFLateralSite) : R175Frame p := by
++    have hh (m n : TreeN) (hne : m ≠ n) : B p (X p site m) (X p site n) = 𝟘 :=
++        (ff_buffer_arm_gram p site.node site.arity site.out).2 m n hne
++    exact ⟨X p site o,X p site i,X p site j,X p site k,
++        ⟨ff_o6_lateral_unit p site _,ff_o6_lateral_unit p site _,hh i o (fun h => nomatch h)⟩,
++        ⟨ff_o6_lateral_unit p site _,ff_o6_lateral_unit p site _,hh k j (fun h => nomatch h)⟩,
++        hh o j (fun h => nomatch h),hh o k (fun h => nomatch h),
++        hh i j (fun h => nomatch h),hh i k (fun h => nomatch h)⟩
++
++def hArmDyad (p : N) (site : FFLateralSite) (m n : TreeN) : A p :=
++    r181AlgebraClass p (p3jbBlockDyad p ⟨site.node,site.arity⟩
++        (ffBufferWord site.arity site.out m) (ffBufferWord site.arity site.out n))
++
++theorem h_arm_dyad_read (p : N) (site : FFLateralSite) (m n : TreeN) (u : H p) :
++    R p (hArmDyad p site m n) u = S p (B p (X p site n) u) (X p site m) :=
++    p3jb_block_dyad p ⟨site.node,site.arity⟩
++        (ffBufferWord site.arity site.out m) (ffBufferWord site.arity site.out n) u
++
++def hArmBoost (p : N) (site : FFLateralSite) : A p :=
++    r181AlgebraAdd p (hArmDyad p site o i) (hArmDyad p site i o)
++
++theorem h_arm_boost_action (p : N) (site : FFLateralSite) :
++    R p (hArmBoost p site) = r177SignedAction p (hArmFrame p site) g L := by
++    funext u
++    rw [hArmBoost,r181AlgebraAdd_rep,h_arm_dyad_read,h_arm_dyad_read,
++        omegaHaarCompletion_pair_comm p _ u,omegaHaarCompletion_pair_comm p _ u,r177Lorentz_signFirst]
++    simp only [r177SignedAction,r175Embed,r169Frame,Cliff.actG,r175Coords,r177LorentzSigns,
++        Cliff.negB,r175E12,neg_zero,mul_neg,neg_mul,one_mul,mul_one,neg_neg,zero_mul,add_zero,
++        omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    rfl
++
++theorem h_arm_boost_clock (p : N) (site : FFLateralSite) (hs : site.arity = o) :
++    R p (globalClock p site hs (hArmBoost p site)) (X p site o) = X p site i := by
++    have hb : R p (hArmBoost p site) (X p site o) = X p site i := by
++        have hz : B p (X p site i) (X p site o) = 𝟘 :=
++            (ff_buffer_arm_gram p site.node site.arity site.out).2 i o (fun h => nomatch h)
++        rw [hArmBoost,r181AlgebraAdd_rep,h_arm_dyad_read,h_arm_dyad_read,hz,ff_o6_lateral_unit,
++            omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_one,omegaHaarCompletion_zero_add]
++    obtain ⟨n,hn⟩ := globalClock_eventually p site hs (hArmBoost p site)
++    let l := TreeN.succ (TreeN.maxN i n)
++    have hl := TreeN.le_trans (TreeN.le_maxN_right i n) (TreeN.le_succ _)
++    have hi : TreeN.PathLT i l := TreeN.lt_of_le_of_lt (TreeN.le_maxN_left _ _) (TreeN.lt_succ_self _)
++    have h1 : ffO6LadderCount i = 𝟙 := by
++        change ofQ ((𝟙 : QStar) + 𝟘) = _
++        rw [add_zero,ofQ_one]
++    rw [globalClock_first p site hs _ l (TreeN.zero_lt_succ _) (hn l hl),hb,
++        (clockCut_mode p site l i).2 hi,h1,omegaHaarCompletion_scale_one]
++
++theorem h_arm_boost_not_invariant (p : N) (site : FFLateralSite) (hs : site.arity = o) :
++    globalClock p site hs (hArmBoost p site) ≠ r181AlgebraZero p := by
++    intro he
++    have hh := h_arm_boost_clock p site hs
++    rw [he,r181AlgebraZero_rep] at hh
++    have hu := ff_o6_lateral_unit p site i
++    rw [← hh,omegaHaarCompletion_pair_zero_left] at hu
++    exact TreeR.zero_ne_one hu
++
++theorem h_arm_cut_boost_obstruction (p : N) (site : FFLateralSite) (n : TreeN) (hn : TreeN.PathLT i n) :
++    ¬ HLieCommutes p (hArmFrame p site) (R p (clockCut p site n)) L := by
++    intro h
++    have hh := h (X p site o)
++    have h1 : ffO6LadderCount i = 𝟙 := by
++        change ofQ ((𝟙 : QStar) + 𝟘) = _
++        rw [add_zero,ofQ_one]
++    have h0 : ffO6LadderCount o = 𝟘 := ofQ_zero
++    have hb : R p (hArmBoost p site) (X p site o) = X p site i := by
++        have hz : B p (X p site i) (X p site o) = 𝟘 :=
++            (ff_buffer_arm_gram p site.node site.arity site.out).2 i o (fun h => nomatch h)
++        rw [hArmBoost,r181AlgebraAdd_rep,h_arm_dyad_read,h_arm_dyad_read,hz,ff_o6_lateral_unit,
++            omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_one,omegaHaarCompletion_zero_add]
++    rw [← h_arm_boost_action,hb,(clockCut_mode p site n i).2 hn,
++        (clockCut_mode p site n o).2 (TreeN.lt_of_le_of_lt (TreeN.zero_le _) hn),
++        h1,h0,omegaHaarCompletion_scale_one,r181AlgebraRep_scale,omegaHaarCompletion_scale_zero] at hh
++    have hu := ff_o6_lateral_unit p site i
++    rw [hh,omegaHaarCompletion_pair_zero_left] at hu
++    exact TreeR.zero_ne_one hu
++
++end LocalStar.Rootless
+diff --git a/PHASE_III/Phase3_0244/CL205HLorentzClock.lean b/PHASE_III/Phase3_0244/CL205HLorentzClock.lean
+new file mode 100644
+index 00000000..f02f599a
+--- /dev/null
++++ b/PHASE_III/Phase3_0244/CL205HLorentzClock.lean
+@@ -0,0 +1,375 @@
++import Rootless_Global.G666HaarMarkedLorentzLieClassification
++import Rootless_Global.G717HaarRegionalDynamics
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless
++open Energy
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "K" => R175Scalar
++local notation "V" => R175Coordinates
++local notation "J" => r175Biv
++local notation "H" => R174Vector
++local notation "Z" => omegaHaarCompletion_zero
++local notation "B" => omegaHaarCompletion_pair
++local notation "D" => omegaHaarCompletion_difference
++local notation "S" => omegaHaarCompletion_scale
++local notation "P" => omegaHaarCompletion_add
++local notation "E" => r175Embed
++local notation "C" => r175Coords
++local notation "A" => r177SignedAction
++local notation "g" => r177LorentzSigns
++local notation "O" => (Cliff.V4.mk (𝟘 : R175Scalar) 𝟘 𝟘 𝟘)
++local notation "e" => (Cliff.V4.mk (𝟙 : R175Scalar) 𝟘 𝟘 𝟘)
++local notation "b" => (Cliff.V4.mk (𝟘 : R175Scalar) 𝟙 𝟘 𝟘)
++local notation "c" => (Cliff.V4.mk (𝟘 : R175Scalar) 𝟘 𝟙 𝟘)
++local notation "d" => (Cliff.V4.mk (𝟘 : R175Scalar) 𝟘 𝟘 𝟙)
++local notation "W" => (Cliff.actG (𝟙 : R175Scalar) (-𝟙) (-𝟙) (-𝟙))
++
++private theorem h_lie_zero_of_eq_neg (r : K) (h : r = -r) : r = 𝟘 := by
++    have hh : omegaRealTwo * r = 𝟘 := by
++        rw [omegaRealTwo_mul_eq_add,← add_neg_cancel r]
++        exact congrArg (fun s => r + s) h
++    rw [← omegaRealHalf_two_mul r,hh,mul_zero]
++
++private theorem h_lie_neq_one : (𝟙 : K) ≠ 𝟘 :=
++    r171Positive_ne_zero (𝟙 : K) (TreeR.ofQ_lt_ofQ (show (𝟘 : QStar) < 𝟙 from TOField.zero_lt_one))
++
++private theorem h_lie_skew_coords (p : N) (F : R175Frame p) (L : J)
++    (h : OmegaHaarSkewOperator p (A p F g L)) (x y : V) :
++    r175Dot (W L x) y = -r175Dot (W L y) x := by
++    have hh := h (E p F x) (E p F y)
++    rw [omegaHaarCompletion_pair_comm p _ (E p F y)] at hh
++    simp only [r177SignedAction,r175Embed_dot,r175Coords_embed] at hh
++    exact hh
++
++theorem h_lie_energy_skew_iff (p : N) (F : R175Frame p) (L : J) :
++    OmegaHaarSkewOperator p (A p F g L) ↔ L.b12 = 𝟘 ∧ L.b13 = 𝟘 ∧ L.b14 = 𝟘 := by
++    constructor
++    · intro h
++      have h2 := h_lie_skew_coords p F L h e b
++      have h3 := h_lie_skew_coords p F L h e c
++      have h4 := h_lie_skew_coords p F L h e d
++      simp only [r175Dot,Cliff.actG,mul_neg,mul_zero,mul_one,neg_zero,add_zero,zero_add,neg_neg] at h2 h3 h4
++      exact ⟨h_lie_zero_of_eq_neg _ h2.symm,h_lie_zero_of_eq_neg _ h3.symm,h_lie_zero_of_eq_neg _ h4.symm⟩
++    · rintro ⟨h2,h3,h4⟩
++      have he : A p F g L = r175BivAction p F (Cliff.negB L) := by
++          funext u
++          apply congrArg (E p F)
++          apply Cliff.v4_ext <;> simp only [Cliff.actG,r177LorentzSigns,Cliff.negB,h2,h3,h4,
++              mul_neg,neg_mul,zero_mul,mul_one,neg_zero,neg_neg]
++      rw [he]
++      exact r175BivAction_skew _ _ _
++
++theorem h_lie_time_fixed_iff (p : N) (F : R175Frame p) (L : J) :
++    A p F g L (E p F e) = Z p ↔ OmegaHaarSkewOperator p (A p F g L) := by
++    rw [h_lie_energy_skew_iff]
++    have hz : E p F O = Z p := by
++        apply omegaHaarCompletion_pair_ext p
++        intro u
++        rw [r175Embed_dot,omegaHaarCompletion_pair_zero_right]
++        simp only [r175Dot,zero_mul,add_zero]
++    unfold r177SignedAction
++    rw [r175Coords_embed,← hz]
++    constructor
++    · intro h
++      have he := r175Embed_injective p F _ _ h
++      have h2 := congrArg Cliff.V4.y2 he
++      have h3 := congrArg Cliff.V4.y3 he
++      have h4 := congrArg Cliff.V4.y4 he
++      simp only [Cliff.actG,r177LorentzSigns,mul_one,mul_zero,add_zero,neg_zero] at h2 h3 h4
++      have hn (s : K) (h : -s = 𝟘) : s = 𝟘 := by rw [← neg_neg s,h,neg_zero]
++      exact ⟨hn _ h2,hn _ h3,hn _ h4⟩
++    · rintro ⟨h2,h3,h4⟩
++      apply congrArg (E p F)
++      apply Cliff.v4_ext <;> simp only [Cliff.actG,r177LorentzSigns,h2,h3,h4,
++          zero_mul,mul_zero,add_zero,neg_zero]
++
++private theorem h_lie_shuffle (u v w x y z : K) :
++    u+v+(w+x)+(y+z) = u+w+y+(v+x+z) := by
++    rw [add_add_add_comm u v w x,add_add_add_comm]
++
++private theorem h_lie_embed_add (p : N) (F : R175Frame p) (x y : V) :
++    E p F (Cliff.addV4 x y) = P p (E p F x) (E p F y) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro u
++    rw [omegaHaarCompletion_pair_add_right,r175Embed_dot,r175Embed_dot,r175Embed_dot]
++    simp only [r175Dot,Cliff.addV4,right_distrib]
++    rw [add_add_add_comm (x.y1 * _) (y.y1 * _),add_add_add_comm (x.y3 * _) (y.y3 * _),
++        add_add_add_comm]
++
++private theorem h_lie_embed_scale (p : N) (F : R175Frame p) (k : K) (x : V) :
++    E p F (Cliff.smulV4 k x) = S p k (E p F x) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro u
++    rw [omegaHaarCompletion_pair_scale_right,r175Embed_dot,r175Embed_dot]
++    simp only [r175Dot,Cliff.smulV4,left_distrib,mul_assoc]
++
++private theorem h_lie_add (p : N) (F : R175Frame p) (L M : J) (u : H p) :
++    A p F g (Cliff.addB L M) u = P p (A p F g L u) (A p F g M u) := by
++    unfold r177SignedAction
++    rw [← h_lie_embed_add]
++    apply congrArg (E p F)
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,Cliff.addB,Cliff.addV4,right_distrib,neg_add] <;>
++        exact h_lie_shuffle _ _ _ _ _ _
++
++private theorem h_lie_scale (p : N) (F : R175Frame p) (k : K) (L : J) (u : H p) :
++    A p F g (Cliff.smulB k L) u = S p k (A p F g L u) := by
++    unfold r177SignedAction
++    rw [← h_lie_embed_scale]
++    apply congrArg (E p F)
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,Cliff.smulB,Cliff.smulV4,left_distrib,mul_assoc,mul_neg]
++
++structure HLieLinear (p : N) (T : R165Endo p) : Prop where
++    add : ∀ u v, T (P p u v) = P p (T u) (T v)
++    scale : ∀ k u, T (S p k u) = S p k (T u)
++
++def HLieCommutes (p : N) (F : R175Frame p) (T : R165Endo p) (L : J) : Prop :=
++    ∀ u, T (A p F g L u) = A p F g L (T u)
++
++private theorem h_lie_linear_difference (p : N) (T : R165Endo p) (ht : HLieLinear p T) (u v : H p) :
++    T (D p u v) = D p (T u) (T v) := by
++    unfold omegaHaarCompletion_difference
++    rw [ht.add,← r177Scale_negOne,ht.scale,r177Scale_negOne]
++
++theorem h_lie_commutes_generated (p : N) (F : R175Frame p) (T : R165Endo p) (ht : HLieLinear p T)
++    (L M : J) (hg : ∀ Y, r177Generated g L M Y) (hl : HLieCommutes p F T L)
++    (hm : HLieCommutes p F T M) : ∀ Y, HLieCommutes p F T Y := by
++    intro Y
++    apply hg Y (HLieCommutes p F T) _ hl hm
++    constructor
++    · intro X Y hx hy u
++      rw [h_lie_add,h_lie_add,ht.add,hx u,hy u]
++    · intro k X hx u
++      rw [h_lie_scale,h_lie_scale,ht.scale,hx u]
++    · intro X hx u
++      have hh : Cliff.negB X = Cliff.smulB (-𝟙) X := by
++          apply Cliff.biv_ext <;> simp only [Cliff.negB,Cliff.smulB,neg_mul,one_mul]
++      rw [hh,h_lie_scale,h_lie_scale,ht.scale,hx u]
++    · intro X Y hx hy u
++      rw [r177SignedAction_bracket,r177SignedAction_bracket]
++      unfold omegaHaarOperatorBracket
++      rw [h_lie_linear_difference p T ht,hx _,hy u,hy _,hx u]
++
++private theorem h_lie_axis_projector (p : N) (F : R175Frame p) (u : H p) :
++    A p F g r175E12 (A p F g r175E12 (A p F g r175E13 (A p F g r175E13 u))) =
++        S p (C p F u).y1 (E p F e) := by
++    unfold r177SignedAction
++    rw [r175Coords_embed,r175Coords_embed,r175Coords_embed,← h_lie_embed_scale]
++    apply congrArg (E p F)
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,r175E12,r175E13,r177LorentzSigns,Cliff.smulV4,
++        mul_neg,neg_mul,mul_one,one_mul,zero_mul,mul_zero,neg_zero,add_zero,zero_add,neg_neg]
++
++private theorem h_lie_axis (p : N) (F : R175Frame p) (T : R165Endo p)
++    (hc : ∀ Y, HLieCommutes p F T Y) :
++    T (E p F e) = S p (C p F (T (E p F e))).y1 (E p F e) := by
++    have hh := congrArg T (h_lie_axis_projector p F (E p F e))
++    rw [hc _ _,hc _ _,hc _ _,hc _ _,h_lie_axis_projector,r175Coords_embed] at hh
++    change _ = T (S p 𝟙 (E p F e)) at hh
++    rw [omegaHaarCompletion_scale_one] at hh
++    exact hh.symm
++
++private def hLieSpatial (x : V) : J := ⟨-x.y2,-x.y3,𝟘,-x.y4,𝟘,𝟘⟩
++
++private theorem h_lie_spatial (p : N) (F : R175Frame p) (k : K) (x : V) :
++    P p (S p x.y1 (S p k (E p F e))) (A p F g (hLieSpatial x) (S p k (E p F e))) =
++        S p k (E p F x) := by
++    unfold r177SignedAction
++    rw [← h_lie_embed_scale,r175Coords_embed,← h_lie_embed_scale,← h_lie_embed_add,← h_lie_embed_scale]
++    apply congrArg (E p F)
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,hLieSpatial,Cliff.addV4,Cliff.smulV4,r177LorentzSigns,
++        mul_one,neg_mul,mul_zero,zero_mul,neg_zero,neg_neg,add_zero,zero_add]
++    all_goals exact mul_comm _ _
++
++theorem h_lie_commutant_scalar (p : N) (F : R175Frame p) (T : R165Endo p)
++    (ht : HLieLinear p T) (L M : J) (hg : ∀ Y, r177Generated g L M Y)
++    (hl : HLieCommutes p F T L) (hm : HLieCommutes p F T M) :
++    ∃ k : K, ∀ x : V, T (E p F x) = S p k (E p F x) := by
++    have hc := h_lie_commutes_generated p F T ht L M hg hl hm
++    have ha := h_lie_axis p F T hc
++    let k := (C p F (T (E p F e))).y1
++    refine ⟨k,fun x => ?_⟩
++    have hx := h_lie_spatial p F 𝟙 x
++    rw [omegaHaarCompletion_scale_one,omegaHaarCompletion_scale_one] at hx
++    rw [← congrArg T hx,ht.add,ht.scale,hc _ _,ha]
++    exact h_lie_spatial p F k x
++
++private theorem h_lie_vector_detect (x y : V)
++    (h2 : W r175E12 x = W r175E12 y) (h4 : W r175E34 x = W r175E34 y) : x = y := by
++    have hh2 := congrArg (W r175E12) h2
++    have hh4 := congrArg (W r175E34) h4
++    have h1 := congrArg Cliff.V4.y1 hh2
++    have h2' := congrArg Cliff.V4.y2 hh2
++    have h3 := congrArg Cliff.V4.y3 hh4
++    have h4' := congrArg Cliff.V4.y4 hh4
++    simp only [Cliff.actG,r175E12,r175E34,mul_neg,neg_mul,one_mul,mul_one,zero_mul,neg_zero,
++        neg_neg,add_zero,zero_add] at h1 h2' h3 h4'
++    apply Cliff.v4_ext
++    · exact h1
++    · exact h2'
++    · exact neg_neg x.y3 ▸ neg_neg y.y3 ▸ congrArg Neg.neg h3
++    · exact neg_neg x.y4 ▸ neg_neg y.y4 ▸ congrArg Neg.neg h4'
++
++private theorem h_lie_vector_scale (Y : J) (k : K) (x : V) :
++    W Y (Cliff.smulV4 k x) = Cliff.smulV4 k (W Y x) := by
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,Cliff.smulV4,left_distrib,mul_neg,
++        mul_left_comm _ k]
++
++theorem h_lie_commutant_iff (p : N) (F : R175Frame p) (T : R165Endo p)
++    (ht : HLieLinear p T) (L M : J) (hg : ∀ Y, r177Generated g L M Y) :
++    HLieCommutes p F T L ∧ HLieCommutes p F T M ↔
++    ∃ k : K, (∀ x : V, T (E p F x) = S p k (E p F x)) ∧
++        ∀ u, C p F (T u) = Cliff.smulV4 k (C p F u) := by
++    constructor
++    · rintro ⟨hl,hm⟩
++      obtain ⟨k,hk⟩ := h_lie_commutant_scalar p F T ht L M hg hl hm
++      refine ⟨k,hk,?_⟩
++      intro u
++      have hh (Y : J) : W Y (C p F (T u)) = W Y (Cliff.smulV4 k (C p F u)) := by
++          apply r175Embed_injective p F
++          rw [h_lie_vector_scale,h_lie_embed_scale,← hk]
++          exact (h_lie_commutes_generated p F T ht L M hg hl hm Y u).symm
++      exact h_lie_vector_detect _ _ (hh r175E12) (hh r175E34)
++    · rintro ⟨k,hk,hc⟩
++      have hh (Y : J) : HLieCommutes p F T Y := by
++          intro u
++          change T (E p F (W Y (C p F u))) = E p F (W Y (C p F (T u)))
++          rw [hc,h_lie_vector_scale,h_lie_embed_scale,hk]
++      exact ⟨hh L,hh M⟩
++
++private theorem h_lie_axis_unit (p : N) (F : R175Frame p) : B p (E p F e) (E p F e) = 𝟙 := by
++    rw [r175Embed_dot,r175Coords_embed]
++    simp only [r175Dot,one_mul,zero_mul,add_zero]
++
++theorem h_lie_skew_commutant (p : N) (F : R175Frame p) (T : R165Endo p)
++    (ht : OmegaHaarSkewOperator p T) (L M : J) (hg : ∀ Y, r177Generated g L M Y)
++    (hl : HLieCommutes p F T L) (hm : HLieCommutes p F T M) :
++    (∀ x : V, T (E p F x) = Z p) ∧ (∀ u, C p F (T u) = O) := by
++    have ht' : HLieLinear p T := ⟨omegaHaarSkewOperator_add p T ht,
++        fun k u => omegaHaarSkewOperator_scale p T ht u k⟩
++    obtain ⟨k,hk,hc⟩ := (h_lie_commutant_iff p F T ht' L M hg).mp ⟨hl,hm⟩
++    have hh := ht (E p F e) (E p F e)
++    rw [hk,omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        h_lie_axis_unit,mul_one] at hh
++    have hz := h_lie_zero_of_eq_neg _ hh
++    constructor
++    · intro x
++      rw [hk,hz,omegaHaarCompletion_scale_zero]
++    · intro u
++      rw [hc,hz]
++      apply Cliff.v4_ext <;> simp only [Cliff.smulV4,zero_mul]
++
++def hLieHistory (p : N) (w : List (OmegaHaarAnchorIndex × OmegaHaarAnchorIndex)) : R165Endo p :=
++    r181ResponseEval p (r186HistoryExpr w)
++
++theorem h_lie_history_commutant (p : N) (F : R175Frame p) (L M : J)
++    (hg : ∀ Y, r177Generated g L M Y) (w : List (OmegaHaarAnchorIndex × OmegaHaarAnchorIndex))
++    (hl : HLieCommutes p F (hLieHistory p w) L) (hm : HLieCommutes p F (hLieHistory p w) M) :
++    ∃ k : K, k * k = 𝟙 ∧ (∀ x : V, hLieHistory p w (E p F x) = S p k (E p F x)) ∧
++        (∀ x : V, hLieHistory p w (hLieHistory p w (E p F x)) = E p F x) ∧
++        ∀ u, C p F (hLieHistory p w u) = Cliff.smulV4 k (C p F u) := by
++    have ht : HLieLinear p (hLieHistory p w) :=
++        ⟨r181ResponseEval_add p _,r181ResponseEval_scale p _⟩
++    obtain ⟨k,hk,hc⟩ := (h_lie_commutant_iff p F _ ht L M hg).mp ⟨hl,hm⟩
++    have hh : B p (hLieHistory p w (E p F e)) (hLieHistory p w (E p F e)) =
++        B p (E p F e) (E p F e) := r186History_pair p w _ _
++    rw [hk,omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        h_lie_axis_unit,mul_one] at hh
++    refine ⟨k,hh,hk,?_,hc⟩
++    intro x
++    rw [hk,ht.scale,hk,omegaHaarCompletion_scale_mul,hh,omegaHaarCompletion_scale_one]
++
++private theorem h_lie_embed_zero (p : N) (F : R175Frame p) : E p F O = Z p := by
++    apply omegaHaarCompletion_pair_ext p
++    intro u
++    rw [r175Embed_dot,omegaHaarCompletion_pair_zero_right]
++    simp only [r175Dot,zero_mul,add_zero]
++
++private theorem h_lie_zero_coords (p : N) (F : R175Frame p) (L : J) (u : H p)
++    (hu : C p F u = O) : A p F g L u = Z p := by
++    unfold r177SignedAction
++    rw [hu,← h_lie_embed_zero p F]
++    apply congrArg (E p F)
++    apply Cliff.v4_ext <;> simp only [Cliff.actG,mul_zero,neg_zero,add_zero]
++
++theorem h_lie_joint_kernel (p : N) (F : R175Frame p) (L M : J) (hg : ∀ Y, r177Generated g L M Y)
++    (u : H p) : A p F g L u = Z p ∧ A p F g M u = Z p ↔ C p F u = O := by
++    constructor
++    · rintro ⟨hl,hm⟩
++      have hh (Y : J) : A p F g Y u = Z p := by
++          apply hg Y (fun X => A p F g X u = Z p) _ hl hm
++          constructor
++          · intro X Y hx hy
++            rw [h_lie_add,hx,hy,omegaHaarCompletion_add_zero]
++          · intro k X hx
++            rw [h_lie_scale,hx,omegaHaarCompletion_scale_zeroVector]
++          · intro X hx
++            have he : Cliff.negB X = Cliff.smulB (-𝟙) X := by
++                apply Cliff.biv_ext <;> simp only [Cliff.negB,Cliff.smulB,neg_mul,one_mul]
++            rw [he,h_lie_scale,hx,omegaHaarCompletion_scale_zeroVector]
++          · intro X Y hx hy
++            have hz : C p F (Z p) = O := by
++                rw [← h_lie_embed_zero p F,r175Coords_embed]
++            rw [r177SignedAction_bracket]
++            unfold omegaHaarOperatorBracket
++            rw [hx,hy,h_lie_zero_coords p F _ _ hz,h_lie_zero_coords p F _ _ hz]
++            exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++      have he (Y : J) : W Y (C p F u) = W Y O := by
++          apply r175Embed_injective p F
++          have hz := h_lie_zero_coords p F Y (E p F O) (r175Coords_embed p F O)
++          unfold r177SignedAction at hz
++          rw [r175Coords_embed] at hz
++          exact (hh Y).trans hz.symm
++      exact h_lie_vector_detect _ _ (he _) (he _)
++    · intro h
++      exact ⟨h_lie_zero_coords _ _ _ _ h,h_lie_zero_coords _ _ _ _ h⟩
++
++theorem h_lie_marked_boost (p : N) (F : R175Frame p) :
++    ¬ OmegaHaarSkewOperator p (A p F g (r177SignBiv g r175E12)) := by
++    intro h
++    have hh := ((h_lie_energy_skew_iff _ _ _).mp h).1
++    rw [r177Lorentz_signFirst] at hh
++    change -(𝟙 : K) = 𝟘 at hh
++    apply h_lie_neq_one
++    rw [← neg_neg (𝟙 : K),hh,neg_zero]
++
++def HLieMarked (p v : N) (i j : TreeN) (cs ds es : List TreeN) (F : R175Frame p) (M : J) : Prop :=
++    let w := omegaStep TreeN.zero v i
++    let twist := r165ProjectorReflection p (r164MarkedShellProjector p v cs)
++    let u := r165ShellMode p v i cs
++    let y := r164MarkedShellProjector p w ds (r163EdgeUnit p (v,i))
++    let z := r165ShellMode p w j ds
++    let X := r168Residual p u y (𝟙 + -r164MarkedShellReciprocal cs)
++    let Y := r168Residual p (r164MarkedShellProjector p (omegaStep TreeN.zero w j) es
++        (r163EdgeUnit p (w,j))) z (𝟙 + -r164MarkedShellReciprocal es)
++    ∃ r s t : K,
++        (∀ a, A p F g (r177SignBiv g r175E12) a = twist (r175SimpleAction p (S p r y) (S p s X) a)) ∧
++        (∀ a, A p F g M a = twist (r175SimpleAction p (S p r z) (omegaHaarCompletion_neg p (S p t Y)) a))
++
++theorem h_lie_marked_realization (p v : N) (i j : TreeN) (cs ds es : List TreeN)
++    (hc : NodupL cs) (hd : NodupL ds) (he : NodupL es) (hv : InL i cs) (hm : InL j ds)
++    (hb : TreeN.PathLT TreeN.zero (countL cs)) (hmid : TreeN.PathLT TreeN.zero (countL ds))
++    (hlast : TreeN.PathLT TreeN.zero (countL es)) (hmore : TreeN.PathLT TreeN.one (countL ds)) :
++    ∃ F : R175Frame p, ∃ M : J, HLieMarked p v i j cs ds es F M ∧
++        (∀ Y, r177Generated g (r177SignBiv g r175E12) M Y) ∧
++        ¬ OmegaHaarSkewOperator p (A p F g (r177SignBiv g r175E12)) := by
++    obtain ⟨r,s,t,F,j',k,l,n,u,v',hL,hM,hg⟩ := r177MarkedLeftLorentz_classification p v i j cs ds es
++        hc hd he hv hm hb hmid hlast hmore
++    exact ⟨F,_,⟨r,s,t,hL,hM⟩,hg,h_lie_marked_boost p F⟩
++
++theorem h_lie_marked_example (p v : N) :
++    ∃ F : R175Frame p, ∃ M : J,
++        HLieMarked p v TreeN.zero TreeN.zero [TreeN.zero] [TreeN.zero,TreeN.one] [TreeN.zero] F M ∧
++        (∀ Y, r177Generated g (r177SignBiv g r175E12) M Y) ∧
++        ¬ OmegaHaarSkewOperator p (A p F g (r177SignBiv g r175E12)) := by
++    have h : NodupL [TreeN.zero] := ⟨(fun h => nomatch h),trivial⟩
++    have hh : NodupL [TreeN.zero,TreeN.one] := by
++        refine ⟨?_,⟨(fun h => nomatch h),trivial⟩⟩
++        rintro (he|he)
++        · exact nomatch he
++        · exact nomatch he
++    exact h_lie_marked_realization p v _ _ _ _ _ h hh h (Or.inl rfl) (Or.inl rfl)
++        (TreeN.zero_lt_succ _) (TreeN.zero_lt_succ _) (TreeN.zero_lt_succ _)
++        (TreeN.lt_succ_self _)
++
++end LocalStar.Rootless

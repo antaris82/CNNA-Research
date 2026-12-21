@@ -1,0 +1,511 @@
+diff --git a/PHASE_III/Phase3_0243/CL140AttainCost.lean b/PHASE_III/Phase3_0243/CL140AttainCost.lean
+new file mode 100644
+index 00000000..381aa7d9
+--- /dev/null
++++ b/PHASE_III/Phase3_0243/CL140AttainCost.lean
+@@ -0,0 +1,126 @@
++import Phase3_0243.CL140NativeMemoryCost
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
++namespace CNNA.PaperFMemoryCost
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "K" => OmegaHaarAnchorIndex
++local notation "F" => TreeR QStar
++local notation "A" => omegaHaarCompletion_add
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Q" => omegaHaarCompletion_residual
++local notation "E" => omegaHaarCompletion_energy
++local notation "Z" => omegaHaarCompletion_zero
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++
++variable (p : N) (old target : K)
++
++theorem reverse_separation (hd : ∀ v, P p target (P p old v) = Z p) (x : H p) :
++    P p old (P p target x) = Z p := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [← omegaHaarCompletion_reminimize_selfAdjoint,← omegaHaarCompletion_reminimize_selfAdjoint,
++        hd,omegaHaarCompletion_pair_zero_left,omegaHaarCompletion_pair_zero_right]
++
++def correction (x : H p) (k t : F) :=
++    A p (S p (-k) (P p target x)) (S p t (Q p target x))
++
++theorem correction_old (hd : ∀ v, P p target (P p old v) = Z p)
++    (x : H p) (hx : P p old x = Z p) (k t : F) :
++    P p old (correction p target x k t) = Z p := by
++    have hu : P p old (Q p target x) = Z p := by
++        change P p old (D p x (P p target x)) = _
++        rw [omegaHaarCompletion_reminimize_difference,hx,reverse_separation p old target hd]
++        exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++    rw [correction,omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_scale,
++        omegaHaarCompletion_reminimize_scale,hu,reverse_separation p old target hd,
++        omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_scale_zeroVector,
++        omegaHaarCompletion_zero_add]
++
++theorem correction_target (x : H p) (k t : F) :
++    P p target (correction p target x k t) = S p (-k) (P p target x) := by
++    have hu : P p target (Q p target x) = Z p := by
++        change P p target (D p x (P p target x)) = _
++        rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_idem]
++        exact (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl
++    rw [correction,omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_scale,
++        omegaHaarCompletion_reminimize_scale,hu,omegaHaarCompletion_reminimize_idem,
++        omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_add_zero]
++
++theorem correction_perp (x : H p) (k t : F)
++    (ht : t * E p (Q p target x) = k * E p (P p target x)) :
++    B p x (correction p target x k t) = 𝟘 := by
++    have hu := omegaHaarCompletion_reminimize_residual_pair_zero p target x x
++    have hv := (omegaHaarCompletion_pair_comm p _ _).trans hu
++    have hp : B p x (P p target x) = E p (P p target x) := by
++        calc
++            _ = B p (A p (P p target x) (Q p target x)) (P p target x) :=
++                congrArg (fun z => B p z (P p target x)) (omegaHaarCompletion_residual_decompose p target x).symm
++            _ = _ := by rw [omegaHaarCompletion_pair_add_left,hv,add_zero,omegaHaarCompletion_pair_self]
++    have hq : B p x (Q p target x) = E p (Q p target x) := by
++        calc
++            _ = B p (A p (P p target x) (Q p target x)) (Q p target x) :=
++                congrArg (fun z => B p z (Q p target x)) (omegaHaarCompletion_residual_decompose p target x).symm
++            _ = _ := by rw [omegaHaarCompletion_pair_add_left,hu,zero_add,omegaHaarCompletion_pair_self]
++    rw [correction,omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_scale_right,hp,hq,ht,neg_mul,neg_add_cancel]
++
++theorem correction_energy (x : H p) (k t : F) :
++    E p (correction p target x k t) =
++        k*k*E p (P p target x) + t*t*E p (Q p target x) := by
++    have hu := omegaHaarCompletion_reminimize_residual_pair_zero p target x x
++    have hv := (omegaHaarCompletion_pair_comm p _ _).trans hu
++    rw [correction,← omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_add_left,
++        omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right]
++    simp only [omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        hu,hv,omegaHaarCompletion_pair_self,mul_zero,zero_add,add_zero,omegaHaarCompletion_energy_scale,neg_mul_neg]
++
++theorem correction_cost (b c k t : F) (ht : t*c = k*b) :
++    c * (k*k*b + t*t*c) = k*k*b*(b+c) := by
++    have h₂ : c*(t*t*c) = k*k*b*b := by
++        calc
++            _ = (t*c)*(t*c) := by rw [mul_mul_mul_comm t c t c,mul_comm c,mul_assoc (t*t)]
++            _ = _ := by rw [ht,mul_mul_mul_comm k b k b,mul_assoc (k*k)]
++    rw [left_distrib,h₂,mul_comm c,add_comm,left_distrib]
++
++theorem attain_cost (hd : ∀ v, P p target (P p old v) = Z p)
++    (x m : H p) (hx : P p old x = Z p) (hm : P p old m = m)
++    (hc : 𝟘 < E p (Q p target x)) (k : F) :
++    ∃ y, B p x y = 𝟘 ∧ P p old y = m ∧
++        P p target (A p x y) = S p (𝟙 + -k) (P p target x) ∧
++        E p (P p target (A p x y)) = (𝟙 + -k)*(𝟙 + -k)*E p (P p target x) ∧
++        E p (Q p target x)*E p (Q p old y) = k*k*E p (P p target x)*E p x := by
++    obtain ⟨i,hi⟩ := TreeR.exists_inv_of_apart (x := E p (Q p target x)) (Or.inr hc)
++    let t := k*E p (P p target x)*i
++    have ht : t * E p (Q p target x) = k * E p (P p target x) := by
++        rw [show t = _ from rfl,mul_assoc _ i,mul_comm i,hi,mul_one]
++    let z := correction p target x k t
++    let y := A p m z
++    have hxy : B p x y = 𝟘 := by
++        have hxm : B p x m = 𝟘 := by
++            rw [← hm,← omegaHaarCompletion_reminimize_selfAdjoint,hx,omegaHaarCompletion_pair_zero_left]
++        unfold y z
++        rw [omegaHaarCompletion_pair_add_right,hxm,zero_add,correction_perp p target x k t ht]
++    have hy : P p old y = m := by
++        unfold y z
++        rw [omegaHaarCompletion_reminimize_add,hm,correction_old p old target hd x hx,
++            omegaHaarCompletion_add_zero]
++    have hr : Q p old y = z := by
++        apply omegaHaarCompletion_pair_ext p
++        intro u
++        have hh := congrArg (B p u) (omegaHaarCompletion_residual_decompose p old y)
++        rw [omegaHaarCompletion_pair_add_right,hy] at hh
++        change B p u m + B p u (Q p old y) = B p u (A p m z) at hh
++        rw [omegaHaarCompletion_pair_add_right] at hh
++        exact add_left_cancel hh
++    have hp : P p target (A p x y) = S p (𝟙 + -k) (P p target x) := by
++        rw [unretained_part p old target hd,hr,omegaHaarCompletion_reminimize_add,
++            correction_target,omegaHaarCompletion_scale_add_scalar,omegaHaarCompletion_scale_one]
++    refine ⟨y,hxy,hy,hp,?_,?_⟩
++    · rw [hp,omegaHaarCompletion_energy_scale]
++    · rw [hr,correction_energy,correction_cost _ _ k t ht,omegaHaarCompletion_reminimize_pythagoras p target x]
++
++end CNNA.PaperFMemoryCost
+diff --git a/PHASE_III/Phase3_0243/CL140NativeMemoryCost.lean b/PHASE_III/Phase3_0243/CL140NativeMemoryCost.lean
+new file mode 100644
+index 00000000..8fe1bd4a
+--- /dev/null
++++ b/PHASE_III/Phase3_0243/CL140NativeMemoryCost.lean
+@@ -0,0 +1,185 @@
++import Phase3_0185.GenesisDRPReadyCapacity
++import Phase3_0185.GenesisDRPMetastability
++import Phase3_0201.FoilProtectedOverlap
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
++namespace CNNA.PaperFMemoryCost
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "K" => OmegaHaarAnchorIndex
++local notation "F" => TreeR QStar
++local notation "A" => omegaHaarCompletion_add
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Q" => omegaHaarCompletion_residual
++local notation "E" => omegaHaarCompletion_energy
++local notation "Z" => omegaHaarCompletion_zero
++local notation "C" => ffDRPRegisterCut
++local notation "W" => ffDRPProtectedRounds
++
++theorem unretained_part (p : N) (old target : K)
++    (hd : ∀ v, P p target (P p old v) = Z p) (x y : H p) :
++    P p target (A p x y) = P p target (A p x (Q p old y)) := by
++    have hu := congrArg (P p target) (omegaHaarCompletion_residual_decompose p old y)
++    rw [omegaHaarCompletion_reminimize_add,hd,omegaHaarCompletion_zero_add] at hu
++    rw [omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_add,hu]
++
++theorem retained_silent (p : N) (old target : K)
++    (hd : ∀ v, P p target (P p old v) = Z p) (x y : H p)
++    (hy : E p (P p old y) = E p y) :
++    P p target (A p x y) = P p target x := by
++    have he := omegaHaarCompletion_reminimize_pythagoras p old y
++    rw [hy] at he
++    have hz : E p (Q p old y) = 𝟘 := add_left_cancel (he.symm.trans (add_zero _).symm)
++    have hq : Q p old y = Z p := omegaHaarNamedEnergyCompletion_pinned_injective p
++        (((omegaHaarCompletion_energy_zero_iff p _).mp hz).trans (omegaHaarCompletion_zero_pinned p).symm)
++    rw [unretained_part p old target hd,hq,omegaHaarCompletion_add_zero]
++
++theorem leakage_orthogonal (p : N) (old : K) (x y : H p)
++    (ho : B p x y = 𝟘) (hx : P p old x = Z p) :
++    B p x (Q p old y) = 𝟘 := by
++    have he := congrArg (B p x) (omegaHaarCompletion_residual_decompose p old y)
++    rw [omegaHaarCompletion_pair_add_right,← omegaHaarCompletion_reminimize_selfAdjoint,
++      hx,omegaHaarCompletion_pair_zero_left,zero_add,ho] at he
++    exact he
++
++theorem full_cost (p : N) (old target : K)
++    (hd : ∀ v, P p target (P p old v) = Z p) (x y : H p)
++    (ho : B p x y = 𝟘) (hx : P p old x = Z p)
++    (hz : P p target (A p x y) = Z p) :
++    E p (P p target x) * E p x ≤ E p (Q p target x) * E p (Q p old y) := by
++    rw [unretained_part p old target hd] at hz
++    exact ff_drp_complete_depletion_energy p target x (Q p old y)
++      (leakage_orthogonal p old x y ho hx) hz
++
++theorem leakage_budget (p : N) (old : K) (y : H p) (ε : F)
++    (h : E p y ≤ E p (P p old y) + ε) :
++    E p (Q p old y) ≤ ε := by
++    rw [omegaHaarCompletion_reminimize_pythagoras p old y] at h
++    have he := TreeR.add_le_add_left (-(E p (P p old y))) h
++    rw [← add_assoc,neg_add_cancel,zero_add,← add_assoc,neg_add_cancel,zero_add] at he
++    exact he
++
++theorem partial_cost (p : N) (old target : K)
++    (hd : ∀ v, P p target (P p old v) = Z p) (x y : H p) (ε : F)
++    (h : E p y ≤ E p (P p old y) + ε) :
++    let b := E p (P p target x)
++    let w := E p (P p target (A p x y))
++    (w + -b) * (w + -b) ≤ ε * ((w+w)+(b+b)) := by
++    dsimp only
++    rw [unretained_part p old target hd]
++    have hi := ff_drp_trigger_delta_local_bound p target (fun z => z) (fun _ _ => rfl)
++        (fun z => TreeR.le_refl (E p z)) x (Q p old y)
++    let b := E p (P p target x)
++    let w := E p (P p target (A p x (Q p old y)))
++    have hn (z : H p) : 𝟘 ≤ E p z + E p z := by
++      have hh := TreeR.add_le_add (omegaHaarCompletion_energy_nonneg p z)
++          (omegaHaarCompletion_energy_nonneg p z)
++      rw [zero_add] at hh
++      exact hh
++    have hpos : 𝟘 ≤ (w+w)+(b+b) := by
++      have hh := TreeR.add_le_add (hn (P p target (A p x (Q p old y)))) (hn (P p target x))
++      rw [zero_add] at hh
++      exact hh
++    have ht := TreeR.mul_le_mul_of_nonneg_left hpos (leakage_budget p old y ε h)
++    rw [mul_comm _ ε,mul_comm _ (E p (Q p old y))] at ht
++    exact TreeR.le_trans hi ht
++
++theorem trajectory_cost (p : N) (old target : K)
++    (hd : ∀ v, P p target (P p old v) = Z p) (x y : H p) (T : H p → H p)
++    (ha : ∀ u v, T (A p u v) = A p (T u) (T v))
++    (hi : ∀ u v, B p (T u) (T v) = B p u v)
++    (ho : B p x y = 𝟘) (hx : P p old (T x) = Z p)
++    (ε : F) (h : E p y ≤ E p (P p old (T y)) + ε)
++    (hz : P p target (T (A p x y)) = Z p) :
++    E p (P p target (T x)) * E p x ≤ E p (Q p target (T x)) * ε := by
++    have hu (z : H p) : E p (T z) = E p z := by
++      rw [← omegaHaarCompletion_pair_self,hi,omegaHaarCompletion_pair_self]
++    rw [ha] at hz
++    have hf := full_cost p old target hd (T x) (T y) ((hi x y).trans ho) hx hz
++    rw [hu x] at hf
++    exact TreeR.le_trans hf (TreeR.mul_le_mul_of_nonneg_left (omegaHaarCompletion_energy_nonneg p _)
++      (leakage_budget p old (T y) ε (by rw [hu y]; exact h)))
++
++theorem register_lock (p : N) (g : FFLateralSite) (x y : H p)
++    (T : H p → H p) (ha : ∀ u v, T (A p u v) = A p (T u) (T v))
++    (hi : ∀ u, E p (T u) = E p u)
++    (hy : E p (P p (C g true) (T y)) = E p y) :
++    P p (C g false) (T (A p x y)) = P p (C g false) (T x) := by
++    rw [ha]
++    exact retained_silent p _ _ (ff_foil_record_cross_cuts p g) _ _ (hy.trans (hi y).symm)
++
++theorem register_budget (p : N) (g : FFLateralSite) (x y : H p)
++    (T : H p → H p) (ha : ∀ u v, T (A p u v) = A p (T u) (T v))
++    (hi : ∀ u, E p (T u) = E p u)
++    (ε : F) (hy : E p y ≤ E p (P p (C g true) (T y)) + ε) :
++    let b := E p (P p (C g false) (T x))
++    let w := E p (P p (C g false) (T (A p x y)))
++    (w + -b) * (w + -b) ≤ ε * ((w+w)+(b+b)) := by
++    rw [ha]
++    exact partial_cost p _ _ (ff_foil_record_cross_cuts p g) (T x) (T y) ε
++      (by rw [hi]; exact hy)
++
++theorem autonomous_lock (p : N) (g : FFLateralSite) (hg : g.arity = o)
++    (f n j : TreeN) (d : F) (x : H p) :
++    let y := ffDRPStored p g 𝟘 d (s (s j))
++    P p (C g false) (W p g f (A p x y) n) = P p (C g false) (W p g f x n) := by
++    let y := ffDRPStored p g 𝟘 d (s (s j))
++    have hr : ∃ k, W p g f y n = ffDRPStored p g 𝟘 d (s (s k)) := by
++      induction n with
++      | nil => exact ⟨j,rfl⟩
++      | cons r n ih =>
++          cases r
++          obtain ⟨k,hk⟩ := ih
++          refine ⟨s (s k),?_⟩
++          rw [show W p g f _ (UnitChild.only :: n) = _ from ff_drp_protected_rounds_succ p g f _ n,
++            hk,ff_drp_protected_retains p g hg]
++    have hl : P p (C g true) (W p g f y n) = W p g f y n := by
++      obtain ⟨k,hk⟩ := hr
++      rw [hk,(ff_drp_fixed_register_reads p g _ _ _).2,ffDRPStored,omegaHaarCompletion_scale_zero,
++        omegaHaarCompletion_zero_add]
++    exact register_lock p g x y (fun z => W p g f z n)
++      (fun a b => ff_drp_protected_rounds_add p g f a b n)
++      (fun a => ff_drp_protected_rounds_energy p g hg f a n)
++      ((congrArg (E p) hl).trans (ff_drp_protected_rounds_energy p g hg f y n))
++
++theorem miss_cost (w b t ε : F) (he : 𝟘 ≤ ε)
++    (hh : (w + -b) * (w + -b) ≤ ε * ((w+w)+(b+b)))
++    (hw : w ≤ t) (ht : t ≤ b) :
++    (b + -t) * (b + -t) ≤ ε * ((t+t)+(b+b)) := by
++    have hu := TreeR.add_le_add_right (-t) ht
++    rw [add_neg_cancel] at hu
++    have hc := TreeR.add_le_add_left (-w) hw
++    rw [neg_add_cancel] at hc
++    have hd := TreeR.add_le_add_right (b + -t) hc
++    rw [zero_add,add_assoc (-w) t,add_comm b (-t),← add_assoc t,add_neg_cancel,zero_add,
++      add_comm (-w) b,add_comm (-t) b] at hd
++    have h₁ := TreeR.mul_le_mul_of_nonneg_left hu hd
++    have h₂ := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_trans hu hd) hd
++    rw [mul_comm (b + -w) (b + -t)] at h₂
++    have hm : b + -w = -(w + -b) := by rw [neg_add,neg_neg,add_comm]
++    have hs := TreeR.le_trans h₁ h₂
++    rw [hm,neg_mul_neg] at hs
++    exact TreeR.le_trans (TreeR.le_trans hs hh)
++      (TreeR.mul_le_mul_of_nonneg_left he
++        (TreeR.add_le_add_right (b+b) (TreeR.add_le_add hw hw)))
++
++theorem register_threshold_survives (p : N) (g : FFLateralSite) (x y : H p)
++    (T : H p → H p) (ha : ∀ u v, T (A p u v) = A p (T u) (T v))
++    (hi : ∀ u, E p (T u) = E p u)
++    (ε t : F) (hy : E p y ≤ E p (P p (C g true) (T y)) + ε) :
++    let b := E p (P p (C g false) (T x))
++    t ≤ b → ε * ((t+t)+(b+b)) < (b + -t) * (b + -t) →
++    t ≤ E p (P p (C g false) (T (A p x y))) := by
++    intro b ht hl
++    have he := TreeR.le_trans (omegaHaarCompletion_energy_nonneg p _)
++      (leakage_budget p (C g true) (T y) ε (by rw [hi]; exact hy))
++    apply TreeR.le_of_not_lt
++    intro hw
++    exact TreeR.not_lt_of_le (miss_cost _ b t ε he (register_budget p g x y T ha hi ε hy)
++      (TreeR.le_of_lt hw) ht) hl
++
++end CNNA.PaperFMemoryCost
+diff --git a/PHASE_III/Phase3_0243/CL140PriceTest.lean b/PHASE_III/Phase3_0243/CL140PriceTest.lean
+new file mode 100644
+index 00000000..473a8c14
+--- /dev/null
++++ b/PHASE_III/Phase3_0243/CL140PriceTest.lean
+@@ -0,0 +1,76 @@
++import Phase3_0243.CL140SharpCost
++import Phase3_0243.CL140AttainCost
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
++namespace CNNA.PaperFMemoryCost
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "K" => OmegaHaarAnchorIndex
++local notation "F" => TreeR QStar
++local notation "A" => omegaHaarCompletion_add
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Q" => omegaHaarCompletion_residual
++local notation "E" => omegaHaarCompletion_energy
++local notation "Z" => omegaHaarCompletion_zero
++local notation "S" => omegaHaarCompletion_scale
++
++variable (p : N) (old target : K)
++
++def CanReduce (x m : H p) (k ε : F) : Prop :=
++    ∃ y, B p x y = 𝟘 ∧ P p old y = m ∧ E p y ≤ E p m + ε ∧
++        E p (P p target (A p x y)) ≤ (𝟙 + -k)*(𝟙 + -k)*E p (P p target x)
++
++theorem necessary (hd : ∀ v, P p target (P p old v) = Z p)
++    (x m : H p) (hx : P p old x = Z p) (k ε : F) (hk : 𝟘 ≤ k) (hm : k ≤ 𝟙)
++    (he : CanReduce p old target x m k ε) :
++    k*k*E p (P p target x)*E p x ≤ E p (Q p target x)*ε := by
++    obtain ⟨y,ho,hr,hy,hw⟩ := he
++    rw [← hr] at hy
++    exact TreeR.le_trans (sharp_loss p old target hd x y k hk hm ho hx hw)
++        (TreeR.mul_le_mul_of_nonneg_left (omegaHaarCompletion_energy_nonneg p _)
++            (leakage_budget p old y ε hy))
++
++theorem budget_iff (hd : ∀ v, P p target (P p old v) = Z p)
++    (x m : H p) (hx : P p old x = Z p) (hr : P p old m = m)
++    (hc : 𝟘 < E p (Q p target x)) (k ε : F) (hk : 𝟘 ≤ k) (hm : k ≤ 𝟙) :
++    CanReduce p old target x m k ε ↔
++        k*k*E p (P p target x)*E p x ≤ E p (Q p target x)*ε := by
++    refine ⟨necessary p old target hd x m hx k ε hk hm,?_⟩
++    intro he
++    obtain ⟨y,ho,hq,_,hw,hy⟩ := attain_cost p old target hd x m hx hr hc k
++    refine ⟨y,ho,hq,?_,?_⟩
++    · rw [omegaHaarCompletion_reminimize_pythagoras p old y,hq]
++      apply TreeR.add_le_add_left
++      apply TreeR.le_of_not_lt
++      intro h
++      rw [← hy] at he
++      exact TreeR.not_lt_of_le he (TreeR.mul_lt_mul_of_pos_left hc h)
++    · rw [hw]; exact TreeR.le_refl _
++
++theorem no_outside (hd : ∀ v, P p target (P p old v) = Z p)
++    (x m : H p) (hx : P p old x = Z p) (hb : 𝟘 < E p (P p target x))
++    (hc : E p (Q p target x) = 𝟘) (k ε : F) (hk : 𝟘 < k) (hm : k ≤ 𝟙) :
++    ¬ CanReduce p old target x m k ε := by
++    intro h
++    have e := necessary p old target hd x m hx k ε (TreeR.le_of_lt hk) hm h
++    rw [omegaHaarCompletion_reminimize_pythagoras p target x,hc,add_zero,zero_mul] at e
++    exact TreeR.not_lt_of_le e (TreeR.mul_pos (TreeR.mul_pos (TreeR.mul_pos hk hk) hb) hb)
++
++theorem transported_bound (hd : ∀ v, P p target (P p old v) = Z p)
++    (T : H p → H p) (ha : ∀ u v, T (A p u v) = A p (T u) (T v))
++    (hi : ∀ u v, B p (T u) (T v) = B p u v)
++    (x y : H p) (hx : P p old (T x) = Z p) (ho : B p x y = 𝟘)
++    (k ε : F) (hk : 𝟘 ≤ k) (hm : k ≤ 𝟙)
++    (hy : E p y ≤ E p (P p old (T y)) + ε)
++    (hw : E p (P p target (T (A p x y))) ≤ (𝟙 + -k)*(𝟙 + -k)*E p (P p target (T x))) :
++    k*k*E p (P p target (T x))*E p x ≤ E p (Q p target (T x))*ε := by
++    have h (z : H p) : E p (T z) = E p z := by
++        rw [← omegaHaarCompletion_pair_self,hi,omegaHaarCompletion_pair_self]
++    rw [ha] at hw
++    rw [← h y] at hy
++    rw [← h x]
++    exact necessary p old target hd (T x) _ hx k ε hk hm ⟨T y,(hi x y).trans ho,rfl,hy,hw⟩
++
++end CNNA.PaperFMemoryCost
+diff --git a/PHASE_III/Phase3_0243/CL140SharpCost.lean b/PHASE_III/Phase3_0243/CL140SharpCost.lean
+new file mode 100644
+index 00000000..30f65bb1
+--- /dev/null
++++ b/PHASE_III/Phase3_0243/CL140SharpCost.lean
+@@ -0,0 +1,100 @@
++import Phase3_0243.CL140NativeMemoryCost
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
++namespace CNNA.PaperFMemoryCost
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "K" => OmegaHaarAnchorIndex
++local notation "F" => TreeR QStar
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Q" => omegaHaarCompletion_residual
++local notation "E" => omegaHaarCompletion_energy
++local notation "Z" => omegaHaarCompletion_zero
++
++private theorem product_nonneg {a b : F} (ha : 𝟘 ≤ a) (hb : 𝟘 ≤ b) : 𝟘 ≤ a*b := by
++    have e := TreeR.mul_le_mul_of_nonneg_left ha hb
++    rw [mul_zero] at e
++    exact e
++
++private theorem square_increasing {a b : F} (ha : 𝟘 ≤ a) (hab : a ≤ b) : a*a ≤ b*b := by
++    have u := TreeR.mul_le_mul_of_nonneg_left ha hab
++    rw [mul_comm a b] at u
++    exact TreeR.le_trans u (TreeR.mul_le_mul_of_nonneg_left (TreeR.le_trans ha hab) hab)
++
++variable (p : N)
++
++theorem required_pair (u v : H p) (k : F) (hk : k ≤ 𝟙)
++    (hw : E p (A p u v) ≤ (𝟙 + -k)*(𝟙 + -k)*E p u) :
++    k * E p u ≤ -(B p u v) := by
++    have hn := TreeR.add_le_add_right (-k) hk
++    rw [add_neg_cancel] at hn
++    have e := r61C_haarPair_cauchySchwarz p u (A p u v)
++    rw [omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self] at e
++    have f := TreeR.le_trans e (TreeR.mul_le_mul_of_nonneg_left (omegaHaarCompletion_energy_nonneg p u) hw)
++    rw [mul_comm (E p u),mul_assoc,mul_assoc] at f
++    have g : (𝟙 + -k)*E p u*((𝟙 + -k)*E p u) =
++            (𝟙 + -k)*((𝟙 + -k)*(E p u*E p u)) := by rw [mul_mul_mul_comm,mul_assoc]
++    rw [← g] at f
++    have s := r67C_le_of_sq_le _ _ (product_nonneg hn (omegaHaarCompletion_energy_nonneg p u)) f
++    rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_self,right_distrib,
++        one_mul,neg_mul] at s
++    have t := TreeR.add_le_add_left (-(E p u)) s
++    rw [← add_assoc,neg_add_cancel,zero_add,← add_assoc,neg_add_cancel,zero_add] at t
++    rw [TreeR.le_def] at t ⊢
++    rw [add_comm]
++    exact t
++
++theorem required_edit (u v : H p) (k : F) (hk : 𝟘 ≤ k)
++    (h : k*E p u ≤ -(B p u v)) : k*k*E p u ≤ E p v := by
++    have e := omegaHaarCompletion_energy_nonneg p (A p (S p k u) v)
++    rw [← omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_add_left,
++        omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_comm p v (S p k u),
++        omegaHaarCompletion_pair_self,omegaHaarCompletion_energy_scale,
++        omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_self] at e
++    have h₁ := TreeR.mul_le_mul_of_nonneg_left hk h
++    rw [← mul_assoc,mul_neg] at h₁
++    have h₂ := TreeR.add_le_add_right (k * B p u v) h₁
++    rw [neg_add_cancel] at h₂
++    have h₃ := TreeR.le_trans e (TreeR.add_le_add_right (k * B p u v + E p v) h₂)
++    rw [zero_add] at h₃
++    have h₄ := TreeR.add_le_add_left (-(k * B p u v)) h₃
++    rw [add_zero,← add_assoc,neg_add_cancel,zero_add] at h₄
++    exact TreeR.le_trans h₁ h₄
++
++theorem sharp_projection (t : K) (x z : H p) (k : F) (hk : 𝟘 ≤ k) (hm : k ≤ 𝟙)
++    (ho : B p x z = 𝟘)
++    (hw : E p (P p t (A p x z)) ≤ (𝟙 + -k)*(𝟙 + -k)*E p (P p t x)) :
++    k*k*E p (P p t x)*E p x ≤ E p (Q p t x)*E p z := by
++    rw [omegaHaarCompletion_reminimize_add] at hw
++    have hp := required_pair p _ _ k hm hw
++    have hv := required_edit p _ _ k hk hp
++    have he := ff_drp_reservoir_orthogonal_cross_balance p t x z ho
++    have eq := congrArg (fun w => -(B p (P p t x) (P p t z)) + w) he
++    rw [← add_assoc,neg_add_cancel,zero_add,add_zero] at eq
++    rw [← eq] at hp
++    have hs := square_increasing (product_nonneg hk (omegaHaarCompletion_energy_nonneg p _)) hp
++    have cs := r61C_haarPair_cauchySchwarz p (Q p t x) (Q p t z)
++    rw [omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self] at cs
++    have hq := TreeR.le_trans hs cs
++    rw [mul_mul_mul_comm,← mul_assoc] at hq
++    have hu := TreeR.mul_le_mul_of_nonneg_left (omegaHaarCompletion_energy_nonneg p (Q p t x)) hv
++    rw [mul_comm (E p (Q p t x)) (k*k*_)] at hu
++    rw [omegaHaarCompletion_reminimize_pythagoras p t x,
++        omegaHaarCompletion_reminimize_pythagoras p t z,left_distrib,left_distrib,
++        add_comm (E p (Q p t x) * E p (P p t z))]
++    exact TreeR.add_le_add hq hu
++
++theorem sharp_loss (old target : K) (hd : ∀ v, P p target (P p old v) = Z p)
++    (x y : H p) (k : F) (hk : 𝟘 ≤ k) (hm : k ≤ 𝟙)
++    (ho : B p x y = 𝟘) (hx : P p old x = Z p)
++    (hw : E p (P p target (A p x y)) ≤ (𝟙 + -k)*(𝟙 + -k)*E p (P p target x)) :
++    k*k*E p (P p target x)*E p x ≤ E p (Q p target x)*E p (Q p old y) := by
++    rw [unretained_part p old target hd] at hw
++    exact sharp_projection p target x _ k hk hm (leakage_orthogonal p old x y ho hx) hw
++
++end CNNA.PaperFMemoryCost

@@ -1,0 +1,1037 @@
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fChargeTurn.lean b/PHASE_III/Phase3_0249/CR89f8fc4fChargeTurn.lean
+new file mode 100644
+index 00000000..92428811
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fChargeTurn.lean
+@@ -0,0 +1,143 @@
++import Phase3_0186.GenesisDRPBankNoDrain
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.ChargeTurn
++open LocalStar.PolyId
++
++local notation "R" => TreeR QStar
++
++def Law (r a b : R) : Prop :=
++    (𝟙+r*r)*a = 𝟙 + -(r*r) ∧ (𝟙+r*r)*b = r+r
++
++theorem denom_pos (r : R) : 𝟘 < 𝟙+r*r := by
++    have h := TreeR.add_le_add_left (𝟙 : R) (omegaReal_square_nonneg r)
++    rw [add_zero] at h
++    exact TreeR.lt_of_lt_of_le TreeR.zero_lt_one h
++
++theorem cancel_pos {d a b : R} (hd : 𝟘 < d) (he : d*a = d*b) : a = b := by
++    obtain ⟨i,hi⟩ := TreeR.exists_inv_of_apart (x := d) (Or.inr hd)
++    have h := congrArg (fun x => i*x) he
++    change i*(d*a) = i*(d*b) at h
++    rw [← mul_assoc,← mul_assoc,mul_comm i d,hi,one_mul,one_mul] at h
++    exact h
++
++theorem exists_turn (r : R) : ∃ a b, Law r a b := by
++    obtain ⟨i,hi⟩ := TreeR.exists_inv_of_apart (x := 𝟙+r*r) (Or.inr (denom_pos r))
++    refine ⟨i*(𝟙 + -(r*r)),i*(r+r),?_,?_⟩
++    · rw [← mul_assoc,hi,one_mul]
++    · rw [← mul_assoc,hi,one_mul]
++
++theorem unique {r a b u v : R} (h : Law r a b) (k : Law r u v) : a = u ∧ b = v :=
++    ⟨cancel_pos (denom_pos r) (h.1.trans k.1.symm),cancel_pos (denom_pos r) (h.2.trans k.2.symm)⟩
++
++private def x := PE.var TreeN.zero
++
++private theorem circle :
++    polyCheck ((PE.one + -(x*x))*(PE.one + -(x*x)) + (x+x)*(x+x))
++        ((PE.one + x*x)*(PE.one + x*x)) = true := by decide +kernel
++
++theorem norm {r a b : R} (h : Law r a b) : a*a+b*b = 𝟙 := by
++    apply cancel_pos (TreeR.mul_pos (denom_pos r) (denom_pos r))
++    rw [left_distrib,mul_mul_mul_comm,mul_mul_mul_comm (𝟙+r*r) (𝟙+r*r) b b,h.1,h.2,mul_one]
++    exact polyCheck_sound (ρ := lookup [r]) circle
++
++theorem idle : Law 𝟘 𝟙 𝟘 := by
++    unfold Law
++    rw [mul_one,mul_zero,mul_zero,neg_zero,add_zero,add_zero]
++    exact ⟨rfl,rfl⟩
++
++theorem full : Law 𝟙 𝟘 𝟙 := by
++    unfold Law
++    rw [mul_one,mul_zero,mul_one,add_neg_cancel]
++    exact ⟨rfl,rfl⟩
++
++theorem veto_square {r a b : R} (h : Law r a b) : a = 𝟘 ↔ r*r=𝟙 := by
++    constructor
++    · intro ha
++      have e := h.1
++      rw [ha,mul_zero] at e
++      have z := congrArg (fun t => t+r*r) e
++      change 𝟘+r*r = (𝟙 + -(r*r))+r*r at z
++      rw [zero_add,LocalStar.sub_add_cancel'] at z
++      exact z
++    · intro e
++      apply cancel_pos (denom_pos r)
++      rw [h.1,e,add_neg_cancel,mul_zero]
++
++theorem veto_iff {r a b : R} (h : Law r a b) (hr : 𝟘 ≤ r) : a = 𝟘 ↔ r=𝟙 := by
++    rw [veto_square h]
++    constructor
++    · intro he
++      have hi := TreeR.add_le_add_right (𝟙 : R) hr
++      rw [zero_add] at hi
++      apply cancel_pos (TreeR.lt_of_lt_of_le TreeR.zero_lt_one hi)
++      rw [right_distrib,he,one_mul,mul_one,add_comm]
++    · intro he
++      rw [he,one_mul]
++
++private def y := PE.var TreeN.one
++private def z := PE.var (TreeN.succ TreeN.one)
++private def w := PE.var (TreeN.succ (TreeN.succ TreeN.one))
++
++private theorem distance_cert :
++    polyCheck ((x + -z)*(x + -z)+(y + -w)*(y + -w))
++        (((x*x+y*y) + (z*z+w*w)) + -((x*z+y*w)+(x*z+y*w))) = true := by decide +kernel
++
++private theorem dot_cert :
++    polyCheck (((PE.one+x*x)*(PE.one+y*y)) +
++        -((PE.one + -(x*x))*(PE.one + -(y*y)) + (x+x)*(y+y)))
++        ((PE.one+PE.one)*((x + -y)*(x + -y))) = true := by decide +kernel
++
++def chord (a b u v : R) : R := (a + -u)*(a + -u) + (b + -v)*(b + -v)
++
++theorem chord_identity {r s a b u v : R} (h : Law r a b) (k : Law s u v) :
++    ((𝟙+r*r)*(𝟙+s*s))*chord a b u v = ((𝟙+𝟙)+(𝟙+𝟙))*((r + -s)*(r + -s)) := by
++    have e : chord a b u v =
++        ((a*a+b*b) + (u*u+v*v)) + -((a*u+b*v)+(a*u+b*v)) :=
++        polyCheck_sound (ρ := lookup [a,b,u,v]) distance_cert
++    have d : ((𝟙+r*r)*(𝟙+s*s)) + -((𝟙 + -(r*r))*(𝟙 + -(s*s)) + (r+r)*(s+s)) =
++        (𝟙+𝟙)*((r + -s)*(r + -s)) := polyCheck_sound (ρ := lookup [r,s]) dot_cert
++    let m := (𝟙+r*r)*(𝟙+s*s)
++    have c : m*(a*u+b*v) = (𝟙 + -(r*r))*(𝟙 + -(s*s)) + (r+r)*(s+s) := by
++        dsimp only [m]
++        rw [left_distrib,mul_mul_mul_comm,mul_mul_mul_comm (𝟙+r*r) (𝟙+s*s) b v,h.1,k.1,h.2,k.2]
++    change m * _ = _
++    rw [e,norm h,norm k,left_distrib,mul_neg,left_distrib m,left_distrib m,mul_one,c,
++        neg_add,add_add_add_comm]
++    unfold m
++    rw [d,← right_distrib]
++
++theorem chord_bound {r s a b u v : R} (h : Law r a b) (k : Law s u v) :
++    chord a b u v ≤ ((𝟙+𝟙)+(𝟙+𝟙))*((r + -s)*(r + -s)) := by
++    have hg (t : R) : 𝟙 ≤ 𝟙+t*t := by
++        have hh := TreeR.add_le_add_left (𝟙 : R) (omegaReal_square_nonneg t)
++        rwa [add_zero] at hh
++    have hu := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt (denom_pos r)) (hg s)
++    rw [mul_one] at hu
++    have hz := TreeR.add_le_add (omegaReal_square_nonneg (a + -u)) (omegaReal_square_nonneg (b + -v))
++    rw [zero_add] at hz
++    have hh := TreeR.mul_le_mul_of_nonneg_left hz (TreeR.le_trans (hg r) hu)
++    rw [mul_one,mul_comm _ ((𝟙+r*r)*(𝟙+s*s))] at hh
++    rw [← chord_identity h k]
++    exact hh
++
++theorem overdriven {a b : R} (h : Law (𝟙+𝟙) a b) :
++    let two : R := 𝟙+𝟙
++    let five := 𝟙+(two+two)
++    five*a = -(two+𝟙) ∧ five*b = two+two ∧ a ≠ 𝟘 := by
++    have ht := TreeR.add_lt_add_right (𝟙 : R) TreeR.zero_lt_one
++    rw [zero_add] at ht
++    have ha := h.1
++    have hb := h.2
++    rw [right_distrib (𝟙 : R) 𝟙 (𝟙+𝟙),one_mul] at ha hb
++    refine ⟨?_,hb,?_⟩
++    · rw [ha]
++      exact polyCheck_sound (ρ := lookup ([] : List R))
++          (e₁ := PE.one + -((PE.one+PE.one)+(PE.one+PE.one)))
++          (e₂ := -((PE.one+PE.one)+PE.one)) (by decide +kernel)
++    · intro he
++      have ee := (veto_iff h (TreeR.le_of_lt (TreeR.lt_trans TreeR.zero_lt_one ht))).mp he
++      rw [ee] at ht
++      exact TreeR.lt_irrefl _ ht
++
++end LocalStar.Rootless.ChargeTurn
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fContrastBank.lean b/PHASE_III/Phase3_0249/CR89f8fc4fContrastBank.lean
+new file mode 100644
+index 00000000..53df9ae1
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fContrastBank.lean
+@@ -0,0 +1,267 @@
++import Phase3_0247.CR56640a52MemoryTrain
++import Phase3_0247.CR56640a52PacketAge
++import Phase3_0247.CR56640a52JointWriter
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.ContrastBank
++open Energy PacketAge
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => TreeR QStar
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "A" => omegaHaarCompletion_add
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "B" => omegaHaarCompletion_pair
++local notation "Z" => omegaHaarCompletion_zero
++local notation "E" => omegaHaarCompletion_energy
++local notation "C" => ffDRPRegisterCut
++local notation "M" => ffDRPRegisterMode
++local notation "X" => ffDRPRegisterContrast
++local notation "Y" => ffDRPRegisterPacket
++local notation "D" => ffDRPRecordCoordinates
++local notation "W" => ffDRPProtectedRound
++local notation "U" => ffDRPProtectedRounds
++local notation "ch" => MemoryTrain.channel
++
++abbrev Row := (R × R) × (R × R)
++
++def charge (b : Bool) (v : Row) : R :=
++    let a := ch v.1 b
++    let d := ch v.2 b
++    (a*a+d*d)*(𝟙+𝟙)
++
++def total (b : Bool) : List Row → R
++    | [] => 𝟘
++    | v :: vs => charge b v + total b vs
++
++variable (p : N) (g : FFLateralSite)
++
++def row (j : TreeN) (v : Row) : H p :=
++    A p (ffDRPStored p g v.1.1 v.1.2 (slot j))
++        (A p (S p v.2.1 (X p g false (slot j))) (S p v.2.2 (X p g true (slot j))))
++
++def train (j : TreeN) : List Row → H p
++    | [] => Z p
++    | v :: vs => A p (row p g j v) (train (s j) vs)
++
++def lane (j : TreeN) (v : Row) (b : Bool) : H p :=
++    A p (S p (ch v.1 b) (Y p g b (slot j))) (S p (ch v.2 b) (X p g b (slot j)))
++
++theorem coordinate (x : H p) (b : Bool) (k : TreeN) :
++    D p g x b k =
++      ofQ (eps (K := QStar) TreeN.one) * B p (Y p g b (slot k)) x := by
++    unfold ffDRPRecordCoordinates slot
++    congr 6
++    induction k with
++    | nil => rfl
++    | cons c k ih => exact congrArg (fun m => s (s m)) ih
++
++theorem transverse (b : Bool) (i j : TreeN) :
++    B p (Y p g b (slot i)) (X p g b (slot j)) = 𝟘 := by
++    have gram : ffCycleGram p (M p g b) :=
++        ff_buffer_arm_gram p (ffDRPRegisterLane g b).node (ffDRPRegisterLane g b).arity
++            (ffDRPRegisterLane g b).out
++    simp only [ffDRPRegisterPacket,ffDRPRegisterContrast,omegaHaarCompletion_pair_add_left,
++        omegaHaarCompletion_pair_difference_right,gram.2 _ _ (slot_not_tail i j),
++        gram.2 _ _ (Ne.symm (slot_not_tail j i)),add_zero,zero_add]
++    by_cases h : i = j
++    · rw [h,gram.1,gram.1,add_neg_cancel]
++    · have h' : slot i ≠ slot j := fun e => h (slot_injective e)
++      rw [gram.2 _ _ h',gram.2 _ _ (fun e => h' (TreeN.succ_injective e)),neg_zero,add_zero]
++
++theorem contrast_orth (b : Bool) {i j : TreeN} (h : i ≠ j) :
++    B p (X p g b (slot i)) (X p g b (slot j)) = 𝟘 := by
++    have gram : ffCycleGram p (M p g b) :=
++        ff_buffer_arm_gram p (ffDRPRegisterLane g b).node (ffDRPRegisterLane g b).arity
++            (ffDRPRegisterLane g b).out
++    have h' : slot i ≠ slot j := fun e => h (slot_injective e)
++    simp only [ffDRPRegisterContrast,omegaHaarCompletion_pair_difference_left,
++        omegaHaarCompletion_pair_difference_right,gram.2 _ _ (slot_not_tail i j),
++        gram.2 _ _ (Ne.symm (slot_not_tail j i)),gram.2 _ _ h',
++        gram.2 _ _ (fun e => h' (TreeN.succ_injective e)),neg_zero,add_zero]
++
++theorem contrast_dark (b d : Bool) (i j : TreeN) : D p g (X p g b (slot j)) d i = 𝟘 := by
++    rw [← ff_drp_record_coords_regional,ff_drp_register_contrast_cut,coordinate]
++    by_cases e : d = b
++    · rw [ite_eq_left e,e,transverse,mul_zero]
++    · rw [ite_eq_right e,omegaHaarCompletion_pair_zero_right,mul_zero]
++
++theorem contrast_shift (h : g.arity = o) (f : TreeN) (b : Bool) (j : TreeN) :
++    W p g f (X p g b (slot j)) = X p g b (slot (s j)) :=
++    ff_drp_register_contrast_retains p g h f b _ (Or.inr (TreeN.PathLT.succ_lt _ _ (TreeN.zero_lt_succ _)))
++
++theorem contrast_iterate (h : g.arity = o) (f : TreeN) (b : Bool) (j n : TreeN) :
++    U p g f (X p g b (slot j)) n = X p g b (slot (j+n)) := by
++    induction n with
++    | nil =>
++        change X p g b (slot j) = X p g b (slot (j+o))
++        rw [TreeN.add_zero]
++    | cons c n ih =>
++        cases c
++        change W p g f (U p g f _ n) = X p g b (slot (j+s n))
++        rw [ih,contrast_shift p g h,TreeN.add_succ]
++
++theorem contrast_retained (h : g.arity = o) (f : TreeN) (b : Bool) (j n : TreeN) :
++    let x := U p g f (X p g b (slot j)) n
++    E p x = 𝟙+𝟙 ∧ P p (C g b) x = x ∧ P p (C g (!b)) x = Z p ∧ ∀ d i, D p g x d i = 𝟘 := by
++    dsimp only
++    rw [contrast_iterate p g h,← omegaHaarCompletion_pair_self,ff_drp_register_contrast_norm,
++        ff_drp_register_contrast_cut,ite_eq_left rfl,ff_drp_register_contrast_cut,
++        ite_eq_right (show (!b) ≠ b by cases b <;> decide)]
++    exact ⟨rfl,rfl,rfl,fun d i => contrast_dark p g b d i _⟩
++
++theorem row_cut (j : TreeN) (v : Row) (b : Bool) :
++    P p (C g b) (row p g j v) = lane p g j v b := by
++    rw [row,omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_add,
++        omegaHaarCompletion_reminimize_scale,omegaHaarCompletion_reminimize_scale,
++        ff_drp_register_contrast_cut,ff_drp_register_contrast_cut]
++    cases b
++    · rw [(ff_drp_fixed_register_reads p g _ _ _).1,ite_eq_left rfl,
++          ite_eq_right (by decide),omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_add_zero]
++      rfl
++    · rw [(ff_drp_fixed_register_reads p g _ _ _).2,ite_eq_right (by decide),
++          ite_eq_left rfl,omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_zero_add]
++      rfl
++
++theorem lane_norm (j : TreeN) (v : Row) (b : Bool) :
++    B p (lane p g j v b) (lane p g j v b) = charge b v := by
++    have e : B p (X p g b (slot j)) (Y p g b (slot j)) = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm,transverse]
++    simp only [lane,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        packet_gram,ite_true,transverse,e,ff_drp_register_contrast_norm,mul_zero,add_zero,zero_add]
++    unfold charge
++    rw [right_distrib,mul_assoc,mul_assoc (ch v.2 b)]
++
++theorem lane_orth {i j : TreeN} (h : i ≠ j) (v w : Row) (b : Bool) :
++    B p (lane p g i v b) (lane p g j w b) = 𝟘 := by
++    have e : B p (X p g b (slot i)) (Y p g b (slot j)) = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm,transverse]
++    simp only [lane,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        packet_gram,ite_eq_right h,transverse,e,contrast_orth p g b h,mul_zero,add_zero]
++
++theorem lane_older {i j : TreeN} (h : TreeN.PathLT i j) (v : Row) (xs : List Row) (b : Bool) :
++    B p (lane p g i v b) (P p (C g b) (train p g j xs)) = 𝟘 := by
++    induction xs generalizing j with
++    | nil =>
++        rw [train,omegaHaarCompletion_reminimize_zero,omegaHaarCompletion_pair_zero_right]
++    | cons w xs ih =>
++        rw [train,omegaHaarCompletion_reminimize_add,row_cut,omegaHaarCompletion_pair_add_right,
++            lane_orth p g (TreeN.ne_of_lt h),ih (TreeN.lt_trans h (TreeN.lt_succ_self _)),add_zero]
++
++theorem cut_energy (j : TreeN) (xs : List Row) (b : Bool) :
++    E p (P p (C g b) (train p g j xs)) = total b xs := by
++    induction xs generalizing j with
++    | nil =>
++        rw [train,omegaHaarCompletion_reminimize_zero,← omegaHaarCompletion_pair_self,
++            omegaHaarCompletion_pair_zero_right,total]
++    | cons v xs ih =>
++        have e := lane_older p g (TreeN.lt_succ_self j) v xs b
++        rw [train,omegaHaarCompletion_reminimize_add,row_cut,← omegaHaarCompletion_pair_self,
++            omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++            omegaHaarCompletion_pair_add_right,e,lane_norm,omegaHaarCompletion_pair_comm p _ (lane p g j v b),
++            e,add_zero,zero_add,omegaHaarCompletion_pair_self,ih,total]
++
++theorem row_silent (h : g.arity = o) (f j : TreeN) (v : Row) :
++    W p g f (row p g j v) = row p g (s j) v := by
++    have hs : JointWriter.Preserves p (W p g f) := ff_drp_protected_round_isometry p g h f
++    rw [row,row,ff_drp_protected_round_add,ff_drp_protected_round_add,
++        JointWriter.forced_scale p hs,JointWriter.forced_scale p hs,
++        contrast_shift p g h,contrast_shift p g h]
++    exact congrArg (fun z => A p z _) (ff_drp_protected_retains p g h f v.1.1 v.1.2 (ffDRPProtectedAge j))
++
++theorem silent (h : g.arity = o) (f j : TreeN) (xs : List Row) :
++    W p g f (train p g j xs) = train p g (s j) xs := by
++    induction xs generalizing j with
++    | nil =>
++        rw [train,train]
++        have e := ff_drp_protected_train_advance p g h f o []
++        exact e
++    | cons v xs ih =>
++        rw [train,ff_drp_protected_round_add,row_silent p g h,ih]
++        rfl
++
++theorem row_read (j : TreeN) (v : Row) (b : Bool) (i : TreeN) :
++    D p g (row p g j v) b i = D p g (ffDRPStored p g v.1.1 v.1.2 (slot j)) b i := by
++    have e (d : Bool) : B p (Y p g b (slot i)) (X p g d (slot j)) = 𝟘 := by
++        rw [← PacketAge.packet_at_slot p g b i,omegaHaarCompletion_reminimize_selfAdjoint,
++            ff_drp_register_contrast_cut]
++        by_cases hb : b = d
++        · rw [ite_eq_left hb,hb,transverse]
++        · rw [ite_eq_right hb,omegaHaarCompletion_pair_zero_right]
++    rw [coordinate,coordinate,row,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++        omegaHaarCompletion_pair_scale_right,e,e,mul_zero,mul_zero,add_zero,add_zero]
++
++theorem train_read (j : TreeN) (xs : List Row) (b : Bool) (i : TreeN) :
++    D p g (train p g j xs) b i =
++    D p g (ffDRPStoredTrain p g (slot j) (xs.map Prod.fst)) b i := by
++    have ha (x y : H p) : D p g (A p x y) b i = D p g x b i + D p g y b i := by
++        rw [coordinate,coordinate,coordinate,omegaHaarCompletion_pair_add_right,left_distrib]
++    induction xs generalizing j with
++    | nil => rfl
++    | cons v xs ih =>
++        rw [train,List.map_cons,ffDRPStoredTrain,ha,ha,row_read,ih]
++        rfl
++
++theorem read_all (h : g.arity = o) (xs : List Row) (b : Bool) (i : TreeN) :
++    D p g (train p g o xs) b i = MemoryTrain.profile (xs.map Prod.fst) b i := by
++    rw [train_read]
++    exact MemoryTrain.read_all p g h _ b i
++
++theorem captured (j : TreeN) (xs : List Row) :
++    ffDRPBankProject p g (train p g j xs) = train p g j xs := by
++    induction xs generalizing j with
++    | nil =>
++        rw [train,ffDRPBankProject,omegaHaarCompletion_reminimize_zero,
++            omegaHaarCompletion_reminimize_zero,omegaHaarCompletion_add_zero]
++    | cons v xs ih =>
++        rw [train,ff_drp_bank_project_add,ih]
++        have hv : ffDRPBankProject p g (row p g j v) = row p g j v := by
++            rw [ffDRPBankProject,row_cut,row_cut]
++            apply omegaHaarCompletion_pair_ext p
++            intro z
++            simp only [lane,row,ffDRPStored,omegaHaarCompletion_pair_add_right]
++            exact add_add_add_comm _ _ _ _
++        rw [hv]
++
++theorem energy (j : TreeN) (xs : List Row) :
++    E p (train p g j xs) = total false xs + total true xs := by
++    rw [← captured p g j xs,ff_drp_bank_project_energy,cut_energy,cut_energy]
++
++theorem prepend (h : g.arity = o) (f : TreeN) (a d : R) (xs : List Row) :
++    W p g f (A p (ffDRPBank p g o [a+d,a + -d]) (train p g o xs)) =
++        train p g o (((a,d),(𝟘,𝟘)) :: xs) := by
++    rw [ff_drp_protected_round_add,ff_drp_protected_first_write p g h,silent p g h,train,row]
++    dsimp only
++    rw [omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero,
++        omegaHaarCompletion_add_zero]
++    rfl
++
++theorem iterate (h : g.arity = o) (f j n : TreeN) (xs : List Row) :
++    U p g f (train p g j xs) n = train p g (j+n) xs := by
++    induction n with
++    | nil =>
++        change train p g j xs = train p g (j+o) xs
++        rw [TreeN.add_zero]
++    | cons c n ih =>
++        cases c
++        change W p g f (U p g f _ n) = train p g (j+s n) xs
++        rw [ih,silent p g h,TreeN.add_succ]
++
++theorem incoming_energy (h : g.arity = o) (a d : R) (xs : List Row) :
++    E p (A p (ffDRPBank p g o [a+d,a + -d]) (train p g o xs)) =
++        (a*a+d*d)*(𝟙+𝟙) + E p (train p g o xs) := by
++    have hh := ff_drp_protected_round_isometry p g h o
++        (A p (ffDRPBank p g o [a+d,a + -d]) (train p g o xs))
++        (A p (ffDRPBank p g o [a+d,a + -d]) (train p g o xs))
++    rw [prepend p g h,omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self] at hh
++    rw [← hh,energy,energy,total,total]
++    change ((a*a+𝟘*𝟘)*(𝟙+𝟙) + total false xs) + ((d*d+𝟘*𝟘)*(𝟙+𝟙) + total true xs) = _
++    rw [mul_zero,add_zero,add_zero,add_add_add_comm,right_distrib]
++
++end LocalStar.Rootless.ContrastBank
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fFeedback.lean b/PHASE_III/Phase3_0249/CR89f8fc4fFeedback.lean
+new file mode 100644
+index 00000000..e9d39578
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fFeedback.lean
+@@ -0,0 +1,159 @@
++import Phase3_0249.CR89f8fc4fContrastBank
++import Phase3_0248.CR3ae22482AutonomousWrites
++import Phase3_0249.CR89f8fc4fChargeTurn
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.Feedback
++open Energy ContrastBank AutonomousWrites
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => TreeR QStar
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "A" => omegaHaarCompletion_add
++local notation "D" => omegaHaarCompletion_difference
++local notation "E" => omegaHaarCompletion_energy
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "C" => ffDRPRegisterCut
++local notation "W" => ffDRPProtectedRound
++local notation "F" => ffDRPRecordCoordinates
++local notation "L" => ChargeTurn.Law
++local notation "ch" => MemoryTrain.channel
++
++abbrev Pair := (TreeR QStar × TreeR QStar)
++
++def power (v : Pair) : R := v.1*v.1+v.2*v.2
++
++def weight : List Pair → R
++    | [] => 𝟘
++    | v :: vs => power v + weight vs
++
++def loadValue (xs : List Row) := weight (xs.map Prod.fst)
++
++theorem load_nonneg (xs : List Row) : 𝟘 ≤ loadValue xs := by
++    induction xs with
++    | nil => exact TreeR.le_refl _
++    | cons v xs ih =>
++        have e := TreeR.add_le_add (TreeR.add_le_add (omegaReal_square_nonneg v.1.1)
++            (omegaReal_square_nonneg v.1.2)) ih
++        rw [zero_add,zero_add] at e
++        exact e
++
++def route (v : Pair) (a b : R) : Row := ((a*v.1,a*v.2),(b*v.1,b*v.2))
++
++theorem route_zero (v : Pair) : route v 𝟙 𝟘 = (v,(𝟘,𝟘)) := by
++    rw [route,one_mul,one_mul,zero_mul,zero_mul]
++
++theorem route_full (v : Pair) : route v 𝟘 𝟙 = ((𝟘,𝟘),v) := by
++    rw [route,one_mul,one_mul,zero_mul,zero_mul]
++
++theorem exchange (v : Pair) (a b : R) :
++    route v.swap a b = ((route v a b).1.swap,(route v a b).2.swap) := rfl
++
++theorem routed_charge (v : Pair) {r a b : R} (e : L r a b) (c : Bool) :
++    charge c (route v a b) = ch v c * ch v c * (𝟙+𝟙) := by
++    have hc (z : R) : (a*z)*(a*z)+(b*z)*(b*z) = z*z := by
++        rw [mul_mul_mul_comm a z a z,mul_mul_mul_comm b z b z,← right_distrib,ChargeTurn.norm e,one_mul]
++    cases c
++    · exact congrArg (fun t => t * (𝟙+𝟙)) (hc v.1)
++    · exact congrArg (fun t => t * (𝟙+𝟙)) (hc v.2)
++
++variable (p : N) (g : FFLateralSite) (f : TreeN)
++
++def state (vs : List Pair) (xs : List Row) := A p (start p g f vs) (train p g o xs)
++
++def Reads (x : H p) (xs : List Pair) : Prop :=
++    ∀ c i, F p g x c i = MemoryTrain.profile xs c i
++
++theorem state_cut (h : g.arity = o) (vs : List Pair) (xs : List Row) (c : Bool) :
++    P p (C g c) (state p g f vs xs) = P p (C g c) (train p g o xs) := by
++    rw [state,omegaHaarCompletion_reminimize_add,start_dark p g f h,omegaHaarCompletion_zero_add]
++
++theorem state_read (h : g.arity = o) (vs : List Pair) (xs : List Row) :
++    Reads p g (state p g f vs xs) (xs.map Prod.fst) := by
++    intro c i
++    rw [← ff_drp_record_coords_regional,state_cut p g f h,
++        ff_drp_record_coords_regional,ContrastBank.read_all p g h]
++
++theorem read_unique (x : H p) (xs ys : List Pair) (h : Reads p g x xs) (k : Reads p g x ys) :
++    weight xs = weight ys := by
++    have e (b : Bool) (i : TreeN) := (h b i).symm.trans (k b i)
++    clear h k
++    induction xs generalizing ys with
++    | nil =>
++        induction ys with
++        | nil => rfl
++        | cons a ys ih =>
++            have u : (𝟘 : R) = a.1 := e false o
++            have v : (𝟘 : R) = a.2 := e true o
++            have t := ih (fun b i => e b (s i))
++            rw [weight,weight,power,← u,← v,zero_mul,add_zero,zero_add]
++            exact t
++    | cons a xs ih =>
++        cases ys with
++        | nil =>
++            have u : a.1 = 𝟘 := e false o
++            have v : a.2 = 𝟘 := e true o
++            have t := ih [] (fun b i => e b (s i))
++            rw [weight,weight,power,u,v,zero_mul,add_zero,zero_add]
++            exact t
++        | cons b ys =>
++            have u : a.1 = b.1 := e false o
++            have v : a.2 = b.2 := e true o
++            have t := ih ys (fun c i => e c (s i))
++            rw [weight,weight,t,power,power,u,v]
++
++def headPair (x : H p) : Pair :=
++    (F p g (W p g f x) false o,F p g (W p g f x) true o)
++
++def modified (x : H p) (a b : R) : H p :=
++    let v := headPair p g f x
++    A p (row p g o (route v a b))
++        (D p (W p g f x) (row p g o (v,(𝟘,𝟘))))
++
++def Step (x y : H p) : Prop :=
++    ∃ xs a b, Reads p g x xs ∧ L (weight xs) a b ∧ y = modified p g f x a b
++
++theorem deterministic (x y z : H p) (hy : Step p g f x y) (hz : Step p g f x z) : y = z := by
++    obtain ⟨xs,a,b,h,e,rfl⟩ := hy
++    obtain ⟨ys,u,v,k,d,rfl⟩ := hz
++    rw [read_unique p g x xs ys h k] at e
++    obtain ⟨rfl,rfl⟩ := ChargeTurn.unique e d
++    rfl
++
++theorem defined (x : H p) (xs : List Pair) (h : Reads p g x xs) : ∃ y, Step p g f x y := by
++    obtain ⟨a,b,e⟩ := ChargeTurn.exists_turn (weight xs)
++    exact ⟨_,xs,a,b,h,e,rfl⟩
++
++theorem ordinary (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (v : Pair) (vs : List Pair) (xs : List Row) :
++    W p g f (state p g f (v::vs) xs) = state p g f vs ((v,(𝟘,𝟘))::xs) := by
++    unfold state
++    rw [ff_drp_protected_round_add,ContrastBank.silent p g h,start,load,load_step p g f h hf,
++        omegaHaarCompletion_add_assoc,train,row,omegaHaarCompletion_scale_zero,
++        omegaHaarCompletion_scale_zero,omegaHaarCompletion_zero_add,omegaHaarCompletion_add_zero]
++    rfl
++
++theorem fresh (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (v : Pair) (vs : List Pair) (xs : List Row) :
++    headPair p g f (state p g f (v::vs) xs) = v := by
++    rw [headPair,ordinary p g f h hf,state_read p g f h vs _ false o,state_read p g f h vs _ true o]
++    rfl
++
++theorem route_step (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (v : Pair) (vs : List Pair) (xs : List Row) {a b : R} (e : L (loadValue xs) a b) :
++    Step p g f (state p g f (v::vs) xs) (state p g f vs (route v a b::xs)) := by
++    refine ⟨_,a,b,state_read p g f h _ _,e,?_⟩
++    rw [modified,fresh p g f h hf,ordinary p g f h hf]
++    dsimp only [state]
++    rw [train,train]
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    simp only [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_difference_right]
++    rw [add_assoc (B p z (start p g f vs)) _ (-_), add_comm (B p z (row p g o (v,(𝟘,𝟘)))),
++        add_assoc _ (B p z (row p g o (v,(𝟘,𝟘)))),add_neg_cancel,add_zero,add_left_comm]
++
++end LocalStar.Rootless.Feedback
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackGeometry.lean b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackGeometry.lean
+new file mode 100644
+index 00000000..1270247f
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackGeometry.lean
+@@ -0,0 +1,138 @@
++import Phase3_0249.CR89f8fc4fFeedback
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.FeedbackGeometry
++open Energy ContrastBank Feedback MemoryTrain
++
++local notation "o" => TreeN.zero
++local notation "R" => TreeR QStar
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "A" => omegaHaarCompletion_add
++local notation "D" => omegaHaarCompletion_difference
++local notation "E" => omegaHaarCompletion_energy
++local notation "B" => omegaHaarCompletion_pair
++local notation "F" => ffDRPRecordCoordinates
++local notation "W" => ffDRPProtectedRound
++local notation "two" => ((𝟙 : R)+𝟙)
++
++def mark (b : Bool) : Row := (pulse b,(𝟘,𝟘))
++def bypass (b : Bool) : Row := ((𝟘,𝟘),pulse b)
++
++theorem load_one (b : Bool) : loadValue [mark b] = 𝟙 := by
++    cases b <;> simp only [loadValue,mark,pulse,List.map_cons,List.map_nil,weight,power,
++        one_mul,mul_zero,zero_add,add_zero]
++
++variable (p : N) (g : FFLateralSite) (f : TreeN)
++
++def virgin (b : Bool) : H p := state p g f [pulse b] []
++def primed (b : Bool) : H p := state p g f [pulse b] [mark (!b)]
++def written (b : Bool) : H p := state p g f [] [mark b]
++def deflected (b : Bool) : H p := state p g f [] [bypass b,mark (!b)]
++
++theorem paths (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) :
++    Step p g f (virgin p g f b) (written p g f b) ∧
++    Step p g f (primed p g f b) (deflected p g f b) := by
++    have e : ChargeTurn.Law (loadValue [mark (!b)]) 𝟘 𝟙 := by
++        rw [load_one]
++        exact ChargeTurn.full
++    have l := route_step p g f h hf (pulse b) [] [] ChargeTurn.idle
++    have r := route_step p g f h hf (pulse b) [] [mark (!b)] e
++    rw [route_zero] at l
++    rw [route_full] at r
++    exact ⟨l,r⟩
++
++theorem written_packet (b : Bool) :
++    written p g f b = ffDRPRegisterPacket p g b (PacketAge.slot o) := by
++    cases b <;> simp only [written,state,AutonomousWrites.start_empty,omegaHaarCompletion_zero_add,
++        train,row,mark,pulse,ffDRPStored,omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_one,
++        omegaHaarCompletion_add_zero]
++
++theorem packet_probe (b : Bool) (x : H p) :
++    B p (written p g f b) x = two * F p g x b o := by
++    have hh : two * ofQ (eps (K := QStar) TreeN.one) = 𝟙 := by
++        change (ofQ (𝟙 : QStar) + ofQ (𝟙 : QStar)) * ofQ (eps (K := QStar) TreeN.one) = ofQ (𝟙 : QStar)
++        rw [← ofQ_add,← ofQ_mul]
++        exact congrArg ofQ (of_decide_eq_true (inst := decEqK _ _) rfl)
++    rw [written_packet,coordinate,← mul_assoc,hh,one_mul]
++
++theorem pair_input (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) :
++    B p (virgin p g f b) (primed p g f b) = two := by
++    rw [← ff_drp_protected_round_isometry p g h f,virgin,primed,
++        ordinary p g f h hf,ordinary p g f h hf]
++    change B p (written p g f b) (state p g f [] [(pulse b,(𝟘,𝟘)),mark (!b)]) = two
++    rw [packet_probe,state_read p g f h]
++    cases b <;> exact mul_one _
++
++theorem pair_output (h : g.arity = o) (b : Bool) :
++    B p (written p g f b) (deflected p g f b) = 𝟘 := by
++    rw [packet_probe,deflected,state_read p g f h]
++    cases b <;> exact mul_zero _
++
++theorem two_ne_zero : two ≠ 𝟘 := by
++    have he := TreeR.add_le_add_left (𝟙 : R) (TreeR.le_of_lt TreeR.zero_lt_one)
++    rw [add_zero] at he
++    have ht := TreeR.lt_of_lt_of_le TreeR.zero_lt_one he
++    intro e
++    rw [e] at ht
++    exact TreeR.lt_irrefl _ ht
++
++theorem no_joint_isometry (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool)
++    (U : H p → H p) (e : Step p g f (virgin p g f b) (U (virgin p g f b)))
++    (d : Step p g f (primed p g f b) (U (primed p g f b))) :
++    ¬ JointWriter.Preserves p U := by
++    intro hu
++    obtain ⟨l,r⟩ := paths p g f h hf b
++    have z := hu (virgin p g f b) (primed p g f b)
++    rw [deterministic p g f _ _ _ e l,deterministic p g f _ _ _ d r,
++        pair_output p g f h,pair_input p g f h hf] at z
++    exact two_ne_zero z.symm
++
++theorem final_energy (b : Bool) :
++    E p (written p g f b) = two ∧ E p (deflected p g f b) = two + two ∧
++    E p (state p g f [] [mark b,mark (!b)]) = two + two := by
++    unfold written deflected state
++    simp only [AutonomousWrites.start_empty,omegaHaarCompletion_zero_add,ContrastBank.energy,total]
++    cases b <;> simp only [Bool.not_true,Bool.not_false,charge,channel,pulse,mark,bypass,
++      Bool.false_eq_true,ite_true,ite_false,mul_zero,one_mul,zero_add,add_zero,zero_mul]
++    all_goals exact ⟨True.intro,True.intro,True.intro⟩
++
++theorem input_energy (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) :
++    E p (virgin p g f b) = two ∧ E p (primed p g f b) = two + two := by
++    have ep (x : H p) : E p x = E p (W p g f x) := by
++        rw [← omegaHaarCompletion_pair_self,← omegaHaarCompletion_pair_self,
++            ff_drp_protected_round_isometry p g h]
++    rw [ep (virgin p g f b),ep (primed p g f b),virgin,primed,
++        ordinary p g f h hf,ordinary p g f h hf]
++    have he := final_energy p g f b
++    exact ⟨he.1,he.2.2⟩
++
++theorem distance (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) :
++    E p (D p (virgin p g f b) (primed p g f b)) = two ∧
++    E p (D p (written p g f b) (deflected p g f b)) = two + (two + two) := by
++    have dist (x y : H p) : E p (D p x y) =
++        (E p x + -B p x y) + -(B p x y + -E p y) := by
++        rw [← omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_difference_left,
++            omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_difference_right,
++            omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_comm p y x]
++    obtain ⟨u,v⟩ := input_energy p g f h hf b
++    obtain ⟨r,z,_⟩ := final_energy p g f b
++    rw [dist,dist,u,v,r,z,pair_input p g f h hf,pair_output p g f h,
++        add_neg_cancel,zero_add,neg_add,neg_neg,← add_assoc (-two) two two,neg_add_cancel,zero_add,
++        neg_zero,add_zero,zero_add,neg_neg]
++    exact ⟨rfl,rfl⟩
++
++theorem symmetric_contact (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (a : R)
++    (y : H p) (e : Step p g f (state p g f [(a,a)] []) y) :
++    F p g y false o = a ∧ F p g y true o = a ∧
++    ¬ ∃ b, F p g y b o ≠ 𝟘 ∧ F p g y (!b) o = 𝟘 := by
++    have l := route_step p g f h hf (a,a) [] [] ChargeTurn.idle
++    rw [route_zero] at l
++    rw [deterministic p g f _ _ _ e l]
++    have hu := state_read p g f h [] [((a,a),(𝟘,𝟘))]
++    refine ⟨hu false o,hu true o,?_⟩
++    rintro ⟨b,hb,hc⟩
++    rw [hu] at hb hc
++    cases b <;> exact hb hc
++
++end LocalStar.Rootless.FeedbackGeometry
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackHold.lean b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackHold.lean
+new file mode 100644
+index 00000000..69b0b3ed
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackHold.lean
+@@ -0,0 +1,168 @@
++import Phase3_0249.CR89f8fc4fFeedbackRun
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.Feedback
++open Energy ContrastBank AutonomousWrites MemoryTrain
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => TreeR QStar
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "E" => omegaHaarCompletion_energy
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "C" => ffDRPRegisterCut
++local notation "F" => ffDRPRecordCoordinates
++local notation "two" => ((𝟙 : R)+𝟙)
++local notation "blank" => ((𝟘,𝟘) : Pair)
++
++def saved (b : Bool) : TreeN → List Row
++    | [] => [diverted (pulse (!b)),free (pulse b)]
++    | _ :: n => diverted blank :: saved b n
++
++theorem saved_load (b : Bool) (n : TreeN) : loadValue (saved b n) = 𝟙 := by
++    induction n with
++    | nil =>
++        rw [saved, weight_diverted,weight_free]
++        cases b <;> simp only [pulse,power,one_mul,zero_mul,zero_add,add_zero]
++    | cons c n ih => rw [saved,weight_diverted,ih]
++
++theorem saved_energy (b c : Bool) (n : TreeN) : total c (saved b n) = two := by
++    induction n with
++    | nil =>
++        cases b <;> cases c <;> simp only [saved,diverted,free,pulse,Bool.not_false,Bool.not_true,
++            total,charge,channel,ite_true,Bool.false_eq_true,ite_false,one_mul,zero_mul,zero_add,add_zero]
++    | cons d n ih =>
++        rw [saved,total,ih]
++        cases c <;> simp only [charge,diverted,channel,ite_true,Bool.false_eq_true,ite_false,
++            zero_mul,zero_add]
++
++theorem saved_read (b : Bool) (n : TreeN) :
++    profile ((saved b n).map Prod.fst) b (s n) = 𝟙 ∧
++    ∀ c i, (c ≠ b ∨ i ≠ s n) → profile ((saved b n).map Prod.fst) c i = 𝟘 := by
++    induction n with
++    | nil =>
++        constructor
++        · cases b <;> rfl
++        · intro c i e
++          cases i with
++          | nil => cases c <;> rfl
++          | cons d i =>
++              cases d
++              cases i with
++              | nil =>
++                  have ne := e.resolve_right (fun k => k rfl)
++                  cases b <;> cases c <;> first | rfl | exact False.elim (ne rfl)
++              | cons _ _ => rfl
++    | cons d n ih =>
++        cases d
++        refine ⟨ih.1,?_⟩
++        intro c i e
++        cases i with
++        | nil => cases c <;> rfl
++        | cons d i =>
++            cases d
++            exact ih.2 c i (e.imp_right (fun h eq => h (congrArg TreeN.succ eq)))
++
++variable (p : N) (g : FFLateralSite) (f : TreeN)
++
++theorem prepend_run (n : TreeN) (x y z : H p) (e : Run p g f n x y) (t : Step p g f y z) :
++    Run p g f (s n) x z := by
++    induction n generalizing x with
++    | nil => exact ⟨z,Eq.mpr (congrArg (fun w => Step p g f w z) e) t,rfl⟩
++    | cons d n ih =>
++        obtain ⟨w,u,v⟩ := e
++        exact ⟨w,u,ih w v⟩
++
++theorem holds (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) (n : TreeN) :
++    let x := start p g f [pulse b,pulse (!b)]
++    let y := state p g f [] (saved b n)
++    Run p g f (s (s n)) x y ∧
++    E p x = two+two ∧ E p y = two+two ∧
++    (∀ c, E p (P p (C g c) y) = two) ∧
++    F p g y b (s n) = 𝟙 ∧ (∀ c i, (c ≠ b ∨ i ≠ s n) → F p g y c i = 𝟘) := by
++    dsimp only
++    have ep : power (pulse b) = 𝟙 := by
++        cases b <;> simp only [power,pulse,one_mul,zero_mul,add_zero,zero_add]
++    obtain ⟨r,e,_⟩ := calibrated_run p g f h hf (pulse b) ep [pulse (!b)] []
++    have en (m : TreeN) : E p (state p g f [] (saved b m)) = two+two := by
++        rw [state_energy p g f h hf,saved_energy,saved_energy,cost,zero_add]
++    refine ⟨?_,e.trans (en o),en n,?_,?_,?_⟩
++    · induction n with
++      | nil => exact r
++      | cons d n ih =>
++          cases d
++          have law : ChargeTurn.Law (loadValue (saved b n)) 𝟘 𝟙 := by
++              rw [saved_load]
++              exact ChargeTurn.full
++          have step := route_step p g f h hf blank [] (saved b n) law
++          have hz : start p g f [blank] = start p g f [] := by
++              rw [start_empty]
++              apply omegaHaarNamedEnergyCompletion_pinned_injective p
++              rw [omegaHaarCompletion_zero_pinned]
++              apply (omegaHaarCompletion_energy_zero_iff p _).mp
++              have hv : E p (start p g f [blank]) = cost [blank] := ledger p g f h hf [blank] o
++              rw [hv,cost,cost,zero_mul,zero_mul,zero_add,zero_add]
++          rw [route_full,show state p g f [blank] (saved b n) = state p g f [] (saved b n) from
++              congrArg (fun w => omegaHaarCompletion_add p w (train p g o (saved b n))) hz] at step
++          exact prepend_run p g f _ _ _ _ ih step
++    · intro c
++      rw [state_cut p g f h,cut_energy,saved_energy]
++    · rw [state_read p g f h]
++      exact (saved_read b n).1
++    · intro c i k
++      rw [state_read p g f h]
++      exact (saved_read b n).2 c i k
++
++theorem opponent_mode (b : Bool) (n j : TreeN) :
++    P p (C g (!b)) (train p g j (saved b n)) =
++    ffDRPRegisterContrast p g (!b) (PacketAge.slot (j+n)) := by
++    induction n generalizing j with
++    | nil =>
++        change _ = ffDRPRegisterContrast p g (!b) (PacketAge.slot (j+o))
++        rw [TreeN.add_zero,saved,train,train,train,omegaHaarCompletion_add_zero,
++            omegaHaarCompletion_reminimize_add,row_cut,row_cut]
++        cases b <;> simp only [lane,Bool.not_false,Bool.not_true,channel,diverted,free,pulse,
++            ite_true,Bool.false_eq_true,ite_false,omegaHaarCompletion_scale_zero,
++            omegaHaarCompletion_scale_one,omegaHaarCompletion_zero_add,omegaHaarCompletion_add_zero]
++    | cons d n ih =>
++        cases d
++        rw [saved,train,omegaHaarCompletion_reminimize_add,row_cut,ih,TreeN.succ_add]
++        change _ = ffDRPRegisterContrast p g (!b) (PacketAge.slot (j+s n))
++        rw [TreeN.add_succ]
++        cases b <;> simp only [lane,Bool.not_false,Bool.not_true,channel,diverted,ite_true,
++            Bool.false_eq_true,ite_false,omegaHaarCompletion_scale_zero,omegaHaarCompletion_zero_add]
++
++theorem opponent_visible (h : g.arity = o) (b : Bool) (n : TreeN) :
++    let y := state p g f [] (saved b n)
++    let probe := ffDRPRegisterContrast p g (!b) (PacketAge.slot n)
++    omegaHaarCompletion_pair p probe (P p (C g (!b)) y) = two := by
++    dsimp only
++    rw [state_cut p g f h,opponent_mode,TreeN.zero_add,ff_drp_register_contrast_norm]
++
++theorem reopens (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (b : Bool) :
++    let x := start p g f [(𝟙,𝟙),pulse b]
++    ∃ y, Run p g f (s (s o)) x y ∧
++        F p g y false (s o) = 𝟙 ∧ F p g y true (s o) = 𝟙 ∧ F p g y b o ≠ 𝟘 ∧
++        (𝟙+(two+two)) * F p g y b o = -(two+𝟙) ∧ E p x = E p y := by
++    have e := route_step p g f h hf (𝟙,𝟙) [pulse b] [] ChargeTurn.idle
++    rw [route_zero] at e
++    have en := (exact_step p g f h hf _ _ _ _ e).1
++    have ez : state p g f [(𝟙,𝟙),pulse b] [] = start p g f [(𝟙,𝟙),pulse b] := by
++        rw [state,train,omegaHaarCompletion_add_zero]
++    rw [ez] at e en
++    obtain ⟨a,d,q⟩ := ChargeTurn.exists_turn two
++    have load : loadValue [free (𝟙,𝟙)] = two := by rw [weight_free,power,one_mul]
++    have k := route_step p g f h hf (pulse b) [] [free (𝟙,𝟙)] (load.symm ▸ q :
++        ChargeTurn.Law (loadValue [free (𝟙,𝟙)]) a d)
++    have ek := (exact_step p g f h hf _ _ _ _ k).1
++    have hr : F p g (state p g f [] [route (pulse b) a d,free (𝟙,𝟙)]) b o = a := by
++        rw [state_read p g f h]
++        cases b <;> exact mul_one a
++    refine ⟨_,⟨_,e,_,k,rfl⟩,?_,?_,?_,?_,en.symm.trans ek.symm⟩
++    · rw [state_read p g f h]; rfl
++    · rw [state_read p g f h]; rfl
++    · rw [hr]; exact (ChargeTurn.overdriven q).2.2
++    · rw [hr]; exact (ChargeTurn.overdriven q).1
++
++end LocalStar.Rootless.Feedback
+diff --git a/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackRun.lean b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackRun.lean
+new file mode 100644
+index 00000000..71ac86e8
+--- /dev/null
++++ b/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackRun.lean
+@@ -0,0 +1,126 @@
++import Phase3_0249.CR89f8fc4fFeedback
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.Feedback
++open Energy ContrastBank AutonomousWrites
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => TreeR QStar
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "A" => omegaHaarCompletion_add
++local notation "B" => omegaHaarCompletion_pair
++local notation "E" => omegaHaarCompletion_energy
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "C" => ffDRPRegisterCut
++local notation "F" => ffDRPRecordCoordinates
++local notation "L" => ChargeTurn.Law
++local notation "ch" => MemoryTrain.channel
++local notation "len" => MemoryOrigin.length
++
++def free (v : Pair) : Row := (v,(𝟘,𝟘))
++def diverted (v : Pair) : Row := ((𝟘,𝟘),v)
++
++theorem weight_free (v : Pair) : loadValue [free v] = power v := by
++    change power v + 𝟘 = _
++    rw [add_zero]
++
++theorem weight_diverted (v : Pair) (xs : List Row) :
++    loadValue (diverted v::xs) = loadValue xs := by
++    change (𝟘*𝟘+𝟘*𝟘) + loadValue xs = _
++    rw [zero_mul,zero_add,zero_add]
++
++theorem conserved_row (v : Pair) {r a b : R} (e : L r a b) :
++    charge false (route v a b) + charge true (route v a b) =
++    v.1*v.1*(𝟙+𝟙)+v.2*v.2*(𝟙+𝟙) := by
++    rw [routed_charge v e,routed_charge v e]
++    rfl
++
++variable (p : N) (g : FFLateralSite) (f : TreeN)
++
++theorem state_energy (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (vs : List Pair) (xs : List Row) :
++    E p (state p g f vs xs) = cost vs + (total false xs + total true xs) := by
++    let x := start p g f vs
++    let z := train p g o xs
++    have e : ffDRPBankProject p g x = Z p := by
++        unfold ffDRPBankProject x
++        rw [start_dark p g f h,start_dark p g f h,omegaHaarCompletion_add_zero]
++    have eq : B p x z = 𝟘 := by
++        rw [← show ffDRPBankProject p g z = z from captured p g o xs,
++            ← ff_drp_bank_project_selfAdjoint,e,omegaHaarCompletion_pair_zero_left]
++    have hx : E p x = cost vs := ledger p g f h hf vs o
++    have hz := ContrastBank.energy p g o xs
++    change E p (A p x z) = _
++    rw [← omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_add_left,
++        omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_comm p z x,eq,add_zero,zero_add,
++        omegaHaarCompletion_pair_self,omegaHaarCompletion_pair_self,hx]
++    rw [← hz]
++
++theorem exact_step (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (v : Pair) (vs : List Pair) (xs : List Row) (y : H p)
++    (hy : Step p g f (state p g f (v::vs) xs) y) :
++    E p y = E p (state p g f (v::vs) xs) ∧
++    ∀ c, E p (P p (C g c) y) = ch v c * ch v c * (𝟙+𝟙) + total c xs := by
++    obtain ⟨a,b,e⟩ := ChargeTurn.exists_turn (loadValue xs)
++    rw [deterministic p g f _ _ _ hy (route_step p g f h hf v vs xs e)]
++    constructor
++    · rw [state_energy p g f h hf,state_energy p g f h hf,total,total,cost,add_add_add_comm,
++        conserved_row v e,add_assoc,add_assoc (cost vs),add_assoc]
++    · intro c
++      rw [state_cut p g f h,cut_energy,total,routed_charge v e]
++
++def Run : TreeN → H p → H p → Prop
++    | [], x, y => x = y
++    | _ :: k, x, y => ∃ z, Step p g f x z ∧ Run k z y
++
++theorem run_unique (n : TreeN) (x y z : H p)
++    (hy : Run p g f n x y) (hz : Run p g f n x z) : y = z := by
++    induction n generalizing x with
++    | nil => exact Eq.trans (Eq.symm hy) hz
++    | cons c n ih =>
++        rw [Run] at hy hz
++        obtain ⟨u,hu,hy⟩ := hy
++        obtain ⟨v,hv,hz⟩ := hz
++        rw [deterministic p g f x u v hu hv] at hy
++        exact ih v hy hz
++
++theorem calibrated_tail (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (vs ts : List Pair) (xs : List Row) (hr : loadValue xs = 𝟙) :
++    let x := state p g f (vs ++ ts) xs
++    let y := state p g f ts (vs.reverse.map diverted ++ xs)
++    Run p g f (len vs) x y ∧ E p x = E p y ∧ loadValue (vs.reverse.map diverted ++ xs) = 𝟙 := by
++    induction vs generalizing xs with
++    | nil => exact ⟨rfl,rfl,hr⟩
++    | cons v vs ih =>
++        have law : L (loadValue xs) 𝟘 𝟙 := by rw [hr]; exact ChargeTurn.full
++        have h1 := route_step p g f h hf v (vs ++ ts) xs law
++        rw [route_full] at h1
++        have h2 := (exact_step p g f h hf v _ xs _ h1).1
++        obtain ⟨r,e,t⟩ := ih (diverted v :: xs) ((weight_diverted v xs).trans hr)
++        dsimp only
++        rw [List.reverse_cons,List.map_append,List.map_singleton,List.append_assoc,List.singleton_append]
++        exact ⟨⟨_,h1,r⟩,h2.symm.trans e,t⟩
++
++theorem calibrated_run (h : g.arity = o) (hf : TreeN.PathLE g.arity f)
++    (v : Pair) (hv : power v = 𝟙) (vs ts : List Pair) :
++    let x := start p g f (v::(vs ++ ts))
++    let y := state p g f ts (vs.reverse.map diverted ++ [free v])
++    Run p g f (s (len vs)) x y ∧ E p x = E p y ∧
++    Reads p g y ((vs.reverse.map (fun _ => (𝟘,𝟘))) ++ [v]) := by
++    have h1 := route_step p g f h hf v (vs ++ ts) [] ChargeTurn.idle
++    rw [route_zero] at h1
++    have h2 := (exact_step p g f h hf v _ [] _ h1).1
++    obtain ⟨r,e,_⟩ := calibrated_tail p g f h hf vs ts [free v] ((weight_free v).trans hv)
++    have blank : state p g f (v::(vs ++ ts)) [] = start p g f (v::(vs ++ ts)) := by
++        rw [state,train,omegaHaarCompletion_add_zero]
++    rw [blank] at h1 h2
++    refine ⟨⟨_,h1,r⟩,h2.symm.trans e,?_⟩
++    have hh := state_read p g f h ts (vs.reverse.map diverted ++ [free v])
++    rw [List.map_append,List.map_map,List.map_singleton] at hh
++    exact hh
++
++end LocalStar.Rootless.Feedback

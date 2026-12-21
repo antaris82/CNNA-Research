@@ -1,0 +1,1181 @@
+diff --git a/PHASE_III/Phase3_0245/CL214EventOrder.lean b/PHASE_III/Phase3_0245/CL214EventOrder.lean
+new file mode 100644
+index 00000000..b58c3506
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214EventOrder.lean
+@@ -0,0 +1,149 @@
++import Phase3_0184.GenesisDRPProtectedBridge
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.EventOrder
++open Energy
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => TreeR QStar
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "N" => OmegaNode o
++local notation "D" => omegaHaarCompletion_difference
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "E" => omegaHaarCompletion_energy
++
++variable (p : N) (g : FFLateralSite)
++
++local notation "U" => ffDRPPacket p g o
++local notation "V" => fun b => ffDRPRegisterPacket p g b o
++local notation "C" => ffDRPRegisterCut g
++
++def write (b : Bool) (x : H p) := ffDRPNormTwoSwap p (U b) ((V) b) x
++
++theorem packet_dark (h : g.arity = o) (b d : Bool) : P p (C b) (U d) = Z p := by
++    have hu : P p (ffPhaseOutput g) (U d) = U d := by
++        unfold ffDRPPacket
++        rw [omegaHaarCompletion_reminimize_add,omegaHaarCompletion_reminimize_scale]
++        have hm (j : TreeN) : P p (ffPhaseOutput g) (ffLateralOut p g j) = ffLateralOut p g j :=
++            ff_buffer_read_same p g.node g.arity g.out j
++        rw [hm,hm]
++    have ho := g.out.lt
++    change TreeN.PathLT g.out.idx (s (s g.arity)) at ho
++    have ht : TreeN.PathLT g.out.idx (s (s o)) :=
++        (congrArg (fun k => TreeN.PathLT _ (s (s k))) h) ▸ ho
++    have hb : TreeN.PathLE (s (s o)) (ffDRPRegisterLane g b).out.idx := by
++        cases b
++        · exact TreeN.le_refl _
++        · change TreeN.PathLE (s (s o)) (s (s (s (s o))))
++          decide
++    have hn : (ffDRPRegisterLane g b).out.idx ≠ g.out.idx :=
++        fun e => TreeN.lt_irrefl _ (e ▸ TreeN.lt_of_lt_of_le ht hb)
++    rw [← hu]
++    apply omegaHaarCompletion_reminimize_disjoint_zero
++    apply r188SeparatedCones_disjoint
++    cases b <;> exact omega_distinct_child_cones o g.node _ _ hn
++
++theorem fixed_packet (b : Bool) : P p (C b) ((V) b) = (V) b := by
++    have hm (j : TreeN) :
++        P p (C b) (ffDRPRegisterMode p g b j) = ffDRPRegisterMode p g b j :=
++        ff_buffer_read_same p (ffDRPRegisterLane g b).node (ffDRPRegisterLane g b).arity
++            (ffDRPRegisterLane g b).out j
++    dsimp only
++    rw [ffDRPRegisterPacket,omegaHaarCompletion_reminimize_add,hm,hm]
++
++theorem other_packet (b d : Bool) (hd : b ≠ d) : P p (C b) ((V) d) = Z p := by
++    have hm (j : TreeN) : P p (C b) (ffDRPRegisterMode p g d j) = Z p := by
++        cases b <;> cases d
++        · exact (hd rfl).elim
++        · exact ff_buffer_read_cross p g.node _ (ffDRPRegisterLane g false).out
++              (ffDRPRegisterLane g true).out (ffDRPRegisterSite g).outOut j
++        · exact ff_buffer_read_cross p g.node _ (ffDRPRegisterLane g true).out
++              (ffDRPRegisterLane g false).out (Ne.symm (ffDRPRegisterSite g).outOut) j
++        · exact (hd rfl).elim
++    dsimp only
++    rw [ffDRPRegisterPacket,omegaHaarCompletion_reminimize_add,hm,hm,omegaHaarCompletion_add_zero]
++
++theorem writer_orthogonal (h : g.arity = o) (b d : Bool) (hd : b ≠ d) :
++    B p (D p (U b) ((V) b)) (D p (U d) ((V) d)) = 𝟘 := by
++    have huv (i j : Bool) : B p (U i) ((V) j) = 𝟘 := by
++        rw [← fixed_packet p g j,← omegaHaarCompletion_reminimize_selfAdjoint,packet_dark p g h,
++            omegaHaarCompletion_pair_zero_left]
++    have hvv : B p ((V) b) ((V) d) = 𝟘 := by
++        rw [← fixed_packet p g b,omegaHaarCompletion_reminimize_selfAdjoint,other_packet p g b d hd,
++            omegaHaarCompletion_pair_zero_right]
++    rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_difference_right,
++        omegaHaarCompletion_pair_difference_right,ff_drp_packet_gram,ite_eq_right hd,huv,
++        omegaHaarCompletion_pair_comm p ((V) b) (U d),huv,hvv,neg_zero,zero_add,neg_zero,zero_add]
++
++theorem writer_commutes (h : g.arity = o) (x : H p) :
++    write p g true (write p g false x) = write p g false (write p g true x) := by
++    unfold write ffDRPNormTwoSwap
++    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++        writer_orthogonal p g h true false (by decide),mul_zero,neg_zero,add_zero,
++        omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++        writer_orthogonal p g h false true (by decide),mul_zero,neg_zero,add_zero]
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    simp only [omegaHaarCompletion_pair_difference_right]
++    rw [add_assoc,add_assoc,add_comm (-_)]
++
++theorem other_write_invisible (h : g.arity = o) (b d : Bool) (hd : b ≠ d) (x : H p) :
++    P p (C b) (write p g d x) = P p (C b) x := by
++    unfold write ffDRPNormTwoSwap
++    rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
++        omegaHaarCompletion_reminimize_difference,packet_dark p g h,other_packet p g b d hd,
++        (omegaHaarCompletion_difference_zero_iff p _ _).mpr rfl,omegaHaarCompletion_scale_zeroVector,
++        p3gp_difference_zero_right]
++
++local notation "bank" => ffDRPBank p g o
++
++theorem bank_dark (h : g.arity = o) (a d : R) (b : Bool) :
++    P p (C b) (bank [a+d,a + -d]) = Z p := by
++    rw [← ff_drp_pair_is_actual_bank,ffDRPPacketPair,omegaHaarCompletion_reminimize_add,
++        omegaHaarCompletion_reminimize_scale,omegaHaarCompletion_reminimize_scale,
++        packet_dark p g h,packet_dark p g h,omegaHaarCompletion_scale_zeroVector,
++        omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_zero_add]
++
++theorem intermediate_energies (h : g.arity = o) (a d : R) :
++    let x := bank [a+d,a + -d]
++    E p (P p (C false) (write p g false x)) = a*a*(𝟙+𝟙) ∧
++    P p (C true) (write p g false x) = Z p ∧
++    P p (C false) (write p g true x) = Z p ∧
++    E p (P p (C true) (write p g true x)) = d*d*(𝟙+𝟙) := by
++    dsimp only
++    have hh : write p g true (write p g false (bank [a+d,a + -d])) = ffDRPStored p g a d o :=
++        ff_drp_exact_register_write p g h a d
++    constructor
++    · rw [← other_write_invisible p g h false true (by decide),hh]
++      exact (ff_drp_protected_fixed_energy p g a d o).1
++    rw [other_write_invisible p g h true false (by decide),
++        other_write_invisible p g h false true (by decide),bank_dark p g h,bank_dark p g h]
++    refine ⟨rfl,rfl,?_⟩
++    rw [← other_write_invisible p g h true false (by decide),← writer_commutes p g h,hh]
++    exact (ff_drp_protected_fixed_energy p g a d o).2
++
++theorem no_endpoint_first_label (h : g.arity = o) (x : H p) (select : H p → Bool) :
++    ¬ (select (write p g true (write p g false x)) = false ∧
++        select (write p g false (write p g true x)) = true) := by
++    rintro ⟨hl,hr⟩
++    rw [writer_commutes p g h,hr] at hl
++    exact Bool.noConfusion hl
++
++theorem balanced_first_then_both (h : g.arity = o) (f n : TreeN) :
++    let x := bank [𝟙+𝟙,𝟘]
++    let y := ffDRPProtectedRounds p g f x (s n)
++    E p (P p (C false) (write p g false x)) = 𝟙+𝟙 ∧
++    P p (C true) (write p g false x) = Z p ∧
++    P p (C false) (write p g true x) = Z p ∧
++    E p (P p (C true) (write p g true x)) = 𝟙+𝟙 ∧
++    E p (P p (C false) y) = 𝟙+𝟙 ∧ E p (P p (C true) y) = 𝟙+𝟙 := by
++    have hu := intermediate_energies p g h 𝟙 𝟙
++    have hv := ff_drp_forever_fixed_energy p g h f 𝟙 𝟙 n
++    dsimp only at hu hv
++    rw [add_neg_cancel,mul_one,one_mul] at hu hv
++    exact ⟨hu.1,hu.2.1,hu.2.2.1,hu.2.2.2,hv⟩
++
++end LocalStar.Rootless.EventOrder
+diff --git a/PHASE_III/Phase3_0245/CL214NativeCuts.lean b/PHASE_III/Phase3_0245/CL214NativeCuts.lean
+new file mode 100644
+index 00000000..52b4c3f9
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214NativeCuts.lean
+@@ -0,0 +1,269 @@
++import Phase3_0184.GenesisDRPProtectedBridge
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.NativeCuts
++
++local notation "R" => TreeR QStar
++local notation "o" => TreeN.zero
++local notation "i₁" => TreeN.succ o
++local notation "i₂" => TreeN.succ i₁
++local notation "i₃" => TreeN.succ i₂
++
++abbrev Point := {x : R // 𝟘 ≤ x ∧ x ≤ 𝟙}
++
++def low : Point := ⟨𝟘, TreeR.le_refl _, TreeR.le_of_lt TreeR.zero_lt_one⟩
++def high : Point := ⟨𝟙, TreeR.le_of_lt TreeR.zero_lt_one, TreeR.le_refl _⟩
++
++structure Mesh where
++    n : TreeN
++    atIndex : TreeN → Point
++    start : atIndex o = low
++    finish : atIndex n = high
++    mono : ∀ i j, TreeN.PathLE i j → (atIndex i).val ≤ (atIndex j).val
++
++def three (a b : Point) (h : a.val ≤ b.val) : Mesh where
++    n := i₃
++    atIndex := fun i => match i with
++        | [] => low
++        | _ :: [] => a
++        | _ :: _ :: [] => b
++        | _ :: _ :: _ :: _ => high
++    start := rfl
++    finish := rfl
++    mono := by
++        intro i j hij
++        cases hij with
++        | zero_le => exact (fun x : Point => x.property.1) _
++        | @succ_le _ k _ _ e =>
++            cases e with
++            | zero_le =>
++                cases k with
++                | nil => exact TreeR.le_refl _
++                | cons _ l =>
++                    cases l with
++                    | nil => exact h
++                    | cons _ _ => exact a.property.2
++            | @succ_le _ l _ _ f =>
++                cases f with
++                | zero_le =>
++                    cases l with
++                    | nil => exact TreeR.le_refl _
++                    | cons _ _ => exact b.property.2
++                | succ_le _ _ _ => exact TreeR.le_refl _
++
++abbrev Selector := Mesh → TreeN
++
++def Valid (w : Selector) : Prop :=
++    ∀ m, TreeN.PathLT (w m) m.n ∧ (m.atIndex (w m)).val ≠ (m.atIndex (TreeN.succ (w m))).val
++
++def Coherent (w : Selector) : Prop :=
++    ∀ (m l : Mesh) (i j : TreeN), TreeN.PathLE i m.n → TreeN.PathLE j l.n → m.atIndex i = l.atIndex j →
++    (TreeN.PathLT (w m) i ↔ TreeN.PathLT (w l) j)
++
++def Normal (s : Point → Bool) : Prop :=
++    s low = false ∧ s high = true ∧ ∀ a b : Point, a.val ≤ b.val → s a = true → s b = true
++
++def Represents (s : Point → Bool) (w : Selector) : Prop :=
++    ∀ (m : Mesh) (i : TreeN), TreeN.PathLE i m.n → (TreeN.PathLT (w m) i ↔ s (m.atIndex i) = true)
++
++def short {T : Type} (x y z : T) : TreeN → T
++    | [] => x
++    | _ :: [] => y
++    | _ :: _ :: _ => z
++
++theorem short_mono {T : Type} (r : T → T → Prop) (refl : ∀ t, r t t)
++    {x y z : T} (hxy : r x y) (hyz : r y z) (hxz : r x z) :
++    ∀ i j, TreeN.PathLE i j → r (short x y z i) (short x y z j) := by
++    intro i j hij
++    cases hij with
++    | zero_le =>
++        cases j with
++        | nil => exact refl _
++        | cons _ k =>
++            cases k with
++            | nil => exact hxy
++            | cons _ _ => exact hxz
++    | @succ_le _ k _ _ e =>
++        cases e with
++        | zero_le =>
++            cases k with
++            | nil => exact refl _
++            | cons _ _ => exact hyz
++        | succ_le _ _ _ => exact refl _
++
++def split (a : Point) : Mesh where
++    n := i₂
++    atIndex := short low a high
++    start := rfl
++    finish := rfl
++    mono := short_mono (fun x y : Point => x.val ≤ y.val)
++        (fun _ => TreeR.le_refl _) a.property.1 a.property.2 high.property.1
++
++def BinaryMerges (w : Selector) : Prop :=
++    ∀ (m : Mesh) (i : TreeN), TreeN.PathLE i m.n →
++    (TreeN.PathLT (w m) i ↔ TreeN.PathLT (w (split (m.atIndex i))) i₁)
++
++def Merges (w : Selector) : Prop :=
++    ∀ (m l : Mesh) (r : TreeN → TreeN), r o = o → r l.n = m.n →
++    (∀ i j, TreeN.PathLE i j → TreeN.PathLE (r i) (r j)) →
++    (∀ j, TreeN.PathLE j l.n → m.atIndex (r j) = l.atIndex j) →
++    ∀ j, TreeN.PathLE j l.n → (TreeN.PathLT (w m) (r j) ↔ TreeN.PathLT (w l) j)
++
++theorem binary_iff_coherent (w : Selector) : BinaryMerges w ↔ Coherent w := by
++    constructor
++    · intro h m l i j hi hj e
++      rw [h m i hi,h l j hj,e]
++    · intro h m i hi
++      exact h m (split (m.atIndex i)) i i₁ hi (TreeN.le_succ i₁) rfl
++
++theorem merges_iff_binary (w : Selector) : Merges w ↔ BinaryMerges w := by
++    constructor
++    · intro h m i hi
++      let r := short o i m.n
++      have hm : ∀ a b, TreeN.PathLE a b → TreeN.PathLE (r a) (r b) :=
++          short_mono TreeN.PathLE TreeN.le_refl (TreeN.zero_le i) hi (TreeN.zero_le m.n)
++      have he : ∀ j, TreeN.PathLE j (split (m.atIndex i)).n →
++          m.atIndex (r j) = (split (m.atIndex i)).atIndex j := by
++          intro j _
++          cases j with
++          | nil => exact m.start
++          | cons _ k =>
++              cases k with
++              | nil => rfl
++              | cons _ _ => exact m.finish
++      exact h m (split (m.atIndex i)) r rfl rfl hm he i₁ (TreeN.le_succ i₁)
++    · intro h m l r _ hn hm he j hj
++      have hr := hm j l.n hj
++      rw [hn] at hr
++      exact (binary_iff_coherent w).mp h m l (r j) j hr hj (he j hj)
++
++def readCut (w : Selector) (a : Point) : Bool := decide (TreeN.PathLT (w (split a)) i₁)
++
++theorem read_spec {w : Selector} (hc : Coherent w) : Represents (readCut w) w := by
++    intro m i hi
++    rw [readCut,decide_eq_true_eq]
++    exact (binary_iff_coherent w).mpr hc m i hi
++
++theorem read_normal {w : Selector} (hv : Valid w) (hc : Coherent w) : Normal (readCut w) := by
++    have hr := read_spec hc
++    constructor
++    · have h := hr (split low) o (TreeN.zero_le _)
++      exact Bool.eq_false_iff.mpr (fun e => TreeN.not_lt_zero _ (h.mpr e))
++    constructor
++    · exact (hr (split high) _ (TreeN.le_refl _)).mp (hv _).1
++    intro a b hab ha
++    let m := three a b hab
++    have h₁ : TreeN.PathLT (w m) i₁ :=
++        (hr m i₁ (TreeN.le_trans (TreeN.le_succ i₁) (TreeN.le_succ i₂))).mpr ha
++    exact (hr m i₂ (TreeN.le_succ i₂)).mp (TreeN.lt_of_lt_of_le h₁ (TreeN.le_succ i₁))
++
++def scan (q : TreeN → Bool) : TreeN → TreeN
++    | [] => o
++    | _ :: k => if q k = true then scan q k else k
++
++theorem scan_spec (q : TreeN → Bool) (mon : ∀ i j, TreeN.PathLE i j → q i = true → q j = true)
++    (hz : q o = false) (n : TreeN) (hn : q n = true) :
++    ∀ i, TreeN.PathLE i n → (TreeN.PathLT (scan q n) i ↔ q i = true) := by
++    induction n with
++    | nil =>
++        change q o = true at hn
++        rw [hz] at hn
++        contradiction
++    | cons c k ih =>
++        cases c
++        intro i hi
++        change TreeN.PathLE i (TreeN.succ k) at hi
++        rw [scan]
++        by_cases e : q k = true
++        · rw [ite_eq_left e]
++          rcases TreeN.le_or_lt i k with h|h
++          · exact ih e i h
++          · have hh := (ih e k (TreeN.le_refl _)).mpr e
++            exact ⟨fun _ => mon k i (TreeN.le_of_lt h) e,fun _ => TreeN.lt_trans hh h⟩
++        · rw [ite_eq_right e]
++          constructor
++          · intro h
++            have he := TreeN.le_antisymm hi (TreeN.succ_le_of_lt h)
++            rw [he]
++            exact hn
++          · intro h
++            rcases TreeN.le_or_lt i k with he|he
++            · exact (e (mon i k he h)).elim
++            · exact he
++
++def first (s : Point → Bool) (m : Mesh) := scan (s ∘ m.atIndex) m.n
++
++theorem first_spec {s : Point → Bool} (hs : Normal s) : Represents s (first s) := by
++    intro m
++    apply scan_spec (s ∘ m.atIndex)
++    · exact fun i j h => hs.2.2 _ _ (m.mono i j h)
++    · rw [Function.comp_apply,m.start,hs.1]
++    · rw [Function.comp_apply,m.finish,hs.2.1]
++
++theorem selected_jump {s : Point → Bool} {w : Selector} (hs : Normal s)
++    (hr : Represents s w) (m : Mesh) :
++    TreeN.PathLT (w m) m.n ∧ s (m.atIndex (w m)) = false ∧ s (m.atIndex (TreeN.succ (w m))) = true := by
++    have h := (hr m m.n (TreeN.le_refl _)).mpr (by rw [m.finish,hs.2.1])
++    refine ⟨h, Bool.eq_false_iff.mpr ?_,
++        (hr m (TreeN.succ (w m)) (TreeN.succ_le_of_lt h)).mp (TreeN.lt_succ_self _)⟩
++    exact fun e => TreeN.lt_irrefl _ ((hr m _ (TreeN.le_of_lt h)).mpr e)
++
++theorem valid_coherent {s : Point → Bool} {w : Selector} (hs : Normal s)
++    (hr : Represents s w) : Valid w ∧ Coherent w := by
++    constructor
++    · intro m
++      obtain ⟨h,e,d⟩ := selected_jump hs hr m
++      refine ⟨h,fun he => ?_⟩
++      rw [Subtype.ext he,d] at e
++      contradiction
++    · intro m l i j hi hj he
++      rw [hr m i hi,hr l j hj,he]
++
++theorem cut_classification (w : Selector) :
++    Valid w ∧ Coherent w ↔ Normal (readCut w) ∧ Represents (readCut w) w :=
++    ⟨fun h => ⟨read_normal h.1 h.2,read_spec h.2⟩,fun h => valid_coherent h.1 h.2⟩
++
++theorem ordered_first {s : Point → Bool} (hs : Normal s) :
++    Valid (first s) ∧ Coherent (first s) := valid_coherent hs (first_spec hs)
++
++theorem recover_winner {w : Selector} (hv : Valid w) (hc : Coherent w) (m : Mesh) :
++    w m = first (readCut w) m := by
++    have hs := read_normal hv hc
++    have hr := first_spec hs
++    obtain ⟨hw,_,hw'⟩ := selected_jump hs (read_spec hc) m
++    obtain ⟨hf,_,hf'⟩ := selected_jump hs hr m
++    exact TreeN.le_antisymm (TreeN.le_of_lt_succ (((read_spec hc) m _ (TreeN.succ_le_of_lt hf)).mpr hf'))
++        (TreeN.le_of_lt_succ ((hr m _ (TreeN.succ_le_of_lt hw)).mpr hw'))
++
++theorem recover_cut {s : Point → Bool} (hs : Normal s) (a : Point) :
++    readCut (first s) a = s a := by
++    have h : TreeN.PathLT (first s (split a)) i₁ ↔ s a = true :=
++        first_spec hs (split a) i₁ (TreeN.le_succ i₁)
++    unfold readCut
++    by_cases e : s a = true
++    · exact (decide_eq_true (h.mpr e)).trans e.symm
++    · exact (Bool.eq_false_iff.mpr (fun f => e (h.mp (of_decide_eq_true f)))).trans
++            (Bool.eq_false_iff.mpr e).symm
++
++def Strict (w : Selector) : Prop :=
++    ∀ m : Mesh, (m.atIndex (w m)).val < (m.atIndex (TreeN.succ (w m))).val
++
++def Separated (s : Point → Bool) : Prop :=
++    ∀ a b : Point, a.val ≤ b.val → s a = false → s b = true → a.val < b.val
++
++theorem strict_iff_separated {s : Point → Bool} {w : Selector} (hs : Normal s)
++    (hr : Represents s w) : Strict w ↔ Separated s := by
++    constructor
++    · intro hw a b hab ha hb
++      let m := three a b hab
++      have h₁ : ¬ TreeN.PathLT (w m) i₁ := fun h =>
++          Bool.eq_false_iff.mp ha ((hr m i₁ (TreeN.le_trans (TreeN.le_succ i₁) (TreeN.le_succ i₂))).mp h)
++      have h₂ : TreeN.PathLT (w m) i₂ := (hr m i₂ (TreeN.le_succ i₂)).mpr hb
++      have hw' := hw m
++      rw [TreeN.le_antisymm (TreeN.le_of_lt_succ h₂) (TreeN.le_of_not_lt h₁)] at hw'
++      exact hw'
++    · intro h m
++      obtain ⟨_,ha,hb⟩ := selected_jump hs hr m
++      exact h _ _ (m.mono _ _ (TreeN.le_succ _)) ha hb
++
++end LocalStar.Rootless.NativeCuts
+diff --git a/PHASE_III/Phase3_0245/CL214NativeFrequency.lean b/PHASE_III/Phase3_0245/CL214NativeFrequency.lean
+new file mode 100644
+index 00000000..f7631beb
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214NativeFrequency.lean
+@@ -0,0 +1,247 @@
++import TreeNumbers.PathOrder
++
++namespace LocalStar.Rootless.NativeFrequency
++
++open TreeN
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local infix:50 " ≺ " => TreeN.PathLT
++local infix:50 " ≼ " => TreeN.PathLE
++
++def Hits (M n a b : TreeN) : TreeN → TreeN
++    | [] => o
++    | _ :: j =>
++        if M*a ≼ j*n ∧ j*n ≺ M*b then s (Hits M n a b j) else Hits M n a b j
++
++def count (M n c : TreeN) := Hits M n o c M
++
++theorem hits_succ (M n a b j : TreeN) :
++    Hits M n a b (s j) =
++        if M*a ≼ j*n ∧ j*n ≺ M*b then s (Hits M n a b j) else Hits M n a b j := rfl
++
++theorem prefix_succ (M n c j : TreeN) :
++    Hits M n o c (s j) =
++        if j*n ≺ M*c then s (Hits M n o c j) else Hits M n o c j := by
++    rw [hits_succ,TreeN.mul_zero]
++    by_cases h : j*n ≺ M*c
++    · rw [ite_eq_left ⟨zero_le _,h⟩,ite_eq_left h]
++    · rw [ite_eq_right (fun k => h k.2),ite_eq_right h]
++
++theorem hits_bound (M n a b k : TreeN) : Hits M n a b k ≼ k := by
++    induction k with
++    | nil => exact le_refl _
++    | cons c k ih =>
++        cases c
++        change Hits M n a b (s k) ≼ s k
++        rw [hits_succ]
++        split
++        · exact PathLE.succ_le _ _ ih
++        · exact le_trans ih (le_of_lt (lt_succ_self k))
++
++theorem prefix_scan (M n c k : TreeN) (hn : o ≺ n) :
++    (Hits M n o c k = k ∨ M*c ≼ Hits M n o c k * n) ∧
++        Hits M n o c k * n ≺ M*c + n := by
++    induction k with
++    | nil =>
++        refine ⟨Or.inl rfl,?_⟩
++        change o ≺ M*c + n
++        rw [TreeN.add_comm]
++        exact add_pos_left _ hn
++    | cons d k ih =>
++        cases d
++        change (Hits M n o c (s k) = s k ∨ M*c ≼ Hits M n o c (s k) * n) ∧
++            Hits M n o c (s k) * n ≺ M*c + n
++        rw [prefix_succ]
++        by_cases h : k*n ≺ M*c
++        · rw [ite_eq_left h]
++          have he : Hits M n o c k = k := by
++            rcases ih.1 with h'|h'
++            · exact h'
++            · have hu := mul_le_mul_left n (hits_bound M n o c k)
++              rw [TreeN.mul_comm n,TreeN.mul_comm n] at hu
++              exact (not_lt_of_le (le_trans h' hu) h).elim
++          rw [he,succ_mul,TreeN.add_comm n]
++          exact ⟨Or.inl rfl,add_lt_add_right _ h⟩
++        · rw [ite_eq_right h]
++          refine ⟨Or.inr ?_,ih.2⟩
++          rcases ih.1 with h'|h'
++          · rw [h']
++            exact le_of_not_lt h
++          · exact h'
++
++theorem prefix_error {M n c : TreeN} (hn : o ≺ n) (hc : c ≼ n) :
++    M*c ≼ count M n c * n ∧ count M n c * n ≺ M*c+n := by
++    obtain ⟨h,hh⟩ := prefix_scan M n c M hn
++    refine ⟨?_,hh⟩
++    unfold count
++    rcases h with e|e
++    · rw [e]
++      exact mul_le_mul_left M hc
++    · exact e
++
++theorem prefix_cut {M n c : TreeN} (hn : o ≺ n) (hc : c ≼ n) (j : TreeN) :
++    j*n ≺ M*c ↔ j ≺ count M n c := by
++    obtain ⟨lo,hi⟩ := prefix_error (M := M) hn hc
++    constructor
++    · intro h
++      have hh := lt_of_lt_of_le h lo
++      rw [TreeN.mul_comm j, TreeN.mul_comm (count M n c)] at hh
++      exact lt_of_mul_lt_mul_left hh
++    · intro h
++      have hh := mul_le_mul_left n (succ_le_of_lt h)
++      rw [TreeN.mul_comm n (s j),TreeN.mul_comm n (count M n c),succ_mul] at hh
++      rw [TreeN.add_comm (M*c)] at hi
++      exact lt_of_add_lt_add_left (lt_of_le_of_lt hh hi)
++
++theorem prefix_frequency {M n c : TreeN} (hn : o ≺ n) (hc : c ≼ n) (q : TreeN) :
++    count M n c = q ↔ M*c ≼ q*n ∧ ∀ j, j ≺ q → j*n ≺ M*c := by
++    constructor
++    · rintro rfl
++      exact ⟨(prefix_error hn hc).1,fun j h => (prefix_cut hn hc j).mpr h⟩
++    · rintro ⟨hl,hu⟩
++      exact le_antisymm (le_of_not_lt (fun h => not_lt_of_le hl ((prefix_cut hn hc q).mpr h)))
++          (le_of_not_lt (fun h => not_lt_of_le (prefix_error hn hc).1 (hu _ h)))
++
++theorem interval_split {a b : TreeN} (hab : a ≼ b) (M n k : TreeN) :
++    Hits M n o a k + Hits M n a b k = Hits M n o b k := by
++    induction k with
++    | nil => rfl
++    | cons c k ih =>
++        cases c
++        change Hits M n o a (s k) + Hits M n a b (s k) = Hits M n o b (s k)
++        rw [prefix_succ,prefix_succ,hits_succ]
++        by_cases ha : k*n ≺ M*a
++        · have hb := lt_of_lt_of_le ha (mul_le_mul_left M hab)
++          rw [ite_eq_left ha,ite_eq_left hb,ite_eq_right (fun h => not_lt_of_le h.1 ha),
++              succ_add,ih]
++        · rw [ite_eq_right ha]
++          by_cases hb : k*n ≺ M*b
++          · rw [ite_eq_left ⟨le_of_not_lt ha,hb⟩,ite_eq_left hb,add_succ,ih]
++          · rw [ite_eq_right (fun h => hb h.2),ite_eq_right hb]
++            exact ih
++
++theorem interval_discrepancy {a b M n : TreeN} (hab : a ≼ b) (hb : b ≼ n) (hn : o ≺ n) :
++    M * diff a b ≺ Hits M n a b M * n + n ∧ Hits M n a b M * n ≺ M * diff a b + n := by
++    obtain ⟨al,au⟩ := prefix_error (M := M) hn (le_trans hab hb)
++    obtain ⟨bl,bu⟩ := prefix_error (M := M) hn hb
++    have e : M*b = M*a + M*diff a b := by rw [← left_distrib,add_diff hab]
++    unfold count at al au bl bu
++    rw [← interval_split hab,TreeN.right_distrib,e] at bl bu
++    constructor
++    · have h := lt_of_le_of_lt bl (add_lt_add_right (Hits M n a b M*n) au)
++      rw [TreeN.add_assoc,TreeN.add_comm n] at h
++      exact lt_of_add_lt_add_left h
++    · have h := lt_of_le_of_lt (add_le_add_right (Hits M n a b M*n) al) bu
++      rw [TreeN.add_assoc] at h
++      exact lt_of_add_lt_add_left h
++
++theorem interval_join {a b c : TreeN} (hab : a ≼ b) (hbc : b ≼ c) (M n k : TreeN) :
++    Hits M n a b k + Hits M n b c k = Hits M n a c k := by
++    apply TreeN.add_left_cancel (k := Hits M n o a k)
++    rw [← TreeN.add_assoc,interval_split hab,interval_split hbc,interval_split (le_trans hab hbc)]
++
++def scan (M x : TreeN) : TreeN → TreeN
++    | [] => o
++    | _ :: k => if x ≺ M*s k then scan M x k else s k
++
++theorem scan_bounds {M x c : TreeN} (hc : x ≺ M*c) :
++    scan M x c ≺ c ∧ M*scan M x c ≼ x ∧ x ≺ M*s (scan M x c) := by
++    induction c with
++    | nil =>
++        change x ≺ M*o at hc
++        rw [TreeN.mul_zero] at hc
++        exact (not_lt_zero x hc).elim
++    | cons d c ih =>
++        cases d
++        have hscan : scan M x (s c) = if x ≺ M*s c then scan M x c else s c := rfl
++        change scan M x (s c) ≺ s c ∧ M*scan M x (s c) ≼ x ∧ x ≺ M*s (scan M x (s c))
++        change x ≺ M*s c at hc
++        rw [hscan,ite_eq_left hc]
++        by_cases h : x ≺ M*c
++        · exact ⟨lt_trans (ih h).1 (lt_succ_self _),(ih h).2⟩
++        · have e : scan M x c = c := by
++            cases c with
++            | nil => rfl
++            | cons d c =>
++                cases d
++                change (if x ≺ M*s c then scan M x c else s c) = s c
++                exact ite_eq_right h
++          rw [e]
++          exact ⟨lt_succ_self _,le_of_not_lt h,hc⟩
++
++def rank (M j n : TreeN) := scan M (j*n) n
++
++theorem rank_bounds {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) :
++    rank M j n ≺ n ∧ M*rank M j n ≼ j*n ∧ j*n ≺ M*s (rank M j n) := by
++    apply scan_bounds
++    rw [TreeN.mul_comm j,TreeN.mul_comm M]
++    exact mul_lt_mul_left hn hj
++
++theorem rank_lt {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) : rank M j n ≺ n :=
++    (rank_bounds hj hn).1
++
++theorem rank_cut {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (c : TreeN) :
++    rank M j n ≺ c ↔ j*n ≺ M*c := by
++    obtain ⟨_,hl,hu⟩ := rank_bounds hj hn
++    exact ⟨fun h => lt_of_lt_of_le hu (mul_le_mul_left M (succ_le_of_lt h)),
++        fun h => lt_of_mul_lt_mul_left (lt_of_le_of_lt hl h)⟩
++
++theorem rank_interval {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (a b : TreeN) :
++    a ≼ rank M j n ∧ rank M j n ≺ b ↔ M*a ≼ j*n ∧ j*n ≺ M*b := by
++    exact and_congr ⟨fun h => le_of_not_lt
++        (fun h' => not_lt_of_le h ((rank_cut hj hn a).mpr h')),
++        fun h => le_of_not_lt (fun h' => not_lt_of_le h ((rank_cut hj hn a).mp h'))⟩ (rank_cut hj hn b)
++
++theorem rank_scale {M j n d : TreeN} (hj : j ≺ M) (hn : o ≺ n) (hd : o ≺ d) :
++    rank M j n * d ≼ rank M j (n*d) ∧ rank M j (n*d) ≺ s (rank M j n) * d := by
++    apply (rank_interval hj (mul_pos hn hd) _ _).mpr
++    rw [← TreeN.mul_assoc,← TreeN.mul_assoc,← TreeN.mul_assoc,
++        TreeN.mul_comm _ d,TreeN.mul_comm (j*n) d,TreeN.mul_comm (M*s _) d]
++    exact ⟨mul_le_mul_left d (rank_bounds hj hn).2.1,mul_lt_mul_left hd (rank_bounds hj hn).2.2⟩
++
++theorem rank_hit {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (a b : TreeN) :
++    Hits M n a b (s j) = if a ≼ rank M j n ∧ rank M j n ≺ b
++        then s (Hits M n a b j) else Hits M n a b j := by
++    rw [hits_succ]
++    by_cases h : a ≼ rank M j n ∧ rank M j n ≺ b
++    · rw [ite_eq_left ((rank_interval hj hn a b).mp h),ite_eq_left h]
++    · rw [ite_eq_right (fun k => h ((rank_interval hj hn a b).mpr k)),ite_eq_right h]
++
++theorem rank_monotone {M i j n : TreeN} (hij : i ≼ j) (hj : j ≺ M) (hn : o ≺ n) :
++    rank M i n ≼ rank M j n := by
++    have e := mul_le_mul_left n hij
++    rw [TreeN.mul_comm n i,TreeN.mul_comm n j] at e
++    apply le_of_lt_succ
++    exact (rank_cut (lt_of_le_of_lt hij hj) hn _).mpr
++        (lt_of_le_of_lt e (rank_bounds hj hn).2.2)
++
++theorem interval_exact {a b M n q : TreeN} (hab : a ≼ b) (hb : b ≼ n) (hn : o ≺ n)
++    (h : M * diff a b = q * n) : Hits M n a b M = q := by
++    obtain ⟨hl,hu⟩ := interval_discrepancy (M := M) hab hb hn
++    rw [h,TreeN.add_comm _ n,← TreeN.succ_mul] at hl hu
++    rw [TreeN.mul_comm _ n,TreeN.mul_comm (s _) n] at hl hu
++    exact le_antisymm (le_of_lt_succ (lt_of_mul_lt_mul_left hu))
++        (le_of_lt_succ (lt_of_mul_lt_mul_left hl))
++
++theorem interval_multiple {a b n : TreeN} (hab : a ≼ b) (hb : b ≼ n) (hn : o ≺ n)
++    (d : TreeN) : Hits (d*n) n a b (d*n) = d * diff a b := by
++    apply interval_exact hab hb hn
++    rw [TreeN.mul_assoc,TreeN.mul_comm n,← TreeN.mul_assoc]
++
++theorem interval_scale {d : TreeN} (hd : o ≺ d) (M n a b k : TreeN) :
++    Hits M (n*d) (a*d) (b*d) k = Hits M n a b k := by
++    induction k with
++    | nil => rfl
++    | cons c k ih =>
++        cases c
++        change Hits M (n*d) (a*d) (b*d) (s k) = Hits M n a b (s k)
++        rw [hits_succ,hits_succ,ih,← TreeN.mul_assoc,← TreeN.mul_assoc,← TreeN.mul_assoc,
++            TreeN.mul_comm (M*a) d,TreeN.mul_comm (k*n) d,TreeN.mul_comm (M*b) d]
++        by_cases h : M*a ≼ k*n ∧ k*n ≺ M*b
++        · rw [ite_eq_left ⟨mul_le_mul_left d h.1,mul_lt_mul_left hd h.2⟩,ite_eq_left h]
++        · rw [ite_eq_right (fun g => h ⟨le_of_not_lt
++                (fun h' => not_lt_of_le g.1 (mul_lt_mul_left hd h')),lt_of_mul_lt_mul_left g.2⟩),
++              ite_eq_right h]
++
++end LocalStar.Rootless.NativeFrequency
+diff --git a/PHASE_III/Phase3_0245/CL214NativeRankLink.lean b/PHASE_III/Phase3_0245/CL214NativeRankLink.lean
+new file mode 100644
+index 00000000..75d7d2b3
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214NativeRankLink.lean
+@@ -0,0 +1,168 @@
++import Phase3_0245.CL214NativeRanks
++import Phase3_0245.CL214NativeFrequency
++
++namespace LocalStar.Rootless.NativeRankLink
++open NativeRanks NativeFrequency
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "u" => TreeN.one
++local notation "two" => TreeN.two
++local infix:50 " ≺ " => TreeN.PathLT
++local infix:50 " ≼ " => TreeN.PathLE
++
++def sample (M j : TreeN) : Select := fun n f => f (rank M j n)
++
++theorem sample_valid {M j : TreeN} (hj : j ≺ M) :
++    Sound (sample M j) ∧ Commutes (sample M j) :=
++    rank_rule (k := rank M j) (fun _ hn => rank_lt hj hn)
++
++theorem merged {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n)
++    {f g : Bins} (hf : Ordered f) (hg : Ordered g) :
++    sample M j n (g ∘ f) = g (sample M j n f) :=
++    (sample_valid hj).2 n hn f hf g hg
++
++theorem sample_cut {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (c : TreeN) :
++    sample M j n (binary c) = o ↔ j*n ≺ M*c :=
++    (cumulative (sample_valid hj) hn c).trans (rank_cut hj hn c)
++
++theorem sample_count {M j n c : TreeN} (hj : j ≺ M) (hn : o ≺ n) (hc : c ≼ n) :
++    sample M j n (binary c) = o ↔ j ≺ count M n c :=
++    (sample_cut hj hn c).trans (prefix_cut hn hc j)
++
++theorem sample_interval {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (a b : TreeN) :
++    (sample M j n (binary a) ≠ o ∧ sample M j n (binary b) = o) ↔
++        M*a ≼ j*n ∧ j*n ≺ M*b := by
++  constructor
++  · intro h
++    exact ⟨TreeN.le_of_not_lt (fun k => h.1 ((sample_cut hj hn a).mpr k)),
++      (sample_cut hj hn b).mp h.2⟩
++  · intro h
++    exact ⟨fun k => TreeN.not_lt_of_le h.1 ((sample_cut hj hn a).mp k),
++      (sample_cut hj hn b).mpr h.2⟩
++
++theorem tally_step {M j n : TreeN} (hj : j ≺ M) (hn : o ≺ n) (a b : TreeN) :
++    Hits M n a b (s j) = if sample M j n (binary a) ≠ o ∧ sample M j n (binary b) = o
++        then s (Hits M n a b j) else Hits M n a b j := by
++    rw [hits_succ]
++    by_cases h : M*a ≼ j*n ∧ j*n ≺ M*b
++    · rw [ite_eq_left h,ite_eq_left ((sample_interval hj hn a b).mpr h)]
++    · rw [ite_eq_right h,ite_eq_right (fun k => h ((sample_interval hj hn a b).mp k))]
++
++def Repeats (d n : TreeN) (f g : Bins) : Prop :=
++    ∀ i, i ≺ n → ∀ r, i*d ≼ r → r ≺ s i*d → g r = f i
++
++def Invariant (w : Select) : Prop :=
++    ∀ n d, o ≺ n → o ≺ d → ∀ f g, Ordered f → Ordered g →
++      Repeats d n f g → w (n*d) g = w n f
++
++theorem sample_invariant {M j : TreeN} (hj : j ≺ M) : Invariant (sample M j) := by
++    intro n d hn hd f g _ _ hr
++    obtain ⟨hl,hu⟩ := rank_scale hj hn hd
++    exact hr _ (rank_lt hj hn) _ hl hu
++
++theorem binary_repeats (c d n : TreeN) : Repeats d n (binary c) (binary (c*d)) := by
++    intro i _ r hl hu
++    unfold binary
++    by_cases hi : i ≺ c
++    · have h := TreeN.mul_le_mul_left d (TreeN.succ_le_of_lt hi)
++      rw [TreeN.mul_comm d (s i),TreeN.mul_comm d c] at h
++      rw [ite_eq_left (TreeN.lt_of_lt_of_le hu h),ite_eq_left hi]
++    · have h := TreeN.mul_le_mul_left d (TreeN.le_of_not_lt hi)
++      rw [TreeN.mul_comm d c,TreeN.mul_comm d i] at h
++      rw [ite_eq_right (TreeN.not_lt_of_le (TreeN.le_trans h hl)),ite_eq_right hi]
++
++theorem scale_binary {M j n d : TreeN} (hj : j ≺ M) (hn : o ≺ n) (hd : o ≺ d) (c : TreeN) :
++    sample M j (n*d) (binary (c*d)) = sample M j n (binary c) := by
++    exact sample_invariant hj n d hn hd _ _ (binary_ordered c) (binary_ordered _) (binary_repeats c d n)
++
++theorem scaling_criterion {w : Select} (hw : Sound w ∧ Commutes w) :
++    Invariant w ↔ ∀ n d, o ≺ n → o ≺ d →
++        w n id*d ≼ w (n*d) id ∧ w (n*d) id ≺ s (w n id)*d := by
++    constructor
++    · intro hi n d hn hd
++      have cut (c : TreeN) : w (n*d) id ≺ c*d ↔ w n id ≺ c := by
++          have he := hi n d hn hd _ _ (binary_ordered c) (binary_ordered _) (binary_repeats c d n)
++          exact (cumulative hw (TreeN.mul_pos hn hd) _).symm.trans
++              (Iff.trans (iff_of_eq (congrArg (fun r => r = o) he)) (cumulative hw hn c))
++      exact ⟨TreeN.le_of_not_lt (fun h => TreeN.lt_irrefl _ ((cut _).mp h)),
++          (cut _).mpr (TreeN.lt_succ_self _)⟩
++    · intro h n d hn hd f g hf hg hr
++      have a := (rank_classification w).mp hw
++      rw [(a _ (TreeN.mul_pos hn hd)).2 g hg,(a _ hn).2 f hf]
++      exact hr _ (a _ hn).1 _ (h _ _ hn hd).1 (h _ _ hn hd).2
++
++def repeats (w : Select) : TreeN → TreeN
++    | [] => o
++    | _ :: k => if w two id = o then s (repeats w k) else repeats w k
++
++theorem balanced_deterministic (w : Select) (k : TreeN) :
++    repeats w k = o ∨ repeats w k = k := by
++    by_cases h : w two id = o
++    · right
++      induction k with
++      | nil => rfl
++      | cons c k ih =>
++          cases c
++          rw [repeats,ite_eq_left h,ih]
++          rfl
++    · left
++      induction k with
++      | nil => rfl
++      | cons c k ih => rw [repeats,ite_eq_right h,ih]
++
++theorem absorbed {a b : TreeN} (h : a ≼ b) : TreeN.diff b a = o := by
++    induction h with
++    | zero_le k => cases k <;> rfl
++    | succ_le _ _ _ ih => exact ih
++
++theorem balanced_discrepancy (w : Select) (k : TreeN) :
++    TreeN.diff k (repeats w (k+k)) + TreeN.diff (repeats w (k+k)) k = k := by
++    rcases balanced_deterministic w (k+k) with e | e
++    · rw [e,absorbed (TreeN.zero_le k),TreeN.zero_add]
++      rfl
++    · have h := TreeN.add_le_add_left k (TreeN.zero_le k)
++      rw [TreeN.add_zero] at h
++      rw [e,TreeN.diff_add,absorbed h,TreeN.add_zero]
++
++theorem balanced_walk (k : TreeN) : count (k+k) two u = k := by
++    have e := interval_multiple (TreeN.zero_le u) (TreeN.le_of_lt (TreeN.lt_succ_self u)) (TreeN.zero_lt_succ u) k
++    change Hits (k*s u) two o u (k*s u) = k*u at e
++    rw [TreeN.mul_succ,TreeN.mul_one] at e
++    exact e
++
++theorem frozen_vs_walk (w : Select) (k : TreeN) :
++    TreeN.diff (count (k+k) two u) (repeats w (k+k)) +
++    TreeN.diff (repeats w (k+k)) (count (k+k) two u) = k := by
++    rw [balanced_walk,balanced_discrepancy]
++
++theorem rank_middle : sample two u (s two) id = u := rfl
++
++theorem interior_not_first : ¬ First (sample two u) := by
++    intro h
++    have he := h (s two) (TreeN.zero_lt_succ _) id ordered_id
++    rw [rank_middle] at he
++    exact TreeN.succ_ne_zero _ he
++
++theorem interior_not_last : ¬ Last (sample two u) := by
++    intro h
++    have he := h (s two) (TreeN.zero_lt_succ _) id ordered_id
++    rw [rank_middle] at he
++    exact TreeN.ne_of_lt (TreeN.lt_succ_self u) he
++
++theorem interior_no_restart : ¬ Restart (sample two u) := by
++    intro h
++    have hw := sample_valid (TreeN.lt_succ_self u)
++    exact ((restart_classification hw).mp h).elim interior_not_first interior_not_last
++
++theorem interior_no_prefix : ¬ PrefixStable (sample two u) := by
++    intro h
++    have hw := sample_valid (TreeN.lt_succ_self u)
++    exact interior_not_first ((irrevocable_iff_first _ hw.1).mp h)
++
++theorem interior_not_support_only : ¬ SupportOnly (sample two u) := by
++    intro h
++    have hw := sample_valid (TreeN.lt_succ_self u)
++    exact ((support_classification hw).mp h).elim interior_not_first interior_not_last
++
++end LocalStar.Rootless.NativeRankLink
+diff --git a/PHASE_III/Phase3_0245/CL214NativeRanks.lean b/PHASE_III/Phase3_0245/CL214NativeRanks.lean
+new file mode 100644
+index 00000000..3a84d8e8
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214NativeRanks.lean
+@@ -0,0 +1,253 @@
++import TreeNumbers.PathOrder
++
++namespace LocalStar.Rootless.NativeRanks
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "u" => TreeN.one
++local notation "d" => TreeN.two
++local infix:50 " ≺ " => TreeN.PathLT
++local infix:50 " ≼ " => TreeN.PathLE
++
++abbrev Bins := TreeN → TreeN
++abbrev Select := TreeN → Bins → TreeN
++
++def Ordered (f : Bins) : Prop := ∀ i j, i ≼ j → f i ≼ f j
++
++def Sound (w : Select) : Prop :=
++    ∀ n, o ≺ n → ∀ f, Ordered f → ∃ i, i ≺ n ∧ w n f = f i
++
++def Commutes (w : Select) : Prop :=
++    ∀ n, o ≺ n → ∀ f, Ordered f → ∀ g, Ordered g → w n (g ∘ f) = g (w n f)
++
++def AtRank (w : Select) (k : TreeN → TreeN) : Prop :=
++    ∀ n, o ≺ n → k n ≺ n ∧ ∀ f, Ordered f → w n f = f (k n)
++
++theorem ordered_id : Ordered id := fun _ _ h => h
++
++theorem ordered_comp {f g : Bins} (hf : Ordered f) (hg : Ordered g) :
++    Ordered (g ∘ f) := fun i j h => hg _ _ (hf i j h)
++
++theorem rank_classification (w : Select) :
++    Sound w ∧ Commutes w ↔ AtRank w (fun n => w n id) := by
++    constructor
++    · rintro ⟨hs,hc⟩ n hn
++      obtain ⟨i,hi,he⟩ := hs n hn id ordered_id
++      change w n id = i at he
++      exact ⟨by change w n id ≺ n; rw [he]; exact hi,fun f hf => hc n hn id ordered_id f hf⟩
++    · intro h
++      constructor
++      · intro n hn f hf
++        exact ⟨w n id,(h n hn).1,(h n hn).2 f hf⟩
++      · intro n hn f hf g hg
++        rw [(h n hn).2 (g ∘ f) (ordered_comp hf hg),(h n hn).2 f hf]
++        rfl
++
++theorem rank_rule {k : TreeN → TreeN} (hk : ∀ n, o ≺ n → k n ≺ n) :
++    Sound (fun n f => f (k n)) ∧ Commutes (fun n f => f (k n)) :=
++    (rank_classification _).mpr (fun n hn => ⟨hk n hn,fun _ _ => rfl⟩)
++
++def Restart (w : Select) : Prop :=
++    ∀ n, o ≺ n → ∀ f, Ordered f → ∀ a l, o ≺ l → a + l ≼ n →
++    (∀ i, i ≺ n → f i = w n f → a ≼ i ∧ i ≺ a + l) →
++    w n f = w l (fun i => f (a + i))
++
++def prev : TreeN → TreeN
++    | [] => o
++    | _ :: k => k
++
++theorem succ_prev {n : TreeN} (hn : o ≺ n) : s (prev n) = n := by
++    obtain ⟨k,rfl⟩ := TreeN.pos_iff_succ hn
++    rfl
++
++theorem prev_lt {n : TreeN} (hn : o ≺ n) : prev n ≺ n :=
++    TreeN.lt_of_succ_le (TreeN.le_of_lt_succ (by
++        rw [succ_prev hn]
++        exact TreeN.lt_succ_self _))
++
++theorem bounded {i n : TreeN} (hn : o ≺ n) (hi : i ≺ n) : i ≼ prev n := by
++    apply TreeN.le_of_lt_succ
++    rwa [succ_prev hn]
++
++theorem below_one {i : TreeN} (hi : i ≺ u) : i = o :=
++    TreeN.le_antisymm (TreeN.le_of_lt_succ hi) (TreeN.zero_le i)
++
++theorem below_two {i : TreeN} (hi : i ≺ d) : i = o ∨ i = u := by
++    rcases TreeN.eq_or_lt_of_le (TreeN.le_of_lt_succ hi) with h|h
++    · exact Or.inr h
++    · exact Or.inl (below_one h)
++
++theorem plus_two (i : TreeN) : i + d = s (s i) := by
++    change i + s u = _
++    rw [TreeN.add_succ,TreeN.add_one]
++
++def First (w : Select) : Prop := ∀ n, o ≺ n → ∀ f, Ordered f → w n f = f o
++def Last (w : Select) : Prop := ∀ n, o ≺ n → ∀ f, Ordered f → w n f = f (prev n)
++
++theorem restart_classification {w : Select} (hw : Sound w ∧ Commutes w) :
++    Restart w ↔ First w ∨ Last w := by
++    have hr := (rank_classification w).mp hw
++    have hd : o ≺ d := TreeN.zero_lt_succ _
++    constructor
++    · intro hs
++      have hh (n a : TreeN) (hn : o ≺ n) (ha : s (s a) ≼ n)
++          (hl : a ≼ w n id) (hu : w n id ≺ s (s a)) : w n id = a + w d id := by
++          have he := hs n hn id ordered_id a d hd (by rwa [plus_two]) (by
++              intro i _ hei
++              change i = w n id at hei
++              rw [hei,plus_two]
++              exact ⟨hl,hu⟩)
++          change w n id = w d (fun i => a + i) at he
++          rw [(hr d hd).2 _ (fun _ _ h => TreeN.add_le_add_left a h)] at he
++          exact he
++      rcases below_two (show w d id ≺ d from (hr d hd).1) with h|h
++      · left
++        intro n hn f hf
++        have hk : w n id ≺ n := (hr n hn).1
++        have he : w n id = o := by
++            rcases TreeN.eq_or_lt_of_le (TreeN.zero_le (w n id)) with hz | hz
++            · exact hz.symm
++            · let a := prev (w n id)
++              have ha : s a = w n id := succ_prev hz
++              have ha₁ : s (s a) ≼ n := by rw [ha]; exact TreeN.succ_le_of_lt hk
++              have ha₂ : a ≼ w n id := TreeN.le_of_lt (prev_lt hz)
++              have ha₃ : w n id ≺ s (s a) := by rw [ha]; exact TreeN.lt_succ_self _
++              have he := hh n a hn ha₁ ha₂ ha₃
++              rw [h,TreeN.add_zero] at he
++              exact (TreeN.ne_of_lt (prev_lt hz) he.symm).elim
++        exact ((hr n hn).2 f hf).trans (congrArg f he)
++      · right
++        intro n hn f hf
++        have hk : w n id ≺ n := (hr n hn).1
++        have he : w n id = prev n := by
++            rcases TreeN.eq_or_lt_of_le (bounded hn hk) with hz | hz
++            · exact hz
++            · have h₁ : s (w n id) ≺ n := by
++                  have ht := TreeN.lt_succ_of_le (TreeN.succ_le_of_lt hz)
++                  rwa [succ_prev hn] at ht
++              have he := hh n (w n id) hn (TreeN.succ_le_of_lt h₁) (TreeN.le_refl _)
++                  (TreeN.lt_trans (TreeN.lt_succ_self _) (TreeN.lt_succ_self _))
++              rw [h,TreeN.add_one] at he
++              exact (TreeN.ne_of_lt (TreeN.lt_succ_self _) he).elim
++        exact ((hr n hn).2 f hf).trans (congrArg f he)
++    · rintro hl n hn f hf a l hlpos hlen hsub
++      have ho : Ordered (fun i => f (a + i)) := fun i j h => hf _ _ (TreeN.add_le_add_left a h)
++      rcases hl with h | h
++      · have hb := hsub o hn (h n hn f hf).symm
++        rw [h n hn f hf,h l hlpos _ ho,TreeN.add_zero]
++        exact congrArg f (TreeN.le_antisymm (TreeN.zero_le _) hb.1)
++      · have hb := hsub (prev n) (prev_lt hn) (h n hn f hf).symm
++        have he := TreeN.succ_le_of_lt hb.2
++        rw [succ_prev hn] at he
++        have ha : a + l = n := TreeN.le_antisymm hlen he
++        rw [h n hn f hf,h l hlpos _ ho]
++        apply congrArg f
++        apply TreeN.succ_injective
++        rw [succ_prev hn,← TreeN.add_succ,succ_prev hlpos,ha]
++
++def PrefixStable (w : Select) : Prop :=
++    ∀ a n, o ≺ a → a ≼ n → ∀ f, Ordered f → w a f = w n f
++
++theorem irrevocable_iff_first (w : Select) (hw : Sound w) :
++    PrefixStable w ↔ First w := by
++    constructor
++    · intro hs n hn f hf
++      have hu : o ≺ u := TreeN.zero_lt_succ _
++      obtain ⟨i,hi,he⟩ := hw u hu f hf
++      rw [← hs u n hu (TreeN.succ_le_of_lt hn) f hf,he,below_one hi]
++    · intro h a n ha han f hf
++      rw [h a ha f hf,h n (TreeN.lt_of_lt_of_le ha han) f hf]
++
++def binary (c : TreeN) : Bins := fun i => if i ≺ c then o else u
++
++theorem binary_ordered (c : TreeN) : Ordered (binary c) := by
++    intro i j h
++    unfold binary
++    by_cases hi : i ≺ c
++    · rw [ite_eq_left hi]
++      exact TreeN.zero_le _
++    · have hj : ¬ j ≺ c := fun hc => hi (TreeN.lt_of_le_of_lt h hc)
++      rw [ite_eq_right hi,ite_eq_right hj]
++      exact TreeN.le_refl _
++
++theorem cumulative {w : Select} (hw : Sound w ∧ Commutes w)
++    {n : TreeN} (hn : o ≺ n) (c : TreeN) :
++    w n (binary c) = o ↔ w n id ≺ c := by
++    have h : w n (binary c) = binary c (w n id) :=
++        hw.2 n hn id ordered_id _ (binary_ordered c)
++    rw [h,binary]
++    by_cases hi : w n id ≺ c
++    · rw [ite_eq_left hi]
++      exact ⟨fun _ => hi,fun _ => rfl⟩
++    · rw [ite_eq_right hi]
++      exact ⟨fun he => (TreeN.succ_ne_zero _ he).elim,fun he => (hi he).elim⟩
++
++def SameSupport (n m : TreeN) (f g : Bins) : Prop :=
++    (∀ i, i ≺ n → ∃ j, j ≺ m ∧ f i = g j) ∧ (∀ j, j ≺ m → ∃ i, i ≺ n ∧ g j = f i)
++
++def SupportOnly (w : Select) : Prop :=
++    ∀ n m, o ≺ n → o ≺ m → ∀ f g, Ordered f → Ordered g →
++    SameSupport n m f g → w n f = w m g
++
++theorem two_support {n c : TreeN} (hc : o ≺ c) (hcn : c ≺ n) :
++    SameSupport n d (binary c) id := by
++    constructor
++    · intro i _
++      refine ⟨binary c i,?_,rfl⟩
++      unfold binary
++      split
++      · exact TreeN.zero_lt_succ _
++      · exact TreeN.lt_succ_self _
++    · intro j hj
++      change ∃ i, i ≺ n ∧ j = binary c i
++      rcases below_two hj with h | h
++      · exact ⟨o,TreeN.lt_trans hc hcn,by rw [h,binary,ite_eq_left hc]⟩
++      · exact ⟨c,hcn,by rw [h,binary,ite_eq_right (TreeN.lt_irrefl _)]⟩
++
++theorem support_classification {w : Select} (hw : Sound w ∧ Commutes w) :
++    SupportOnly w ↔ First w ∨ Last w := by
++    have hr := (rank_classification w).mp hw
++    constructor
++    · intro h
++      have hh (n c : TreeN) (hn : o ≺ n) (hc : o ≺ c) (hcn : c ≺ n) :
++          w d id = o ↔ w n id ≺ c := by
++          rw [← h n d hn (TreeN.zero_lt_succ _) _ _ (binary_ordered c) ordered_id (two_support hc hcn)]
++          exact cumulative hw hn c
++      by_cases hs : w d id = o
++      · left
++        intro n hn f hf
++        have hk : w n id ≺ n := (hr n hn).1
++        have he : w n id = o := by
++            rcases TreeN.eq_or_lt_of_le (TreeN.zero_le (w n id)) with hz | hz
++            · exact hz.symm
++            · exact (TreeN.lt_irrefl _ ((hh n _ hn hz hk).mp hs)).elim
++        exact ((hr n hn).2 f hf).trans (congrArg f he)
++      · right
++        intro n hn f hf
++        have hk : w n id ≺ n := (hr n hn).1
++        have he : w n id = prev n := by
++            rcases TreeN.eq_or_lt_of_le (bounded hn hk) with hz | hz
++            · exact hz
++            · have hp := TreeN.lt_of_le_of_lt (TreeN.zero_le _) hz
++              exact (hs ((hh n _ hn hp (prev_lt hn)).mpr hz)).elim
++        exact ((hr n hn).2 f hf).trans (congrArg f he)
++    · intro h n m hn hm f g hf hg hs
++      rcases h with h | h
++      · rw [h n hn f hf,h m hm g hg]
++        obtain ⟨j,_,hj⟩ := hs.1 o hn
++        obtain ⟨i,_,hi⟩ := hs.2 o hm
++        apply TreeN.le_antisymm
++        · rw [hi]
++          exact hf o i (TreeN.zero_le _)
++        · rw [hj]
++          exact hg o j (TreeN.zero_le _)
++      · rw [h n hn f hf,h m hm g hg]
++        obtain ⟨j,hjm,hj⟩ := hs.1 (prev n) (prev_lt hn)
++        obtain ⟨i,hin,hi⟩ := hs.2 (prev m) (prev_lt hm)
++        apply TreeN.le_antisymm
++        · rw [hj]
++          exact hg _ _ (bounded hm hjm)
++        · rw [hi]
++          exact hf _ _ (bounded hn hin)
++
++end LocalStar.Rootless.NativeRanks
+diff --git a/PHASE_III/Phase3_0245/CL214WriterRecurrence.lean b/PHASE_III/Phase3_0245/CL214WriterRecurrence.lean
+new file mode 100644
+index 00000000..96853730
+--- /dev/null
++++ b/PHASE_III/Phase3_0245/CL214WriterRecurrence.lean
+@@ -0,0 +1,59 @@
++import Phase3_0245.CL214EventOrder
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.EventOrder
++open Energy
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "Z" => omegaHaarCompletion_zero
++local notation "C" => ffDRPRegisterCut
++local notation "W" => ffDRPWriteRegisters
++
++variable (p : N) (g : FFLateralSite)
++
++theorem writer_selfadjoint (h : g.arity = o) (x y : H p) :
++    B p (W p g x) y = B p x (W p g y) := by
++    unfold ffDRPWriteRegisters
++    rw [ff_drp_norm_two_swap_selfadjoint, ff_drp_norm_two_swap_selfadjoint]
++    exact congrArg (B p x) (writer_commutes p g h y).symm
++
++theorem writer_twice (h : g.arity = o) (x : H p) : W p g (W p g x) = x := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [← writer_selfadjoint p g h, ff_drp_writer_isometry p g h]
++
++theorem writer_no_birth (h : g.arity = o) (record : H p → Prop)
++    (protectedWrite : ∀ x, record x → record (W p g x)) (x : H p) :
++    record (W p g x) ↔ record x := by
++    refine ⟨fun hx => ?_, protectedWrite x⟩
++    have hh := protectedWrite _ hx
++    rwa [writer_twice p g h] at hh
++
++theorem writer_clock_flat (h : g.arity = o) (clock : H p → TreeN)
++    (forward : ∀ x, TreeN.PathLE (clock x) (clock (W p g x))) (x : H p) :
++    clock x = clock (W p g x) := by
++    have h' := forward (W p g x)
++    rw [writer_twice p g h] at h'
++    exact TreeN.le_antisymm (forward x) h'
++
++theorem twice_is_dark (h : g.arity = o) (a d : TreeR QStar) (b : Bool) :
++    P p (C g b) (W p g (W p g (ffDRPBank p g o [a+d,a + -d]))) = Z p := by
++    rw [writer_twice p g h, bank_dark p g h]
++
++theorem hidden_first_read (h : g.arity = o) (x : H p) :
++    let a := write p g false x
++    let b := write p g true x
++    W p g (W p g (write p g true a)) = W p g x ∧
++    W p g (W p g (write p g false b)) = W p g x ∧
++    P p (C g true) a = P p (C g true) x ∧
++    P p (C g false) b = P p (C g false) x := by
++    dsimp only
++    rw [writer_twice p g h, writer_twice p g h, ← writer_commutes p g h]
++    exact ⟨rfl,rfl,other_write_invisible p g h true false (by decide) x,
++        other_write_invisible p g h false true (by decide) x⟩
++
++end LocalStar.Rootless.EventOrder
