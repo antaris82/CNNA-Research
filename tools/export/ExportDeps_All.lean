@@ -1315,6 +1315,23 @@ import Phase3_0239.CL237StrictChoice
 import Phase3_0239.CL237EqualConflict
 import Phase3_0239.CL237ConflictDynamics
 import Phase3_0239.CL237ProspectiveConflict
+import Phase3_0240.CL140NativeMemoryCost
+import Phase3_0241.CL214EventOrder
+import Phase3_0241.CL214NativeCuts
+import Phase3_0241.CL214NativeFrequency
+import Phase3_0241.CL214NativeRanks
+import Phase3_0242.CL238SchurConflict
+import Phase3_0243.CL239GlobalConflict
+import Phase3_0244.CL240FiniteEscape
+import Phase3_0240.CL140AttainCost
+import Phase3_0240.CL140SharpCost
+import Phase3_0241.CL214NativeRankLink
+import Phase3_0241.CL214WriterRecurrence
+import Phase3_0242.CL238SchurSchedule
+import Phase3_0243.CL239SharedRowDiscrepancy
+import Phase3_0244.CL240EscapingAgreement
+import Phase3_0240.CL140PriceTest
+import Phase3_0244.CL240EscapingUnitTolerance
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4038,7 +4055,24 @@ def exportProjectModules : Array Name := #[
   `Phase3_0239.CL237StrictChoice,
   `Phase3_0239.CL237EqualConflict,
   `Phase3_0239.CL237ConflictDynamics,
-  `Phase3_0239.CL237ProspectiveConflict
+  `Phase3_0239.CL237ProspectiveConflict,
+  `Phase3_0240.CL140NativeMemoryCost,
+  `Phase3_0241.CL214EventOrder,
+  `Phase3_0241.CL214NativeCuts,
+  `Phase3_0241.CL214NativeFrequency,
+  `Phase3_0241.CL214NativeRanks,
+  `Phase3_0242.CL238SchurConflict,
+  `Phase3_0243.CL239GlobalConflict,
+  `Phase3_0244.CL240FiniteEscape,
+  `Phase3_0240.CL140AttainCost,
+  `Phase3_0240.CL140SharpCost,
+  `Phase3_0241.CL214NativeRankLink,
+  `Phase3_0241.CL214WriterRecurrence,
+  `Phase3_0242.CL238SchurSchedule,
+  `Phase3_0243.CL239SharedRowDiscrepancy,
+  `Phase3_0244.CL240EscapingAgreement,
+  `Phase3_0240.CL140PriceTest,
+  `Phase3_0244.CL240EscapingUnitTolerance
 ]
 
 def exportKindOf : ConstantInfo → String
