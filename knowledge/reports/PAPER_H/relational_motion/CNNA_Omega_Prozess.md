@@ -1,5 +1,7 @@
 # Was der Außenraum über die Messung entscheidet
 
+**Native Fortsetzung:** [TreeN-Ledger und Zellmodell](native_port/README.md). Das diskrete Vergleichskriterium wurde auf native Pfadkonten portiert. Die physikalische Herleitung der diskreten Konteneinheiten und des Fortschritts bleibt offen.
+
 **CNNA · Prüfstudie vom 21. Dezember 2026 · Zeit, Energieabgabe und Messung**
 
 **Hauptbefund.** Auf dem benannten Ω-Energieträger existiert eine feste, reversible und paarungserhaltende Bewegung, die eine Phase fortschreibt, Energie abgibt und eine geschützte Folge von Einträgen erzeugt. Schon drei anfangs besetzte Eingangsplätze ermöglichen bei derselben aktiven Quelle und demselben Gesetz zwei entgegengesetzte exklusive Ausgänge. Die Energiekurven aller drei beteiligten Teile sind paarweise identisch. Bei leerem Zulauf schreibt derselbe native Rotor für jede normierte Anfangsrichtung ab dem zweiten Schritt in beide aufsummierten Register. Damit ist der Zulauf Teil der Erklärungspflicht.

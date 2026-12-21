@@ -1,5 +1,7 @@
 # Welche Zeit zeigt eine bewegte Ω-Anregung?
 
+**Native Fortsetzung:** [TreeN-Zellmodell und Pfadprofile](native_port/README.md) mit bijektiver nativer Adressierung, exakter endlicher Paketfortsetzung und unveränderten offenen Bedingungen für physikalische Bewegung und Eigenzeit.
+
 **Paper H · Prüfstudie vom 21. Dezember 2026 · CL-289 bis CL-294**
 
 In einem gewählten reversiblen Transport auf Ω ergeben ein Strom und eine unabhängig definierte Phasenempfindlichkeit zusammen das relativistische Gangverhältnis. Der Zusammenhang gilt für eine Mode und eine bestimmte Kopplung. Bei mehreren Geschwindigkeiten gibt es einen exakt berechenbaren Korrekturterm. Das ist eine prüfbare Einschränkung jeder Identifikation mit der Eigenzeit eines zusammengesetzten Körpers.

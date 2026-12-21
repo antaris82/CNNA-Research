@@ -1,5 +1,7 @@
 # Gegenläufiger Transport als endliches Ω-Wort
 
+**Native Nachfolgestudie:** [OmegaCellTreeN.lean](../src/OmegaCellTreeN.lean) und [TreeCellCoordinates.lean](../src/TreeCellCoordinates.lean) ersetzen die externe Indizierung durch bijektive native Pfadadressen und Fenster. Die direkte TreeN-Fassung beweist `path_packet_exact`, `path_coherent` und `path_finite_speed`. Die ursprüngliche Vergleichsrechnung bleibt als historische Referenz erhalten; die autonome unendliche Fortsetzung und unabhängige Prüfung bleiben offen.
+
 **Anschluss an D2 und H, Zeitvergleich in F. Vergleichsrechnung, nicht nativ.** Die Lean-Studie `OmegaCell.lean` verwendet native reelle Energievektoren und Drehungen des benannten Ω-Energieträgers, aber externe diskrete Indizes für die endliche Realisierung der Entwicklung aus dispersion.md. Sie benutzt die eingebauten Typen `Int` und `Nat` (unter anderem `label : Int → Nat`, Fenster, Präfixe und Iterationszähler). Die resultierenden Adressen sind zwar Wörter, doch ihre Nummerierung und Nachbarschaft sind damit nicht aus der nativen NumberFoundation hergeleitet. Der Kernel-Replay gilt für diese gemischte Vergleichsrechnung, nicht für einen vollständig nativen Kandidaten. Sie importiert SixArm und JointStep. Die dortige Quelle mit einseitigem Gedächtnis wird hier durch eine neue Verschaltung von Drehungen ersetzt. Der Schritt hängt von der gewählten Fensterbreite ab. Innerhalb des Fensters bleibt er bei jeder Wiederholung identisch.
 
 ## Geometrie und Schaltung

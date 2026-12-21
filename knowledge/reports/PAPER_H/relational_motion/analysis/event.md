@@ -1,5 +1,7 @@
 # CL-277 – Wann steht die Seite schon vor dem Ende fest?
 
+**Native Nachfolgestudie:** [FirstEventTreeN.lean](../src/FirstEventTreeN.lean) überträgt alle 23 ursprünglichen öffentlichen Theoremnamen auf `TreeN`, einschließlich des ersten robusten Zeitpunkts und der Entscheidungssätze. Die diskrete Kontenstruktur und ihre Herleitung aus Ω bleiben offen; unabhängige Prüfung und Integration stehen aus. Die folgenden Abschnitte dokumentieren die ursprüngliche Vergleichsrechnung.
+
 **Vergleichsrechnung, nicht nativ.** Die externe Lean-Studie `FirstEvent.lean` importiert ausschließlich `Init` und formuliert Konten, Zeitstufen, Schwellen und Fortschritt über Leans eingebauten Typ `Nat`. Sie untersucht eine Reduktion mit zwei kumulativen Ausgängen. Vorausgesetzt sind ganzzahlige, nichtnegative Konten \(L_n,R_n\), die nie abnehmen, ein freier Rest \(S_n\) und eine gemeinsame Bilanz \(L_n+R_n+S_n=B\). Damit ist die Unumkehrbarkeit der Buchungen bereits eine Zusatzannahme. Beide Seiten dürfen gleichzeitig wachsen. Die Formeln setzen keine Raumzeit, Strahlungsart oder Detektorposition fest.
 
 ## Ein überprüfbares Kriterium
