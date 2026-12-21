@@ -6,6 +6,8 @@ Editorial proposal for [PAPER_PLAN.md](../../PAPER_PLAN.md), 19 December 2026. T
 
 [Relational clocks and motion](PAPER_H/relational_motion/README.md) maps CL-283–294 to B, D2, E, F and H with interfaces across A–H. The open tasks and proof drafts are separate from paper releases.
 
+[Contact, recoil and clocks](PAPER_H/autonomous_collision/README.md) maps CL-295–299 to D2, F and H with interfaces across A–H. The five questions remain open for independent work.
+
 ## Reading any one paper
 
 Give each mathematical construction one home. At the first use of a result elsewhere, put the following in a short paragraph near the argument.
