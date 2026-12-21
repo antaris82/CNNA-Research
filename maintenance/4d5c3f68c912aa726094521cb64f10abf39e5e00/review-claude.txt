@@ -1,0 +1,21 @@
+Claude maintenance review: joint activation of publication queue revisions 5.1 (PR #71, 486d58bb) and 6 (PR #73, 7124f589)
+base   eba0a684241c3b9b893ac573d0c9f899f7995a0e (paused canonical main)
+target 4d5c3f68c912aa726094521cb64f10abf39e5e00 (direct child of base)
+tree   9e2aec32ee38bf44310e24a1cee6d9371cc01fcb
+decision: approved
+
+Identity: git diff --name-only base target lists exactly the 10 paths changed by 6a2ffe36..7124f589 (AGENTS.md,
+CHATGPT_WORKFLOW.md, CLAUDE_WORKFLOW.md, DOT_WORKFLOW.md, INTEGRATION_PROTOCOL.md, PUBLICATION_QUEUE.md,
+WORKFLOW_VALIDATION.md, knowledge/publication_queue.py, knowledge/test_publication_queue.py, knowledge/test_workflow.py);
+git diff 7124f589 target -- <paths> is empty; at base every path is byte-identical to 6a2ffe36 (no overlap with
+main changes since the PR base). No other path differs from base.
+Content: reviewed and approved by Claude at PR level (PR71_REVIEW_REVISION5_1.md sha256 7bec0a58...,
+PR73_REVIEW_REVISION6.md sha256 91f3b413...), incl. own probes on real history and own full gates on 486d58bb and 7124f589.
+Old/new validator: knowledge/validate_publication.py, validate_review.py, validate_event_publication.py and build.py are
+byte-identical at base and target, so the trusted-base gate script and the target gate script are the same program; the
+target full gate below therefore also is the trusted-base compatibility run. Changed code is limited to
+publication_queue.py composition/transport rules, tests and docs.
+Gate: env -u PYTHONPATH -u PYTHONSTARTUP python3 -E -s -B knowledge/validate_publication.py --base base --target target in a
+fresh full GitHub clone: STATIC_PASS_ONLY, 13 steps, exit 0, 5m30s (gate.log).
+Authors of the change: chatgpt. Claude is not an author.
+Gate log note: gate.log is the gate's own output; the 5 trailing lines added by Claude's shell wrapper (time: real 5m30.384s, user 4m41.662s, sys 0m36.674s; exit 0) were removed so that the CNNA_LOCAL_PUBLICATION marker is the final line. The unmodified capture is retained as gate-with-wrapper.log.txt.
