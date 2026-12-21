@@ -922,9 +922,82 @@ def check_composed_reservation_bases(g, request_base, events):
                     "NEEDS_REFRESH: reservation base_commit would leave canonical ancestry after composition")
 
 
+def retained_regular_file(g, base, tip, path):
+    """Read an existing byte-identical ordinary file at both exact revisions."""
+    require(isinstance(path, str) and path and "\\" not in path
+            and not any(part in {"", ".", ".."} for part in path.split("/"))
+            and not any(char in path for char in ("\x00", "\n", "\r")),
+            "NEEDS_REFRESH: invalid retained integration path")
+    contents = []
+    for commit in (base, tip):
+        entries = g.run("ls-tree", "-z", "--full-tree", commit, "--", path).stdout.split(b"\0")
+        require(len(entries) == 2 and entries[-1] == b""
+                and b"\t" in entries[0], "NEEDS_REFRESH: missing retained integration file")
+        header, name = entries[0].split(b"\t", 1)
+        fields = header.split()
+        require(len(fields) == 3 and fields[:2] == [b"100644", b"blob"]
+                and name == path.encode(), "NEEDS_REFRESH: nonregular retained integration file")
+        contents.append(g.file(commit, path))
+    require(contents[0] == contents[1], "NEEDS_REFRESH: retained integration file changed")
+    return contents[0]
+
+
+def check_receipt_bound_integrations(g, base, tip, events):
+    """Narrow transport exception: an already published native integration receipt."""
+    for e in events.values():
+        task, claim = e.get("change_id"), e.get("claim_id")
+        require(e.get("type") == "change" and e.get("state") == "resolved_pending_review"
+                and e.get("task_protocol") == 2 and not e.get("candidate_dir")
+                and isinstance(task, str) and isinstance(claim, str),
+                "NEEDS_REFRESH: not an exact protocol-2 integration event")
+        directory = f"candidates/{task}/{claim}"
+        require(CLAIM.fullmatch(directory + "/MANIFEST.json"),
+                "NEEDS_REFRESH: invalid integrated candidate identity")
+        path = f"knowledge/integrations/{claim}.json"
+        require(e.get("integration_receipt") == path,
+                "NEEDS_REFRESH: integration must name its exact canonical receipt")
+        raw = retained_regular_file(g, base, tip, path)
+        require(sha256(raw) == e.get("resolution_revision"),
+                "NEEDS_REFRESH: integration receipt digest mismatch")
+        receipt = read_json(raw, path)
+        require(isinstance(receipt, dict) and receipt.get("schema") == 1
+                and receipt.get("change_id") == task
+                and receipt.get("build_status") == "integrated_host_pass",
+                "NEEDS_REFRESH: not an existing native host-pass receipt")
+        source = receipt.get("source_commit")
+        require(isinstance(source, str) and SHA.fullmatch(source) and g.ancestor(source, base),
+                "NEEDS_REFRESH: integrated source not in original canonical ancestry")
+        digest = receipt.get("candidate_sha256")
+        prev_path, prev = exact_event(g, base, e.get("previous"))
+        retained_regular_file(g, base, tip, prev_path)
+        require(prev.get("type") == "change" and prev.get("state") == "candidate_accepted"
+                and prev.get("change_id") == task and prev.get("claim_id") == claim
+                and prev.get("resolution_revision") == digest,
+                "NEEDS_REFRESH: receipt must bind unchanged canonical candidate acceptance")
+        check_candidate_reviews(g, base, tip, {prev["id"]: prev})
+        manifest = sealed_manifest(g, base, directory, task, claim, digest)
+        reservation_path, reservation = exact_event(g, base, claim)
+        retained_regular_file(g, base, tip, reservation_path)
+        bound_claim_source(g, reservation, base)
+        bound_claim_source(g, reservation, tip)
+        authors = set(manifest["proof_authors"])
+        require(e.get("actor") in ACTORS and ACTORS - authors - {e["actor"]},
+                "NEEDS_REFRESH: integration would leave no independent verifier")
+        require("proof_authors" not in e or e["proof_authors"] == sorted(authors),
+                "NEEDS_REFRESH: integration changes sealed proof authorship")
+        evidence = receipt.get("evidence")
+        require(isinstance(evidence, dict) and evidence,
+                "NEEDS_REFRESH: integration receipt has no bound evidence")
+        for evidence_path, expected in evidence.items():
+            require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected)
+                    and sha256(retained_regular_file(g, base, tip, evidence_path)) == expected,
+                    "NEEDS_REFRESH: retained integration evidence digest mismatch")
+
+
 def check_candidate_transport(g, base, tip, events, directories):
     """Known authored attempt steps, canonical reservations and digest-bound independent reviews."""
     reviews = {}
+    integrations = {}
     for directory, (task, claim, author) in directories.items():
         path, reservation = exact_event(g, base, claim)
         require(reservation.get("actor") == author and reservation.get("change_id") == task
@@ -956,10 +1029,18 @@ def check_candidate_transport(g, base, tip, events, directories):
         if kind == "change" and state in {"candidate_verified", "candidate_accepted"}:
             reviews[ident] = e
             continue
+        if kind == "change" and state == "resolved_pending_review":
+            integrations[ident] = e
+            continue
         raise QueueError("NEEDS_REFRESH: only exact independent candidate verification/acceptance,"
-                         " sealed attempts and canonically bound new reservations may cross candidate additions")
+                         " sealed attempts, canonically bound new reservations and receipt-bound"
+                         " integration events may cross candidate additions")
     if reviews:
         check_candidate_reviews(g, base, tip, reviews)
+    if integrations:
+        require(not directories and len(integrations) == len(events),
+                "NEEDS_REFRESH: receipt transport exception requires an integration-event-only request")
+        check_receipt_bound_integrations(g, base, tip, integrations)
 
 
 def paths_overlap(left, right):
