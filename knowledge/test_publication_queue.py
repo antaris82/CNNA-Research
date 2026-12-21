@@ -371,16 +371,17 @@ class QueueTests(unittest.TestCase):
         return target, Path(path).stem
 
     def seal_fixture(self, g, actor, base, task, claim, state="candidate_ready", **kw):
+        authors = kw.pop("proof_authors", [actor])
         reservation = q.read_json(g.file(base, f"knowledge/events/{actor}/{claim}.json"), "fixture")
         directory = f"candidates/{task}/{claim}"
         report = b"fixture sealed attempt"
         manifest = q.encode(dict(schema=1, change_id=task, claim_id=claim,
                                  base_commit=reservation["base_commit"], baseline_sha256=reservation["claim_baseline"],
-                                 proof_authors=[actor], files={"REPORT.md":q.sha256(report)}))
+                                 proof_authors=authors, files={"REPORT.md":q.sha256(report)}))
         ident = uuid.uuid4().hex
         e = dict(id=ident, type="change", task_protocol=2, actor=actor, change_id=task, state=state,
                  previous=claim, claim_id=claim, candidate_dir=directory, resolution_revision=q.sha256(manifest),
-                 proof_authors=[actor], **kw)
+                 proof_authors=authors, **kw)
         commit = g.commit_files(base, {directory+"/MANIFEST.json":manifest, directory+"/REPORT.md":report,
                                        f"knowledge/events/{actor}/{ident}.json":q.encode(e)}, "fixture sealed candidate")
         return commit, directory, e
@@ -395,6 +396,103 @@ class QueueTests(unittest.TestCase):
         review = dict(change_id="CL-1", state="candidate_verified", task_protocol=2, claim_id=claim,
                       previous=sealed["id"], resolution_revision=sealed["resolution_revision"], provenance_checked=True)
         return base, advance, directory, other_dir, review, other_seal
+
+    def receipt_transport_fixture(self, authors=None, receipt_override=None):
+        base, claim = self.reserve_fixture(self.g, "chatgpt", self.base, "CL-1")
+        base, directory, sealed = self.seal_fixture(
+            self.g, "chatgpt", base, "CL-1", claim, proof_authors=authors or ["chatgpt"])
+        fields = dict(change_id="CL-1", task_protocol=2, claim_id=claim,
+                      resolution_revision=sealed["resolution_revision"], provenance_checked=True)
+        base, verified = self.event(self.g, "claude", base, state="candidate_verified",
+                                    previous=sealed["id"], **fields)
+        base, accepted = self.event(self.g, "claude", base, state="candidate_accepted",
+                                    previous=Path(verified).stem, **fields)
+        receipt_path = f"knowledge/integrations/{claim}.json"
+        evidence_path = f"knowledge/integrations/{claim}/fixture-evidence.log"
+        evidence = b"fixture host pass only"
+        receipt = dict(schema=1, change_id="CL-1", candidate_sha256=fields["resolution_revision"],
+                       source_commit=base, build_status="integrated_host_pass",
+                       documentation="fixture only", catalogue_records=["P1"],
+                       evidence={evidence_path:q.sha256(evidence)})
+        receipt.update(receipt_override or {})
+        raw = q.encode(receipt)
+        base = self.g.commit_files(base, {receipt_path:raw,evidence_path:evidence},
+                                   "fixture published receipt")
+        base, other_claim = self.reserve_fixture(self.g, "dot", base, "CL-2")
+        advance, other_dir, _ = self.seal_fixture(self.g, "dot", base, "CL-2",
+                                              other_claim, state="partial")
+        event = dict(change_id="CL-1", state="resolved_pending_review", task_protocol=2,
+                     claim_id=claim, previous=Path(accepted).stem,
+                     integration_receipt=receipt_path, resolution_revision=q.sha256(raw))
+        return base, advance, directory, other_dir, event, Path(verified).stem
+
+    def test_receipt_bound_integration_crosses_disjoint_candidate_in_both_orders(self):
+        base, advance, directory, other_dir, event, _ = self.receipt_transport_fixture()
+        target, path = self.event(self.g, "chatgpt", base, **event)
+        for source, tip in ((target, advance), (advance, target)):
+            with self.subTest(source=source):
+                composed = self.assert_composed_bytes(base, source, tip)
+                self.assertEqual(self.g.file(composed,path),self.g.file(target,path))
+                self.assertEqual(self.g.file(composed,event["integration_receipt"]),
+                                 self.g.file(base,event["integration_receipt"]))
+                for d in (directory, other_dir):
+                    self.assertEqual(self.g.text("rev-parse",f"{advance}:{d}"),
+                                     self.g.text("rev-parse",f"{composed}:{d}"))
+
+    def test_receipt_transport_refuses_invalid_event_and_unsupported_states(self):
+        base, advance, _, _, event, verified = self.receipt_transport_fixture()
+        for override, reason in (
+                ({"resolution_revision":"0"*64},"receipt digest mismatch"),
+                ({"integration_receipt":"knowledge/integrations/other.json"},"exact canonical receipt"),
+                ({"previous":verified},"canonical candidate acceptance"),
+                ({"previous":uuid.uuid4().hex},"referenced event missing"),
+                ({"proof_authors":["dot"]},"changes sealed proof authorship"),
+                ({"task_protocol":1},"not an exact protocol-2 integration event"),
+                ({"state":"verified"},"only exact independent"),
+                ({"state":"closed"},"only exact independent"),
+                ({"state":"integration_blocked"},"only exact independent")):
+            with self.subTest(override=override):
+                target,_ = self.event(self.g,"chatgpt",base,**dict(event,**override))
+                with self.assertRaisesRegex(q.QueueError,reason):
+                    q.composition_allowed(self.g,dict(kind="events",base=base,target=target),advance)
+        target,_=self.event(self.g,"chatgpt",base,**event)
+        mixed,_=self.event(self.g,"chatgpt",target,change_id="CL-3",state="in_progress",
+                           task_protocol=2,base_commit=base,
+                           claim_baseline=q.sha256(self.g.file(base,"knowledge/BASELINE.json")))
+        with self.assertRaisesRegex(q.QueueError,"integration-event-only"):
+            q.composition_allowed(self.g,dict(kind="events",base=base,target=mixed),advance)
+
+    def test_receipt_transport_refuses_bad_receipt_evidence_and_no_verifier(self):
+        for override,reason in (
+                ({"candidate_sha256":"0"*64},"canonical candidate acceptance"),
+                ({"build_status":"existing_result_confirmed"},"not an existing native host-pass receipt"),
+                ({"source_commit":"0"*40},"not an exact commit|git rev-parse failed"),
+                ({"evidence":{"knowledge/BASELINE.json":"0"*64}},"evidence digest mismatch"),
+                ({"evidence":{"../outside":"0"*64}},"invalid retained integration path")):
+            with self.subTest(override=override):
+                base, advance, _, _, event, _ = self.receipt_transport_fixture(receipt_override=override)
+                target,_=self.event(self.g,"chatgpt",base,**event)
+                with self.assertRaisesRegex(q.QueueError,reason):
+                    q.composition_allowed(self.g,dict(kind="events",base=base,target=target),advance)
+        base, advance, _, _, event, _ = self.receipt_transport_fixture(authors=["chatgpt","dot"])
+        target,_=self.event(self.g,"claude",base,**event)
+        with self.assertRaisesRegex(q.QueueError,"no independent verifier"):
+            q.composition_allowed(self.g,dict(kind="events",base=base,target=target),advance)
+
+    def test_receipt_transport_preserves_disjointness_and_retained_receipt(self):
+        base, advance, _, _, event, _ = self.receipt_transport_fixture()
+        target,path=self.event(self.g,"chatgpt",base,**event)
+        overlapping,_=self.event(self.g,"dot",advance,state="open",change_id="CL-1")
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,dict(kind="events",base=base,target=target),overlapping)
+        e=q.read_json(self.g.file(target,path),path)
+        for p in (event["integration_receipt"], f"knowledge/integrations/{event['claim_id']}/fixture-evidence.log"):
+            with self.subTest(path=p):
+                tampered=self.g.commit_files(advance,{p:b"tampered"},"fixture changed retained file")
+                with self.assertRaisesRegex(q.QueueError,"retained integration file changed"):
+                    q.check_receipt_bound_integrations(self.g,base,tampered,{e["id"]:e})
+                with self.assertRaisesRegex(q.QueueError,"regular additions"):
+                    q.composition_allowed(self.g,dict(kind="events",base=base,target=target),tampered)
 
     def test_candidate_review_crosses_staged_sealed_additions(self):
         base, advance, directory, other_dir, review, _ = self.candidate_review_fixture()
