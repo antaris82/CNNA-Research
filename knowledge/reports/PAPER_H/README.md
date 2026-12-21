@@ -24,6 +24,8 @@
 
 [Three-site dynamics, CL-260–267](triple/README.md) tests [memory](triple/RULE.md), [the number of cycles](triple/CALIBRATION.md), [overlapping evolution](triple/GLOBAL_TIME.md) and [regional measurements](triple/LOCALITY.md).
 
+[Marks before registration and clock refinement, CL-268–282](../OMEGA_RESEARCH.md) connects [pre-contact interference](../PAPER_E/pre_detection/README.md), [exterior returns and clock limits](omega_time/README.md) and [observable regimes](omega_regime/README.md). The ten Lean drafts are unsealed.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.

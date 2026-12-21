@@ -2,6 +2,8 @@
 
 Editorial proposal for [PAPER_PLAN.md](../../PAPER_PLAN.md), 19 December 2026. The inventory below is pinned to `fcfa0ab7754f898dc3fe22afba1829be82636fbe`, before the new profile proposals. Later workflow events determine current status. The only manuscript numbering used here belongs to the pinned Foundation texts. Other references are working locators in the source and catalogue. Selection for publication remains a separate decision.
 
+[Research supplement of 21 December 2026](OMEGA_RESEARCH.md) maps CL-268–282 to B, D2, E and H with specific dependencies across A–H. These open targets and unsealed sources are separate from the pinned inventory and paper releases.
+
 ## Reading any one paper
 
 Give each mathematical construction one home. At the first use of a result elsewhere, put the following in a short paragraph near the argument.
