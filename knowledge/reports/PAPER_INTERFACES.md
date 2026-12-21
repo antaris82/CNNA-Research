@@ -4,6 +4,8 @@ Editorial proposal for [PAPER_PLAN.md](../../PAPER_PLAN.md), 19 December 2026. T
 
 [Research supplement of 21 December 2026](OMEGA_RESEARCH.md) maps CL-268–282 to B, D2, E and H with specific dependencies across A–H. These open targets and unsealed sources are separate from the pinned inventory and paper releases.
 
+[Relational clocks and motion](PAPER_H/relational_motion/README.md) maps CL-283–294 to B, D2, E, F and H with interfaces across A–H. The open tasks and proof drafts are separate from paper releases.
+
 ## Reading any one paper
 
 Give each mathematical construction one home. At the first use of a result elsewhere, put the following in a short paragraph near the argument.
