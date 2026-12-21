@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+candidate=$(cd -- "$(dirname -- "$0")" && pwd)
+root=$(git -C "$candidate" rev-parse --show-toplevel)
+cd "$root"
+while IFS=$'\t' read -r path digest; do
+  test "$(sha256sum "$path" | cut -d' ' -f1)" = "$digest"
+done <"$candidate/support.tsv"
+(cd "$candidate"; sha256sum --check source-sha256.txt)
+lean --version
+lake build +Phase3_0087.FrontierFlow +Phase3_0120.BranchAccess +Phase3_0134.RootShell \
+  +Phase3_0148.GenesisEdgePreparation +Rootless_Global.G520HaarNestedSectorTransfer \
+  +Phase3_0220.CL218NativeCompoundFrame +Phase3_0221.CL219AdmittedStarClassification
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
+mods=(
+  MixedRadialGram MixedChildProjection ParentRootReduction RootBlockFlowSpan AdjacentBalancedSpan
+  AdjacentOrbitPlane AdjacentPreparedState AdjacentConeSupport AdjacentChildPreparation AdjacentOrbitReturns
+  AdjacentNarrowSplit AdjacentThreeSixWitness AdjacentOrbitCoordinates AdjacentOrbitRational AdjacentOrbitReadout
+  AdjacentOrbitSeparation AdjacentOrbitRow AdjacentGainClassification AdjacentOrbitEqualization
+  AdjacentOrbitAffineEqualization AdjacentOrbitGenericWeights AdjacentOrbitGenericSplit AdjacentOrbitGenericPrepared
+)
+for mod in "${mods[@]}"; do
+  echo "lean -o $mod.olean $mod.lean"
+  (cd "$scratch"; cp "$candidate/$mod.lean" .; lean -o "$mod.olean" "$mod.lean")
+  leanchecker "$mod"
+done
+cp "$candidate/AuditCore.lean.txt" "$scratch/AuditCore.lean"
+cp "$candidate/AuditExpanded.lean.txt" "$scratch/AuditExpanded.lean"
+(cd "$scratch"; lean AuditCore.lean; lean AuditExpanded.lean)
+python3 -E -s -B knowledge/reports/PAPER_H/transport/checks.py
