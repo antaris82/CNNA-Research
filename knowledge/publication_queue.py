@@ -671,53 +671,329 @@ def retire_replaced(g, refs, s, ref, x):
     return retained
 
 
+def exact_event(g, commit, ident):
+    require(isinstance(ident, str) and UID.fullmatch(ident),
+            "NEEDS_REFRESH: invalid event reference")
+    paths = [f"knowledge/events/{actor}/{ident}.json" for actor in sorted(ACTORS)]
+    paths = [p for p in paths if g.has(commit, p)]
+    require(len(paths) == 1, "NEEDS_REFRESH: referenced event missing or ambiguous")
+    path = paths[0]
+    data = read_json(g.file(commit, path), path)
+    require(isinstance(data, dict) and data.get("id") == ident and data.get("actor") == EVENT.fullmatch(path)[1],
+            "NEEDS_REFRESH: referenced event identity mismatch")
+    return path, data
+
+
+def sealed_manifest(g, commit, directory, task, claim, digest):
+    path = directory + "/MANIFEST.json"
+    require(g.has(commit, path), "NEEDS_REFRESH: missing sealed manifest")
+    raw = g.file(commit, path)
+    require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest)
+            and sha256(raw) == digest, "NEEDS_REFRESH: candidate digest mismatch")
+    m = read_json(raw, path)
+    require(isinstance(m, dict) and m.get("schema") == 1 and m.get("change_id") == task and m.get("claim_id") == claim,
+            "NEEDS_REFRESH: manifest does not bind candidate task/claim")
+    return m
+
+
+def bound_claim_source(g, event, tip):
+    source, baseline = event.get("base_commit"), event.get("claim_baseline")
+    require(event.get("task_protocol") == 2 and isinstance(source, str) and SHA.fullmatch(source)
+            and isinstance(baseline, str) and re.fullmatch(r"[0-9a-f]{64}", baseline)
+            and g.ancestor(source, tip),
+            "NEEDS_REFRESH: claim source is not bound to retained ancestry")
+    path = "knowledge/BASELINE.json"
+    require(g.has(source, path) and g.has(tip, path)
+            and sha256(g.file(source, path)) == baseline == sha256(g.file(tip, path)),
+            "NEEDS_REFRESH: claim baseline does not match retained source and tip")
+
+
+def sealed_attempt(g, commit, directory, task, claim, seal):
+    manifest = sealed_manifest(g, commit, directory, task, claim, seal.get("resolution_revision"))
+    _, reservation = exact_event(g, commit, claim)
+    require(reservation.get("type") == "change" and reservation.get("state") == "in_progress"
+            and reservation.get("change_id") == task and reservation.get("actor") == seal.get("actor"),
+            "NEEDS_REFRESH: sealed attempt reservation mismatch")
+    bound_claim_source(g, reservation, commit)
+    require(seal.get("task_protocol") == 2
+            and manifest.get("base_commit") == reservation["base_commit"]
+            and manifest.get("baseline_sha256") == reservation["claim_baseline"],
+            "NEEDS_REFRESH: sealed attempt source binding differs from reservation")
+    authors = manifest.get("proof_authors")
+    require(isinstance(authors, list) and all(isinstance(a, str) and a in ACTORS for a in authors)
+            and authors == sorted(set(authors)) and 0 < len(authors) < len(ACTORS)
+            and reservation["actor"] in authors and seal.get("proof_authors") == authors,
+            "NEEDS_REFRESH: sealed attempt authorship mismatch")
+    files = {}
+    prefix = directory + "/"
+    raw = g.run("ls-tree", "-r", "-z", commit, "--", directory).stdout
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        header, path = entry.split(b"\t", 1)
+        mode, kind, _ = header.decode().split()
+        path = path.decode()
+        require(path.startswith(prefix) and mode == "100644" and kind == "blob",
+                "NEEDS_REFRESH: nonregular sealed attempt file")
+        name = path[len(prefix):]
+        if name != "MANIFEST.json":
+            files[name] = sha256(g.file(commit, path))
+    require("REPORT.md" in files and files == manifest.get("files"),
+            "NEEDS_REFRESH: sealed attempt manifest file digests differ")
+
+
+def reservation_order(e):
+    return (e.get("type") == "change" and e.get("state") == "in_progress"
+            and e.get("task_protocol") == 2 and e.get("actor") in {"claude", "chatgpt"}
+            and isinstance(e.get("base_commit"), str) and SHA.fullmatch(e["base_commit"])
+            and isinstance(e.get("claim_baseline"), str) and re.fullmatch(r"[0-9a-f]{64}", e["claim_baseline"]))
+
+
+def range_footprint(g, base, target, allow_new_sealed_candidates=False):
+    """Inspect every direct-child delta, not just the net diff of a range.
+
+    In the candidate lane only complete, new, content-bound sealed attempts
+    may be transported. Never update an existing draft or sealed directory.
+    """
+    keys, paths, events, directories = set(), set(), {}, {}
+    event_commits = {}
+    parent = base
+    for commit in g.text("rev-list", "--reverse", f"{base}..{target}").splitlines():
+        require(g.parents(commit) == [parent], "NEEDS_REFRESH: non-linear reduced history")
+        touched = set()
+        for path, oldmode, newmode, status in g.changes(parent, commit):
+            require(status == "A" and oldmode == "000000" and newmode == "100644" and path not in paths,
+                    "NEEDS_REFRESH: composition requires regular additions in every commit")
+            paths.add(path)
+            event = EVENT.fullmatch(path)
+            if not event:
+                match = CLAIM.fullmatch(path)
+                require(allow_new_sealed_candidates and match,
+                        "NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose")
+                task, claim = match.groups()
+                directory = f"candidates/{task}/{claim}"
+                if directory not in touched:
+                    require(not g.has(base, directory) and not g.has(parent, directory + "/MANIFEST.json"),
+                            "NEEDS_REFRESH: candidate directory pre-existed base or was already sealed")
+                    _, reservation = exact_event(g, parent, claim)
+                    require(reservation.get("type") == "change" and reservation.get("state") == "in_progress"
+                            and reservation.get("change_id") == task,
+                            "NEEDS_REFRESH: candidate addition lacks bound reservation")
+                    directories[directory] = (task, claim, reservation["actor"])
+                    touched.add(directory)
+                keys.update({("task", task), ("reference", claim), ("candidate", directory),
+                             ("actor-claim", directories[directory][2])})
+                continue
+            e = read_json(g.file(commit, path), path)
+            require(isinstance(e, dict), "NEEDS_REFRESH: malformed event object")
+            kind = e.get("type")
+            require(e.get("id") == event[2] and e.get("actor") == event[1] and e["id"] not in events,
+                    "NEEDS_REFRESH: invalid event identity or duplicate event id")
+            require(isinstance(kind, str) and kind in {"change", "followup_change", "review", "open_change"},
+                    "NEEDS_REFRESH: unsupported event type for composition")
+            events[e["id"]] = e
+            event_commits[e["id"]] = commit
+            keys.add(("event", e["id"]))
+            for fld in ("previous", "approval", "submission", "claim_id", "worker_previous"):
+                if e.get(fld):
+                    require(isinstance(e[fld], str), "NEEDS_REFRESH: malformed event reference")
+                    keys.add(("previous" if fld == "previous" else "reference", e[fld]))
+            dependencies = e.get("blocking_dependencies", [])
+            require(isinstance(dependencies, list) and all(isinstance(z, str) and UID.fullmatch(z) for z in dependencies),
+                    "NEEDS_REFRESH: malformed blocking_dependencies")
+            keys.update(("reservation-order" if reservation_order(e) else "reference", z) for z in dependencies)
+            if kind in {"change", "followup_change"}:
+                require(isinstance(e.get("change_id"), str), "NEEDS_REFRESH: missing task identity")
+                keys.add(("task", e["change_id"]))
+                if kind == "followup_change":
+                    keys.add(("task", "CR-" + e["actor"] + "-" + e["id"]))
+                # Preserve the shared Dot worker chain and each actor's serial claim key.
+                if e["actor"] == "dot":
+                    keys.add(("worker", "dot"))
+                elif e.get("state") == "in_progress":
+                    keys.add(("actor-claim", e["actor"]))
+            else:
+                require(isinstance(e.get("target_id"), str) and isinstance(e.get("target_kind"), str),
+                        "NEEDS_REFRESH: missing review identity")
+                keys.add(("record", e["target_kind"], e["target_id"]))
+                if kind == "open_change":
+                    keys.add(("task", "CR-" + e["actor"] + "-" + e["id"]))
+        parent = commit
+    require(parent == target, "NEEDS_REFRESH: range target mismatch")
+    for directory, (task, claim, author) in directories.items():
+        seals = [e for e in events.values() if e.get("candidate_dir") == directory
+                 and e.get("state") in {"candidate_ready", "partial", "blocked"}]
+        require(len(seals) == 1, "NEEDS_REFRESH: intervening candidate additions must be sealed once in this range")
+        seal = seals[0]
+        require(seal.get("type") == "change" and seal.get("actor") == author
+                and seal.get("change_id") == task and seal.get("claim_id") == claim,
+                "NEEDS_REFRESH: intervening seal does not bind reservation/author")
+        sealed_at = event_commits[seal["id"]]
+        sealed_attempt(g, sealed_at, directory, task, claim, seal)
+        require(g.text("rev-parse", f"{sealed_at}:{directory}") == g.text("rev-parse", f"{target}:{directory}"),
+                "NEEDS_REFRESH: candidate tree differs from sealing commit")
+    return keys, paths, events, directories
+
+
 def event_keys(g, base, target):
-    """Reduced composition deliberately limited to pure event additions."""
-    keys, paths = set(), set()
-    for path, oldmode, newmode, status in g.changes(base, target):
-        require(EVENT.fullmatch(path) and status == "A" and newmode == "100644",
-                "NEEDS_REFRESH: composition requires pure event additions on both sides")
-        e = read_json(g.file(target, path), path)
-        kind = e.get("type")
-        require(kind in {"change", "followup_change", "review", "open_change"},
-                "NEEDS_REFRESH: unsupported event type for composition")
-        paths.add(path)
-        keys.add(("event", e["id"]))
-        for fld in ("previous", "approval", "submission", "claim_id", "worker_previous"):
-            if e.get(fld):
-                keys.add(("reference", e[fld]))
-        dependencies = e.get("blocking_dependencies", [])
-        require(isinstance(dependencies, list) and all(isinstance(z, str) and UID.fullmatch(z) for z in dependencies),
-                "NEEDS_REFRESH: malformed blocking_dependencies")
-        keys.update(("reference", z) for z in dependencies)
-        if kind in {"change", "followup_change"}:
-            require(isinstance(e.get("change_id"), str), "NEEDS_REFRESH: missing task identity")
-            keys.add(("task", e["change_id"]))
-            # Dot's change events share a global worker_previous chain.
-            if e["actor"] == "dot":
-                keys.add(("worker", "dot"))
-            elif e.get("state") == "in_progress":
-                keys.add(("actor-claim", e["actor"]))
-        else:
-            require(isinstance(e.get("target_id"), str) and isinstance(e.get("target_kind"), str),
-                    "NEEDS_REFRESH: missing review identity")
-            keys.add(("record", e["target_kind"], e["target_id"]))
-            if kind == "open_change":
-                keys.add(("task", "CR-" + e["actor"] + "-" + e["id"]))
+    keys, paths, _, _ = range_footprint(g, base, target)
     return keys, paths
+
+
+def check_candidate_reviews(g, base, tip, events):
+    """Strict exception: transport only exact positive candidate-review decisions."""
+    require(events, "NEEDS_REFRESH: empty review request")
+    for e in events.values():
+        require(e.get("type") == "change" and e.get("task_protocol") == 2
+                and e.get("state") in {"candidate_verified", "candidate_accepted"}
+                and e.get("provenance_checked") is True and not e.get("candidate_dir"),
+                "NEEDS_REFRESH: only exact independent candidate verification/acceptance may cross candidate additions")
+        task, claim, digest = e.get("change_id"), e.get("claim_id"), e.get("resolution_revision")
+        directory = f"candidates/{task}/{claim}"
+        require(CLAIM.fullmatch(directory + "/MANIFEST.json"), "NEEDS_REFRESH: malformed reviewed candidate identity")
+        manifest = sealed_manifest(g, base, directory, task, claim, digest)
+        require(g.has(tip, directory + "/MANIFEST.json")
+                and g.text("rev-parse", f"{base}:{directory}") == g.text("rev-parse", f"{tip}:{directory}"),
+                "NEEDS_REFRESH: reviewed candidate tree changed")
+        _, reservation = exact_event(g, base, claim)
+        require(reservation.get("type") == "change" and reservation.get("state") == "in_progress"
+                and reservation.get("change_id") == task
+                and isinstance(manifest.get("base_commit"), str) and SHA.fullmatch(manifest["base_commit"])
+                and isinstance(manifest.get("baseline_sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", manifest["baseline_sha256"])
+                and manifest.get("base_commit") == reservation.get("base_commit")
+                and manifest.get("baseline_sha256") == reservation.get("claim_baseline"),
+                "NEEDS_REFRESH: reviewed manifest source binding differs from reservation")
+        authors = manifest.get("proof_authors")
+        require(isinstance(authors, list) and all(isinstance(a, str) and a in ACTORS for a in authors)
+                and len(authors) == len(set(authors)) and reservation["actor"] in authors
+                and e["actor"] not in authors,
+                "NEEDS_REFRESH: missing explicit independent candidate authorship")
+        previous = e.get("previous")
+        require(isinstance(previous, str) and UID.fullmatch(previous), "NEEDS_REFRESH: missing review predecessor")
+        if previous in events:
+            prev = events[previous]
+        else:
+            path, prev = exact_event(g, base, previous)
+            require(g.has(tip, path) and g.file(base, path) == g.file(tip, path),
+                    "NEEDS_REFRESH: review predecessor changed")
+        allowed_prior = {"candidate_verified", "candidate_accepted", "integration_blocked"}
+        if e["state"] == "candidate_verified":
+            allowed_prior.add("candidate_ready")
+        require(prev.get("type") == "change" and prev.get("change_id") == task and prev.get("claim_id") == claim
+                and prev.get("state") in allowed_prior
+                and prev.get("resolution_revision") == digest,
+                "NEEDS_REFRESH: predecessor does not bind the same candidate")
+
+
+REFERENCE_KEYS = {"reference", "previous", "reservation-order"}
+
+
+def reference_footprint(keys):
+    out = {}
+    for key in keys:
+        if key[0] in REFERENCE_KEYS:
+            out.setdefault(key[1], set()).add(key[0])
+    return out
+
+
+def independent_order_pair(g, base, tip, ident, orders, decisions):
+    """The only relaxed overlap is an author's order edge vs an independent review edge."""
+    reservations = [e for e in orders.values() if ident in e.get("blocking_dependencies", [])]
+    reviews = {k: e for k, e in decisions.items() if e.get("previous") == ident}
+    require(reservations and reviews and all(reservation_order(e) for e in reservations),
+            "NEEDS_REFRESH: overlapping decision references are not reservation order edges")
+    require(all(e.get("type") == "change" and e.get("state") in {"candidate_verified", "candidate_accepted"}
+                and all(o["actor"] != e["actor"] for o in reservations) for e in reviews.values()),
+            "NEEDS_REFRESH: overlapping order edge requires independent candidate review")
+    check_candidate_reviews(g, base, tip, reviews)
+    for review in reviews.values():
+        _, reviewed_claim = exact_event(g, base, review["claim_id"])
+        require(all(o["actor"] == reviewed_claim["actor"] and g.ancestor(o["base_commit"], tip)
+                    for o in reservations), "NEEDS_REFRESH: overlapping order edge not bound to reviewed proof author's claim history")
+
+
+def check_composed_reservation_bases(g, request_base, events):
+    for e in events.values():
+        if e.get("type") == "change" and e.get("state") == "in_progress" and (
+                "base_commit" in e or "claim_baseline" in e):
+            source = e.get("base_commit")
+            require(isinstance(source, str) and SHA.fullmatch(source)
+                    and g.ancestor(source, request_base),
+                    "NEEDS_REFRESH: reservation base_commit would leave canonical ancestry after composition")
+
+
+def check_candidate_transport(g, base, tip, events, directories):
+    """Known authored attempt steps, canonical reservations and digest-bound independent reviews."""
+    reviews = {}
+    for directory, (task, claim, author) in directories.items():
+        path, reservation = exact_event(g, base, claim)
+        require(reservation.get("actor") == author and reservation.get("change_id") == task
+                and reservation.get("state") == "in_progress"
+                and g.has(tip, path) and g.file(base, path) == g.file(tip, path),
+                "NEEDS_REFRESH: candidate reservation must already exist unchanged at request base and tip")
+        bound_claim_source(g, reservation, base)
+        require(not g.has(tip, directory),
+                "NEEDS_REFRESH: new candidate directory already exists at tip")
+    for ident, e in events.items():
+        state, kind = e.get("state"), e.get("type")
+        directory = e.get("candidate_dir")
+        require(isinstance(state, str) and (directory is None or isinstance(directory, str)),
+                "NEEDS_REFRESH: malformed candidate transport event")
+        if kind == "change" and state in {"candidate_ready", "partial", "blocked"} and directory in directories:
+            continue  # exact seal and complete manifest already checked by range_footprint
+        if kind == "followup_change" and state == "open" and e.get("task_protocol") == 2:
+            require(any((e.get("change_id"), e.get("claim_id"), e.get("actor")) == binding
+                        for binding in directories.values()),
+                    "NEEDS_REFRESH: follow-up not bound to transported attempt")
+            continue
+        if kind == "change" and state == "in_progress" and e.get("task_protocol") == 2:
+            require(not e.get("candidate_dir") and not e.get("claim_id"),
+                    "NEEDS_REFRESH: only fresh reservations may cross candidate additions")
+            bound_claim_source(g, e, base)
+            require(sha256(g.file(tip, "knowledge/BASELINE.json")) == e["claim_baseline"],
+                    "NEEDS_REFRESH: transported reservation baseline changed")
+            continue
+        if kind == "change" and state in {"candidate_verified", "candidate_accepted"}:
+            reviews[ident] = e
+            continue
+        raise QueueError("NEEDS_REFRESH: only exact independent candidate verification/acceptance,"
+                         " sealed attempts and canonically bound new reservations may cross candidate additions")
+    if reviews:
+        check_candidate_reviews(g, base, tip, reviews)
+
+
+def paths_overlap(left, right):
+    if left & right:
+        return True
+    # Reject file/directory collisions, not merely identical leaf names.
+    for paths, other in ((left, right), (right, left)):
+        for path in paths:
+            parts = path.split("/")
+            if any("/".join(parts[:i]) in other for i in range(1, len(parts))):
+                return True
+    return False
 
 
 def composition_allowed(g, x, tip):
     require(x["kind"] == "events" and g.ancestor(x["base"], tip),
             "NEEDS_REFRESH: only ancestor-based reduced requests may compose")
-    a, ap = event_keys(g, x["base"], x["target"])
-    b, bp = event_keys(g, x["base"], tip)
-    require(not (ap & bp or a & b), "NEEDS_REFRESH: overlapping event paths or decision targets")
-    # Cross-references to any newly added decision must be refreshed, not
-    # silently repaired. Common predecessor references also block.
-    require(not any(("reference", k[1]) in b for k in a if k[0] == "event") and
-            not any(("reference", k[1]) in a for k in b if k[0] == "event"),
+    a, ap, incoming, incoming_dirs = range_footprint(g, x["base"], x["target"], allow_new_sealed_candidates=True)
+    b, bp, intervening, intervening_dirs = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
+    # First retain reservation ancestry and review identity checks; no byte rewriting.
+    check_composed_reservation_bases(g, x["base"], incoming)
+    if incoming_dirs or intervening_dirs:
+        check_candidate_transport(g, x["base"], tip, incoming, incoming_dirs)
+    require(not (paths_overlap(ap, bp) or a & b), "NEEDS_REFRESH: overlapping event/candidate paths or decision targets")
+    ar, br = reference_footprint(a), reference_footprint(b)
+    require(not (incoming.keys() & br.keys() or intervening.keys() & ar.keys()),
             "NEEDS_REFRESH: cross-request decision dependency")
+    for ident in sorted(ar.keys() & br.keys()):
+        if ar[ident] == {"reservation-order"} and br[ident] == {"previous"}:
+            independent_order_pair(g, x["base"], tip, ident, incoming, intervening)
+        elif br[ident] == {"reservation-order"} and ar[ident] == {"previous"}:
+            independent_order_pair(g, x["base"], tip, ident, intervening, incoming)
+        else:
+            raise QueueError("NEEDS_REFRESH: overlapping decision references")
     # A linked record may be affected by a task action. Conservatively avoid
     # mixing record review/open-change with task decisions across sibling ranges.
     require(not (any(k[0] == "task" for k in a) and any(k[0] == "record" for k in b) or
@@ -732,10 +1008,11 @@ def compose(g, x, tip):
     parent = x["base"]
     for c in g.text("rev-list", "--reverse", f"{parent}..{x['target']}").splitlines():
         changes = g.changes(parent, c)
-        require(all(EVENT.fullmatch(p) and status == "A" and mode == "100644"
-                    for p, _, mode, status in changes), "NEEDS_REFRESH: non-additive event chain")
+        require(all((EVENT.fullmatch(p) or CLAIM.fullmatch(p)) and status == "A"
+                    and oldmode == "000000" and mode == "100644"
+                    for p, oldmode, mode, status in changes), "NEEDS_REFRESH: non-additive reduced chain")
         files = {p: g.file(c, p) for p, _, _, _ in changes}
-        require(all(not g.has(tip, p) for p in files), "NEEDS_REFRESH: event path exists")
+        require(all(not g.has(tip, p) for p in files), "NEEDS_REFRESH: event or candidate path exists")
         tip = g.commit_files(tip, files, "CNNA composition of authored commit " + c)
         parent = c
     return tip
@@ -750,7 +1027,7 @@ def check_composition(g, item):
     actual = g.changes(item["parent"], item["composed"])
     require(original == actual and all(g.file(item["target"], p) == g.file(item["composed"], p)
                                       for p, _, _, _ in actual),
-            "composed event bytes or paths changed")
+            "composed event/candidate bytes or paths changed")
     # Preserve the per-commit sequence as well as the final bytes.
     a = g.text("rev-list", "--reverse", f"{item['base']}..{item['target']}").splitlines()
     b = g.text("rev-list", "--reverse", f"{item['parent']}..{item['composed']}").splitlines()
@@ -759,7 +1036,7 @@ def check_composition(g, item):
     for ca, cb in zip(a, b):
         require(g.parents(cb) == [pb] and g.changes(pa, ca) == g.changes(pb, cb) and
                 all(g.file(ca, p) == g.file(cb, p) for p, _, _, _ in g.changes(pa, ca)),
-                "composed commit does not preserve authored events")
+                "composed commit does not preserve authored events/candidate bytes")
         pa, pb = ca, cb
 
 
@@ -863,7 +1140,7 @@ def append(g, ref):
                        **{k: x[k] for k in ("actor","kind","base","target")},
                        "parent": b["tip"], "composed": composed})
     b["tip"] = composed
-    advance(g, refs, s, "append authored event bytes or exact full proposal",
+    advance(g, refs, s, "append authored reduced bytes or exact full proposal",
             evidence=retained + [env, composed])
     return s
 

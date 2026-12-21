@@ -46,6 +46,7 @@ class QueueTests(unittest.TestCase):
         self.config(self.repo)
         (self.repo / "knowledge").mkdir()
         (self.repo / q.POLICY).write_bytes(q.encode(q.POLICY_ACTIVE))
+        (self.repo / "knowledge/BASELINE.json").write_bytes(b"fixture baseline\n")
         (self.repo / "knowledge/publication_queue.py").write_bytes(Path(q.__file__).read_bytes())
         (self.repo / "knowledge/validate_event_publication.py").write_bytes(fixture_gate("events"))
         (self.repo / "knowledge/validate_publication.py").write_bytes(fixture_gate("full"))
@@ -363,6 +364,393 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(v["state"]["phase"],"sealed")
         final=q.publish(self.g,self.root/"second.log","fixture")
         self.assertEqual(self.g.file(final["main"],pb),self.h.file(b,pb))
+
+    def reserve_fixture(self, g, actor, base, task, **kw):
+        target, path = self.event(g, actor, base, change_id=task, task_protocol=2,
+                                  base_commit=base, claim_baseline=q.sha256(g.file(base, "knowledge/BASELINE.json")), **kw)
+        return target, Path(path).stem
+
+    def seal_fixture(self, g, actor, base, task, claim, state="candidate_ready", **kw):
+        reservation = q.read_json(g.file(base, f"knowledge/events/{actor}/{claim}.json"), "fixture")
+        directory = f"candidates/{task}/{claim}"
+        report = b"fixture sealed attempt"
+        manifest = q.encode(dict(schema=1, change_id=task, claim_id=claim,
+                                 base_commit=reservation["base_commit"], baseline_sha256=reservation["claim_baseline"],
+                                 proof_authors=[actor], files={"REPORT.md":q.sha256(report)}))
+        ident = uuid.uuid4().hex
+        e = dict(id=ident, type="change", task_protocol=2, actor=actor, change_id=task, state=state,
+                 previous=claim, claim_id=claim, candidate_dir=directory, resolution_revision=q.sha256(manifest),
+                 proof_authors=[actor], **kw)
+        commit = g.commit_files(base, {directory+"/MANIFEST.json":manifest, directory+"/REPORT.md":report,
+                                       f"knowledge/events/{actor}/{ident}.json":q.encode(e)}, "fixture sealed candidate")
+        return commit, directory, e
+
+    def candidate_review_fixture(self):
+        base, claim = self.reserve_fixture(self.g,"chatgpt",self.base,"CL-1")
+        base, directory, sealed = self.seal_fixture(self.g,"chatgpt",base,"CL-1",claim)
+        base, other_claim = self.reserve_fixture(self.g,"dot",base,"CL-2")
+        self.g.cas(q.MAIN,self.base,base)
+        self.h.snapshot()
+        advance, other_dir, other_seal = self.seal_fixture(self.g,"dot",base,"CL-2",other_claim,state="partial")
+        review = dict(change_id="CL-1", state="candidate_verified", task_protocol=2, claim_id=claim,
+                      previous=sealed["id"], resolution_revision=sealed["resolution_revision"], provenance_checked=True)
+        return base, advance, directory, other_dir, review, other_seal
+
+    def test_candidate_review_crosses_staged_sealed_additions(self):
+        base, advance, directory, other_dir, review, _ = self.candidate_review_fixture()
+        decision, path = self.event(self.h,"claude",base,**review)
+        next_review = dict(review, state="candidate_accepted", previous=Path(path).stem)
+        target, p2 = self.event(self.h,"claude",decision,**next_review)
+        ar = self.request(self.g,"dot","events",base,advance)
+        br = self.request(self.h,"claude","events",base,target)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"])
+        s=q.append(self.g,br["ref"])
+        tip=s["batch"]["tip"]
+        self.assertEqual(self.g.changes(advance,tip),self.g.changes(base,target))
+        for p in (path,p2):self.assertEqual(self.g.file(tip,p),self.h.file(target,p))
+        for d in (directory,other_dir):
+            self.assertEqual(self.g.text("rev-parse",f"{advance}:{d}"),self.g.text("rev-parse",f"{tip}:{d}"))
+        self.assertEqual(self.main(),base)
+        q.seal(self.g);q.publish(self.g,self.root/"asymmetric.log","fixture transport only")
+        self.assertEqual(self.main(),tip)
+
+    def test_late_candidate_review_crosses_canonical_sealed_additions(self):
+        base, advance, _, _, review, _ = self.candidate_review_fixture()
+        target,path=self.event(self.h,"claude",base,**review)
+        ar=self.request(self.g,"dot","events",base,advance)
+        br=self.request(self.h,"claude","events",base,target)
+        q.begin(self.g,"events");q.append(self.g,ar["ref"]);q.seal(self.g)
+        q.publish(self.g,self.root/"candidate-first.log","fixture")
+        s=q.collect(self.g,seal_when_ready=True)["state"]
+        self.assertEqual(s["phase"],"sealed")
+        self.assertEqual(s["batch"]["items"][0]["ref"],br["ref"])
+        q.publish(self.g,self.root/"review-late.log","fixture")
+        self.assertEqual(self.g.file(self.main(),path),self.h.file(target,path))
+
+    def test_reservation_order_vs_independent_review_both_directions(self):
+        base, _, _, _, review, _ = self.candidate_review_fixture()
+        reserved, _ = self.reserve_fixture(self.g,"chatgpt",base,"CL-3",blocking_dependencies=[review["previous"]])
+        checked, _ = self.event(self.g,"claude",base,**review)
+        for source, tip in ((reserved,checked),(checked,reserved)):
+            with self.subTest(source=source):
+                x={"kind":"events","base":base,"target":source}
+                composed=q.compose(self.g,x,tip)
+                q.check_composition(self.g,dict(x,parent=tip,composed=composed))
+                self.assertEqual(self.g.changes(tip,composed),self.g.changes(base,source))
+        target,_=self.event(self.g,"chatgpt",base,change_id="CL-1",state="integration_blocked",previous=review["previous"])
+        for source, tip in ((target,reserved),(reserved,target)):
+            with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+                q.composition_allowed(self.g,{"kind":"events","base":base,"target":source},tip)
+        wrong,_=self.event(self.g,"claude",base,**dict(review,resolution_revision="0"*64))
+        with self.assertRaisesRegex(q.QueueError,"digest mismatch"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":wrong},reserved)
+        other,_=self.reserve_fixture(self.g,"claude",base,"CL-4",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping order edge"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},other)
+        foreign,_=self.event(self.g,"claude",base,**dict(review,blocking_dependencies=[review["previous"]]))
+        with self.assertRaisesRegex(q.QueueError,"overlapping decision references"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":foreign},reserved)
+        same,_=self.reserve_fixture(self.g,"chatgpt",base,"CL-1",blocking_dependencies=[review["previous"]])
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":checked},same)
+
+    def test_reservation_source_base_survives_composition(self):
+        for actor in sorted(q.ACTORS):
+            with self.subTest(actor=actor):
+                base,claim=self.reserve_fixture(self.g,actor,self.base,"CL-1")
+                released,p=self.event(self.g,actor,base,change_id="CL-1",state="blocked",previous=claim,claim_id=claim)
+                dependency={"worker_previous":Path(p).stem} if actor=="dot" else {"blocking_dependencies":[Path(p).stem]}
+                # Authentic CLI base after committing release, but that author-side commit would disappear from main.
+                unsafe,_=self.reserve_fixture(self.g,actor,released,"CL-2",**dependency)
+                sibling,_=self.event(self.g,"claude" if actor=="dot" else "dot",base,change_id="CL-9",state="verified")
+                x={"kind":"events","base":base,"target":unsafe}
+                self.assertEqual(q.compose(self.g,x,base),unsafe)
+                with self.assertRaisesRegex(q.QueueError,"reservation base_commit would leave canonical ancestry"):
+                    q.compose(self.g,x,sibling)
+                # Generate both events against the same HEAD before committing either one.
+                ident=uuid.uuid4().hex; path=f"knowledge/events/{actor}/{ident}.json"
+                e=dict(id=ident,actor=actor,type="change",change_id="CL-2",state="in_progress",task_protocol=2,
+                       base_commit=base,claim_baseline="a"*64,**dependency)
+                safe=self.g.commit_files(base,{p:self.g.file(released,p),path:q.encode(e)},"same-HEAD handoff")
+                req={"kind":"events","base":base,"target":safe}
+                composed=q.compose(self.g,req,sibling)
+                q.check_composition(self.g,dict(req,parent=sibling,composed=composed))
+                self.assertTrue(self.g.ancestor(e["base_commit"],composed))
+                self.assertEqual(self.g.file(composed,path),self.g.file(safe,path))
+                # Never relax a cross-request dependency, including a reservation order edge.
+                cross,_=self.reserve_fixture(self.g,"claude" if actor=="dot" else actor,base,"CL-3",blocking_dependencies=[Path(p).stem])
+                with self.assertRaisesRegex(q.QueueError,"cross-request decision dependency"):
+                    q.composition_allowed(self.g,{"kind":"events","base":base,"target":cross},released)
+
+    def test_candidate_extension_refuses_wrong_review_binding(self):
+        base, advance, _, _, review, other = self.candidate_review_fixture()
+        cases=[("claude",dict(review,resolution_revision="0"*64),"digest mismatch"),
+               ("claude",dict(review,previous=uuid.uuid4().hex),"missing or ambiguous"),
+               ("claude",dict(review,previous=review["claim_id"]),"predecessor does not bind"),
+               ("claude",dict(review,provenance_checked=False),"only exact independent"),
+               ("claude",dict(review,state="candidate_accepted"),"predecessor does not bind"),
+               ("chatgpt",review,"independent candidate authorship"),
+               ("claude",dict(review,change_id="CL-2",claim_id=other["claim_id"],previous=other["id"],
+                              resolution_revision=other["resolution_revision"]),"missing sealed manifest"),
+               ("claude",dict(review,state="in_progress"),"only fresh reservations"),
+               ("claude",dict(review,state="verified"),"only exact independent"),
+               ("claude",dict(review,type="review",target_kind="record",target_id="P1"),"only exact independent")]
+        for actor, fields, reason in cases:
+            with self.subTest(actor=actor,fields=fields):
+                target,_=self.event(self.g,actor,base,**fields)
+                with self.assertRaisesRegex(q.QueueError,reason):
+                    q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+
+    def test_candidate_extension_refuses_shared_task_reference_and_worker_chain(self):
+        base, advance, _, _, review, other = self.candidate_review_fixture()
+        target,_=self.event(self.g,"claude",base,**dict(review,blocking_dependencies=[other["claim_id"]]))
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+        target,_=self.event(self.g,"dot",base,**review)
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+        advance,_=self.event(self.g,"chatgpt",advance,change_id="CL-1",state="open")
+        target,_=self.event(self.g,"claude",base,**review)
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.composition_allowed(self.g,{"kind":"events","base":base,"target":target},advance)
+
+    def test_candidate_extension_refuses_non_additive_or_unsealed_intervening_range(self):
+        base, advance, directory, other_dir, review, _ = self.candidate_review_fixture()
+        target,_=self.event(self.g,"claude",base,**review)
+        x={"kind":"events","base":base,"target":target}
+        cases=[(self.g.commit_files(advance,{directory+"/extra.log":b"x"},"append to old candidate"),"pre-existed"),
+               (self.g.commit_files(advance,{other_dir+"/extra.log":b"x"},"append to sealed candidate"),"already sealed"),
+               (self.g.commit_files(advance,{other_dir+"/REPORT.md":b"changed"},"modify candidate"),"regular additions"),
+               (self.g.commit_files(advance,{"knowledge/config_migrations/1234.json":b"{}"},"source/data edit"),"unsupported path"),
+               (self.g.commit_files(advance,{"knowledge/publication_queue.py":b"changed"},"policy edit"),"regular additions")]
+        claim,_=self.reserve_fixture(self.g,"chatgpt",advance,"CL-3")
+        # Use the actual reservation from the intermediate commit, but omit a manifest and seal.
+        reservation_path=self.g.changes(advance,claim)[0][0]
+        pending=f"candidates/CL-3/{Path(reservation_path).stem}/draft.lean"
+        cases.append((self.g.commit_files(claim,{pending:b"draft"},"unsealed draft"),"sealed once"))
+        for tip, reason in cases:
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(q.QueueError,reason):q.composition_allowed(self.g,x,tip)
+        bad_event=f"knowledge/events/claude/{uuid.uuid4().hex}.json"
+        malformed=self.g.commit_files(base,{bad_event:b"[]"},"malformed event object")
+        with self.assertRaisesRegex(q.QueueError,"malformed event object"):
+            q.composition_allowed(self.g,dict(x,target=malformed),advance)
+        with self.assertRaisesRegex(q.QueueError,"manifest does not bind"):
+            malformed_path=f"{other_dir}/MANIFEST.json"
+            q.sealed_manifest(self.g,self.g.commit_files(advance,{malformed_path:b"[]"},"malformed manifest"),
+                              other_dir,"CL-2",other_dir.split("/")[-1],q.sha256(b"[]"))
+        # A transient non-event change that disappears in the net diff must still be rejected.
+        shadow=self.g.commit_files(advance,{"shadow.py":b"x"},"temporary file")
+        with tempfile.TemporaryDirectory() as td:
+            env=dict(self.g.env,GIT_INDEX_FILE=str(Path(td)/"index"))
+            self.g.run("read-tree",shadow,env=env)
+            self.g.run("update-index","--force-remove","shadow.py",env=env)
+            tree=self.g.text("write-tree",env=env)
+            tip=self.g.text("commit-tree",tree,"-p",shadow,data=b"remove temporary file\n")
+        self.assertEqual(self.g.tree(tip),self.g.tree(advance))
+        with self.assertRaisesRegex(q.QueueError,"unsupported path"):
+            q.composition_allowed(self.g,x,tip)
+
+    def simultaneous_candidates(self):
+        base, ca = self.reserve_fixture(self.g, "chatgpt", self.base, "CL-1")
+        base, cb = self.reserve_fixture(self.g, "dot", base, "CL-2")
+        self.g.cas(q.MAIN, self.base, base)
+        self.h.snapshot()
+        a, da, ea = self.seal_fixture(self.g, "chatgpt", base, "CL-1", ca)
+        b, db, eb = self.seal_fixture(self.h, "dot", base, "CL-2", cb, state="partial")
+        return base, a, b, da, db, ea, eb
+
+    def assert_composed_bytes(self, base, source, tip):
+        req = dict(kind="events", base=base, target=source)
+        composed = q.compose(self.g, req, tip)
+        q.check_composition(self.g, dict(req, parent=tip, composed=composed))
+        self.assertEqual(self.g.changes(base, source), self.g.changes(tip, composed))
+        for p, _, _, _ in self.g.changes(base, source):
+            self.assertEqual(self.g.file(source, p), self.g.file(composed, p))
+        return composed
+
+    def test_disjoint_sealed_candidates_compose_both_orders(self):
+        base, a, b, da, db, _, _ = self.simultaneous_candidates()
+        self.g.run("fetch", str(self.other), b)
+        for source, tip in ((a, b), (b, a)):
+            with self.subTest(source=source):
+                composed = self.assert_composed_bytes(base, source, tip)
+                for c,d in ((a,da),(b,db)):
+                    self.assertEqual(self.g.text("rev-parse", f"{c}:{d}"),
+                                     self.g.text("rev-parse", f"{composed}:{d}"))
+
+    def test_disjoint_candidate_tickets_publish_one_train_and_keep_originals(self):
+        base, a, b, da, db, _, _ = self.simultaneous_candidates()
+        ar = self.request(self.g, "chatgpt", "events", base, a)
+        br = self.request(self.h, "dot", "events", base, b)
+        q.begin(self.g, "events"); q.append(self.g, ar["ref"]); s = q.append(self.g, br["ref"])
+        tip = s["batch"]["tip"]
+        self.assertEqual(self.main(), base)
+        q.seal(self.g)
+        result = q.publish(self.h, self.root/"candidate-pair.log", "fixture transport only")
+        self.assertEqual(result["main"], tip)
+        self.assertEqual(self.g.file(tip, da+"/MANIFEST.json"), self.g.file(a, da+"/MANIFEST.json"))
+        self.assertEqual(self.g.file(tip, db+"/MANIFEST.json"), self.h.file(b, db+"/MANIFEST.json"))
+        history = q.status(self.g)["state"]["history"][-1]
+        self.assertEqual([x["target"] for x in history["batch"]["items"]], [a,b])
+        self.assertTrue(self.g.ancestor(br["envelope"], self.ctl()))
+
+    def test_three_independent_sealed_candidates_share_one_train(self):
+        base, ca = self.reserve_fixture(self.g,"chatgpt",self.base,"CL-1")
+        base, cb = self.reserve_fixture(self.g,"dot",base,"CL-2")
+        base, cc = self.reserve_fixture(self.g,"claude",base,"CL-3")
+        self.g.cas(q.MAIN,self.base,base); self.h.snapshot()
+        a, da, _ = self.seal_fixture(self.g,"chatgpt",base,"CL-1",ca)
+        b, db, _ = self.seal_fixture(self.h,"dot",base,"CL-2",cb,state="partial")
+        c, dc, _ = self.seal_fixture(self.g,"claude",base,"CL-3",cc)
+        entries=[self.request(self.g,"chatgpt","events",base,a),
+                 self.request(self.h,"dot","events",base,b),
+                 self.request(self.g,"claude","events",base,c)]
+        q.begin(self.g,"events")
+        for r in entries:
+            state=q.append(self.g,r["ref"])
+        tip=state["batch"]["tip"]
+        self.assertEqual(len(state["batch"]["items"]),3)
+        for t,d in ((a,da),(b,db),(c,dc)):
+            self.assertEqual(self.g.text("rev-parse",f"{tip}:{d}"),self.g.text("rev-parse",f"{t}:{d}"))
+        q.seal(self.g);q.publish(self.g,self.root/"three-candidates.log","fixture transport only")
+        self.assertEqual(self.main(),tip)
+
+    def test_composition_recheck_detects_changed_candidate_bytes(self):
+        base,a,b,da,_,_,_=self.simultaneous_candidates()
+        self.g.run("fetch",str(self.other),b)
+        x=dict(kind="events",base=base,target=a)
+        composed=q.compose(self.g,x,b)
+        files={p:self.g.file(composed,p) for p,_,_,_ in self.g.changes(b,composed)}
+        files[da+"/REPORT.md"]=b"modified proof report"
+        forged=self.g.commit_files(b,files,"tampered composition")
+        with self.assertRaisesRegex(q.QueueError,"bytes or paths changed"):
+            q.check_composition(self.g,dict(x,parent=b,composed=forged))
+        self.assertTrue(q.paths_overlap({"candidates/a/d/f"},{"candidates/a/d/f/g"}))
+        self.assertFalse(q.paths_overlap({"candidates/a/d/f"},{"candidates/a/d/file"}))
+
+    def test_late_candidate_composes_over_canonical_candidate_and_reservation(self):
+        base, a, b, da, db, _, eb = self.simultaneous_candidates()
+        ar = self.request(self.g, "chatgpt", "events", base, a)
+        br = self.request(self.h, "dot", "events", base, b)
+        q.begin(self.g, "events"); q.append(self.g, br["ref"]); q.seal(self.g)
+        q.publish(self.g, self.root/"candidate-first.log", "fixture")
+        advanced, _ = self.reserve_fixture(self.g, "dot", b, "CL-3", worker_previous=eb["id"])
+        er = self.request(self.g, "dot", "events", b, advanced)
+        q.begin(self.g, "events"); q.append(self.g, er["ref"]); q.seal(self.g)
+        q.publish(self.g, self.root/"reservation-next.log", "fixture")
+        state = q.collect(self.g, seal_when_ready=True)["state"]
+        self.assertEqual(state["batch"]["items"][0]["ref"], ar["ref"])
+        q.publish(self.g, self.root/"late-candidate.log", "fixture")
+        self.assertEqual(self.g.file(self.main(), da+"/MANIFEST.json"), self.g.file(a, da+"/MANIFEST.json"))
+
+    def test_candidate_and_independent_reservation_or_review_both_orders(self):
+        base, advance, _, _, review, _ = self.candidate_review_fixture()
+        reservation, _ = self.reserve_fixture(self.g, "claude", base, "CL-3")
+        decision, _ = self.event(self.g, "claude", base, **review)
+        for other in (reservation, decision):
+            for source, tip in ((advance, other),(other, advance)):
+                with self.subTest(source=source, tip=tip):
+                    self.assert_composed_bytes(base, source, tip)
+
+    def test_stale_candidate_atomic_handoff_requires_original_published_source(self):
+        base, a, b, da, _, ea, _ = self.simultaneous_candidates()
+        self.g.run("fetch", str(self.other), b)
+        unsafe, _ = self.reserve_fixture(self.g, "chatgpt", a, "CL-3", blocking_dependencies=[ea["id"]])
+        with self.assertRaisesRegex(q.QueueError, "reservation base_commit would leave canonical ancestry"):
+            q.compose(self.g, dict(kind="events",base=base,target=unsafe), b)
+        self.assertEqual(q.compose(self.g,dict(kind="events",base=base,target=unsafe),base),unsafe)
+        files = {p:self.g.file(a,p) for p,_,_,_ in self.g.changes(base,a)}
+        ident = uuid.uuid4().hex
+        follow = uuid.uuid4().hex
+        files[f"knowledge/events/chatgpt/{follow}.json"] = q.encode(dict(
+            id=follow,actor="chatgpt",type="followup_change",state="open",task_protocol=2,
+            change_id="CL-1",claim_id=ea["claim_id"],previous=ea["claim_id"],blocking=False))
+        # One clean published HEAD, then CLI-like release/order edges and a new claim.
+        path=f"knowledge/events/chatgpt/{ident}.json"
+        files[path] = q.encode(dict(id=ident,actor="chatgpt",type="change",state="in_progress",
+                                   task_protocol=2,change_id="CL-3",base_commit=base,
+                                   claim_baseline=q.sha256(self.g.file(base,"knowledge/BASELINE.json")),
+                                   blocking_dependencies=[ea["id"]]))
+        safe = self.g.commit_files(base,files,"same published HEAD handoff")
+        composed = self.assert_composed_bytes(base,safe,b)
+        self.assertTrue(self.g.ancestor(base,composed))
+        self.assertEqual(self.g.file(composed,path),files[path])
+        self.assertEqual(self.g.file(composed,da+"/MANIFEST.json"),self.g.file(a,da+"/MANIFEST.json"))
+
+    def test_candidate_transport_refuses_same_actor_and_shared_task(self):
+        base, a, b, _, _, ea, _ = self.simultaneous_candidates()
+        self.g.run("fetch", str(self.other), b)
+        same, _ = self.reserve_fixture(self.g, "chatgpt", base, "CL-3")
+        for source, tip in ((a,same),(same,a)):
+            with self.assertRaisesRegex(q.QueueError,"overlapping"):
+                q.compose(self.g,dict(kind="events",base=base,target=source),tip)
+        same_task, _ = self.reserve_fixture(self.g, "claude",base,"CL-1")
+        with self.assertRaisesRegex(q.QueueError,"overlapping"):
+            q.compose(self.g,dict(kind="events",base=base,target=a),same_task)
+        # New candidate bytes cannot depend on a sibling's newly emitted event.
+        sibling_event, p = self.event(self.g,"claude",base,change_id="CL-9",state="verified")
+        cross, _ = self.reserve_fixture(self.g,"chatgpt",base,"CL-4",blocking_dependencies=[Path(p).stem])
+        with self.assertRaisesRegex(q.QueueError,"cross-request decision dependency"):
+            q.compose(self.g,dict(kind="events",base=base,target=cross),sibling_event)
+
+    def test_candidate_transport_rejects_bad_seals_and_unpublished_claims(self):
+        base, a, b, da, _, ea, _ = self.simultaneous_candidates()
+        self.g.run("fetch", str(self.other), b)
+        files = {p:self.g.file(a,p) for p,_,_,_ in self.g.changes(base,a)}
+        mp=da+"/MANIFEST.json"
+        ep=f"knowledge/events/chatgpt/{ea['id']}.json"
+        for key,value,reason in (
+            ("files",{"REPORT.md":"0"*64},"manifest file digests"),
+            ("base_commit",base,"source binding"),
+            ("proof_authors",["claude"],"authorship")):
+            with self.subTest(key=key):
+                m=q.read_json(files[mp],"fixture"); m[key]=value
+                altered=dict(files); altered[mp]=q.encode(m)
+                altered[ep]=q.encode(dict(ea,resolution_revision=q.sha256(altered[mp])))
+                target=self.g.commit_files(base,altered,"bad sealed fixture")
+                with self.assertRaisesRegex(q.QueueError,reason):
+                    q.compose(self.g,dict(kind="events",base=base,target=target),b)
+        unsealed=self.g.commit_files(base,{da+"/REPORT.md":files[da+"/REPORT.md"]},"unsealed draft")
+        with self.assertRaisesRegex(q.QueueError,"sealed once"):
+            q.compose(self.g,dict(kind="events",base=base,target=unsealed),b)
+        claim, cid = self.reserve_fixture(self.g,"claude",base,"CL-4")
+        candidate, _, _ = self.seal_fixture(self.g,"claude",claim,"CL-4",cid)
+        with self.assertRaisesRegex(q.QueueError,"referenced event missing|already exist unchanged"):
+            q.compose(self.g,dict(kind="events",base=base,target=candidate),b)
+
+    def test_composed_candidate_gate_failure_does_not_publish(self):
+        self.baseline_update({"knowledge/validate_event_publication.py":fixture_gate("events",bad=True)})
+        base,a,b,_,_,_,_=self.simultaneous_candidates()
+        ar=self.request(self.g,"chatgpt","events",base,a); br=self.request(self.h,"dot","events",base,b)
+        q.begin(self.g,"events"); q.append(self.g,ar["ref"]); q.append(self.g,br["ref"]);q.seal(self.g)
+        sealed=self.ctl()
+        with self.assertRaisesRegex(q.QueueError,"gate failed"):
+            q.publish(self.g,self.root/"refusal.log","fixture")
+        self.assertEqual(self.main(),base)
+        self.assertEqual(self.ctl(),sealed)
+
+    def test_atomic_claim_handoff_in_one_request(self):
+        for actor in sorted(q.ACTORS):
+            with self.subTest(actor=actor):
+                start=self.main()
+                task=f"CL-{70+sorted(q.ACTORS).index(actor)}"
+                next_task=f"CL-{80+sorted(q.ACTORS).index(actor)}"
+                base,claim=self.reserve_fixture(self.g,actor,start,task)
+                self.g.cas(q.MAIN,start,base)
+                submitted,_,seal=self.seal_fixture(self.g,actor,base,task,claim)
+                dep={"worker_previous":seal["id"]} if actor=="dot" else {"blocking_dependencies":[seal["id"]]}
+                handoff,next_claim=self.reserve_fixture(self.g,actor,submitted,next_task,**dep)
+                req=self.request(self.g,actor,"events",base,handoff)
+                q.begin(self.g,"events");q.append(self.g,req["ref"])
+                # No use of the next claim is allowed while it is merely staged.
+                premature=self.g.commit_files(handoff,{f"candidates/{next_task}/{next_claim}/draft.lean":b"x"},"premature draft")
+                blocked=self.request(self.g,actor,"events",handoff,premature)
+                with self.assertRaisesRegex(q.QueueError,"already published on canonical main"):
+                    q.append(self.g,blocked["ref"])
+                self.assertEqual(self.main(),base)
+                q.seal(self.g);q.publish(self.g,self.root/f"handoff-{actor}.log","fixture transport only")
+                self.assertEqual(self.main(),handoff)
 
     def test_replacement_durable_after_publication_or_abort(self):
         old=self.request(self.g,"dot","full_intent",self.base,self.base)
