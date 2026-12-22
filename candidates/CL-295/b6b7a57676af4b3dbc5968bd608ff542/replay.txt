@@ -1,0 +1,13 @@
+Exact checkout at c388dead2132ed398d5bd8d01b2ebd7400654df4, native baseline pins in support.tsv. Use Lean 4.35.0 with the registered build entrypoints for stock imports in STOCK, separate fresh output CANDIDATE_OUT.
+PATH=<pinned Lean bin>:$PATH
+LEAN_PATH="$CANDIDATE_OUT:$STOCK"
+cd knowledge/reports/PAPER_H/relational_motion/src
+for m in JointStep ModeClock RelativeClock SymbolRead NativeMode SixArm TreeCellCoordinates OmegaCellTreeN; do lean -DwarningAsError=true -o "$CANDIDATE_OUT/$m.olean" "$m.lean" || exit 1; done
+From repository root, cd knowledge/reports/PAPER_H/terminal_energy
+lean -DwarningAsError=true -o "$CANDIDATE_OUT/ContactTreeN.olean" ContactTreeN.lean
+cd candidate directory
+for m in TagTransport TagDependence TagSeparation TagWindows ContactSelection TagFiniteAgreement PreparedMarkers ArrivalTiming; do lean -DwarningAsError=true -o "$CANDIDATE_OUT/$m.olean" "$m.lean" || exit 1; done
+for m in JointStep ModeClock RelativeClock SymbolRead NativeMode SixArm TreeCellCoordinates OmegaCellTreeN ContactTreeN TagTransport TagDependence TagSeparation TagWindows ContactSelection TagFiniteAgreement PreparedMarkers ArrivalTiming; do leanchecker -v "$m" || exit 1; done
+Copy AxiomAudit.lean.txt to temporary standalone AxiomAudit.lean, run lean -DwarningAsError=true AxiomAudit.lean; audit output all constants for selected modules.
+python3 checks.py
+The stock production import cache was reused from the pinned earlier compiled and verified registered modules; no full production build or exporter executed here. Every study and new candidate module above was rebuilt separately from source with warningAsError and kernel checked. Exact source pins supplied.
