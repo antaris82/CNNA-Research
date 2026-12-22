@@ -1,0 +1,42 @@
+set -eu
+S=$(cd "$(dirname "$0")" && pwd)
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+export LEAN_PATH="$T:$LEAN_PATH"
+modules="SeedInvariant SeedGap SeedLock PhaseBalance TimeCorrelation WriteWeights WriteCounter Realization CausalRead CausalTrace PacketTime RegisterDuration CausalSubstep PhaseRead TwoScales"
+mkdir -p "$S/evidence"
+cd "$S"
+lean --version > evidence/build.log
+for m in $modules; do
+    echo "$m" >> evidence/build.log
+    lean -j1 -DwarningAsError=true -R "$S" -o "$T/$m.olean" "$m.lean" >> evidence/build.log 2>&1
+    echo "exit 0" >> evidence/build.log
+done
+python3 - $modules > "$T/Check.lean" <<'PY'
+from pathlib import Path
+import re,sys
+for m in sys.argv[1:]:
+    print("import",m)
+for m in sys.argv[1:]:
+    body=Path(m+".lean").read_text()
+    ns,=re.findall(r"^namespace (\S+)",body,re.M)
+    for n in re.findall(r"^theorem (\S+)",body,re.M):
+        print("#print axioms",ns+"."+n)
+PY
+cp "$T/Check.lean" evidence/Queries.lean.txt
+lean -j1 -DwarningAsError=true "$T/Check.lean" > evidence/axioms.log 2>&1
+python3 - <<'PY'
+from pathlib import Path
+import re
+queries=Path('evidence/Queries.lean.txt').read_text().count('#print axioms')
+lines=Path('evidence/axioms.log').read_text().splitlines()
+if len(lines)!=queries: raise Exception((queries,len(lines)))
+for line in lines:
+    if 'does not depend on any axioms' in line: continue
+    axioms=re.search(r"depends on axioms: \[(.*)\]",line)
+    if not axioms or not set(axioms[1].split(', ')) <= {'propext','Quot.sound'}:
+        raise Exception(line)
+print('public theorems',queries)
+PY
+leanchecker --verbose $modules > evidence/kernel.log 2>&1
+echo 'exit 0' >> evidence/kernel.log
