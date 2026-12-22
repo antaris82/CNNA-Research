@@ -1,0 +1,23 @@
+import Lean
+import ReflectionMargin
+import SignedCollisionPhase
+import PairPorts
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let mods := #[`CollisionMargin,`ReflectionMargin,`SignedCollisionPhase,`CollisionPhase,`BalanceCone,`BandLock,`PairPorts,`ClockBranch,`ClockReadoutBound,`NativeMode,`ModeClock,`RelativeClock,`SymbolRead,`PacketClock,`JointStep]
+  let env ← getEnv
+  let mut out : Array String := #[]
+  let mut seen : Array Name := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let md := env.header.moduleNames[idx.toNat]!
+      if mods.contains md then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        if !seen.contains md then seen := seen.push md
+        out := out.push s!"{md}\t{n}\t{ax.toList}"
+  for m in mods do
+    unless seen.contains m do throwError "Candidate module has no constants: {m}"
+  for l in out.qsort (· < ·) do IO.println l
