@@ -1,0 +1,137 @@
+from fractions import Fraction as F
+from itertools import product, combinations_with_replacement
+from collections import Counter
+
+count = Counter()
+
+
+def check(label, condition):
+    if not condition:
+        raise ArithmeticError(label)
+    count[label] += 1
+
+
+def dot(x, y):
+    return sum(a * b for a, b in zip(x, y, strict=True))
+
+
+def sq(x):
+    return dot(x, x)
+
+
+def transpose(m):
+    return list(zip(*m, strict=True))
+
+
+def apply(m, x):
+    return [dot(row, x) for row in m]
+
+
+def turn(u, x):
+    return u[0]*x[0] - u[1]*x[1], u[1]*x[0] + u[0]*x[1]
+
+
+def output(a, beta, u, x):
+    v = x[:2]
+    result = []
+    for j in range(2, len(x), 2):
+        w = x[j:j+2]
+        result.extend(beta * h + a * k for h, k in zip(v, w))
+        v = turn(u, [a * h - beta * k for h, k in zip(v, w)])
+    return result
+
+
+def axis(x, sign):
+    if sign == 0:
+        return x
+    y = []
+    for i in range(0, len(x), 2):
+        t = (x[i] + sign*x[i+1]) * F(1, 2)
+        y.extend([t, sign*t])
+    return y
+
+
+def block(a, beta, u, n):
+    d = 2*n+2
+    return transpose([output(a, beta, u, [F(i == j) for i in range(d)]) for j in range(d)])
+
+
+def effect(m, sign, x):
+    return apply(transpose(m), axis(apply(m, x), sign)) if m else [F(0)]*len(x)
+
+
+def pad(x, n):
+    return list(x) + [F(0)] * (2*n)
+
+
+def operators():
+    turns = [(F(1), F(0)), (F(3,5), F(-4,5)), (F(5,13), F(12,13))]
+    for a,beta in turns[1:]:
+        for u in turns:
+            blocks = [block(a,beta,u,n) for n in range(8)]
+            for n,m in enumerate(blocks):
+                for i,row in enumerate(m):
+                    for j,other in enumerate(m):
+                        check("orthogonal_output_rows", dot(row,other) == int(i==j))
+                x = [F(i%5-2,3) for i in range(2*n+2)]
+                for sign in (-1,0,1):
+                    fx = effect(m,sign,x)
+                    check("projection", effect(m,sign,fx) == fx)
+                    if sign:
+                        check("orthogonal_channels", sq(effect(m,-sign,fx)) == 0)
+                    for v in [(1,0),(0,1),(3,-4)]:
+                        base = effect(m,sign,pad(v,n))
+                        z = v
+                        for depth in range(n+1):
+                            c = effect(blocks[n-depth],sign,pad(z,n-depth))[:2]
+                            expected = a**(2*depth) * (dot(z,c)-sq(c))
+                            actual = sq(base[2+2*depth:])
+                            check("deep_inlet_identity", actual == expected)
+                            if sign==0:
+                                mass = 1-a**(2*(n-depth))
+                                check("joint_mass_formula", actual == a**(2*depth)*sq(v)*mass*(1-mass))
+                            z = turn(u,z)
+
+
+def cdf(p):
+    z = [F(0)]
+    for x in p:
+        z.append(z[-1]+x)
+    return z
+
+
+def discrepancy(p,q):
+    return max(abs(x-y) for x,y in zip(cdf(p),cdf(q),strict=True))
+
+
+def count_bounds():
+    d=4
+    for ns in product(range(4),repeat=d):
+        if not sum(ns):
+            continue
+        p = [F(x,sum(ns)) for x in ns]
+        for k in range(1,4):
+            q=[F(0)]*d
+            for i in range(k):
+                t = F(2*i+1, 2*k)
+                q[next(j for j,x in enumerate(cdf(p)[1:]) if x>=t)] += F(1,k)
+            check("midpoint_upper", discrepancy(p,q) <= F(1,2*k))
+            for atoms in combinations_with_replacement(range(d),k):
+                parts = (1,)*(k-1)+(2,)
+                q=[F(0)]*d
+                for j,m in zip(atoms,parts,strict=True):
+                    q[j] += F(m, k+1)
+                delta=discrepancy(p,q)
+                for cut in range(d):
+                    head=sum(p[:cut], F(0))
+                    peak=max(p[cut:])
+                    bound=min((1-k*peak)/(2*k), (1-head-(k-1)*peak)/(2*k-1))
+                    check("finite_count_lower", delta>=bound)
+
+
+if __name__ == "__main__":
+    operators()
+    count_bounds()
+    for name in sorted(count):
+        print(name, count[name])
+    print("PASS",sum(count.values()))

@@ -1,0 +1,34 @@
+from pathlib import Path
+import subprocess,sys,sqlite3
+groups={
+    'Omega':r'primitiveomega|rootless|treez|p3seltransport|omegaedgeexhaustion',
+    'Schnitte':r'reminimiz|arity.*(limit|cofinal|cut|project|tail)|exhaust|diagonal|height.*(cut|mod|limit)|project.*(commut|nest)|cofinal|monotone.*cut',
+    'Bahn':r'autonom|global.*(dynamic|flow|orbit|evol)|wold|dilation|holonom|jointstep|sixarm|iterated|longwindow|shift.*(orbit|step)|reflectionword|transport',
+    'Zulauf':r'inlet|lateral.*tail|tail.*arm|tail.*modul|ffbuffer|outside|exterior|außen|aussen|prepar|praepar|präpar|tightness|uniform.*tail',
+    'Gedaechtnis':r'memory|gedächtnis|gedaechtnis|noncommut|not_commute|feedback|recurren|return|compressed|compressi',
+    'Gewichte':r'born|povm|kraus|lüders|lueders|gleason|responseweight|channel.*weight|record.*weight|weight.*(norm|sum|rate)|c109|register.*limit|complementaryweight|quadratic.*(read|rate|form)',
+    'Ereignis':r'mi[ _-]?[12]\b|single.*(event|record)|einzelereign|exclu|exklu|first.*(record|event|exit|hit)|trigger|firstpassage|protected|geschütz|absorb|detector|detektor|ledger|permanent',
+    'Terminal':r'terminal|dark(cost|feedback|path|gram)|outlet.*mass|driven.*bound|geometric|cost.*(bound|limit)|adjacent.*(beat|omega)|gain.*limit|positive.*gap|separation',
+}
+base=sys.argv[1]
+def lines(*args):
+    return subprocess.check_output(['git',*args]).splitlines()
+def count(paths):
+    def kind(p):
+        if not p.endswith('.lean'):return 'other'
+        if p.startswith('candidates/'):return 'candidates'
+        if p.startswith('knowledge/'):return 'knowledge'
+        return 'other_Lean'
+    return [len(paths)]+[sum(kind(p)==k for p in paths) for k in ('other_Lean','candidates','knowledge','other')]
+print('topic\tfiles\tother_Lean\tcandidates\tknowledge\tother')
+print('all',*count([s.decode() for s in lines('ls-tree','-r','--name-only',base)]),sep='\t')
+for group,pattern in groups.items():
+    paths=[s.decode().split(':',1)[1] for s in lines('grep','-IilE',pattern,base,'--')]
+    print(group,*count(paths),sep='\t',flush=True)
+if len(sys.argv)>2:
+    import re
+    db=sqlite3.connect('file:'+sys.argv[2]+'?mode=ro',uri=True)
+    for row in db.execute('select * from proof_obligations order by 1'):
+        s=' '.join(map(str,row))
+        tags=[g for g,p in groups.items() if re.search(p,s,re.I)]
+        if tags:print(row[0],','.join(tags),sep='\t')

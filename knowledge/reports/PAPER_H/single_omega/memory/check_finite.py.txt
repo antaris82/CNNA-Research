@@ -1,0 +1,47 @@
+from fractions import Fraction as F
+from itertools import product
+
+zero = (F(0),F(0))
+units = [(F(1),F(0)),(F(0),F(1)),(F(3,5),F(4,5)),(F(-5,13),F(12,13))]
+states = [zero,*units,(F(2,7),F(-3,4))]
+def plus(x,y): return tuple(a+b for a,b in zip(x,y))
+def diff(x,y): return tuple(a-b for a,b in zip(x,y))
+def mul(t,x): return tuple(t*a for a in x)
+def dot(x,y): return sum(a*b for a,b in zip(x,y))
+def E(x): return dot(x,x)
+def P(a,x): return mul(dot(a,x),a)
+def Q(a,x): return diff(x,P(a,x))
+def R(a,x): return diff(mul(2,P(a,x)),x)
+def case(x,bs,reads):
+    full, projected, hidden, feed = x, P(reads[0],x), Q(reads[0],x), zero
+    initial = E(hidden)
+    v = approx = projected
+    memory = zero
+    spent = prefix_error = F(0)
+    for b,a in zip(bs,reads[1:],strict=True):
+        temp = R(b,plus(v,feed))
+        free = R(b,hidden)
+        temp0 = R(b,plus(approx,memory))
+        full, projected = R(b,full), R(b,projected)
+        v, feed, hidden = plus(P(a,temp),P(a,free)), Q(a,temp), Q(a,free)
+        approx, memory = P(a,temp0), Q(a,temp0)
+        spent += E(diff(v,P(a,temp)))
+        prefix_error += E(diff(v,approx))
+        assert v == P(a,full) and full == plus(v,plus(feed,hidden))
+        assert spent+E(hidden) == initial
+        assert approx == P(a,projected) and E(diff(v,approx)) <= initial
+        assert E(x) == E(approx)+E(memory)+initial
+        assert E(diff(full,approx)) <= 2*(E(x)-E(approx))
+    return spent,prefix_error
+assert all(E(v)==1 for v in units)
+count=0
+for x,b0,b1,b2,a0,a1 in product(states,units,units,units,units,units):
+    case(x,[b0,b1,b2],[a0,a1,b1,a0])
+    count+=1
+paid,drag=case(units[1],[units[2]]*3,[units[0]]*4)
+assert paid < 1 and drag == 2*F(24,25)**2 > 1
+print('Finite auxiliary plane, exact rational trajectories',count)
+print('Steps per trajectory',3)
+print('Separate non-summability control, initial residual energy 1')
+print('Sum of squared one-step errors with true preceding history',paid)
+print('Sum of squared deviations of recursively predicted trajectory',drag)

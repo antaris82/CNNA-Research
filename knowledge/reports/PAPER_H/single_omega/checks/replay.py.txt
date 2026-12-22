@@ -1,0 +1,62 @@
+from pathlib import Path
+import os,sys,subprocess,re,hashlib,tempfile
+here=Path(__file__).resolve().parent
+src=here.parent
+repo=src.parents[3]
+def run(*a, cwd=None):
+    v=subprocess.run(a,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    if v.returncode:
+        print(v.stdout)
+        raise SystemExit(v.returncode)
+    return v.stdout
+def require(p,msg):
+    if not p:raise SystemExit(msg)
+def digest(f):
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+lean=run("lean","--version").strip()
+print(lean,flush=True)
+require("version 4.35.0," in lean,"Lean version")
+rows=[s.split('\t') for s in (here/'dependencies.tsv').read_text().splitlines()]
+modules="FixedOmega FixedDark FixedBoth ReadBudget ReducedScores TruncatedScores ReducedDecision EnclosingCut JointReduction StableMargin ReadRigidity OneHistory TerminalSupport RegularPorts".split()
+sources={}
+for m,path,h,state in rows:
+    require(digest(repo/path)==h,path)
+    if path.startswith("knowledge/"):sources[m]=repo/path
+require(sources["JointStep"].read_bytes()==(repo/'PHASE_III/Phase3_0261/CL288JointStep.lean').read_bytes(),"JointStep mismatch")
+print("Checked project and previous study sources",len(rows),flush=True)
+cache=sys.argv[1:] or [str(repo/'.lake/build/lib/lean')]
+with tempfile.TemporaryDirectory() as d:
+    os.environ['LEAN_PATH']=os.pathsep.join([d]+[str(Path(p).resolve()) for p in cache])
+    os.environ['LEAN_NUM_THREADS']='2'
+    def build(m,txt):
+        (Path(d)/(m+'.lean')).write_text(txt)
+        out=run('lean','-j2','-DwarningAsError=true','-o',m+'.olean',m+'.lean',cwd=d)
+        require(not out.strip(),out)
+        print('Lean OK',m,flush=True)
+    for m,f in sources.items():
+        build(m,'import Phase3_0261.CL288JointStep\n' if m=='JointStep' else f.read_text())
+    symbols=[]
+    probe=[]
+    for m in modules:
+        f=src/(m+'.lean') if m not in modules[-2:] else src.parent/'selection_bounds'/(m+'.lean')
+        txt=f.read_text()
+        require(not re.search(r'\b(sorry|sorryAx|admit|axiom|unsafe|partial|noncomputable|native_decide|Classical|classical|Mathlib|Nat|Int|Rat|Float|Fin|simpa)\b|\bsimp\b(?! only)',txt),m+' source')
+        require('namespace CNNA.'+m+'\n' in txt,m)
+        build(m,txt)
+        names=re.findall(r'^(theorem|def|abbrev) ([A-Za-z0-9_]+)',txt,re.M)
+        private=len(re.findall(r'^private theorem ',txt,re.M))
+        print(m,"theorems",sum(k=="theorem" for k,n in names),"private",private,"definitions",sum(k!="theorem" for k,n in names),digest(f))
+        symbols.extend('CNNA.'+m+'.'+name for k,name in names)
+        probe.append('import '+m)
+    print(run('leanchecker','-v',*sources,*modules,cwd=d).strip(),flush=True)
+    probe+=['#print axioms '+n for n in symbols]
+    (Path(d)/'Audit.lean').write_text('\n'.join(probe)+'\n')
+    result=run('lean','-j2','-DwarningAsError=true','Audit.lean',cwd=d)
+    names=[]
+    for line in result.splitlines():
+        m=re.fullmatch(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])",line)
+        require(m and (not m[2] or set(m[2].split(', '))<={'propext','Quot.sound'}),line)
+        names.append(m[1])
+    require(len(names)==len(set(names)) and sorted(names)==sorted(symbols),'symbol coverage')
+    print(result.strip())
+    print('PASS public declarations',len(names))

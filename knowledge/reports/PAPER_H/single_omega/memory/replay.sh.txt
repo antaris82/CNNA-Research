@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+export LEAN_NUM_THREADS=2
+export LEAN_PATH="$2/.lake/build/lib/lean:$PWD"
+python3 source_check.py.txt "$1" "$2" > source.log
+python3 check_finite.py.txt > finite.log
+lean --version > build.log
+lean -j2 -DwarningAsError=true -o MovingMemory.olean MovingMemory.lean >> build.log 2>&1
+echo 'MovingMemory targeted build exit=0' >> build.log
+lean -j2 -DwarningAsError=true Print.lean.txt > axioms.log 2>&1
+echo 'Print.lean.txt exit=0' >> build.log
+leanchecker -v MovingMemory > checker.log 2>&1
+echo 'MovingMemory leanchecker exit=0' >> checker.log
+python3 - <<'PY'
+import re
+from pathlib import Path
+lines=Path('axioms.log').read_text().splitlines()
+symbols=re.findall(r'^(?:theorem|abbrev|def) ([A-Za-z_]+)', Path('MovingMemory.lean').read_text(),re.M)
+assert len(lines)==len(symbols)
+for sy,record in zip(symbols,lines,strict=True):
+    assert record.split("'")[1] == "LocalStar.Rootless.MovingMemory."+sy
+    assert record.endswith(('does not depend on any axioms','depends on axioms: [propext, Quot.sound]','depends on axioms: [Quot.sound]','depends on axioms: [propext]'))
+print('All declarations checked',len(symbols))
+PY

@@ -1,0 +1,251 @@
+"use strict"
+const counts = {}
+function check(name, yes) {
+    if (!yes) throw Error(name)
+    counts[name] = (counts[name] || 0) + 1
+}
+function gcd(a,b) { while (b) [a,b]=[b,a%b]; return a<0n?-a:a }
+function Q(a,b=1) {
+    if (Array.isArray(a)) return a
+    let x=BigInt(a), y=BigInt(b)
+    if (!y) throw Error("zero denominator")
+    const g=gcd(x,y)*(y<0n?-1n:1n)
+    return [x/g,y/g]
+}
+function add(a,b) { let [p,q]=Q(a),[r,s]=Q(b); return Q(p*s+q*r,q*s) }
+function mul(a,b) { let [p,q]=Q(a),[r,s]=Q(b); return Q(p*r,q*s) }
+function div(a,b) { let [p,q]=Q(b); return mul(a,Q(q,p)) }
+const neg=a=>mul(-1,a), sub=(a,b)=>add(a,neg(b)), sq=a=>mul(a,a)
+const eq=(a,b)=>sub(a,b)[0]===0n
+const scale=(a,x)=>x.map(v=>mul(a,v)), plus=(x,y)=>x.map((v,i)=>add(v,y[i]))
+const minus=(x,y)=>plus(x,scale(-1,y)), same=(x,y)=>x.every((v,i)=>eq(v,y[i]))
+const dot=(x,y)=>x.reduce((s,v,i)=>add(s,mul(v,y[i])),0), norm=x=>dot(x,x)
+const rot=([a,b],[x,y])=>[sub(mul(a,x),mul(b,y)),add(mul(a,y),mul(b,x))]
+const unit=t=>[div(sub(1,sq(t)),add(1,sq(t))),div(mul(2,t),add(1,sq(t)))]
+const J=([x,y])=>[y,x], gap=x=>dot(x,J(x))
+function moment(a,b,u) {
+    const z=minus([1,0],scale(sq(a),rot(u,u)))
+    return scale(div(sq(b),norm(z)),[z[0],neg(z[1])])
+}
+function operator([p,q]) {
+    return ([x,y])=>[add(mul(q,x),mul(p,y)),sub(mul(p,x),mul(q,y))]
+}
+function optimize(m,x,t) {
+    const S=operator(m), d=sub(1,mul(sq(t),norm(m)))
+    const h=scale(div(1,d),plus(x,scale(t,S(x))))
+    const B=mul(sq(t),mul(sub(1,norm(m)),norm(h)))
+    const D=sub(mul(add(1,sq(t)),dot(h,S(h))),mul(mul(2,t),norm(h)))
+    const F=mul(sub(1,sq(t)),dot(x,h))
+    check("dual_identity",eq(add(add(norm(x),B),mul(t,D)),F))
+    return {h,B,D,F}
+}
+const adj=[Q(4,5),Q(2,5)]
+for (const t of [Q(49,100),Q(1,2),Q(51,100)]) {
+    const o=optimize(adj,[1,0],t)
+    if (eq(t,Q(1,2))) {
+        check("adjacent_tie",eq(o.B,Q(1,8))&&eq(o.D,0)&&eq(o.F,Q(9,8))&&same(o.h,[Q(3,2),Q(1,2)]))
+    } else {
+        check("adjacent_sign",mul(sub(Q(1,2),t),o.D)[0]>0n)
+    }
+}
+const data=[[Q(3,5),Q(-4,5)],[Q(11753,15625),Q(-10296,15625)],[Q(4,5),Q(3,5)]]
+for (const [a,b] of data) for (const u of [[a,b],unit(Q(-1,4)),[0,1],[1,0]]) {
+    const m=moment(a,b,u), S=operator(m)
+    for (const x of [[1,0],[0,1],[2,-3],[0,0]]) {
+        check("stein",same(S(x),plus(scale(sq(b),J(x)),scale(sq(a),rot([u[0],neg(u[1])],S(rot(u,x)))))))
+        for (const t of [Q(-9,10),0,Q(1,3),Q(1,2),Q(4,5)]) {
+            const o=optimize(m,x,t)
+            let z=x, h=o.h, B=Q(0), D=Q(0), power=Q(1)
+            for(let n=0;n<5;n++) {
+                const w=scale(div(mul(t,b),a),minus(S(h),J(h)))
+                const y=plus(scale(b,z),scale(a,w))
+                z=rot(u,minus(scale(a,z),scale(b,w)))
+                check("output",same(y,scale(b,minus(h,scale(t,J(h))))))
+                h=scale(a,rot(u,h))
+                check("trajectory",same(z,minus(h,scale(t,S(h)))))
+                B=add(B,norm(w)); D=add(D,gap(y)); power=mul(power,sq(a))
+                check("tail",eq(B,mul(sub(1,power),o.B)))
+                const rest=optimize(m,z,t)
+                check("score_tail",eq(add(D,rest.D),o.D))
+            }
+            const w=[Q(3,7),Q(-2,3)], y=plus(scale(b,x),scale(a,w))
+            const z1=rot(u,minus(scale(a,x),scale(b,w)))
+            const lhs=add(add(norm(y),mul(t,gap(y))),optimize(m,z1,t).F)
+            check("one_step_bound",sub(lhs,o.F)[0]>=0n)
+        }
+    }
+    const E=[2,-1]
+    for(const v of [[1,0],u,[-1,0],unit(Q(2,5))]) {
+        const w=scale(div(1,b),minus(scale(a,E),rot([u[0],neg(u[1])],rot(v,E))))
+        const y=plus(scale(b,E),scale(a,w))
+        check("turn",same(rot(u,minus(scale(a,E),scale(b,w))),rot(v,E))&&eq(norm(w),norm(y)))
+        check("cost",eq(mul(sq(b),norm(w)),mul(norm(E),add(sq(sub(1,a)),mul(a,norm(minus(u,v)))))))
+    }
+}
+const flip=([a,b,c,d])=>[a,b,neg(c),neg(d)]
+const quarter=([a,b,c,d])=>[neg(c),neg(d),a,b]
+function regular(r0,l0,k) {
+    const r=flip(r0),l=flip(l0), U=norm(r),V=norm(l), w=dot(r,quarter(l))
+    const b=sub(mul(U,V),sq(w)),den=add(1,mul(sq(k),b))
+    const c=div(sub(1,mul(sq(k),b)),den),s=div(mul(2,k),den)
+    return [plus(scale(c,r),scale(s,minus(scale(U,quarter(l)),scale(w,r)))),
+            plus(scale(c,l),scale(s,plus(scale(V,quarter(r)),scale(w,l))))]
+}
+const mark=(a,b,i)=>add(mul(a[i],b[i]),mul(a[i+2],b[i+2]))
+function testLift(r,l,k) {
+    const [R,L]=regular(r,l,k),[rr,ll]=regular(R,L,k)
+    check("involution",same(rr,r)&&same(ll,l))
+    check("direction",eq(norm(R),norm(r))&&eq(norm(L),norm(l)))
+    check("signed_products",eq(mark(R,L,0),mark(r,l,0))&&eq(mark(R,L,1),mark(r,l,1)))
+    check("antisymmetric",eq(dot(R,quarter(L)),neg(dot(r,quarter(l)))))
+    return [R,L]
+}
+for(let n=0;n<350;n++) {
+    const u=Array.from({length:8},(_,j)=>((n*n*(j+1)+7*n*(j+3)+5*j)%353)-176)
+    const r=u.slice(0,4),l=u.slice(4),e=add(norm(r),norm(l))
+    for (const k of [0,Q(1,9),Q(-5,11),eq(e,0)?0:div(4,e)]) testLift(r,l,k)
+}
+for (const r of [[0,0,0,0],[1,2,3,4],[-1,2,0,0]]) for (const l of [[0,0,0,0],[0,4,0,0],quarter(r)]) testLift(r,l,2)
+const [R,L]=testLift([7,7,0,0],[7,1,0,0],Q(1,70))
+check("recoil",eq(sub(mark(R,R,1),mark(L,L,1)),Q(-576,25)))
+for(let i=0;i<=10;i++) for(let j=0;j<=10;j++) for(let n=0;n<=10;n++) {
+    const p=Q(i,10),q=Q(j,10),v=Q(n,10)
+    const x=add(p,mul(v,sub(q,p))),y=add(q,mul(v,sub(p,q)))
+    const err=mul(mul(v,sub(1,v)),sq(sub(p,q)))
+    check("sharp_defect",eq(sub(mul(x,y),mul(p,q)),err)&&eq(sub(mul(sub(1,x),sub(1,y)),mul(sub(1,p),sub(1,q))),err))
+}
+const [a5,b5]=data[1]
+function prepare(sign) {
+    let x=[1,0], d=Q(0)
+    for (const t of [1,-1,-1,1]) {
+        const w=rot([0,-sign*t],x), y=plus(scale(b5,x),scale(a5,w))
+        x=rot(data[1],minus(scale(a5,x),scale(b5,w)))
+        d=add(d,gap(y))
+        check("equal_histories",eq(norm(x),1)&&eq(norm(w),1)&&eq(norm(y),1))
+    }
+    return {x,d}
+}
+const pos=prepare(1),negRun=prepare(-1)
+check("common_release",same(pos.x,negRun.x)&&sub(pos.d,2)[0]>0n&&add(negRun.d,Q(9,5))[0]<0n)
+function turnTag(k,x) {return rot(unit(k),x)}
+function contact(cloud,ticks,bound) {
+    let z=cloud
+    for (let n=0;n<ticks;n++) {
+        const next=new Map()
+        for (const [j,u] of z) {
+            const k=Math.abs(j)<=bound?mul(u[0],u[1]):0
+            for(const i of [0,1]) {
+                let key=j+1-2*i
+                if(!next.has(key)) next.set(key,[0,0,[0,0],[0,0]])
+                const row=next.get(key)
+                row[i]=u[i]
+                row[i+2]=turnTag(k,u[i+2])
+            }
+        }
+        z=next
+    }
+    return z
+}
+const cloud=new Map()
+for(let j=-6;j<=6;j++) cloud.set(j,[Q(j+1,3),Q(1-j,5),[j,1],[2,1-j]])
+for(let ticks=0;ticks<=7;ticks++) {
+    const z=contact(cloud,ticks,20)
+    for(const [j,row] of cloud) for (const i of [0,1]) {
+        const inc=1-2*i, y=z.get(j+ticks*inc)
+        let tag=row[i+2]
+        for(let n=0;n<ticks;n++) {
+            const other=cloud.get(j+2*inc*n)
+            tag=turnTag(other?mul(row[i],other[1-i]):0,tag)
+        }
+        check("ray",eq(y[i],row[i])&&same(tag,y[i+2])&&eq(norm(tag),norm(row[i+2])))
+    }
+}
+const approximate={}
+const mirror=(P,n,trial,orient)=>{
+    const l=(P-1)/P**3, a=1-8*l*(1-l), b=-Math.sqrt(1-a*a)
+    const phase=Math.atan2(b,a)
+    let m=0,re=0,im=0,d2=0,e=0
+    const probes=[0,0,0,0],ref=[0,0,0,0]
+    for(let j=0;j<=n;j++) {
+        if(j!==n&&(11*j+trial)%7<2)continue
+        const w=(j===n?1:b*b)*a**(2*j)
+        m+=w; re+=w*Math.cos((1+orient)*j*phase); im+=w*Math.sin((1+orient)*j*phase)
+        const X=Math.sqrt(w/2)*Math.cos(j*phase),Y=Math.sqrt(w/2)*Math.sin(j*phase)
+        const raw=[X,Y,X,-Y]
+        const v=raw.map((x,k)=>x+Math.sqrt(w)*0.07*Math.sin((j+3)*(trial+1)+7*k))
+        for(let k=0;k<4;k++) {d2+=(raw[k]-v[k])**2;e+=v[k]**2}
+        function observe(f,s) {
+            let [u,v,p,q]=f; q*=orient
+            for(let k=0;k<4;k++) {
+                s[k]+=((u+p)**2+(v+q)**2)/2
+                ;[p,q]=[-q,p]
+            }
+        }
+        observe(raw,ref);observe(v,probes)
+    }
+    const estimate=(r,h)=>Math.hypot(r[0]-r[2],r[1]-r[3])/h
+    const expected=Math.hypot(re,im)/m,d=Math.sqrt(d2/m)
+    check("mirror",Math.abs(estimate(ref,m)-expected)<1e-10)
+    check("aperture",d<1&&Math.abs(estimate(probes,e)-expected)<=Math.sin(Math.min(2*Math.asin(d),Math.PI/2))+1e-10)
+}
+for (const p of [2,3,4,7,9,16,63,128,512]) for (const n of [0,1,2,3,7,13,28,64,127])
+    for(let t=0;t<40;t++) for(const s of [-1,1]) mirror(p,n,t,s)
+function resonance(P) {
+    const l=(P-1)/P**3,a=1-8*l*(1-l), b=-Math.sqrt(1-a*a)
+    const h2=2*(1-a), N=Math.round(4/h2), theta=Math.atan2(b,a)
+    let m=0
+    for(let j=0;j<N;j++) m+=Math.cos(2*j*theta)/N
+    const results=[]
+    for(const sign of [1,-1]) {
+        let phase=0,B=0,D=0
+        for(let j=0;j<N;j++) {
+            const q=sign*h2*(Math.cos(2*j*theta)-m)
+            const c=(1-a*Math.cos(q))/b,s=-a*Math.sin(q)/b
+            D+=(c*c-s*s)*Math.sin(2*phase)+2*c*s*Math.cos(2*phase)
+            B+=c*c+s*s
+            phase+=theta+q
+        }
+        results.push([B,D])
+    }
+    return {N,results}
+}
+for(const P of [32,128,512,1024]) approximate[P]=resonance(P)
+check("resonance_sample",approximate[1024].results.every(([b,d],i)=>Math.abs(b-3)<.01&&Math.abs(d+(i?-2:2))<.01))
+function adjacentSample(p,t) {
+    function rotor(n) {
+        const d=(n-1)/n**3, a=1-8*d*(1-d)
+        return [a,-Math.sqrt(1-a*a)]
+    }
+    const [a,b]=rotor(p),[A,F]=rotor(p+1)
+    const u=A*a+F*b, v=F*a-A*b
+    const l=1-a*a*(u*u-v*v),k=2*a*a*u*v
+    const re=b*b*l/(l*l+k*k), im=b*b*k/(l*l+k*k)
+    const den=1-t*t*(re*re+im*im)
+    let hx=(1+t*im)/den,hy=t*re/den,x=1,y=0,B=0,D=0
+    const N=Math.ceil(-38/Math.log(a*a))
+    let fixed=0, xf=1, yf=0
+    for(let n=0;n<N;n++) {
+        const w=t*b/a*(im*hx+(re-1)*hy), z=t*b/a*((re-1)*hx-im*hy)
+        B+=w*w+z*z
+        D+=2*(b*x+a*w)*(b*y+a*z)
+        const i=a*x-b*w,j=a*y-b*z
+        x=u*i-v*j;y=v*i+u*j
+        const h=a*(u*hx-v*hy)
+        hy=a*(v*hx+u*hy);hx=h
+        const g=n===0?Math.sqrt(1/5):0
+        fixed+=2*(b*xf+a*g)*(b*yf-a*g)
+        const f=a*xf-b*g,d=a*yf+b*g
+        xf=u*f-v*d;yf=v*f+u*d
+    }
+    const err=Math.abs(1+B+t*D-(1-t*t)*(1+t*im)/den)
+    check("direct_support",err<2e-8)
+    return {N,B,D,fixed,err}
+}
+const adjacent={}
+for(const p of [8,32,128,512]) {
+    const s=[.49,.5,.51].map(t=>adjacentSample(p,t))
+    adjacent[p]=s
+}
+check("limit_sample",Math.abs(adjacent[512][1].B-1/8)<.004&&Math.abs(adjacent[512][1].D)<.004&&Math.abs(adjacent[512][1].fixed)<.004&&adjacent[512][0].D>0&&adjacent[512][2].D<0)
+const result={adjacent,counts,exactPredicates:Object.entries(counts).filter(([k])=>!["mirror","aperture","resonance_sample","direct_support","limit_sample"].includes(k)).reduce((r,x)=>r+x[1],0),fourTick:[pos.d,negRun.d].map(([n,d])=>n+"/"+d),approximate}
+console.log(JSON.stringify(result,null,2))

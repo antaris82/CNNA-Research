@@ -32,6 +32,8 @@
 
 [Terminal energies and finite decisions](terminal_energy/OVERVIEW.md) links CL-283–286, CL-288 and CL-295 across B, D2, E, F and H. It gives the attainable score differences, a finite majority criterion, sharp incoming budgets and a comparison of native phase references. The accompanying studies are unsealed author evidence.
 
+[One source, changing cuts and protected scores](single_omega/README.md) connects the native six-arm dynamics, finite inlet projections and the integrated CL-288 decision. It includes a sharp transport counterexample and the [earlier selection calculations](selection_bounds/README.md). These are unsealed studies.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.
