@@ -1,0 +1,44 @@
+set -euo pipefail
+project=$(realpath "${1:?clean checkout of commit 84f05cb01f56a04df98d957e408c66aff17db5c5}")
+out=$(realpath -m "${2:?fresh scratch directory}")
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(realpath "${3:?repository containing the integration receipt}")
+evidence="$root/knowledge/integrations/484ef70bb8d24c5abc953a46e9a026a3"
+host=84f05cb01f56a04df98d957e408c66aff17db5c5
+cd "$project"
+test "$(git rev-parse HEAD)" = "$host"
+test -z "$(git status --porcelain)"
+test ! -e "$out"
+mkdir -p "$out"
+export LEAN_NUM_THREADS=1
+unset LEAN_PATH
+git rev-parse HEAD > "$out/source.sha"
+git rev-parse HEAD^{tree} > "$out/tree.sha"
+lean --version | grep 'version 4.35.0'
+cp "$evidence/EndpointProbeGate.lean.txt" "$out/EndpointProbeGate.lean"
+runlog() {
+    local log=$1
+    shift
+    "$@" >"$log" 2>&1
+    printf 'exit=0\n' >> "$log"
+}
+mapfile -t targets < "$evidence/targets241.txt"
+mapfile -t mods < "$evidence/scope-modules.txt"
+args=()
+for m in "${mods[@]}";do args+=(--module "$m");done
+python3 -E -s -B tools/export/prepare_scoped.py --out "$out/export" "${args[@]}" >"$out/prepare.log"
+runlog "$out/targeted_build.log" lake --wfail --fail-fast build "${targets[@]}"
+runlog "$out/leanchecker.log" lake env leanchecker -v "${targets[@]}"
+runlog "$out/endpoint_probe.log" lake env lean -DmaxRecDepth=20000 -Dformat.width=100000 "$out/EndpointProbeGate.lean"
+grep 'AXIOMS PASS 932 constants from 25 modules' "$out/endpoint_probe.log"
+awk '/^import /&&$2!="Lean"{print $2}' "$out/export/EnvironmentScoped.lean" > "$out/imports.txt"
+mapfile -t imports < "$out/imports.txt"
+runlog "$out/export_dependencies.log" lake --fail-fast build "${imports[@]}"
+lake env lean -DmaxRecDepth=20000 "$out/export/EnvironmentScoped.lean" > "$out/export/environment.tsv" 2> "$out/export/environment.stderr"
+printf '0\n' >"$out/export/environment.exit"
+test ! -s "$out/export/environment.stderr"
+runlog "$out/export/decl_meta.log" lake env lean -DmaxRecDepth=20000 "$out/export/DeclMetaScoped.lean"
+test "$(git rev-parse HEAD)" = "$host"
+test -z "$(git status --porcelain)"
+printf 'EXACT_HOST_SOURCE_PASS %s\n' "$host" >"$out/status.log"
+python3 -E -s -B "$here/check.py.txt" "$out" "$root"

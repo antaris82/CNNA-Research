@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "source_commit": "cb01f285e5686bab2cb541d6620f6cc09dd9f278",
+  "build_exit": 0,
+  "endpoint_exit": 0,
+  "export_exit": 0,
+  "leanchecker_exit": 0,
+  "private_scan_exit": 0,
+  "metadata_exit": 0,
+  "export_stderr_bytes": 0,
+  "commands": [
+    "python3 -I -B tools/export/prepare_scoped.py --out \"$out/export\" --module Phase3_0212.CriticalShellMoment --module Rootless_Global.G690HaarSpectralCounting --module Phase3_0221.CL188WordPartition",
+    "lake --wfail --fail-fast build +Phase3_0221.CL188WordPartition",
+    "lake env leanchecker -v Phase3_0221.CL188WordPartition",
+    "lake env lean -DwarningAsError=true -Dformat.width=100000 \"$out/EndpointProbe.lean\"",
+    "lake env lean -DwarningAsError=true -Dformat.width=100000 \"$out/PrivateScan.lean\"",
+    "lake env lean -DmaxRecDepth=20000 \"$out/export/EnvironmentScoped.lean\" >\"$out/export/environment.tsv\" 2>\"$out/export/environment.stderr\"",
+    "lake env lean -DmaxRecDepth=20000 \"$out/export/DeclMetaScoped.lean\""
+  ],
+  "scope": "Local technical rehearsal only. Command arguments use the output variable for portability. Shell redirections and scheduling wrappers are omitted except for the raw environment export."
+}

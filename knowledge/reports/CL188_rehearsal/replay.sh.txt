@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Run only in a fresh external directory. No push or workflow operation.
+set -euo pipefail
+unset LEAN_PATH LEAN_SRC_PATH PYTHONOPTIMIZE
+export LEAN_NUM_THREADS=3 PYTHONDONTWRITEBYTECODE=1
+ref=$(cd "$(dirname "$0")" && pwd)
+repo=$(realpath "${1:?local Git repository containing base object}")
+cache=$(realpath "${2:?source-matched warm Lake build directory}")
+work=$(realpath -m "${3:?fresh external replay path}")
+test ! -e "$work"
+test -z "$(find "$cache/lib/lean" -type l -print -quit)"
+mkdir -p "$work/out"
+out="$work/out"
+git clone --shared --no-checkout "$repo" "$work/project"
+cd "$work/project"
+git checkout -q --detach c0f096c83d44b7a7821b72ef75c55df314046769
+python3 -I -B "$ref/register.py.txt" "$out"
+lean --version | grep '4.35.0'
+mkdir -p .lake/build/lib
+cp -a "$cache/lib/lean" .lake/build/lib/
+test ! -e .lake/build/lib/lean/Phase3_0221/CL188WordPartition.olean
+# Copy only the 495 targeted predecessor C files and their hashes.
+python3 -I -B - "$cache" <<'PY'
+import json,shutil,sys
+from pathlib import Path
+src=Path(sys.argv[1])/'ir'
+targets=['Phase3_0212.CriticalShellMoment','Rootless_Global.G690HaarSpectralCounting']
+deps=set(targets)
+for m in targets:
+ deps.update(json.loads((src/(m.replace('.','/')+'.setup.json')).read_bytes())['importArts'])
+assert len(deps)==495
+for m in deps:
+ for suffix in ('.c','.c.hash'):
+  f=Path(m.replace('.','/')+suffix)
+  dest=Path('.lake/build/ir')/f
+  dest.parent.mkdir(parents=True,exist_ok=True)
+  shutil.copyfile(src/f,dest)
+PY
+python3 -I -B tools/export/prepare_scoped.py --out "$out/export" --module Phase3_0212.CriticalShellMoment --module Rootless_Global.G690HaarSpectralCounting --module Phase3_0221.CL188WordPartition
+runlog(){ local log=$1; shift; local rc=0; "$@" >"$log" 2>&1 || rc=$?; echo "exit=$rc" >> "$log"; test "$rc" = 0; }
+runlog "$out/targeted_build.log" lake --wfail --fail-fast build +Phase3_0221.CL188WordPartition
+runlog "$out/leanchecker.log" lake env leanchecker -v Phase3_0221.CL188WordPartition
+for key in PrivateScan EndpointProbe; do cp "$ref/$key.lean.txt" "$out/$key.lean"; done
+runlog "$out/endpoint_probe.log" lake env lean -DwarningAsError=true -Dformat.width=100000 "$out/EndpointProbe.lean"
+runlog "$out/private.log" lake env lean -DwarningAsError=true -Dformat.width=100000 "$out/PrivateScan.lean"
+rc=0
+lake env lean -DmaxRecDepth=20000 "$out/export/EnvironmentScoped.lean" >"$out/export/environment.tsv" 2>"$out/export/environment.stderr" || rc=$?
+echo "$rc" >"$out/export/environment.exit"
+test "$rc" = 0
+runlog "$out/export/decl_meta.log" lake env lean -DmaxRecDepth=20000 "$out/export/DeclMetaScoped.lean"
+python3 -I -B "$ref/compare.py.txt" "$out" | tee "$out/comparison.log"
+cmp "$ref/comparison.json" "$out/comparison.json"
+cmp "$ref/environment.tsv" "$out/export/environment.tsv"
+cmp "$ref/decl_meta.tsv" "$out/export/decl_meta.tsv"
+echo 'TECHNICAL REPLAY PASS'

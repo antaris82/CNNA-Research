@@ -1,0 +1,59 @@
+from pathlib import Path
+import tomllib,hashlib,collections,json,re,shutil,subprocess,sys
+root=Path.cwd()
+out=Path(sys.argv[1]).resolve()
+
+sys.path.insert(0,str(root/'knowledge'))
+import config_migrations as cm
+sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+git=lambda *args: subprocess.check_output(['git',*args]).decode().strip()
+base='c0f096c83d44b7a7821b72ef75c55df314046769'
+digest='d84ea4dc71074c7891c44120584a1143e98a253084cfab1ace924ef5912216e1'
+module='Phase3_0221.CL188WordPartition'
+target=Path('PHASE_III/Phase3_0221/CL188WordPartition.lean')
+candidate=Path('candidates/CL-188/d31941bdc05f49b9981518dce2714727')
+assert git('rev-parse','HEAD')==base and not git('status','--porcelain')
+assert sha(candidate/'MANIFEST.json')==digest
+manifest=json.loads((candidate/'MANIFEST.json').read_text())
+assert len(manifest['files'])==9 and set(manifest['files'])|{'MANIFEST.json'}=={f.name for f in candidate.iterdir()}
+assert sha(Path('knowledge/BASELINE.json'))==manifest['baseline_sha256']
+for f,h in manifest['files'].items(): assert sha(candidate/f)==h
+for pin in (candidate/'source_pins.txt').read_text().splitlines():
+ h,p=pin.split('  ')
+ assert sha(Path(p))==h
+ print('pin',h,p)
+print('manifest',digest,'9/9 files, all pins and baseline OK')
+oldlake=Path(cm.LAKE).read_text()
+oldexp=Path(cm.EXPORTER).read_text()
+pre=cm.module_paths(tomllib.loads(oldlake))
+assert len(pre)==2907 and module not in pre and not target.exists()
+assert len(oldexp.split('import Lean\n'))==2
+assert oldlake.endswith('"]\n')
+lake=oldlake[:-2]+',"'+module+'"]\n'
+last_imports=[s for s in oldexp.splitlines() if s.startswith('import ')]
+assert len(last_imports)==1511
+last=last_imports[-1]
+old_array='  '+chr(96)+last[7:]+'\n]\n'
+assert oldexp.count(last+'\n')==1 and oldexp.count(old_array)==1
+exp=oldexp.replace(last+'\n',last+'\nimport '+module+'\n').replace(old_array,old_array[:-3]+',\n  '+chr(96)+module+'\n]\n')
+assert cm.check_shape(oldlake,lake,oldexp,exp)==(pre,{module:str(target)})
+src=candidate/'GWordPartitionDraft.lean'
+assert sha(src)=='4266fa1326d93f000e11e7ea6b5bca9f96f86152563dac294084ab42a66953c2'
+target.parent.mkdir(exist_ok=True)
+shutil.copyfile(src,target)
+Path(cm.LAKE).write_text(lake)
+Path(cm.EXPORTER).write_text(exp)
+assert target.read_bytes()==src.read_bytes()
+print('registered copy',target,sha(target),'exact old preparation bytes')
+assert not Path('.lake').exists()
+subprocess.run(['git','add',str(target),cm.LAKE,cm.EXPORTER],check=True)
+tree=git('write-tree')
+reference=Path(__file__).resolve().parent
+raw=(reference/'HOST_COMMIT.txt').read_bytes()
+assert raw.startswith(('tree '+tree+'\nparent '+base+'\n').encode())
+oid=subprocess.check_output(['git','hash-object','-t','commit','-w','--stdin'],input=raw).decode().strip()
+assert oid=='cb01f285e5686bab2cb541d6620f6cc09dd9f278'
+subprocess.run(['git','checkout','--detach',oid],check=True)
+assert git('rev-parse','HEAD')==oid and not git('status','--porcelain')
+for key,v in [('tree',tree),('base',base),('source',oid)]: (out/(key+'.sha')).write_text(v+'\n')
+print('Exact clean technical host reconstructed locally',oid)

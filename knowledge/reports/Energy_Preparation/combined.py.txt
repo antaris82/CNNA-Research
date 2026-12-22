@@ -1,0 +1,32 @@
+from pathlib import Path
+import re,sys,collections,subprocess,os
+studies,attempt,built_studies,built_attempt,cache,out=map(lambda p:Path(p).resolve(),sys.argv[1:])
+out.mkdir(exist_ok=False)
+def lines(p):return p.read_text().splitlines()
+a=lines(studies/'Audit.lean.txt')
+b=lines(attempt/'Print.lean.txt')
+def remove_probes(p):
+    return '\n'.join(l for l in lines(p) if not l.startswith('#print axioms ')).strip()
+assert remove_probes(studies/'Preparation.lean')==remove_probes(attempt/'Preparation.lean')
+for src,dest in [(studies,built_studies),(attempt,built_attempt)]:
+    for s in src.glob('*.lean'):
+        assert s.read_bytes()==(dest/s.name).read_bytes() and (dest/(s.stem+'.olean')).exists()
+names=lambda xs:[line.split()[-1] for line in xs if line.startswith('#print axioms ')]
+common=set(names(a))&set(names(b))
+assert len(names(a))==374 and len(names(b))==154 and len(common)==13
+assert all(x.startswith('CNNA.SourcePreparation.') for x in common)
+theorems=sorted(set(names(a)+names(b)))
+imports=sorted({x for x in a+b if x.startswith('import ')})
+source=out/'AllEvidence.lean'
+source.write_text('\n'.join(imports+['#print axioms '+n for n in theorems])+'\n')
+env={**os.environ,'LEAN_PATH':os.pathsep.join(map(str,[built_attempt,built_studies,cache]))}
+p=subprocess.run(['lean','-j2','-DwarningAsError=true',str(source)],env=env,stdout=subprocess.PIPE,text=True,check=True)
+(out/'all_axioms.log').write_text(p.stdout)
+counts=collections.Counter()
+for name,line in zip(theorems,p.stdout.splitlines(),strict=True):
+    assert line.startswith("'"+name+"' ")
+    result=line[len(name)+3:]
+    assert result in ['depends on axioms: [propext, Quot.sound]','does not depend on any axioms','depends on axioms: [Quot.sound]']
+    counts[result]+=1
+print('PASS',len(theorems),'distinct named theorems,',len(common),'common to both lists')
+print(dict(counts))

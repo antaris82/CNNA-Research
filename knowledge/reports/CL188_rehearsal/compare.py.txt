@@ -1,0 +1,98 @@
+from pathlib import Path
+import collections,csv,hashlib,sys,json,subprocess,re
+root=Path.cwd()
+out=Path(sys.argv[1]).resolve()
+exp=out/'export'
+sys.path.insert(0,str(root/'knowledge'))
+import config_migrations as cm
+sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+git=lambda *args: subprocess.check_output(['git',*args]).decode().strip()
+base=(out/'base.sha').read_text().strip()
+host=(out/'source.sha').read_text().strip()
+assert base=='c0f096c83d44b7a7821b72ef75c55df314046769'
+assert git('rev-parse','HEAD')==host and git('rev-parse','HEAD^')==base and not git('status','--porcelain')
+assert git('rev-parse','HEAD^{tree}')==(out/'tree.sha').read_text().strip()
+manifest=Path('candidates/CL-188/d31941bdc05f49b9981518dce2714727/MANIFEST.json')
+manifest_hash='d84ea4dc71074c7891c44120584a1143e98a253084cfab1ace924ef5912216e1'
+assert sha(manifest)==manifest_hash
+candidate=json.loads(manifest.read_text())
+assert len(candidate['files'])==9 and all(sha(manifest.parent/p)==h for p,h in candidate['files'].items())
+pins=(manifest.parent/'source_pins.txt').read_text().splitlines()
+assert len(pins)==3 and all(sha(Path(pin.split('  ')[1]))==pin[:64] for pin in pins)
+m='Phase3_0221.CL188WordPartition'
+target='PHASE_III/Phase3_0221/CL188WordPartition.lean'
+assert Path(target).read_bytes()==(manifest.parent/'GWordPartitionDraft.lean').read_bytes()
+assert set(git('diff','--name-only',base,host).splitlines())=={target,cm.LAKE,cm.EXPORTER}
+baseline=Path('knowledge/BASELINE.json')
+assert sha(baseline)==candidate['baseline_sha256']
+bb=json.loads(baseline.read_text())
+old_hashes=dict(bb['source_config_hashes'])
+old_hashes[cm.EXPORTER]=bb['exporter_sha256']
+prev=None
+for i,f in enumerate(sorted(Path(cm.MIGRATIONS).glob('*.json')),1):
+ e=json.loads(f.read_text())
+ assert f.stem==str(i).zfill(4) and e['sequence']==i and e['previous']==prev
+ assert e['baseline_sha256']==sha(baseline) and all(old_hashes[p]==h for p,h in e['old_hashes'].items())
+ old_hashes.update(e['new_hashes'])
+ prev=sha(f)
+assert i==22
+binding=dict(before_commit=base,host_commit=host,modules={m:target},baseline_sha256=sha(baseline),
+    old_hashes={p:old_hashes[p] for p in (cm.LAKE,cm.EXPORTER)},
+    new_hashes={p:sha(Path(p)) for p in (cm.LAKE,cm.EXPORTER)})
+before,added,ot,source=cm.check_tree(root,binding,old_hashes,bb)
+assert len(before)==2907 and added=={m:target}
+print('PASS candidate, previous registration hash chain and check_tree.')
+prep=json.loads((exp/'PREPARATION.json').read_text())
+selected=['Phase3_0212.CriticalShellMoment','Rootless_Global.G690HaarSpectralCounting',m]
+assert prep['worktree_clean'] and prep['source_commit']==host and prep['selected_modules']==selected
+assert prep['canonical_exporter_sha256']==sha(Path(cm.EXPORTER))
+for f,h in prep['generated_sha256'].items(): assert sha(exp/f)==h
+scoped_src=(exp/'EnvironmentScoped.lean').read_text()
+assert cm.expected_scoped(source, selected)==scoped_src
+lines=lambda x: [s for s in x.splitlines() if s.startswith('import ')]
+assert lines(scoped_src)==lines(source) and len(lines(source))==prep['canonical_import_count']==1512
+assert prep['project_module_count']==len(before)+len(added)
+print('PASS all canonical imports and generated scoped exporter, three selected modules.')
+def log(f):
+ t=f.read_text()
+ assert t.endswith('exit=0\n')
+ return t
+assert 'Build completed successfully (497 jobs).' in log(out/'targeted_build.log')
+assert log(out/'leanchecker.log')=='replaying '+m+'\nexit=0\n'
+endpoints=log(out/'endpoint_probe.log').splitlines()[:-1]
+assert len(endpoints)==18 and all(e.endswith(' depends on axioms: [Quot.sound]') for e in endpoints)
+private=log(out/'private.log').splitlines()[:-1]
+assert len(private)==29 and all(e.endswith('\t[Quot.sound]') for e in private)
+assert [e.replace('_private.'+m+'.','_private.GWordPartitionDraft.') for e in private]==(manifest.parent/'axioms.log').read_text().splitlines()
+assert (exp/'environment.exit').read_text().strip()=='0' and not (exp/'environment.stderr').read_bytes()
+log(exp/'decl_meta.log')
+scoped,mods=cm.parse_export((exp/'environment.tsv').read_text(),raw=True)
+assert mods==set(selected)
+prev_rows=cm.prior_rows(root,base,ot)
+expected={k:v for k,v in prev_rows.items() if v[3] in selected}
+retained={k:v for k,v in scoped.items() if v[3] in before}
+fresh={k:v for k,v in scoped.items() if v[3] in added}
+print('Native prior rows',len(prev_rows),'expected',len(expected),'retained',len(retained),'new',len(fresh))
+print('missing', sorted(expected.keys()-retained.keys())[:5], 'unexpected',sorted(retained.keys()-expected.keys())[:5])
+print('collisions',sorted(fresh.keys()&prev_rows.keys())[:5])
+print('changed', [k for k in expected.keys()&retained.keys() if expected[k]!=retained[k]][:5])
+assert retained==expected and len(expected)==69 and len(fresh)==29
+assert {r[3] for r in fresh.values()}==set(added) and not (fresh.keys() & prev_rows.keys())
+assert not any(set(r[10].split()+r[11].split()) & fresh.keys() for r in prev_rows.values())
+assert set(fresh)=={e.split('\t')[0] for e in private}
+meta=list(csv.reader((exp/'decl_meta.tsv').open(),delimiter='\t',quoting=csv.QUOTE_NONE))
+ranged=[r for r in meta if r[1]==m and r[3] and r[5]]
+assert len(ranged)==23 and all(r[0] in fresh and 1<=int(r[3])<=int(r[5])<=len(Path(target).read_text().splitlines()) for r in ranged)
+assert {r[0] for r in ranged if r[2]=='thm'}=={s.split("'")[1] for s in endpoints}
+print('PASS exact selected prior rows, no collisions, no old-to-new dependencies, all 23 explicit ranges.')
+for filename,rows in [('retained.tsv',retained),('new_scoped.tsv',fresh)]:
+ (out/filename).write_text(cm.HEADER+'\n'+''.join('\t'.join(row)+'\n' for row in rows.values()))
+report=dict(status='TECHNICAL_REPLAY_ONLY',base=base,host=host,tree=git('rev-parse','HEAD^{tree}'),
+    manifest=manifest_hash,registered_source=target,source_sha256=sha(Path(target)),
+    selected=selected,imports=prep['canonical_import_count'],modules=prep['project_module_count'],
+    preexisting_rows=len(prev_rows),unchanged_scoped_rows=len(retained),fresh_rows=len(fresh),scoped_total=len(scoped),
+    collisions=0,old_to_new_dependencies=0,public_theorems=18,targeted_constants=29,
+    allowed_axioms_observed=['Quot.sound'],explicit_ranges=len(ranged),
+    environment_sha256=sha(exp/'environment.tsv'),new_rows_sha256=sha(out/'new_scoped.tsv'),
+    limitation='No independent acceptance, catalogue, migration, overlay, integration, status change, full build or full environment export.')
+(out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')

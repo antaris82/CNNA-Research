@@ -1,0 +1,38 @@
+from pathlib import Path
+import hashlib,sys,subprocess
+run=Path(sys.argv[1])
+root=Path(sys.argv[2])
+claim='484ef70bb8d24c5abc953a46e9a026a3'
+receipt=root/'knowledge/integrations'/(claim+'.json')
+registered=receipt.parent/claim
+host='84f05cb01f56a04df98d957e408c66aff17db5c5'
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+def git(*args):
+    return subprocess.check_output(['git','-C',root,*args]).decode().strip()
+assert sha(receipt)=='9d6f6163c3a9c29e65da4e676b5968658cf48638d41657d11f42667009a9a534'
+assert (run/'source.sha').read_text().strip()==host
+assert (run/'tree.sha').read_text().strip()==git('rev-parse',host+'^{tree}')
+assert (run/'status.log').read_text().strip()=='EXACT_HOST_SOURCE_PASS '+host
+assert (run/'export/environment.exit').read_text().strip()=='0'
+assert not (run/'export/environment.stderr').read_bytes()
+for p in ('targeted_build','leanchecker','endpoint_probe','export_dependencies','export/decl_meta'):
+    log=run/(p+'.log')
+    assert log.read_text().endswith('exit=0\n')
+    print(p,sha(log),log.read_text().splitlines()[-2][:120])
+assert 'AXIOMS PASS 932 constants from 25 modules' in (run/'endpoint_probe.log').read_text()
+env=run/'export/environment.tsv'
+meta=run/'export/decl_meta.tsv'
+assert sha(env)=='da8c152d39e022111e50703e7b45613efdfdaa59105cae6430277a033f1d95e0'
+assert sha(meta)=='8ac1e6d6542348becd8d61f85eb10c4056e5cebd0dee0cd000228d80fb386c38'
+print('environment.tsv',sha(env))
+print('decl_meta.tsv',sha(meta))
+rows=env.read_text().splitlines()
+fresh=[r for r in rows[1:] if r.split('\t')[0]=='C' and r.split('\t')[3].startswith('Phase3_0260.')]
+old=[r for r in rows[1:] if r.split('\t')[0]=='C' and not r.split('\t')[3].startswith('Phase3_0260.')]
+bound=(registered/'environment_added.tsv').read_text().splitlines()
+assert rows[0]==bound[0] and sorted(fresh)==sorted(bound[1:]) and len(fresh)==930 and len(old)==556
+decls=meta.read_text().splitlines()
+scoped=[decls[0]]+[s for s in decls[1:] if s.split('\t')[1].startswith('Phase3_0260.')]
+assert len(scoped)==138 and scoped==(registered/'decl_meta_scoped.tsv').read_text().splitlines()
+print('PASS 930 new rows, 556 retained rows, 137 bound declaration records, unchanged receipt',sha(receipt))
