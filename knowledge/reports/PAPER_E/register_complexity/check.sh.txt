@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$1
+study=$(cd "$(dirname "$0")" && pwd)
+# Run with the productive project's complete relevant import cache already built.
+# Use lake env from the repository root to obtain its import paths.
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+cd "$repo"
+export STUDY="$study" OUT="$out"
+lake env bash -c '
+set -euo pipefail
+export LEAN_PATH="$OUT:$LEAN_PATH"
+lean --version
+for module in Transfer Writer Range NoComplex BornBridge; do
+  echo "BUILD $module"
+  lean -DwarningAsError=true -R "$STUDY" -o "$OUT/$module.olean" "$STUDY/$module.lean"
+done
+for module in Transfer Writer Range NoComplex BornBridge; do
+  echo "KERNEL $module"
+  leanchecker --verbose "$module"
+done
+cat "$STUDY/evidence/Axioms.lean.txt" > "$OUT/RankAxioms.lean"
+lean -DwarningAsError=true -R "$OUT" "$OUT/RankAxioms.lean"
+printf "import BornBridge\n#print axioms LocalStar.Rootless.RegisterTransfer.calibrated_phase_weight\n" > "$OUT/BornAxioms.lean"
+lean -DwarningAsError=true -R "$OUT" "$OUT/BornAxioms.lean"
+'
