@@ -1,0 +1,167 @@
+from dataclasses import dataclass
+from fractions import Fraction as Q
+from math import isqrt, factorial
+from pathlib import Path
+import csv
+
+B = 320
+S = 1 << B
+T = 10**12
+
+def ceil_div(n, d):
+    return -((-n) // d)
+
+@dataclass(frozen=True)
+class I:
+    lo: int
+    hi: int
+    def __post_init__(self):
+        if self.lo > self.hi:
+            raise ValueError("empty")
+    def __neg__(self):
+        return I(-self.hi, -self.lo)
+    def __add__(self, y):
+        return I(self.lo + y.lo, self.hi + y.hi)
+    def __sub__(self, y):
+        return self + (-y)
+    def __mul__(self, y):
+        a = (self.lo*y.lo, self.lo*y.hi, self.hi*y.lo, self.hi*y.hi)
+        return I(min(a)//S, ceil_div(max(a), S))
+    def intersects(self, y):
+        return self.hi >= y.lo and self.lo <= y.hi
+    def export(self):
+        if self.hi-self.lo > S//T:
+            raise ArithmeticError("wide")
+        return (self.lo*T//S, ceil_div(self.hi*T, S))
+
+def rat(x):
+    v = Q(x)*S
+    return I(v.numerator//v.denominator, ceil_div(v.numerator, v.denominator))
+
+def root(x):
+    v = Q(x)*S*S
+    a = isqrt(v.numerator//v.denominator)
+    return I(a, a+int(a*a*v.denominator < v.numerator))
+
+Z, O = rat(0), rat(1)
+I0, U = (Z,Z), (O,Z)
+
+def add(u,v):
+    return (u[0]+v[0], u[1]+v[1])
+
+def scale(t,v):
+    return (t*v[0], t*v[1])
+
+def mul(u,v):
+    return (u[0]*v[0]-u[1]*v[1], u[1]*v[0]+u[0]*v[1])
+
+def conj(u):
+    return (u[0], -u[1])
+
+def norm(v):
+    return v[0]*v[0] + v[1]*v[1]
+
+def rotor(p):
+    l = Q(p-1,p**3)
+    c = rat(2*l-1)
+    s = root(4*(1-l)*l)
+    a, beta = mul((c,s),(c,s))
+    assert a.intersects(rat(1-8*l*(1-l)))
+    assert (beta*beta).intersects(rat(16*l*(1-l)*(1-2*l)**2))
+    assert beta.hi < 0 and norm((a,beta)).intersects(O)
+    return a,beta
+
+def powers(q,n):
+    if n == 0:
+        return U,I0
+    z,h = powers(q,n//2)
+    s = mul(z,z)
+    a = add(h,mul(z,h))
+    return (mul(s,q),add(a,s)) if n%2 else (s,a)
+
+def direct(p,u,n,w):
+    a,beta = rotor(p)
+    x = U
+    left = right = Z
+    for _ in range(n):
+        y = add(scale(beta,x),scale(a,w))
+        x = mul(u,add(scale(a,x),scale(-beta,w)))
+        h,k = y[0]+y[1],y[0]-y[1]
+        left = left + rat(Q(1,2))*h*h
+        right = right + rat(Q(1,2))*k*k
+        w = I0
+    return left-right,left+right
+
+def first(p,u,n,w):
+    assert n >= 1
+    a,beta = rotor(p)
+    y = add(scale(beta,U),scale(a,w))
+    z = mul(u,add(scale(a,U),scale(-beta,w)))
+    v = mul(u,u)
+    r = a*a
+    _,h = powers(scale(r,v),n-1)
+    rr,hr = powers((r,Z),n-1)
+    contrast = add(mul(y,y),scale(beta*beta,mul(mul(z,z),h)))[1]
+    total = norm(y)+norm(z)*(beta*beta)*hr[0]
+    assert total.intersects(O+norm(w)-norm(z)*rr[0])
+    if n <= 1200:
+        d,t = direct(p,u,n,w)
+        assert contrast.intersects(d) and total.intersects(t)
+    return contrast,total
+
+def gain(p,n):
+    a,_ = rotor(p)
+    return O-powers((a*a,Z),n)[0][0]
+
+def check():
+    if not __debug__:
+        raise SystemExit("use ordinary Python")
+    rows = []
+    calls = loops = 0
+    labels = ['native_empty','adjacent_empty','reverse_empty','adjacent_2_5','adjacent_1_8',
+              'same_time_sum','scaled_gain','scaled_error']
+    def write(p,m,items):
+        assert len(items) == len(labels)
+        rows.append([p-2,p,m] + [e for x in items for e in x.export()])
+    e0 = sum(Q((-1)**j, factorial(j)) for j in range(101))
+    expneg = I(rat(e0-Q(1,factorial(101))).lo,rat(e0).hi)
+    for p in (2,3,4,5,6,8,10,16,24,32,64,128,256,512,1024,4096,16384,65536,262144,1048576):
+        b = p-2
+        m = b+p**3
+        v = rotor(p)
+        u = mul(rotor(p+1),conj(v))
+        assert norm(u).intersects(O)
+        t = root(Q(1,5))
+        k = rat(Q(1,4))
+        pairs = [(v,I0),(u,I0),(conj(u),I0),(u,(t,-t)),(u,(k,-k))]
+        ds = []
+        for phase,w in pairs:
+            for n in (1,2,7,m):
+                d,c = first(p,phase,n,w)
+                calls += 1
+                if n <= 1200:
+                    loops += 1
+            if w == I0:
+                assert c.intersects(gain(p,m))
+            ds.append(d)
+        assert ds[1].intersects(-ds[2])
+        z = gain(p,m)-gain(m+2,m)
+        g = gain(p,(p*p+15)//16)
+        err = g-(O-expneg)
+        write(p,m,ds+[z,g,err])
+        if p >= 1024:
+            assert ds[1].lo > 0 and ds[2].hi < 0 and ds[4].lo > 0
+        if p == 1048576:
+            for item,limit in zip(ds+[z,err], [0,Q(2,5),Q(-2,5),0,Q(11,40),1,0]):
+                assert (item-rat(limit)).lo > -S//10000
+                assert (item-rat(limit)).hi < S//10000
+    with Path(__file__).with_name('intervals.csv').open('w',newline='') as f:
+        out = csv.writer(f,lineterminator="\n")
+        out.writerow(['b','P','m']+[n+'_'+side+'_1e12' for n in labels for side in ['lo','hi']])
+        out.writerows(rows)
+    print("PASS",len(rows),"widths",calls,"interval evaluations",loops,"direct comparisons",B,"bits")
+    print("Maximum exported width in 1e-12 units",max(v[i+1]-v[i] for v in rows for i in range(3,len(v),2)))
+    print("Maximum m",rows[-1][2])
+
+if __name__ == '__main__':
+    check()
