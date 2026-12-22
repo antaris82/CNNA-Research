@@ -1,0 +1,5 @@
+Checkout source 325abb4b3c2ac3ed0cb84a6d32018a4271904197 with pinned Lean 4.35.0.
+Check support.tsv against that checkout. Rebuild the registered stock dependencies or reuse a cache bound to those source bytes; this run used the same production sources as c56a57cb (no relevant changes through c9615821).
+Copy the exact Lean studies JointStep, ModeClock, PacketClock, SixArm, TreeCellCoordinates, OmegaCellTreeN, RelativeClock, SymbolRead from the pinned source directory (in support.tsv) to a disposable input directory. Compile there, in that order:
+    lean -DwarningAsError=true -o "$OUT/$module.olean" "$module.lean"
+Set LEAN_PATH to the empty private OUT directory first, then the compiled production Lean directories. Compile candidate modules PacketMoment, PacketResponse, OmegaPacketResponse, PacketBand there in this order with the same command. Run leanchecker -v <module> separately for each candidate module. Copy AxiomAudit.lean.txt to a temporary Audit.lean and run lean -DwarningAsError=true Audit.lean; it is an external witness and is not imported by any candidate module.
