@@ -1,0 +1,10 @@
+Lean 4.35.0. From exact replay c043ce1893962314089f828df60d07f0fc844180, with registered stock already compiled (the registered source roots and configuration are unchanged from the preceding verified stock revision c388dead). Recompute support.tsv hashes at claim base and replay before continuing. Set ROOT to the checkout, CANDIDATE to this directory, FRESH to an empty isolated output folder and STOCK to the production module cache. Set PATH to pinned Lean tools and LEAN_PATH="$FRESH:$STOCK".
+while IFS=$'\t' read -r m f; do
+  (cd "$ROOT/$(dirname "$f")" && lean -DwarningAsError=true -o "$FRESH/$m.olean" "$m.lean") || exit 1
+done < "$CANDIDATE/build-order.tsv"
+cd "$CANDIDATE"
+lean -DwarningAsError=true -o "$FRESH/SixArmWordLedger.olean" SixArmWordLedger.lean
+lean -DwarningAsError=true -o "$FRESH/SixArmStoredSynthesis.olean" SixArmStoredSynthesis.lean
+for m in $(cut -f1 build-order.tsv) SixArmWordLedger SixArmStoredSynthesis; do leanchecker -v "$m" || exit 1; done
+Copy AxiomAudit.lean.txt to a temporary file AxiomAudit.lean (non-production); lean -DwarningAsError=true AxiomAudit.lean > axioms.log. Audit checks each declaration's transitive axiom set and fails on unexpected axiom; all enumerated module rows required.
+python3 checks.py
