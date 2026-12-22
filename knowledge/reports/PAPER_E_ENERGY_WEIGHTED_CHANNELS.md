@@ -26,6 +26,8 @@ For the calibrated DRP construction fix a lateral site g with g.arity = TreeN.ze
 
 ## 2. Source preparation, dynamics and derived common gain
 
+[Concrete apparatus on Ω · independent study review PASS](PAPER_E/register_apparatus/README.md) gives the full source calibration, writer, chronological signs, all intermediate states and exact finite ledger. The [review plan](PAPER_E/register_apparatus/REVIEW.md) separates the native trajectory theorem from assumptions on the event readout. The [handoff](PAPER_E/register_apparatus/HANDOFF.md) records the proposed CL-300 task binding, the independent review of the unsealed study and the remaining formal publication steps.
+
 The source is explicitly constructed with the calibrated mouth and tail, using the native recurrence. For orientation, the mouth is c^2(a+b); the calibrated emissions are c^3(a+b), c^3(a-b), -c(a+b), -c(a-b), with the terminal recurrence returning to zero. The actual source-span theorem gives
 
 $$X(a,b)=aX(1,0)+bX(0,1).$$
