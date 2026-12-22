@@ -22,6 +22,8 @@ E_i(N)&=2\sum_{r=0}^{N+1}R_i(4+N,r)^2 .
 \end{aligned}
 $$
 
+Die ersten drei Energieidentitäten sind bereits in Phase3_0187 durch `ff_drp_source_calibrated_register_energy` und `ff_drp_source_effect_complete` produktiv bewiesen. Neu ist die vierte Identität mit der tatsächlich ausgelesenen endlichen Summe (`finite_ledger`), zusammen mit ihrer Stützstellenaussage und den folgenden Verlaufssätzen. Die Bindung an die konkrete Quellenrekursion und die Skalierung ist in den Modulen dieses Prüfstands ausgeführt.
+
 Für $G\ne0$ folgen die Äquivalenzen
 
 $$

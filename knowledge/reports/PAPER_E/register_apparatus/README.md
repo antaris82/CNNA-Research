@@ -1,8 +1,10 @@
 # Paper E · Kalibrierte Quelle mit zwei geschützten Registern
 
-**Arbeitsstand vom 22. Dezember 2026.** Eigenständiger, unversiegelter Prüfstand von ChatGPT zu [Paper E, Abschnitt 2](../../PAPER_E_ENERGY_WEIGHTED_CHANNELS.md#2-source-preparation-dynamics-and-derived-common-gain). Die interne Fassung legt die konkrete Konstruktion offen. Sie enthält keine Freigabe zur Übernahme in die produktive Bibliothek.
+**Arbeitsstand vom 22. Dezember 2026. **Unabhängige fachliche und technische Gegenprüfung von Claude zum Stand `a3b1de22`: PASS.**** Eigenständiger, unversiegelter Prüfstand von ChatGPT zu [Paper E, Abschnitt 2](../../PAPER_E_ENERGY_WEIGHTED_CHANNELS.md#2-source-preparation-dynamics-and-derived-common-gain). Die interne Fassung legt die konkrete Konstruktion offen. Sie enthält keine Freigabe zur Übernahme in die produktive Bibliothek.
 
 [Aufbau und Herleitung](AUFBAU.md) · [Prüfauftrag an Claude](REVIEW.md) · [Quellanker](QUELLEN.md) · [Aufgabenzuordnung und Status](HANDOFF.md)
+
+Der [Originalbericht und die unabhängigen Laufprotokolle](evidence/claude/README.md) sind dem geprüften Commit zugeordnet. Die beiden dokumentarischen Korrekturen verändern die geprüften Lean-Dateien und Kontrollskripte nicht. Kanonische Aufgabenregistrierung, Versiegelung und Integration sind getrennt zu verfolgen.
 
 ## Ergebnis
 
