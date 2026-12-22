@@ -1,0 +1,37 @@
+set -euo pipefail
+cache=$(realpath "${1:?registered build lib/lean}")
+out=$(realpath -m "${2:?fresh scratch directory}")
+here=$(cd "$(dirname "$0")" && pwd)
+test -d "$cache"
+test ! -e "$out"
+mkdir -p "$out"
+export LEAN_PATH="$out:$cache"
+export LEAN_NUM_THREADS=2
+cp "$here"/*.lean "$out/"
+cp "$here"/Print.lean.txt "$out"/Print.lean
+cd "$out"
+lean --version | grep 'version 4.35.0'
+sha256sum -c "$here/sources.txt"
+for m in Preparation FiniteRead BankExtraction OperationalRegister NativeRegister PreparedAnalyzer PreparationChain; do
+    echo "lean -j2 -DwarningAsError=true -o $m.olean $m.lean"
+    lean -j2 -DwarningAsError=true -o "$m.olean" "$m.lean"
+    echo "leanchecker -v $m"
+    leanchecker -v "$m"
+done
+lean -j2 -DwarningAsError=true Print.lean > axioms.log
+python3 -E -s -B - <<'PY'
+from pathlib import Path
+import collections
+names = [l.split()[-1] for l in Path('Print.lean').read_text().splitlines() if l.startswith('#print axioms ')]
+lines = Path('axioms.log').read_text().splitlines()
+assert len(set(names)) == len(names) == len(lines) == 154
+counts=collections.Counter()
+for name,line in zip(names,lines,strict=True):
+    assert line.startswith("'"+name+"' ")
+    a=line[len(name)+3:]
+    assert a in {'does not depend on any axioms','depends on axioms: [propext, Quot.sound]','depends on axioms: [Quot.sound]','depends on axioms: [propext]'},line
+    counts[a]+=1
+print('AXIOMS PASS',len(lines),dict(counts))
+PY
+python3 -E -s -B "$here/crosscheck.py" | tee crosscheck.log
+echo 'ISOLATED REPLAY PASS'
