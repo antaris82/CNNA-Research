@@ -4,6 +4,8 @@
 
 Basis: `f8363d532d6ba5361326a4e52cc1867608aeac04` (Vorschlag CL-300, seinerseits auf `638c76a1`). Keine Änderung an der unabhängig geprüften Registerstudie, kein Katalogereignis, keine neue Reservierung. Die beiden neuen Ergebnisse hängen an den produktiven Operatoren, nicht an einer Ersatzrekursion. Die wissenschaftliche Unterscheidung zwischen Modenfluss, Zählprozess und Detektorereignis bleibt bestehen.
 
+**Korrektur/Ergänzung:** [Vorhandene komplexe Strukturen am konkreten Messaufbau](existing_complex/EXISTING_COMPLEX.md) ist jetzt die vorrangige Untersuchung zur tatsächlichen CNNA-Komplexstruktur. Sie bindet den Quellenport an die produktive Foil-Struktur und wendet die bereits analytisch gewonnene globale Polarstruktur auf die genauen Register sowie einen konkret gespeicherten Zustand an. Der generische Rangbeweis unten ist eine zusätzliche Grenze, keine Rekonstruktion des vorhandenen J.
+
 ## 1. Was neu ist
 
 | Behauptung | Erkenntnisstatus |
