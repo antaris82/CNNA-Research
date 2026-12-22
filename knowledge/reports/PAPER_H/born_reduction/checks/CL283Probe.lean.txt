@@ -1,0 +1,27 @@
+import BornEffect
+import SixArmStoredSynthesis
+
+open CSR CRing TreeR LocalStar LocalStar.Rootless
+open CNNA.BornEffect CNNA.SixArmWordLedger
+namespace CNNA.BornCompatibility
+
+local notation "N" => OmegaNode TreeN.zero
+local notation "V" => OmegaHaarNamedEnergyCompletion
+local notation "C" => r173RotationCoord
+
+theorem inverse_word (p : N) (c : SixArm.Site) (b : TreeN) (u : C) (x : V p) (n : TreeN) :
+        pull p c b u n x = unpath p c b u x n := by
+    induction n generalizing x with
+    | nil => rfl
+    | cons h n ih => exact ih (SixArm.back p c b u x)
+
+theorem measured (p : N) (c : SixArm.Site) (b : TreeN) (u : C) (hu : r173RotationUnit u)
+        (d : Bool) (x : V p) (n : TreeN) :
+        omegaHaarCompletion_energy p (effect p c b u d n x) =
+            packetTotal p c (SixArm.path p c b u x n) n d := by
+    rw [packet_score,BornEffect.energy p c b u hu]
+
+end CNNA.BornCompatibility
+
+#print axioms CNNA.BornCompatibility.inverse_word
+#print axioms CNNA.BornCompatibility.measured

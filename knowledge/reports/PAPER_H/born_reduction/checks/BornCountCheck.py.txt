@@ -1,0 +1,113 @@
+from fractions import Fraction as Q
+from itertools import accumulate, product
+
+
+def profiles(n, units):
+    if n == 1:
+        yield (units,)
+    else:
+        for i in range(units + 1):
+            for rest in profiles(n - 1, units - i):
+                yield (i,) + rest
+
+
+def check_grid():
+    c = 0
+    cases = [0, 0]
+    for n, units in [(1, 3), (3, 5), (4, 6), (5, 5)]:
+        rows = list(profiles(n, units))
+        for p, q in product(rows, repeat=2):
+            k = sum(j > 0 for j in q)
+            a = tuple(accumulate(p, initial=0))
+            b = tuple(accumulate(q, initial=0))
+            d = max(abs(x - y) for x, y in zip(a, b))
+            if k == 1:
+                optimum = max(abs(x - units * int(2 * x >= units)) for x in a)
+                assert optimum <= d
+            for m in range(n + 1):
+                r = max(p[m:], default=0)
+                hit = bool(b[m])
+                assert units <= (a[m] + d + (k - 1) * (r + 2 * d) if hit else k * (r + 2 * d))
+                cases[hit] += 1
+                c += 1
+    print("Finite checks, no early hit, early hit", c, *cases)
+
+
+def check_native():
+    ticks = 0
+    groups = 0
+    for p in (2, 3, 4, 6, 8, 10, 12, 16, 20, 24):
+        lam = Q(p - 1, p**3)
+        r = (1 - 8 * lam * (1 - lam)) ** 2
+        g = 16 * lam * (1 - lam) * (1 - 2 * lam) ** 2
+        assert 1 - r == g and 0 < r < 1
+        tail = Q(1)
+        for k in (1, 2, 3, 5, 8, 13):
+            tail = Q(1)
+            prev = Q(0)
+            hits = 0
+            d = Q(0)
+            while prev != 1:
+                tail *= r
+                f = 1 - tail
+                a = sum(2 * k * f >= 2 * i + 1 for i in range(k))
+                assert a == (k * f + Q(1, 2)) // 1
+                new = Q(a, k)
+                assert prev <= new <= 1
+                hits += int(new > prev)
+                ticks += 1
+                d = max(d, abs(new - f))
+                prev = new
+            assert hits <= k and 1 - k * g <= 2 * k * d <= 1
+            if k == 1:
+                assert d == max(tail, 1 - tail / r)
+            groups += 1
+        n = p**2
+        assert 2 * n * r ** (2 * n) <= 2 * r**n / g
+    print("Native geometric profiles and pulse times", groups, ticks)
+
+
+def norm(z):
+    return sum(a * a for a in z)
+
+
+def turn(z, u):
+    x, y = z
+    a, b = u
+    return (a * x - b * y, b * x + a * y)
+
+
+def check_mix():
+    q = 0
+    for a, g in [(Q(3, 5), Q(4, 5)), (Q(12, 13), Q(5, 13)), (Q(99, 101), Q(20, 101))]:
+        for u in [(1, 0), (0, 1), (-1, 0), (Q(3, 5), Q(-4, 5))]:
+            tests = [(0, 0), (1, 0), (0, -1), (Q(1, 3), Q(2, 5))]
+            for x, *w in product(tests, repeat=4):
+                i = sum(map(norm, w))
+                total = norm(x) + i
+                if total == 0:
+                    continue
+                emitted = Q(0)
+                recorded = 0
+                incoming = Q(0)
+                for n, z in enumerate(w + [(0, 0)] * 4):
+                    f = 1 - a ** (2 * n)
+                    for t in (Q(1, 32), Q(1, 8), Q(1, 2)):
+                        assert emitted <= i + (t + f * (2 + 1 / t)) * total
+                    y = tuple(g * v + a * v1 for v, v1 in zip(x, z))
+                    x = turn(tuple(a * v - g * v1 for v, v1 in zip(x, z)), u)
+                    assert norm(y) <= 2 * (g * g * total + norm(z))
+                    assert sum((y[0] + s * y[1])**2 / 2 for s in (-1, 1)) == norm(y)
+                    emitted += norm(y)
+                    incoming += norm(z)
+                    assert emitted + norm(x) == total - i + incoming
+                    recorded += norm(y) // Q(1, 10)
+                    assert Q(recorded, 10) <= total
+                    q += 1
+    print("Rational rotation and inlet steps", q)
+
+
+if __name__ == "__main__":
+    check_grid()
+    check_native()
+    check_mix()

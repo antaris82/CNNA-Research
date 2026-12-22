@@ -34,6 +34,8 @@
 
 [One source, changing cuts and protected scores](single_omega/README.md) connects the native six-arm dynamics, finite inlet projections and the integrated CL-288 decision. It includes a sharp transport counterexample and the [earlier selection calculations](selection_bounds/README.md). These are unsealed studies.
 
+[Output projections and the depth threshold](born_reduction/README.md) derives the native Euler clock, separates weak and strong convergence of the two-sided compression and tests finite counts against energy weights on a fixed Ω-state. It also compares outputs at the same pulse index and proves the sharp 2/5 inlet cost for the oriented adjacent reference. The proofs are unsealed author studies.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.
