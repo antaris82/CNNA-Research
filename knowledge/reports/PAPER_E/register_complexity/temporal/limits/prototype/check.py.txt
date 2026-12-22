@@ -1,0 +1,102 @@
+from math import isqrt
+
+# Each pair represents a+b*sqrt(7). Orbit denominator is 4^k.
+def add(x,y):
+    return x[0]+y[0],x[1]+y[1]
+def sub(x,y):
+    return x[0]-y[0],x[1]-y[1]
+def scale(x,t):
+    return x[0]*t,x[1]*t
+def mul(x,y):
+    a,b=x
+    c,d=y
+    return a*c+7*b*d,a*d+b*c
+def root(x):
+    return 7*x[1],x[0]
+def floorq(x,d):
+    assert d>0
+    a,b=x
+    t=isqrt(7*b*b)
+    return (a+(t if b>=0 else -1-t))//d
+def quad(x,y):
+    return mul(x,x),mul(y,y),mul(x,y)
+def step(x,y):
+    return sub(scale(x,-3),root(y)),add(root(x),scale(y,-3))
+def potential(a,b,r):
+    # 28*(2*F) from the independently evaluated signed pair.
+    return sub(scale(sub(b,a),7),scale(root(r),6))
+def run(u,v,N):
+    x,y=(u,0),(v,0)
+    T=u*u+v*v
+    F0=potential(*quad(x,y))
+    totals=[(0,0),(0,0)]
+    counts=[0,0]
+    old_off=[0,0]
+    code=[]
+    early=[]
+    assert T>0
+    for k in range(N):
+        a,b,r=quad(x,y)
+        d=1<<(4*k)
+        assert add(a,b)==(T*d,0) and mul(r,r)==mul(a,b)
+        X,Y=step(x,y)
+        A,B,R=quad(X,Y)
+        assert sub(B,add(scale(a,7),scale(b,9)))==scale(root(r),-6)
+        assert R==sub(scale(r,2),scale(root(sub(a,b)),3))
+        da,db,dr=(add(scale(w,16),z) for w,z in ((a,A),(b,B),(r,R)))
+        assert sub(mul(da,db),mul(dr,dr))==(112*(T*d)**2,0)
+        diff=sub(potential(A,B,R),scale(F0,16*d))
+        assert sub(potential(A,B,R),scale(potential(a,b,r),16))==scale(sub(a,b),224)
+        events=[]
+        for i,w in enumerate((a,b)):
+            den=T*d
+            # Explicit running sum and both physical row fractions, no potential.
+            prior=scale(totals[i],16)
+            mid=floorq(add(scale(prior,337),scale(w,81)),337*den)
+            totals[i]=add(prior,w)
+            post=floorq(totals[i],den)
+            # Direct three-way read of the marked orbit, no running sum.
+            parity=(1-(-1)**(k+1))//2
+            D=add((parity*14*16*den,0),scale(diff,1-2*i))
+            off=floorq(D,28*16*den)
+            assert -1<=off<=1 and post==(k+1)//2+off
+            ev=post-counts[i]
+            assert ev==k%2+off-old_off[i]
+            assert ev in (0,1) and counts[i]<=mid<=post
+            early.append(mid-counts[i])
+            events.append(ev)
+            counts[i],old_off[i]=post,off
+        code.append(tuple(events))
+        x,y=X,Y
+    return code,early
+
+N=2049
+events,early=run(1,-1,N)
+swapped,early_swapped=run(1,1,N)
+assert events[0]==(0,0)
+assert all(a+b==1 for a,b in events[1:])
+assert swapped==[(b,a) for a,b in events]
+assert all(early[i]==early_swapped[i^1] for i in range(len(early)))
+for a,b in [(0,1),(1,0),(3,-3),(-5,2),(4,7),(17,-19)]:
+    sample,_=run(a,b,80)
+    if a==3: assert sample==events[:80]
+print('Q(sqrt(7)) exact checks, blocks including startup',N,'per orientation + 6 x 80 controls')
+print('active A,B',*[sum(x) for x in zip(*events)],'early total',sum(early))
+a,b=zip(*events[1:])
+print('first 24 active', ''.join('A' if v else 'B' for v in a[:24]))
+lags=[sum(a[k+t]*b[k] for k in range(len(b)-t)) for t in range(3)]
+print('ordered A(k+lag) B(k), lags 0,1,2',lags)
+delayed=[a[j+1]+b[j] for j in range(len(a)-1)]
+assert all({0,2}<=set(delayed[j:j+6]) for j in range(len(delayed)-5))
+assert not any(len(set(a[j:j+4]))==1 for j in range(len(a)-3))
+print('delayed B: blanks, singles, doubles',*[delayed.count(i) for i in range(3)])
+print('first altered block and first altered contact block for rational test inputs')
+for m in (16,64,256,1024,4096):
+    e,t=run(m,1-m,512)
+    print(m,next((k for k in range(512) if e[k]!=events[k]),None),
+          next((k for k in range(512) if t[2*k:2*k+2]!=early[2*k:2*k+2] or e[k]!=events[k]),None))
+for key,na,da,nb,db,nh in [('SL',94800,5570000,63800,5860000,17145000),
+                             ('TL',99000,6130000,62200,6100000,18345000)]:
+    alpha=4*da*db/(nh*na*nb)
+    print(key,'p_AB %.9g alpha %.9g independent expected %.6g conditional full-delay floor %.6g'%
+         (4/nh,alpha,nh*na*nb/(da*db),2*nh*na*nb/(3*da*db)))

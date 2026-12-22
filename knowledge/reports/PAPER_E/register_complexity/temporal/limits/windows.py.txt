@@ -1,0 +1,43 @@
+from fractions import Fraction as Q
+X=[]
+t=[]
+x=Q(1)
+y=Q(0)
+for k in range(130):
+    X.append(x*x)
+    t.append(x*y)
+    x,y=(-3*x-7*y)/4,(x-3*y)/4
+def nonnegative(a,b):
+    if a>=0 and b>=0:return True
+    if a<=0 and b<=0:return a==b==0
+    return (a*a>=7*b*b) if a>0 else (7*b*b>=a*a)
+
+def fire(r):
+    a,b=r
+    c=int(nonnegative(a-1,b))
+    return c,(a-c,b)
+runs=0
+windows=0
+for r in range(64):
+    left,right=(Q(0),Q(0)),(Q(0),Q(0))
+    nA=nB=0
+    trace=[]
+    for j in range(65):
+        da,left=fire((left[0]+Q(1,2),left[1]+t[r+j]))
+        db,right=fire((right[0]+Q(1,2),right[1]-t[r+j]))
+        nA+=da
+        nB+=db
+        assert da+db==(j>0)
+        assert nA+nB==j
+        assert left[0]+right[0]==1 and left[1]+right[1]==0
+        trace.append((nA+left[0],left[1],nB+right[0],right[1]))
+        runs+=1
+    for h in range(65):
+        m=r+h
+        for n in range(65-h):
+            lefta,leftb,righta,rightb=[y-x for x,y in zip(trace[h],trace[h+n])]
+            assert lefta==righta==Q(n,2)
+            assert leftb+rightb==0
+            assert Q(21,4)*leftb==X[m+n]+X[m+n+1]-X[m]-X[m+1]
+            windows+=1
+print(runs,'contacts;',windows,'windows')

@@ -1,0 +1,126 @@
+from math import isqrt, sqrt, cos, acos, pi, sin
+from fractions import Fraction as Q
+U=1<<64
+def floor_surd(a,b,d):
+    assert d>0
+    return (a+(isqrt(7*b*b) if b>=0 else -1-isqrt(7*b*b)))//d
+def margin(a,b,d):
+    def lower(u,v):
+        return floor_surd(U*u,U*v,d)
+    f=floor_surd(a,b,d)
+    return min(lower(a-f*d,b),lower((1+f)*d-a,-b))
+
+def verify(horizon):
+    x,b,d=1,0,1
+    best=[(U,)]*2
+    tick=[0,0]
+    displaced=0
+    double=[]
+    empty=[]
+    before=0
+    remote=[]
+    c=[0,0,0,0]
+    for k in range(horizon):
+        assert x*x+7*b*b==d*d
+        A,B,D=-3*x-7*b,x-3*b,4*d
+        assert A*A+7*B*B==D*D
+        assert 8*A*A-16*x*x-56*d*d==16*21*x*b
+        assert (16*x*x+A*A-25*d*d)==42*b*B
+        den=674*d*d
+        early=(337*k+81)*d*d, 337*(b*(-x-3*b))+162*x*b
+        late=337*(k+1)*d*d,337*b*B
+        assert early[1]==late[1]-512*x*b
+        burst=[]
+        for i,sgn in enumerate([1,-1]):
+            ev=[]
+            for e,(r,t) in enumerate([early,late]):
+                t*=sgn
+                f=floor_surd(r,t,den)
+                assert f-tick[i] in (0,1)
+                ev.append(f-tick[i])
+                tick[i]=f
+                best[e]=min(best[e],(margin(r,t,den),k,i))
+            c[2*i]+=ev[0]
+            c[2*i+1]+=ev[1]
+            assert sum(ev)<=1
+            burst.append(sum(ev))
+        assert sum(burst)==int(k>0) and sum(tick)==k
+        r,t=late
+        raised=floor_surd(1024*r+den,1024*t,1024*den)
+        delta=raised-displaced
+        assert delta in (0,1)
+        if delta+burst[1]==2: double.append(k)
+        if delta+burst[1]==0 and k>0: empty.append(k)
+        assert abs(len(double)-len(empty))<=1
+        if k:
+            before=floor_surd(2*r-den,2*t,2*den)
+            beforeA=floor_surd(2*k*den+den-2*r,-2*t,2*den)
+            assert before+beforeA==k-1
+            afterA=floor_surd((k+1)*den-r,-t,den)
+            remote.append(afterA-beforeA)
+        displaced=raised
+        if k+1 in [16,128,512,horizon]:
+            print('prefix',k+1,'early/late min distance brackets [m,m+1]/2^64 (m,block,side)',best)
+            assert min(z[0] for z in best)>0
+        x,b,d=A,B,D
+    print('contacts Aearly Alate Bearly Blate',c)
+    print('A start 1/1024, B empty, double',double[:15],'silent after startup',empty[:15])
+    print('inverse continuation with m hidden blocks',len(remote),'first events', ''.join('BA'[a] for a in remote[:40]),'A',sum(remote))
+    assert set(remote)=={0,1}
+verify(2048)
+
+def cold(r,k):
+    x,y,d=1,0,1
+    a=b=f=0
+    for j in range(k+1):
+        a,b=16*a,16*b
+        if j>=r:a,b=a+d*d,b+2*x*y
+        g=floor_surd(a,b,2*d*d)
+        if j==k:return g-f
+        f=g
+        x,y,d=-3*x-7*y,x-3*y,4*d
+assert cold(5,7)==1 and cold(6,7)==0
+print('k=7, A increment for reset m=5,6:', cold(5,7),cold(6,7))
+
+s=sqrt(7)
+theta=acos(-.75)
+beta=acos(s/2-.75)
+delta=acos(.125)
+def rate(a):
+    t=acos(-.75+s*a)
+    u=acos(s/2-.75+s*a)
+    return (beta-u+min(theta-t,theta-beta-delta))/(2*pi)
+def arc_rate(a):
+    h=[-.75,s/2-.75]
+    period=2*pi
+    val=0.
+    for p in (0,1):
+        ends=[0.,period]
+        for j in (0,1):
+            c=h[(p+j)%2]
+            for z in [c,c+s*a]:
+                for sign in (-1,1):
+                    ends.append((sign*acos(z)+j*delta)%period)
+        ends.sort()
+        for l,r in zip(ends,ends[1:]):
+            if r-l<1e-12:continue
+            u=(r+l)/2
+            def marked(j):
+                c=h[(p+j)%2]
+                return c<cos(u-j*delta)<=c+s*a
+            val+=(r-l)*(marked(1) and not marked(0))
+    return val/(2*period)
+for i in range(1001):
+    a=i/(4000*s)
+    assert abs(rate(a)-arc_rate(a))<1e-12
+print('one-sided perturbation analytic slope',s/(2*pi)*(1/sin(theta)+1/sin(beta)))
+for a in [1/1024,.003,.01,(3-s)/(4*s),.09]:
+    print('a',a,'double and silent density',rate(a),'independent arc integration',arc_rate(a))
+print('first overlap',(cos(beta+delta)+.75)/s)
+for line in [(94800,5570000,63800,5860000,4,17145000),(99000,6130000,62200,6100000,4,18345000)]:
+    A,HA,B,HB,T,H=line
+    a,b=Q(A,HA),Q(B,HB)
+    print('paper conditional ratios',float(a),float(b),float(Q(T,H)/(a*b)))
+    if H==17145000:
+        for q in [Q(9,10**6),Q(50,5500000)]:
+            print('SL q',float(q),'triples',float(H*(q*(a+b)-q*q)))
