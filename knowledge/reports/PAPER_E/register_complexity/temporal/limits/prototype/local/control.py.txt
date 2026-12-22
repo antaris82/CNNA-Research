@@ -1,0 +1,143 @@
+from fractions import Fraction as Q
+
+
+class R:
+    def __init__(self, a, b=0):
+        self.a, self.b = Q(a), Q(b)
+
+    def __add__(self, v):
+        return R(self.a + v.a, self.b + v.b)
+
+    def __neg__(self):
+        return R(-self.a, -self.b)
+
+    def __sub__(self, v):
+        return self + (-v)
+
+    def __mul__(self, v):
+        return R(self.a*v.a + 7*self.b*v.b, self.a*v.b + self.b*v.a)
+
+    def __eq__(self, v):
+        return self.a == v.a and self.b == v.b
+
+    def sign(self):
+        if self.b < 0:
+            return -(-self).sign()
+        if self.a >= 0:
+            return int(self.a > 0 or self.b > 0)
+        return 1 if 7*self.b**2 > self.a**2 else -1
+
+    def count(self):
+        lo, hi = 0, 1
+        assert self.sign() >= 0
+        while (self - R(hi)).sign() >= 0:
+            hi *= 2
+        while hi-lo > 1:
+            j = (lo+hi)//2
+            if (self-R(j)).sign() < 0:
+                hi = j
+            else:
+                lo = j
+        assert (self - R(lo)).sign() >= 0 and (self - R(hi)).sign() < 0
+        return lo
+
+
+h, eta = R(Q(1, 2)), R(Q(81, 337))
+c, d = R(Q(-3, 4)), R(0, Q(1, 4))
+
+
+def step(q):
+    x, y = q
+    return (c*x - d*y, d*x + c*y)
+
+
+def weight(q, i):
+    return h*q[i]*q[i]
+
+
+def scale(q, t):
+    return tuple(R(t)*x for x in q)
+
+
+def cap(q):
+    return weight(q, 0) + weight(q, 1)
+
+
+def potential(q, i):
+    x, y = q
+    v = (d*(y*y-x*x) + R(2)*c*x*y)*R(0, Q(1, 14))
+    return v if i == 0 else -v
+
+
+def orbit(q, n):
+    xs = [q]
+    for _ in range(n):
+        xs.append(step(xs[-1]))
+    return xs
+
+
+def test_rows(q):
+    xs = orbit(q, 67)
+    for k in range(65):
+        for i in [0, 1]:
+            a, b, u = (weight(t, i) for t in xs[k:k+3])
+            assert R(7)*cap(q) == R(8)*a - R(2)*b + R(8)*u
+            assert R(7)*potential(xs[k], i) == a - R(5)*b + R(4)*u
+            assert R(7)*potential(xs[k+1], i) == R(4)*(a-b)
+
+
+def history(q, i, n):
+    w = R(0)
+    for state in orbit(q, n)[:-1]:
+        t = weight(state, i)
+        yield w, w + eta*t, w+t
+        w = w+t
+
+
+for q in [(R(1), R(-1)), (R(0), R(1)), (R(0), R(0)), (R(3, -1), R(-2, Q(3, 5)))]:
+    test_rows(q)
+for i in [0, 1]:
+    def witness(b):
+        return (d, b) if i == 0 else (-b, d)
+    v, w = witness(R(0)), witness(c+c)
+    assert cap(v) != cap(w)
+    assert [weight(q, i) for q in (v, step(v))] == [weight(q, i) for q in (w, step(w))]
+print("single-arm triples 520, two ambiguous pairs, exact")
+
+q = R(1), R(-1)
+xs = orbit(q, 72)
+assert xs[4:] == orbit(xs[4], 68)
+y = list(history(q, 0, 65))
+assert [b.count()-a.count() for a, _, b in y[:5]] == [0, 0, 0, 1, 1]
+assert list(history(xs[4], 0, 1))[0][2].count() == 0
+for j in range(2):
+    assert R(2)*xs[4][j]+R(3)*xs[3][j] == R(2)*xs[0][j]+R(3)*xs[1][j]
+a, mid, b = y[3]
+assert (a.count(), mid.count(), b.count()) == (0, 1, 1)
+assert a == R(Q(3, 2), Q(-15, 64)) and b-a == R(Q(1, 2), Q(45, 256))
+print("A, block 3, immediate 0 1 1, delayed 0 0 1, same final rest")
+print("restart at 4, marked port agrees for 69 states, opposite initial response")
+
+for i in [0, 1]:
+    series = [list(history(scale(q, 2**n), i, 65)) for n in range(7)]
+    for k in range(65):
+        for e in [1, 2]:
+            w = series[0][k][e]
+            a = [z[k][e] for z in series]
+            assert all(v == R(4**n)*w for n, v in enumerate(a))
+            u = [v.count() for v in a]
+            assert all(b <= 4*c+3 for b, c in zip(u[1:], u))
+            assert (w - R(u[0])).sign() > 0
+            for n, (v, m) in enumerate(zip(a, u)):
+                assert (v == R(m)) == (n > 0 and k == 0 and e == 2)
+            assert all((R(j+1)*w).count() <= (R(j)*w).count()+u[0]+1 for j in range(8))
+print("late contact of block 0 is integral at amplified levels 1 through 6")
+print("260 contacts, 7 amplitude levels, 8 repeated inputs each, exact")
+a, b = list(history(q, 0, 65)), list(history(q, 1, 65))
+z = [(x[2].count(), y[2].count()) for x, y in zip(a, b)]
+assert all(u + v == k for k, (u, v) in enumerate(z))
+s = [(0, 0)]+[(u//2, v//3) for u, v in z]
+gaps = [x == y for x, y in zip(s, s[1:])]
+assert all(any(gaps[j:j+3]) for j in range(len(gaps)-2))
+assert all(x == a or y == b for (x,y), (a,b) in zip(s, s[1:]))
+print("2 and 3, no simultaneous increases, gap in every triple")

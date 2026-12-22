@@ -1,0 +1,107 @@
+from math import isqrt
+
+
+def add(x, y):
+    return x[0] + y[0], x[1] + y[1]
+
+
+def mul(x, k):
+    return k * x[0], k * x[1]
+
+
+def floor7(x, d):
+    assert d > 0
+    a, b = x
+    z = isqrt(7 * b * b)
+    return (a + (z if b >= 0 else -z - 1)) // d
+
+
+def less(x, y):
+    return floor7(add(mul(x[:2], y[2]), mul(y[:2], -x[2])), 1) < 0
+
+
+def display(t):
+    return floor7(mul(t[:2], 10**12), t[2]), t[3], t[4]
+
+
+def input_stream():
+    # W_A(k) = [14 k d + (-3d - 4x) sqrt(7)] / (28d).
+    # cos((2k-1)theta) = x/d and sin((2k-1)theta) = y sqrt(7)/d.
+    x, y, d = -3, -1, 4
+    for k in range(2051):
+        a = (14 * k * d, -3 * d - 4 * x)
+        b = (14 * k * d, 3 * d + 4 * x)
+        yield a, b, 28 * d
+        x, y, d = x + 21 * y, -3 * x + y, 8 * d
+
+
+def boundary(row, side, p, q):
+    return floor7(mul(row[side], q), p * row[2])
+
+
+def check(side):
+    lo = (0, 0, 1, None, None)
+    hi = None
+    marks, early = [], []
+    for k in range(2049):
+        old = data[k][side]
+        new = data[k+1][side]
+        d = data[k+1][2]
+        w = add(new, mul(old, -8))
+        mid = add(mul(old, 8*337), mul(w, 81))
+        start = floor7(old, d//8)
+        m = floor7(mid, 337*d)
+        end = floor7(new, d)
+        assert start <= m <= end <= start + 1
+        marks.append(end - start)
+        early.append(m - start)
+        for t, den, n, phase in [(mid, 337*d, m, 'early'), (new, d, end, 'end')]:
+            left = (*t, den*(n+1), k, phase)
+            if less(lo, left):
+                lo = left
+            if n:
+                right = (*t, den*n, k, phase)
+                if hi is None or less(right, hi):
+                    hi = right
+        if k >= 2:
+            prev = add(data[k][side], mul(data[k-1][side], -8))
+            first = add(data[k-1][side], mul(data[k-2][side], -8))
+            assert add(add(mul(first, 8*64), mul(prev, -2*8)), mul(w, 8)) == (7*d, 0)
+            value = mul(add(mul(prev, 8), mul(w, -1)), 4)
+            assert add(value, (7*d//2, 0)) == add(mul(add(mul(first, 64), mul(prev, -8)), 4), mul(prev, 8*7))
+        if k in (7, 63, 511, 2048):
+            assert less(lo, (1, 0, 1)) and less((1, 0, 1), hi)
+            print('AB'[side], k+1, display(lo), display(hi))
+    return marks, early, lo, hi
+
+
+data = list(input_stream())
+a, ea, la, ha = check(0)
+b, eb, lb, hb = check(1)
+assert a[0] == b[0] == 0 and all(x+y == 1 for x, y in zip(a[1:], b[1:]))
+print('ordered A(k+lag) B(k)', [sum(x*y for x,y in zip(a[1+lag:], b[1:])) for lag in range(3)])
+print('early A, B', sum(ea), sum(eb))
+for sa, sb in [((2, 1), (3, 1)), ((9, 10), (9, 8)), ((9, 10), (11, 10))]:
+    na = [boundary(r, 0, *sa) for r in data[:2050]]
+    nb = [boundary(r, 1, *sb) for r in data[:2050]]
+    pairs = [(x-u, y-v) for x,u,y,v in zip(na[1:],na,nb[1:],nb)]
+    print(sa, sb, 'total A, B', na[-1], nb[-1], 'both', sum(x*y>0 for x,y in pairs),
+          'first failure of exactly one after startup', next(k for k,(x,y) in enumerate(pairs) if k and x+y!=1))
+    if sa==(2,1):
+        assert all(x<=s and y<=t for (x,y),s,t in zip(pairs,a,b))
+    if sb==(9,8):
+        assert (na[3],nb[3]) == (0,1)
+
+for side, ordinary, before, lower, upper, sign in [(0,a,ea,la,ha,1),(1,b,eb,lb,hb,-1)]:
+    den = 10**7
+    num = den + 3*sign
+    assert less(lower,(num,0,den)) and less((num,0,den),upper)
+    for k in range(2049):
+        old = data[k][side]
+        new = data[k+1][side]
+        mid = add(mul(old, 8*256), mul(new, 81))
+        start = boundary(data[k],side,num,den)
+        early = floor7(mul(mid,den),337*data[k+1][2]*num)
+        end = boundary(data[k+1],side,num,den)
+        assert before[k]==early-start and ordinary[k]==end-start
+    print('AB'[side], num, den, 'all early and end marks identical through block 2048')

@@ -1,0 +1,35 @@
+from pathlib import Path
+import subprocess
+import sys
+mods=sys.argv[1:]
+assert mods and len(set(mods))==len(mods)
+code="""import Lean
+%s
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let ms : Array Name := #[%s]
+  let env ← getEnv
+  let mut totals : Std.HashMap Name Nat := {}
+  let mut count := 0
+  let mut hits := 0
+  for (n, ci) in env.constants.map₁.toList do
+    let some j := env.getModuleIdxFor? n | continue
+    let m := env.header.moduleNames[j.toNat]!
+    unless ms.contains m do continue
+    totals := totals.insert m (totals.getD m 0 + 1)
+    count := count + 1
+    if ci matches .thmInfo _ then hits := hits + 1
+    for ax in (← Lean.collectAxioms n) do
+      unless ax == `propext || ax == `Quot.sound do throwError "axiom out of scope {ax} in {n}"
+  for m in ms do
+    if !env.header.moduleNames.contains m then throwError "missing module {m}"
+    IO.println s!"{m} {totals.getD m 0}"
+  IO.println s!"total {count} theorem_constants {hits} allowed propext Quot.sound"
+""" % ('\n'.join('import '+s for s in mods), ','.join('`'+s for s in mods))
+proc=subprocess.run(['lean','-j1','-DwarningAsError=true','--stdin'],input=code,capture_output=True,text=True)
+print(proc.stdout,end='')
+print(proc.stderr,end='')
+proc.check_returncode()
+assert proc.stdout.splitlines()[-1].endswith('allowed propext Quot.sound')
+assert len(proc.stdout.splitlines())==len(mods)+1
+print('exit 0')

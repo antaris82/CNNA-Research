@@ -1,5 +1,7 @@
 # Paper E · Ein Messprototyp auf Ω
 
+**Fortsetzung CL-308 bis CL-310.** Die [Lean-Studie zu lokaler Kalibrierung und Kontaktzeit](local/README.md) formalisiert den Schwellenvergleich und untersucht die Ausgaberegel getrennt von der Registerdynamik. Der folgende Text dokumentiert den früheren Stand von CL-307. Die [neue Prüfanleitung](local/HANDOFF.md) grenzt beide Prüfumfänge ab.
+
 **CL-307 · Studie zur unabhängigen Prüfung · ChatGPT · 22. Dezember 2026**
 
 Ein vorbereitetes Paar phasenempfindlicher Born-Kontraste liefert die Anfangskoordinaten einer Ω-Bahn. Auf dieser Bahn erhält man mit einer präzise angegebenen Ablesung zwei Ereignisfolgen. Für jeden vorgegebenen endlichen Beobachtungszeitraum erzeugen bereits hinreichend lange, endliche Born-Fenster dieselbe Verteilung der einzelnen Ereignisse auf beide Kanäle und beide Schreibkontakte wie die Grenzbahn. Die Übereinstimmung gilt für jede einzelne Marke. Auf eine statistische Deutung der Gewichte wird in der Herleitung verzichtet.
@@ -153,6 +155,12 @@ k(T-T_0)=r_A(k)+r_B(k)-T_0,\qquad -T_0\le k(T-T_0)<T_0.
 $$
 
 Soll diese Gesamtzahl für alle $k$ gelten, erzwingt `necessary_scale` daher $T_0=T$. Dieser Umkehrschluss setzt die Gesamtzahl als Prüfkriterium ein. Er darf nicht zur Herleitung derselben Gesamtzahl benutzt werden.
+
+### Was eine gemeinsame Kalibrierung voraussetzt
+
+Die Ablesung verwendet die gemeinsame Skala $T=w_A(k)+w_B(k)$ aus dem Anfangszustand und eine gemeinsame Blockordnung. Die Maximalität der Ausgabe ist gesetzt. Für die Idealbahn kann jeder Arm im Voraus auf eins eingestellt werden. Als analytische Folgerung bestimmt auch ein einzelner Arm die Skala aus drei eigenen normierten Gewichten über $7T=8w_i(k)-2w_i(k+1)+8w_i(k+2)$. Die räumliche Verfügbarkeit der Zeitmarken und der Messdaten bleibt offen.
+
+[Kalibrierung.md](Kalibrierung.md) unterscheidet getrennte Kalibrierung, verschiedene Schwellen und die Forderungen „höchstens eine“ und „genau eine“ Ausgabe. Die Zusatzrechnung und die neuen Schwellentests liegen außerhalb der unabhängigen Prüfung von `7f6ea7ba`. Der [Prüfbericht zum Aufbau](HANDOFF.md) nennt die genaue Reichweite und die Importfolge.
 
 ## 6. Noch zu beweisen
 

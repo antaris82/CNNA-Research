@@ -1,0 +1,73 @@
+set -euo pipefail
+D=$(cd "$(dirname "$0")" && pwd)
+S=$(cd "$D/.." && pwd)
+(cd "$D" && sha256sum --quiet -c evidence/study.sha256.txt)
+cd "$(git -C "$S" rev-parse --show-toplevel)"
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+sha256sum --quiet -c "$S/evidence/dependencies.sha256.txt"
+sha256sum --quiet -c "$S/evidence/product-roots.sha256.txt"
+(cd "$S" && sha256sum --quiet -c evidence/study.sha256.txt)
+(cd "$S/.." && sha256sum --quiet -c evidence/study.sha256.txt)
+cmp knowledge/reports/PAPER_H/relational_motion/src/JointStep.lean PHASE_III/Phase3_0261/CL288JointStep.lean
+printf '%s\n' 'import Phase3_0261.CL288JointStep' > "$T/JointStep.lean"
+echo '7a8b4ed35dc2627b43a409f785a921b3611e1f0aa7dde625de7c0b7b33e6e66d  JointStep.lean' | (cd "$T" && sha256sum --quiet -c -)
+export LEAN_PATH="$T:${LEAN_PATH:?set LEAN_PATH for the built production imports}"
+lean --version
+modules=()
+while read -r name src; do
+    if [ "$name" = JointStep ]; then src=$T/JointStep.lean; fi
+    echo "$name"
+    lean -j1 -DwarningAsError=true -R "$(dirname "$src")" -o "$T/$name.olean" "$src"
+    echo 'exit 0'
+    modules+=("$name")
+done < "$S/evidence/order.tsv.txt"
+test "${#modules[@]}" = 125
+
+cd "$D"
+base=("${modules[@]}")
+modules=$(cat evidence/order.txt)
+test "$(wc -l < evidence/order.txt)" -eq 28
+for m in $modules; do
+    echo "$m"
+    lean -j1 -DwarningAsError=true -R "$D" -o "$T/$m.olean" "$m.lean"
+    echo 'exit 0'
+done
+python3 - $modules > "$T/Check.lean" <<'PY'
+from pathlib import Path
+import re,sys
+assert set(sys.argv[1:])=={f.stem for f in Path.cwd().glob("*.lean")}
+for m in sys.argv[1:]:
+    print("import",m)
+for m in sys.argv[1:]:
+    body=Path(m+".lean").read_text()
+    ns,=re.findall(r"^namespace (\S+)",body,re.M)
+    assert not re.search(r'\b(sorry|admit|axiom|Classical|classical|native_decide|Nat|Int|Rat|Fin|simpa)\b|\bsimp(?! only)',body)
+    for n in re.findall(r"^(?:theorem|def|structure|abbrev) (\w+)",body,re.M):
+        print("#print axioms",ns+"."+n)
+PY
+if [ -f evidence/Queries.lean.txt ]; then cmp "$T/Check.lean" evidence/Queries.lean.txt; fi
+lean -j1 -DwarningAsError=true "$T/Check.lean" > "$T/axioms.log" 2>&1
+python3 - "$T" <<'PY'
+from pathlib import Path
+import re,sys
+queries=Path("evidence/Queries.lean.txt").read_text().count('#print axioms')
+lines=(Path(sys.argv[1])/'axioms.log').read_text().splitlines()
+if len(lines)!=queries: raise Exception((queries,len(lines)))
+for line in lines:
+    if 'does not depend on any axioms' in line: continue
+    axioms=re.search(r"depends on axioms: \[(.*)\]",line)
+    if not axioms or not set(axioms[1].split(', ')) <= {'propext','Quot.sound'}:
+        raise Exception(line)
+print('public declarations',queries)
+PY
+leanchecker --verbose $modules
+echo "kernel exit 0"
+python3 -E -s -B audit.py.txt $modules | cmp - evidence/declarations.log
+python3 -E -s -B control.py.txt | cmp - evidence/control.log
+python3 -E -s -B ../calibration_check.py.txt | cmp - ../evidence/calibration.log
+if [[ "${FULL:-0}" == 1 ]]; then
+    leanchecker --verbose "${base[@]}"
+    python3 -E -s -B audit.py.txt "${base[@]}"
+fi
+echo 'checks complete'
