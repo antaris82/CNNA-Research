@@ -1,0 +1,22 @@
+Replay basis: 507b074cb0b53946b647ac9a78439472ce12a9a1.
+Use Lean 4.35.0, warningAsError=true, isolated output directory, no production changes.
+Verify support.tsv against both claim basis and replay revision.
+Build registered modules through Lake or supply an exact stock olean tree. In particular,
+use Phase3_0250.CL160NativeSamplingMoment and Phase3_0250.CL160NativeOutletLimit,
+and ensure Phase3_0212.ThreeSevenNonsquare and ComplementaryCounter are present.
+The local replay built missing NativeRingCertificate, ThreeSevenNonsquare,
+GenesisDRPCountBridge, GenesisDRPResidualCoupling and ComplementaryCounter from stock.
+
+Copy the four pinned Paper F draft inputs to the isolated source directory. Map exactly:
+  import NativeSamplingMomentDraft -> import Phase3_0250.CL160NativeSamplingMoment
+  import NativeOutletLimitDraft    -> import Phase3_0250.CL160NativeOutletLimit
+Do not alter the theorem bodies. Build in this order:
+  NativeBinaryPhaseCounterDraft NativeSiblingBeatDraft NativeBeatDenominatorDraft NativeEventWindowDraft
+Then build the pinned FirstEventTreeN and JointStep stock files and TerminalTail, followed by
+OmegaTerminalDecision. For each use lean -DwarningAsError=true -o <isolated-out>/<module>.olean <file>.
+LEAN_PATH must contain the isolated output plus the registered exact stock dependencies.
+If stock Lean resolves a shared namespace at the first directory, use one unified search tree.
+
+Run the separate AxiomAudit.lean.txt (copy to temporary AxiomAudit.lean), with no audit imports
+in any proof module. Run leanchecker -v separately on TerminalTail, FirstEventTreeN, and
+OmegaTerminalDecision. The local three checker invocations were serial, not concurrent.
