@@ -1,0 +1,3050 @@
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentBalancedSpan.lean b/PHASE_III/Phase3_0260/CL241AdjacentBalancedSpan.lean
+new file mode 100644
+index 00000000..4bec6d7f
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentBalancedSpan.lean
+@@ -0,0 +1,180 @@
++import Phase3_0260.CL241RootBlockFlowSpan
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentBalancedSpan
++open Energy SComplex RootBlockFlowSpan ParentRootReduction
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "branch" => omegaStep TreeN.zero
++
++def branchFlow (u : N) (k : TreeN) (a : (J k) → QStar) : H u :=
++  p3bFiniteLinearSum u (Child.enum (r248Arity k))
++    (fun i => p3ckUnitFlow u (branch u i.idx) k) (fun i => TreeR.ofQ (a i))
++
++private theorem rootDropNonzero (k : TreeN) :
++    omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙 ≠ 𝟘 := by
++  unfold omegaSectorLevelDrop
++  rw [omegaNoteSectorProfile_zero,zero_add]
++  change -(𝟙 * (𝟙 + -(inv (omegaNoteArity (TreeN.succ k)) * 𝟙))) ≠ 𝟘
++  rw [one_mul,mul_one]
++  intro h
++  apply omegaNoteArity_branching_den_ne_zero k
++  rw [← neg_neg ((𝟙 : QStar) + -inv (omegaNoteArity (TreeN.succ k))),h,neg_zero]
++
++theorem parentFixesBalancedBranchFlow (u : N) (k : TreeN) (a : (J k) → QStar)
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) :
++    P u (r249Base u k) (branchFlow u k a) = branchFlow u k a := by
++  let z := omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙
++  let a' := fun i : J k => inv z * a i
++  let A := omegaFiniteSectorAmplitudeExtend k a'
++  have hA : ∀ i : J k, A i.idx = a' i :=
++    fun i => congrFun (omegaFiniteSectorAmplitudeTable_extend k a') i
++  have hbal : FinSum.sumC (r248Arity k) (fun i => A i.idx) = 𝟘 := by
++    rw [FinSum.sumC_congr hA]
++    change FinSum.sumC (r248Arity k) (fun i => inv z * a i) = 𝟘
++    rw [FinSum.sumC_mul_left,ha,mul_zero]
++  have h : r249Block u k [] A = branchFlow u k a := by
++    rw [rootBlockFlowSpan u k A hbal]
++    unfold branchFlow
++    apply congrArg (p3bFiniteLinearSum u (Child.enum (r248Arity k))
++      (fun i => p3ckUnitFlow u (branch u i.idx) k))
++    funext i
++    rw [show omegaFiniteSectorAmplitudeExtend k (fun j : J k => A j.idx) i.idx = A i.idx from
++      congrFun (omegaFiniteSectorAmplitudeTable_extend k (fun j => A j.idx)) i,hA]
++    change TreeR.ofQ ((inv z * a i) * z) = _
++    rw [mul_comm (inv z) (a i),mul_assoc,LocalStar.inv_mul_self (rootDropNonzero k),mul_one]
++  rw [← h]
++  exact r228_block_fixed u (r249Base u k) [] A
++
++
++def radialCoefficient (d : TreeN) : TreeR QStar :=
++  TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙))
++
++private theorem parentPairBranchFlow (u : N) (k : TreeN) (i : J k) (X : H u) :
++    E u (P u (r249Base u k) X) (p3ckUnitFlow u (branch u i.idx) k) =
++      (𝟙 + radialCoefficient k) * E u (P u (r249Base u k) X) (U u (u,i.idx)) := by
++  let F := P u (r249Base u k) X
++  let b := E u F (U u (u,i.idx))
++  let w := E u F (p3ckUnitFlow u (branch u i.idx) k)
++  have h := parentPairWideTail u k k i (TreeN.le_refl _) X
++  unfold p3ckFlowTail at h
++  rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_right] at h
++  change w + -b = radialCoefficient k * b at h
++  change w = (𝟙 + radialCoefficient k) * b
++  calc
++    w = (w + -b) + b := (LocalStar.sub_add_cancel' w b).symm
++    _ = (𝟙 + radialCoefficient k) * b := by rw [h,right_distrib,one_mul,add_comm]
++
++private theorem parentPairMixedGap (u : N) (k d : TreeN) (i : J k) (X : H u)
++    (hkd : TreeN.PathLE k d) :
++    E u (P u (r249Base u k) X) (D u (T u (branch u i.idx) k) (T u (branch u i.idx) d)) =
++      (radialCoefficient k + -radialCoefficient d) * E u (P u (r249Base u k) X) (U u (u,i.idx)) := by
++  rw [omegaHaarCompletion_pair_difference_right,parentPairWideTail u k k i (TreeN.le_refl _) X,
++    parentPairWideTail u k d i hkd X]
++  unfold radialCoefficient
++  rw [right_distrib,neg_mul]
++
++def mixedGap (u : N) (k d : TreeN) (a : (J k) → QStar) : H u :=
++  p3bFiniteLinearSum u (Child.enum (r248Arity k))
++    (fun i => D u (T u (branch u i.idx) k) (T u (branch u i.idx) d)) (fun i => TreeR.ofQ (a i))
++
++theorem parentProjectsBalancedGap (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d) (ha : FinSum.sumC (r248Arity k) a = 𝟘)
++    (s : TreeR QStar) (hs : s * (𝟙 + radialCoefficient k) = radialCoefficient k + -radialCoefficient d) :
++    P u (r249Base u k) (mixedGap u k d a) = S u s (branchFlow u k a) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_scale_right,
++    ← parentFixesBalancedBranchFlow u k a ha,← omegaHaarCompletion_reminimize_selfAdjoint]
++  unfold mixedGap branchFlow
++  rw [p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair,← sumRL_mul_left]
++  apply sumRL_congr
++  intro i _
++  rw [parentPairMixedGap u k d i X hkd,parentPairBranchFlow,
++    mul_left_comm s (TreeR.ofQ (a i)),← mul_assoc s,hs]
++
++
++private theorem arityGapNonzero (k : TreeN) :
++    omegaNoteArity (TreeN.succ k) + -𝟙 ≠ 𝟘 := by
++  intro h
++  exact TField.natCast_succ_ne_zero (K := QStar) k (by
++    change (𝟙 + natCast (TreeN.succ k)) + -𝟙 = 𝟘 at h
++    rw [add_comm (𝟙 : QStar) (natCast (TreeN.succ k)),add_assoc,add_neg_cancel,add_zero] at h
++    exact h)
++
++def adjacentWeight (k d : TreeN) : QStar :=
++  let q := omegaNoteArity (TreeN.succ k)
++  let m := omegaNoteArity (TreeN.succ d)
++  (inv (q + -𝟙) + -inv (m + -𝟙)) * ((q + -𝟙) * inv q)
++
++theorem adjacentWeightRatio (k d : TreeN) :
++    TreeR.ofQ (adjacentWeight k d) * (𝟙 + radialCoefficient k) = radialCoefficient k + -radialCoefficient d := by
++  let q := omegaNoteArity (TreeN.succ k)
++  let x := q + -𝟙
++  have hq : q ≠ 𝟘 := omegaNoteArity_ne_zero _
++  have hx : x ≠ 𝟘 := arityGapNonzero k
++  have h : (x * inv q) * (𝟙 + inv x) = 𝟙 := by
++    rw [mul_comm x (inv q),mul_assoc, left_distrib,mul_one,LocalStar.mul_inv_self hx]
++    change inv q * ((q + -𝟙) + 𝟙) = 𝟙
++    rw [LocalStar.sub_add_cancel',LocalStar.inv_mul_self hq]
++  unfold radialCoefficient adjacentWeight
++  rw [← TreeR.ofQ_neg,← TreeR.ofQ_add,← TreeR.ofQ_one,← TreeR.ofQ_add,← TreeR.ofQ_mul]
++  apply congrArg TreeR.ofQ
++  rw [mul_assoc]
++  change _ * ((x * inv q) * (𝟙 + inv x)) = _
++  rw [h,mul_one]
++
++theorem parentProjectsAdjacentGap (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d) (ha : FinSum.sumC (r248Arity k) a = 𝟘) :
++    P u (r249Base u k) (mixedGap u k d a) =
++      S u (TreeR.ofQ (adjacentWeight k d)) (branchFlow u k a) :=
++  parentProjectsBalancedGap u k d a hkd ha _ (adjacentWeightRatio k d)
++
++
++private theorem uniformRowPairZero (u : N) (k : TreeN) (X : H u) :
++    sumRL (Child.enum (r248Arity k))
++      (fun i => E u (P u (r249Base u k) X) (U u (u,i.idx))) = 𝟘 := by
++  have h := congrArg (E u X) (projectedUniformRowZero u k)
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right,
++    p3b_finite_linear_sum_pair] at h
++  exact (sumRL_congr _ (fun i _ => (one_mul (E u (P u (r249Base u k) X) (U u (u,i.idx)))).symm)).trans h
++
++theorem parentProjectsUniformFlowZero (u : N) (k : TreeN) :
++    P u (r249Base u k) (branchFlow u k (fun _ => 𝟙)) = omegaHaarCompletion_zero u := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  unfold branchFlow
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right,p3b_finite_linear_sum_pair]
++  calc
++    _ = (𝟙 + radialCoefficient k) * sumRL (Child.enum (r248Arity k))
++      (fun i => E u (P u (r249Base u k) X) (U u (u,i.idx))) := by
++        rw [← sumRL_mul_left]
++        apply sumRL_congr
++        intro i _
++        rw [TreeR.ofQ_one,one_mul,parentPairBranchFlow]
++    _ = 𝟘 := by rw [uniformRowPairZero,mul_zero]
++
++theorem parentProjectsUniformGapZero (u : N) (k d : TreeN) (hkd : TreeN.PathLE k d) :
++    P u (r249Base u k) (mixedGap u k d (fun _ => 𝟙)) = omegaHaarCompletion_zero u := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  unfold mixedGap
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right,p3b_finite_linear_sum_pair]
++  calc
++    _ = (radialCoefficient k + -radialCoefficient d) * sumRL (Child.enum (r248Arity k))
++      (fun i => E u (P u (r249Base u k) X) (U u (u,i.idx))) := by
++        rw [← sumRL_mul_left]
++        apply sumRL_congr
++        intro i _
++        rw [TreeR.ofQ_one,one_mul,parentPairMixedGap u k d i X hkd]
++    _ = 𝟘 := by rw [uniformRowPairZero,mul_zero]
++
++end LocalStar.Rootless.AdjacentBalancedSpan
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentChildPreparation.lean b/PHASE_III/Phase3_0260/CL241AdjacentChildPreparation.lean
+new file mode 100644
+index 00000000..de0434ba
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentChildPreparation.lean
+@@ -0,0 +1,92 @@
++import Phase3_0260.CL241AdjacentPreparedState
++import Phase3_0260.CL241AdjacentConeSupport
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentChildPreparation
++open Energy SComplex AdjacentPreparedState AdjacentConeSupport RootBlockFlowSpan
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "AddV" => omegaHaarCompletion_add
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "R" => omegaHaarCompletion_rebase
++local notation "C" => r164EdgeCoord
++local notation "branch" => omegaStep TreeN.zero
++
++theorem rebasePreservesEdgeCoordinate (p v : N) (X : H p) (f : OmegaOrientedEdge TreeN.zero) :
++    C v (R p v X) f = C p X f := by
++  rw [r164EdgeCoord_drop,r164EdgeCoord_drop,omegaHaarCompletion_rebase_pinned,omegaPinnedRealRebase_edgeDrop]
++
++theorem rebaseTail (p v r : N) (k : TreeN) : R p v (T p r k) = T v r k := by
++  apply r164EdgeCoord_ext
++  intro f
++  rw [rebasePreservesEdgeCoordinate]
++  let n := TreeN.succ (Word.depth (omegaModeRelativeWord r f.1))
++  let L := omegaSectorEdgeCut TreeN.zero r (r248Arity k) n
++  cases h : memB f L with
++  | false =>
++    have hn : ∀ m, ¬ InL f (omegaSectorEdgeCut TreeN.zero r (r248Arity k) m) := fun m hm =>
++      (memB_false_iff f L).mp h (p3cf_cut_canonical_bound r k f m hm)
++    rw [p3ck_tail_off_cut p r k f hn,p3ck_tail_off_cut v r k f hn]
++  | true =>
++    obtain ⟨w,j,_,he⟩ := omegaSectorEdgeCut_member _ _ _ _ _ ((memB_iff f L).mp h)
++    subst f
++    rw [p3ck_tail_selected,p3ck_tail_selected]
++
++def preparedChild (u : N) (k m : TreeN) (i : J k) : H (branch u i.idx) :=
++  R u (branch u i.idx) (StarCompression.turn u k m (U u (u,i.idx)))
++
++def coneCoefficient (k : TreeN) (i : J k) : TreeR QStar :=
++  omegaRealTwo * TreeR.ofQ (𝟙 + -inv (r249P k)) * TreeR.ofQ (initialWeight k i i)
++
++def preparedConePart (u : N) (k : TreeN) (i : J k) : H (branch u i.idx) :=
++  let v := branch u i.idx
++  S v (coneCoefficient k i) (T v v k)
++
++theorem preparedConePartSplits (u : N) (k : TreeN) (i : J k) :
++    let v := branch u i.idx
++    preparedConePart u k i =
++      S v (coneCoefficient k i)
++        (p3bFiniteLinearSum v (Child.enum (r248Arity k))
++          (fun j => p3ckUnitFlow v (branch v j.idx) k)
++          (fun _ => TreeR.ofQ (inv (omegaNoteArity (TreeN.succ k))))) := by
++  dsimp only [preparedConePart]
++  rw [radialTailSplitsAtChildren (branch u i.idx) k]
++
++theorem preparedChildSplitFixedResidual (u : N) (k m d e : TreeN) (i : J k) :
++    let v := branch u i.idx
++    let x := preparedChild u k m i
++    let y := preparedConePart u k i
++    let z := D v x y
++    x = AddV v y z ∧ StarCompression.turn v d e z = z := by
++  let v := branch u i.idx
++  let x := preparedChild u k m i
++  let y := preparedConePart u k i
++  let z := D v x y
++  change x = AddV v y z ∧ StarCompression.turn v d e z = z
++  constructor
++  · apply omegaHaarCompletion_pair_ext v
++    intro X
++    unfold z
++    rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_difference_right,
++      add_comm (E v X y),LocalStar.sub_add_cancel']
++  · apply turnFixesComplementOfCone
++    intro f hf
++    unfold z r164EdgeCoord
++    rw [omegaHaarCompletion_pair_difference_left]
++    change C v x f + -C v y f = 𝟘
++    unfold x preparedChild
++    rw [rebasePreservesEdgeCoordinate,preparedStateChildConeCoordinate u k m i f hf]
++    have ht : C u (T u v k) f = C v (T v v k) f := by
++      rw [← rebasePreservesEdgeCoordinate u v,rebaseTail]
++    change coneCoefficient k i * C u (T u v k) f + -C v y f = 𝟘
++    rw [ht]
++    unfold y preparedConePart r164EdgeCoord
++    rw [omegaHaarCompletion_pair_scale_left,add_neg_cancel]
++
++end LocalStar.Rootless.AdjacentChildPreparation
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentConeSupport.lean b/PHASE_III/Phase3_0260/CL241AdjacentConeSupport.lean
+new file mode 100644
+index 00000000..a44a4fa1
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentConeSupport.lean
+@@ -0,0 +1,65 @@
++import Phase3_0260.CL241AdjacentOrbitPlane
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentConeSupport
++open Energy SComplex
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "C" => r164EdgeCoord
++
++theorem projectionZeroOfCutCoordinates (p : N) (a : OmegaHaarAnchorIndex) (X : H p)
++    (hX : ∀ f n, InL f (omegaSectorEdgeCut TreeN.zero a.root (r248Arity a.b) n) → C p X f = 𝟘) :
++    P p a X = Z p := by
++  apply omegaHaarCompletion_pair_ext p
++  intro Y
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right]
++  apply p3ck_disjoint_coordinate_pair p _ _ (p,TreeN.zero)
++  intro f
++  let n := TreeN.succ (Word.depth (omegaModeRelativeWord a.root f.1))
++  let L := omegaSectorEdgeCut TreeN.zero a.root (r248Arity a.b) n
++  cases h : memB f L with
++  | true => exact Or.inr (hX f n ((memB_iff f L).mp h))
++  | false =>
++    apply Or.inl
++    rw [r164EdgeCoord_drop]
++    exact omegaHaarCompletion_reminimize_omittedEdge_zero p a Y f (fun m hm =>
++      (memB_false_iff f L).mp h (p3cf_cut_canonical_bound a.root a.b f m hm))
++
++theorem turnFixesComplementOfCone (u : N) (k d : TreeN) (X : H u)
++    (hX : ∀ f : OmegaOrientedEdge TreeN.zero, OmegaInCone TreeN.zero u f.1 → C u X f = 𝟘) :
++    StarCompression.turn u k d X = X := by
++  have hp : P u (r249Base u k) X = Z u := by
++    apply projectionZeroOfCutCoordinates
++    intro f n h
++    exact hX f (r227_cut_parent_in_cone _ _ n _ h)
++  have hc (i : J k) : P u (StarCompression.cut u k d i) X = Z u := by
++    apply projectionZeroOfCutCoordinates
++    intro f n h
++    apply hX
++    obtain ⟨w,hw⟩ := r227_cut_parent_in_cone _ _ n _ h
++    refine ⟨w ++ [i.idx], ?_⟩
++    rw [omega_descend_append_one]
++    exact hw
++  have hf : StarCompression.star u k d X = Z u := by
++    apply omegaHaarCompletion_pair_ext u
++    intro Y
++    unfold StarCompression.star StarCompression.family
++    rw [p3b_finite_linear_sum_pair,omegaHaarCompletion_pair_zero_right]
++    apply sumRL_eq_zero
++    intro i _
++    rw [hc,omegaHaarCompletion_pair_zero_right,mul_zero]
++  apply omegaHaarCompletion_pair_ext u
++  intro Y
++  unfold StarCompression.turn
++  rw [hf,omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_pair_reflection_right,
++    omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_zero,hp,
++    (omegaHaarCompletion_difference_zero_iff u _ _).mpr rfl]
++  simp only [omegaHaarCompletion_pair_zero_right,mul_zero,zero_add,omegaHaarCompletion_pair_difference_right,neg_neg]
++
++end LocalStar.Rootless.AdjacentConeSupport
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentGainClassification.lean b/PHASE_III/Phase3_0260/CL241AdjacentGainClassification.lean
+new file mode 100644
+index 00000000..9c0c65d8
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentGainClassification.lean
+@@ -0,0 +1,33 @@
++import Phase3_0260.CL241AdjacentOrbitPlane
++import Phase3_0221.CL219AdmittedStarClassification
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.AdjacentGainClassification
++open AdjacentBalancedSpan
++
++theorem adjacentGainMatchesRegisteredGain (k d : TreeN) :
++    adjacentWeight k d = StarCompression.gain k d := by
++  let q := r249P k
++  let m := r249P d
++  let x := r249M k
++  let y := r249M d
++  have hx : x ≠ 𝟘 := TField.natCast_succ_ne_zero (K := QStar) k
++  have hy : y ≠ 𝟘 := TField.natCast_succ_ne_zero (K := QStar) d
++  have hqx : q + -𝟙 = x := r249_p_minus_one k
++  have hmy : m + -𝟙 = y := r249_p_minus_one d
++  have hd : m + -q = y + -x := by
++    change (𝟙 + y) + -(𝟙 + x) = y + -x
++    rw [neg_add,add_comm (𝟙 : QStar) y,add_assoc y,← add_assoc (𝟙 : QStar),add_neg_cancel,zero_add]
++  unfold adjacentWeight StarCompression.gain
++  change (inv (q + -𝟙) + -inv (m + -𝟙)) * ((q + -𝟙) * inv q) =
++    inv q * ((m + -q) * inv y)
++  rw [hqx,hmy,hd,← mul_assoc,mul_comm _ (inv q)]
++  apply congrArg (fun z => inv q * z)
++  rw [right_distrib,right_distrib,LocalStar.inv_mul_self hx,LocalStar.mul_inv_self hy,
++    neg_mul,neg_mul,mul_comm x (inv y)]
++
++theorem adjacentQuarterExactlyAdmitted (k d : TreeN) :
++    StarSampling.four (adjacentWeight k d) = 𝟙 ↔ AdmittedStarClassification.admittedPairs k d := by
++  rw [adjacentGainMatchesRegisteredGain,AdmittedStarClassification.resonant_iff_admitted]
++
++end LocalStar.Rootless.AdjacentGainClassification
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentNarrowSplit.lean b/PHASE_III/Phase3_0260/CL241AdjacentNarrowSplit.lean
+new file mode 100644
+index 00000000..c3ca1582
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentNarrowSplit.lean
+@@ -0,0 +1,105 @@
++import Phase3_0260.CL241AdjacentBalancedSpan
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentNarrowSplit
++open Energy SComplex AdjacentBalancedSpan RootBlockFlowSpan
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "branch" => omegaStep TreeN.zero
++local notation "o" => TreeN.zero
++local notation "one" => TreeN.one
++
++def bfirst : J o := ⟨o, by decide +kernel⟩
++def bsecond : J o := ⟨one, by decide +kernel⟩
++def mfirst : J one := ⟨o, by decide +kernel⟩
++def msecond : J one := ⟨one, by decide +kernel⟩
++def mthird : J one := ⟨TreeN.succ one, by decide +kernel⟩
++
++private theorem binaryEnum : Child.enum (r248Arity o) = [bfirst,bsecond] := rfl
++private theorem ternaryEnum : Child.enum (r248Arity one) = [mfirst,msecond,mthird] := rfl
++
++def rate : QStar := inv (𝟙 + (𝟙 + 𝟙)) + inv (𝟙 + (𝟙 + 𝟙))
++def contrast (j : J one) : QStar := (if j = mthird then 𝟘 else 𝟙) + -rate
++
++theorem contrastBalanced : FinSum.sumC (r248Arity one) contrast = 𝟘 := by
++  unfold contrast
++  rw [FinSum.sumC_add,LocalStar.sumC_const]
++  have hi : FinSum.sumC (r248Arity one) (fun j => if j = mthird then (𝟘 : QStar) else 𝟙) = 𝟙 + 𝟙 := by
++    rw [FinSum.sumC_eq_fold,ternaryEnum]
++    change (if mfirst = mthird then (𝟘 : QStar) else 𝟙) +
++      ((if msecond = mthird then 𝟘 else 𝟙) + ((if mthird = mthird then 𝟘 else 𝟙) + 𝟘)) = _
++    have h0 : mfirst ≠ mthird := by decide +kernel
++    have h1 : msecond ≠ mthird := by decide +kernel
++    rw [ite_eq_right h0,ite_eq_right h1,ite_eq_left rfl,add_zero,add_zero]
++  rw [hi]
++  change (𝟙 + 𝟙) + ((𝟙 + (𝟙 + 𝟙)) * -rate) = 𝟘
++  have hn : (𝟙 + (𝟙 + 𝟙) : QStar) ≠ 𝟘 :=
++    TField.natCast_succ_ne_zero (K := QStar) (TreeN.succ one)
++  unfold rate
++  rw [mul_neg,left_distrib,LocalStar.mul_inv_self hn,add_neg_cancel]
++
++private theorem flowDifference (u : N) (i : TreeN) :
++    p3ckUnitFlow u (branch u i) o =
++      A u (D u (T u (branch u i) o) (T u (branch u i) one)) (p3ckUnitFlow u (branch u i) one) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_difference_right]
++  unfold p3ckFlowTail
++  rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_difference_right]
++  rw [LocalStar.neg_sub_eq,add_assoc,add_assoc,LocalStar.sub_add_cancel',neg_add_cancel,add_zero]
++
++def narrowGap (u : N) : H u :=
++  A u (D u (T u (branch u o) o) (T u (branch u o) one))
++    (D u (T u (branch u one) o) (T u (branch u one) one))
++
++def middlePair (u : N) : H u :=
++  A u (p3ckUnitFlow u (branch u o) one) (p3ckUnitFlow u (branch u one) one)
++
++private theorem middlePairSplit (u : N) :
++    middlePair u = A u (S u (TreeR.ofQ rate) (branchFlow u one (fun _ => 𝟙))) (branchFlow u one contrast) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  unfold middlePair branchFlow
++  rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_scale_right,p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair,
++    ← SComplex.sumRL_mul_left,← SComplex.sumRL_add]
++  have h (j : J one) :
++      TreeR.ofQ rate * (TreeR.ofQ 𝟙 * E u X (p3ckUnitFlow u (branch u j.idx) one)) +
++        TreeR.ofQ (contrast j) * E u X (p3ckUnitFlow u (branch u j.idx) one) =
++      TreeR.ofQ (if j = mthird then 𝟘 else 𝟙) * E u X (p3ckUnitFlow u (branch u j.idx) one) := by
++    rw [TreeR.ofQ_one,one_mul,← right_distrib,← TreeR.ofQ_add]
++    unfold contrast
++    rw [add_left_comm,add_neg_cancel,add_zero]
++  rw [SComplex.sumRL_congr _ (fun j _ => h j),ternaryEnum]
++  change _ = TreeR.ofQ (if mfirst = mthird then 𝟘 else 𝟙) * E u X (p3ckUnitFlow u (branch u o) one) +
++    (TreeR.ofQ (if msecond = mthird then 𝟘 else 𝟙) * E u X (p3ckUnitFlow u (branch u one) one) +
++      (TreeR.ofQ (if mthird = mthird then 𝟘 else 𝟙) * E u X (p3ckUnitFlow u (branch u (TreeN.succ one)) one) + 𝟘))
++  have h0 : mfirst ≠ mthird := by decide +kernel
++  have h1 : msecond ≠ mthird := by decide +kernel
++  rw [ite_eq_right h0,ite_eq_right h1,ite_eq_left rfl,TreeR.ofQ_one,TreeR.ofQ_zero,one_mul,one_mul,zero_mul,add_zero,add_zero]
++
++theorem binaryTailInTernaryPlane (u : N) :
++    T u u o = S u (TreeR.ofQ (inv (omegaNoteArity (TreeN.succ o))))
++      (A u (narrowGap u)
++        (A u (S u (TreeR.ofQ rate) (branchFlow u one (fun _ => 𝟙))) (branchFlow u one contrast))) := by
++  rw [radialTailSplitsAtChildren,binaryEnum]
++  rw [← middlePairSplit]
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [p3b_finite_linear_sum_pair,omegaHaarCompletion_pair_scale_right]
++  unfold narrowGap middlePair
++  simp only [omegaHaarCompletion_pair_add_right]
++  change _ * E u X (p3ckUnitFlow u (branch u o) o) +
++    (_ * E u X (p3ckUnitFlow u (branch u one) o) + 𝟘) = _
++  rw [flowDifference u o,flowDifference u one,omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_add_right,add_zero,← left_distrib,add_add_add_comm]
++
++end LocalStar.Rootless.AdjacentNarrowSplit
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitAffineEqualization.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitAffineEqualization.lean
+new file mode 100644
+index 00000000..1570f5fa
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitAffineEqualization.lean
+@@ -0,0 +1,62 @@
++import Phase3_0260.CL241AdjacentOrbitEqualization
++import Phase3_0260.CL241AdjacentOrbitReturns
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.AdjacentOrbitAffineEqualization
++open Energy AdjacentBalancedSpan AdjacentOrbitPlane AdjacentOrbitRow AdjacentOrbitCoordinates AdjacentOrbitEqualization
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "C" => r164EdgeCoord
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "W" => StarCompression.turn
++
++theorem uniformTurnRow (u : N) (k d : TreeN)
++    (hkd : TreeN.PathLE k d)
++    (hi : ∀ i, ListOps.InL i (omegaSelectedChildIndices (TreeN.succ k)) →
++      ListOps.InL i (omegaSelectedChildIndices (TreeN.succ d)))
++    (i : J k) :
++    C u (W u k d (branchFlow u k (fun _ => 𝟙))) (u,i.idx) = 𝟙 := by
++  rw [(actualTurnsOnUniformPart u k d hkd hi).1]
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_scale_left]
++  change C u (branchFlow u k (fun _ => 𝟙)) (u,i.idx) +
++    -(omegaRealTwo * C u (mixedGap u k d (fun _ => 𝟙)) (u,i.idx)) = 𝟙
++  rw [branchFlowRow,mixedGapFirstRowZero,TreeR.ofQ_one,mul_zero,neg_zero,add_zero]
++
++theorem affineActualTurnRowEqualizesIff (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hi : ∀ i, ListOps.InL i (omegaSelectedChildIndices (TreeN.succ k)) →
++      ListOps.InL i (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) (i j : J k) (hne : a i ≠ a j)
++    (α β zrow : TreeR QStar) (hnα : α ≠ 𝟘) (z : H u)
++    (hz : ∀ i : J k, C u (W u k d z) (u,i.idx) = zrow) :
++    let x := A u z (A u (S u β (branchFlow u k (fun _ => 𝟙))) (S u α (branchFlow u k a)))
++    (∀ i j : J k, C u (W u k d x) (u,i.idx) = C u (W u k d x) (u,j.idx)) ↔
++      AdmittedStarClassification.admittedPairs k d := by
++  dsimp only
++  have he (i : J k) :
++      C u (W u k d (A u z (A u (S u β (branchFlow u k (fun _ => 𝟙))) (S u α (branchFlow u k a))))) (u,i.idx) =
++        zrow + (β + α * C u (W u k d (branchFlow u k a)) (u,i.idx)) := by
++    simp only [NativeCompoundFrame.turn_add,NativeCompoundFrame.turn_scale]
++    unfold r164EdgeCoord
++    simp only [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left]
++    change C u (W u k d z) (u,i.idx) +
++      (β * C u (W u k d (branchFlow u k (fun _ => 𝟙))) (u,i.idx) +
++        α * C u (W u k d (branchFlow u k a)) (u,i.idx)) = _
++    rw [hz i,uniformTurnRow u k d hkd hi i,mul_one]
++    rfl
++  rw [← balancedTurnRowEqualizesIff u k d a hkd hi ha i j hne]
++  constructor
++  · intro h p q
++    have hh := h p q
++    rw [he p,he q] at hh
++    exact TreeR.mul_left_cancel_of_ne hnα (add_left_cancel (add_left_cancel hh))
++  · intro h p q
++    rw [he p,he q,h p q]
++
++end LocalStar.Rootless.AdjacentOrbitAffineEqualization
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitCoordinates.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitCoordinates.lean
+new file mode 100644
+index 00000000..9e29b234
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitCoordinates.lean
+@@ -0,0 +1,60 @@
++import Phase3_0260.CL241AdjacentNarrowSplit
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitCoordinates
++open Energy SComplex AdjacentBalancedSpan AdjacentNarrowSplit
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "C" => r164EdgeCoord
++local notation "E" => omegaHaarCompletion_pair
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "branch" => omegaStep TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "o" => TreeN.zero
++
++private theorem mixedGapCoord (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (f : OmegaOrientedEdge o) :
++    C u (mixedGap u k d a) f =
++      SComplex.sumRL (Child.enum (r248Arity k)) (fun j =>
++        TreeR.ofQ (a j) * (C u (T u (branch u j.idx) k) f +
++          -C u (T u (branch u j.idx) d) f)) := by
++  unfold mixedGap r164EdgeCoord
++  rw [omegaHaarCompletion_pair_comm u (p3bFiniteLinearSum u _ _ _),p3b_finite_linear_sum_pair]
++  apply SComplex.sumRL_congr
++  intro j _
++  rw [omegaHaarCompletion_pair_comm u (U u f),omegaHaarCompletion_pair_difference_left]
++
++theorem mixedGapFirstRowZero (u : N) (k d : TreeN) (a : (J k) → QStar) (i : TreeN) :
++    C u (mixedGap u k d a) (u,i) = 𝟘 := by
++  rw [mixedGapCoord]
++  have h (j : J k) :
++      TreeR.ofQ (a j) * (C u (T u (branch u j.idx) k) (u,i) +
++          -C u (T u (branch u j.idx) d) (u,i)) = 𝟘 := by
++    have hc := omega_not_inCone_child_parent o u j.idx
++    rw [p3ck_tail_off_cone u (branch u j.idx) k (u,i) hc,
++      p3ck_tail_off_cone u (branch u j.idx) d (u,i) hc,neg_zero,add_zero,mul_zero]
++  exact SComplex.sumRL_eq_zero _ (fun j _ => h j)
++
++theorem mixedGapChildCone (u : N) (k d : TreeN) (a : (J k) → QStar) (i : J k)
++    (f : OmegaOrientedEdge o) (hf : OmegaInCone o (branch u i.idx) f.1) :
++    C u (mixedGap u k d a) f =
++      TreeR.ofQ (a i) * (C u (T u (branch u i.idx) k) f + -C u (T u (branch u i.idx) d) f) := by
++  rw [mixedGapCoord]
++  rw [← SComplex.sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ i)
++    (fun _ => TreeR.ofQ (a i) * (C u (T u (branch u i.idx) k) f + -C u (T u (branch u i.idx) d) f))]
++  apply SComplex.sumRL_congr
++  intro j _
++  by_cases h : j = i
++  · subst j
++    rw [pt_self,TreeR.ofQ_one,one_mul]
++  · have hn : ¬ OmegaInCone o (branch u j.idx) f.1 := by
++      intro hj
++      apply p3ck_equal_depth_cones_disjoint u k ([j] : R248Word k) [i] rfl _ f.1 hj hf
++      intro he
++      cases he
++      exact h rfl
++    rw [p3ck_tail_off_cone u (branch u j.idx) k f hn,p3ck_tail_off_cone u (branch u j.idx) d f hn,
++      pt_ne h,TreeR.ofQ_zero,zero_mul,neg_zero,add_zero,mul_zero]
++
++end LocalStar.Rootless.AdjacentOrbitCoordinates
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitEqualization.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitEqualization.lean
+new file mode 100644
+index 00000000..0c30c523
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitEqualization.lean
+@@ -0,0 +1,65 @@
++import Phase3_0260.CL241AdjacentOrbitRow
++import Phase3_0260.CL241AdjacentGainClassification
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.AdjacentOrbitEqualization
++open Energy AdjacentBalancedSpan AdjacentOrbitPlane AdjacentOrbitRow AdjacentOrbitCoordinates AdjacentGainClassification
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "C" => r164EdgeCoord
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "W" => StarCompression.turn
++
++def quarterCoefficient (k d : TreeN) : QStar :=
++  let α := adjacentWeight k d
++  α + α + (α + α) + -𝟙
++
++theorem balancedTurnRow (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hi : ∀ i, ListOps.InL i (omegaSelectedChildIndices (TreeN.succ k)) →
++      ListOps.InL i (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) (i : J k) :
++    C u (W u k d (branchFlow u k a)) (u,i.idx) = TreeR.ofQ (quarterCoefficient k d * a i) := by
++  rw [(actualTurnsOnPlane u k d a hkd hi ha).1]
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_scale_left,
++    omegaHaarCompletion_pair_scale_left]
++  change ((omegaRealTwo * omegaRealTwo) * TreeR.ofQ (adjacentWeight k d) + -𝟙) *
++    C u (branchFlow u k a) (u,i.idx) + -(omegaRealTwo * C u (mixedGap u k d a) (u,i.idx)) = _
++  rw [branchFlowRow,mixedGapFirstRowZero,mul_zero,neg_zero,add_zero]
++  have htwo : omegaRealTwo = TreeR.ofQ ((𝟙 + 𝟙) : QStar) := by
++    rw [TreeR.ofQ_add,TreeR.ofQ_one]
++    rfl
++  rw [htwo,← TreeR.ofQ_mul,← TreeR.ofQ_mul,← TreeR.ofQ_one (K := QStar),
++    ← TreeR.ofQ_neg,← TreeR.ofQ_add,← TreeR.ofQ_mul]
++  apply congrArg TreeR.ofQ
++  unfold quarterCoefficient
++  simp only [right_distrib,one_mul]
++
++theorem balancedTurnRowEqualizesIff (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hi : ∀ i, ListOps.InL i (omegaSelectedChildIndices (TreeN.succ k)) →
++      ListOps.InL i (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) (i j : J k)
++    (hne : a i ≠ a j) :
++    (∀ x y : J k, C u (W u k d (branchFlow u k a)) (u,x.idx) =
++      C u (W u k d (branchFlow u k a)) (u,y.idx)) ↔ AdmittedStarClassification.admittedPairs k d := by
++  have hh : quarterCoefficient k d = 𝟘 ↔ AdmittedStarClassification.admittedPairs k d := by
++    rw [← adjacentQuarterExactlyAdmitted k d]
++    change StarSampling.four (adjacentWeight k d) + -𝟙 = 𝟘 ↔ _
++    exact ⟨eq_of_add_neg_eq_zero,fun h => by rw [h,add_neg_cancel]⟩
++  constructor
++  · intro h
++    have e := h i j
++    rw [balancedTurnRow u k d a hkd hi ha i,balancedTurnRow u k d a hkd hi ha j] at e
++    cases LocalStar.decEqK (quarterCoefficient k d) 𝟘 with
++    | isTrue hz => exact hh.mp hz
++    | isFalse hz => exact False.elim (hne (mul_left_cancel' hz (TreeR.ofQ_injective e)))
++  · intro h x y
++    rw [balancedTurnRow u k d a hkd hi ha x,balancedTurnRow u k d a hkd hi ha y,hh.mpr h,zero_mul,zero_mul]
++
++end LocalStar.Rootless.AdjacentOrbitEqualization
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericPrepared.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericPrepared.lean
+new file mode 100644
+index 00000000..fc0df9b6
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericPrepared.lean
+@@ -0,0 +1,145 @@
++import Phase3_0260.CL241AdjacentOrbitGenericSplit
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitGenericPrepared
++open Energy AdjacentBalancedSpan AdjacentNarrowSplit AdjacentChildPreparation AdjacentPreparedState
++open AdjacentOrbitAffineEqualization AdjacentOrbitGenericWeights AdjacentOrbitGenericSplit
++
++local notation "o" => TreeN.zero
++local notation "one" => TreeN.one
++local notation "nx" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "C" => r164EdgeCoord
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "W" => StarCompression.turn
++
++theorem genericResidualRowZero (u : N) (b m j : TreeN) (i : J b) :
++    let v := omegaStep o u i.idx
++    let x := preparedChild u b m i
++    let y := preparedConePart u b i
++    C v (D v x y) (v,j) = 𝟘 := by
++  let v := omegaStep o u i.idx
++  let f : OmegaOrientedEdge o := (v,j)
++  let x := preparedChild u b m i
++  let y := preparedConePart u b i
++  have hc : OmegaInCone o v f.1 := ⟨[],rfl⟩
++  change C v (D v x y) f = 𝟘
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_difference_left]
++  change C v x f + -C v y f = 𝟘
++  unfold x preparedChild
++  rw [rebasePreservesEdgeCoordinate,preparedStateChildConeCoordinate u b m i f hc]
++  have ht : C u (p3ckFlowTail u v b) f = C v (p3ckFlowTail v v b) f := by
++    rw [← rebasePreservesEdgeCoordinate u v,rebaseTail]
++  change coneCoefficient b i * C u (p3ckFlowTail u v b) f + -C v y f = 𝟘
++  rw [ht]
++  unfold y preparedConePart r164EdgeCoord
++  rw [omegaHaarCompletion_pair_scale_left,add_neg_cancel]
++
++private theorem initialSelf (b : TreeN) (i : J b) :
++    initialWeight b i i = inv (r249P b) + -𝟙 := by
++  unfold initialWeight
++  have hh := congrFun (omegaFiniteSectorAmplitudeTable_extend b (fun l => r249Amplitude b i l.idx)) i
++  change omegaFiniteSectorAmplitudeExtend b (fun l => r249Amplitude b i l.idx) i.idx =
++    r249Amplitude b i i.idx at hh
++  rw [hh,r249_amp_selected,one_mul,omegaSectorLevelDrop_decay,one_mul,
++    omegaNoteDecay_succ,omegaNoteDecay_zero]
++  change inv (r249P b) * 𝟙 + -𝟙 = inv (r249P b) + -𝟙
++  rw [mul_one]
++
++private theorem coneMultiplierNe (b : TreeN) (i : J b) :
++    coneCoefficient b i * TreeR.ofQ (inv (r249P b)) ≠ 𝟘 := by
++  have hp : r249P b ≠ 𝟘 := TField.natCast_succ_ne_zero (K := QStar) (nx b)
++  have hm : r249M b ≠ 𝟘 := TField.natCast_succ_ne_zero (K := QStar) b
++  have hρ : (𝟙 : QStar) + -inv (r249P b) ≠ 𝟘 := by
++    intro he
++    have hh := congrArg (fun x => r249P b * x) he
++    rw [left_distrib,mul_one,mul_neg,LocalStar.mul_inv_self hp,mul_zero,r249_p_minus_one] at hh
++    exact hm hh
++  have hw : initialWeight b i i ≠ 𝟘 := by
++    rw [initialSelf]
++    intro he
++    have hh := eq_of_add_neg_eq_zero he
++    apply hρ
++    rw [hh,add_neg_cancel]
++  have lift (q : QStar) (hq : q ≠ 𝟘) : TreeR.ofQ q ≠ 𝟘 := by
++    rw [← TreeR.ofQ_zero (K := QStar)]
++    exact fun h => hq (TreeR.ofQ_injective h)
++  have ht : omegaRealTwo ≠ 𝟘 := by
++    have hh : omegaRealTwo = TreeR.ofQ ((𝟙 + 𝟙) : QStar) := by
++      rw [TreeR.ofQ_add,TreeR.ofQ_one]
++      rfl
++    rw [hh]
++    exact lift _ (TField.natCast_succ_ne_zero (K := QStar) (nx o))
++  unfold coneCoefficient
++  exact TreeR.mul_ne_zero' (TreeR.mul_ne_zero' (TreeR.mul_ne_zero' ht (lift _ hρ)) (lift _ hw))
++    (lift _ (TOField.inv_ne_zero hp))
++
++theorem preparedStrictArityEqualization (u : N) (b m k d : TreeN) (i : J b)
++    (hb : TreeN.PathLT b k) (hd : TreeN.PathLE k d) :
++    let v := omegaStep o u i.idx
++    let x := preparedChild u b m i
++    (∀ i j : J k, C v (W v k d x) (v,i.idx) = C v (W v k d x) (v,j.idx)) ↔
++      r248Arity b = TreeN.two ∧ r248Arity k = AdmittedStarClassification.three ∧
++        r248Arity d = AdmittedStarClassification.nine := by
++  let v := omegaStep o u i.idx
++  let x := preparedChild u b m i
++  let y := preparedConePart u b i
++  let z := D v x y
++  let B := narrowGapSum v b k
++  let c := coneCoefficient b i * TreeR.ofQ (inv (r249P b))
++  let a := generalContrast b k
++  let β := c * TreeR.ofQ (meanWeight b k)
++  let Z := A v z (S v c B)
++  let Y := A v Z (A v (S v β (branchFlow v k (fun _ => 𝟙))) (S v c (branchFlow v k a)))
++  have hb' := TreeN.le_of_lt hb
++  obtain ⟨hx,hz⟩ := preparedChildSplitFixedResidual u b m k d i
++  have h : x = Y := by
++    change x = A v y z at hx
++    rw [hx]
++    unfold y preparedConePart
++    dsimp only
++    rw [genericRadialTailSplit _ _ _ hb',omegaHaarCompletion_scale_mul]
++    change A v (S v c (A v B (A v (S v (TreeR.ofQ (meanWeight b k)) (branchFlow v k (fun _ => 𝟙)))
++      (branchFlow v k a)))) z = Y
++    unfold Y Z β
++    rw [omegaHaarCompletion_scale_add,omegaHaarCompletion_scale_add,omegaHaarCompletion_scale_mul]
++    apply omegaHaarCompletion_pair_ext v
++    intro w
++    simp only [omegaHaarCompletion_pair_add_right]
++    rw [add_comm _ (omegaHaarCompletion_pair v w z),← add_assoc]
++  have hZ (j : J k) : C v (W v k d Z) (v,j.idx) = 𝟘 := by
++    change W v k d z = z at hz
++    unfold Z
++    rw [NativeCompoundFrame.turn_add,NativeCompoundFrame.turn_scale,hz,narrowGapSumFixed _ _ _ _ hb' hd]
++    unfold r164EdgeCoord
++    rw [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left]
++    change C v z (v,j.idx) + c * C v B (v,j.idx) = 𝟘
++    rw [genericResidualRowZero u b m j.idx i,narrowGapSumRowZero,mul_zero,add_zero]
++  obtain ⟨l,r,hn⟩ := generalContrastHasDistinct b k hb
++  have hh := affineActualTurnRowEqualizesIff v k d a hd (selectedLabelsMonotone k d hd)
++    (generalContrastBalanced b k hb') l r hn c β 𝟘 (coneMultiplierNe b i) Z hZ
++  change (∀ i j : J k, C v (W v k d Y) (v,i.idx) = C v (W v k d Y) (v,j.idx)) ↔ _ at hh
++  change (∀ i j : J k, C v (W v k d x) (v,i.idx) = C v (W v k d x) (v,j.idx)) ↔ _
++  rw [h,hh]
++  unfold AdmittedStarClassification.admittedPairs
++  constructor
++  · intro h
++    cases h with
++    | inl hp =>
++      have h0 : k = o := AdmittedStarClassification.arity_injective hp.1
++      exact False.elim (TreeN.not_lt_zero b (h0 ▸ hb))
++    | inr hp =>
++      have h1 : k = one := AdmittedStarClassification.arity_injective hp.1
++      have hb1 : TreeN.PathLT b one := by rw [← h1]; exact hb
++      change TreeN.PathLT b (nx o) at hb1
++      have hb0 : b = o := TreeN.le_antisymm (TreeN.le_of_lt_succ hb1) (TreeN.zero_le _)
++      exact ⟨congrArg r248Arity hb0,hp.1,hp.2⟩
++  · intro h
++    exact Or.inr h.2
++
++end LocalStar.Rootless.AdjacentOrbitGenericPrepared
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericSplit.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericSplit.lean
+new file mode 100644
+index 00000000..3506cc9d
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericSplit.lean
+@@ -0,0 +1,106 @@
++import Phase3_0260.CL241AdjacentOrbitGenericWeights
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitGenericSplit
++open Energy SComplex AdjacentBalancedSpan AdjacentOrbitReturns AdjacentOrbitGenericWeights RootBlockFlowSpan
++
++local notation "o" => TreeN.zero
++local notation "nx" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "C" => r164EdgeCoord
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "T" => p3ckFlowTail
++local notation "U" => p3ckUnitFlow
++local notation "W" => StarCompression.turn
++local notation "branch" => omegaStep o
++
++def gapVector (u : N) (b k : TreeN) (j : J k) : H u :=
++  D u (T u (branch u j.idx) b) (T u (branch u j.idx) k)
++
++def narrowGapSum (u : N) (b k : TreeN) : H u :=
++  p3bFiniteLinearSum u (Child.enum (r248Arity k)) (gapVector u b k)
++    (fun j => TreeR.ofQ (selectedWeight b j.idx))
++
++private theorem flowDifference (u : N) (b k j : TreeN) :
++    U u (branch u j) b = A u (D u (T u (branch u j) b) (T u (branch u j) k)) (U u (branch u j) k) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_difference_right]
++  unfold p3ckFlowTail
++  rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_difference_right]
++  rw [LocalStar.neg_sub_eq,add_assoc,add_assoc,LocalStar.sub_add_cancel',neg_add_cancel,add_zero]
++
++theorem genericRadialTailSplit (u : N) (b k : TreeN) (hk : TreeN.PathLE b k) :
++    T u u b = S u (TreeR.ofQ (inv (r249P b)))
++      (A u (narrowGapSum u b k)
++        (A u (S u (TreeR.ofQ (meanWeight b k)) (branchFlow u k (fun _ => 𝟙)))
++          (branchFlow u k (generalContrast b k)))) := by
++  rw [radialTailSplitsAtChildren]
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  unfold narrowGapSum branchFlow
++  rw [p3b_finite_linear_sum_pair,omegaHaarCompletion_pair_scale_right,
++    omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_scale_right,p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair,
++    p3b_finite_linear_sum_pair,← sumRL_mul_left]
++  change sumRL (Child.enum (r248Arity b))
++    (fun j => TreeR.ofQ (inv (r249P b)) * E u X (U u (branch u j.idx) b)) = _
++  rw [extendSelectedSum b k hk (fun j => TreeR.ofQ (inv (r249P b)) * E u X (U u (branch u j) b))]
++  simp only [← sumRL_add,← sumRL_mul_left]
++  apply sumRL_congr
++  intro j _
++  rw [mul_left_comm (TreeR.ofQ (selectedWeight b j.idx)),flowDifference u b k j.idx,
++    omegaHaarCompletion_pair_add_right,TreeR.ofQ_one,one_mul]
++  change TreeR.ofQ (inv (r249P b)) *
++    (TreeR.ofQ (selectedWeight b j.idx) *
++      (E u X (gapVector u b k j) + E u X (U u (branch u j.idx) k))) = _
++  rw [left_distrib (TreeR.ofQ (selectedWeight b j.idx)),← right_distrib,← TreeR.ofQ_add]
++  unfold generalContrast
++  rw [add_left_comm,add_neg_cancel,add_zero]
++
++private theorem turnFiniteSum (u : N) (k d : TreeN) (L : List α) (f : α → H u) (a : α → TreeR QStar) :
++    W u k d (p3bFiniteLinearSum u L f a) = p3bFiniteLinearSum u L (fun j => W u k d (f j)) a := by
++  induction L with
++  | nil =>
++    change W u k d (omegaHaarCompletion_zero u) = omegaHaarCompletion_zero u
++    have h := NativeCompoundFrame.turn_scale u k d (𝟘 : TreeR QStar) (omegaHaarCompletion_zero u)
++    rwa [omegaHaarCompletion_scale_zero,omegaHaarCompletion_scale_zero] at h
++  | cons j L ih =>
++    change W u k d (A u (S u (a j) (f j)) (p3bFiniteLinearSum u L f a)) =
++      A u (S u (a j) (W u k d (f j))) (p3bFiniteLinearSum u L (fun i => W u k d (f i)) a)
++    rw [NativeCompoundFrame.turn_add,NativeCompoundFrame.turn_scale,ih]
++
++theorem narrowGapSumFixed (u : N) (b k d : TreeN)
++    (hb : TreeN.PathLE b k) (hd : TreeN.PathLE k d) :
++    W u k d (narrowGapSum u b k) = narrowGapSum u b k := by
++  unfold narrowGapSum
++  rw [turnFiniteSum]
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair]
++  apply sumRL_congr
++  intro j _
++  have h : W u k d (gapVector u b k j) = gapVector u b k j :=
++    turnFixesNarrowDifference u k b d j (selectedLabelsMonotone b k hb) (selectedLabelsMonotone k d hd)
++  rw [h]
++
++theorem narrowGapSumRowZero (u : N) (b k i : TreeN) : C u (narrowGapSum u b k) (u,i) = 𝟘 := by
++  unfold narrowGapSum r164EdgeCoord
++  rw [omegaHaarCompletion_pair_comm u (p3bFiniteLinearSum u _ _ _),p3b_finite_linear_sum_pair]
++  apply sumRL_eq_zero
++  intro j _
++  rw [omegaHaarCompletion_pair_comm u (r163EdgeUnit u (u,i))]
++  unfold gapVector
++  rw [omegaHaarCompletion_pair_difference_left]
++  change TreeR.ofQ (selectedWeight b j.idx) *
++    (C u (T u (branch u j.idx) b) (u,i) + -C u (T u (branch u j.idx) k) (u,i)) = 𝟘
++  have hm := omega_not_inCone_child_parent o u j.idx
++  rw [p3ck_tail_off_cone u (branch u j.idx) b (u,i) hm,
++    p3ck_tail_off_cone u (branch u j.idx) k (u,i) hm,neg_zero,add_zero,mul_zero]
++
++end LocalStar.Rootless.AdjacentOrbitGenericSplit
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericWeights.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericWeights.lean
+new file mode 100644
+index 00000000..da9d0c49
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitGenericWeights.lean
+@@ -0,0 +1,80 @@
++import Phase3_0260.CL241AdjacentOrbitAffineEqualization
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitGenericWeights
++open Energy SComplex
++
++local notation "o" => TreeN.zero
++local notation "nx" => TreeN.succ
++local notation "L" b => omegaSelectedChildIndices (nx b)
++local notation "J" k => Child (r248Arity k)
++
++theorem selectedLabelsMonotone (b k : TreeN) (hk : TreeN.PathLE b k)
++    (j : TreeN) (hj : InL j (L b)) : InL j (L k) := by
++  apply (omegaSelectedChildIndices_mem_iff _ _).mpr
++  exact TreeN.lt_of_lt_of_le ((omegaSelectedChildIndices_mem_iff _ _).mp hj)
++    (TreeN.PathLE.succ_le _ _ (TreeN.PathLE.succ_le _ _ hk))
++
++def selectedWeight (b j : TreeN) : QStar := if memB j (L b) = true then 𝟙 else 𝟘
++
++theorem selectedWeightIn (b j : TreeN) (h : InL j (L b)) : selectedWeight b j = 𝟙 := by
++  unfold selectedWeight
++  rw [ite_eq_left (memB_true h)]
++
++theorem selectedWeightOut (b j : TreeN) (h : ¬ InL j (L b)) : selectedWeight b j = 𝟘 := by
++  unfold selectedWeight
++  rw [ite_eq_right (by rw [memB_false h]; decide)]
++
++theorem extendSelectedSum (b k : TreeN) (hk : TreeN.PathLE b k) (f : TreeN → TreeR QStar) :
++    sumRL (Child.enum (r248Arity b)) (fun j => f j.idx) =
++      sumRL (Child.enum (r248Arity k)) (fun j => TreeR.ofQ (selectedWeight b j.idx) * f j.idx) := by
++  change sumRL (Child.enum (r248Arity b)) (fun j => f (Child.idx j)) =
++    sumRL (Child.enum (r248Arity k)) (fun j => (fun i => TreeR.ofQ (selectedWeight b i) * f i) (Child.idx j))
++  rw [← sumRL_mapL (@Child.idx (r248Arity b)) f (Child.enum (r248Arity b)),
++    ← sumRL_mapL (@Child.idx (r248Arity k)) (fun i => TreeR.ofQ (selectedWeight b i) * f i) (Child.enum (r248Arity k))]
++  change sumRL (L b) f = sumRL (L k) (fun j => TreeR.ofQ (selectedWeight b j) * f j)
++  calc
++    _ = sumRL (L b) (fun j => TreeR.ofQ (selectedWeight b j) * f j) := by
++      apply sumRL_congr
++      intro j hj
++      rw [selectedWeightIn b j hj,TreeR.ofQ_one,one_mul]
++    _ = _ := sumRL_sub_carrier (omegaSelectedChildIndices_nodup _) (omegaSelectedChildIndices_nodup _)
++      (selectedLabelsMonotone b k hk) (fun j _ hn => by rw [selectedWeightOut b j hn,TreeR.ofQ_zero,zero_mul])
++
++theorem sumOfSelectedWeights (b k : TreeN) (hk : TreeN.PathLE b k) :
++    FinSum.sumC (r248Arity k) (fun j => selectedWeight b j.idx) = r249P b := by
++  apply TreeR.ofQ_injective
++  have hh := extendSelectedSum b k hk (fun _ => TreeR.ofQ 𝟙)
++  simp only [TreeR.ofQ_one,mul_one] at hh
++  have h (d : TreeN) (f : (J d) → QStar) :
++      sumRL (Child.enum (r248Arity d)) (fun j => TreeR.ofQ (f j)) =
++        TreeR.ofQ (FinSum.sumC (r248Arity d) f) := by
++    rw [sumRL_ofQ,sumL_eq_sumList,FinSum.sumC_eq_fold]
++  rw [← TreeR.ofQ_one (K := QStar),h,h,LocalStar.sumC_const,mul_one] at hh
++  exact hh.symm
++
++def meanWeight (b k : TreeN) : QStar := r249P b * inv (r249P k)
++def generalContrast (b k : TreeN) (j : J k) : QStar := selectedWeight b j.idx + -meanWeight b k
++
++theorem generalContrastBalanced (b k : TreeN) (hk : TreeN.PathLE b k) :
++    FinSum.sumC (r248Arity k) (generalContrast b k) = 𝟘 := by
++  unfold generalContrast meanWeight
++  rw [FinSum.sumC_add,LocalStar.sumC_const,sumOfSelectedWeights b k hk]
++  change r249P b + r249P k * -(r249P b * inv (r249P k)) = 𝟘
++  rw [mul_neg,mul_left_comm,LocalStar.mul_inv_self (TField.natCast_succ_ne_zero (K := QStar) (nx k)),
++    mul_one,add_neg_cancel]
++
++theorem generalContrastHasDistinct (b k : TreeN) (hk : TreeN.PathLT b k) :
++    ∃ i j : J k, generalContrast b k i ≠ generalContrast b k j := by
++  let i : J k := ⟨o,TreeN.zero_lt_succ _⟩
++  let j : J k := ⟨nx (nx b),TreeN.PathLT.succ_lt _ _ (TreeN.PathLT.succ_lt _ _ hk)⟩
++  have h0 : InL i.idx (L b) := (omegaSelectedChildIndices_mem_iff _ _).mpr (TreeN.zero_lt_succ _)
++  have h1 : ¬ InL j.idx (L b) := fun h =>
++    TreeN.lt_irrefl _ ((omegaSelectedChildIndices_mem_iff _ _).mp h)
++  refine ⟨i,j,?_⟩
++  unfold generalContrast
++  rw [selectedWeightIn _ _ h0,selectedWeightOut _ _ h1]
++  intro hh
++  exact TField.zero_ne_one (add_right_cancel hh).symm
++
++end LocalStar.Rootless.AdjacentOrbitGenericWeights
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitPlane.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitPlane.lean
+new file mode 100644
+index 00000000..cc86bc13
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitPlane.lean
+@@ -0,0 +1,175 @@
++import Phase3_0260.CL241AdjacentBalancedSpan
++import Phase3_0220.CL218StarCompression
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitPlane
++open Energy SComplex AdjacentBalancedSpan MixedChildProjection
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "F" => StarCompression.star
++local notation "branch" => omegaStep TreeN.zero
++
++private theorem starDifference (u : N) (k d : TreeN) (X Y : H u) :
++    F u k d (D u X Y) = D u (F u k d X) (F u k d Y) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro V
++  rw [← StarCompression.star_pair,omegaHaarCompletion_pair_difference_right,
++    StarCompression.star_pair,StarCompression.star_pair,omegaHaarCompletion_pair_difference_right]
++
++set_option maxHeartbeats 1000000 in
++private theorem starBranch (u : N) (k d : TreeN) (i : J k)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d))) :
++    F u k d (p3ckUnitFlow u (branch u i.idx) k) =
++      D u (T u (branch u i.idx) k) (T u (branch u i.idx) d) := by
++  have ht : F u k d (T u (branch u i.idx) k) =
++      D u (T u (branch u i.idx) k) (T u (branch u i.idx) d) := childSumTail u k k d i hsub
++  have hz : F u k d (U u (u,i.idx)) = Z u := childSumEnteringEdgeZero u k d i.idx
++  have hTail : T u (branch u i.idx) k =
++      D u (p3ckUnitFlow u (branch u i.idx) k) (U u (u,i.idx)) := by
++    unfold p3ckFlowTail
++    rw [omegaParent_step,omegaIncoming_step]
++  have hRecover : F u k d (T u (branch u i.idx) k) =
++      F u k d (p3ckUnitFlow u (branch u i.idx) k) := by
++    rw [hTail,starDifference,hz]
++    apply omegaHaarCompletion_pair_ext u
++    intro X
++    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
++  exact hRecover.symm.trans ht
++
++
++theorem starBranchFlow (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d))) :
++    F u k d (branchFlow u k a) = mixedGap u k d a := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [← StarCompression.star_pair]
++  unfold branchFlow mixedGap
++  rw [p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair]
++  apply sumRL_congr
++  intro i _
++  rw [StarCompression.star_pair,starBranch u k d i hsub]
++
++theorem actualProjectionPlane (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) :
++    let h := branchFlow u k a
++    let g := mixedGap u k d a
++    P u (r249Base u k) h = h ∧
++    P u (r249Base u k) g = S u (TreeR.ofQ (adjacentWeight k d)) h ∧
++    F u k d h = g ∧ F u k d g = g := by
++  dsimp only
++  refine ⟨parentFixesBalancedBranchFlow u k a ha,parentProjectsAdjacentGap u k d a hkd ha,
++    starBranchFlow u k d a hsub,?_⟩
++  rw [← starBranchFlow u k d a hsub,StarCompression.star_idem]
++
++
++open PolyId
++local notation "px" => PE.var TreeN.zero
++local notation "py" => PE.var (TreeN.succ TreeN.zero)
++local notation "pc" => PE.var (TreeN.succ (TreeN.succ TreeN.zero))
++local notation "pTwo" => PE.one + PE.one
++
++private theorem turnHCertificate : polyCheck
++    (pTwo * (pTwo * (pc * px) + -px) + -(pTwo * py + -px))
++    (((pTwo * pTwo) * pc + -PE.one) * px + -(pTwo * py)) = true := by
++  decide +kernel
++
++private theorem turnGCertificate : polyCheck
++    (pTwo * (pTwo * (pc * px) + -(pc * px)) + -(pTwo * py + -py))
++    ((pTwo * pc) * px + -py) = true := by
++  decide +kernel
++
++theorem actualTurnsOnPlane (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘) :
++    let h := branchFlow u k a
++    let g := mixedGap u k d a
++    let s := TreeR.ofQ (adjacentWeight k d)
++    StarCompression.turn u k d h =
++      D u (S u ((omegaRealTwo * omegaRealTwo) * s + -𝟙) h) (S u omegaRealTwo g) ∧
++    StarCompression.turn u k d g = D u (S u (omegaRealTwo * s) h) g := by
++  let h := branchFlow u k a
++  let g := mixedGap u k d a
++  let s := TreeR.ofQ (adjacentWeight k d)
++  change StarCompression.turn u k d h =
++    D u (S u ((omegaRealTwo * omegaRealTwo) * s + -𝟙) h) (S u omegaRealTwo g) ∧
++    StarCompression.turn u k d g = D u (S u (omegaRealTwo * s) h) g
++  obtain ⟨hP,gP,hF,gF⟩ := actualProjectionPlane u k d a hkd hsub ha
++  constructor
++  · apply omegaHaarCompletion_pair_ext u
++    intro X
++    unfold StarCompression.turn
++    rw [hF,omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_difference,
++      omegaHaarCompletion_reminimize_scale,gP,hP]
++    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
++    exact polyCheck_sound (ρ := lookup [E u X h,E u X g,s]) turnHCertificate
++  · apply omegaHaarCompletion_pair_ext u
++    intro X
++    unfold StarCompression.turn
++    rw [gF,omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_difference,
++      omegaHaarCompletion_reminimize_scale,gP]
++    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
++    exact polyCheck_sound (ρ := lookup [E u X h,E u X g,s]) turnGCertificate
++
++
++theorem actualTurnsOnUniformPart (u : N) (k d : TreeN)
++    (hkd : TreeN.PathLE k d)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d))) :
++    let h := branchFlow u k (fun _ => 𝟙)
++    let g := mixedGap u k d (fun _ => 𝟙)
++    StarCompression.turn u k d h = D u h (S u omegaRealTwo g) ∧
++    StarCompression.turn u k d g = D u (Z u) g := by
++  let h := branchFlow u k (fun _ => 𝟙)
++  let g := mixedGap u k d (fun _ => 𝟙)
++  change StarCompression.turn u k d h = D u h (S u omegaRealTwo g) ∧
++    StarCompression.turn u k d g = D u (Z u) g
++  have hF : F u k d h = g := starBranchFlow u k d _ hsub
++  have gF : F u k d g = g := by rw [← hF,StarCompression.star_idem]
++  have hP : P u (r249Base u k) h = Z u := parentProjectsUniformFlowZero u k
++  have gP : P u (r249Base u k) g = Z u := parentProjectsUniformGapZero u k d hkd
++  constructor
++  · apply omegaHaarCompletion_pair_ext u
++    intro X
++    unfold StarCompression.turn
++    rw [hF,omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_difference,
++      omegaHaarCompletion_reminimize_scale,gP,hP,omegaHaarCompletion_scale_zeroVector,
++      (omegaHaarCompletion_difference_zero_iff u _ _).mpr rfl]
++    simp only [omegaHaarCompletion_pair_zero_right,mul_zero,zero_add,
++      omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right]
++    rw [neg_add,neg_neg,add_comm]
++  · apply omegaHaarCompletion_pair_ext u
++    intro X
++    unfold StarCompression.turn
++    rw [gF,omegaHaarCompletion_pair_reflection_right,omegaHaarCompletion_reminimize_difference,
++      omegaHaarCompletion_reminimize_scale,gP,omegaHaarCompletion_scale_zeroVector,
++      (omegaHaarCompletion_difference_zero_iff u _ _).mpr rfl]
++    simp only [omegaHaarCompletion_pair_zero_right,mul_zero,zero_add,
++      omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++      omegaRealTwo_mul_eq_add,add_assoc,add_neg_cancel,add_zero]
++
++local notation "nx" => TreeN.succ
++private def seven : TreeN := nx (nx (nx (nx (nx (nx TreeN.one)))))
++set_option maxRecDepth 8192 in
++set_option maxHeartbeats 2000000 in
++theorem adjacentQuarter : (omegaRealTwo * omegaRealTwo) * TreeR.ofQ (adjacentWeight TreeN.one seven) = 𝟙 := by
++  change (((𝟙 : TreeR QStar) + 𝟙) * (𝟙 + 𝟙)) * TreeR.ofQ (adjacentWeight TreeN.one seven) = 𝟙
++  simp only [← TreeR.ofQ_one,← TreeR.ofQ_add,← TreeR.ofQ_mul]
++  apply congrArg TreeR.ofQ
++  exact @of_decide_eq_true _ (LocalStar.decEqK _ _) rfl
++end LocalStar.Rootless.AdjacentOrbitPlane
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitRational.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitRational.lean
+new file mode 100644
+index 00000000..e17127ef
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitRational.lean
+@@ -0,0 +1,79 @@
++import Phase3_0260.CL241AdjacentThreeSixWitness
++
++open CSR CRing TField TOField TreeR
++namespace LocalStar.Rootless.AdjacentOrbitRational
++open AdjacentNarrowSplit AdjacentChildPreparation AdjacentPreparedState AdjacentThreeSixWitness
++
++local notation "o" => TreeN.zero
++local notation "nx" => TreeN.succ
++local notation "b" => (𝟙 + 𝟙 : QStar)
++local notation "q" => (omegaNoteArity (nx TreeN.one))
++local notation "m" => (omegaNoteArity (nx widthNine))
++
++private theorem bne : b ≠ 𝟘 :=
++  TField.natCast_succ_ne_zero (K := QStar) (nx o)
++
++private theorem qne : q ≠ 𝟘 := omegaNoteArity_ne_zero _
++
++set_option maxRecDepth 8192 in
++private theorem mSquare : m = q * q :=
++  @of_decide_eq_true _ (LocalStar.decEqK _ _) rfl
++
++private theorem qMinus : q + -𝟙 = b := by
++  change (𝟙 + b) + -𝟙 = b
++  rw [add_comm (𝟙 : QStar) b,add_assoc,add_neg_cancel,add_zero]
++
++private theorem bMinus : b + -𝟙 = (𝟙 : QStar) := by
++  rw [add_assoc,add_neg_cancel,add_zero]
++
++theorem initialWeightBinary :
++    initialWeight o bfirst bfirst = inv b + -(𝟙 : QStar) := by
++  unfold initialWeight
++  change r249Amplitude o bfirst bfirst.idx * omegaSectorLevelDrop (nx o) o 𝟙 = _
++  rw [r249_amp_selected,one_mul,omegaSectorLevelDrop_decay,one_mul,
++    omegaNoteDecay_succ,omegaNoteDecay_zero]
++  change inv b * 𝟙 + -𝟙 = inv b + -𝟙
++  rw [mul_one]
++
++def prepQ : QStar :=
++  b * (𝟙 + -inv (r249P o)) * initialWeight o bfirst bfirst * inv (omegaNoteArity (nx o))
++
++private theorem bInvComplement : (𝟙 : QStar) + -inv b = inv b := by
++  apply mul_left_cancel' bne
++  rw [left_distrib,mul_one,mul_neg,LocalStar.mul_inv_self bne,bMinus]
++
++theorem prepQValue : prepQ = -(inv b * inv b) := by
++  unfold prepQ
++  rw [initialWeightBinary]
++  change b * (𝟙 + -inv b) * (inv b + -𝟙) * inv b = _
++  rw [bInvComplement,LocalStar.mul_inv_self bne,one_mul,← LocalStar.neg_sub_eq,
++    bInvComplement,neg_mul]
++
++theorem orbitDifferenceFactor : -(prepQ * (rate * b)) = inv q := by
++  rw [prepQValue,neg_mul,neg_neg]
++  have hr : rate = b * inv q := by
++    change inv q + inv q = (𝟙 + 𝟙) * inv q
++    rw [right_distrib,one_mul]
++  rw [hr,mul_comm (b * inv q) b,← mul_assoc,← mul_assoc,
++    mul_assoc (inv b),LocalStar.inv_mul_self bne,mul_one,LocalStar.inv_mul_self bne,one_mul]
++
++private theorem inverseDifference :
++    inv q + -inv m = b * (inv q * inv q) := by
++  rw [mSquare,inv_mul_distrib qne qne]
++  have h : inv q = q * (inv q * inv q) := by
++    rw [← mul_assoc,LocalStar.mul_inv_self qne,one_mul]
++  calc
++    inv q + -(inv q * inv q) = q * (inv q * inv q) + -(inv q * inv q) :=
++      congrArg (fun z => z + -(inv q * inv q)) h
++    _ = (q + -𝟙) * (inv q * inv q) := by rw [right_distrib,neg_mul,one_mul]
++    _ = _ := by rw [qMinus]
++
++def freshValue : QStar := b * inv (q * (q * q))
++
++theorem freshArithmetic :
++    -(prepQ * (rate * b)) * (inv q + -inv m) = freshValue := by
++  rw [orbitDifferenceFactor,inverseDifference,mul_left_comm]
++  unfold freshValue
++  rw [inv_mul_distrib qne (mul_ne_zero' qne qne),inv_mul_distrib qne qne]
++
++end LocalStar.Rootless.AdjacentOrbitRational
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitReadout.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitReadout.lean
+new file mode 100644
+index 00000000..d837dc58
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitReadout.lean
+@@ -0,0 +1,117 @@
++import Phase3_0260.CL241AdjacentOrbitRational
++import Phase3_0260.CL241AdjacentOrbitCoordinates
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitReadout
++open Energy AdjacentBalancedSpan AdjacentNarrowSplit AdjacentChildPreparation AdjacentPreparedState
++open AdjacentThreeSixWitness AdjacentOrbitCoordinates AdjacentOrbitRational
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "o" => TreeN.zero
++local notation "one" => TreeN.one
++local notation "nx" => TreeN.succ
++local notation "branch" => omegaStep o
++local notation "C" => r164EdgeCoord
++local notation "T" => p3ckFlowTail
++
++def newlyReachedEdge (v : N) : OmegaOrientedEdge o := (branch v mthird.idx,o)
++
++private theorem freshOffBinaryCut (v : N) (n : TreeN) :
++    ¬ InL (newlyReachedEdge v) (omegaSectorEdgeCut o v (r248Arity o) n) := by
++  intro h
++  obtain ⟨w,j,_,he⟩ := omegaSectorEdgeCut_member o v (r248Arity o) n _ h
++  have hp := congrArg (fun e => omegaModeRelativeWord v e.1) he
++  change omegaModeRelativeWord v (omegaDescend o v [mthird.idx]) =
++    omegaModeRelativeWord v (omegaDescend o v (ArityEmbedding.wordOmega w)) at hp
++  rw [omegaModeRelativeWord_descend,omegaModeRelativeWord_descend] at hp
++  have hh : InL mthird.idx (mapL ArityEmbedding.letterOmega w) := by
++    change InL mthird.idx (ArityEmbedding.wordOmega w)
++    rw [← hp]
++    exact Or.inl rfl
++  obtain ⟨a,_,ha⟩ := inL_mapL_inv hh
++  change mthird.idx = a.idx at ha
++  have hlt : TreeN.PathLT mthird.idx (r248Arity o) := by rw [ha]; exact a.lt
++  exact TreeN.lt_irrefl _ hlt
++
++theorem preparedFreshZero (u : N) (m : TreeN) :
++    let v := branch u bfirst.idx
++    C v (preparedChild u o m bfirst) (newlyReachedEdge v) = 𝟘 := by
++  let v := branch u bfirst.idx
++  let f := newlyReachedEdge v
++  have hc : OmegaInCone o v f.1 := ⟨[mthird.idx],rfl⟩
++  have hz : C u (T u v o) f = 𝟘 := p3ck_tail_off_cut u v o f (freshOffBinaryCut v)
++  change C v (preparedChild u o m bfirst) f = 𝟘
++  unfold preparedChild
++  rw [rebasePreservesEdgeCoordinate,preparedStateChildConeCoordinate u o m bfirst f hc,hz,mul_zero]
++
++theorem freshGap (v : N) :
++    C v (mixedGap v one widthNine (fun _ => 𝟙)) (newlyReachedEdge v) =
++      TreeR.ofQ (inv (omegaNoteArity (nx one)) + -inv (omegaNoteArity (nx widthNine))) := by
++  let w := branch v mthird.idx
++  let f := newlyReachedEdge v
++  have hc : OmegaInCone o w f.1 := ⟨[],rfl⟩
++  rw [mixedGapChildCone v one widthNine _ mthird f hc,TreeR.ofQ_one,one_mul]
++  let head : Child (r248Arity widthNine) := ⟨o,TreeN.zero_lt_succ _⟩
++  have hn := p3ck_tail_selected v w one [] mfirst
++  have hw := p3ck_tail_selected v w widthNine [] head
++  change C v (T v w one) f = TreeR.ofQ (omegaGeometricVariationProfile (nx one) o) at hn
++  change C v (T v w widthNine) f = TreeR.ofQ (omegaGeometricVariationProfile (nx widthNine) o) at hw
++  change C v (T v w one) f + -C v (T v w widthNine) f = _
++  rw [hn,hw,omegaGeometricVariationProfile_zero,omegaGeometricVariationProfile_zero,
++    ← TreeR.ofQ_neg,← TreeR.ofQ_add]
++
++theorem actualRowReadThree (u : N) (m j : TreeN) :
++    let v := branch u bfirst.idx
++    let x := preparedChild u o m bfirst
++    C v (turnThree v one widthNine x) (v,j) = C v x (v,j) := by
++  let v := branch u bfirst.idx
++  let x := preparedChild u o m bfirst
++  let f : OmegaOrientedEdge o := (v,j)
++  let g := mixedGap v one widthNine (fun _ => 𝟙)
++  let c := coneCoefficient o bfirst * TreeR.ofQ (inv (omegaNoteArity (nx o)))
++  have hh := congrArg (fun y => C v y f) (preparedOrbitThreeSix u m).1
++  unfold r164EdgeCoord at hh
++  rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_scale_left] at hh
++  change C v (turnThree v one widthNine x) f + -C v x f =
++    -(c * (TreeR.ofQ rate * omegaRealTwo)) * C v g f at hh
++  rw [mixedGapFirstRowZero,mul_zero] at hh
++  exact eq_of_add_neg_eq_zero hh
++
++theorem freshReadPositive : (𝟘 : TreeR QStar) < TreeR.ofQ freshValue := by
++  have ha : (𝟘 : QStar) < omegaNoteArity (nx one) := natCast_pos (TreeN.zero_lt_succ _)
++  have ht : (𝟘 : QStar) < 𝟙 + 𝟙 := natCast_pos (n := nx (nx o)) (TreeN.zero_lt_succ _)
++  have hh : (𝟘 : QStar) < freshValue := mul_pos ht (inv_pos (mul_pos ha (mul_pos ha ha)))
++  rw [← TreeR.ofQ_zero (K := QStar)]
++  exact TreeR.ofQ_lt_ofQ hh
++
++theorem actualFreshReadZeroThreeSix (u : N) (m : TreeN) :
++    let v := branch u bfirst.idx
++    let x := preparedChild u o m bfirst
++    let f := newlyReachedEdge v
++    C v x f = 𝟘 ∧ C v (turnThree v one widthNine x) f = TreeR.ofQ freshValue ∧
++      C v (turnThree v one widthNine (turnThree v one widthNine x)) f = 𝟘 := by
++  let v := branch u bfirst.idx
++  let x := preparedChild u o m bfirst
++  let f := newlyReachedEdge v
++  let g := mixedGap v one widthNine (fun _ => 𝟙)
++  let c := coneCoefficient o bfirst * TreeR.ofQ (inv (omegaNoteArity (nx o)))
++  have hzero : C v x f = 𝟘 := preparedFreshZero u m
++  have h := preparedOrbitThreeSix u m
++  refine ⟨hzero,?_,(congrArg (fun y => C v y f) h.2).trans hzero⟩
++  have hh := congrArg (fun y => C v y f) h.1
++  unfold r164EdgeCoord at hh
++  rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_scale_left] at hh
++  change C v (turnThree v one widthNine x) f + -C v x f =
++    -(c * (TreeR.ofQ rate * omegaRealTwo)) * C v g f at hh
++  rw [hzero,neg_zero,add_zero,freshGap] at hh
++  have hc : c = TreeR.ofQ prepQ := by
++    unfold c coneCoefficient omegaRealTwo prepQ
++    rw [← TreeR.ofQ_one (K := QStar),← TreeR.ofQ_add]
++    simp only [← TreeR.ofQ_mul]
++  have htwo : omegaRealTwo = TreeR.ofQ ((𝟙 + 𝟙) : QStar) := by
++    rw [TreeR.ofQ_add,TreeR.ofQ_one]
++    rfl
++  rw [hc,htwo,← TreeR.ofQ_mul,← TreeR.ofQ_mul,← TreeR.ofQ_neg,← TreeR.ofQ_mul,freshArithmetic] at hh
++  exact hh
++
++end LocalStar.Rootless.AdjacentOrbitReadout
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitReturns.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitReturns.lean
+new file mode 100644
+index 00000000..db258446
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitReturns.lean
+@@ -0,0 +1,128 @@
++import Phase3_0260.CL241AdjacentChildPreparation
++import Phase3_0220.CL218NativeCompoundFrame
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitReturns
++open Energy SComplex AdjacentBalancedSpan AdjacentOrbitPlane
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "AddV" => omegaHaarCompletion_add
++local notation "T" => StarCompression.turn
++
++private theorem differenceAsAdd (u : N) (X Y : H u) :
++    D u X Y = AddV u X (S u (-𝟙) Y) := by
++  apply omegaHaarCompletion_pair_ext u
++  intro V
++  rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++    omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++
++private theorem turnDifference (u : N) (k d : TreeN) (X Y : H u) :
++    T u k d (D u X Y) = D u (T u k d X) (T u k d Y) := by
++  rw [differenceAsAdd,NativeCompoundFrame.turn_add,NativeCompoundFrame.turn_scale,← differenceAsAdd]
++
++private theorem turnZero (u : N) (k d : TreeN) : T u k d (Z u) = Z u := by
++  apply AdjacentConeSupport.turnFixesComplementOfCone
++  intro f _
++  unfold r164EdgeCoord
++  exact omegaHaarCompletion_pair_zero_left u _
++
++theorem balancedPlaneTripleReturn (u : N) (k d : TreeN) (a : (J k) → QStar)
++    (hkd : TreeN.PathLE k d)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d)))
++    (ha : FinSum.sumC (r248Arity k) a = 𝟘)
++    (hq : (omegaRealTwo * omegaRealTwo) * TreeR.ofQ (adjacentWeight k d) = 𝟙) :
++    let h := branchFlow u k a
++    T u k d (T u k d (T u k d h)) = h := by
++  let h := branchFlow u k a
++  let g := mixedGap u k d a
++  let r := omegaRealTwo * TreeR.ofQ (adjacentWeight k d)
++  let W := T u k d
++  change W (W (W h)) = h
++  have hh : W h = D u (Z u) (S u omegaRealTwo g) := by
++    have hTurn := (actualTurnsOnPlane u k d a hkd hsub ha).1
++    rw [hq,add_neg_cancel,omegaHaarCompletion_scale_zero] at hTurn
++    exact hTurn
++  have hg : W g = D u (S u r h) g := (actualTurnsOnPlane u k d a hkd hsub ha).2
++  have hr : omegaRealTwo * r = 𝟙 := by
++    unfold r
++    rw [← mul_assoc,hq]
++  dsimp only [W] at hh hg
++  have h₂ : W (W h) = D u (S u omegaRealTwo g) h := by
++    unfold W
++    rw [hh,turnDifference,turnZero,NativeCompoundFrame.turn_scale,hg]
++    apply omegaHaarCompletion_pair_ext u
++    intro X
++    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++      omegaHaarCompletion_pair_scale_right,zero_add,left_distrib,mul_neg,← mul_assoc,hr,one_mul]
++    rw [LocalStar.neg_sub_eq]
++  rw [h₂]
++  unfold W
++  rw [turnDifference,NativeCompoundFrame.turn_scale,hg,hh]
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++    omegaHaarCompletion_pair_scale_right,zero_add,left_distrib,mul_neg,← mul_assoc,hr,one_mul,neg_neg,
++    LocalStar.sub_add_cancel']
++
++theorem uniformFlowDoubleReturn (u : N) (k d : TreeN)
++    (hkd : TreeN.PathLE k d)
++    (hsub : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d))) :
++    let h := branchFlow u k (fun _ => 𝟙)
++    T u k d (T u k d h) = h := by
++  obtain ⟨hh,hg⟩ := actualTurnsOnUniformPart u k d hkd hsub
++  dsimp only at hh hg ⊢
++  rw [hh,turnDifference,hh,NativeCompoundFrame.turn_scale,hg]
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++    omegaHaarCompletion_pair_scale_right,zero_add,mul_neg,neg_neg,LocalStar.sub_add_cancel']
++
++
++theorem turnFixesNarrowDifference (u : N) (k b d : TreeN) (i : J k)
++    (hbk : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ b)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ k)))
++    (hkd : ∀ c, InL c (omegaSelectedChildIndices (TreeN.succ k)) →
++      InL c (omegaSelectedChildIndices (TreeN.succ d))) :
++    let v := omegaStep TreeN.zero u i.idx
++    let x := D u (p3ckFlowTail u v b) (p3ckFlowTail u v k)
++    T u k d x = x := by
++  let v := omegaStep TreeN.zero u i.idx
++  let x := D u (p3ckFlowTail u v b) (p3ckFlowTail u v k)
++  change T u k d x = x
++  have hp : omegaHaarCompletion_reminimize u (r249Base u k) x = x :=
++    MixedChildProjection.parentFixesWithinChildDifference u k b i hbk
++  have hf : StarCompression.star u k d x = x := by
++    apply omegaHaarCompletion_pair_ext u
++    intro Y
++    unfold x
++    rw [← StarCompression.star_pair,omegaHaarCompletion_pair_difference_right,
++      StarCompression.star_pair,StarCompression.star_pair]
++    have hb : StarCompression.star u k d (p3ckFlowTail u v b) =
++        D u (p3ckFlowTail u v b) (p3ckFlowTail u v d) :=
++      MixedChildProjection.childSumTail u k b d i (fun c h => hkd c (hbk c h))
++    have hk : StarCompression.star u k d (p3ckFlowTail u v k) =
++        D u (p3ckFlowTail u v k) (p3ckFlowTail u v d) :=
++      MixedChildProjection.childSumTail u k k d i hkd
++    rw [hb,hk]
++    simp only [omegaHaarCompletion_pair_difference_right, neg_add, neg_neg]
++    rw [add_add_add_comm,neg_add_cancel,add_zero]
++  have hm : D u (S u omegaRealTwo x) x = x := by
++    apply omegaHaarCompletion_pair_ext u
++    intro Y
++    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_scale_right,
++      omegaRealTwo_mul_eq_add,add_assoc,add_neg_cancel,add_zero]
++  unfold StarCompression.turn
++  rw [hf,hm]
++  apply omegaHaarCompletion_pair_ext u
++  intro Y
++  rw [omegaHaarCompletion_pair_reflection_right,hp,omegaRealTwo_mul_eq_add,add_assoc,add_neg_cancel,add_zero]
++
++end LocalStar.Rootless.AdjacentOrbitReturns
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitRow.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitRow.lean
+new file mode 100644
+index 00000000..7ad8f4c0
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitRow.lean
+@@ -0,0 +1,47 @@
++import Phase3_0260.CL241AdjacentOrbitCoordinates
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentOrbitRow
++open Energy SComplex AdjacentBalancedSpan
++
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++local notation "J" k => Child (r248Arity k)
++local notation "C" => r164EdgeCoord
++local notation "E" => omegaHaarCompletion_pair
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "branch" => omegaStep o
++
++private theorem unitFlowRow (u : N) (k : TreeN) (i j : J k) :
++    C u (p3ckUnitFlow u (branch u j.idx) k) (u,i.idx) = TreeR.ofQ (pt i j) := by
++  by_cases h : j = i
++  · subst j
++    rw [pt_self,TreeR.ofQ_one]
++    have h := p3ck_unit_flow_incoming u (branch u i.idx) k
++    rwa [omegaParent_step,omegaIncoming_step] at h
++  · have hb := p3ck_tail_off_cone u (branch u j.idx) k (u,i.idx)
++      (omega_not_inCone_child_parent o u j.idx)
++    unfold p3ckFlowTail r164EdgeCoord at hb
++    rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_left] at hb
++    have hc : (u,j.idx) ≠ (u,i.idx) := fun he => h (Child.ext (congrArg Prod.snd he))
++    rw [r163EdgeUnit_pair_distinct u (u,j.idx) (u,i.idx) (Ne.symm hc),neg_zero,add_zero] at hb
++    rw [pt_ne h,TreeR.ofQ_zero]
++    exact hb
++
++theorem branchFlowRow (u : N) (k : TreeN) (a : (J k) → QStar) (i : J k) :
++    C u (branchFlow u k a) (u,i.idx) = TreeR.ofQ (a i) := by
++  unfold branchFlow r164EdgeCoord
++  rw [omegaHaarCompletion_pair_comm u (p3bFiniteLinearSum u _ _ _),p3b_finite_linear_sum_pair]
++  rw [← SComplex.sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ i) (fun _ => TreeR.ofQ (a i))]
++  apply SComplex.sumRL_congr
++  intro j _
++  rw [omegaHaarCompletion_pair_comm u (U u (u,i.idx))]
++  change TreeR.ofQ (a j) * C u (p3ckUnitFlow u (branch u j.idx) k) (u,i.idx) = _
++  rw [unitFlowRow]
++  by_cases h : j = i
++  · subst j
++    rw [pt_self,TreeR.ofQ_one,one_mul,mul_one]
++  · rw [pt_ne h,TreeR.ofQ_zero,mul_zero,zero_mul]
++
++end LocalStar.Rootless.AdjacentOrbitRow
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentOrbitSeparation.lean b/PHASE_III/Phase3_0260/CL241AdjacentOrbitSeparation.lean
+new file mode 100644
+index 00000000..52dcf33c
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentOrbitSeparation.lean
+@@ -0,0 +1,26 @@
++import Phase3_0260.CL241AdjacentOrbitReadout
++
++open CSR CRing TreeR
++namespace LocalStar.Rootless.AdjacentOrbitSeparation
++open Energy AdjacentNarrowSplit AdjacentChildPreparation AdjacentThreeSixWitness AdjacentOrbitReadout
++
++theorem preparedThreeReturnsRowNotState (u : OmegaNode TreeN.zero) (m : TreeN) :
++    let v := omegaStep TreeN.zero u bfirst.idx
++    let x := preparedChild u TreeN.zero m bfirst
++    let y := turnThree v TreeN.one widthNine x
++    (∀ i, r164EdgeCoord v y (v,i) = r164EdgeCoord v x (v,i)) ∧ y ≠ x ∧
++      turnThree v TreeN.one widthNine y = x := by
++  let v := omegaStep TreeN.zero u bfirst.idx
++  let x := preparedChild u TreeN.zero m bfirst
++  let y := turnThree v TreeN.one widthNine x
++  refine ⟨actualRowReadThree u m,?_,(preparedOrbitThreeSix u m).2⟩
++  intro he
++  have ht := actualFreshReadZeroThreeSix u m
++  have hr := congrArg (fun z => r164EdgeCoord v z (newlyReachedEdge v)) he
++  change r164EdgeCoord v y (newlyReachedEdge v) = r164EdgeCoord v x (newlyReachedEdge v) at hr
++  have h0 : r164EdgeCoord v x (newlyReachedEdge v) = 𝟘 := ht.1
++  have h1 : r164EdgeCoord v y (newlyReachedEdge v) = TreeR.ofQ AdjacentOrbitRational.freshValue := ht.2.1
++  rw [h0,h1] at hr
++  exact TreeR.lt_irrefl _ (hr ▸ freshReadPositive)
++
++end LocalStar.Rootless.AdjacentOrbitSeparation
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentPreparedState.lean b/PHASE_III/Phase3_0260/CL241AdjacentPreparedState.lean
+new file mode 100644
+index 00000000..bba64cb7
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentPreparedState.lean
+@@ -0,0 +1,114 @@
++import Phase3_0260.CL241AdjacentOrbitPlane
++import Phase3_0220.CL218StarOverlap
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentPreparedState
++open Energy SComplex AdjacentBalancedSpan MixedChildProjection RootBlockFlowSpan
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "AddV" => omegaHaarCompletion_add
++local notation "U" => r163EdgeUnit
++local notation "F" => StarCompression.star
++local notation "branch" => omegaStep TreeN.zero
++
++def initialWeight (k : TreeN) (i j : J k) : QStar :=
++  omegaFiniteSectorAmplitudeExtend k (fun l => r249Amplitude k i l.idx) j.idx *
++    omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙
++
++theorem preparedStateInNativeFlows (u : N) (k d : TreeN) (i : J k) :
++    StarCompression.turn u k d (U u (u,i.idx)) =
++      AddV u (U u (u,i.idx))
++        (S u (omegaRealTwo * TreeR.ofQ (𝟙 + -inv (r249P k)))
++          (branchFlow u k (initialWeight k i))) := by
++  let e := U u (u,i.idx)
++  let v := r249Eval u k [] i
++  have he : F u k d e = Z u := childSumEnteringEdgeZero u k d i.idx
++  have hp := StarOverlap.edge_projection u k i
++  change P u (r249Base u k) e =
++    S u (-TreeR.ofQ (𝟙 + -inv (r249P k))) v at hp
++  have hv : v = branchFlow u k (initialWeight k i) := by
++    unfold v r249Eval branchFlow initialWeight
++    exact rootBlockFlowSpan u k _ (r249_amp_balanced k i)
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  change E u X (StarCompression.turn u k d e) =
++    E u X (AddV u e (S u (omegaRealTwo * TreeR.ofQ (𝟙 + -inv (r249P k)))
++      (branchFlow u k (initialWeight k i))))
++  unfold StarCompression.turn
++  rw [he,omegaHaarCompletion_scale_zeroVector,omegaHaarCompletion_pair_reflection_right,
++    omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_zero,hp,← hv]
++  simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,
++    zero_add,omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_add_right,
++    neg_mul,neg_neg,mul_assoc]
++  rw [add_comm]
++
++
++local notation "C" => r164EdgeCoord
++local notation "T" => p3ckFlowTail
++
++private theorem unitCoordinateOffChildCone (u : N) (k : TreeN) (i j : J k)
++    (f : OmegaOrientedEdge TreeN.zero) (hf : OmegaInCone TreeN.zero (branch u i.idx) f.1) :
++    C u (U u (u,j.idx)) f = 𝟘 := by
++  apply r163EdgeUnit_pair_distinct
++  intro he
++  have hh : f.1 = u := congrArg Prod.fst he
++  rw [hh] at hf
++  exact omega_not_inCone_child_parent TreeN.zero u i.idx hf
++
++private theorem childFlowCoordinate (u : N) (k : TreeN) (i j : J k)
++    (f : OmegaOrientedEdge TreeN.zero) (hf : OmegaInCone TreeN.zero (branch u i.idx) f.1) :
++    C u (p3ckUnitFlow u (branch u j.idx) k) f =
++      TreeR.ofQ (pt i j) * C u (T u (branch u i.idx) k) f := by
++  have hh : C u (T u (branch u j.idx) k) f = C u (p3ckUnitFlow u (branch u j.idx) k) f := by
++    unfold p3ckFlowTail r164EdgeCoord
++    rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_left]
++    change _ + -C u (U u (u,j.idx)) f = _
++    rw [unitCoordinateOffChildCone u k i j f hf,neg_zero,add_zero]
++  rw [← hh]
++  by_cases h : j = i
++  · subst j
++    rw [pt_self,TreeR.ofQ_one,one_mul]
++  · have hn : ¬ OmegaInCone TreeN.zero (branch u j.idx) f.1 := by
++      intro hj
++      apply p3ck_equal_depth_cones_disjoint u k ([j] : R248Word k) [i] rfl _ f.1 hj hf
++      intro he
++      cases he
++      exact h rfl
++    rw [p3ck_tail_off_cone u (branch u j.idx) k f hn,pt_ne h,TreeR.ofQ_zero,zero_mul]
++
++theorem preparedStateChildConeCoordinate (u : N) (k d : TreeN) (i : J k)
++    (f : OmegaOrientedEdge TreeN.zero) (hf : OmegaInCone TreeN.zero (branch u i.idx) f.1) :
++    C u (StarCompression.turn u k d (U u (u,i.idx))) f =
++      (omegaRealTwo * TreeR.ofQ (𝟙 + -inv (r249P k)) * TreeR.ofQ (initialWeight k i i)) *
++        C u (T u (branch u i.idx) k) f := by
++  rw [preparedStateInNativeFlows]
++  have hsum : C u (branchFlow u k (initialWeight k i)) f =
++      TreeR.ofQ (initialWeight k i i) * C u (T u (branch u i.idx) k) f := by
++    unfold branchFlow r164EdgeCoord
++    rw [omegaHaarCompletion_pair_comm u (p3bFiniteLinearSum u _ _ _),p3b_finite_linear_sum_pair]
++    rw [← SComplex.sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ i)
++      (fun _ => TreeR.ofQ (initialWeight k i i) * E u (T u (branch u i.idx) k) (U u f))]
++    apply SComplex.sumRL_congr
++    intro j _
++    rw [omegaHaarCompletion_pair_comm u (U u f)]
++    change TreeR.ofQ (initialWeight k i j) * C u (p3ckUnitFlow u (branch u j.idx) k) f = _
++    rw [childFlowCoordinate u k i j f hf]
++    by_cases h : j = i
++    · subst j
++      rw [pt_self,TreeR.ofQ_one,one_mul,one_mul]
++      rfl
++    · rw [pt_ne h,TreeR.ofQ_zero,zero_mul,zero_mul,mul_zero]
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left]
++  change C u (U u (u,i.idx)) f + _ * C u (branchFlow u k (initialWeight k i)) f = _
++  rw [unitCoordinateOffChildCone u k i i f hf,zero_add,hsum]
++  simp only [mul_assoc, r164EdgeCoord]
++
++end LocalStar.Rootless.AdjacentPreparedState
+diff --git a/PHASE_III/Phase3_0260/CL241AdjacentThreeSixWitness.lean b/PHASE_III/Phase3_0260/CL241AdjacentThreeSixWitness.lean
+new file mode 100644
+index 00000000..d118a7d3
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241AdjacentThreeSixWitness.lean
+@@ -0,0 +1,144 @@
++import Phase3_0260.CL241AdjacentNarrowSplit
++import Phase3_0260.CL241AdjacentChildPreparation
++import Phase3_0260.CL241AdjacentOrbitReturns
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.AdjacentThreeSixWitness
++open Energy SComplex PolyId AdjacentBalancedSpan AdjacentOrbitPlane AdjacentOrbitReturns AdjacentNarrowSplit AdjacentChildPreparation
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "A" => omegaHaarCompletion_add
++local notation "W" => StarCompression.turn
++local notation "o" => TreeN.zero
++local notation "one" => TreeN.one
++local notation "nx" => TreeN.succ
++def widthNine : TreeN := nx (nx (nx (nx (nx (nx one)))))
++def turnThree (u : N) (k d : TreeN) (x : H u) : H u := W u k d (W u k d (W u k d x))
++
++private theorem threeAdd (u : N) (k d : TreeN) (x y : H u) :
++    turnThree u k d (A u x y) = A u (turnThree u k d x) (turnThree u k d y) := by
++  unfold turnThree
++  simp only [NativeCompoundFrame.turn_add]
++
++private theorem threeScale (u : N) (k d : TreeN) (r : TreeR QStar) (x : H u) :
++    turnThree u k d (S u r x) = S u r (turnThree u k d x) := by
++  unfold turnThree
++  simp only [NativeCompoundFrame.turn_scale]
++
++private theorem threeFixed (u : N) (k d : TreeN) (x : H u) (h : W u k d x = x) :
++    turnThree u k d x = x := by unfold turnThree; rw [h,h,h]
++
++private theorem middleSubset (c : TreeN)
++    (h : InL c (omegaSelectedChildIndices (nx one))) :
++    InL c (omegaSelectedChildIndices (nx widthNine)) :=
++  omegaSelectedChildIndices_step_subset _ c (omegaSelectedChildIndices_step_subset _ c
++    (omegaSelectedChildIndices_step_subset _ c (omegaSelectedChildIndices_step_subset _ c
++      (omegaSelectedChildIndices_step_subset _ c (omegaSelectedChildIndices_step_subset _ c h)))))
++
++private theorem widthLe : TreeN.PathLE one widthNine := by decide +kernel
++
++private theorem fixedGap (u : N) : W u one widthNine (narrowGap u) = narrowGap u := by
++  unfold narrowGap
++  rw [NativeCompoundFrame.turn_add]
++  let b (i : TreeN) := D u (p3ckFlowTail u (omegaStep o u i) o) (p3ckFlowTail u (omegaStep o u i) one)
++  have h0 : W u one widthNine (b o) = b o :=
++    turnFixesNarrowDifference u one o widthNine mfirst
++      (omegaSelectedChildIndices_step_subset _) middleSubset
++  have h1 : W u one widthNine (b one) = b one :=
++    turnFixesNarrowDifference u one o widthNine msecond
++      (omegaSelectedChildIndices_step_subset _) middleSubset
++  change A u (W u one widthNine (b o)) (W u one widthNine (b one)) = A u (b o) (b one)
++  rw [h0,h1]
++
++private theorem tripleContrast (u : N) :
++    turnThree u one widthNine (branchFlow u one contrast) = branchFlow u one contrast :=
++  balancedPlaneTripleReturn u one widthNine contrast widthLe middleSubset contrastBalanced adjacentQuarter
++
++private theorem doubleUniform (u : N) :
++    W u one widthNine (W u one widthNine (branchFlow u one (fun _ => 𝟙))) = branchFlow u one (fun _ => 𝟙) :=
++  uniformFlowDoubleReturn u one widthNine widthLe middleSubset
++
++local notation "pc" => PE.var o
++local notation "pb" => PE.var one
++local notation "pr" => PE.var (nx one)
++local notation "ph" => PE.var (nx (nx one))
++local notation "ptt" => PE.var (nx (nx (nx one)))
++local notation "pg" => PE.var (nx (nx (nx (nx one))))
++local notation "pa" => PE.var (nx (nx (nx (nx (nx one)))))
++local notation "pz" => PE.var (nx (nx (nx (nx (nx (nx one))))))
++
++private theorem shiftCertificate : polyCheck
++    (pc * (pb + (pr * (ph + -(ptt * pg)) + pa)) + pz +
++      -(pc * (pb + (pr * ph + pa)) + pz))
++    (-(pc * (pr * ptt)) * pg) = true := by decide +kernel
++
++theorem preparedOrbitThreeSix (u : N) (m : TreeN) :
++    let v := omegaStep o u bfirst.idx
++    let x := preparedChild u o m bfirst
++    let g := mixedGap v one widthNine (fun _ => 𝟙)
++    let c := coneCoefficient o bfirst * TreeR.ofQ (inv (omegaNoteArity (nx o)))
++    D v (turnThree v one widthNine x) x = S v (-(c * (TreeR.ofQ rate * omegaRealTwo))) g ∧
++    turnThree v one widthNine (turnThree v one widthNine x) = x := by
++  let v := omegaStep o u bfirst.idx
++  let x := preparedChild u o m bfirst
++  let y := preparedConePart u o bfirst
++  let z := D v x y
++  let g := mixedGap v one widthNine (fun _ => 𝟙)
++  let h := branchFlow v one (fun _ => 𝟙)
++  let c := coneCoefficient o bfirst * TreeR.ofQ (inv (omegaNoteArity (nx o)))
++  let b := narrowGap v
++  let a := branchFlow v one contrast
++  let F := turnThree v one widthNine
++  change D v (F x) x = S v (-(c * (TreeR.ofQ rate * omegaRealTwo))) g ∧ F (F x) = x
++  obtain ⟨hx,hz⟩ := preparedChildSplitFixedResidual u o m one widthNine bfirst
++  change x = A v y z at hx
++  change W v one widthNine z = z at hz
++  have he : x = A v (S v c (A v b (A v (S v (TreeR.ofQ rate) h) a))) z := by
++    rw [hx]
++    unfold y preparedConePart
++    dsimp only
++    rw [binaryTailInTernaryPlane,omegaHaarCompletion_scale_mul]
++  have hb : F b = b := threeFixed v one widthNine b (fixedGap v)
++  have ha : F a = a := tripleContrast v
++  have hzz : F z = z := threeFixed v one widthNine z hz
++  have hu : F h = D v h (S v omegaRealTwo g) := by
++    unfold F turnThree h
++    rw [doubleUniform]
++    exact (actualTurnsOnUniformPart v one widthNine widthLe middleSubset).1
++  have hu₂ : F (F h) = h := by
++    unfold F turnThree h
++    rw [doubleUniform,doubleUniform,doubleUniform]
++  have hx₃ : F x = A v (S v c (A v b (A v (S v (TreeR.ofQ rate) (F h)) a))) z := by
++    change turnThree v one widthNine x = _
++    rw [he,threeAdd,threeScale,threeAdd,threeAdd,threeScale]
++    change A v (S v c (A v (F b) (A v (S v (TreeR.ofQ rate) (F h)) (F a)))) (F z) = _
++    rw [hb,ha,hzz]
++  constructor
++  · have hh := congrArg (fun w => D v (F x) w) he
++    refine hh.trans ?_
++    rw [hx₃,hu]
++    apply omegaHaarCompletion_pair_ext v
++    intro X
++    simp only [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++      omegaHaarCompletion_pair_scale_right,neg_mul]
++    let vb := E v X b
++    let vh := E v X h
++    let vg := E v X g
++    let va := E v X a
++    let vz := E v X z
++    change c * (vb + (TreeR.ofQ rate * (vh + -(omegaRealTwo * vg)) + va)) + vz +
++      -(c * (vb + (TreeR.ofQ rate * vh + va)) + vz) =
++        -(c * (TreeR.ofQ rate * omegaRealTwo) * vg)
++    rw [← neg_mul (c * (TreeR.ofQ rate * omegaRealTwo)) vg]
++    exact polyCheck_sound (ρ := lookup [c,vb,TreeR.ofQ rate,vh,omegaRealTwo,vg,va,vz]) shiftCertificate
++  · rw [hx₃]
++    unfold F
++    rw [threeAdd,threeScale,threeAdd,threeAdd,threeScale]
++    change A v (S v c (A v (F b) (A v (S v (TreeR.ofQ rate) (F (F h))) (F a)))) (F z) = x
++    rw [hb,hu₂,ha,hzz,← he]
++
++end LocalStar.Rootless.AdjacentThreeSixWitness
+diff --git a/PHASE_III/Phase3_0260/CL241EdgeTransfer.lean b/PHASE_III/Phase3_0260/CL241EdgeTransfer.lean
+new file mode 100644
+index 00000000..8deed81c
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241EdgeTransfer.lean
+@@ -0,0 +1,164 @@
++import Phase3_0231.CL229OtherRoot
++import Phase3_0220.CL218StarOverlap
++
++open CSR CRing TField TOField TreeR ListOps
++namespace LocalStar.Rootless.EdgeTransfer
++open StarCompression StarResonance OtherRoot Energy FTree Ground
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "U" => r163EdgeUnit
++local notation "t" => omegaRealTwo
++local notation "Y" => omegaSelectedWordNode o
++local notation "V" => r249Eval
++local notation "J" n => Child (r248Arity n)
++
++def rho (n : TreeN) : QStar := 𝟙 + -inv (r249P n)
++
++def tailWeight (n h : TreeN) : QStar := rho n * (rho n * omegaNoteDecay (s n) h)
++
++theorem weight_pos (n h : TreeN) : 𝟘 < tailWeight n h := by
++    have hq : (𝟙 : QStar) < r249P n := by
++      rw [← TOField.natCast_one]
++      exact TOField.natCast_lt (TreeN.lt_succ_of_le (TreeN.succ_le_of_lt (TreeN.zero_lt_succ n)))
++    have hd := TOField.inv_lt_inv TOField.zero_lt_one hq
++    rw [TOField.inv_one] at hd
++    have hr : 𝟘 < rho n := by
++      have ha := TOField.add_lt_add_left (-inv (r249P n)) hd
++      rw [neg_add_cancel,add_comm] at ha
++      exact ha
++    have hp : 𝟘 < omegaNoteDecay (s n) h := by
++      induction h with
++      | nil => exact TOField.zero_lt_one
++      | cons a h ih =>
++        exact TOField.mul_pos (TOField.inv_pos (omegaNoteArity_positive (s n))) ih
++    exact TOField.mul_pos hr (TOField.mul_pos hr hp)
++
++theorem potential (u : N) (n : TreeN) (i : J n) (w : R248Word n) :
++    (omegaHaarNamedEnergyCompletion_pinned u (V u n [] i)).potential (Y u (appL w [i])) =
++      ofQ (𝟙 + -omegaNoteDecay (s n) (Word.depth (appL w [i]))) := by
++    change (omegaHaarNamedEnergyCompletion_pinned u
++      (r228Block u ⟨u,n⟩ [] (r249Amplitude n i))).potential _ = _
++    rw [r248_root_pinned n u _ _ (r249_amp_balanced n i)]
++    have hh := r248_mode_path n u (r249Amplitude n i) i w []
++    change r248Mode n u (r249Amplitude n i) (Y u (appL w [i])) =
++      r249Amplitude n i i.idx * (𝟙 + -omegaNoteDecay (s n) (Word.depth (appL w [i]) + o)) at hh
++    rw [TreeN.add_zero,r249_amp_selected,one_mul] at hh
++    rw [hh]
++
++theorem profile (u : N) (n : TreeN) (i j : J n) (w : R248Word n) :
++    B u (V u n [] i) (U u (Y u (appL w [i]),j.idx)) =
++      -ofQ (rho n * omegaNoteDecay (s n) (Word.depth (appL w [i]))) := by
++    rw [r163EdgeUnit_pair]
++    unfold omegaRealEdgeDrop
++    change _ + -(omegaHaarNamedEnergyCompletion_pinned u
++      (V u n [] i)).potential (Y u (appL (j::w) [i])) = _
++    rw [potential,potential,← ofQ_neg,← ofQ_add,neg_add,neg_neg,add_add_add_comm,
++        add_neg_cancel,zero_add,← ofQ_neg]
++    let z := omegaNoteDecay (s n) (Word.depth (appL w [i]))
++    change ofQ (-z + inv (r249P n) * z) = ofQ (-((𝟙 + -inv (r249P n)) * z))
++    rw [right_distrib,one_mul,neg_mul,neg_add,neg_neg]
++
++theorem column (u : N) (n m : TreeN) (i : J n) (x : H u) :
++    B u (turn u n m (U u (u,i.idx))) x =
++      t * -B u x (omegaHaarCompletion_reminimize u (r249Base u n) (U u (u,i.idx))) +
++      B u (U u (u,i.idx)) x := by
++    rw [omegaHaarCompletion_pair_comm u _ x]
++    change B u x (omegaHaarCompletion_reflection u (r249Base u n)
++      (childMirror u n m (U u (u,i.idx)))) = _
++    rw [omegaHaarCompletion_pair_reflection_right,← omegaHaarCompletion_reminimize_selfAdjoint,
++      child_read,RootLayer.star_root,omegaHaarCompletion_pair_zero_right,mul_zero,zero_add,
++      omegaHaarCompletion_reminimize_selfAdjoint,child_read,RootLayer.star_root,
++      omegaHaarCompletion_pair_zero_right,mul_zero,zero_add,neg_neg,
++      omegaHaarCompletion_pair_comm u x (U u _)]
++
++theorem row (u : N) (n m : TreeN) (i : J n) (x : H u) :
++    B u (turn u n m (U u (u,i.idx))) x =
++      t * (ofQ (rho n) * B u (V u n [] i) x) + B u (U u (u,i.idx)) x := by
++    rw [column,StarOverlap.edge_projection,omegaHaarCompletion_pair_scale_right,
++      neg_mul,neg_neg,omegaHaarCompletion_pair_comm u x (V u n [] i)]
++    rfl
++
++theorem sibling (p u : N) (n m : TreeN) (i j : J n) (hj : j ≠ i) :
++    B p (move p u n m (U p (u,i.idx))) (U p (u,j.idx)) =
++      let z := rho n * inv (r249P n)
++      ofQ (z+z) := by
++    have hh : j.idx ≠ i.idx := fun h => hj (Child.ext h)
++    have ne : (u,j.idx) ≠ (u,i.idx) := fun h => hh (congrArg Prod.snd h)
++    unfold move
++    rw [RootLayer.rebase_unit,← RootLayer.rebase_unit u p (u,j.idx),
++      r73_haarPair_rebase,column,r163EdgeUnit_pair_distinct _ _ _ ne,add_zero]
++    have hr := r183RootProjectorEntry u u n j i
++    rw [pt_ne hh,zero_add,mul_neg,ofQ_neg] at hr
++    rw [hr,neg_neg,omegaRealTwo_mul_eq_add,← ofQ_add]
++    rfl
++
++theorem distinct (u : N) (n : TreeN) (i j : J n) (w : R248Word n) :
++    (Y u (appL w [i]),j.idx) ≠ (u,i.idx) := by
++    intro he
++    have h : Y u (appL w [i]) = u := congrArg Prod.fst he
++    have hc := (omegaSelectedCone_iff_suffix o u [i] (appL w [i])).mpr ⟨w,rfl⟩
++    rw [h] at hc
++    exact omega_not_inCone_child_parent o u i.idx hc
++
++theorem descendant (p u : N) (n m : TreeN) (i j : J n) (w : R248Word n) :
++    B p (move p u n m (U p (u,i.idx))) (U p (Y u (appL w [i]),j.idx)) =
++      let z := tailWeight n (Word.depth (appL w [i]))
++      ofQ (-(z+z)) := by
++    have ne := distinct u n i j w
++    unfold move
++    rw [RootLayer.rebase_unit,← RootLayer.rebase_unit u p (Y u (appL w [i]),j.idx),
++      r73_haarPair_rebase,row,profile,r163EdgeUnit_pair_distinct _ _ _ ne,
++      add_zero,mul_neg,← ofQ_mul,omegaRealTwo_mul_eq_add,← neg_add,← ofQ_add,← ofQ_neg]
++    rfl
++
++theorem strict (p u : N) (n m : TreeN) (i j : J n) (w : R248Word n) :
++    B p (move p u n m (U p (u,i.idx))) (U p (Y u (appL w [i]),j.idx)) < 𝟘 := by
++    rw [descendant]
++    have h := weight_pos n (Word.depth (appL w [i]))
++    have h' := TreeR.ofQ_lt_ofQ (TOField.neg_lt_neg
++      (TOField.lt_trans h (TOField.lt_add_of_pos_right h)))
++    rw [neg_zero,ofQ_zero] at h'
++    exact h'
++
++theorem adjacent (p u : N) (n m : TreeN) (i j : J n) :
++    B p (move p u n m (U p (u,i.idx))) (U p (omegaStep o u i.idx,j.idx)) =
++      let z := rho n * (rho n * inv (r249P n))
++      ofQ (-(z+z)) := by
++    have h := descendant p u n m i j []
++    unfold tailWeight at h
++    change _ = ofQ (-((rho n * (rho n * (inv (r249P n)*𝟙))) +
++      (rho n * (rho n * (inv (r249P n)*𝟙))))) at h
++    rw [mul_one] at h
++    exact h
++
++theorem target_gain (p u : N) (n m : TreeN) (i j : J n) (w : R248Word n) :
++    let f := U p (Y u (appL w [i]),j.idx)
++    let e := U p (u,i.idx)
++    let a := B p (move p u n m e) f
++    B p e f = 𝟘 ∧ 𝟘 < a*a := by
++    have ne := distinct u n i j w
++    refine ⟨r163EdgeUnit_pair_distinct p _ _ ne,?_⟩
++    rw [descendant,ofQ_neg,neg_mul_neg]
++    have h := weight_pos n (Word.depth (appL w [i]))
++    have h' := TreeR.ofQ_lt_ofQ (TOField.lt_trans h (TOField.lt_add_of_pos_right h))
++    rw [ofQ_zero] at h'
++    exact TreeR.mul_pos h' h'
++
++theorem every_depth (p u : N) (n m h : TreeN) (i j : J n) :
++    ∃ w : R248Word n, Word.depth (appL w [i]) = s h ∧
++      B p (move p u n m (U p (u,i.idx))) (U p (Y u (appL w [i]),j.idx)) < 𝟘 := by
++    have hx : ∃ w : R248Word n, Word.depth (appL w [i]) = s h := by
++      induction h with
++      | nil => exact ⟨[],rfl⟩
++      | cons a h ih =>
++        cases a
++        obtain ⟨w,hw⟩ := ih
++        exact ⟨j::w,congrArg TreeN.succ hw⟩
++    obtain ⟨w,hxw⟩ := hx
++    exact ⟨w,hxw,strict p u n m i j w⟩
++
++end LocalStar.Rootless.EdgeTransfer
+diff --git a/PHASE_III/Phase3_0260/CL241MixedChildProjection.lean b/PHASE_III/Phase3_0260/CL241MixedChildProjection.lean
+new file mode 100644
+index 00000000..291e2f9e
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241MixedChildProjection.lean
+@@ -0,0 +1,111 @@
++import Phase3_0260.CL241MixedRadialGram
++import Phase3_0087.FrontierFlow
++import Phase3_0148.GenesisEdgePreparation
++import Phase3_0120.BranchAccess
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.MixedChildProjection
++open Energy MixedRadialGram SComplex PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" p => OmegaHaarNamedEnergyCompletion p
++local notation "E" => omegaHaarCompletion_pair
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "T" => p3ckFlowTail
++private abbrev branch (u : N) (c : TreeN) := omegaStep TreeN.zero u c
++private abbrev anchor (u : N) (c b : TreeN) := OmegaHaarAnchorIndex.mk (branch u c) b
++local notation "J" k => Child (r248Arity k)
++local notation "A" k => omegaSelectedChildIndices (TreeN.succ k)
++
++theorem siblingTailPair (p u : N) (b d i j : TreeN) (hne : i ≠ j) :
++    E p (T p (branch u i) b) (T p (branch u j) d) = 𝟘 := by
++  apply p3ck_disjoint_coordinate_pair p _ _ (u,i)
++  intro f
++  cases p3gp_sibling_disjoint u b d i j hne f with
++  | inl hi => exact Or.inl (p3ck_tail_off_cut p _ b f hi)
++  | inr hj => exact Or.inr (p3ck_tail_off_cut p _ d f hj)
++
++theorem otherChildProjectsTailToZero (p u : N) (b d i j : TreeN) (hne : i ≠ j) :
++    P p (anchor u j d) (T p (branch u i) b) = Z p := by
++  apply omegaHaarCompletion_pair_ext p
++  intro X
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right]
++  apply p3ck_disjoint_coordinate_pair p _ _ (u,i)
++  intro f
++  cases p3gp_sibling_disjoint u b d i j hne f with
++  | inl hi => exact Or.inr (p3ck_tail_off_cut p _ b f hi)
++  | inr hj =>
++    apply Or.inl
++    rw [r164EdgeCoord_drop]
++    exact omegaHaarCompletion_reminimize_omittedEdge_zero p _ X f hj
++
++theorem childSumTail (u : N) (k b d : TreeN) (i : J k)
++    (hsub : ∀ c, InL c (A b) → InL c (A d)) :
++    p3bFiniteLinearSum u (Child.enum (r248Arity k))
++        (fun j => P u (r249Deep u k d [j]) (T u (branch u i.idx) b)) (fun _ => 𝟙) =
++      D u (T u (branch u i.idx) b) (T u (branch u i.idx) d) := by
++  let Y := D u (T u (branch u i.idx) b) (T u (branch u i.idx) d)
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [p3b_finite_linear_sum_pair]
++  change sumRL (Child.enum (r248Arity k))
++    (fun j => (𝟙 : TreeR QStar) * E u X (P u (r249Deep u k d [j]) (T u (branch u i.idx) b))) = E u X Y
++  rw [← sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ i) (fun _ => E u X Y)]
++  apply sumRL_congr
++  intro j _
++  rw [one_mul]
++  by_cases h : i = j
++  · subst j
++    rw [pt_self,ofQ_one,one_mul]
++    change E u X (P u (anchor u i.idx d) (T u (branch u i.idx) b)) = E u X Y
++    rw [largerProjectionOfTail u (branch u i.idx) b d hsub]
++  · have hh : i.idx ≠ j.idx := fun he => h (Child.ext he)
++    change E u X (P u (anchor u j.idx d) (T u (branch u i.idx) b)) = _
++    rw [otherChildProjectsTailToZero u u b d i.idx j.idx hh,omegaHaarCompletion_pair_zero_right,
++      pt_ne (fun he => h he.symm),ofQ_zero,zero_mul]
++
++
++theorem parentFixesWithinChildDifference (u : N) (k b : TreeN) (i : J k)
++    (hsub : ∀ c, InL c (A b) → InL c (A k)) :
++    P u (r249Base u k) (D u (T u (branch u i.idx) b) (T u (branch u i.idx) k)) =
++      D u (T u (branch u i.idx) b) (T u (branch u i.idx) k) := by
++  let X := D u (T u (branch u i.idx) b) (T u (branch u i.idx) k)
++  have hc : P u (anchor u i.idx k) X = X := mixedTailFixedByLarger u (branch u i.idx) b k hsub
++  have hn : OmegaHaarAnchorLE (anchor u i.idx k) (r249Base u k) :=
++    ⟨TreeN.le_refl _,OmegaSelectedWordReach.next u OmegaSelectedWordReach.origin i⟩
++  change P u (r249Base u k) X = X
++  calc
++    P u (r249Base u k) X = P u (r249Base u k) (P u (anchor u i.idx k) X) := congrArg (P u (r249Base u k)) hc.symm
++    _ = P u (anchor u i.idx k) X := omegaHaarCompletion_reminimize_nested_up u _ _ hn X
++    _ = X := hc
++
++
++theorem childSumEnteringEdgeZero (u : N) (k d c : TreeN) :
++    p3bFiniteLinearSum u (Child.enum (r248Arity k))
++        (fun j => P u (r249Deep u k d [j]) (r163EdgeUnit u (u,c))) (fun _ => 𝟙) = Z u := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [p3b_finite_linear_sum_pair,omegaHaarCompletion_pair_zero_right]
++  apply sumRL_eq_zero
++  intro j _
++  have hz : P u (r249Deep u k d [j]) (r163EdgeUnit u (u,c)) = Z u := by
++    apply p3dr_omitted_edge_unit
++    intro n hn
++    exact omega_not_inCone_child_parent TreeN.zero u j.idx (r227_cut_parent_in_cone _ _ n _ hn)
++  rw [hz,omegaHaarCompletion_pair_zero_right,mul_zero]
++
++
++theorem childOfParentImageOfWideTailZero (u : N) (k d : TreeN) (i j : J k)
++    (hkd : TreeN.PathLE k d) :
++    P u (r249Deep u k k [j]) (P u (r249Base u k) (T u (branch u i.idx) d)) = Z u := by
++  have hn : OmegaHaarAnchorLE (r249Deep u k k [j]) (r249Base u k) :=
++    ⟨TreeN.le_refl _,OmegaSelectedWordReach.next u OmegaSelectedWordReach.origin j⟩
++  rw [omegaHaarCompletion_reminimize_nested_down u _ _ hn]
++  by_cases h : i = j
++  · subst j
++    exact smallerProjectionOfTail u (branch u i.idx) k d hkd
++  · exact otherChildProjectsTailToZero u u d k i.idx j.idx (fun he => h (Child.ext he))
++
++end LocalStar.Rootless.MixedChildProjection
+diff --git a/PHASE_III/Phase3_0260/CL241MixedRadialGram.lean b/PHASE_III/Phase3_0260/CL241MixedRadialGram.lean
+new file mode 100644
+index 00000000..a57399c9
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241MixedRadialGram.lean
+@@ -0,0 +1,242 @@
++import Phase3_0079.SectorOverlap
++import Phase3_0087.RadialFlowTail
++import Rootless_Global.G520HaarNestedSectorTransfer
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.MixedRadialGram
++open Energy
++
++section
++variable (p root : OmegaNode TreeN.zero) (b : TreeN)
++local notation "H" => OmegaHaarNamedEnergyCompletion p
++local notation "E" => omegaHaarCompletion_pair p
++local notation "D" => omegaHaarCompletion_difference p
++local notation "S" => omegaHaarCompletion_scale p
++local notation "coord" => r164EdgeCoord p
++local notation "e" => (omegaParent TreeN.zero root,omegaIncoming TreeN.zero root)
++local notation "I" => r163EdgeUnit p e
++local notation "C" => S (-𝟙) I
++local notation "A" => omegaSelectedChildIndices (TreeN.succ b)
++local notation "B" n => omegaSelectedChildIndices (TreeN.succ n)
++local notation "L" n => p3bzRadialLimit p root n
++local notation "R" => D C (L b)
++local notation "K" n => ((𝟙 : QStar) + -inv (omegaNoteArity (TreeN.succ n)))
++local notation "W" n => p3ckUnitFlow p root n
++local notation "T" n => p3ckFlowTail p root n
++
++private theorem mixedCutCoordZero (u : OmegaNode TreeN.zero) (d : TreeN) (hu : OmegaInCone TreeN.zero root u) :
++    coord C (u,d) = 𝟘 := by
++  have hn : (u,d) ≠ e := by
++    intro h
++    have he : u = omegaParent TreeN.zero root := congrArg Prod.fst h
++    rw [he] at hu
++    have ho := omega_not_inCone_child_parent TreeN.zero (omegaParent TreeN.zero root) (omegaIncoming TreeN.zero root)
++    rw [omegaStep_parent] at ho
++    exact ho hu
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_scale_left,r163EdgeUnit_pair_distinct p e _ hn,mul_zero]
++
++private theorem mixedResidualSide (v : OmegaNode TreeN.zero) (hv : OmegaSelectedDescendant root A v)
++    (c : TreeN) (hc : ¬ InL c A) (u : OmegaNode TreeN.zero) (d : TreeN)
++    (hu : (u = v ∧ d = c) ∨ OmegaInCone TreeN.zero (omegaStep TreeN.zero v c) u) : coord R (u,d) = 𝟘 := by
++  have hvcone := omegaSelectedDescendant_inCone root A v hv
++  have hucone : OmegaInCone TreeN.zero root u := by
++    cases hu with
++    | inl he => rw [he.1]; exact hvcone
++    | inr he => exact omegaConfluentCone_trans root _ u (omega_inCone_step TreeN.zero root v c hvcone) he
++  have hL := p3cc_sector_side_coordinate p root A (L b) (p3cc_radial_in_sector p root b) v hv c hc u d hu
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_difference_left]
++  change coord C (u,d) + -coord (L b) (u,d) = 𝟘
++  rw [mixedCutCoordZero p root u d hucone,hL,neg_zero,add_zero]
++
++theorem mixedResidualNormal (d : TreeN)
++    (hsub : ∀ c, InL c A → InL c (B d)) (v : OmegaNode TreeN.zero)
++    (hv : OmegaSelectedDescendant root (B d) v) : E R (p3boMarkedNormal p v (B d)) = 𝟘 := by
++  have hcone := omegaSelectedDescendant_inCone root (B d) v hv
++  cases omegaSelectedDescendant_or_sideCone root A v hcone with
++  | inl ha =>
++    have hz := p3cb_radial_residual_selected_normal p root b v ha
++    rw [p3bx_marked_pair_formula] at hz ⊢
++    have hsum : SComplex.sumRL (omegaMarkedStarEdges v A) (coord R) =
++        SComplex.sumRL (omegaMarkedStarEdges v (B d)) (coord R) := by
++      unfold omegaMarkedStarEdges
++      rw [SComplex.sumRL_mapL,SComplex.sumRL_mapL]
++      apply SComplex.sumRL_sub_carrier (omegaSelectedChildIndices_nodup (TreeN.succ b))
++        (omegaSelectedChildIndices_nodup (TreeN.succ d)) hsub
++      intro d _ hd
++      exact mixedResidualSide p root b v ha d hd v d (Or.inl ⟨rfl,rfl⟩)
++    rw [← hsum]
++    exact hz
++  | inr hs =>
++    obtain ⟨w,hw,c,hc,hside⟩ := hs
++    rw [p3bx_marked_pair_formula]
++    have hi : coord R (omegaParent TreeN.zero v,omegaIncoming TreeN.zero v) = 𝟘 := by
++      obtain ⟨path,hpath⟩ := hside
++      rw [← hpath]
++      cases path with
++      | nil =>
++        change coord R (omegaParent TreeN.zero (omegaStep TreeN.zero w c),omegaIncoming TreeN.zero (omegaStep TreeN.zero w c)) = 𝟘
++        rw [omegaParent_step,omegaIncoming_step]
++        exact mixedResidualSide p root b w hw c hc w c (Or.inl ⟨rfl,rfl⟩)
++      | cons d path =>
++        change coord R (omegaParent TreeN.zero (omegaStep TreeN.zero (omegaDescend TreeN.zero (omegaStep TreeN.zero w c) path) d),
++          omegaIncoming TreeN.zero (omegaStep TreeN.zero (omegaDescend TreeN.zero (omegaStep TreeN.zero w c) path) d)) = 𝟘
++        rw [omegaParent_step,omegaIncoming_step]
++        exact mixedResidualSide p root b w hw c hc _ d (Or.inr ⟨path,rfl⟩)
++    have ho : SComplex.sumRL (omegaMarkedStarEdges v (B d)) (coord R) = 𝟘 := by
++      apply SComplex.sumRL_eq_zero
++      intro f hf
++      obtain ⟨d,_,he⟩ := inL_mapL_inv hf
++      rw [he]
++      exact mixedResidualSide p root b w hw c hc v d (Or.inr hside)
++    rw [hi,ho,neg_zero,add_zero]
++
++theorem mixedResidualClosed (d : TreeN)
++    (hsub : ∀ c, InL c A → InL c (B d)) (Y : H) (hY : P3ccSectorClosure p root (B d) Y) : E R Y = 𝟘 := by
++  obtain ⟨ms,hm,hl⟩ := hY
++  apply p3f_pair_zero_of_strong_limit p _ Y R hl
++  intro n
++  unfold p3cbMovesVector
++  rw [p3b_finite_linear_sum_pair]
++  apply SComplex.sumRL_eq_zero
++  intro m hi
++  rw [(hm n m hi).2,mixedResidualNormal p root b d hsub m.vertex (hm n m hi).1,mul_zero]
++
++theorem mixedUnitFlow (d : TreeN) (hsub : ∀ c, InL c A → InL c (B d)) :
++    E (W b) (W d) = ofQ (inv (K d)) := by
++  have h₀ : E (W b) (L d) = 𝟘 := by
++    unfold p3ckUnitFlow
++    rw [omegaHaarCompletion_pair_scale_left,
++      mixedResidualClosed p root b d hsub (L d) (p3cc_radial_in_sector p root d),mul_zero]
++  have h₁ : E (W b) I = 𝟙 := p3ck_unit_flow_incoming p root b
++  change E (W b) (S (ofQ (-inv (K d))) (D C (L d))) = _
++  rw [omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_difference_right,
++    omegaHaarCompletion_pair_scale_right,h₀,h₁,neg_zero,add_zero,mul_one,ofQ_neg,neg_mul_neg,mul_one]
++
++theorem mixedTail (d : TreeN) (hsub : ∀ c, InL c A → InL c (B d)) :
++    E (T b) (T d) = ofQ (inv (K d) + -𝟙) := by
++  have h₀ : E (W b) I = 𝟙 := p3ck_unit_flow_incoming p root b
++  have h₁ : E I (W d) = 𝟙 :=
++    (omegaHaarCompletion_pair_comm p I (W d)).trans (p3ck_unit_flow_incoming p root d)
++  unfold p3ckFlowTail
++  rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_difference_right p (W b) (W d) I,
++    omegaHaarCompletion_pair_difference_right p I (W d) I,
++    mixedUnitFlow p root b d hsub,h₀,h₁,r163EdgeUnit_pair_self,add_neg_cancel,neg_zero,add_zero,
++    ofQ_add,ofQ_neg,ofQ_one]
++
++
++private theorem tailScalar (d : TreeN) :
++    inv (K d) + -𝟙 = inv (omegaNoteArity (TreeN.succ d) + -𝟙) := by
++  let q := omegaNoteArity (TreeN.succ d)
++  let t := q + -𝟙
++  have hq : q ≠ 𝟘 := omegaNoteArity_ne_zero _
++  have ht : t ≠ 𝟘 := by
++    change ((𝟙 : QStar) + natCast (TreeN.succ d)) + -𝟙 ≠ 𝟘
++    rw [add_comm (𝟙 : QStar),add_assoc,add_neg_cancel,add_zero]
++    exact TField.natCast_succ_ne_zero d
++  have hkt : (K d) * q = t := by
++    change ((𝟙 : QStar) + -inv q) * q = q + -𝟙
++    rw [right_distrib,one_mul,neg_mul,LocalStar.inv_mul_self hq]
++  have hkm : (K d) * (q * inv t) = 𝟙 := by
++    rw [← mul_assoc,hkt,LocalStar.mul_inv_self ht]
++  have h := LocalStar.eq_inv_mul_of_mul_eq (omegaNoteArity_branching_den_ne_zero d) hkm
++  rw [mul_one] at h
++  have hq' : q = t + 𝟙 := by
++    dsimp only [t]
++    rw [add_assoc,neg_add_cancel,add_zero]
++  rw [← h]
++  rw [congrArg (fun z : QStar => z * inv t + -𝟙) hq']
++  rw [right_distrib,LocalStar.mul_inv_self ht,one_mul,add_comm (𝟙 : QStar),add_assoc,add_neg_cancel,add_zero]
++
++theorem orderedTailGram (d : TreeN) (hbd : TreeN.PathLE b d) :
++    E (T b) (T d) = ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)) := by
++  have hsub : ∀ c, InL c A → InL c (B d) := by
++    intro c hc
++    exact (omegaSelectedChildIndices_mem_iff _ _).mpr
++      (TreeN.lt_of_lt_of_le ((omegaSelectedChildIndices_mem_iff _ _).mp hc)
++        (TreeN.PathLE.succ_le UnitChild.only UnitChild.only
++          (TreeN.PathLE.succ_le UnitChild.only UnitChild.only hbd)))
++  rw [mixedTail p root b d hsub,tailScalar]
++
++
++theorem mixedTailFixedByLarger (d : TreeN) (hsub : ∀ c, InL c A → InL c (B d)) :
++    omegaHaarCompletion_reminimize p (OmegaHaarAnchorIndex.mk root d) (D (T b) (T d)) =
++      D (T b) (T d) := by
++  have he : D (T b) (T d) = D (W b) (W d) := by
++    apply omegaHaarCompletion_pair_ext p
++    intro Z
++    unfold p3ckFlowTail
++    rw [omegaHaarCompletion_pair_difference_right,
++      omegaHaarCompletion_pair_difference_right p Z (W b) I,
++      omegaHaarCompletion_pair_difference_right p Z (W d) I,
++      omegaHaarCompletion_pair_difference_right p Z (W b) (W d),
++      CRing.sub_sub_sub_cancel]
++  rw [he]
++  apply p3cg_zero_incoming_annihilator_fixed
++  · intro f hf
++    have hs : ¬ P3cgSectorEdge root b f := by
++      intro h
++      apply hf
++      cases h with
++      | inl hi => exact Or.inl hi
++      | inr hc =>
++        obtain ⟨n,hn⟩ := hc
++        obtain ⟨w,c,_,rfl⟩ := omegaSectorEdgeCut_member TreeN.zero root _ n f hn
++        apply Or.inr
++        exact p3cg_selected_outgoing_cut root d _ _
++          (omegaSelectedDescendant_mono_labels root _ _ hsub _
++            (omegaRegularSectorNode_selected root (TreeN.succ b) w))
++          (hsub c.idx (inL_mapL Child.idx (Child.mem_enum _ c)))
++    unfold r164EdgeCoord
++    rw [omegaHaarCompletion_pair_difference_left]
++    change coord (W b) f + -coord (W d) f = 𝟘
++    rw [p3ck_unit_flow_supported p root b f hs,p3ck_unit_flow_supported p root d f hf,neg_zero,add_zero]
++  · intro v hv
++    rw [omegaHaarCompletion_pair_difference_left]
++    have ha := p3ck_unit_flow_annihilator p root d v hv
++    change E (W b) (p3boMarkedNormal p v (B d)) +
++      -E (W d) (p3boMarkedNormal p v (B d)) = 𝟘
++    rw [ha]
++    unfold p3ckUnitFlow
++    rw [omegaHaarCompletion_pair_scale_left,mixedResidualNormal p root b d hsub v hv,mul_zero,neg_zero,add_zero]
++  · unfold r164EdgeCoord
++    rw [omegaHaarCompletion_pair_difference_left]
++    change coord (W b) e + -coord (W d) e = 𝟘
++    rw [p3ck_unit_flow_incoming p root b,p3ck_unit_flow_incoming p root d,add_neg_cancel]
++
++
++local notation "P" n => omegaHaarCompletion_reminimize p (OmegaHaarAnchorIndex.mk root n)
++local notation "O" => omegaHaarCompletion_zero p
++
++theorem ownProjectionTailZero : (P b) (T b) = O := by
++  have hi : (P b) I = O := by
++    apply omegaHaarCompletion_pair_ext p
++    intro Z
++    rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right]
++    change coord ((P b) Z) e = 𝟘
++    rw [r164EdgeCoord_drop]
++    exact omegaHaarCompletion_reminimize_omittedEdge_zero p _ Z e
++      (fun n => p3ce_incoming_not_in_cut root b n)
++  unfold p3ckFlowTail p3ckUnitFlow
++  rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
++    p3cg_residual_kernel,omegaHaarCompletion_scale_zeroVector,hi]
++  exact (omegaHaarCompletion_difference_zero_iff p O O).mpr rfl
++
++theorem largerProjectionOfTail (d : TreeN) (hsub : ∀ c, InL c A → InL c (B d)) :
++    (P d) (T b) = D (T b) (T d) := by
++  have h := mixedTailFixedByLarger p root b d hsub
++  rw [omegaHaarCompletion_reminimize_difference,ownProjectionTailZero] at h
++  apply omegaHaarCompletion_pair_ext p
++  intro Z
++  rw [← h,omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_zero_right,neg_zero,add_zero]
++
++theorem smallerProjectionOfTail (d : TreeN) (hbd : TreeN.PathLE b d) :
++    (P b) (T d) = O := by
++  have h : OmegaHaarAnchorLE (OmegaHaarAnchorIndex.mk root b) (OmegaHaarAnchorIndex.mk root d) :=
++    ⟨hbd,OmegaSelectedWordReach.origin⟩
++  rw [← omegaHaarCompletion_reminimize_nested_down p _ _ h (T d),
++    ownProjectionTailZero,omegaHaarCompletion_reminimize_zero]
++
++end
++end LocalStar.Rootless.MixedRadialGram
+diff --git a/PHASE_III/Phase3_0260/CL241ParentRootReduction.lean b/PHASE_III/Phase3_0260/CL241ParentRootReduction.lean
+new file mode 100644
+index 00000000..1b043870
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241ParentRootReduction.lean
+@@ -0,0 +1,190 @@
++import Phase3_0260.CL241MixedChildProjection
++import Phase3_0134.RootShell
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.ParentRootReduction
++open Energy SComplex MixedChildProjection MixedRadialGram PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "E" => omegaHaarCompletion_pair
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++local notation "S" => omegaHaarCompletion_scale
++local notation "U" => r163EdgeUnit
++local notation "T" => p3ckFlowTail
++local notation "J" k => Child (r248Arity k)
++local notation "coord" => r164EdgeCoord
++
++theorem projectedUniformRowZero (u : N) (k : TreeN) :
++    P u (r249Base u k)
++      (p3bFiniteLinearSum u (Child.enum (r248Arity k)) (fun i => U u (u,i.idx)) (fun _ => 𝟙)) = Z u := by
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right,p3b_finite_linear_sum_pair]
++  let Y := P u (r249Base u k) X
++  let e := (omegaParent TreeN.zero u,omegaIncoming TreeN.zero u)
++  have hi : coord u Y e = 𝟘 := by
++    rw [r164EdgeCoord_drop]
++    exact omegaHaarCompletion_reminimize_omittedEdge_zero u _ X e (fun n => p3ce_incoming_not_in_cut u k n)
++  have h := p3cf_reminimize_kirchhoff u (r249Base u k) X u
++  unfold omegaRealSelectedNodeKirchhoff r241SectorInput at h
++  rw [omegaPinnedRealRebase_edgeDrop,← r164EdgeCoord_drop,hi] at h
++  rw [omegaSelectedChildIndices,SComplex.sumRL_mapL] at h
++  rw [h]
++  apply sumRL_congr
++  intro j _
++  rw [omegaPinnedRealRebase_edgeDrop,← r164EdgeCoord_drop,one_mul]
++  rfl
++
++theorem parentImageFromRootPair (u : N) (k d : TreeN) (i : J k)
++    (hkd : TreeN.PathLE k d) (c : TreeR QStar)
++    (hroot : ∀ (A : TreeN → QStar), FinSum.sumC (r248Arity k) (fun j => A j.idx) = 𝟘 →
++      E u (T u (omegaStep TreeN.zero u i.idx) d) (r249Block u k [] A) =
++        c * E u (U u (u,i.idx)) (r249Block u k [] A)) :
++    P u (r249Base u k) (T u (omegaStep TreeN.zero u i.idx) d) =
++      S u c (P u (r249Base u k) (U u (u,i.idx))) := by
++  let Q := r249Base u k
++  let F := T u (omegaStep TreeN.zero u i.idx) d
++  let R := U u (u,i.idx)
++  let Y := D u (P u Q F) (S u c (P u Q R))
++  apply (omegaHaarCompletion_difference_zero_iff u _ _).mp
++  change Y = Z u
++  apply p3dot_root_shell_separating u k Y
++  · unfold Y
++    rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
++      omegaHaarCompletion_reminimize_idem,omegaHaarCompletion_reminimize_idem]
++  · intro j
++    have h : OmegaHaarAnchorLE (r249Deep u k k [j]) Q :=
++      ⟨TreeN.le_refl _,OmegaSelectedWordReach.next u OmegaSelectedWordReach.origin j⟩
++    have hrow : P u (r249Deep u k k [j]) R = Z u := by
++      unfold R
++      apply p3dr_omitted_edge_unit
++      intro n hn
++      exact omega_not_inCone_child_parent TreeN.zero u j.idx (r227_cut_parent_in_cone _ _ n _ hn)
++    unfold Y
++    rw [omegaHaarCompletion_reminimize_difference,omegaHaarCompletion_reminimize_scale,
++      childOfParentImageOfWideTailZero u k d i j hkd,
++      omegaHaarCompletion_reminimize_nested_down u _ _ h,hrow,omegaHaarCompletion_scale_zeroVector]
++    exact (omegaHaarCompletion_difference_zero_iff u _ _).mpr rfl
++  · intro A hA
++    unfold Y
++    rw [omegaHaarCompletion_pair_difference_left,omegaHaarCompletion_pair_scale_left,
++      omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_reminimize_selfAdjoint,
++      r228_block_fixed, hroot A hA,add_neg_cancel]
++
++
++theorem wideTailPairsWithBranchFlow (u : N) (k d i j : TreeN) (hkd : TreeN.PathLE k d) :
++    E u (T u (omegaStep TreeN.zero u i) d) (p3ckUnitFlow u (omegaStep TreeN.zero u j) k) =
++      TreeR.ofQ (pt j i) * TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)) := by
++  let v := omegaStep TreeN.zero u j
++  let W := p3ckUnitFlow u v k
++  let X := T u (omegaStep TreeN.zero u i) d
++  have hX : E u X (U u (u,j)) = 𝟘 :=
++    p3ck_tail_off_cone u (omegaStep TreeN.zero u i) d (u,j)
++      (omega_not_inCone_child_parent TreeN.zero u i)
++  have hY : E u X (T u v k) = E u X W := by
++    unfold p3ckFlowTail
++    rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_right,hX,neg_zero,add_zero]
++  rw [← hY]
++  by_cases h : i = j
++  · subst j
++    rw [pt_self,ofQ_one,one_mul,omegaHaarCompletion_pair_comm]
++    exact orderedTailGram u (omegaStep TreeN.zero u i) k d hkd
++  · rw [pt_ne h,ofQ_zero,zero_mul]
++    exact siblingTailPair u u d k i j h
++
++
++theorem rowEdgePairsWithBranchFlow (u : N) (k i j : TreeN) :
++    E u (U u (u,i)) (p3ckUnitFlow u (omegaStep TreeN.zero u j) k) =
++      TreeR.ofQ (pt j i) := by
++  let v := omegaStep TreeN.zero u j
++  let W := p3ckUnitFlow u v k
++  have ht : E u (T u v k) (U u (u,i)) = 𝟘 :=
++    p3ck_tail_off_cone u v k (u,i) (omega_not_inCone_child_parent TreeN.zero u j)
++  unfold p3ckFlowTail at ht
++  rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_left] at ht
++  rw [omegaHaarCompletion_pair_comm u (U u (u,i)) W,CRing.eq_of_add_neg_eq_zero ht]
++  by_cases h : i = j
++  · subst j
++    rw [pt_self,TreeR.ofQ_one,r163EdgeUnit_pair_self]
++  · have he : (u,j) ≠ (u,i) := fun hg => h (congrArg Prod.snd hg).symm
++    rw [r163EdgeUnit_pair_distinct u _ _ (fun hh => he hh.symm),pt_ne h,TreeR.ofQ_zero]
++
++theorem wideTailPairsWithFlowSum (u : N) (k d : TreeN) (i : J k)
++    (hkd : TreeN.PathLE k d) (a : (J k) → TreeR QStar) :
++    let X := p3bFiniteLinearSum u (Child.enum (r248Arity k))
++      (fun j => p3ckUnitFlow u (omegaStep TreeN.zero u j.idx) k) a
++    E u (T u (omegaStep TreeN.zero u i.idx) d) X =
++      TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)) * E u (U u (u,i.idx)) X := by
++  dsimp only
++  rw [p3b_finite_linear_sum_pair,p3b_finite_linear_sum_pair,← SComplex.sumRL_mul_left]
++  apply SComplex.sumRL_congr
++  intro j _
++  rw [wideTailPairsWithBranchFlow u k d i.idx j.idx hkd,rowEdgePairsWithBranchFlow]
++  rw [mul_comm (TreeR.ofQ (pt j.idx i.idx)),← mul_assoc, mul_comm (a j), mul_assoc]
++
++
++theorem rootBlockSelectedEdge (u : N) (k : TreeN) (A : TreeN → QStar)
++    (hA : FinSum.sumC (r248Arity k) (fun c => A c.idx) = 𝟘)
++    (w : R248Word k) (j : J k) :
++    coord u (r249Block u k [] A) (omegaSelectedPrimitiveEdge TreeN.zero u w j) =
++      TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun c => A c.idx)
++        (omegaSectorFirst (ArityEmbedding.wordOmega (j::w))) *
++          omegaSectorLevelDrop (TreeN.succ k) (Word.depth w) 𝟙) := by
++  let f := omegaSelectedPrimitiveEdge TreeN.zero u w j
++  let g := omegaShiftedHaarMode (TreeN.succ k) u (omegaFiniteSectorAmplitudeExtend k (fun c => A c.idx))
++  rw [r164EdgeCoord_drop]
++  change omegaRealEdgeDrop (omegaHaarNamedEnergyCompletion_pinned u (r249Block u k [] A)).potential f = _
++  have h (v : N) : (omegaHaarNamedEnergyCompletion_pinned u (r249Block u k [] A)).potential v =
++      TreeR.ofQ (g v) + -TreeR.ofQ (g u) := by
++    unfold r249Block r228Block
++    refine (r228_finite_pinned_at u (r249Base u k) _ _ v).trans ?_
++    unfold r228BlockPot
++    rw [r228_blockLift k u [] A hA]
++    rfl
++  unfold omegaRealEdgeDrop
++  rw [h,h,CRing.add_sub_add_right,← TreeR.ofQ_neg,← TreeR.ofQ_add]
++  apply congrArg TreeR.ofQ
++  change omegaEdgeDrop TreeN.zero g f = _
++  exact omegaShiftedHaarMode_selected_drop (TreeN.succ k) u _ TreeZ.zeroZ TreeN.one (TreeN.succ_ne_zero _) w j
++
++
++theorem parentImageCoefficientOfRootSpan (u : N) (k d : TreeN) (i : J k)
++    (hkd : TreeN.PathLE k d)
++    (hspan : ∀ A : TreeN → QStar, FinSum.sumC (r248Arity k) (fun j => A j.idx) = 𝟘 →
++      ∃ a : (J k) → TreeR QStar, r249Block u k [] A =
++        p3bFiniteLinearSum u (Child.enum (r248Arity k))
++          (fun j => p3ckUnitFlow u (omegaStep TreeN.zero u j.idx) k) a) :
++    P u (r249Base u k) (T u (omegaStep TreeN.zero u i.idx) d) =
++      S u (TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)))
++        (P u (r249Base u k) (U u (u,i.idx))) := by
++  apply parentImageFromRootPair u k d i hkd
++  intro A hA
++  obtain ⟨a,ha⟩ := hspan A hA
++  rw [ha]
++  exact wideTailPairsWithFlowSum u k d i hkd a
++
++
++theorem rootBlockDropRadial (k n : TreeN) :
++    omegaSectorLevelDrop (TreeN.succ k) (TreeN.succ n) 𝟙 =
++      omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙 *
++        omegaGeometricVariationProfile (TreeN.succ k) n := by
++  induction n with
++  | nil =>
++    change omegaSectorLevelDrop (TreeN.succ k) (TreeN.succ TreeN.zero) 𝟙 =
++      omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙 * omegaGeometricVariationProfile (TreeN.succ k) TreeN.zero
++    rw [omegaSectorLevelDrop_succ,omegaGeometricVariationProfile_zero,mul_comm]
++  | cons c n ih =>
++    cases c
++    change omegaSectorLevelDrop (TreeN.succ k) (TreeN.succ (TreeN.succ n)) 𝟙 = _
++    rw [omegaSectorLevelDrop_succ,ih]
++    change inv (omegaNoteArity (TreeN.succ k)) *
++      (omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙 * omegaGeometricVariationProfile (TreeN.succ k) n) =
++      omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙 *
++        omegaGeometricVariationProfile (TreeN.succ k) (TreeN.succ n)
++    rw [omegaGeometricVariationProfile_succ,mul_left_comm]
++
++end LocalStar.Rootless.ParentRootReduction
++
+diff --git a/PHASE_III/Phase3_0260/CL241RootBlockFlowSpan.lean b/PHASE_III/Phase3_0260/CL241RootBlockFlowSpan.lean
+new file mode 100644
+index 00000000..e57f5b56
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241RootBlockFlowSpan.lean
+@@ -0,0 +1,253 @@
++import Phase3_0260.CL241ParentRootReduction
++
++open CSR CRing TField TOField ListOps TreeR
++namespace LocalStar.Rootless.RootBlockFlowSpan
++open Energy SComplex MixedChildProjection MixedRadialGram ParentRootReduction PolyId
++
++local notation "N" => OmegaNode TreeN.zero
++local notation "J" k => Child (r248Arity k)
++local notation "H" u => OmegaHaarNamedEnergyCompletion u
++local notation "coord" => r164EdgeCoord
++local notation "U" => r163EdgeUnit
++local notation "E" => omegaHaarCompletion_pair
++local notation "T" => p3ckFlowTail
++local notation "P" => omegaHaarCompletion_reminimize
++local notation "S" => omegaHaarCompletion_scale
++local notation "node" => omegaSelectedWordNode TreeN.zero
++local notation "edge" => omegaSelectedPrimitiveEdge TreeN.zero
++local notation "branch" => omegaStep TreeN.zero
++local notation "W[" u "," k "," i "]" => p3ckUnitFlow u (branch u (Child.idx i)) k
++
++private theorem branchEdge (u : N) (k : TreeN) (i j : J k) (v : R248Word k) :
++    edge (branch u i.idx) v j = edge u (appL v [i]) j := by
++  unfold omegaSelectedPrimitiveEdge
++  rw [omegaSelectedWordNode_appL]
++  rfl
++
++private theorem supportToRoot (u : N) (k : TreeN) (i : J k) (f : OmegaOrientedEdge TreeN.zero)
++    (h : P3cgSectorEdge (branch u i.idx) k f) :
++    ∃ n, InL f (omegaSectorEdgeCut TreeN.zero u (r248Arity k) n) := by
++  cases h with
++  | inl he =>
++    rw [omegaParent_step,omegaIncoming_step] at he
++    rw [he]
++    exact ⟨TreeN.succ TreeN.zero,omegaSectorEdgeCut_contains TreeN.zero u _ _ [] i (TreeN.lt_succ_self _)⟩
++  | inr h =>
++    obtain ⟨n,hn⟩ := h
++    obtain ⟨v,j,_,he⟩ := omegaSectorEdgeCut_member _ _ _ _ _ hn
++    rw [he,branchEdge]
++    exact ⟨TreeN.succ (Word.depth (appL v [i])),omegaSectorEdgeCut_contains TreeN.zero u _ _ _ j (TreeN.lt_succ_self _)⟩
++
++private theorem deeperEdgeNotRow (u : N) (k : TreeN) (i j l : J k) (w : R248Word k) :
++    edge u (appL w [i]) j ≠ (u,l.idx) := by
++  intro h
++  have hw : appL w [i] = [] :=
++    omegaSelectedWordNode_injective _ u _ [] (congrArg Prod.fst h)
++  have hd := congrArg Word.depth hw
++  rw [WordAlg.depth_appL] at hd
++  change Word.depth w + TreeN.one = TreeN.zero at hd
++  rw [TreeN.add_one] at hd
++  exact TreeN.succ_ne_zero _ hd
++
++private theorem branchRowCoord (u : N) (k : TreeN) (i j : J k) :
++    coord u W[u,k,i] (edge u ([] : R248Word k) j) = TreeR.ofQ (pt j i) := by
++  change coord u W[u,k,i] (u,j.idx) = _
++  rw [show coord u W[u,k,i] (u,j.idx) = E u (U u (u,j.idx)) W[u,k,i] from
++    omegaHaarCompletion_pair_comm u _ _]
++  rw [rowEdgePairsWithBranchFlow]
++  by_cases h : j = i
++  · subst i
++    rw [pt_self,pt_self]
++  · have hh : i.idx ≠ j.idx := fun hi => h (Child.ext hi.symm)
++    rw [pt_ne (Ne.symm h),pt_ne (Ne.symm hh)]
++
++private theorem branchDeepCoord (u : N) (k : TreeN) (i j l : J k) (w : R248Word k) :
++    coord u W[u,k,i] (edge u (appL w [l]) j) =
++      TreeR.ofQ (pt l i) * TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth w)) := by
++  by_cases h : i = l
++  · subst i
++    rw [pt_self,TreeR.ofQ_one,one_mul]
++    have ht := p3ck_tail_selected u (branch u l.idx) k w j
++    rw [branchEdge] at ht
++    unfold p3ckFlowTail r164EdgeCoord at ht
++    rw [omegaParent_step,omegaIncoming_step,omegaHaarCompletion_pair_difference_left,
++      r163EdgeUnit_pair_distinct _ _ _ (deeperEdgeNotRow u k l j l w),neg_zero,add_zero] at ht
++    exact ht
++  · rw [pt_ne h,TreeR.ofQ_zero,zero_mul]
++    apply p3ck_unit_flow_supported
++    intro hs
++    cases hs with
++    | inl he =>
++      rw [omegaParent_step,omegaIncoming_step] at he
++      exact deeperEdgeNotRow u k l j i w he
++    | inr hh =>
++      obtain ⟨n,hn⟩ := hh
++      obtain ⟨v,c,_,he⟩ := omegaSectorEdgeCut_member _ _ _ _ _ hn
++      rw [branchEdge] at he
++      have hw := (omegaSelectedPrimitiveEdge_injective TreeN.zero u _ _ _ _ he).1
++      have hh := congrArg (fun t => omegaSectorFirst (ArityEmbedding.wordOmega t)) hw
++      change omegaSectorFirst (ArityEmbedding.wordOmega (appL w (l::[]))) =
++        omegaSectorFirst (ArityEmbedding.wordOmega (appL v (i::[]))) at hh
++      rw [omegaSectorFirst_wordOmega_suffix,omegaSectorFirst_wordOmega_suffix] at hh
++      exact h (Child.ext hh.symm)
++
++private theorem edgeSumCoord (u : N) (k : TreeN) (a : (J k) → TreeR QStar) (f : OmegaOrientedEdge TreeN.zero) :
++    coord u (p3bFiniteLinearSum u (Child.enum (r248Arity k)) (fun i => W[u,k,i]) a) f =
++      sumRL (Child.enum (r248Arity k)) (fun i => a i * coord u W[u,k,i] f) := by
++  unfold r164EdgeCoord
++  rw [omegaHaarCompletion_pair_comm u (p3bFiniteLinearSum u _ _ _), p3b_finite_linear_sum_pair]
++  apply sumRL_congr
++  intro i _
++  rw [omegaHaarCompletion_pair_comm u (U u f)]
++
++theorem rootBlockFlowSpan (u : N) (k : TreeN) (A : TreeN → QStar)
++    (hA : FinSum.sumC (r248Arity k) (fun j => A j.idx) = 𝟘) :
++    r249Block u k [] A = p3bFiniteLinearSum u (Child.enum (r248Arity k))
++      (fun i => W[u,k,i])
++      (fun i => TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun j => A j.idx) i.idx *
++        omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙)) := by
++  let a := fun i : J k => TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun j => A j.idx) i.idx *
++    omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙)
++  change r249Block u k [] A = p3bFiniteLinearSum u _ _ a
++  apply r164EdgeCoord_ext
++  intro f
++  rw [edgeSumCoord]
++  let n := TreeN.succ (Word.depth (omegaModeRelativeWord u f.1))
++  let C := omegaSectorEdgeCut TreeN.zero u (r248Arity k)
++  cases hf : memB f (C n) with
++  | false =>
++    have hcut : ∀ m, ¬ InL f (C m) := fun m hm =>
++      (memB_false_iff f (C n)).mp hf (p3cf_cut_canonical_bound u k f m hm)
++    have hzero : coord u (r249Block u k [] A) f = 𝟘 := by
++      change coord u (r228Block u (r249Base u k) [] A) f = 𝟘
++      rw [← r228_block_fixed u (r249Base u k) [] A,r164EdgeCoord_drop]
++      exact omegaHaarCompletion_reminimize_omittedEdge_zero u _ _ f hcut
++    rw [hzero]
++    symm
++    apply sumRL_eq_zero
++    intro i _
++    rw [p3ck_unit_flow_supported u (branch u i.idx) k f
++      (fun h => by obtain ⟨m,hm⟩ := supportToRoot u k i f h; exact hcut m hm),mul_zero]
++  | true =>
++    obtain ⟨w,j,_,he⟩ := omegaSectorEdgeCut_member _ _ _ _ _ ((memB_iff f (C n)).mp hf)
++    subst f
++    rw [rootBlockSelectedEdge u k A hA]
++    cases r228_word_empty_or_suffix w with
++    | inl he =>
++      subst w
++      change a j = _
++      rw [← sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ j) (fun _ => a j)]
++      apply sumRL_congr
++      intro i _
++      rw [branchRowCoord,mul_comm (a i)]
++      by_cases hi : j = i
++      · subst i; rfl
++      · rw [pt_ne (Ne.symm hi),TreeR.ofQ_zero,zero_mul,zero_mul]
++    | inr h =>
++      obtain ⟨v,l,he⟩ := h
++      subst w
++      change TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun j => A j.idx)
++        (omegaSectorFirst (ArityEmbedding.wordOmega (appL (j::v) [l]))) *
++        omegaSectorLevelDrop (TreeN.succ k) (Word.depth (appL v [l])) 𝟙) = _
++      rw [omegaSectorFirst_wordOmega_suffix,WordAlg.depth_appL]
++      change TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun j => A j.idx) l.idx *
++        omegaSectorLevelDrop (TreeN.succ k) (Word.depth v + TreeN.one) 𝟙) = _
++      rw [TreeN.add_one,rootBlockDropRadial,← mul_assoc,TreeR.ofQ_mul]
++      change a l * TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth v)) = _
++      rw [← sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ l)
++        (fun _ => a l * TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth v)))]
++      apply sumRL_congr
++      intro i _
++      rw [branchDeepCoord]
++      by_cases hi : l = i
++      · subst i
++        rw [pt_self,TreeR.ofQ_one,one_mul,one_mul]
++      · rw [pt_ne (Ne.symm hi),TreeR.ofQ_zero,zero_mul,zero_mul,mul_zero]
++
++theorem parentProjectsWideTail (u : N) (k d : TreeN) (i : J k) (hkd : TreeN.PathLE k d) :
++    P u (r249Base u k) (T u (branch u i.idx) d) =
++      S u (TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)))
++        (P u (r249Base u k) (U u (u,i.idx))) := by
++  apply parentImageCoefficientOfRootSpan u k d i hkd
++  intro A hA
++  exact ⟨fun i => TreeR.ofQ (omegaFiniteSectorAmplitudeExtend k (fun j => A j.idx) i.idx *
++    omegaSectorLevelDrop (TreeN.succ k) TreeN.zero 𝟙), rootBlockFlowSpan u k A hA⟩
++
++theorem parentPairWideTail (u : N) (k d : TreeN) (i : J k) (hkd : TreeN.PathLE k d) (X : H u) :
++    E u (P u (r249Base u k) X) (T u (branch u i.idx) d) =
++      TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙)) *
++        E u (P u (r249Base u k) X) (U u (u,i.idx)) := by
++  rw [omegaHaarCompletion_reminimize_selfAdjoint, parentProjectsWideTail u k d i hkd,
++    omegaHaarCompletion_pair_scale_right,← omegaHaarCompletion_reminimize_selfAdjoint]
++
++theorem parentProjectsUniformWideTailZero (u : N) (k d : TreeN) (hkd : TreeN.PathLE k d) :
++    P u (r249Base u k) (p3bFiniteLinearSum u (Child.enum (r248Arity k))
++      (fun i => T u (branch u i.idx) d) (fun _ => 𝟙)) = omegaHaarCompletion_zero u := by
++  let L := Child.enum (r248Arity k)
++  let Y := p3bFiniteLinearSum u L (fun i => U u (u,i.idx)) (fun _ => 𝟙)
++  let c := TreeR.ofQ (inv (omegaNoteArity (TreeN.succ d) + -𝟙))
++  apply omegaHaarCompletion_pair_ext u
++  intro X
++  rw [← omegaHaarCompletion_reminimize_selfAdjoint,omegaHaarCompletion_pair_zero_right,
++    p3b_finite_linear_sum_pair]
++  change sumRL L (fun i => (𝟙 : TreeR QStar) * E u (P u (r249Base u k) X) (T u (branch u i.idx) d)) = 𝟘
++  calc
++    _ = c * E u (P u (r249Base u k) X) Y := by
++      unfold Y
++      rw [p3b_finite_linear_sum_pair,← sumRL_mul_left]
++      apply sumRL_congr
++      intro i _
++      rw [parentPairWideTail u k d i hkd X,one_mul,one_mul]
++    _ = 𝟘 := by
++      rw [omegaHaarCompletion_reminimize_selfAdjoint]
++      have hY : P u (r249Base u k) Y = omegaHaarCompletion_zero u := projectedUniformRowZero u k
++      rw [hY,omegaHaarCompletion_pair_zero_right,mul_zero]
++
++
++theorem radialTailSplitsAtChildren (u : N) (k : TreeN) :
++    T u u k = p3bFiniteLinearSum u (Child.enum (r248Arity k)) (fun i => W[u,k,i])
++      (fun _ => TreeR.ofQ (inv (omegaNoteArity (TreeN.succ k)))) := by
++  let c := TreeR.ofQ (inv (omegaNoteArity (TreeN.succ k)))
++  apply r164EdgeCoord_ext
++  intro f
++  rw [edgeSumCoord]
++  let n := TreeN.succ (Word.depth (omegaModeRelativeWord u f.1))
++  let C := omegaSectorEdgeCut TreeN.zero u (r248Arity k)
++  cases hf : memB f (C n) with
++  | false =>
++    have hcut : ∀ m, ¬ InL f (C m) := fun m hm =>
++      (memB_false_iff f (C n)).mp hf (p3cf_cut_canonical_bound u k f m hm)
++    rw [p3ck_tail_off_cut u u k f hcut]
++    symm
++    apply sumRL_eq_zero
++    intro i _
++    rw [p3ck_unit_flow_supported u (branch u i.idx) k f
++      (fun h => by obtain ⟨m,hm⟩ := supportToRoot u k i f h; exact hcut m hm),mul_zero]
++  | true =>
++    obtain ⟨w,j,_,he⟩ := omegaSectorEdgeCut_member _ _ _ _ _ ((memB_iff f (C n)).mp hf)
++    subst f
++    rw [p3ck_tail_selected]
++    cases r228_word_empty_or_suffix w with
++    | inl he =>
++      subst w
++      change TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) TreeN.zero) = _
++      rw [omegaGeometricVariationProfile_zero]
++      change c = _
++      rw [← sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ j) (fun _ => c)]
++      apply sumRL_congr
++      intro i _
++      rw [branchRowCoord,mul_comm c]
++    | inr h =>
++      obtain ⟨v,l,he⟩ := h
++      subst w
++      rw [WordAlg.depth_appL]
++      change TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth v + TreeN.one)) = _
++      rw [TreeN.add_one,omegaGeometricVariationProfile_succ,TreeR.ofQ_mul]
++      change c * TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth v)) = _
++      rw [← sumRL_pt_mem (Child.nodup_enum _) (Child.mem_enum _ l)
++        (fun _ => c * TreeR.ofQ (omegaGeometricVariationProfile (TreeN.succ k) (Word.depth v)))]
++      apply sumRL_congr
++      intro i _
++      rw [branchDeepCoord,mul_left_comm]
++
++end LocalStar.Rootless.RootBlockFlowSpan
+diff --git a/PHASE_III/Phase3_0260/CL241SelectedEdgeReturn.lean b/PHASE_III/Phase3_0260/CL241SelectedEdgeReturn.lean
+new file mode 100644
+index 00000000..b2466eb7
+--- /dev/null
++++ b/PHASE_III/Phase3_0260/CL241SelectedEdgeReturn.lean
+@@ -0,0 +1,117 @@
++import Phase3_0260.CL241EdgeTransfer
++import Phase3_0221.CL219StarSampling
++import Phase3_0087.RadialFlowTail
++
++open CSR CRing TField TOField TreeR ListOps
++namespace LocalStar.Rootless.SelectedEdgeReturn
++open EdgeTransfer OtherRoot RootLayer StarSampling StarCompression VisibleStride
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "H" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "U" => r163EdgeUnit
++local notation "Y" => omegaSelectedWordNode o
++local notation "J" k => Child (r248Arity k)
++local notation "F" => TreeR QStar
++
++theorem entering_edge_fixed (p u : N) (i m l : TreeN) :
++    move p (omegaStep o u i) m l (U p (u,i)) = U p (u,i) := by
++  rw [move, rebase_unit, outside_fixed _ _ _ _ _ (omega_not_inCone_child_parent o u i),
++    rebase_unit]
++
++theorem signed_gain_at_each_depth (p u : N) (n m h : TreeN) (i j : J n) :
++    ∃ w : R248Word n, Word.depth (appL w [i]) = s h ∧
++      let f := U p (Y u (appL w [i]),j.idx)
++      let e := U p (u,i.idx)
++      let a := B p (move p u n m e) f
++      B p e f = 𝟘 ∧ a < 𝟘 ∧ 𝟘 < a*a := by
++  obtain ⟨w, hw, hs⟩ := every_depth p u n m h i j
++  obtain ⟨before, after⟩ := target_gain p u n m i j w
++  exact ⟨w, hw, before, hs, after⟩
++
++theorem affine_row_equalizes (a b c d t : F) (hc : c ≠ 𝟘) (hab : a ≠ b) :
++    c * (t + d*a) = c * (t + d*b) ↔ d = 𝟘 := by
++  constructor
++  · intro h
++    have eq := TreeR.mul_left_cancel_of_ne hc h
++    have ep : d*a = d*b := add_left_cancel eq
++    exact TreeR.eq_zero_of_mul_eq_zero_of_ne
++      (show a + -b ≠ 𝟘 from fun hz => hab (by
++        have hzb := congrArg (fun y : F => y + b) hz
++        rw [add_assoc, neg_add_cancel, add_zero, zero_add] at hzb
++        exact hzb))
++      (by rw [mul_comm, left_distrib, mul_neg, ep, add_neg_cancel])
++  · intro h
++    rw [h, zero_mul, zero_mul]
++
++theorem affine_row_resonance (a b c t : F) (hc : c ≠ 𝟘) (hab : a ≠ b)
++    (k m : TreeN) :
++    let d := ofQ (StarSampling.four (gain k m) + -𝟙)
++    c * (t + d*a) = c * (t + d*b) ↔
++      (k = o ∧ m = TreeN.one) ∨ (k = TreeN.one ∧ m = StarSampling.seven) := by
++  dsimp only
++  rw [affine_row_equalizes a b c _ t hc hab, ← ofQ_zero]
++  constructor
++  · intro h
++    apply (arity_iff k m).mp
++    have hh := congrArg (fun z : QStar => z + 𝟙) (ofQ_injective h)
++    rw [add_assoc, neg_add_cancel, add_zero, zero_add] at hh
++    exact hh
++  · intro h
++    rw [(arity_iff k m).mpr h, add_neg_cancel]
++
++theorem ordered_affine_row_resonance (a b c t : F) (hc : c ≠ 𝟘) (hab : a ≠ b)
++    (j k m : TreeN) (hk : TreeN.PathLT j k) :
++    let d := ofQ (StarSampling.four (gain k m) + -𝟙)
++    c * (t + d*a) = c * (t + d*b) ↔ k = TreeN.one ∧ m = StarSampling.seven := by
++  dsimp only
++  have h := affine_row_resonance a b c t hc hab k m
++  dsimp only at h
++  rw [h]
++  exact ⟨fun h => h.elim
++    (fun h₀ => False.elim (TreeN.not_lt_zero j (h₀.left ▸ hk))) id,
++    Or.inr⟩
++
++theorem native_radial_tail (p u : N) (b : TreeN)
++    (w : Word (Child (s (s b)))) (a : Child (s (s b))) :
++    let T := p3ckFlowTail p u b
++    r164EdgeCoord p T (omegaParent o u,omegaIncoming o u) = 𝟘 ∧
++    r164EdgeCoord p T (omegaSelectedPrimitiveEdge o u w a) =
++      ofQ (omegaGeometricVariationProfile (s b) (Word.depth w)) ∧
++    B p T T = ofQ (inv (𝟙 + -inv (omegaNoteArity (s b))) + -𝟙) :=
++  ⟨p3ck_tail_incoming p u b, p3ck_tail_selected p u b w a, p3ck_tail_energy p u b⟩
++
++def readCoefficient (n : TreeN) : F := -coeff (-𝟙) (s n)
++
++def rowValue (a c t : F) (n : TreeN) : F :=
++    c * (t + readCoefficient n * a)
++
++theorem row_period_three (a c t : F) (n : TreeN) :
++    rowValue a c t (s (s (s n))) = rowValue a c t n := by
++  unfold rowValue readCoefficient
++  rw [three_period (s n)]
++
++def deepValue (a c t residual : F) (n : TreeN) : F :=
++    rowValue a c t n + if UnaryPath.iterate Bool.not n false then residual else 𝟘
++
++theorem row_returns_deep_differs (a c t residual : F) (h : residual ≠ 𝟘) :
++    let n := s (s (s o))
++    let m := s (s (s n))
++    rowValue a c t n = rowValue a c t o ∧
++    deepValue a c t residual n ≠ deepValue a c t residual o ∧
++    deepValue a c t residual m = deepValue a c t residual o := by
++  dsimp only
++  have hrow := row_period_three a c t o
++  have hrow' := row_period_three a c t (s (s (s o)))
++  refine ⟨hrow, ?_, ?_⟩
++  · unfold deepValue
++    rw [hrow]
++    change rowValue a c t o + residual ≠ rowValue a c t o + 𝟘
++    exact fun eq => h (add_left_cancel eq)
++  · unfold deepValue
++    rw [hrow', hrow]
++    rfl
++
++end LocalStar.Rootless.SelectedEdgeReturn

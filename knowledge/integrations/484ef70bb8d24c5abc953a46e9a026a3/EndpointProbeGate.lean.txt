@@ -1,0 +1,52 @@
+import Lean
+import Phase3_0260.CL241MixedRadialGram
+import Phase3_0260.CL241MixedChildProjection
+import Phase3_0260.CL241ParentRootReduction
+import Phase3_0260.CL241RootBlockFlowSpan
+import Phase3_0260.CL241AdjacentBalancedSpan
+import Phase3_0260.CL241AdjacentOrbitPlane
+import Phase3_0260.CL241AdjacentPreparedState
+import Phase3_0260.CL241AdjacentConeSupport
+import Phase3_0260.CL241AdjacentChildPreparation
+import Phase3_0260.CL241AdjacentGainClassification
+import Phase3_0260.CL241AdjacentNarrowSplit
+import Phase3_0260.CL241AdjacentOrbitCoordinates
+import Phase3_0260.CL241AdjacentOrbitRow
+import Phase3_0260.CL241AdjacentOrbitEqualization
+import Phase3_0260.CL241AdjacentOrbitReturns
+import Phase3_0260.CL241AdjacentOrbitAffineEqualization
+import Phase3_0260.CL241AdjacentOrbitGenericWeights
+import Phase3_0260.CL241AdjacentOrbitGenericSplit
+import Phase3_0260.CL241AdjacentOrbitGenericPrepared
+import Phase3_0260.CL241AdjacentThreeSixWitness
+import Phase3_0260.CL241AdjacentOrbitRational
+import Phase3_0260.CL241AdjacentOrbitReadout
+import Phase3_0260.CL241AdjacentOrbitSeparation
+import Phase3_0260.CL241EdgeTransfer
+import Phase3_0260.CL241SelectedEdgeReturn
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let mods := #[`Phase3_0260.CL241MixedRadialGram, `Phase3_0260.CL241MixedChildProjection, `Phase3_0260.CL241ParentRootReduction, `Phase3_0260.CL241RootBlockFlowSpan, `Phase3_0260.CL241AdjacentBalancedSpan, `Phase3_0260.CL241AdjacentOrbitPlane, `Phase3_0260.CL241AdjacentPreparedState, `Phase3_0260.CL241AdjacentConeSupport, `Phase3_0260.CL241AdjacentChildPreparation, `Phase3_0260.CL241AdjacentGainClassification, `Phase3_0260.CL241AdjacentNarrowSplit, `Phase3_0260.CL241AdjacentOrbitCoordinates, `Phase3_0260.CL241AdjacentOrbitRow, `Phase3_0260.CL241AdjacentOrbitEqualization, `Phase3_0260.CL241AdjacentOrbitReturns, `Phase3_0260.CL241AdjacentOrbitAffineEqualization, `Phase3_0260.CL241AdjacentOrbitGenericWeights, `Phase3_0260.CL241AdjacentOrbitGenericSplit, `Phase3_0260.CL241AdjacentOrbitGenericPrepared, `Phase3_0260.CL241AdjacentThreeSixWitness, `Phase3_0260.CL241AdjacentOrbitRational, `Phase3_0260.CL241AdjacentOrbitReadout, `Phase3_0260.CL241AdjacentOrbitSeparation, `Phase3_0260.CL241EdgeTransfer, `Phase3_0260.CL241SelectedEdgeReturn]
+  let env ← getEnv
+  let mut out : Array String := #[]
+  let mut seen : Array Name := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let md := env.header.moduleNames[idx.toNat]!
+      if mods.contains md then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        if !seen.contains md then seen := seen.push md
+        out := out.push s!"{md}\t{n}\t{ax.toList}"
+  for m in mods do
+    unless seen.contains m do throwError "Module has no constants: {m}"
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"AXIOMS PASS {out.size} constants from {seen.size} modules"
+#print axioms LocalStar.Rootless.AdjacentOrbitPlane.actualProjectionPlane
+#print axioms LocalStar.Rootless.AdjacentThreeSixWitness.preparedOrbitThreeSix
+#print axioms LocalStar.Rootless.AdjacentOrbitReadout.actualFreshReadZeroThreeSix
+#print axioms LocalStar.Rootless.AdjacentOrbitSeparation.preparedThreeReturnsRowNotState
+#print axioms LocalStar.Rootless.SelectedEdgeReturn.entering_edge_fixed
+#print axioms LocalStar.Rootless.SelectedEdgeReturn.signed_gain_at_each_depth
