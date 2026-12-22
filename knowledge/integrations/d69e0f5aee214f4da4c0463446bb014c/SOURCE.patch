@@ -1,0 +1,2425 @@
+diff --git a/PHASE_III/Phase3_0261/CL288FirstEventTreeN.lean b/PHASE_III/Phase3_0261/CL288FirstEventTreeN.lean
+new file mode 100644
+index 00000000..3e898457
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288FirstEventTreeN.lean
+@@ -0,0 +1,480 @@
++import TreeNumbers.PathOrder
++
++namespace CNNA.FirstEventTreeN
++
++open TreeN
++local infix:50 " <ₚ " => TreeN.PathLT
++local infix:50 " ≤ₚ " => TreeN.PathLE
++local notation "o" => TreeN.zero
++local notation "u" => TreeN.one
++local notation "s" => TreeN.succ
++local notation "dbl" => fun n : TreeN => n+n
++
++private theorem add_le {a b c d : TreeN} (h : a ≤ₚ b) (k : c ≤ₚ d) : a+c ≤ₚ b+d :=
++    le_trans (add_le_add_right c h) (add_le_add_left b k)
++
++private theorem add_lt_left {a b c d : TreeN} (h : a <ₚ b) (k : c ≤ₚ d) : a+c <ₚ b+d :=
++    lt_of_lt_of_le (add_lt_add_right c h) (add_le_add_left b k)
++
++private theorem add_lt_right {a b c d : TreeN} (h : a ≤ₚ b) (k : c <ₚ d) : a+c <ₚ b+d :=
++    lt_of_le_of_lt (add_le_add_right c h) (add_lt_add_left b k)
++
++private theorem le_zero_eq {a : TreeN} (h : a ≤ₚ o) : a = o :=
++    le_antisymm h (zero_le _)
++
++private theorem lt_of_le_ne {a b : TreeN} (h : a ≤ₚ b) (e : a ≠ b) : a <ₚ b :=
++    (eq_or_lt_of_le h).resolve_left e
++
++private theorem dbl_le_iff {a b : TreeN} : dbl a ≤ₚ dbl b ↔ a ≤ₚ b := by
++    constructor
++    · intro h
++      apply le_of_not_lt
++      intro k
++      exact not_lt_of_le h (add_lt_left k (le_of_lt k))
++    · intro h
++      exact add_le h h
++
++private theorem dbl_succ (n : TreeN) : dbl (s n) = s (s (dbl n)) := by
++    change s n + s n = _
++    rw [succ_add, add_succ]
++
++private theorem odd_ne_even (a b : TreeN) : s (dbl a) ≠ dbl b := by
++    induction a generalizing b with
++    | nil =>
++      cases b with
++      | nil => exact fun h => nomatch h
++      | cons c b =>
++        cases c
++        change s (dbl o) ≠ dbl (s b)
++        rw [dbl_succ]
++        intro h
++        have e := succ_injective h
++        exact nomatch e
++    | cons c a ih =>
++      cases c
++      change s (dbl (s a)) ≠ dbl b
++      rw [dbl_succ]
++      cases b with
++      | nil => exact fun h => nomatch h
++      | cons d b =>
++        cases d
++        change s (s (s (dbl a))) ≠ dbl (s b)
++        rw [dbl_succ]
++        intro h
++        exact ih b (succ_injective (succ_injective h))
++
++def Exclusive (a b l r : TreeN) : Prop :=
++    (a ≤ₚ l ∧ r <ₚ b) ∨ (b ≤ₚ r ∧ l <ₚ a)
++
++def Locked (l r k : TreeN) : Prop := r+k <ₚ l ∨ l+k <ₚ r
++
++instance (l r k : TreeN) : Decidable (Locked l r k) := by
++    unfold Locked
++    infer_instance
++
++def Robust (l r k : TreeN) : Prop :=
++    (∀ i j : TreeN, i+j=k → r+j <ₚ l+i) ∨
++    (∀ i j : TreeN, i+j=k → l+i <ₚ r+j)
++
++theorem locked_iff_robust (l r k : TreeN) : Locked l r k ↔ Robust l r k := by
++    constructor
++    · intro h
++      rcases h with hl | hr
++      · left
++        intro i j e
++        have hj : j ≤ₚ k := by rw [← e,add_comm i j]; exact le_add j i
++        exact lt_of_lt_of_le (lt_of_le_of_lt (add_le_add_left r hj) hl) (le_add l i)
++      · right
++        intro i j e
++        have hi : i ≤ₚ k := by rw [← e]; exact le_add i j
++        exact lt_of_lt_of_le (lt_of_le_of_lt (add_le_add_left l hi) hr) (le_add r j)
++    · intro h
++      rcases h with hl | hr
++      · left
++        have e := hl o k (zero_add k)
++        rw [add_zero] at e
++        exact e
++      · right
++        have e := hr k o (add_zero k)
++        rw [add_zero] at e
++        exact e
++
++private theorem left_majority {B l r k : TreeN} (h : l+r+k=B) : r+k <ₚ l ↔ B <ₚ dbl l := by
++    rw [← h, add_assoc]
++    exact ⟨add_lt_add_left l,lt_of_add_lt_add_left⟩
++
++private theorem right_majority {B l r k : TreeN} (h : l+r+k=B) : l+k <ₚ r ↔ B <ₚ dbl r := by
++    apply left_majority
++    rw [add_comm r l]
++    exact h
++
++theorem locked_iff_majority {B l r k : TreeN} (h : l+r+k=B) :
++        Locked l r k ↔ B <ₚ dbl l ∨ B <ₚ dbl r := by
++    unfold Locked
++    rw [left_majority h,right_majority h]
++
++private theorem left_read {q l r k : TreeN} (h : s (l+r+k)=dbl q) (hl : r+k <ₚ l) :
++        q ≤ₚ l ∧ r <ₚ q := by
++    have hm := (left_majority rfl).mp hl
++    have hs := succ_le_of_lt hm
++    rw [h] at hs
++    have hq := dbl_le_iff.mp hs
++    refine ⟨hq, ?_⟩
++    rcases le_or_lt q r with hr | hr
++    · have hsum : dbl q ≤ₚ l+r+k := le_trans (add_le hq hr) (le_add _ _)
++      rw [← h] at hsum
++      exact False.elim (not_lt_of_le hsum (lt_succ_self _))
++    · exact hr
++
++private theorem right_read {q l r k : TreeN} (h : s (l+r+k)=dbl q) (hr : l+k <ₚ r) :
++        q ≤ₚ r ∧ l <ₚ q := by
++    apply left_read (k:=k) (r:=l)
++    · rw [add_comm r l]
++      exact h
++    · exact hr
++
++theorem locked_iff_read {q l r k : TreeN} (h : s (l+r+k)=dbl q) :
++        Locked l r k ↔ Exclusive q q l r := by
++    constructor
++    · intro e
++      exact e.imp (left_read h) (right_read h)
++    · intro e
++      apply (locked_iff_majority rfl).mpr
++      rcases e with hl | hr
++      · left
++        exact lt_of_succ_le (by rw [h]; exact dbl_le_iff.mpr hl.1)
++      · right
++        exact lt_of_succ_le (by rw [h]; exact dbl_le_iff.mpr hr.1)
++
++theorem universal_read_iff {a b B : TreeN} (ha : o <ₚ a) (hb : o <ₚ b) :
++        (∀ l r : TreeN, l+r=B → Exclusive a b l r) ↔ s B=a+b := by
++    constructor
++    · intro h
++      have hu : B <ₚ a+b := by
++        rcases le_or_lt (a+b) B with hg | hg
++        · obtain ⟨k, hk⟩ := exists_of_le hg
++          have he := h a (b+k) (by rw [hk,add_assoc])
++          rcases he with e | e
++          · exact False.elim (not_lt_of_le (le_add b k) e.2)
++          · exact False.elim (lt_irrefl a e.2)
++        · exact hg
++      have hB : a ≤ₚ B := by
++        rcases h B o (add_zero B) with e | e
++        · exact e.1
++        · exact False.elim (not_lt_of_le e.1 hb)
++      obtain ⟨a', ea⟩ := pos_iff_succ ha
++      have ha' : a' ≤ₚ B := le_trans (by rw [ea]; exact le_of_lt (lt_succ_self _)) hB
++      obtain ⟨k,hk⟩ := exists_of_le ha'
++      have e := h a' k hk.symm
++      have hbk : b ≤ₚ k := by
++        rcases e with e | e
++        · rw [ea] at e
++          exact False.elim (not_lt_of_le e.1 (lt_succ_self _))
++        · exact e.1
++      apply le_antisymm (succ_le_of_lt hu)
++      rw [ea,succ_add,hk]
++      exact PathLE.succ_le _ _ (add_le_add_left a' hbk)
++    · intro h l r ht
++      rcases le_or_lt a l with hl | hl
++      · left
++        refine ⟨hl,?_⟩
++        rcases le_or_lt b r with hr | hr
++        · have e := add_le hl hr
++          rw [← h,ht] at e
++          exact False.elim (not_lt_of_le e (lt_succ_self _))
++        · exact hr
++      · right
++        refine ⟨?_,hl⟩
++        apply le_of_not_lt
++        intro hr
++        have he : s l+s r ≤ₚ a+b := add_le (succ_le_of_lt hl) (succ_le_of_lt hr)
++        rw [succ_add,add_succ,ht,← h] at he
++        exact not_lt_of_le he (lt_succ_self _)
++
++theorem balanced_obstruction (q n : TreeN) : ¬ Exclusive q q n n := by
++    intro h
++    rcases h with h | h <;> exact not_lt_of_le h.1 h.2
++
++theorem split_twice_obstruction (B q : TreeN) :
++        ∃ l r, l+r=dbl B ∧ ¬ Exclusive q q l r :=
++    ⟨B,B,rfl,balanced_obstruction q B⟩
++
++theorem scale_lock {l r k a : TreeN} (ha : o <ₚ a) :
++        Locked (a*l) (a*r) (a*k) ↔ Locked l r k := by
++    unfold Locked
++    rw [← left_distrib,← left_distrib]
++    constructor
++    · intro h
++      exact h.imp lt_of_mul_lt_mul_left lt_of_mul_lt_mul_left
++    · intro h
++      exact h.imp (mul_lt_mul_left ha) (mul_lt_mul_left ha)
++
++structure Ledger (B : TreeN) where
++    left : TreeN → TreeN
++    right : TreeN → TreeN
++    rest : TreeN → TreeN
++    balance : ∀ n, left n+right n+rest n=B
++    keepL : ∀ n, left n ≤ₚ left (s n)
++    keepR : ∀ n, right n ≤ₚ right (s n)
++
++namespace Ledger
++
++variable {B : TreeN} (x : Ledger B)
++
++def Stable (n : TreeN) : Prop :=
++    (∀ m, n ≤ₚ m → x.right m+x.rest m <ₚ x.left m) ∨
++    (∀ m, n ≤ₚ m → x.left m+x.rest m <ₚ x.right m)
++
++def Progress (D : TreeN) : Prop :=
++    ∀ n, o <ₚ x.rest n → x.rest (n+D) <ₚ x.rest n
++
++private theorem accounts_monotone {n m : TreeN} (h : n ≤ₚ m) :
++        x.left n ≤ₚ x.left m ∧ x.right n ≤ₚ x.right m := by
++    obtain ⟨k,hk⟩ := exists_of_le h
++    subst m
++    clear h
++    induction k with
++    | nil =>
++      change x.left n ≤ₚ x.left (n+o) ∧ x.right n ≤ₚ x.right (n+o)
++      rw [add_zero]
++      exact ⟨le_refl _,le_refl _⟩
++    | cons c k ih =>
++      cases c
++      change x.left n ≤ₚ x.left (n+s k) ∧ x.right n ≤ₚ x.right (n+s k)
++      rw [add_succ]
++      exact ⟨le_trans ih.1 (x.keepL _),le_trans ih.2 (x.keepR _)⟩
++
++theorem monotone {n m : TreeN} (h : n ≤ₚ m) :
++        x.left n ≤ₚ x.left m ∧ x.right n ≤ₚ x.right m ∧ x.rest m ≤ₚ x.rest n := by
++    have ha := x.accounts_monotone h
++    refine ⟨ha.1,ha.2,?_⟩
++    apply le_of_not_lt
++    intro hr
++    have e := add_lt_right (add_le ha.1 ha.2) hr
++    rw [x.balance n,x.balance m] at e
++    exact lt_irrefl _ e
++
++theorem stable_iff (n : TreeN) : x.Stable n ↔ Locked (x.left n) (x.right n) (x.rest n) := by
++    constructor
++    · intro h
++      exact h.imp (fun hl => hl n (le_refl _)) (fun hr => hr n (le_refl _))
++    · intro h
++      rcases h with hl | hr
++      · left
++        intro m hm
++        apply (left_majority (x.balance m)).mpr
++        exact lt_of_lt_of_le ((left_majority (x.balance n)).mp hl)
++            (dbl_le_iff.mpr (x.monotone hm).1)
++      · right
++        intro m hm
++        apply (right_majority (x.balance m)).mpr
++        exact lt_of_lt_of_le ((right_majority (x.balance n)).mp hr)
++            (dbl_le_iff.mpr (x.monotone hm).2.1)
++
++theorem persistent_read {q n : TreeN} (h : s B=dbl q)
++        (hl : Locked (x.left n) (x.right n) (x.rest n)) :
++        (∀ m, n ≤ₚ m → q ≤ₚ x.left m ∧ x.right m <ₚ q) ∨
++        (∀ m, n ≤ₚ m → q ≤ₚ x.right m ∧ x.left m <ₚ q) := by
++    rcases (x.stable_iff n).mpr hl with hl | hr
++    · left
++      intro m hm
++      exact left_read (by rw [x.balance m]; exact h) (hl m hm)
++    · right
++      intro m hm
++      exact right_read (by rw [x.balance m]; exact h) (hr m hm)
++
++theorem reserve_bound {D : TreeN} (hp : x.Progress D) (n k : TreeN) :
++        x.rest (n+k*D)+k ≤ₚ x.rest n ∨ x.rest (n+k*D)=o := by
++    induction k with
++    | nil =>
++      change x.rest (n+o*D)+o ≤ₚ x.rest n ∨ _
++      rw [zero_mul,add_zero,add_zero]
++      exact Or.inl (le_refl _)
++    | cons c k ih =>
++      cases c
++      change x.rest (n+s k*D)+s k ≤ₚ x.rest n ∨ x.rest (n+s k*D)=o
++      rw [succ_mul,add_comm D (k*D),← add_assoc]
++      by_cases he : x.rest (n+k*D)=o
++      · exact Or.inr (le_zero_eq (he ▸ (x.monotone (le_add (n+k*D) D)).2.2))
++      · have hk := ih.resolve_right he
++        have hs := succ_le_of_lt (hp (n+k*D) (pos_of_ne_zero he))
++        left
++        rw [add_succ,← succ_add]
++        exact le_trans (add_le_add_right k hs) hk
++
++theorem drains {D : TreeN} (hp : x.Progress D) (n : TreeN) :
++        x.rest (n+x.rest n*D)=o := by
++    rcases x.reserve_bound hp n (x.rest n) with h | h
++    · have h' : x.rest n+x.rest (n+x.rest n*D) ≤ₚ x.rest n+o := by
++        rw [add_zero,add_comm]
++        exact h
++      exact le_zero_eq (le_of_add_le_add_left h')
++    · exact h
++
++theorem drained_lock_iff {n : TreeN} (h : x.rest n=o) :
++        Locked (x.left n) (x.right n) (x.rest n) ↔ x.left n≠x.right n := by
++    unfold Locked
++    rw [h,add_zero,add_zero]
++    constructor
++    · intro h
++      rcases h with h | h
++      · exact (ne_of_lt h).symm
++      · exact ne_of_lt h
++    · intro h
++      rcases lt_or_eq_or_gt (x.left n) (x.right n) with e | e | e
++      · exact Or.inr e
++      · exact False.elim (h e)
++      · exact Or.inl e
++
++theorem odd_lock {q n : TreeN} (h : s B=dbl q) (he : x.rest n=o) :
++        Locked (x.left n) (x.right n) (x.rest n) := by
++    apply (x.drained_lock_iff he).mpr
++    intro e
++    have hb := x.balance n
++    rw [he,add_zero,← e] at hb
++    apply odd_ne_even (x.left n) q
++    change s (x.left n+x.left n)=q+q
++    rw [hb]
++    exact h
++
++theorem symmetric_stall {q D : TreeN} (h : s B=dbl q)
++        (hs : ∀ n, x.left n=x.right n) : ¬ x.Progress D := by
++    intro hp
++    have he := x.drains hp o
++    exact ((x.drained_lock_iff he).mp (x.odd_lock h he)) (hs _)
++
++def scan : TreeN → TreeN
++    | [] => o
++    | _::k => let i := scan k
++              if Locked (x.left i) (x.right i) (x.rest i) then i else s k
++
++theorem scan_spec (K : TreeN) :
++        x.scan K ≤ₚ K ∧
++        (∀ i, i <ₚ x.scan K → ¬ Locked (x.left i) (x.right i) (x.rest i)) ∧
++        (x.scan K=K ∨ Locked (x.left (x.scan K)) (x.right (x.scan K)) (x.rest (x.scan K))) := by
++    induction K with
++    | nil =>
++      exact ⟨le_refl _,fun i hi => False.elim (not_lt_zero i hi),Or.inl rfl⟩
++    | cons c k ih =>
++      cases c
++      obtain ⟨ha,hb,hc⟩ := ih
++      have es : x.scan (UnitChild.only::k) = (if Locked (x.left (x.scan k)) (x.right (x.scan k)) (x.rest (x.scan k)) then x.scan k else s k) := rfl
++      by_cases h : Locked (x.left (x.scan k)) (x.right (x.scan k)) (x.rest (x.scan k))
++      · simp only [es,ite_eq_left h]
++        exact ⟨le_trans ha (le_of_lt (lt_succ_self _)),hb,Or.inr h⟩
++      · simp only [es,ite_eq_right h]
++        have he := hc.resolve_right h
++        refine ⟨le_refl _,?_,Or.inl rfl⟩
++        intro i hi
++        by_cases hj : i=x.scan k
++        · rw [hj]
++          exact h
++        · apply hb
++          rw [he]
++          exact lt_of_le_ne (le_of_lt_succ hi) (fun e => hj (e.trans he.symm))
++
++theorem first_event {q D : TreeN} (h : s B=dbl q) (hp : x.Progress D) :
++        let K := x.rest o*D
++        let j := x.scan K
++        j ≤ₚ K ∧ (∀ i, i <ₚ j → ¬ Robust (x.left i) (x.right i) (x.rest i)) ∧
++        ((∀ m, j ≤ₚ m → q ≤ₚ x.left m ∧ x.right m <ₚ q) ∨
++         (∀ m, j ≤ₚ m → q ≤ₚ x.right m ∧ x.left m <ₚ q)) := by
++    intro K j
++    obtain ⟨ha,hb,hc⟩ := x.scan_spec K
++    refine ⟨ha,?_,x.persistent_read h ?_⟩
++    · intro i hi hr
++      exact hb i hi ((locked_iff_robust _ _ _).mpr hr)
++    · rcases hc with he | hl
++      · have hd := x.drains hp o
++        rw [zero_add] at hd
++        change x.rest K=o at hd
++        unfold j
++        rw [he]
++        exact x.odd_lock h hd
++      · exact hl
++
++end Ledger
++
++def hitPrefix (f : TreeN → Bool) : TreeN → TreeN
++    | [] => o
++    | _::n => if f n then u else hitPrefix f n
++
++theorem hitPrefix_le (f : TreeN → Bool) (n : TreeN) : hitPrefix f n ≤ₚ u := by
++    induction n with
++    | nil => exact zero_le _
++    | cons c n ih =>
++      rw [hitPrefix]
++      split
++      · exact le_refl _
++      · exact ih
++
++theorem hitPrefix_witness (f : TreeN → Bool) (n : TreeN) :
++        hitPrefix f n=u → ∃ j, f j=true := by
++    induction n with
++    | nil => intro h; exact nomatch h
++    | cons c n ih =>
++      rw [hitPrefix]
++      split
++      · next h => exact fun _ => ⟨n,h⟩
++      · exact ih
++
++def pulse (f : TreeN → Bool) : Ledger u where
++    left := hitPrefix f
++    right := fun _ => o
++    rest := fun n => diff (hitPrefix f n) u
++    balance := fun n => by rw [add_zero]; exact add_diff (hitPrefix_le f n)
++    keepL := by
++      intro n
++      change hitPrefix f n ≤ₚ hitPrefix f (s n)
++      rw [show hitPrefix f (s n) = (if f n then u else hitPrefix f n) from rfl]
++      split
++      · exact hitPrefix_le f n
++      · exact le_refl _
++    keepR := fun _ => le_refl _
++
++def Fires {B : TreeN} (x : Ledger B) : Prop := ∃ n, Locked (x.left n) (x.right n) (x.rest n)
++
++theorem pulse_iff (f : TreeN → Bool) : Fires (pulse f) ↔ ∃ j, f j=true := by
++    constructor
++    · rintro ⟨n,h⟩
++      change o+diff (hitPrefix f n) u <ₚ hitPrefix f n ∨
++        hitPrefix f n+diff (hitPrefix f n) u <ₚ o at h
++      have hp := hitPrefix_le f n
++      rcases eq_or_lt_of_le hp with e | e
++      · exact hitPrefix_witness f n e
++      · have ez := le_zero_eq (le_of_lt_succ e)
++        rw [ez] at h
++        exact False.elim (h.elim (not_lt_zero _) (not_lt_zero _))
++    · rintro ⟨j,h⟩
++      refine ⟨s j,Or.inl ?_⟩
++      change o+diff (hitPrefix f (s j)) u <ₚ hitPrefix f (s j)
++      rw [show hitPrefix f (s j) = (if f j then u else hitPrefix f j) from rfl,ite_eq_left h]
++      exact zero_lt_succ _
++
++def signal {B : TreeN} (x : Ledger B) (n : TreeN) : Bool := decide (Locked (x.left n) (x.right n) (x.rest n))
++
++theorem signal_iff {B : TreeN} (x : Ledger B) : (∃ i, signal x i=true) ↔ Fires x := by
++    constructor
++    · rintro ⟨n,h⟩
++      exact ⟨n,of_decide_eq_true h⟩
++    · rintro ⟨n,h⟩
++      exact ⟨n,decide_eq_true h⟩
++
++def LPO : Prop := ∀ f : TreeN → Bool, (∃ j, f j=true) ∨ ¬ (∃ j, f j=true)
++def MP : Prop := ∀ f : TreeN → Bool, ¬¬ (∃ j, f j=true) → ∃ j, f j=true
++
++theorem event_decision_iff_lpo : (∀ x : Ledger u, Fires x ∨ ¬ Fires x) ↔ LPO := by
++    constructor
++    · intro h f
++      exact (h (pulse f)).imp (pulse_iff f).mp (mt (pulse_iff f).mpr)
++    · intro h x
++      exact (h (signal x)).imp (signal_iff x).mp (mt (signal_iff x).mpr)
++
++theorem event_extraction_iff_mp : (∀ x : Ledger u, ¬¬ Fires x → Fires x) ↔ MP := by
++    constructor
++    · intro h f hn
++      exact (pulse_iff f).mp (h (pulse f) (mt (mt (pulse_iff f).mpr) hn))
++    · intro h x hn
++      exact (signal_iff x).mp (h (signal x) (mt (mt (signal_iff x).mpr) hn))
++
++end CNNA.FirstEventTreeN
+diff --git a/PHASE_III/Phase3_0261/CL288JointStep.lean b/PHASE_III/Phase3_0261/CL288JointStep.lean
+new file mode 100644
+index 00000000..63e7912a
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288JointStep.lean
+@@ -0,0 +1,265 @@
++import Phase3_0250.CL160NativeOutletLimit
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open LocalStar.SComplex CNNA.PaperFNativeSampling CNNA.PaperFOutletLimit
++namespace CNNA.JointStep
++
++local notation "F" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "M" => r173RotationMul
++local notation "I" => r173RotationInv
++local notation "D" => r173RotationNorm
++local notation "P" => r240Powers
++local notation "U" => r173RotationOne
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => nativeOutletSurvival
++
++def rotor (b : TreeN) : C := (cl104A b,cl104Beta b)
++
++theorem rotor_unit (b : TreeN) : r173RotationUnit (rotor b) := by
++    change cl104A b*cl104A b+cl104Beta b*cl104Beta b = 𝟙
++    rw [add_comm,cl104_beta_sq]
++
++def transpose (v : C × C) : C × C := ((v.1.1,v.2.1),(v.1.2,v.2.2))
++def total (v : C × C) : F := D v.1+D v.2
++def parallel (u : C) (v : C × C) : C × C := (M u v.1,M u v.2)
++def mix (u : C) (v : C × C) : C × C := transpose (parallel u (transpose v))
++def turn (u : C) (v : C × C) : C × C := (M u v.1,v.2)
++
++theorem transpose_twice (v : C × C) : transpose (transpose v) = v := rfl
++theorem total_transpose (v : C × C) : total (transpose v) = total v :=
++    add_add_add_comm _ _ _ _
++
++theorem mix_total (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        total (mix u v) = total v := by
++    change D u = 𝟙 at hu
++    rw [mix,total_transpose]
++    change D (M u (transpose v).1)+D (M u (transpose v).2) = _
++    rw [r173Rotation_norm_mul,r173Rotation_norm_mul,hu,one_mul,one_mul]
++    exact total_transpose v
++
++theorem cancel_turn (u : C) (hu : r173RotationUnit u) (z : C) :
++        M u (M (I u) z) = z := by
++    rw [← r173Rotation_mul_assoc,r173Rotation_mul_inv u hu,r173Rotation_mul_comm,r173Rotation_mul_one]
++
++theorem cancel_back (u : C) (hu : r173RotationUnit u) (z : C) :
++        M (I u) (M u z) = z := by
++    rw [← r173Rotation_mul_assoc,r173Rotation_mul_comm (I u),r173Rotation_mul_inv u hu,
++        r173Rotation_mul_comm,r173Rotation_mul_one]
++
++theorem mix_back (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        mix (I u) (mix u v) = v := by
++    unfold mix
++    rw [transpose_twice]
++    unfold parallel
++    dsimp only
++    rw [cancel_back u hu,cancel_back u hu,transpose_twice]
++
++theorem mix_forward (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        mix u (mix (I u) v) = v := by
++    unfold mix
++    rw [transpose_twice]
++    unfold parallel
++    dsimp only
++    rw [cancel_turn u hu,cancel_turn u hu,transpose_twice]
++
++def collision (b : TreeN) (u : C) (v : C × C) : C × C := turn u (mix (rotor b) v)
++def undo (b : TreeN) (u : C) (v : C × C) : C × C := mix (I (rotor b)) (turn (I u) v)
++
++theorem undo_collision (b : TreeN) (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        undo b u (collision b u v) = v := by
++    unfold undo collision turn
++    dsimp only
++    rw [cancel_back u hu]
++    exact mix_back (rotor b) (rotor_unit b) v
++
++theorem collision_undo (b : TreeN) (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        collision b u (undo b u v) = v := by
++    rw [collision,undo,mix_forward (rotor b) (rotor_unit b)]
++    unfold turn
++    dsimp only
++    rw [cancel_turn u hu]
++
++theorem collision_total (b : TreeN) (u : C) (hu : r173RotationUnit u) (v : C × C) :
++        total (collision b u v) = total v := by
++    change D u = 𝟙 at hu
++    unfold collision turn total
++    dsimp only
++    rw [r173Rotation_norm_mul,hu,one_mul]
++    exact mix_total (rotor b) (rotor_unit b) v
++
++abbrev Stream := TreeN → C
++def tailS (f : Stream) : Stream := fun k => f (s k)
++def push (z : C) (f : Stream) : Stream
++    | [] => z
++    | _::k => f k
++
++theorem tail_push (z : C) (f : Stream) : tailS (push z f) = f := rfl
++theorem head_push (z : C) (f : Stream) : push z f o = z := rfl
++theorem push_tail (f : Stream) : push (f o) (tailS f) = f := by
++    funext k
++    cases k with
++    | nil => rfl
++    | cons d k => cases d; rfl
++
++structure State where
++    x : C
++    inlet : Stream
++    stored : Stream
++
++def step (b : TreeN) (u : C) (w : State) : State :=
++    let v := collision b u (w.x,w.inlet o)
++    ⟨v.1,tailS w.inlet,push v.2 w.stored⟩
++
++def back (b : TreeN) (u : C) (w : State) : State :=
++    let v := undo b u (w.x,w.stored o)
++    ⟨v.1,push v.2 w.inlet,tailS w.stored⟩
++
++theorem rejoin (v : C × C) : (v.1,v.2) = v := rfl
++
++theorem step_back (b : TreeN) (u : C) (hu : r173RotationUnit u) (w : State) :
++        step b u (back b u w) = w := by
++    unfold step back
++    dsimp only
++    rw [head_push,tail_push,rejoin,collision_undo b u hu]
++    dsimp only
++    rw [push_tail]
++
++theorem back_step (b : TreeN) (u : C) (hu : r173RotationUnit u) (w : State) :
++        back b u (step b u w) = w := by
++    unfold step back
++    dsimp only
++    rw [head_push,tail_push,rejoin,undo_collision b u hu]
++    dsimp only
++    rw [push_tail]
++
++theorem one_tick_balance (b : TreeN) (u : C) (hu : r173RotationUnit u) (w : State) :
++        D (step b u w).x+D ((step b u w).stored o) = D w.x+D (w.inlet o) :=
++    collision_total b u hu (w.x,w.inlet o)
++
++theorem older (b : TreeN) (u : C) (w : State) (j : TreeN) :
++        (step b u w).stored (s j) = w.stored j := rfl
++
++theorem approaching (b : TreeN) (u : C) (w : State) (j : TreeN) :
++        (step b u w).inlet j = w.inlet (s j) := rfl
++
++def run (b : TreeN) (u : C) (w : State) : TreeN → State
++    | [] => w
++    | _::n => step b u (run b u w n)
++
++def quiet (w : State) : Prop := ∀ j, w.inlet j = czero
++def prepare (x : C) : State := ⟨x, fun _ => czero, fun _ => czero⟩
++
++theorem quiet_prepare (x : C) : quiet (prepare x) := fun _ => rfl
++
++theorem quiet_run (b : TreeN) (u : C) (w : State) (hw : quiet w) (n : TreeN) :
++        quiet (run b u w n) := by
++    induction n with
++    | nil => exact hw
++    | cons d n ih =>
++        cases d
++        intro j
++        exact ih (s j)
++
++theorem clean_mix (b : TreeN) (x : C) :
++        mix (rotor b) (x,czero) = (M (creal (cl104A b)) x,M (creal (cl104Beta b)) x) := by
++    unfold mix transpose parallel r173RotationMul rotor czero creal
++    simp only [zero_mul,mul_zero,neg_zero,add_zero,zero_add]
++
++theorem clean_step (b : TreeN) (u : C) (w : State) (h : quiet w) :
++        (step b u w).x = M (M (creal (cl104A b)) u) w.x ∧
++        (step b u w).stored o = M (creal (cl104Beta b)) w.x := by
++    unfold step collision turn
++    dsimp only
++    rw [h o,clean_mix,head_push]
++    dsimp only
++    rw [← r173Rotation_mul_assoc,r173Rotation_mul_comm u]
++    exact ⟨rfl,rfl⟩
++
++theorem orbit (b : TreeN) (u : C) (w : State) (hw : quiet w) (n : TreeN) :
++        (run b u w n).x = M (creal (cl104Pow (cl104A b) n)) (outletPhase w.x u n) := by
++    have hc : (run b u w n).x = M (P (M (creal (cl104A b)) u) n) w.x := by
++        induction n with
++        | nil =>
++            change w.x = M U w.x
++            rw [r173Rotation_mul_comm,r173Rotation_mul_one]
++        | cons d k ih =>
++            cases d
++            change (step b u (run b u w k)).x = M (P _ (s k)) w.x
++            rw [(clean_step b u _ (quiet_run b u w hw k)).1,ih,r240_power_succ,r173Rotation_mul_assoc (M (creal (cl104A b)) u) (P _ k) w.x]
++    rw [hc,power_mul,power_real,r173Rotation_mul_assoc,r173Rotation_mul_comm (P u n),outletPhase]
++
++def pulse (b : TreeN) (u : C) (w : State) (k : TreeN) : C := (run b u w (s k)).stored o
++
++theorem emission (b : TreeN) (u : C) (w : State) (hw : quiet w) (k : TreeN) :
++        pulse b u w k =
++        M (creal (cl104Beta b*cl104Pow (cl104A b) k)) (outletPhase w.x u k) := by
++    change (step b u (run b u w k)).stored o = _
++    rw [(clean_step b u _ (quiet_run b u w hw k)).2,orbit b u w hw,
++        ← r173Rotation_mul_assoc,← creal_mul]
++
++theorem protected_pulse (b : TreeN) (u : C) (w : State) (k j : TreeN) :
++        (run b u w (j ++ s k)).stored j = pulse b u w k := by
++    induction j with
++    | nil => rfl
++    | cons d j ih => cases d; exact ih
++
++theorem pulse_scale (b k : TreeN) :
++        (cl104Beta b*cl104Pow (cl104A b) k)*(cl104Beta b*cl104Pow (cl104A b) k) =
++        outletMass (R b) k := by
++    have hp : cl104Pow (R b) k = cl104Pow (cl104A b) k*cl104Pow (cl104A b) k := by
++        induction k with
++        | nil => exact (mul_one (𝟙 : F)).symm
++        | cons d n ih =>
++            cases d
++            change cl104Pow (R b) (s n) = cl104Pow (cl104A b) (s n)*cl104Pow (cl104A b) (s n)
++            rw [cl104_pow_succ,cl104_pow_succ,ih,mul_mul_mul_comm (cl104A b) (cl104Pow (cl104A b) n) (cl104A b)]
++            rfl
++    rw [mul_mul_mul_comm (cl104Beta b) (cl104Pow (cl104A b) k) (cl104Beta b),cl104_beta_sq_rational,
++        outletMass,hp,native_outlet_emission_factor]
++
++def plus (z : C) : F := ((z.1+z.2)*(z.1+z.2))*c109Half
++def minus (z : C) : F := ((z.1+ -z.2)*(z.1+ -z.2))*c109Half
++
++theorem split (z : C) : plus z+minus z = D z := register_quadratic_pythagoras _ _
++
++theorem scale_plus (t : F) (z : C) : plus (M (creal t) z) = (t*t)*plus z := by
++    rw [creal_scale]
++    change ((t*z.1+t*z.2)*(t*z.1+t*z.2))*c109Half = _
++    rw [← left_distrib,mul_mul_mul_comm t (z.1+z.2) t,mul_assoc]
++    rfl
++
++theorem scale_minus (t : F) (z : C) : minus (M (creal t) z) = (t*t)*minus z := by
++    rw [creal_scale]
++    change ((t*z.1+ -(t*z.2))*(t*z.1+ -(t*z.2)))*c109Half = _
++    rw [← mul_neg,← left_distrib,mul_mul_mul_comm t (z.1+ -z.2) t,mul_assoc]
++    rfl
++
++theorem both_scores (b : TreeN) (u : C) (hu : r173RotationUnit u) (w : State)
++        (hw : quiet w) (hx : r173RotationUnit w.x) (k : TreeN) :
++        plus (pulse b u w k) = outletMass (R b) k * responseWeight (outletPhase w.x u k) ∧
++        minus (pulse b u w k) = outletMass (R b) k * complementaryWeight (outletPhase w.x u k) := by
++    have hv := outlet_phase_unit w.x u hx hu k
++    rw [emission b u w hw,scale_plus,scale_minus,pulse_scale,
++        rotating_register_weight _ hv,rotating_complementary_weight _ hv]
++    exact ⟨rfl,rfl⟩
++
++def book (f : C → F) (b : TreeN) (u : C) (w : State) (n : TreeN) : F :=
++    sumRL (omegaChildPrefix n) (fun k => f (pulse b u w k))
++
++theorem sampling (b : TreeN) (u : C) (hu : r173RotationUnit u) (w : State)
++        (hw : quiet w) (hx : r173RotationUnit w.x) (n : TreeN) :
++        book plus b u w n = leftSum b w.x u n ∧ book minus b u w n = rightSum b w.x u n :=
++    ⟨sumRL_congr _ (fun k _ => (both_scores b u hu w hw hx k).1),
++     sumRL_congr _ (fun k _ => (both_scores b u hu w hw hx k).2)⟩
++
++theorem persistent_two (b : TreeN) (u : C) (hu : r173RotationUnit u) (n : TreeN) :
++        𝟘 < outletMass (R b) o*c109Half ∧
++        outletMass (R b) o*c109Half ≤ book plus b u (prepare U) (s n) ∧
++        outletMass (R b) o*c109Half ≤ book minus b u (prepare U) (s n) := by
++    obtain ⟨hl,hr⟩ := sampling b u hu (prepare U) (quiet_prepare U) r173Rotation_one_unit (s n)
++    rw [hl,hr]
++    exact both_registers_positive b u hu n
++
++end CNNA.JointStep
+diff --git a/PHASE_III/Phase3_0261/CL288NativeBeatDenominator.lean b/PHASE_III/Phase3_0261/CL288NativeBeatDenominator.lean
+new file mode 100644
+index 00000000..c656ee4d
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288NativeBeatDenominator.lean
+@@ -0,0 +1,87 @@
++import Phase3_0250.CL160NativeSamplingMoment
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeSampling
++namespace CNNA.PaperFBeatDenominator
++
++local notation "F" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "M" => r173RotationMul
++local notation "U" => r173RotationOne
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "K" => omegaRealConverges_constant
++
++theorem conv_mul {f g : TreeN → C} {a b : C} (hf : CConverges f a) (hg : CConverges g b) :
++    CConverges (fun n => M (f n) (g n)) (M a b) :=
++  ⟨TreeR.converges_add (TreeR.converges_mul hf.1 hg.1)
++     (TreeR.converges_neg (TreeR.converges_mul hf.2 hg.2)),
++    TreeR.converges_add (TreeR.converges_mul hf.2 hg.1) (TreeR.converges_mul hf.1 hg.2)⟩
++
++theorem conv_sub {f g : TreeN → C} {a b : C} (hf : CConverges f a) (hg : CConverges g b) :
++    CConverges (fun n => csub (f n) (g n)) (csub a b) :=
++  ⟨TreeR.converges_add hf.1 (TreeR.converges_neg hg.1),
++    TreeR.converges_add hf.2 (TreeR.converges_neg hg.2)⟩
++
++theorem mul_sub (a b c : C) : M a (csub b c) = csub (M a b) (M a c) := by
++  change M a (cadd b (cneg c)) = cadd (M a b) (cneg (M a c))
++  rw [cmul_add,cmul_neg]
++
++theorem sub_mul (a b c : C) : M (csub a b) c = csub (M a c) (M b c) := by
++  rw [r173Rotation_mul_comm (csub a b),mul_sub,r173Rotation_mul_comm c a,r173Rotation_mul_comm c b]
++
++theorem difference_of_squares (z : C) : M (csub z U) (cadd z U) = csub (csq z) U := by
++  rw [sub_mul,cmul_add,r173Rotation_mul_comm U,r173Rotation_mul_one,r173Rotation_mul_one]
++  apply Prod.ext
++  · change ((csq z).1+z.1) + -(z.1+U.1) = _
++    rw [neg_add,← add_assoc,add_assoc (csq z).1,add_neg_cancel,add_zero]
++    rfl
++  · change ((csq z).2+z.2) + -(z.2+U.2) = _
++    rw [neg_add,← add_assoc,add_assoc (csq z).2,add_neg_cancel,add_zero]
++    rfl
++
++theorem denominator_split (r : F) (z : C) :
++    momentDenominator r z =
++      csub (M (creal (𝟙 + -r)) (csq z)) (M (csub z U) (cadd z U)) := by
++  have he : creal (𝟙 + -r) = csub U (creal r) := by
++    unfold csub c106Diff r173RotationOne creal
++    rw [neg_zero,zero_add]
++  rw [he,sub_mul,difference_of_squares,r173Rotation_mul_comm U,r173Rotation_mul_one]
++  let w := M (creal r) (csq z)
++  have hc (a b c : F) : (a + -b) + -(a + -c) = c + -b := by
++    rw [neg_add,neg_neg,add_add_add_comm,add_neg_cancel,zero_add,add_comm]
++  exact Prod.ext (hc (csq z).1 w.1 U.1).symm (hc (csq z).2 w.2 U.2).symm
++
++theorem scaled_denominator_split (t r : F) (z : C) :
++    M (creal t) (momentDenominator r z) =
++      csub (M (creal (t*(𝟙 + -r))) (csq z))
++        (M (M (creal t) (csub z U)) (cadd z U)) := by
++  rw [denominator_split,mul_sub,← r173Rotation_mul_assoc,← creal_mul,← r173Rotation_mul_assoc]
++
++theorem scaled_denominator_limit (z : TreeN → C) (hz : CConverges z U)
++    (hs : CConverges (fun b => M (creal (scaleArity b)) (csub (z b) U)) (𝟘,ofQ fourQ)) :
++    CConverges (fun b => M (creal (scaleArity b))
++      (momentDenominator (nativeOutletSurvival b) (z b))) limitD := by
++  have hA : CConverges (fun b => creal (scaleArity b*(𝟙 + -nativeOutletSurvival b)))
++      (creal (ofQ sixteenQ)) := ⟨native_scaled_emission_limit,K 𝟘⟩
++  have hB := conv_mul hz hz
++  have hC := cconverges_add z (fun _ => U) U U hz ⟨K 𝟙,K 𝟘⟩
++  have hD := conv_sub (conv_mul hA hB) (conv_mul hs hC)
++  have val : csub (M (creal (ofQ sixteenQ)) (M U U))
++      (M (𝟘, ofQ fourQ) (cadd U U)) = limitD := by
++    rw [r173Rotation_mul_one,r173Rotation_mul_one]
++    apply Prod.ext
++    · change ofQ sixteenQ + -(𝟘*(𝟙+𝟙) + -(ofQ fourQ*(𝟘+𝟘))) = ofQ sixteenQ
++      rw [zero_add,mul_zero,zero_mul,neg_zero,add_zero,neg_zero,add_zero]
++    · change (𝟘 : F) + -(ofQ fourQ*(𝟙+𝟙) + 𝟘*(𝟘+𝟘)) = -ofQ eightQ
++      rw [zero_mul,add_zero,zero_add,mul_comm,← ofQ_one,← ofQ_add,← ofQ_mul]
++      rfl
++  rw [val] at hD
++  have hf : (fun b => M (creal (scaleArity b)) (momentDenominator (nativeOutletSurvival b) (z b))) =
++      fun b => csub (M (creal (scaleArity b*(𝟙 + -nativeOutletSurvival b))) (csq (z b)))
++        (M (M (creal (scaleArity b)) (csub (z b) U)) (cadd (z b) U)) :=
++    funext (fun b => scaled_denominator_split _ _ _)
++  rw [hf]
++  exact hD
++
++end CNNA.PaperFBeatDenominator
+diff --git a/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean b/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean
+new file mode 100644
+index 00000000..4858a340
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean
+@@ -0,0 +1,746 @@
++import Phase3_0212.C109Trace
++import Rootless_Global.G587ConstructiveSqrtSeven
++import Phase3_0212.ThreeSevenNonsquare
++import Phase3_0212.ComplementaryCounter
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++namespace CNNA.PaperFNativeBinary
++
++local notation "F" => TreeR QStar
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "S" => r162SqrtSevenReal
++local notation "Q" => QStar
++local notation "cn" => (natCast : TreeN → Q)
++abbrev Quad := Q × Q
++
++def halfQ : Q := ffDRPResidueHalf
++def quarterQ : Q := eps (s TreeN.one)
++def threeQuarterQ : Q := quarterQ + halfQ
++
++theorem sevenQ_agree : r162SevenQ = LocalStar.CNNA27.sevenQ := by
++  rw [r162SevenQ_eq_natCast]
++  unfold LocalStar.CNNA27.sevenQ LocalStar.CNNA27.threeQ LocalStar.FiveSq.fourS
++  change 𝟙 + (𝟙 + (𝟙 + (𝟙 + (𝟙 + (𝟙 + (𝟙 + 𝟘)))))) = _
++  simp only [← add_assoc, add_zero]
++
++theorem sqrtSeven_irrational (q : Q) : S ≠ ofQ q := by
++  intro h
++  have hs := r162SqrtSevenReal_square
++  rw [h, ← ofQ_mul, sevenQ_agree] at hs
++  exact LocalStar.CNNA27.seven_not_square q (ofQ_injective hs)
++
++def eval (z : Quad) : F := ofQ z.1 + ofQ z.2 * S
++
++def qadd (a b : Quad) : Quad := (a.1+b.1, a.2+b.2)
++def qneg (a : Quad) : Quad := (-a.1, -a.2)
++def qconst (a : Q) : Quad := (a,𝟘)
++
++theorem eval_const (a : Q) : eval (qconst a) = ofQ a := by
++  unfold eval qconst
++  simp only [ofQ_zero, zero_mul, add_zero]
++
++theorem eval_add (a b : Quad) : eval (qadd a b) = eval a + eval b := by
++  unfold eval qadd
++  simp only [ofQ_add, right_distrib, add_add_add_comm]
++
++theorem eval_neg (a : Quad) : eval (qneg a) = -eval a := by
++  unfold eval qneg
++  simp only [ofQ_neg, neg_mul, neg_add]
++
++private theorem sq_interchange {K : Type} [CRing K] (a b : K) :
++    (a*b)*(a*b) = (a*a)*(b*b) := by
++  let A := PE.var o
++  let B := PE.var (s o)
++  exact polyCheck_sound (lookup [a,b]) (show polyCheck ((A*B)*(A*B)) ((A*A)*(B*B)) = true from by decide +kernel)
++
++private theorem square_mul_sqrt (b : Q) :
++    (ofQ b*S)*(ofQ b*S) = ofQ (b*b*r162SevenQ) := by
++  rw [sq_interchange, r162SqrtSevenReal_square, ← ofQ_mul, ← ofQ_mul]
++
++private theorem neg_nonneg (x : F) (h : x ≤ 𝟘) : 𝟘 ≤ -x := by
++  rw [TreeR.le_def, zero_add] at h
++  rw [TreeR.le_def, neg_zero, add_zero]
++  exact h
++
++private theorem sum_nonneg (x y : F) : (𝟘 ≤ x+y) ↔ (-x ≤ y) := by
++  rw [TreeR.le_def, neg_zero, add_zero, TreeR.le_def, neg_neg, add_comm y x]
++
++private theorem sq_mono (x y : F) (hx : 𝟘 ≤ x) (h : x ≤ y) : x*x ≤ y*y := by
++  have hy := TreeR.le_trans hx h
++  have h1 := TreeR.mul_le_mul_of_nonneg_left hx h
++  have h2 := TreeR.mul_le_mul_of_nonneg_left hy h
++  rw [mul_comm x y] at h1
++  exact TreeR.le_trans h1 h2
++
++private theorem mixed_left (a b : Q) (ha : a ≤ 𝟘) (hb : 𝟘 ≤ b) :
++    (𝟘 ≤ eval (a,b)) ↔ (a*a ≤ b*b*r162SevenQ) := by
++  have hA : (𝟘 : F) ≤ -ofQ a := neg_nonneg _ (by rw [← ofQ_zero]; exact ofQ_le_ofQ ha)
++  have hB : (𝟘 : F) ≤ ofQ b*S := r84C_mul_nonneg
++    (by rw [← ofQ_zero]; exact ofQ_le_ofQ hb) (TreeR.le_of_lt r162SqrtSevenReal_pos)
++  change (𝟘 ≤ ofQ a + ofQ b*S) ↔ _
++  rw [sum_nonneg]
++  constructor
++  · intro h
++    have hh := sq_mono _ _ hA h
++    rw [r67C_id7, ← ofQ_mul, square_mul_sqrt] at hh
++    exact le_of_ofQ_le hh
++  · intro h
++    apply r67C_le_of_sq_le _ _ hB
++    rw [r67C_id7, ← ofQ_mul, square_mul_sqrt]
++    exact ofQ_le_ofQ h
++
++private theorem mixed_right (a b : Q) (ha : 𝟘 ≤ a) (hb : b ≤ 𝟘) :
++    (𝟘 ≤ eval (a,b)) ↔ (b*b*r162SevenQ ≤ a*a) := by
++  have hA : (𝟘 : F) ≤ ofQ a := by rw [← ofQ_zero]; exact ofQ_le_ofQ ha
++  have hn : (𝟘 : F) ≤ -ofQ b := neg_nonneg _ (by rw [← ofQ_zero]; exact ofQ_le_ofQ hb)
++  have hB : (𝟘 : F) ≤ -(ofQ b*S) := by
++    rw [← neg_mul]; exact r84C_mul_nonneg hn (TreeR.le_of_lt r162SqrtSevenReal_pos)
++  change (𝟘 ≤ ofQ a + ofQ b*S) ↔ _
++  rw [add_comm, sum_nonneg]
++  constructor
++  · intro h
++    have hh := sq_mono _ _ hB h
++    rw [r67C_id7, square_mul_sqrt, ← ofQ_mul] at hh
++    exact le_of_ofQ_le hh
++  · intro h
++    apply r67C_le_of_sq_le _ _ hA
++    rw [r67C_id7, square_mul_sqrt, ← ofQ_mul]
++    exact ofQ_le_ofQ h
++
++def decideNonneg (z : Quad) : Decidable (𝟘 ≤ eval z) := by
++  let a := z.1
++  let b := z.2
++  change Decidable (𝟘 ≤ eval (a,b))
++  by_cases ha : 𝟘 ≤ a
++  · by_cases hb : 𝟘 ≤ b
++    · apply isTrue
++      change 𝟘 ≤ ofQ a + ofQ b*S
++      have hA : (𝟘 : F) ≤ ofQ a := by rw [← ofQ_zero]; exact ofQ_le_ofQ ha
++      have hB : (𝟘 : F) ≤ ofQ b*S := r84C_mul_nonneg
++        (by rw [← ofQ_zero]; exact ofQ_le_ofQ hb) (TreeR.le_of_lt r162SqrtSevenReal_pos)
++      have h := TreeR.add_le_add hA hB
++      rwa [zero_add] at h
++    · exact decidable_of_iff (b*b*r162SevenQ ≤ a*a) (mixed_right a b ha (TOField.le_of_lt hb)).symm
++  · by_cases hb : 𝟘 ≤ b
++    · exact decidable_of_iff (a*a ≤ b*b*r162SevenQ) (mixed_left a b (TOField.le_of_lt ha) hb).symm
++    · apply isFalse
++      intro h
++      have hA : ofQ a < (𝟘 : F) := by rw [← ofQ_zero]; exact ofQ_lt_ofQ ha
++      have hB : ofQ b*S < (𝟘 : F) := by
++        have hbr : ofQ b < (𝟘 : F) := by rw [← ofQ_zero]; exact ofQ_lt_ofQ hb
++        have hmul := TreeR.mul_lt_mul_of_pos_left r162SqrtSevenReal_pos hbr
++        rw [mul_zero, mul_comm S] at hmul
++        exact hmul
++      have ht := TreeR.add_lt_add_right (ofQ b*S) hA
++      rw [zero_add] at ht
++      exact TreeR.not_lt_of_le h (TreeR.lt_trans ht hB)
++
++theorem eval_injective_zero (a b : Q) (h : eval (a,b) = 𝟘) : a = 𝟘 ∧ b = 𝟘 := by
++  by_cases hb : b ≤ 𝟘
++  · by_cases hb' : 𝟘 ≤ b
++    · have h0 := TOField.le_antisymm hb hb'
++      refine ⟨?_,h0⟩
++      change ofQ a + ofQ b*S = 𝟘 at h
++      rw [h0,ofQ_zero,zero_mul,add_zero,← ofQ_zero] at h
++      exact ofQ_injective h
++    · have hn : b ≠ 𝟘 := TOField.ne_of_lt hb'
++      exfalso
++      apply sqrtSeven_irrational (inv b * -a)
++      change ofQ a + ofQ b*S = 𝟘 at h
++      have hh := congrArg (fun x : F => -ofQ a+x) h
++      rw [← add_assoc,neg_add_cancel,zero_add,add_zero] at hh
++      have hi := congrArg (fun x : F => ofQ (inv b)*x) hh
++      rw [← mul_assoc,← ofQ_mul,inv_mul_cancel' hn,ofQ_one,one_mul,← ofQ_neg,← ofQ_mul] at hi
++      exact hi
++  · have hn : b ≠ 𝟘 := Ne.symm (TOField.ne_of_lt hb)
++    exfalso
++    apply sqrtSeven_irrational (inv b * -a)
++    change ofQ a + ofQ b*S = 𝟘 at h
++    have hh := congrArg (fun x : F => -ofQ a+x) h
++    rw [← add_assoc,neg_add_cancel,zero_add,add_zero] at hh
++    have hi := congrArg (fun x : F => ofQ (inv b)*x) hh
++    rw [← mul_assoc,← ofQ_mul,inv_mul_cancel' hn,ofQ_one,one_mul,← ofQ_neg,← ofQ_mul] at hi
++    exact hi
++
++theorem quarter_double : quarterQ+quarterQ = halfQ := eps_succ_add TreeN.one
++
++theorem half_double : halfQ+halfQ = 𝟙 := ff_ew_half_facts.1
++
++theorem quarter_pos : (𝟘 : Q) < quarterQ := eps_pos _
++
++theorem quarter_lt_one : quarterQ < (𝟙 : Q) :=
++  TOField.lt_trans (eps_succ_lt TreeN.one) ff_ew_half_facts.2.2
++
++theorem threeQuarter_pos : (𝟘 : Q) < threeQuarterQ :=
++  TOField.lt_trans quarter_pos (TOField.lt_add_of_pos_right ff_ew_half_facts.2.1)
++
++theorem threeQuarter_lt_one : threeQuarterQ < (𝟙 : Q) := by
++  unfold threeQuarterQ
++  rw [← half_double]
++  exact TOField.add_lt_add_right halfQ (eps_succ_lt TreeN.one)
++
++theorem quarter_complement : quarterQ+threeQuarterQ = 𝟙 := by
++  unfold threeQuarterQ
++  rw [← add_assoc,quarter_double,half_double]
++
++theorem halfR_agree : ofQ halfQ = c109Half := by
++  unfold halfQ ffDRPResidueHalf eps c109Half
++  congr 1
++
++theorem binary_lambda : ffGapAdjacent o = eps (s (s TreeN.one)) := by
++  unfold ffGapAdjacent
++  rw [p3cy_adjacent_lambda_exact]
++  change inv (r249P o)*inv (r249P o)*(natCast (K := Q) TreeN.one*inv (r249P o)) = _
++  rw [natCast_one,one_mul]
++  have h : inv (r249P o) = halfQ := by
++    rfl
++  rw [h]
++  change eps (K := Q) TreeN.one * eps TreeN.one * eps TreeN.one = _
++  rw [← eps_add TreeN.one TreeN.one]
++  exact (eps_add (s TreeN.one) TreeN.one).symm
++
++def phaseC : Q := -threeQuarterQ
++
++theorem binary_first : (ffFoilAdjacentCoord o).1 = ofQ phaseC := by
++  rw [c109_coord_first]
++  apply congrArg ofQ
++  unfold c109FirstCoord phaseC
++  rw [binary_lambda, right_distrib,one_mul,eps_succ_add]
++  rw [show (eps (K := Q) (s TreeN.one)) = quarterQ from rfl, ← quarter_complement]
++  rw [neg_add,← add_assoc,add_neg_cancel,zero_add]
++
++private theorem phase_norm_poly (q : Q) :
++    (-(q+(q+q)))*(-(q+(q+q))) + q*q*r162SevenQ =
++      ((q+q)+(q+q))*((q+q)+(q+q)) := by
++  let X := PE.var o
++  let U := PE.one
++  unfold r162SevenQ r162ThreeQ
++  exact polyCheck_sound (lookup [q]) (show polyCheck
++    ((-(X+(X+X)))*(-(X+(X+X))) + X*X*((U+U+U)*(U+U+U)+ -(U+U)))
++    (((X+X)+(X+X))*((X+X)+(X+X))) = true from by decide +kernel)
++
++theorem phase_coeff_norm : phaseC*phaseC + quarterQ*quarterQ*r162SevenQ = 𝟙 := by
++  unfold phaseC threeQuarterQ
++  rw [← quarter_double,phase_norm_poly,quarter_double,half_double,mul_one]
++
++theorem binary_second (c : Child (r248Arity o)) :
++    (ffFoilAdjacentCoord o).2 = ofQ quarterQ*S := by
++  have hn := c109_coord_unit o c
++  change (ffFoilAdjacentCoord o).1*(ffFoilAdjacentCoord o).1 +
++    (ffFoilAdjacentCoord o).2*(ffFoilAdjacentCoord o).2 = 𝟙 at hn
++  rw [binary_first,← ofQ_mul] at hn
++  have hh := congrArg (fun q : Q => ofQ q) phase_coeff_norm
++  rw [ofQ_add,ofQ_one,← square_mul_sqrt] at hh
++  have he := add_left_cancel (hn.trans hh.symm)
++  apply r83C_nonneg_square_root_unique _ _ _ _ he
++  · change 𝟘 ≤ omegaRealTwo*(ffFoilAdjacentNormalizer o*((𝟙 + -ofQ (ffGapAdjacent o))*ofQ (ffGapAdjacent o)))
++    have hd := ff_foil_adjacent_defect_pos o c
++    have hD : (𝟘 : F) ≤ (𝟙 + -ofQ (ffGapAdjacent o))*ofQ (ffGapAdjacent o) := by
++      rw [← ofQ_one,← ofQ_neg,← ofQ_add,← ofQ_mul,← ofQ_zero]
++      exact ofQ_le_ofQ (TOField.le_of_lt hd)
++    apply r84C_mul_nonneg
++    · unfold omegaRealTwo
++      have h := TreeR.add_le_add (TreeR.le_of_lt (TreeR.zero_lt_one (K := Q))) (TreeR.le_of_lt (TreeR.zero_lt_one (K := Q)))
++      rwa [zero_add] at h
++    · exact r84C_mul_nonneg (r84C_sqrtR_nonneg _) hD
++  · exact r84C_mul_nonneg (by rw [← ofQ_zero]; exact ofQ_le_ofQ (TOField.le_of_lt quarter_pos))
++      (TreeR.le_of_lt r162SqrtSevenReal_pos)
++
++def phaseStep (z : Q × Q) : Q × Q :=
++  (phaseC*z.1 + -(quarterQ*r162SevenQ*z.2), quarterQ*z.1+phaseC*z.2)
++
++def phaseOrbit : TreeN → Q × Q
++  | [] => (𝟙,𝟘)
++  | _::n => phaseStep (phaseOrbit n)
++
++def phasePoint (z : Q × Q) : r173RotationCoord := (ofQ z.1,ofQ z.2*S)
++
++private theorem pair_prod (a b t : F) : (a*t)*(b*t) = (a*b)*(t*t) := by
++  let A := PE.var o
++  let B := PE.var (s o)
++  let T := PE.var (s (s o))
++  exact polyCheck_sound (lookup [a,b,t]) (show polyCheck ((A*T)*(B*T)) ((A*B)*(T*T)) = true from by decide +kernel)
++
++theorem phaseStep_native (c : Child (r248Arity o)) (z : Q × Q) :
++    phasePoint (phaseStep z) = r173RotationMul (ffFoilAdjacentCoord o) (phasePoint z) := by
++  apply Prod.ext
++  · change ofQ (phaseC*z.1 + -(quarterQ*r162SevenQ*z.2)) =
++      (ffFoilAdjacentCoord o).1*ofQ z.1 + -((ffFoilAdjacentCoord o).2*(ofQ z.2*S))
++    rw [binary_first,binary_second c,ofQ_add,ofQ_neg,ofQ_mul,ofQ_mul,ofQ_mul,pair_prod,r162SqrtSevenReal_square]
++    rw [mul_right_comm (ofQ quarterQ) (ofQ r162SevenQ) (ofQ z.2)]
++  · change ofQ (quarterQ*z.1+phaseC*z.2)*S =
++      (ffFoilAdjacentCoord o).2*ofQ z.1 + (ffFoilAdjacentCoord o).1*(ofQ z.2*S)
++    rw [binary_first,binary_second c,ofQ_add,ofQ_mul,ofQ_mul,right_distrib,
++      mul_right_comm (ofQ quarterQ) (ofQ z.1) S, mul_assoc (ofQ phaseC)]
++
++theorem phase_power (c : Child (r248Arity o)) (n : TreeN) :
++    phasePoint (phaseOrbit n) = r240Powers (ffFoilAdjacentCoord o) n := by
++  induction n with
++  | nil =>
++    change (ofQ (𝟙 : Q),ofQ (𝟘 : Q)*S) = r173RotationOne
++    rw [ofQ_one,ofQ_zero,zero_mul]
++    rfl
++  | cons d n ih =>
++    cases d
++    change phasePoint (phaseStep (phaseOrbit n)) = r240Powers (ffFoilAdjacentCoord o) (s n)
++    rw [phaseStep_native c,ih,r240_power_succ]
++
++theorem phase_unit (c : Child (r248Arity o)) (n : TreeN) : r173RotationUnit (phasePoint (phaseOrbit n)) := by
++  rw [phase_power c]
++  induction n with
++  | nil => exact r173Rotation_one_unit
++  | cons d n ih =>
++    cases d
++    exact r173Rotation_mul_unit _ _ (c109_coord_unit o c) ih
++
++theorem phase_actual_read (p : OmegaNode o) (c : Child (r248Arity o)) (n : TreeN) :
++    ffFoilAdjacentRead p o c (omegaHaarCompletion_responseIterate p (r249Base p o)
++      (r249Deep p o (s o) [c]) n (ffFoilAdjacentChart p o c 𝟙 𝟘)) =
++      phasePoint (phaseOrbit n) := by
++  rw [ff_foil_adjacent_actual_read]
++  change r173RotationMul (r240Powers (ffFoilAdjacentCoord o) n) r173RotationOne = _
++  rw [r173Rotation_mul_one,phase_power c]
++
++def weight (n : TreeN) : Quad := (halfQ,(phaseOrbit n).1*(phaseOrbit n).2)
++def counterWeight (n : TreeN) : Quad := (halfQ,-((phaseOrbit n).1*(phaseOrbit n).2))
++
++theorem weights_complement (n : TreeN) : qadd (weight n) (counterWeight n) = qconst 𝟙 := by
++  unfold qadd weight counterWeight qconst
++  simp only [half_double,add_neg_cancel]
++
++theorem weight_eval (n : TreeN) :
++    eval (weight n) = c109Half + (phasePoint (phaseOrbit n)).1*(phasePoint (phaseOrbit n)).2 := by
++  unfold eval weight phasePoint
++  simp only [halfR_agree,ofQ_mul,mul_assoc]
++
++private theorem left_square_polarization (x y k : F) :
++    ((x+y)*(x+y))*k = (x*x+y*y)*k+(x*y)*(k+k) := by
++  let X := PE.var o
++  let Y := PE.var (s o)
++  let K := PE.var (s (s o))
++  exact polyCheck_sound (lookup [x,y,k]) (show polyCheck
++    (((X+Y)*(X+Y))*K) (((X*X+Y*Y)*K)+(X*Y)*(K+K)) = true from by decide +kernel)
++
++theorem weight_square (c : Child (r248Arity o)) (n : TreeN) :
++    let z := phasePoint (phaseOrbit n)
++    eval (weight n) = ((z.1+z.2)*(z.1+z.2))*c109Half := by
++  dsimp only
++  rw [weight_eval,left_square_polarization]
++  have h := phase_unit c n
++  change (phasePoint (phaseOrbit n)).1*(phasePoint (phaseOrbit n)).1+
++    (phasePoint (phaseOrbit n)).2*(phasePoint (phaseOrbit n)).2 = 𝟙 at h
++  rw [h,c109_half_double,one_mul,mul_one]
++
++theorem binary_register_weight (g : FFLateralSite) (hg : g.arity = o)
++    (f m : TreeN) (c : Child (r248Arity o)) (n : TreeN) :
++    let p := ffFoilFeederAnchor g
++    let z := r240Powers (ffFoilAdjacentCoord o) n
++    omegaHaarCompletion_energy p (omegaHaarCompletion_reminimize p
++      (ffDRPRegisterCut g false) (c109State g o f m c z.1 z.2)) = eval (weight n) := by
++  dsimp only
++  rw [← phase_power c, (c109_feeder_register_energies g hg o f m c _ _).1, weight_square c]
++
++theorem weights_nonneg (c : Child (r248Arity o)) (n : TreeN) :
++    𝟘 ≤ eval (weight n) ∧ 𝟘 ≤ eval (counterWeight n) := by
++  have hp : (𝟘 : F) ≤ c109Half := by rw [← halfR_agree,← ofQ_zero]; exact ofQ_le_ofQ (TOField.le_of_lt ff_ew_half_facts.2.1)
++  have hl := weight_square c n
++  refine ⟨by rw [hl]; exact r84C_mul_nonneg (omegaReal_square_nonneg _) hp,?_⟩
++  let z := phasePoint (phaseOrbit n)
++  have h := phase_unit c n
++  change z.1*z.1+z.2*z.2 = 𝟙 at h
++  have hr : eval (counterWeight n) = ((z.1+ -z.2)*(z.1+ -z.2))*c109Half := by
++    rw [left_square_polarization, r67C_id7,h,c109_half_double,one_mul,mul_one,mul_neg]
++    unfold eval counterWeight z phasePoint
++    simp only [halfR_agree,ofQ_neg,ofQ_mul,neg_mul,mul_assoc]
++  rw [hr]
++  exact r84C_mul_nonneg (omegaReal_square_nonneg _) hp
++
++def weightPrefix (w : TreeN → Quad) : TreeN → Quad
++  | [] => qconst 𝟘
++  | _::n => qadd (weightPrefix w n) (w n)
++
++theorem prefix_first (n : TreeN) : (weightPrefix weight n).1 = cn n * halfQ := by
++  induction n with
++  | nil => change (𝟘 : Q) = 𝟘*halfQ; rw [zero_mul]
++  | cons d n ih =>
++    cases d
++    change (weightPrefix weight n).1 + halfQ = (𝟙+cn n)*halfQ
++    rw [ih,right_distrib,one_mul,add_comm]
++
++private theorem half_nat_double (k : TreeN) : cn (k+k)*halfQ = cn k := by
++  rw [natCast_add,right_distrib,← left_distrib,half_double,mul_one]
++
++private theorem half_nat_odd (k : TreeN) : cn (s (k+k))*halfQ = cn k+halfQ := by
++  change (𝟙+cn (k+k))*halfQ = _
++  rw [right_distrib,one_mul,half_nat_double,add_comm]
++
++theorem quarter_noncollision_rat (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ)
++    (n k : TreeN) : seed+cn n*halfQ ≠ cn k := by
++  obtain ⟨j,hj⟩ := LocalStar.FiveSq.tn_parity n
++  rcases hj with hj | hj
++  · rw [hj,half_nat_double,add_comm]
++    rcases hs with rfl | rfl
++    · exact ff_ew_no_count_between j k _ quarter_pos quarter_lt_one
++    · exact ff_ew_no_count_between j k _ threeQuarter_pos threeQuarter_lt_one
++  · rw [hj,half_nat_odd,add_left_comm seed (cn j)]
++    rcases hs with rfl | rfl
++    · exact ff_ew_no_count_between j k _ threeQuarter_pos threeQuarter_lt_one
++    · unfold threeQuarterQ
++      rw [add_assoc quarterQ halfQ halfQ,half_double,add_comm quarterQ (𝟙 : Q),← add_assoc,← natCast_one,← natCast_add]
++      exact ff_ew_no_count_between (j+TreeN.one) k _ quarter_pos quarter_lt_one
++
++theorem quarter_noncollision (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ)
++    (n k : TreeN) : ofQ seed + eval (weightPrefix weight n) ≠ ofQ (cn k) := by
++  intro h
++  have hh := congrArg (fun x : F => x + -ofQ (cn k)) h
++  rw [add_neg_cancel] at hh
++  change ofQ seed + (ofQ (weightPrefix weight n).1 + ofQ (weightPrefix weight n).2*S) + -ofQ (cn k) = 𝟘 at hh
++  rw [← add_assoc,← ofQ_add,add_right_comm,← ofQ_neg,← ofQ_add] at hh
++  have hk := (eval_injective_zero _ _ hh).1
++  have hq := congrArg (fun x : Q => x+cn k) hk
++  rw [add_assoc,neg_add_cancel,add_zero,zero_add,prefix_first] at hq
++  exact quarter_noncollision_rat seed hs n k hq
++
++private theorem natCast_zero_local : cn o = 𝟘 := rfl
++
++def decideGEOne (z : Quad) : Decidable (𝟙 ≤ eval z) := by
++  let t := qadd z (qconst (-𝟙))
++  letI := decideNonneg t
++  exact decidable_of_iff (𝟘 ≤ eval t) (by
++    rw [eval_add,eval_const,ofQ_neg,ofQ_one,TreeR.le_def,neg_zero,add_zero,TreeR.le_def])
++
++def countStep (r a : Quad) : TreeN × Quad :=
++  let t := qadd r a
++  letI := decideGEOne t
++  if 𝟙 ≤ eval t then (TreeN.one,qadd t (qconst (-𝟙))) else (o,t)
++
++theorem countStep_ledger (r a : Quad) :
++    ofQ (cn (countStep r a).1) + eval (countStep r a).2 = eval r + eval a := by
++  unfold countStep
++  letI := decideGEOne (qadd r a)
++  by_cases h : 𝟙 ≤ eval (qadd r a)
++  · rw [ite_eq_left h]
++    change ofQ (cn TreeN.one) + eval (qadd (qadd r a) (qconst (-𝟙))) = _
++    rw [natCast_one,ofQ_one,eval_add,eval_const,ofQ_neg,ofQ_one,
++      ← add_assoc,add_comm (𝟙 : F),add_assoc,add_neg_cancel,add_zero,eval_add]
++  · rw [ite_eq_right h]
++    change ofQ (cn o) + eval (qadd r a) = _
++    rw [natCast_zero_local,ofQ_zero,zero_add,eval_add]
++
++def run (seed : Q) (w : TreeN → Quad) : TreeN → TreeN × Quad
++  | [] => (o,qconst seed)
++  | _::n =>
++    let t := run seed w n
++    let u := countStep t.2 (w n)
++    (t.1+u.1,u.2)
++
++theorem run_ledger (seed : Q) (w : TreeN → Quad) (n : TreeN) :
++    ofQ (cn (run seed w n).1) + eval (run seed w n).2 =
++      ofQ seed + eval (weightPrefix w n) := by
++  induction n with
++  | nil =>
++    change ofQ (cn o) + eval (qconst seed) = ofQ seed + eval (qconst 𝟘)
++    rw [natCast_zero_local,eval_const,eval_const,ofQ_zero,zero_add,add_zero]
++  | cons d n ih =>
++    cases d
++    let t := run seed w n
++    let u := countStep t.2 (w n)
++    change ofQ (cn (t.1+u.1)) + eval u.2 = ofQ seed + eval (qadd (weightPrefix w n) (w n))
++    rw [natCast_add,ofQ_add,add_assoc,countStep_ledger,← add_assoc,ih,eval_add,add_assoc]
++
++theorem next_threshold_noncollision (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ)
++    (n : TreeN) : eval (qadd (run seed weight n).2 (weight n)) ≠ 𝟙 := by
++  intro h
++  have hl := run_ledger seed weight n
++  have hh := congrArg (fun x : F => x + eval (weight n)) hl
++  change ofQ (cn (run seed weight n).1) + eval (run seed weight n).2 + eval (weight n) =
++    ofQ seed + eval (weightPrefix weight n) + eval (weight n) at hh
++  rw [add_assoc,add_assoc,← eval_add,← eval_add,h,← ofQ_one,← ofQ_add,← natCast_one,← natCast_add] at hh
++  exact quarter_noncollision seed hs (s n) ((run seed weight n).1+TreeN.one) hh.symm
++
++private theorem le_shift (x y t : F) (h : x+t ≤ y+t) : x ≤ y := by
++  rw [TreeR.le_def,add_sub_add_right] at h
++  exact h
++
++private theorem le_two_left {x y : F} (h : x+y = 𝟙+𝟙) (hy : 𝟙 ≤ y) : x ≤ 𝟙 := by
++  apply le_shift x 𝟙 y
++  rw [h]
++  exact TreeR.add_le_add_left 𝟙 hy
++
++private theorem ge_two_right {x y : F} (h : x+y = 𝟙+𝟙) (hx : x ≤ 𝟙) : 𝟙 ≤ y := by
++  apply le_shift 𝟙 y x
++  rw [add_comm y x,h,add_comm (𝟙 : F) x]
++  exact TreeR.add_le_add_right 𝟙 hx
++
++private theorem below_one_of_not_ge {x : F} (h : ¬ (𝟙 ≤ x)) : x ≤ 𝟙 :=
++  TreeR.le_of_not_lt (fun hx => h (TreeR.le_of_lt hx))
++
++theorem parallel_exactly_one (r t a b : Quad)
++    (hr : eval r+eval t = 𝟙) (ha : eval a+eval b = 𝟙)
++    (hne : eval (qadd r a) ≠ 𝟙) :
++    ((countStep r a).1 = TreeN.one ∧ (countStep t b).1 = o) ∨
++    ((countStep r a).1 = o ∧ (countStep t b).1 = TreeN.one) := by
++  have hsum : eval (qadd r a)+eval (qadd t b) = 𝟙+𝟙 := by
++    rw [eval_add,eval_add,add_add_add_comm,hr,ha]
++  letI := decideGEOne (qadd r a)
++  letI := decideGEOne (qadd t b)
++  by_cases h : 𝟙 ≤ eval (qadd r a)
++  · have hh : ¬ (𝟙 ≤ eval (qadd t b)) := fun hh =>
++      hne (TreeR.le_antisymm (le_two_left hsum hh) h)
++    unfold countStep
++    rw [ite_eq_left h,ite_eq_right hh]
++    exact Or.inl ⟨rfl,rfl⟩
++  · have hh := ge_two_right hsum (below_one_of_not_ge h)
++    unfold countStep
++    rw [ite_eq_right h,ite_eq_left hh]
++    exact Or.inr ⟨rfl,rfl⟩
++
++theorem parallel_residue (r t a b : Quad)
++    (hr : eval r+eval t = 𝟙) (ha : eval a+eval b = 𝟙)
++    (hne : eval (qadd r a) ≠ 𝟙) :
++    eval (countStep r a).2+eval (countStep t b).2 = 𝟙 := by
++  have hl := countStep_ledger r a
++  have hh := countStep_ledger t b
++  have hsum : (ofQ (cn (countStep r a).1) + eval (countStep r a).2) +
++      (ofQ (cn (countStep t b).1) + eval (countStep t b).2) =
++      (eval r+eval a)+(eval t+eval b) := by rw [hl,hh]
++  rw [add_add_add_comm,add_add_add_comm (eval r),hr,ha] at hsum
++  rcases parallel_exactly_one r t a b hr ha hne with h | h <;>
++    rw [h.1,h.2,natCast_one,natCast_zero_local,ofQ_zero,ofQ_one] at hsum
++  · rw [add_zero] at hsum
++    exact add_left_cancel hsum
++  · rw [zero_add] at hsum
++    exact add_left_cancel hsum
++
++theorem run_complement (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ)
++    (n : TreeN) : eval (run seed weight n).2 + eval (run (𝟙+ -seed) counterWeight n).2 = 𝟙 := by
++  induction n with
++  | nil =>
++    change eval (qconst seed) + eval (qconst (𝟙+ -seed)) = 𝟙
++    rw [eval_const,eval_const,← ofQ_add,add_left_comm,add_neg_cancel,add_zero,ofQ_one]
++  | cons d n ih =>
++    cases d
++    change eval (countStep (run seed weight n).2 (weight n)).2 +
++      eval (countStep (run (𝟙+ -seed) counterWeight n).2 (counterWeight n)).2 = 𝟙
++    apply parallel_residue _ _ _ _ ih
++    · rw [← eval_add,weights_complement,eval_const,ofQ_one]
++    · exact next_threshold_noncollision seed hs n
++
++theorem each_tick (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ) (n : TreeN) :
++    let l := countStep (run seed weight n).2 (weight n)
++    let r := countStep (run (𝟙+ -seed) counterWeight n).2 (counterWeight n)
++    (l.1 = TreeN.one ∧ r.1 = o) ∨ (l.1 = o ∧ r.1 = TreeN.one) := by
++  dsimp only
++  apply parallel_exactly_one _ _ _ _ (run_complement seed hs n)
++  · rw [← eval_add,weights_complement,eval_const,ofQ_one]
++  · exact next_threshold_noncollision seed hs n
++
++theorem total_counts (seed : Q) (hs : seed = quarterQ ∨ seed = threeQuarterQ) (n : TreeN) :
++    (run seed weight n).1 + (run (𝟙+ -seed) counterWeight n).1 = n := by
++  induction n with
++  | nil => rfl
++  | cons d n ih =>
++    cases d
++    change ((run seed weight n).1+(countStep (run seed weight n).2 (weight n)).1) +
++      ((run (𝟙+ -seed) counterWeight n).1+(countStep (run (𝟙+ -seed) counterWeight n).2 (counterWeight n)).1) = s n
++    rcases each_tick seed hs n with h | h
++    · rw [h.1,h.2,TreeN.add_zero,TreeN.add_one,TreeN.succ_add,ih]
++    · rw [h.1,h.2,TreeN.add_zero,TreeN.add_one,TreeN.add_succ,ih]
++
++theorem binary_register_counterWeight (g : FFLateralSite) (hg : g.arity = o)
++    (f m : TreeN) (c : Child (r248Arity o)) (n : TreeN) :
++    let p := ffFoilFeederAnchor g
++    let z := r240Powers (ffFoilAdjacentCoord o) n
++    omegaHaarCompletion_energy p (omegaHaarCompletion_reminimize p
++      (ffDRPRegisterCut g true) (c109State g o f m c z.1 z.2)) = eval (counterWeight n) := by
++  dsimp only
++  let z := r240Powers (ffFoilAdjacentCoord o) n
++  have hc := c109_feeder_register_complete g hg o f m c z.1 z.2
++  have hu := phase_unit c n
++  rw [phase_power c] at hu
++  change z.1*z.1+z.2*z.2 = 𝟙 at hu
++  rw [hu,binary_register_weight g hg f m c n] at hc
++  apply add_left_cancel (a := eval (weight n))
++  rw [hc,← eval_add,weights_complement,eval_const,ofQ_one]
++
++theorem weights_bounds (c : Child (r248Arity o)) (n : TreeN) :
++    (𝟘 ≤ eval (weight n) ∧ eval (weight n) ≤ 𝟙) ∧
++      (𝟘 ≤ eval (counterWeight n) ∧ eval (counterWeight n) ≤ 𝟙) := by
++  have h := weights_nonneg c n
++  have hs : eval (weight n)+eval (counterWeight n) = 𝟙 := by
++    rw [← eval_add,weights_complement,eval_const,ofQ_one]
++  refine ⟨⟨h.1,?_⟩,⟨h.2,?_⟩⟩
++  · have hl := TreeR.add_le_add_left (eval (weight n)) h.2
++    rwa [add_zero,hs] at hl
++  · have hr := TreeR.add_le_add_right (eval (counterWeight n)) h.1
++    rwa [zero_add,hs] at hr
++
++theorem countStep_bounds (r a : Quad) (hr : 𝟘 ≤ eval r ∧ eval r ≤ 𝟙)
++    (ha : 𝟘 ≤ eval a ∧ eval a ≤ 𝟙) :
++    𝟘 ≤ eval (countStep r a).2 ∧ eval (countStep r a).2 ≤ 𝟙 := by
++  let t := qadd r a
++  have h0 : 𝟘 ≤ eval t := by
++    rw [eval_add]
++    have h := TreeR.add_le_add hr.1 ha.1
++    rwa [zero_add] at h
++  have h2 : eval t ≤ 𝟙+𝟙 := by rw [eval_add]; exact TreeR.add_le_add hr.2 ha.2
++  unfold countStep
++  letI := decideGEOne t
++  by_cases h : 𝟙 ≤ eval t
++  · change 𝟘 ≤ eval (if 𝟙 ≤ eval t then (TreeN.one,qadd t (qconst (-𝟙))) else (o,t)).2 ∧
++      eval (if 𝟙 ≤ eval t then (TreeN.one,qadd t (qconst (-𝟙))) else (o,t)).2 ≤ 𝟙
++    rw [ite_eq_left h]
++    change 𝟘 ≤ eval (qadd t (qconst (-𝟙))) ∧ eval (qadd t (qconst (-𝟙))) ≤ 𝟙
++    rw [eval_add,eval_const,ofQ_neg,ofQ_one]
++    constructor
++    · have hh := TreeR.add_le_add_right (-(𝟙 : F)) h
++      rwa [add_neg_cancel] at hh
++    · have hh := TreeR.add_le_add_right (-(𝟙 : F)) h2
++      rwa [add_assoc,add_neg_cancel,add_zero] at hh
++  · change 𝟘 ≤ eval (if 𝟙 ≤ eval t then (TreeN.one,qadd t (qconst (-𝟙))) else (o,t)).2 ∧
++      eval (if 𝟙 ≤ eval t then (TreeN.one,qadd t (qconst (-𝟙))) else (o,t)).2 ≤ 𝟙
++    rw [ite_eq_right h]
++    exact ⟨h0,below_one_of_not_ge h⟩
++
++theorem run_bounds (seed : Q) (w : TreeN → Quad)
++    (hs : 𝟘 ≤ seed ∧ seed ≤ 𝟙) (hw : ∀ n, 𝟘 ≤ eval (w n) ∧ eval (w n) ≤ 𝟙)
++    (n : TreeN) : 𝟘 ≤ eval (run seed w n).2 ∧ eval (run seed w n).2 ≤ 𝟙 := by
++  induction n with
++  | nil =>
++    change 𝟘 ≤ eval (qconst seed) ∧ eval (qconst seed) ≤ 𝟙
++    rw [eval_const,← ofQ_zero,← ofQ_one]
++    exact ⟨ofQ_le_ofQ hs.1,ofQ_le_ofQ hs.2⟩
++  | cons d n ih =>
++    cases d
++    exact countStep_bounds (run seed w n).2 (w n) ih (hw n)
++
++theorem left_residue (c : Child (r248Arity o)) (seed : Q)
++    (hs : seed = quarterQ ∨ seed = threeQuarterQ) (n : TreeN) :
++    let r := eval (run seed weight n).2
++    𝟘 ≤ r ∧ r ≤ 𝟙 ∧ r ≠ 𝟘 ∧ r ≠ 𝟙 := by
++  dsimp only
++  have hb : 𝟘 ≤ seed ∧ seed ≤ 𝟙 := by
++    rcases hs with rfl | rfl
++    · exact ⟨TOField.le_of_lt quarter_pos,TOField.le_of_lt quarter_lt_one⟩
++    · exact ⟨TOField.le_of_lt threeQuarter_pos,TOField.le_of_lt threeQuarter_lt_one⟩
++  have hr := run_bounds seed weight hb (fun n => (weights_bounds c n).1) n
++  refine ⟨hr.1,hr.2,?_,?_⟩
++  · intro h
++    have hl := run_ledger seed weight n
++    rw [h,add_zero] at hl
++    exact quarter_noncollision seed hs n (run seed weight n).1 hl.symm
++  · intro h
++    have hl := run_ledger seed weight n
++    rw [h,← ofQ_one,← natCast_one,← ofQ_add,← natCast_add] at hl
++    exact quarter_noncollision seed hs n ((run seed weight n).1+TreeN.one) hl.symm
++
++theorem parallel_collision (r t a b : Quad)
++    (hr : eval r+eval t = 𝟙) (ha : eval a+eval b = 𝟙)
++    (he : eval (qadd r a) = 𝟙) :
++    (countStep r a).1 = TreeN.one ∧ (countStep t b).1 = TreeN.one := by
++  have hsum : eval (qadd r a)+eval (qadd t b) = 𝟙+𝟙 := by
++    rw [eval_add,eval_add,add_add_add_comm,hr,ha]
++  rw [he] at hsum
++  have ht := add_left_cancel hsum
++  have hl : 𝟙 ≤ eval (qadd r a) := by rw [he]; exact TreeR.le_refl _
++  have hh : 𝟙 ≤ eval (qadd t b) := by rw [ht]; exact TreeR.le_refl _
++  unfold countStep
++  rw [ite_eq_left hl,ite_eq_left hh]
++  exact ⟨rfl,rfl⟩
++
++theorem eval_conjugate (a b : Q) :
++    eval (a,b)*eval (a,-b) = ofQ (a*a + -(b*b*r162SevenQ)) := by
++  change (ofQ a+ofQ b*S)*(ofQ a+ofQ (-b)*S) = _
++  rw [ofQ_neg,neg_mul]
++  let A := PE.var o
++  let B := PE.var (s o)
++  have he : (ofQ a+ofQ b*S)*(ofQ a+ -(ofQ b*S)) =
++      ofQ a*ofQ a + -((ofQ b*S)*(ofQ b*S)) :=
++    polyCheck_sound (lookup [ofQ a,ofQ b*S]) (show polyCheck
++      ((A+B)*(A+ -B)) (A*A + -(B*B)) = true from by decide +kernel)
++  rw [he,square_mul_sqrt,← ofQ_mul,← ofQ_neg,← ofQ_add]
++
++theorem eval_apart_zero (z : Quad) (hne : eval z ≠ 𝟘) : TreeR.RApart (eval z) 𝟘 := by
++  have hn : z.1*z.1 + -(z.2*z.2*r162SevenQ) ≠ 𝟘 := by
++    intro he
++    have hs : z.1*z.1 = z.2*z.2*r162SevenQ := by
++      have hh := congrArg (fun x : Q => x+z.2*z.2*r162SevenQ) he
++      rwa [add_assoc,neg_add_cancel,add_zero,zero_add] at hh
++    by_cases h0 : 𝟘 ≤ z.2
++    · by_cases h1 : z.2 ≤ 𝟘
++      · have hb := TOField.le_antisymm h1 h0
++        rw [hb,zero_mul,zero_mul] at hs
++        have ha : z.1 = 𝟘 := by
++          by_cases hpos : 𝟘 ≤ z.1
++          · by_cases hneg : z.1 ≤ 𝟘
++            · exact TOField.le_antisymm hneg hpos
++            · exact False.elim (TOField.ne_of_lt (TOField.mul_pos hneg hneg) hs.symm)
++          · have hp := TOField.add_lt_add_right (-z.1) hpos
++            rw [add_neg_cancel,zero_add] at hp
++            have hh := TOField.mul_pos hp hp
++            rw [neg_mul_neg,hs] at hh
++            exact False.elim (TOField.lt_irrefl _ hh)
++        apply hne
++        change ofQ z.1 + ofQ z.2*S = 𝟘
++        rw [ha,hb,ofQ_zero,zero_mul,zero_add]
++      · have hb : z.2 ≠ 𝟘 := Ne.symm (TOField.ne_of_lt h1)
++        apply LocalStar.CNNA27.seven_not_square (inv z.2*z.1)
++        rw [sq_interchange,hs,← mul_assoc,← sq_interchange,inv_mul_cancel' hb,mul_one,one_mul,sevenQ_agree]
++    · have hb : z.2 ≠ 𝟘 := TOField.ne_of_lt h0
++      apply LocalStar.CNNA27.seven_not_square (inv z.2*z.1)
++      rw [sq_interchange,hs,← mul_assoc,← sq_interchange,inv_mul_cancel' hb,mul_one,one_mul,sevenQ_agree]
++  apply TreeR.apart_of_apart_mul_left (y := eval (z.1,-z.2))
++  change TreeR.RApart (eval (z.1,z.2)*eval (z.1,-z.2)) 𝟘
++  rw [eval_conjugate,← ofQ_zero]
++  rcases TOField.lt_or_le (z.1*z.1 + -(z.2*z.2*r162SevenQ)) 𝟘 with h | h
++  · exact Or.inl (ofQ_lt_ofQ h)
++  · exact Or.inr (ofQ_lt_ofQ (TOField.lt_of_le_of_ne h (Ne.symm hn)))
++
++theorem eval_strict_pos (z : Quad) (h0 : 𝟘 ≤ eval z) (hne : eval z ≠ 𝟘) : 𝟘 < eval z := by
++  rcases eval_apart_zero z hne with hh | hh
++  · exact False.elim (TreeR.not_lt_of_le h0 hh)
++  · exact hh
++
++theorem left_residue_strict (c : Child (r248Arity o)) (seed : Q)
++    (hs : seed = quarterQ ∨ seed = threeQuarterQ) (n : TreeN) :
++    𝟘 < eval (run seed weight n).2 ∧ eval (run seed weight n).2 < 𝟙 := by
++  obtain ⟨h0,h1,hn0,hn1⟩ := left_residue c seed hs n
++  let r := (run seed weight n).2
++  refine ⟨eval_strict_pos r h0 hn0,?_⟩
++  let d := qadd (qconst 𝟙) (qneg r)
++  have hd : eval d = 𝟙+ -eval r := by
++    unfold d
++    rw [eval_add,eval_const,ofQ_one,eval_neg]
++  have hD : 𝟘 ≤ eval d := by
++    rw [hd,TreeR.le_def,neg_zero,add_zero]
++    exact h1
++  have hN : eval d ≠ 𝟘 := by
++    intro he
++    rw [hd] at he
++    apply hn1
++    have hh := congrArg (fun x : F => x+eval r) he
++    rw [add_assoc,neg_add_cancel,add_zero,zero_add] at hh
++    exact hh.symm
++  have hh := eval_strict_pos d hD hN
++  rw [hd,TreeR.lt_def,neg_zero,add_zero] at hh
++  exact hh
++
++#print axioms decideNonneg
++#print axioms decideGEOne
++#print axioms eval_injective_zero
++#print axioms binary_first
++#print axioms binary_second
++#print axioms phase_actual_read
++#print axioms binary_register_weight
++#print axioms binary_register_counterWeight
++#print axioms weights_nonneg
++#print axioms quarter_noncollision
++#print axioms countStep_ledger
++#print axioms each_tick
++#print axioms total_counts
++#print axioms left_residue
++#print axioms parallel_collision
++#print axioms eval_apart_zero
++#print axioms left_residue_strict
++end CNNA.PaperFNativeBinary
+diff --git a/PHASE_III/Phase3_0261/CL288NativeEventWindow.lean b/PHASE_III/Phase3_0261/CL288NativeEventWindow.lean
+new file mode 100644
+index 00000000..5b1af9f6
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288NativeEventWindow.lean
+@@ -0,0 +1,169 @@
++import Phase3_0261.CL288NativeBeatDenominator
++import Phase3_0261.CL288NativeSiblingBeat
++import Phase3_0250.CL160NativeOutletLimit
++import Phase3_0261.CL288NativeBinaryPhaseCounter
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeSampling CNNA.PaperFNativeBinary CNNA.PaperFOutletLimit
++open CNNA.PaperFSibling CNNA.PaperFBeatDenominator
++namespace CNNA.PaperFEventWindow
++
++local notation "F" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "U" => r173RotationOne
++local notation "M" => r173RotationMul
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "R" => nativeOutletSurvival
++
++theorem actual_denominator :
++    CConverges (fun b => M (creal (scaleArity b))
++      (momentDenominator (R b) (siblingPhase b))) limitD :=
++  scaled_denominator_limit siblingPhase siblingPhase_limit siblingPhase_scaled
++
++theorem actual_moment (N : TreeN → TreeN) (hn : LongWindow N) :
++    CConverges (fun b => outletFiniteMoment (R b) (siblingPhase b) (N b)) limitMoment :=
++  diagonal_moment_limit siblingPhase N siblingPhase_unit actual_denominator hn
++
++def left (b : TreeN) := leftSum b U (siblingPhase b)
++def right (b : TreeN) := rightSum b U (siblingPhase b)
++
++theorem limit_coordinates :
++    (𝟙 + limitMoment.2)*c109Half = ofQ (halfQ + fifthQ) ∧
++    (𝟙 + -limitMoment.2)*c109Half = ofQ (quarterQ + quarterQ*fifthQ) := by
++  have ht : ofQ twoQ*c109Half = 𝟙 := by
++    rw [twoQ,ofQ_add,ofQ_one,right_distrib,one_mul,c109_half_double]
++  have hq : quarterQ*fiveQ = 𝟙+quarterQ := by
++    unfold fiveQ fourQ twoQ
++    rw [left_distrib,mul_one,← mul_assoc,left_distrib quarterQ 𝟙 𝟙,mul_one,quarter_double,
++      left_distrib,mul_one,half_double]
++  have hs : quarterQ = fifthQ + quarterQ*fifthQ := by
++    have hh := congrArg (fun x : QStar => x*fifthQ) hq
++    rw [mul_assoc,fifth_inverse,mul_one,right_distrib,one_mul] at hh
++    exact hh
++  change (𝟙 + ofQ (twoQ*fifthQ))*c109Half = _ ∧ (𝟙 + -ofQ (twoQ*fifthQ))*c109Half = _
++  rw [ofQ_mul,right_distrib,right_distrib,one_mul,neg_mul,mul_right_comm (ofQ twoQ),ht,one_mul]
++  constructor
++  · rw [ofQ_add,halfR_agree]
++  · have hqf : halfQ + -fifthQ = quarterQ + quarterQ*fifthQ := by
++      rw [← quarter_double,add_assoc]
++      have hmove : quarterQ + -fifthQ = quarterQ*fifthQ := by
++        calc
++          _ = (fifthQ + quarterQ*fifthQ) + -fifthQ := congrArg (fun x => x + -fifthQ) hs
++          _ = _ := by rw [add_comm fifthQ,add_assoc,add_neg_cancel,add_zero]
++      rw [hmove]
++    rw [← hqf,ofQ_add,ofQ_neg,halfR_agree]
++
++theorem actual_register_limits (N : TreeN → TreeN) (hn : LongWindow N) :
++    ConvergesTo (fun b => left b (N b)) (ofQ (halfQ + fifthQ)) ∧
++    ConvergesTo (fun b => right b (N b)) (ofQ (quarterQ + quarterQ*fifthQ)) := by
++  have hh := diagonal_register_limit siblingPhase N siblingPhase_unit actual_denominator hn
++  rw [limit_coordinates.1,limit_coordinates.2] at hh
++  exact hh
++
++theorem sums_step (b : TreeN) (x z : C) (hx : r173RotationUnit x) (hz : r173RotationUnit z)
++    (n : TreeN) :
++    leftSum b x z n ≤ leftSum b x z (s n) ∧ rightSum b x z n ≤ rightSum b x z (s n) := by
++  have hw := register_terms_nonneg b x z hx hz n
++  have hl := TreeR.add_le_add_right (leftSum b x z n) hw.1
++  have hr := TreeR.add_le_add_right (rightSum b x z n) hw.2
++  rw [zero_add] at hl hr
++  exact ⟨hl,hr⟩
++
++theorem sums_mono (b : TreeN) (x z : C) (hx : r173RotationUnit x) (hz : r173RotationUnit z)
++    (n m : TreeN) (hn : TreeN.PathLE n m) :
++    leftSum b x z n ≤ leftSum b x z m ∧ rightSum b x z n ≤ rightSum b x z m := by
++  obtain ⟨j,rfl⟩ := (TreeN.le_iff_exists_add n m).1 hn
++  clear hn
++  induction j with
++  | nil =>
++    change leftSum b x z n ≤ leftSum b x z (n+o) ∧ rightSum b x z n ≤ rightSum b x z (n+o)
++    rw [TreeN.add_zero]
++    exact ⟨TreeR.le_refl _,TreeR.le_refl _⟩
++  | cons u j ih =>
++    cases u
++    change leftSum b x z n ≤ leftSum b x z (n+s j) ∧ rightSum b x z n ≤ rightSum b x z (n+s j)
++    rw [TreeN.add_succ]
++    have hs := sums_step b x z hx hz (n+j)
++    exact ⟨TreeR.le_trans ih.1 hs.1,TreeR.le_trans ih.2 hs.2⟩
++
++theorem mixed_time_budget (b : TreeN) (x z : C) (hx : r173RotationUnit x) (hz : r173RotationUnit z)
++    (n m : TreeN) : leftSum b x z n + rightSum b x z m < 𝟙 := by
++  let j := TreeN.maxN n m
++  have hl := (sums_mono b x z hx hz n j (TreeN.le_maxN_left n m)).1
++  have hr := (sums_mono b x z hx hz m j (TreeN.le_maxN_right n m)).2
++  have htail : 𝟘 < cl104Pow (R b) j := by
++    generalize j = t
++    induction t with
++    | nil => exact TreeR.zero_lt_one
++    | cons u t ih =>
++      cases u
++      exact TreeR.mul_pos (native_outlet_survival_interval b).1 ih
++  have hh := TreeR.add_lt_add_right (leftSum b x z j + rightSum b x z j) htail
++  rw [zero_add,add_comm (cl104Pow (R b) j)] at hh
++  have he : leftSum b x z j + rightSum b x z j + cl104Pow (R b) j = 𝟙 :=
++    (outlet_register_prefix (R b) x z j).2.2
++  rw [he] at hh
++  exact TreeR.lt_of_le_of_lt (TreeR.add_le_add hl hr) hh
++
++def Reached (f : TreeN → F) (t : F) : Prop := ∃ n, t ≤ f n
++
++theorem no_double (b : TreeN) (x z : C) (hx : r173RotationUnit x) (hz : r173RotationUnit z)
++    (t u : F) (hu : 𝟙 ≤ t + u) :
++    ¬ (Reached (leftSum b x z) t ∧ Reached (rightSum b x z) u) := by
++  rintro ⟨⟨n,hn⟩,⟨m,hm⟩⟩
++  exact TreeR.not_lt_of_le (TreeR.le_trans hu (TreeR.add_le_add hn hm))
++    (mixed_time_budget b x z hx hz n m)
++
++private theorem eventual_margin {f : TreeN → F} (a d : QStar)
++    (hd : 𝟘 < d) (hf : ConvergesTo f (ofQ (a+d))) :
++    ∃ B, ∀ b, TreeN.PathLE B b → ofQ a < f b := by
++  obtain ⟨k,hk⟩ := exists_eps_lt hd
++  obtain ⟨B,hB⟩ := hf k
++  refine ⟨B,?_⟩
++  intro b hb
++  have h₁ := ofQ_lt_ofQ (TOField.add_lt_add_right a hk)
++  rw [add_comm (eps k),add_comm d,ofQ_add] at h₁
++  have h₂ := TreeR.lt_of_lt_of_le h₁ (hB b hb).2
++  have h₃ := TreeR.add_lt_add_right (-ofQ (eps k)) h₂
++  rw [add_assoc,add_neg_cancel,add_zero,add_assoc,add_neg_cancel,add_zero] at h₃
++  exact h₃
++
++theorem two_margins (N : TreeN → TreeN) (hn : LongWindow N) :
++    ∃ B, ∀ b, TreeN.PathLE B b →
++      c109Half < left b (N b) ∧ ofQ quarterQ < right b (N b) := by
++  have hp : (𝟘 : QStar) < fifthQ := TOField.inv_pos five_pos
++  obtain ⟨hl,hr⟩ := actual_register_limits N hn
++  obtain ⟨A,hA⟩ := eventual_margin halfQ fifthQ hp hl
++  obtain ⟨B,hB⟩ := eventual_margin quarterQ (quarterQ*fifthQ) (TOField.mul_pos quarter_pos hp) hr
++  refine ⟨TreeN.maxN A B,?_⟩
++  intro b hb
++  rw [← halfR_agree]
++  exact ⟨hA b (TreeN.le_of_maxN_le_left hb),hB b (TreeN.le_of_maxN_le_right hb)⟩
++
++theorem three_threshold_regimes (N : TreeN → TreeN) (hn : LongWindow N) :
++    ∃ B, ∀ b, TreeN.PathLE B b →
++      (Reached (left b) (ofQ quarterQ) ∧ Reached (right b) (ofQ quarterQ)) ∧
++      (Reached (left b) c109Half ∧ ¬ Reached (right b) c109Half) ∧
++      (¬ Reached (left b) (ofQ threeQuarterQ) ∧ ¬ Reached (right b) (ofQ threeQuarterQ)) := by
++  obtain ⟨B,hB⟩ := two_margins N hn
++  refine ⟨B,?_⟩
++  intro b hb
++  obtain ⟨ha,hb'⟩ := hB b hb
++  have hq : ofQ quarterQ ≤ c109Half := by
++    rw [← halfR_agree]
++    exact TreeR.le_of_lt (ofQ_lt_ofQ (eps_succ_lt TreeN.one))
++  have hl : Reached (left b) c109Half := ⟨N b,TreeR.le_of_lt ha⟩
++  have h₁ : Reached (left b) (ofQ quarterQ) := ⟨N b,TreeR.le_trans hq (TreeR.le_of_lt ha)⟩
++  have h₂ : Reached (right b) (ofQ quarterQ) := ⟨N b,TreeR.le_of_lt hb'⟩
++  have hno := no_double b U (siblingPhase b) r173Rotation_one_unit (siblingPhase_unit b)
++  have he : ofQ quarterQ + ofQ threeQuarterQ = 𝟙 := by rw [← ofQ_add,quarter_complement,ofQ_one]
++  refine ⟨⟨h₁,h₂⟩,⟨hl,?_⟩,?_,?_⟩
++  · intro h
++    exact hno _ _ (by rw [c109_half_double]; exact TreeR.le_refl _) ⟨hl,h⟩
++  · intro h
++    exact hno _ _ (by rw [add_comm,he]; exact TreeR.le_refl _) ⟨h,h₂⟩
++  · intro h
++    exact hno _ _ (by rw [he]; exact TreeR.le_refl _) ⟨h₁,h⟩
++
++end CNNA.PaperFEventWindow
+diff --git a/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean b/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean
+new file mode 100644
+index 00000000..03f6b700
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean
+@@ -0,0 +1,358 @@
++import Phase3_0250.CL160NativeSamplingMoment
++import Phase3_0202.FoilMultiChannelSpectrum
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeSampling
++namespace CNNA.PaperFSibling
++
++local notation "F" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "M" => r173RotationMul
++local notation "U" => r173RotationOne
++local notation "sqRoot" => r84C_sqrtR
++local notation "Conv" => TreeR.ConvergesTo
++local notation "K" => omegaRealConverges_constant
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++
++def contrastRoot (b : TreeN) : F := ofQ (c109T b)
++def gapRoot (b : TreeN) : F := sqRoot (𝟙 + -(contrastRoot b + contrastRoot b))
++def collectiveRoot (b : TreeN) : F := contrastRoot b * gapRoot b
++def mode (u : F) : C := (sqRoot (𝟙 + -(u*u)),u)
++def ratio (b : TreeN) : C := M (mode (contrastRoot b)) (r173RotationInv (mode (collectiveRoot b)))
++def siblingPhase (b : TreeN) : C := csq (csq (ratio b))
++
++theorem contrastRoot_square (b : TreeN) :
++    contrastRoot b * contrastRoot b = ofQ (inv (r249P b)*inv (r249P b)) := (ofQ_mul _ _).symm
++
++theorem gapRoot_bound (b : TreeN) :
++    (𝟘 : F) ≤ 𝟙 + -(contrastRoot b + contrastRoot b) := by
++  unfold contrastRoot
++  rw [← ofQ_add,← ofQ_neg,← ofQ_one,← ofQ_add,← ofQ_zero]
++  exact ofQ_le_ofQ (c109_one_sub_two_t b)
++
++theorem gapRoot_square (b : TreeN) :
++    gapRoot b * gapRoot b = 𝟙 + -(contrastRoot b + contrastRoot b) :=
++  r84C_sqrtR_square _ (gapRoot_bound b)
++
++theorem collectiveRoot_factor (b : TreeN) :
++    collectiveRoot b * collectiveRoot b =
++      (contrastRoot b*contrastRoot b)*(𝟙 + -(contrastRoot b+contrastRoot b)) := by
++  rw [← gapRoot_square, r84C_idP]
++  rfl
++
++theorem collectiveRoot_square (b : TreeN) :
++    collectiveRoot b * collectiveRoot b =
++      ofQ (((inv (r249P b)*inv (r249P b))*inv (r249P b)) * (r249P b + -(𝟙+𝟙))) := by
++  rw [collectiveRoot_factor,contrastRoot_square]
++  unfold contrastRoot
++  rw [← ofQ_add,← ofQ_neg,← ofQ_one,← ofQ_add,← ofQ_mul]
++  apply congrArg ofQ
++  rw [mul_assoc (inv (r249P b)*inv (r249P b)),left_distrib (inv (r249P b)) (r249P b),mul_comm (inv (r249P b)) (r249P b),
++    mul_neg,left_distrib (inv (r249P b)) 𝟙,mul_one]
++  change _ = _ * (r249P b * c109T b + -(c109T b + c109T b))
++  rw [c109_Pt]
++
++private theorem root_bounds (b : TreeN) :
++    (𝟘 : QStar) ≤ c109T b ∧ c109T b ≤ 𝟙 ∧ 𝟘 ≤ 𝟙 + -(c109T b+c109T b) ∧
++      𝟙 + -(c109T b+c109T b) ≤ 𝟙 := by
++  have hp := TOField.le_of_lt (c109_t_pos b)
++  have hc := c109_one_sub_two_t b
++  have h2 := TOField.le_of_sub_nonneg hc
++  have ht := TOField.add_le_add_left (c109T b) hp
++  rw [add_zero] at ht
++  have hi := TOField.add_le_add_right (-(c109T b + c109T b)) (c109_q_add_nonneg hp hp)
++  rw [zero_add,add_neg_cancel] at hi
++  have hr := TOField.add_le_add_left (𝟙 : QStar) hi
++  rw [add_zero] at hr
++  exact ⟨hp,TOField.le_trans ht h2,hc,hr⟩
++
++theorem contrastRoot_bound (b : TreeN) :
++    (𝟘 : F) ≤ 𝟙 + -(contrastRoot b*contrastRoot b) := by
++  obtain ⟨hp,ht,_⟩ := root_bounds b
++  have hh := TOField.mul_le_mul hp ht hp ht
++  rw [one_mul] at hh
++  rw [contrastRoot_square,← ofQ_neg,← ofQ_one,← ofQ_add,← ofQ_zero]
++  exact ofQ_le_ofQ (TOField.sub_nonneg_of_le hh)
++
++theorem collectiveRoot_bound (b : TreeN) :
++    (𝟘 : F) ≤ 𝟙 + -(collectiveRoot b*collectiveRoot b) := by
++  obtain ⟨hp,ht,hc,hr⟩ := root_bounds b
++  have hh := TOField.mul_le_mul (TOField.mul_nonneg hp hp) (TOField.mul_le_mul hp ht hp ht) hc hr
++  rw [one_mul,one_mul] at hh
++  rw [collectiveRoot_factor]
++  unfold contrastRoot
++  rw [← ofQ_mul,← ofQ_add,← ofQ_neg,← ofQ_one,← ofQ_add,← ofQ_mul,← ofQ_neg,← ofQ_add,← ofQ_zero]
++  exact ofQ_le_ofQ (TOField.sub_nonneg_of_le hh)
++
++theorem mode_unit (u : F) (hu : 𝟘 ≤ 𝟙 + -(u*u)) : r173RotationUnit (mode u) := by
++  change sqRoot (𝟙 + -(u*u))*sqRoot (𝟙 + -(u*u)) + u*u = 𝟙
++  rw [r84C_sqrtR_square _ hu,add_assoc,neg_add_cancel,add_zero]
++
++theorem ratio_unit (b : TreeN) : r173RotationUnit (ratio b) :=
++  r173Rotation_mul_unit _ _ (mode_unit _ (contrastRoot_bound b))
++    (r173Rotation_inv_unit _ (mode_unit _ (collectiveRoot_bound b)))
++
++theorem siblingPhase_unit (b : TreeN) : r173RotationUnit (siblingPhase b) :=
++  r173Rotation_mul_unit _ _ (r173Rotation_mul_unit _ _ (ratio_unit b) (ratio_unit b))
++    (r173Rotation_mul_unit _ _ (ratio_unit b) (ratio_unit b))
++
++private theorem cancel_bound {a x y : F} (ha : 𝟙 ≤ a) (hh : a*x ≤ a*y) : x ≤ y := by
++  apply TreeR.le_of_not_lt
++  intro hl
++  exact TreeR.not_lt_of_le hh (TreeR.mul_lt_mul_of_pos_left
++    (TreeR.lt_of_lt_of_le TreeR.zero_lt_one ha) hl)
++
++private theorem div_zero {f d : TreeN → F} (hd : ∀ b, 𝟙 ≤ d b)
++    (hf : Conv (fun b => d b * f b) 𝟘) : Conv f 𝟘 := by
++  intro k
++  obtain ⟨N,hN⟩ := hf k
++  refine ⟨N,?_⟩
++  intro b hb
++  obtain ⟨h0,h1⟩ := hN b hb
++  have hp : (𝟘 : F) ≤ ofQ (eps k) := by
++    rw [← ofQ_zero]
++    exact ofQ_le_ofQ (TOField.le_of_lt (eps_pos k))
++  have hl := TreeR.mul_le_mul_of_nonneg_left hp (hd b)
++  rw [mul_one,mul_comm] at hl
++  rw [zero_add] at h0
++  rw [zero_add]
++  constructor
++  · exact cancel_bound (hd b) (TreeR.le_trans h0 hl)
++  · apply cancel_bound (hd b)
++    rw [mul_zero,left_distrib]
++    exact TreeR.le_trans h1 (TreeR.add_le_add_left _ hl)
++
++private theorem plus_root_lower (u : F) : 𝟙 ≤ 𝟙 + sqRoot u := by
++  have hh := TreeR.add_le_add_left (𝟙 : F) (r84C_sqrtR_nonneg u)
++  rwa [add_zero] at hh
++
++private theorem root_diff (u : F) (hu : 𝟘 ≤ 𝟙 + -u) :
++    (𝟙 + sqRoot (𝟙 + -u)) * (𝟙 + -sqRoot (𝟙 + -u)) = u := by
++  let x := sqRoot (𝟙 + -u)
++  have he : (𝟙 + x)*(𝟙 + -x) = 𝟙 + -(x*x) := by
++    rw [left_distrib,mul_one,mul_neg,right_distrib,one_mul,neg_add,← add_assoc,add_assoc 𝟙 x,
++        add_neg_cancel,add_zero]
++  rw [he,r84C_sqrtR_square _ hu,neg_add,neg_neg,← add_assoc,add_neg_cancel,zero_add]
++
++private theorem root_limit {f : TreeN → F} (hf : Conv f 𝟘) (hp : ∀ b, 𝟘 ≤ 𝟙 + -f b) :
++    Conv (fun b => sqRoot (𝟙 + -f b)) 𝟙 := by
++  let g := fun b => sqRoot (𝟙 + -f b)
++  have he : (fun b => (𝟙 + g b) * (𝟙 + -g b)) = f := funext (fun b => root_diff (f b) (hp b))
++  have hh : Conv (fun b => 𝟙 + -g b) 𝟘 := by
++    apply div_zero (d := fun b => 𝟙 + g b) (fun b => plus_root_lower _)
++    rw [he]
++    exact hf
++  have ht := TreeR.converges_add (K (𝟙 : F)) (TreeR.converges_neg hh)
++  simp only [neg_add,neg_neg,← add_assoc,add_neg_cancel,zero_add,neg_zero,add_zero] at ht
++  exact ht
++
++private theorem scaled_root_limit {f scale : TreeN → F} (hf : Conv f 𝟘)
++    (hp : ∀ b, 𝟘 ≤ 𝟙 + -f b) (L : F)
++    (hl : Conv (fun b => scale b * f b) ((𝟙 + 𝟙)*L)) :
++    Conv (fun b => scale b * (𝟙 + -sqRoot (𝟙 + -f b))) L := by
++  let g := fun b => sqRoot (𝟙 + -f b)
++  let d := fun b => 𝟙 + g b
++  let x := fun b => scale b*(𝟙 + -g b)
++  have hd : Conv d (𝟙 + 𝟙) := TreeR.converges_add (K (𝟙 : F)) (root_limit hf hp)
++  have he : (fun b => d b*(x b + -L)) = (fun b => scale b*f b + -(d b*L)) := by
++    funext b
++    change d b*(scale b*(𝟙 + -g b) + -L) = _
++    rw [left_distrib,mul_neg,← mul_assoc,mul_comm (d b) (scale b),mul_assoc]
++    have hq : d b*(𝟙 + -g b) = f b := root_diff (f b) (hp b)
++    rw [hq]
++  have hx : Conv (fun b => x b + -L) 𝟘 := by
++    apply div_zero (d := d) (fun b => plus_root_lower _)
++    rw [he]
++    have hh := TreeR.converges_add hl (TreeR.converges_neg (TreeR.converges_mul hd (K L)))
++    rw [add_neg_cancel] at hh
++    exact hh
++  have ht := TreeR.converges_add hx (K L)
++  simp only [add_assoc,neg_add_cancel,add_zero,zero_add] at ht
++  exact ht
++
++theorem contrastRoot_limit : Conv contrastRoot 𝟘 := native_inverse_arity_converges
++
++private theorem double_limit : Conv (fun b => contrastRoot b + contrastRoot b) 𝟘 := by
++  have hh := TreeR.converges_add contrastRoot_limit contrastRoot_limit
++  rwa [add_zero] at hh
++
++theorem gapRoot_limit : Conv gapRoot 𝟙 := root_limit double_limit gapRoot_bound
++
++theorem collectiveRoot_limit : Conv collectiveRoot 𝟘 := by
++  have hh := TreeR.converges_mul contrastRoot_limit gapRoot_limit
++  rw [zero_mul] at hh
++  exact hh
++
++private theorem arity_cancel (b : TreeN) :
++    ofQ (r249P b)*contrastRoot b = 𝟙 := by
++  unfold contrastRoot
++  rw [← ofQ_mul,c109_Pt,ofQ_one]
++
++theorem scale_cancel (b : TreeN) :
++    scaleArity b * (contrastRoot b * contrastRoot b) = 𝟙 := by
++  unfold scaleArity
++  rw [ofQ_mul,r84C_idP,arity_cancel,one_mul]
++
++private theorem gapRoot_scaled :
++    Conv (fun b => ofQ (r249P b) * (𝟙 + -gapRoot b)) 𝟙 := by
++  apply scaled_root_limit (scale := fun b => ofQ (r249P b)) double_limit gapRoot_bound
++  have he : (fun b => ofQ (r249P b) * (contrastRoot b + contrastRoot b)) =
++      (fun _ : TreeN => (𝟙 + 𝟙 : F)*𝟙) := by
++    funext b
++    rw [left_distrib,arity_cancel,mul_one]
++  rw [he]
++  exact K _
++
++theorem root_gap_scaled :
++    Conv (fun b => scaleArity b * (contrastRoot b + -collectiveRoot b)) 𝟙 := by
++  have he : (fun b => scaleArity b * (contrastRoot b + -collectiveRoot b)) =
++      (fun b => ofQ (r249P b) * (𝟙 + -gapRoot b)) := by
++    funext b
++    have eq : contrastRoot b + -collectiveRoot b = contrastRoot b*(𝟙 + -gapRoot b) := by
++      rw [left_distrib,mul_one,mul_neg]
++      rfl
++    rw [eq,← mul_assoc,scaleArity,ofQ_mul,mul_assoc (ofQ (r249P b)) (ofQ (r249P b)),
++      arity_cancel,mul_one]
++  rw [he]
++  exact gapRoot_scaled
++
++private theorem mode_limit {f : TreeN → F} (hf : Conv f 𝟘)
++    (hu : ∀ b, 𝟘 ≤ 𝟙 + -(f b*f b)) : CConverges (fun b => mode (f b)) U := by
++  have hh := TreeR.converges_mul hf hf
++  rw [zero_mul] at hh
++  exact ⟨root_limit hh hu,hf⟩
++
++private theorem mode_defect {f : TreeN → F} (hf : Conv f 𝟘)
++    (hu : ∀ b, 𝟘 ≤ 𝟙 + -(f b*f b)) (hl : Conv (fun b => scaleArity b*(f b*f b)) 𝟙) :
++    Conv (fun b => scaleArity b*(𝟙 + -(mode (f b)).1)) c109Half := by
++  have hh := TreeR.converges_mul hf hf
++  rw [zero_mul] at hh
++  apply scaled_root_limit (scale := scaleArity) hh hu
++  rw [right_distrib,one_mul,c109_half_double]
++  exact hl
++
++private theorem contrast_defect :
++    Conv (fun b => scaleArity b*(𝟙 + -(mode (contrastRoot b)).1)) c109Half := by
++  apply mode_defect contrastRoot_limit contrastRoot_bound
++  have he : (fun b => scaleArity b*(contrastRoot b*contrastRoot b)) = (fun _ : TreeN => (𝟙 : F)) :=
++    funext scale_cancel
++  rw [he]
++  exact K _
++
++private theorem collective_defect :
++    Conv (fun b => scaleArity b*(𝟙 + -(mode (collectiveRoot b)).1)) c109Half := by
++  apply mode_defect collectiveRoot_limit collectiveRoot_bound
++  have he : (fun b => scaleArity b*(collectiveRoot b*collectiveRoot b)) =
++      (fun b => gapRoot b*gapRoot b) := by
++    funext b
++    rw [collectiveRoot_factor,← mul_assoc,scale_cancel,one_mul,gapRoot_square]
++  rw [he]
++  have hh := TreeR.converges_mul gapRoot_limit gapRoot_limit
++  rwa [one_mul] at hh
++
++private theorem scaled_real_gap :
++    Conv (fun b => scaleArity b*((mode (contrastRoot b)).1 + -(mode (collectiveRoot b)).1)) 𝟘 := by
++  have hh := TreeR.converges_add collective_defect (TreeR.converges_neg contrast_defect)
++  rw [add_neg_cancel] at hh
++  have he (a x y : F) : a*(𝟙 + -y) + -(a*(𝟙 + -x)) = a*(x + -y) := by
++    rw [← mul_neg,← left_distrib,neg_add,neg_neg,add_assoc,add_left_comm (-y),← add_assoc,
++        add_neg_cancel,zero_add,add_comm (-y)]
++  simp only [he] at hh
++  exact hh
++
++private theorem complex_mul_limit {f g : TreeN → C} {a b : C}
++    (hf : CConverges f a) (hg : CConverges g b) :
++    CConverges (fun n => M (f n) (g n)) (M a b) :=
++  ⟨TreeR.converges_add (TreeR.converges_mul hf.1 hg.1)
++    (TreeR.converges_neg (TreeR.converges_mul hf.2 hg.2)),
++    TreeR.converges_add (TreeR.converges_mul hf.2 hg.1) (TreeR.converges_mul hf.1 hg.2)⟩
++
++private theorem complex_inv_limit {f : TreeN → C} (hf : CConverges f U) :
++    CConverges (fun n => r173RotationInv (f n)) U := by
++  have hh := TreeR.converges_neg hf.2
++  change Conv _ (-(𝟘 : F)) at hh
++  rw [neg_zero] at hh
++  exact ⟨hf.1,hh⟩
++
++private theorem contrast_mode_limit : CConverges (fun b => mode (contrastRoot b)) U :=
++  mode_limit contrastRoot_limit contrastRoot_bound
++
++private theorem collective_mode_limit : CConverges (fun b => mode (collectiveRoot b)) U :=
++  mode_limit collectiveRoot_limit collectiveRoot_bound
++
++theorem ratio_limit : CConverges ratio U := by
++  have hh := complex_mul_limit contrast_mode_limit (complex_inv_limit collective_mode_limit)
++  rw [r173Rotation_mul_one] at hh
++  exact hh
++
++private theorem scaled_mode_gap :
++    CConverges (fun b => M (creal (scaleArity b))
++      (csub (mode (contrastRoot b)) (mode (collectiveRoot b)))) (𝟘,𝟙) := by
++  simp only [creal_scale]
++  exact ⟨scaled_real_gap,root_gap_scaled⟩
++
++private theorem ratio_diff (z w : C) (hw : r173RotationUnit w) :
++    csub (M z (r173RotationInv w)) U = M (csub z w) (r173RotationInv w) := by
++  change csub (M z (r173RotationInv w)) U = M (cadd z (cneg w)) (r173RotationInv w)
++  rw [r173Rotation_mul_comm (cadd z (cneg w)),cmul_add,cmul_neg,
++    r173Rotation_mul_comm (r173RotationInv w) z,r173Rotation_mul_comm (r173RotationInv w) w,
++    r173Rotation_mul_inv w hw]
++  rfl
++
++theorem ratio_scaled :
++    CConverges (fun b => M (creal (scaleArity b)) (csub (ratio b) U)) (𝟘,𝟙) := by
++  have hh := complex_mul_limit scaled_mode_gap (complex_inv_limit collective_mode_limit)
++  rw [r173Rotation_mul_one] at hh
++  have he : (fun b => M (creal (scaleArity b)) (csub (ratio b) U)) =
++      (fun b => M (M (creal (scaleArity b)) (csub (mode (contrastRoot b)) (mode (collectiveRoot b))))
++        (r173RotationInv (mode (collectiveRoot b)))) := by
++    funext b
++    rw [ratio,ratio_diff _ _ (mode_unit _ (collectiveRoot_bound b)),r173Rotation_mul_assoc]
++  rw [he]
++  exact hh
++
++private theorem square_limit {f : TreeN → C} (hf : CConverges f U) :
++    CConverges (fun b => csq (f b)) U := by
++  have hh := complex_mul_limit hf hf
++  rw [r173Rotation_mul_one] at hh
++  exact hh
++
++private theorem square_diff (z : C) :
++    csub (csq z) U = M (csub z U) (cadd z U) := by
++  change csub (M z z) U = M (csub z U) (cadd z U)
++  rw [cmul_add,r173Rotation_mul_one]
++  change csub (M z z) U = cadd (M (cadd z (cneg U)) z) (csub z U)
++  rw [r173Rotation_mul_comm (cadd z (cneg U)),cmul_add,cmul_neg,r173Rotation_mul_one]
++  apply Prod.ext
++  · change (M z z).1 + -U.1 = (M z z).1 + -z.1 + (z.1 + -U.1)
++    rw [add_assoc,← add_assoc (-z.1),neg_add_cancel,zero_add]
++  · change (M z z).2 + -U.2 = (M z z).2 + -z.2 + (z.2 + -U.2)
++    rw [add_assoc,← add_assoc (-z.2),neg_add_cancel,zero_add]
++
++private theorem square_scaled {f : TreeN → C} {x : F} (hf : CConverges f U)
++    (hx : CConverges (fun b => M (creal (scaleArity b)) (csub (f b) U)) (𝟘,x)) :
++    CConverges (fun b => M (creal (scaleArity b)) (csub (csq (f b)) U)) (𝟘,x+x) := by
++  have h1 : CConverges (fun _ => U) U := ⟨K _,K _⟩
++  have h2 := cconverges_add f (fun _ => U) U U hf h1
++  have hh := complex_mul_limit hx h2
++  have he : M (𝟘,x) (cadd U U) = (𝟘,x+x) := by
++    rw [cmul_add,r173Rotation_mul_one]
++    change ((𝟘 : F) + 𝟘,x+x) = _
++    rw [zero_add]
++  rw [he] at hh
++  simp only [square_diff,← r173Rotation_mul_assoc]
++  exact hh
++
++theorem siblingPhase_limit : CConverges siblingPhase U :=
++  square_limit (square_limit ratio_limit)
++
++theorem siblingPhase_scaled :
++    CConverges (fun b => M (creal (scaleArity b)) (csub (siblingPhase b) U)) (𝟘,ofQ fourQ) := by
++  have hh := square_scaled (square_limit ratio_limit) (square_scaled ratio_limit ratio_scaled)
++  have he : ofQ fourQ = ((𝟙 : F) + 𝟙) + (𝟙 + 𝟙) := by
++    rw [fourQ,twoQ,ofQ_mul,ofQ_add,ofQ_one,right_distrib,one_mul]
++  rw [he]
++  exact hh
++
++end CNNA.PaperFSibling
+diff --git a/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean b/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean
+new file mode 100644
+index 00000000..64451396
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean
+@@ -0,0 +1,182 @@
++import Phase3_0261.CL288JointStep
++import Phase3_0261.CL288TerminalTail
++import Phase3_0261.CL288NativeEventWindow
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
++open CNNA.PaperFNativeSampling CNNA.PaperFOutletLimit
++open CNNA.PaperFSibling CNNA.PaperFEventWindow
++open LocalStar.SComplex CNNA.JointStep CNNA.TerminalTail
++namespace CNNA.OmegaTerminalDecision
++
++local notation "F" => TreeR QStar
++local notation "U" => r173RotationOne
++local notation "R" => nativeOutletSurvival
++
++def reserve (b n : TreeN) : F :=
++    cl104Pow (R b) n
++
++def leftRead (b n : TreeN) : F :=
++    book plus b (siblingPhase b) (prepare U) n
++
++def rightRead (b n : TreeN) : F :=
++    book minus b (siblingPhase b) (prepare U) n
++
++theorem read_model (b n : TreeN) :
++        leftRead b n = left b n ∧ rightRead b n = right b n :=
++    sampling b (siblingPhase b) (siblingPhase_unit b) (prepare U)
++        (quiet_prepare U) r173Rotation_one_unit n
++
++theorem reserve_nonnegative (b n : TreeN) : 𝟘 ≤ reserve b n := by
++    apply TreeR.le_of_lt
++    induction n with
++    | nil => exact TreeR.zero_lt_one
++    | cons d n ih =>
++        cases d
++        change 𝟘 < R b * reserve b n
++        exact TreeR.mul_pos (native_outlet_survival_interval b).1 ih
++
++theorem read_budget (b n : TreeN) :
++        leftRead b n + rightRead b n + reserve b n = 𝟙 := by
++    rw [(read_model b n).1, (read_model b n).2]
++    exact (outlet_register_prefix (R b) U (siblingPhase b) n).2.2
++
++theorem half_majority {l r t : F} (hb : l+r+t = 𝟙) :
++        c109Half < l ↔ r+t < l := by
++    have he : l+(r+t) = c109Half+c109Half := by
++        rw [← add_assoc,hb,c109_half_double]
++    constructor
++    · intro h
++      have hh := TreeR.add_lt_add_right c109Half h
++      rw [← he, add_comm l c109Half] at hh
++      have hh' := TreeR.add_lt_add_right (-l) hh
++      rw [add_comm l (r+t),add_assoc,add_neg_cancel,add_zero,
++          add_assoc,add_neg_cancel,add_zero] at hh'
++      exact TreeR.lt_trans hh' h
++    · intro h
++      have hh := TreeR.add_lt_add_right l h
++      rw [add_comm (r+t) l,he] at hh
++      have hm := TreeR.mul_lt_mul_of_pos_left c109_half_pos hh
++      rw [c109_half_double,mul_one] at hm
++      have hl : c109Half*(l+l) = l := by
++        rw [mul_comm,right_distrib,← left_distrib,c109_half_double,mul_one]
++      rwa [hl] at hm
++
++theorem refined_majority (N : TreeN → TreeN) (hn : LongWindow N) :
++        ∃ B, ∀ b, TreeN.PathLE B b →
++          Locked (leftRead b (N b)) (rightRead b (N b)) (reserve b (N b)) ∧
++          (∀ i j : F, 𝟘 ≤ i → 𝟘 ≤ j → i+j = reserve b (N b) →
++            rightRead b (N b)+j < leftRead b (N b)+i) := by
++    obtain ⟨B,hB⟩ := two_margins N hn
++    refine ⟨B,fun b hb => ?_⟩
++    have h := (hB b hb).1
++    rw [← (read_model b (N b)).1] at h
++    have ht := (half_majority (read_budget b (N b))).1 h
++    refine ⟨Or.inl ht,?_⟩
++    intro i j hi hj he
++    have hjs := TreeR.add_le_add_right j hi
++    rw [zero_add,he] at hjs
++    have hli := TreeR.add_le_add_left (leftRead b (N b)) hi
++    rw [add_zero] at hli
++    exact TreeR.lt_of_lt_of_le
++      (TreeR.lt_of_le_of_lt (TreeR.add_le_add_left (rightRead b (N b)) hjs) ht) hli
++
++theorem coordinate_gap (v : F) :
++        (𝟙+v)*c109Half + -((𝟙+ -v)*c109Half) = v := by
++    rw [← neg_mul,← right_distrib,neg_add,neg_neg,add_add_add_comm,
++        add_neg_cancel,zero_add,right_distrib,← left_distrib,c109_half_double,mul_one]
++
++theorem terminal_gap_positive : (𝟘 : F) < limitMoment.2 := by
++    change 𝟘 < ofQ (twoQ*fifthQ)
++    rw [← ofQ_zero]
++    apply ofQ_lt_ofQ
++    unfold twoQ
++    have h := TOField.add_lt_add_right (𝟙 : QStar) TOField.zero_lt_one
++    rw [zero_add] at h
++    exact TOField.mul_pos (TOField.lt_trans TOField.zero_lt_one h) (TOField.inv_pos five_pos)
++
++theorem terminal_pair (N : TreeN → TreeN) (hn : LongWindow N) :
++        ConvergesTo (fun b => leftRead b (N b)) ((𝟙+limitMoment.2)*c109Half) ∧
++        ConvergesTo (fun b => rightRead b (N b)) ((𝟙+ -limitMoment.2)*c109Half) := by
++    have hl := diagonal_register_limit siblingPhase N siblingPhase_unit actual_denominator hn
++    have he : (fun b => leftRead b (N b)) = (fun b => leftSum b U (siblingPhase b) (N b)) :=
++      funext (fun b => (read_model b (N b)).1)
++    have hr : (fun b => rightRead b (N b)) = (fun b => rightSum b U (siblingPhase b) (N b)) :=
++      funext (fun b => (read_model b (N b)).2)
++    rw [he,hr]
++    exact hl
++
++theorem derived_terminal_gap (N : TreeN → TreeN) (hn : LongWindow N) :
++        ConvergesTo (fun b => leftRead b (N b) + -rightRead b (N b)) limitMoment.2 ∧
++        (𝟘 : F) < limitMoment.2 := by
++    obtain ⟨hl,hr⟩ := terminal_pair N hn
++    have h := TreeR.converges_add hl (TreeR.converges_neg hr)
++    rw [coordinate_gap] at h
++    exact ⟨h,terminal_gap_positive⟩
++
++theorem cubic_terminal_decision :
++        ∃ B, ∀ b, TreeN.PathLE B b →
++          ∀ i j : F, 𝟘 ≤ i → 𝟘 ≤ j → i+j = reserve b (cubicWindow b) →
++            rightRead b (cubicWindow b)+j < leftRead b (cubicWindow b)+i := by
++    obtain ⟨B,hB⟩ := refined_majority cubicWindow cubic_long_window
++    exact ⟨B,fun b hb => (hB b hb).2⟩
++
++theorem unit_power (n : TreeN) : r240Powers U n = U := by
++    induction n with
++    | nil => rfl
++    | cons d n ih =>
++        cases d
++        change r240Powers U (TreeN.succ n) = U
++        rw [r240_power_succ,ih,r173Rotation_mul_one]
++
++theorem balanced_actual (b n : TreeN) :
++        book plus b U (prepare U) n = book minus b U (prepare U) n := by
++    obtain ⟨hl,hr⟩ := sampling b U r173Rotation_one_unit (prepare U)
++      (quiet_prepare U) r173Rotation_one_unit n
++    rw [hl,hr]
++    apply sumRL_congr
++    intro k _
++    rw [outletPhase,unit_power,r173Rotation_mul_one]
++    unfold responseWeight complementaryWeight csq
++    have hu : (prepare U).x = U := rfl
++    rw [hu,r173Rotation_mul_one]
++    change _ * ((𝟙 + (𝟘 : F))*c109Half) = _ * ((𝟙 + -(𝟘 : F))*c109Half)
++    rw [neg_zero]
++
++theorem nonzero_balanced_no_lock (b n : TreeN) :
++        𝟘 < book plus b U (prepare U) (TreeN.succ n) ∧
++        ¬ Locked (book plus b U (prepare U) (TreeN.succ n))
++          (book minus b U (prepare U) (TreeN.succ n)) (reserve b (TreeN.succ n)) := by
++    obtain ⟨ha,hb,_⟩ := persistent_two b U r173Rotation_one_unit n
++    exact ⟨TreeR.lt_of_lt_of_le ha hb,
++      swap_fixed_no_lock _ _ _ (balanced_actual b (TreeN.succ n))
++        (reserve_nonnegative b (TreeN.succ n))⟩
++
++theorem eventual_positive {f : TreeN → F} {g : F}
++        (hg : 𝟘 < g) (hc : ConvergesTo f g) :
++        ∃ B, ∀ n, TreeN.PathLE B n → 𝟘 < f n := by
++    obtain ⟨q,hq,hqg⟩ := TreeR.exists_rat_between hg
++    have hq' : (𝟘 : QStar) < q := by
++        rw [← ofQ_zero] at hq
++        exact lt_of_ofQ_lt hq
++    obtain ⟨k,hk⟩ := TOField.exists_eps_lt hq'
++    obtain ⟨B,hB⟩ := hc k
++    refine ⟨B,fun n hn => ?_⟩
++    have h := TreeR.lt_of_lt_of_le
++      (TreeR.lt_trans (ofQ_lt_ofQ hk) hqg) (hB n hn).2
++    have hh := TreeR.add_lt_add_right (-ofQ (eps k)) h
++    rwa [add_neg_cancel,add_assoc,add_neg_cancel,add_zero] at hh
++
++theorem eventual_lock_from_terminal_gap (l r t : TreeN → F) (g : F) (hg : 𝟘 < g)
++        (hd : ConvergesTo (fun n => l n + -r n) g) (ht : ConvergesTo t 𝟘) :
++        ∃ B, ∀ n, TreeN.PathLE B n → r n+t n < l n := by
++    have hc := TreeR.converges_add hd (TreeR.converges_neg ht)
++    rw [neg_zero,add_zero] at hc
++    obtain ⟨B,hB⟩ := eventual_positive hg hc
++    refine ⟨B,fun n hn => ?_⟩
++    have h := hB n hn
++    change 𝟘 < (l n + -r n) + -t n at h
++    rw [add_assoc,← neg_add] at h
++    have h' := TreeR.add_lt_add_right (r n+t n) h
++    rwa [zero_add,add_assoc,neg_add_cancel,add_zero] at h'
++
++end CNNA.OmegaTerminalDecision
+diff --git a/PHASE_III/Phase3_0261/CL288TerminalTail.lean b/PHASE_III/Phase3_0261/CL288TerminalTail.lean
+new file mode 100644
+index 00000000..a37d203c
+--- /dev/null
++++ b/PHASE_III/Phase3_0261/CL288TerminalTail.lean
+@@ -0,0 +1,90 @@
++import TreeAnalysis.RealOrderApartness
++import TreeAnalysis.RationalOrder
++
++open CSR CRing TField TOField
++namespace CNNA.TerminalTail
++local notation "F" => TreeR QStar
++
++def Locked (l r s : F) : Prop := r+s < l ∨ l+s < r
++
++theorem locked_iff_all_completions (l r s : F) (hs : 𝟘 ≤ s) :
++        Locked l r s ↔
++        (∀ i j : F, 𝟘 ≤ i → 𝟘 ≤ j → i+j=s → r+j < l+i) ∨
++        (∀ i j : F, 𝟘 ≤ i → 𝟘 ≤ j → i+j=s → l+i < r+j) := by
++    constructor
++    · intro h
++      rcases h with hl | hr
++      · left
++        intro i j hi hj he
++        have hj' := TreeR.add_le_add_right j hi
++        rw [zero_add,he] at hj'
++        have hi' := TreeR.add_le_add_left l hi
++        rw [add_zero] at hi'
++        exact TreeR.lt_of_lt_of_le
++            (TreeR.lt_of_le_of_lt (TreeR.add_le_add_left r hj') hl) hi'
++      · right
++        intro i j hi hj he
++        have hi' := TreeR.add_le_add_left i hj
++        rw [add_zero,he] at hi'
++        have hj' := TreeR.add_le_add_left r hj
++        rw [add_zero] at hj'
++        exact TreeR.lt_of_lt_of_le
++            (TreeR.lt_of_le_of_lt (TreeR.add_le_add_left l hi') hr) hj'
++    · intro h
++      rcases h with hl | hr
++      · left
++        have hh := hl 𝟘 s (TreeR.le_refl _) hs (zero_add _)
++        rwa [add_zero] at hh
++      · right
++        have hh := hr s 𝟘 hs (TreeR.le_refl _) (add_zero _)
++        rwa [add_zero] at hh
++
++theorem margin_survives (d s g : F) (h : s < d) (hg : d+ -s ≤ g) :
++        𝟘 < g := by
++    have hh := TreeR.add_lt_add_right (-s) h
++    rw [add_neg_cancel] at hh
++    exact TreeR.lt_of_lt_of_le hh hg
++
++theorem decide_from_gap (d s g δ : F) (hg : δ ≤ g) (ht : g ≤ d+s)
++        (hs : s+s < δ) : s < d := by
++    have hh := TreeR.lt_of_lt_of_le hs (TreeR.le_trans hg ht)
++    have hh' := TreeR.add_lt_add_right (-s) hh
++    rwa [add_assoc,add_neg_cancel,add_zero,add_assoc,add_neg_cancel,add_zero] at hh'
++
++theorem stable_under_refinement (d s g δ ε : F) (hg : δ ≤ g)
++        (ht : g ≤ d+s+ε) (hs : s+s+ε < δ) : s < d := by
++    have hh := TreeR.add_lt_add_right (-ε) (TreeR.lt_of_lt_of_le hs (TreeR.le_trans hg ht))
++    rw [add_assoc,add_neg_cancel,add_zero,add_assoc,add_neg_cancel,add_zero] at hh
++    exact decide_from_gap d s (d+s) (d+s) (TreeR.le_refl _) (TreeR.le_refl _) hh
++
++theorem swap_fixed_no_lock (l r s : F) (he : l = r) (hs : 𝟘 ≤ s) :
++        ¬ Locked l r s := by
++    subst r
++    have hh := TreeR.add_le_add_left l hs
++    rw [add_zero] at hh
++    intro h
++    exact h.elim (TreeR.not_lt_of_le hh) (TreeR.not_lt_of_le hh)
++
++def orbit {S : Type} (step : S → S) (x : S) : TreeN → S
++    | [] => x
++    | _::n => step (orbit step x n)
++
++theorem swap_fixed_orbit {S : Type} (step swap : S → S) (x : S)
++        (he : swap x = x) (hc : ∀ y, swap (step y) = step (swap y)) (n : TreeN) :
++        swap (orbit step x n) = orbit step x n := by
++    induction n with
++    | nil => exact he
++    | cons a n ih =>
++      change swap (step (orbit step x n)) = step (orbit step x n)
++      rw [hc,ih]
++
++theorem symmetric_orbit_no_lock {S : Type} (step swap : S → S) (x : S)
++        (he : swap x = x) (hc : ∀ y, swap (step y) = step (swap y))
++        (left right reserve : S → F) (hr : ∀ y, left (swap y) = right y)
++        (hs : ∀ y, 𝟘 ≤ reserve y) (n : TreeN) :
++        ¬ Locked (left (orbit step x n)) (right (orbit step x n)) (reserve (orbit step x n)) := by
++    have hh := hr (orbit step x n)
++    rw [swap_fixed_orbit step swap x he hc n] at hh
++    exact swap_fixed_no_lock _ _ _ hh (hs _)
++
++end CNNA.TerminalTail

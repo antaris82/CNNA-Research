@@ -1,0 +1,50 @@
+import Lean
+import Phase3_0261.CL288NativeBinaryPhaseCounter
+import Phase3_0261.CL288NativeSiblingBeat
+import Phase3_0261.CL288NativeBeatDenominator
+import Phase3_0261.CL288NativeEventWindow
+import Phase3_0261.CL288FirstEventTreeN
+import Phase3_0261.CL288JointStep
+import Phase3_0261.CL288TerminalTail
+import Phase3_0261.CL288OmegaTerminalDecision
+
+open Lean Elab Command in
+set_option maxHeartbeats 0 in
+#eval show CommandElabM Unit from do
+  let mods := #[`Phase3_0261.CL288NativeBinaryPhaseCounter, `Phase3_0261.CL288NativeSiblingBeat, `Phase3_0261.CL288NativeBeatDenominator, `Phase3_0261.CL288NativeEventWindow, `Phase3_0261.CL288FirstEventTreeN, `Phase3_0261.CL288JointStep, `Phase3_0261.CL288TerminalTail, `Phase3_0261.CL288OmegaTerminalDecision]
+  let env ← getEnv
+  let selected := env.header.moduleNames.map (fun m => mods.contains m)
+  let mut out : Array String := #[]
+  let mut seen : Array Name := #[]
+  let mut privateCount : Nat := 0
+  for (n, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    unless selected[idx.toNat]! do continue
+    let md := env.header.moduleNames[idx.toNat]!
+    let ax ← Lean.collectAxioms n
+    unless ax.all (fun a => a == ``propext || a == ``Quot.sound) do
+      throwError "Unexpected axiom: {md} {n} {ax.toList}"
+    if !seen.contains md then seen := seen.push md
+    if Lean.isPrivateName n then privateCount := privateCount + 1
+    out := out.push s!"{md}\t{n}\t{ax.toList}"
+  for m in mods do
+    unless seen.contains m do throwError "Module has no constants: {m}"
+  unless seen.size == mods.size do throwError "Duplicate module in target list"
+  for l in out.qsort (· < ·) do IO.println l
+  IO.println s!"PRIVATE CONSTANTS {privateCount}"
+  IO.println s!"AXIOMS PASS {out.size} constants from {seen.size} modules"
+#print axioms CNNA.FirstEventTreeN.universal_read_iff
+#print axioms CNNA.FirstEventTreeN.Ledger.first_event
+#print axioms CNNA.FirstEventTreeN.event_decision_iff_lpo
+#print axioms CNNA.FirstEventTreeN.event_extraction_iff_mp
+#print axioms CNNA.FirstEventTreeN.scale_lock
+#print axioms CNNA.FirstEventTreeN.split_twice_obstruction
+#print axioms CNNA.JointStep.sampling
+#print axioms CNNA.PaperFEventWindow.actual_moment
+#print axioms CNNA.TerminalTail.locked_iff_all_completions
+#print axioms CNNA.TerminalTail.decide_from_gap
+#print axioms CNNA.TerminalTail.symmetric_orbit_no_lock
+#print axioms CNNA.OmegaTerminalDecision.derived_terminal_gap
+#print axioms CNNA.OmegaTerminalDecision.cubic_terminal_decision
+#print axioms CNNA.OmegaTerminalDecision.nonzero_balanced_no_lock
+#print axioms CNNA.OmegaTerminalDecision.eventual_lock_from_terminal_gap
