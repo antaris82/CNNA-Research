@@ -8,6 +8,8 @@ Editorial proposal for [PAPER_PLAN.md](../../PAPER_PLAN.md), 19 December 2026. T
 
 [Contact, recoil and clocks](PAPER_H/autonomous_collision/README.md) maps CL-295–299 to D2, F and H with interfaces across A–H. The five questions remain open for independent work.
 
+[Terminal energies and finite decisions](PAPER_H/terminal_energy/OVERVIEW.md) links CL-283–286, CL-288 and CL-295 across B, D2, E, F and H. It gives the attainable score differences, a finite majority criterion, sharp incoming budgets and a comparison of native phase references. The accompanying studies are unsealed author evidence.
+
 ## Reading any one paper
 
 Give each mathematical construction one home. At the first use of a result elsewhere, put the following in a short paragraph near the argument.

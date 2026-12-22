@@ -1,0 +1,56 @@
+set -euo pipefail
+project=$(realpath "${1:?registered CNNA project root with built dependencies}")
+out=$(realpath -m "${2:?fresh replay directory}")
+here=$(cd "$(dirname "$0")" && pwd)
+support="$project/knowledge/reports/PAPER_H/relational_motion/src"
+cache="$project/.lake/build/lib/lean"
+test -d "$cache"
+test ! -e "$out"
+mkdir -p "$out/Phase3_0212"
+export LEAN_PATH="$out:$cache"
+lean --version
+lean --version | grep -q '4.35.0'
+cd "$project"
+git rev-parse HEAD
+printf '%s  %s\n' b9ae578f3769c5e2709811fff038d656056fbffc02057b25ee74b829595f4784 PHASE_III/Phase3_0212/C109Main.lean | sha256sum -c -
+for f in "$cache"/Phase3_0212/*; do
+    case "${f##*/}" in C109Main.*) continue ;; esac
+    ln -s "$f" "$out/Phase3_0212/"
+done
+lean -j2 -DwarningAsError=true -R PHASE_III -o "$out/Phase3_0212/C109Main.olean" PHASE_III/Phase3_0212/C109Main.lean
+leanchecker -v Phase3_0212.C109Main
+cd "$out"
+for m in SixArm JointStep TwoPulse SixArmBridge OmegaTransfer MomentGap FixedLimit SixArmInput SixArmReadout ExteriorChoice SameEnergy OmegaConsequences TreeCellCoordinates OmegaCellTreeN; do
+    cp "$support/$m.lean" .
+done
+cp "$here"/*.lean .
+sha256sum -c "$here/sources.txt"
+test "$(find . -maxdepth 1 -name '*.lean' | wc -l)" = 37
+
+while read -r sha name; do
+    m=${name%.lean}
+    echo "building $m"
+    lean -j2 -DwarningAsError=true -o "$m.olean" "$m.lean"
+    leanchecker -v "$m"
+done < "$here/sources.txt"
+cp "$here/Audit.lean.txt" Audit.lean
+lean -Dformat.width=100000 -DwarningAsError=true Audit.lean >joint_axioms.log
+python3 - <<'PY'
+from pathlib import Path
+from collections import Counter
+probes=[line.split()[-1] for line in Path('Audit.lean').read_text().splitlines() if line.startswith('#print axioms ')]
+log=Path('joint_axioms.log').read_text().splitlines()
+if len(log)!=374 or len(probes)!=374 or len(set(probes))!=374:
+    raise RuntimeError('missing or duplicate probes')
+items=Counter()
+for name,line in zip(probes,log):
+    lead="'"+name+"' "
+    if not line.startswith(lead):
+        raise RuntimeError((name,line))
+    text=line[len(lead):]
+    if text not in ('depends on axioms: [propext, Quot.sound]','depends on axioms: [Quot.sound]','does not depend on any axioms'):
+        raise RuntimeError(line)
+    items[text]+=1
+print('PASS: 37 unsealed modules and 374 public endpoints')
+print(dict(items))
+PY

@@ -1,0 +1,31 @@
+from pathlib import Path
+import shutil, hashlib
+root=Path.cwd()
+st=root/'gap/stage';st.mkdir(exist_ok=True)
+data=[
+('SixArmBudget','archives/restored/SixArmBudget','AxiomQueries'),
+('RealProtectedDecision','archives/restored/RealProtectedDecision','AxiomAudit'),
+('ContactTreeN','archives/restored/ContactTreeN','Audit'),
+('Preparation','archives/restored/SourcePreparation','Preparation'),
+('SixArmDecision','ledger','Audit'),
+('NamedCertificate','ledger/cert','Audit'),
+('QuietTerminal','gap','Audit'),
+('QuietDecisionLogic','gap','LogicAudit'),
+('QuietHorizon','gap','HorizonAudit'),
+('QuietStability','gap','StabilityAudit'),
+('TerminalScale','gap/backup','Audit')]
+probes=[];imports=[]
+for name,d,query in data:
+    src=root/d/(name+'.lean')
+    shutil.copyfile(src,st/src.name)
+    audit=root/d/(query+'.lean')
+    lines=[x for x in audit.read_text().splitlines() if x.startswith('#print axioms ')]
+    print(name,len(lines))
+    probes.extend(lines);imports.append('import '+name)
+    report=root/d/'REPORT.md'
+    if report.is_file():shutil.copyfile(report,st/(('QuietStudies' if d=='gap' else name)+'.md'))
+assert len(probes)==len(set(probes))==231, len(probes)
+(st/'Audit.lean.txt').write_text('\n'.join(imports+probes)+'\n')
+support="SixArm JointStep TwoPulse SixArmBridge OmegaTransfer MomentGap FixedLimit SixArmInput SixArmReadout ExteriorChoice SameEnergy OmegaConsequences TreeCellCoordinates OmegaCellTreeN".split()
+paths=[root/'repo/knowledge/reports/PAPER_H/relational_motion/src'/(m+'.lean') for m in support]+[st/(m+'.lean') for m,_,_ in data]
+(st/'sources.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in paths))

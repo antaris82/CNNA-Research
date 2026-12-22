@@ -30,6 +30,8 @@
 
 [Autonomous collisions and moving clocks, CL-295–299](autonomous_collision/README.md) examines donor work, recoil, relative scattering, the spectral obstruction and running comparison paths. Eight unsealed Lean studies extend CL-289–294.
 
+[Terminal energies and finite decisions](terminal_energy/OVERVIEW.md) links CL-283–286, CL-288 and CL-295 across B, D2, E, F and H. It gives the attainable score differences, a finite majority criterion, sharp incoming budgets and a comparison of native phase references. The accompanying studies are unsealed author evidence.
+
 ## 1. Method and origin of the question
 
 The [September spin-closure hypothesis](ORIGINS.md) asks how a fixed local model could support jointly determined states and transports. Its Euclidean dimension, local symmetry and compatibility assumptions matter. The earlier conditional construction cannot serve as evidence that the Ω response derives those inputs. The programme in [the series plan](../../../PAPER_PLAN.md) allows a different test. Start with a construction and require that each proposed use preserve its stated relations under actual composition.

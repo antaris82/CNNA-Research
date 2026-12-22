@@ -1,0 +1,91 @@
+"""Finite exact arithmetic controls. Run with python3 energy_checks.py.txt."""
+from fractions import Fraction as F
+import itertools
+
+class R:
+    def __init__(self,x=0,y=0):
+        self.x,self.y=F(x),F(y)
+    def __neg__(self):
+        return R(-self.x,-self.y)
+    def __add__(self,v):
+        v=lift(v)
+        return R(self.x+v.x,self.y+v.y)
+    __radd__=__add__
+    def __sub__(self,v):
+        return self+(-lift(v))
+    def __rsub__(self,v):
+        return lift(v)+(-self)
+    def __mul__(self,v):
+        v=lift(v)
+        return R(self.x*v.x+d*self.y*v.y,self.x*v.y+self.y*v.x)
+    __rmul__=__mul__
+    def __eq__(self,v):
+        v=lift(v)
+        return self.x==v.x and self.y==v.y
+
+def lift(v):
+    return v if isinstance(v,R) else R(v)
+def norm(z):
+    x,y=z
+    return x*x+y*y
+def step(z,w):
+    x,y=z
+    p,q=w
+    i,j=a*x-t*p,a*y-t*q
+    return (a*i-t*j,t*i+a*j),(t*x+a*p,t*y+a*q)
+def h(z):
+    x,y=z
+    u,v=x+y,x-y
+    e=a*(a*u-t*v)
+    return e*e+v*v
+def control(z,err):
+    x,y=z
+    p=t*(a*(x+y)-t*(x-y))+err
+    q=-(F(1)/a)*t*(x-y)
+    return F(1,2)*(p+q),F(1,2)*(p-q)
+def quiet_moment():
+    # Solve (1-r(a+i t)^2)h=1-r by rationalizing.
+    m,n=1-r*(r-d),-2*r*a*t
+    den=m*m+4*r*r*r*d
+    return d*m/den,(-d/den)*n
+
+def check(ok):
+    if not ok: raise ArithmeticError((P,start,j))
+cases=steps=0
+for P in range(2,14):
+    lam=F(P-1,P**3)
+    a=1-8*lam*(1-lam)
+    r=a*a
+    d=1-r
+    t=R(0,1)
+    for start in itertools.product(range(-2,3),repeat=2):
+        j=0
+        z=tuple(map(R,start))
+        u,v=quiet_moment()
+        check(u*u+v*v==d/(1+3*r))
+        x,y=z
+        gap=(x*x-y*y)*v+2*x*y*u
+        check(h(z)+2*r*norm(z)==(1+3*r)*(norm(z)-gap))
+        # Two copies, one follows the feedback and one deviates on tick three.
+        for perturb in [False,True]:
+            z=tuple(map(R,start))
+            spent=R()
+            loss=R()
+            for j in range(9):
+                e=R(F(1,3)) if perturb and j==2 else R()
+                w=control(z,e)
+                zz,out=step(z,w)
+                check(out[0]==out[1])
+                check(norm(z)+norm(w)==norm(zz)+norm(out))
+                spent+=norm(w)
+                loss+=e*e
+                check(2*r*spent+h(zz)==h(tuple(map(R,start)))+loss)
+                if not perturb:
+                    check(h(zz)==r**(j+1)*h(tuple(map(R,start))))
+                elif j>=2:
+                    check(loss==F(1,9))
+                z=zz
+                steps+=1
+            cases+=1
+print(f'PASS {cases} histories, {steps} exact steps, 12 arities, 25 banks, 2 controls')
+print('Zero bank and arity two included. Off-optimum perturbation adds exactly 1/9 to the scaled cost residual.')
