@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(cd "$(dirname "$0")" && pwd)
+base=$(cd "${1:-$d/../../../..}" && pwd)
+out=$(realpath -m "${2:-$(mktemp -d)}")
+mkdir -p "$out"
+printf 'Output %s\n' "$out"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$base"
+unset LEAN_PATH
+export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-3}
+lean --version | tee "$out/version.txt" | grep -F 'version 4.35.0'
+git rev-parse HEAD | tee "$out/base.txt"
+sha256sum -c "$d/evidence/sources.sha256.txt" > "$out/dependencies.txt"
+(cd "$d" && sha256sum -c evidence/study.sha256.txt) > "$out/study.txt"
+lake build +Phase3_0189.GenesisDRPExclusiveRecord +Phase3_0247.CR56640a52MemoryTrain >"$out/lake.log" 2>&1 || { tail -30 "$out/lake.log"; exit 1; }
+tail -1 "$out/lake.log"
+export LEAN_PATH="$tmp:$base/.lake/build/lib/lean"
+cd "$d"
+mapfile -t mods < modules.txt
+if grep -nE '\b(sorry|admit|axiom|native_decide|classical|Classical|Mathlib|unsafe|partial)\b' *.lean; then exit 1; fi
+for m in "${mods[@]}"; do
+    lean -DwarningAsError=true -R "$d" -o "$tmp/$m.olean" "$m.lean" >"$out/$m.log" 2>&1 || { cat "$out/$m.log"; exit 1; }
+    echo "$m OK"
+done
+awk '/^<!-- begin temporary input -->/{p=1;next} /^<!-- end temporary input -->/{p=0} p && !/^\x60\x60\x60/{print}' REVIEW.md > "$tmp/Inspect.lean"
+lean -DwarningAsError=true "$tmp/Inspect.lean" > "$out/axioms.tsv"
+cut -f3 "$out/axioms.tsv" | sort | uniq -c
+{ echo 'import RunStages'; echo 'open LocalStar.Rootless.PortBridge'; for m in "${mods[@]}"; do awk '/^theorem /{print "#print axioms " $2}' "$m.lean"; done; } > "$tmp/Key.lean"
+lean -DwarningAsError=true "$tmp/Key.lean" >"$out/key.txt"
+{ echo 'import RunStages'; echo 'open LocalStar.Rootless.PortBridge'; for m in "${mods[@]}"; do awk '/^theorem /{print "#check " $2}' "$m.lean"; done; } > "$tmp/Statements.lean"
+lean -DwarningAsError=true "$tmp/Statements.lean" >"$out/statements.txt"
+LEAN_NUM_THREADS=2 leanchecker --verbose "${mods[@]}" >"$out/kernel.log" 2>&1 || { cat "$out/kernel.log"; exit 1; }
+diff -u <(sort modules.txt) <(sed 's/^replaying //' "$out/kernel.log" | sort)
+cat "$out/kernel.log"
+python3 controls.py.txt | tee "$out/controls.txt"
+for name in axioms.tsv key.txt controls.txt statements.txt; do
+    diff -u "evidence/$name" "$out/$name"
+done
+echo PASS

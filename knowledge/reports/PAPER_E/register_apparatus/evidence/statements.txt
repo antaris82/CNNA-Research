@@ -1,0 +1,311 @@
+LocalStar.Rootless.PortBridge.radius_sq (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (hf : g.arity.PathLE f) : radius g f * radius g f = mu g f
+LocalStar.Rootless.PortBridge.circle (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) :
+  LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f +
+      LocalStar.Rootless.omegaRealTwo * (LocalStar.Rootless.omegaRealTwo * mu g f) =
+    𝟙
+LocalStar.Rootless.PortBridge.unit (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (hf : g.arity.PathLE f) :
+  LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f + sine g f * sine g f = 𝟙
+LocalStar.Rootless.PortBridge.rotation (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (hf : g.arity.PathLE f) (u t : TreeR QStar) :
+  LocalStar.Rootless.ffDRPEmit g f u t =
+      LocalStar.Rootless.ffRecordSelfAmplitude g f * u + sine g f * (radius g f * t) ∧
+    radius g f * LocalStar.Rootless.ffDRPNext g f u t =
+      -(sine g f * u) + LocalStar.Rootless.ffRecordSelfAmplitude g f * (radius g f * t)
+LocalStar.Rootless.PortBridge.eliminated (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (u : TreeN → TreeR QStar)
+  (n : TreeN) : memory g f u n = -(LocalStar.Rootless.omegaRealTwo * weightedPast g f u n)
+LocalStar.Rootless.PortBridge.history (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (hf : g.arity.PathLE f) (u : TreeN → TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.ffDRPEmit g f (u n) (memory g f u n) =
+    LocalStar.Rootless.ffRecordSelfAmplitude g f * u n + -(sine g f * sine g f * weightedPast g f u n)
+LocalStar.Rootless.PortBridge.pulse (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a b : TreeR QStar) :
+  have x := LocalStar.Rootless.ffRecordSelfAmplitude g f * (a + b);
+  have y := LocalStar.Rootless.ffRecordSelfAmplitude g f * (a + -b);
+  have h := LocalStar.Rootless.omegaRealTwo * (LocalStar.Rootless.omegaRealTwo * mu g f);
+  LocalStar.Rootless.ffDRPCalibratedMouth g f a b = LocalStar.Rootless.ffRecordSelfAmplitude g f * x ∧
+    LocalStar.Rootless.ffDRPCalibratedTail g f a b =
+      [h * x + LocalStar.Rootless.ffRecordSelfAmplitude g f * y,
+        -(LocalStar.Rootless.ffRecordSelfAmplitude g f * x) + h * y,
+        -(LocalStar.Rootless.ffRecordSelfAmplitude g f * y), 𝟘]
+LocalStar.Rootless.PortBridge.finished (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (n : TreeN) :
+  run p g f a b (TreeN.two.succ.succ + n) =
+    LocalStar.Rootless.ffDRPStoredTrain p g (LocalStar.Rootless.ffDRPBurstAge n) (packets g f a b)
+LocalStar.Rootless.PortBridge.snapshot (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (d : Bool) (j : TreeN) :
+  LocalStar.Rootless.ffDRPRecordCoordinates p g (run p g f a b TreeN.two.succ.succ) d j =
+    LocalStar.Rootless.MemoryTrain.profile (packets g f a b) d j
+LocalStar.Rootless.PortBridge.write (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (h : g.arity = TreeN.zero) (a b : TreeR QStar) (d : Bool) (n : TreeN) :
+  LocalStar.Rootless.ffDRPRecordCoordinates p g (run p g f a b n.succ) d TreeN.zero = fresh p g f a b d n
+LocalStar.Rootless.PortBridge.older (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (h : g.arity = TreeN.zero) (a b : TreeR QStar) (d : Bool) (n j : TreeN) :
+  LocalStar.Rootless.ffDRPRecordCoordinates p g (run p g f a b n.succ) d j.succ =
+    LocalStar.Rootless.ffDRPRecordCoordinates p g (run p g f a b n) d j
+LocalStar.Rootless.PortBridge.all_writes (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (d : Bool) :
+  have z := fresh p g f a b d;
+  z TreeN.zero = 𝟘 ∧
+    z TreeN.one = 𝟘 ∧
+      z TreeN.two =
+          LocalStar.Rootless.MemoryTrain.channel
+            (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                  LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                a,
+              -(LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                    LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                  b))
+            d ∧
+        z TreeN.two.succ =
+            LocalStar.Rootless.MemoryTrain.channel
+              (-LocalStar.Rootless.ffRecordSelfAmplitude g f * a, -(-LocalStar.Rootless.ffRecordSelfAmplitude g f * b))
+              d ∧
+          ∀ (n : TreeN), z (TreeN.two.succ.succ + n) = 𝟘
+LocalStar.Rootless.PortBridge.same_inputs (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (n : TreeN) : fresh p g f a (-a) false n = fresh p g f a (-a) true n
+LocalStar.Rootless.PortBridge.blank (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (h : g.arity = TreeN.zero) (a b : TreeR QStar) (d : Bool) (j : TreeN) :
+  LocalStar.Rootless.ffDRPRecordCoordinates p g (run p g f a b TreeN.zero) d j = 𝟘
+LocalStar.Rootless.PortBridge.same_trace (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) : trace p g f a (-a) false = trace p g f a (-a) true
+LocalStar.Rootless.PortBridge.no_exclusive_trace (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (test : (TreeN → TreeN → TreeR QStar) → Prop) :
+  ¬LocalStar.Rootless.FFDRPExactlyOne (test (trace p g f a (-a) false)) (test (trace p g f a (-a) true))
+LocalStar.Rootless.PortBridge.both_nonzero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a : TreeR QStar) (ha : a ≠ 𝟘) (n : TreeN) :
+  have e := LocalStar.Rootless.ffDRPRecordE p g f a (-a) n;
+  e false = e true ∧ e false ≠ 𝟘 ∧ e true ≠ 𝟘
+LocalStar.Rootless.PortBridge.phase_control (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (n : TreeN) (d : Bool) :
+  LocalStar.Rootless.ffDRPRecordE p g f a a n d = LocalStar.Rootless.ffDRPRecordE p g f a (-a) n d
+LocalStar.Rootless.PortBridge.opposite_write (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) :
+  fresh p g f a a false TreeN.two.succ = -LocalStar.Rootless.ffRecordSelfAmplitude g f * a ∧
+    fresh p g f a a true TreeN.two.succ = -(-LocalStar.Rootless.ffRecordSelfAmplitude g f * a)
+LocalStar.Rootless.PortBridge.minus_c_ne (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) : -LocalStar.Rootless.ffRecordSelfAmplitude g f ≠ 𝟘
+LocalStar.Rootless.PortBridge.trace_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a b : TreeR QStar) :
+  trace p g f a b false = trace p g f a b true ↔ b = -a
+LocalStar.Rootless.PortBridge.energy_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a b : TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.ffDRPRecordE p g f a b n false = LocalStar.Rootless.ffDRPRecordE p g f a b n true ↔ a * a = b * b
+LocalStar.Rootless.PortBridge.common_rule_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a b : TreeR QStar) :
+  (∀ (test : (TreeN → TreeN → TreeR QStar) → Prop),
+      ¬LocalStar.Rootless.FFDRPExactlyOne (test (trace p g f a b false)) (test (trace p g f a b true))) ↔
+    b = -a
+LocalStar.Rootless.PortBridge.distinct_control (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) :
+  trace p g f 𝟙 𝟙 false ≠ trace p g f 𝟙 𝟙 true ∧
+    trace p g f 𝟙 (-𝟙) false = trace p g f 𝟙 (-𝟙) true ∧
+      ∀ (n : TreeN) (d : Bool),
+        LocalStar.Rootless.ffDRPRecordE p g f 𝟙 𝟙 n d = LocalStar.Rootless.ffDRPRecordE p g f 𝟙 (-𝟙) n d
+LocalStar.Rootless.PortBridge.nontrivial_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (n : TreeN) :
+  have e := LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 (-𝟙) n;
+  e false = e true ∧ e false ≠ 𝟘 ∧ e true ≠ 𝟘
+LocalStar.Rootless.PortBridge.normer_sq (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) :
+  normer g f * normer g f =
+      𝟙 +
+        LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+          (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f) ∧
+    𝟘 <
+      𝟙 +
+        LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+          (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f)
+LocalStar.Rootless.PortBridge.normer_ne (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) : normer g f ≠ 𝟘
+LocalStar.Rootless.PortBridge.pulse_scaled (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (hf : g.arity.PathLE f) (a b : TreeR QStar) :
+  have x := axisX g f a b;
+  have y := axisY g f a b;
+  have w := sine g f * sine g f;
+  have d := normer g f;
+  d * LocalStar.Rootless.ffDRPCalibratedMouth g f a b = LocalStar.Rootless.ffRecordSelfAmplitude g f * x ∧
+    List.map (fun u => d * u) (LocalStar.Rootless.ffDRPCalibratedTail g f a b) =
+      [w * x + LocalStar.Rootless.ffRecordSelfAmplitude g f * y,
+        -(LocalStar.Rootless.ffRecordSelfAmplitude g f * x) + w * y,
+        -(LocalStar.Rootless.ffRecordSelfAmplitude g f * y), 𝟘]
+LocalStar.Rootless.PortBridge.emissions (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a b : TreeR QStar) :
+  have c0 := LocalStar.Rootless.ffDRPCalibratedMouth g f a b;
+  have t := LocalStar.Rootless.ffDRPCalibratedTail g f a b;
+  have c1 := t[0]?.getD 𝟘;
+  have c2 := t[1]?.getD 𝟘;
+  have c3 := t[2]?.getD 𝟘;
+  have m1 := LocalStar.Rootless.ffDRPNext g f c0 𝟘;
+  have m2 := LocalStar.Rootless.ffDRPNext g f c1 m1;
+  have m3 := LocalStar.Rootless.ffDRPNext g f c2 m2;
+  have d := normer g f;
+  have x := axisX g f a b;
+  have y := axisY g f a b;
+  LocalStar.Rootless.ffDRPNext g f c3 m3 = 𝟘 ∧
+    d * LocalStar.Rootless.ffDRPEmit g f c0 𝟘 =
+        LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f * x ∧
+      d * LocalStar.Rootless.ffDRPEmit g f c1 m1 =
+          LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f * y ∧
+        d * LocalStar.Rootless.ffDRPEmit g f c2 m2 = -x ∧ d * LocalStar.Rootless.ffDRPEmit g f c3 m3 = -y
+LocalStar.Rootless.PortBridge.register_formula (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (n : TreeN) :
+  have x := axisX g f a b;
+  have y := axisY g f a b;
+  have e := LocalStar.Rootless.ffDRPRecordE p g f a b n;
+  LocalStar.Rootless.omegaRealTwo * e false = (x + y) * (x + y) ∧
+    LocalStar.Rootless.omegaRealTwo * e true = (x + -y) * (x + -y)
+LocalStar.Rootless.PortBridge.total (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f) (a b : TreeR QStar) :
+  have x := axisX g f a b;
+  have y := axisY g f a b;
+  LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.ffDRPSourceOnly p g f a b) = x * x + y * y
+LocalStar.Rootless.PortBridge.no_local_split.{u} (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) {Z : Type u} (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (step : TreeN → Z → (TreeN → TreeR QStar) → Z) (initial : Z) (detect : (TreeN → Z) → Prop) :
+  have state := fun d => device step initial (trace p g f a (-a) d);
+  ¬LocalStar.Rootless.FFDRPExactlyOne (detect (state false)) (detect (state true))
+LocalStar.Rootless.PortBridge.unequal_seed (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a : TreeR QStar) (ha : a ≠ 𝟘) (chosen : Bool) :
+  have hit := fun d => armed (decide (d = chosen)) (trace p g f a (-a) d);
+  LocalStar.Rootless.FFDRPExactlyOne (hit false) (hit true) ∧ hit chosen
+LocalStar.Rootless.PortBridge.pair_square (z a b : TreeR QStar) :
+  square (z * a) = square (-(z * b)) ↔ z * z * (a * a) = z * z * (b * b)
+LocalStar.Rootless.PortBridge.square_writes (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (he : a * a = b * b) (n : TreeN) :
+  square (fresh p g f a b false n) = square (fresh p g f a b true n)
+LocalStar.Rootless.PortBridge.square_trace (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (he : a * a = b * b) : intensity p g f a b false = intensity p g f a b true
+LocalStar.Rootless.PortBridge.square_trace_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (hg : LocalStar.Rootless.ffDRPRecordGain g f ≠ 𝟘) (a b : TreeR QStar) (n : TreeN) :
+  intensity p g f a b false = intensity p g f a b true ↔
+    LocalStar.Rootless.ffDRPRecordE p g f a b n false = LocalStar.Rootless.ffDRPRecordE p g f a b n true
+LocalStar.Rootless.PortBridge.no_intensity_split (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (he : a * a = b * b) (test : (TreeN → TreeN → TreeR QStar) → Prop) :
+  ¬LocalStar.Rootless.FFDRPExactlyOne (test (intensity p g f a b false)) (test (intensity p g f a b true))
+LocalStar.Rootless.PortBridge.flip_input (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (n : TreeN) : fresh p g f a a false n = -fresh p g f a a true n
+LocalStar.Rootless.PortBridge.flip_trace (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a : TreeR QStar) (n j : TreeN) : trace p g f a a false n j = -trace p g f a a true n j
+LocalStar.Rootless.PortBridge.mixer (z a b : TreeR QStar) :
+  LocalStar.Rootless.omegaRealTwo * (z * a) = z * (a + b) + z * (a + -b) ∧
+    LocalStar.Rootless.omegaRealTwo * -(z * b) = z * (a + -b) + -(z * (a + b))
+LocalStar.Rootless.PortBridge.paired_writes (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) :
+  have u := LocalStar.Rootless.ffDRPCalibratedMouth g f a b;
+  have t := LocalStar.Rootless.ffDRPCalibratedTail g f a b;
+  have v := t[0]?.getD 𝟘;
+  have w := t[1]?.getD 𝟘;
+  have z := t[2]?.getD 𝟘;
+  have m := LocalStar.Rootless.ffDRPNext g f u 𝟘;
+  have n := LocalStar.Rootless.ffDRPNext g f v m;
+  have r := LocalStar.Rootless.ffDRPNext g f w n;
+  have e₀ := LocalStar.Rootless.ffDRPEmit g f u 𝟘;
+  have e₁ := LocalStar.Rootless.ffDRPEmit g f v m;
+  have e₂ := LocalStar.Rootless.ffDRPEmit g f w n;
+  have e₃ := LocalStar.Rootless.ffDRPEmit g f z r;
+  have A := fresh p g f a b false;
+  have B := fresh p g f a b true;
+  (LocalStar.Rootless.omegaRealTwo * A TreeN.two = e₀ + e₁ ∧ LocalStar.Rootless.omegaRealTwo * B TreeN.two = e₁ + -e₀) ∧
+    LocalStar.Rootless.omegaRealTwo * A TreeN.two.succ = e₂ + e₃ ∧
+      LocalStar.Rootless.omegaRealTwo * B TreeN.two.succ = e₃ + -e₂
+LocalStar.Rootless.PortBridge.ledger_support (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (i : Bool) (n : TreeN) :
+  have r := trace p g f a b i (TreeN.two.succ.succ + n);
+  r n =
+      LocalStar.Rootless.MemoryTrain.channel
+        (-LocalStar.Rootless.ffRecordSelfAmplitude g f * a, -(-LocalStar.Rootless.ffRecordSelfAmplitude g f * b)) i ∧
+    r n.succ =
+        LocalStar.Rootless.MemoryTrain.channel
+          (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                LocalStar.Rootless.ffRecordSelfAmplitude g f *
+              a,
+            -(LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                  LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                b))
+          i ∧
+      ∀ (j : TreeN), j ≠ n → j ≠ n.succ → r j = 𝟘
+LocalStar.Rootless.PortBridge.tally_shift (r v : TreeN → TreeR QStar) (hz : r TreeN.zero = 𝟘)
+  (he : ∀ (j : TreeN), r j.succ = v j) (n : TreeN) : tally r n.succ = tally v n
+LocalStar.Rootless.PortBridge.tally_packet (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (i : Bool) (n : TreeN) :
+  tally (trace p g f a b i (TreeN.two.succ.succ + n)) n.succ.succ =
+    square
+        (LocalStar.Rootless.MemoryTrain.channel
+          (-LocalStar.Rootless.ffRecordSelfAmplitude g f * a, -(-LocalStar.Rootless.ffRecordSelfAmplitude g f * b)) i) +
+      square
+        (LocalStar.Rootless.MemoryTrain.channel
+          (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                LocalStar.Rootless.ffRecordSelfAmplitude g f *
+              a,
+            -(LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                  LocalStar.Rootless.ffRecordSelfAmplitude g f *
+                b))
+          i)
+LocalStar.Rootless.PortBridge.finite_ledger (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (i : Bool) (n : TreeN) :
+  LocalStar.Rootless.ffDRPRecordE p g f a b n i =
+    LocalStar.Rootless.omegaRealTwo * tally (trace p g f a b i (TreeN.two.succ.succ + n)) n.succ.succ
+LocalStar.Rootless.PortBridge.site_angle :
+  LocalStar.Rootless.ffRecordAngle apparatus TreeN.one = TreeR.ofQ (halfPower TreeN.one.succ.succ)
+LocalStar.Rootless.PortBridge.site_c : LocalStar.Rootless.ffRecordSelfAmplitude apparatus TreeN.one = TreeR.ofQ qc
+LocalStar.Rootless.PortBridge.site_bounds :
+  have k := LocalStar.Rootless.ffRecordSelfAmplitude apparatus TreeN.one;
+  -𝟙 < k ∧ k < 𝟘 ∧ 𝟘 < mu apparatus TreeN.one
+LocalStar.Rootless.PortBridge.site_gain :
+  LocalStar.Rootless.ffDRPRecordGain apparatus TreeN.one = TreeR.ofQ qGain ∧
+    𝟘 < LocalStar.Rootless.ffDRPRecordGain apparatus TreeN.one
+LocalStar.Rootless.PortBridge.one_run (n : TreeN) :
+  have A := trace basePoint apparatus TreeN.one 𝟙 (-𝟙) false;
+  have B := trace basePoint apparatus TreeN.one 𝟙 (-𝟙) true;
+  have E := LocalStar.Rootless.ffDRPRecordE basePoint apparatus TreeN.one 𝟙 (-𝟙) n;
+  A = B ∧
+    E false = TreeR.ofQ qGain ∧
+      E true = TreeR.ofQ qGain ∧
+        𝟘 < E false ∧
+          ∀ (test : (TreeN → TreeN → TreeR QStar) → Prop), ¬LocalStar.Rootless.FFDRPExactlyOne (test A) (test B)
+LocalStar.Rootless.PortBridge.stages (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) :
+  have m := LocalStar.Rootless.ffDRPCalibratedMouth g f a b;
+  have l := LocalStar.Rootless.ffDRPCalibratedTail g f a b;
+  have u := l[0]?.getD 𝟘;
+  have v := l[1]?.getD 𝟘;
+  have w := l[2]?.getD 𝟘;
+  have t := LocalStar.Rootless.ffDRPNext g f u (LocalStar.Rootless.ffDRPNext g f m 𝟘);
+  have e := LocalStar.Rootless.ffDRPEmit g f m 𝟘;
+  have d := LocalStar.Rootless.ffDRPEmit g f u (LocalStar.Rootless.ffDRPNext g f m 𝟘);
+  have x := LocalStar.Rootless.ffDRPEmit g f v t;
+  have y := LocalStar.Rootless.ffDRPEmit g f w (LocalStar.Rootless.ffDRPNext g f v t);
+  have r := run p g f a b;
+  r TreeN.one = LocalStar.Rootless.ffDRPState p g f m 𝟘 [u, v, w, 𝟘] [] ∧
+    r TreeN.two = LocalStar.Rootless.ffDRPState p g f v t [w, 𝟘] [d, e] ∧
+      r TreeN.two.succ =
+        LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.ffDRPBank p g TreeN.zero [y, x])
+          (LocalStar.Rootless.ffDRPStored p g (LocalStar.Rootless.ffDRPBurstPlus d e)
+            (LocalStar.Rootless.ffDRPBurstMinus d e) TreeN.two)
+LocalStar.Rootless.PortBridge.local_balance (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a t : TreeR QStar) :
+  square (LocalStar.Rootless.ffDRPEmit g f a t) + mu g f * square (LocalStar.Rootless.ffDRPNext g f a t) =
+    square a + mu g f * square t
