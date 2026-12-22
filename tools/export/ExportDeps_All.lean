@@ -1509,6 +1509,14 @@ import Phase3_0260.CL241AdjacentOrbitReadout
 import Phase3_0260.CL241AdjacentOrbitSeparation
 import Phase3_0260.CL241EdgeTransfer
 import Phase3_0260.CL241SelectedEdgeReturn
+import Phase3_0261.CL288NativeBinaryPhaseCounter
+import Phase3_0261.CL288NativeSiblingBeat
+import Phase3_0261.CL288NativeBeatDenominator
+import Phase3_0261.CL288NativeEventWindow
+import Phase3_0261.CL288FirstEventTreeN
+import Phase3_0261.CL288JointStep
+import Phase3_0261.CL288TerminalTail
+import Phase3_0261.CL288OmegaTerminalDecision
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4426,7 +4434,15 @@ def exportProjectModules : Array Name := #[
   `Phase3_0260.CL241AdjacentOrbitReadout,
   `Phase3_0260.CL241AdjacentOrbitSeparation,
   `Phase3_0260.CL241EdgeTransfer,
-  `Phase3_0260.CL241SelectedEdgeReturn
+  `Phase3_0260.CL241SelectedEdgeReturn,
+  `Phase3_0261.CL288NativeBinaryPhaseCounter,
+  `Phase3_0261.CL288NativeSiblingBeat,
+  `Phase3_0261.CL288NativeBeatDenominator,
+  `Phase3_0261.CL288NativeEventWindow,
+  `Phase3_0261.CL288FirstEventTreeN,
+  `Phase3_0261.CL288JointStep,
+  `Phase3_0261.CL288TerminalTail,
+  `Phase3_0261.CL288OmegaTerminalDecision
 ]
 
 def exportKindOf : ConstantInfo → String
