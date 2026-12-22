@@ -1,0 +1,209 @@
+const render=(spec,ns)=>{
+const ch=s=>{let ts=s.match(/[a-z][a-z0-9]*|[0-9]+|[+*()-]/g),i=0
+function atom(){let a=ts[i++];if(a=="("){let b=sum();if(ts[i++]!==")")throw Error(s);return b}
+if(a=="-")return ["-",atom()]
+if(/^[0-9]+$/.test(a)&&Number(a)>1)return ["+","1",ch(String(Number(a)-1))]
+if(!a.match(/^[a-z0-9]+$/))throw Error(a)
+return a}
+function product(){let a=atom();while(ts[i]=="*"){i++;a=["*",a,atom()]}return a}
+function sum(){let a=product();while(ts[i]=="+"||ts[i]=="-"){let op=ts[i++],b=product();a=["+",a,op=="-"?["-",b]:b]}return a}
+let v=sum();if(i!=ts.length)throw Error(s);return v}
+function poly(v){if(typeof v=="string")return v=='0'?[]:[[1,v=='1'?[]:[v]]];let a=poly(v[1]);if(v[0]=='-')return a.map(([s,m])=>[-s,m]);let b=poly(v[2]);return v[0]=='+'?a.concat(b):a.flatMap(([s,m])=>b.map(([t,n])=>[s*t,m.concat(n).sort()]))}
+function fmt(v,pe){if(typeof v=="string"){if(v=="0")return pe?"PE.zero":"𝟘";if(v=="1")return pe?"PE.one":"𝟙";return pe?v+"'":v}
+if(v[0]=='-')return "(-"+fmt(v[1],pe)+")";return "("+fmt(v[1],pe)+" "+v[0]+" "+fmt(v[2],pe)+")"}
+let report=[]
+let code="import LocalStar.PolyIdentity\n\nopen CSR CRing LocalStar PolyId\nnamespace CNNA."+ns+"\n\nvariable {K : Type} [CRing K]\nlocal notation \"oz\" => TreeN.zero\nlocal notation \"sn\" => TreeN.succ\nset_option maxHeartbeats 8000000\nset_option maxRecDepth 8192\n\n"
+for (const [name,l,r] of spec) {
+    let a=ch(l),b=ch(r),vs=[...new Set((l+" "+r).match(/[a-z][a-z0-9]*/g))]
+    let p=poly(["+",a,["-",b]]),d={}
+    for(let [c,m] of p) {let k=m.join("*");d[k]=(d[k]||0)+c}
+    if(Object.values(d).some(x=>x!=0))throw Error(name+" "+JSON.stringify(d))
+    report.push([name,p.length,Object.keys(d).length])
+    code+="theorem "+name+" ("+vs.join(' ')+" : K) :\n        "+fmt(a,false)+" =\n        "+fmt(b,false)+" := by\n"
+    let idx="oz"
+    for(let x of vs){code+="    let "+x+"' := PE.var "+idx+"\n";idx="(sn "+idx+")"}
+    code+="    exact polyCheck_sound (lookup ["+vs.join(", ")+"]) (show polyCheck\n        "+fmt(a,true)+"\n        "+fmt(b,true)+" = true from by decide +kernel)\n\n"
+}
+return [code+"end CNNA."+ns+"\n",report]
+}
+const batches=[
+    [
+        "TerminalSupport",
+        [
+            [
+                "packet_split",
+                "(x+y)*(x+y)-(x-y)*(x-y)",
+                "2*(x*y+y*x)"
+            ],
+            [
+                "lossless_step",
+                "(a*x-b*w)*(a*x-b*w)+(b*x+a*w)*(b*x+a*w)",
+                "(a*a+b*b)*(x*x+w*w)"
+            ],
+            [
+                "backward_step",
+                "a*(a*x-b*w)+b*(b*x+a*w)",
+                "(a*a+b*b)*x"
+            ],
+            [
+                "adjoint_telescope",
+                "h*(a*a+b*b)*x-a*h*(a*x-b*w)",
+                "b*h*(b*x+a*w)"
+            ],
+            [
+                "score_compression",
+                "x*(q*x+p*y)+y*(p*x-q*y)",
+                "q*(x*x-y*y)+2*p*x*y"
+            ],
+            [
+                "gram_square_first",
+                "q*(q*x+p*y)+p*(p*x-q*y)",
+                "(q*q+p*p)*x"
+            ],
+            [
+                "gram_square_second",
+                "p*(q*x+p*y)-q*(p*x-q*y)",
+                "(q*q+p*p)*y"
+            ],
+            [
+                "gram_resolvent_first",
+                "(x+t*(q*x+p*y))-t*(q*(x+t*(q*x+p*y))+p*(y+t*(p*x-q*y)))",
+                "(1-t*t*(q*q+p*p))*x"
+            ],
+            [
+                "gram_resolvent_second",
+                "(y+t*(p*x-q*y))-t*(p*(x+t*(q*x+p*y))-q*(y+t*(p*x-q*y)))",
+                "(1-t*t*(q*q+p*p))*y"
+            ],
+            [
+                "weighted_squares",
+                "2*(u*u+v*v+2*t*u*v)",
+                "(1+t)*(u+v)*(u+v)+(1-t)*(u-v)*(u-v)"
+            ],
+            [
+                "support_remainder",
+                "(u-x+t*y)*(u-x+t*y)+(v-y+t*x)*(v-y+t*x)+2*t*(u-x+t*y)*(v-y+t*x)",
+                "u*u+v*v+2*t*u*v-2*(1-t*t)*(u*x+v*y)+(1-t*t)*(x*x+y*y-2*t*x*y)"
+            ],
+            [
+                "prepared_pulse",
+                "b*(x-t*z)+t*b*(z-y)",
+                "b*(x-t*y)"
+            ],
+            [
+                "prepared_bank",
+                "a*a*(x-t*z)-b*b*t*(z-y)",
+                "a*a*x-t*((a*a+b*b)*z-b*b*y)"
+            ],
+            [
+                "future_score",
+                "2*(x-t*y)*(y-t*x)",
+                "(1+t*t)*2*x*y-2*t*(x*x+y*y)"
+            ],
+            [
+                "future_cost",
+                "(1+t*t)*e-2*t*g-(e-2*t*g+t*t*d*e)",
+                "t*t*(1-d)*e"
+            ],
+            [
+                "adjacent_margin",
+                "(1-t*t)*(5+2*t)-(5-2*2*t*t)*(1+b)",
+                "2*t-t*t-2*t*t*t-(5-2*2*t*t)*b"
+            ],
+            [
+                "sharp_margin",
+                "(1-t*t)*(e+t*g)-(1-t*t*d)*(e+b)",
+                "t*g-t*t*(1-d)*e-t*t*t*g-b*(1-t*t*d)"
+            ],
+            [
+                "chord_cost",
+                "(a-x)*(a-x)+y*y",
+                "(1-a)*(1-a)+a*((1-x)*(1-x)+y*y)+(1-a)*(x*x+y*y-1)"
+            ],
+            [
+                "marked_release",
+                "(e+j)*(e-j)",
+                "e*e-j*j"
+            ]
+        ]
+    ],
+    [
+        "RegularPorts",
+        [
+            [
+                "two_roots",
+                "(x-p)*(x-q)",
+                "x*(x+y-p-q)-(x*y-p*q)"
+            ],
+            [
+                "product_sum",
+                "x*y-(1-x)*(1-y)",
+                "x+y-1"
+            ],
+            [
+                "sharp_switch",
+                "(p+t*(q-p))*(q+t*(p-q))-p*q",
+                "t*(1-t)*(p-q)*(p-q)"
+            ],
+            [
+                "midpoint_loss",
+                "(p+q)*(p+q)-2*2*p*q",
+                "(p-q)*(p-q)"
+            ],
+            [
+                "cayley_norm",
+                "(1-k*k*b)*(1-k*k*b)+b*(2*k)*(2*k)",
+                "(1+k*k*b)*(1+k*k*b)"
+            ],
+            [
+                "cayley_energy_right",
+                "(c-s*w)*(c-s*w)*u+2*(c-s*w)*s*u*w+s*s*u*u*v",
+                "u*(c*c+s*s*(u*v-w*w))"
+            ],
+            [
+                "cayley_energy_left",
+                "(c+s*w)*(c+s*w)*v-2*(c+s*w)*s*v*w+s*s*v*v*u",
+                "v*(c*c+s*s*(u*v-w*w))"
+            ],
+            [
+                "skew_invariant",
+                "(c-s*w)*(c+s*w)*w-(c-s*w)*s*v*u+s*u*(c+s*w)*v-s*s*u*v*w",
+                "w*(c*c+s*s*(u*v-w*w))"
+            ],
+            [
+                "signed_marker",
+                "((c-s*w)*x-s*u*h)*((c+s*w)*y-s*v*z)+((c-s*w)*z+s*u*y)*((c+s*w)*h+s*v*x)",
+                "(x*y+z*h)*(c*c+s*s*(u*v-w*w))"
+            ],
+            [
+                "direction_inverse",
+                "(c+s*w)*((c-s*w)*x+s*u*y)-s*u*((c+s*w)*y-s*v*x)",
+                "(c*c+s*s*(u*v-w*w))*x"
+            ],
+            [
+                "signed_defect",
+                "(x*x+y*y)*(a*a+b*b)-(x*a+y*b)*(x*a+y*b)",
+                "(x*b-y*a)*(x*b-y*a)"
+            ],
+            [
+                "clock_deficit",
+                "(e+t*k)*(e+t*k)-t*t*j*j-e*e",
+                "2*e*k*t*(1-t)+t*t*(k*k+2*e*k-j*j)"
+            ],
+            [
+                "recoil_work",
+                "(u+v)*(u+v)-(u-v)*(u-v)",
+                "2*2*u*v"
+            ],
+            [
+                "contact_chord",
+                "((1-k*k)*(1+l*l)-(1-l*l)*(1+k*k))*((1-k*k)*(1+l*l)-(1-l*l)*(1+k*k))+(2*k*(1+l*l)-2*l*(1+k*k))*(2*k*(1+l*l)-2*l*(1+k*k))",
+                "2*2*(k-l)*(k-l)*(1+k*k)*(1+l*l)"
+            ]
+        ]
+    ]
+]
+for(const [ns,spec] of batches){
+    const [code,report]=render(spec,ns)
+    console.log(JSON.stringify({ns,report,code}))
+}

@@ -1,0 +1,2003 @@
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5Preparation.lean b/PHASE_III/Phase3_0262/CR03c95fa5Preparation.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5Preparation.lean
+@@ -0,0 +1,173 @@
++import Phase3_0255.CR20b40093PrefixRadius
++import Phase3_0255.CR20b40093RealAnalyzer
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.MemoryGeometry CNNA.MemoryLaw CNNA.OrbitShift
++
++namespace CNNA.SourcePreparation
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "D" => omegaHaarCompletion_difference
++local notation "Q" => r73HaarSqDist
++local notation "R" => r173RotationNorm
++local notation "I" => UnaryPath.iterate
++set_option maxHeartbeats 1300000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "P" => partialTrain p c b t weak
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "L" => CNNA.BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "E" => MovingFrame.embed p c b t weak
++local notation "J" => MovingFrame.member p c b t weak o
++
++private theorem ray_member (d : Bool) : J (M d) := by
++    cases d
++    · refine ⟨𝟙,𝟘,?_⟩
++      change cl104U p c.g.first c.k = r169Frame p (cl104U p c.g.first c.k) (spare p c) 𝟙 𝟘
++      rw [r169Frame,omegaHaarCompletion_scale_one,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    · exact ⟨t*(cl104A b+cl104A b),t*(cl104Beta b*cl104Beta b),rfl⟩
++
++def Recognized (d : Bool) (x : V p) : Prop := L x (s o) o = L (M d) (s o) o
++
++theorem recognized_iff (d : Bool) (x : V p) (hx : J x) :
++    Recognized p c b t weak d x ↔ x = M d := by
++    constructor
++    · exact fun h => CNNA.BlindPrefix.first_injective p c b t weak x (M d) hx (ray_member p c b t weak d) h
++    · exact fun h => congrArg (fun z => L z (s o) o) h
++
++theorem distinct_reads (ht : (𝟙+r)*t=𝟙) :
++    L (M false) (s o) o ≠ L (M true) (s o) o := by
++    intro h
++    have he := (recognized_iff p c b t weak true (M false) (ray_member p c b t weak false)).1 h
++    exact (BankPath.second_read_ne p c b t ht) (he ▸ spare_bank p c)
++
++theorem protected_read (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (k : TreeN) :
++    Recognized p c b t weak d x ↔ L x (k+s o) k = L (M d) (s o) o := by
++    rw [CNNA.BlindPrefix.shifted p c b t weak ht]
++    rfl
++
++def residual (x : V p) (d : Bool) (m : TreeN) := D p x (P d m)
++
++local notation "Y" => residual p c b t weak
++
++theorem residual_read (x : V p) (d : Bool) (m n i : TreeN) :
++    L (Y x d m) n i = ((L x n i).1 + -(L (P d m) n i).1,
++                        (L x n i).2 + -(L (P d m) n i).2) := by
++    have hh : D p x (P d m) = A p x (S p (-𝟙) (P d m)) := by
++        apply omegaHaarCompletion_pair_ext p
++        intro z
++        rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++            omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    simp only [residual,hh,CNNA.BlindPrefix.sample,PairedRadiation.atOut,
++      cl104_iterate_add p F (linear_add p c b t weak),cl104_iterate_scale p F (linear_scale p c b t weak),
++      omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++
++theorem residual_early (ht : (𝟙+r)*t=𝟙) (d : Bool) (m n i : TreeN)
++    (hn : TreeN.PathLE n (m+i)) : L (Y (M d) d m) n i = (𝟘,𝟘) := by
++    rw [residual_read, CNNA.PrefixRadius.center_early p c b t weak d ht m n i hn,
++        add_neg_cancel,add_neg_cancel]
++
++theorem residual_late (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (m n i : TreeN)
++    (hn : TreeN.PathLT (m+i) n) : L (Y x d m) n i = L x n i := by
++    rw [residual_read,CNNA.PrefixRadius.center_late p c b t weak d ht m n i hn]
++    simp only [neg_zero,add_zero]
++
++theorem residual_energy (ht : (𝟙+r)*t=𝟙) (d : Bool) (m : TreeN) :
++    B p (Y (M d) d m) (Y (M d) d m) = cl104Pow r m * cl104Pow r m := by
++    rw [residual, omegaHaarCompletion_pair_self]
++    exact tail_energy p c b t weak ht d m
++
++private theorem power_pos (m : TreeN) : 𝟘 < cl104Pow r m := by
++    induction m with
++    | nil => exact zero_lt_one
++    | cons h m ih =>
++      cases h
++      change 𝟘 < cl104Pow r (s m)
++      rw [cl104_pow_succ]
++      exact TreeR.mul_pos (PaperFNativeSampling.native_outlet_survival_interval b).1 ih
++
++theorem residual_positive (ht : (𝟙+r)*t=𝟙) (d : Bool) (m : TreeN) :
++    𝟘 < B p (Y (M d) d m) (Y (M d) d m) := by
++    rw [residual_energy p c b t weak ht]
++    exact TreeR.mul_pos (power_pos b m) (power_pos b m)
++
++theorem next_usable (ht : (𝟙+r)*t=𝟙) (d : Bool) (m : TreeN) :
++    L (Y (M d) d m) (s m) o = L (M d) (s m) o ∧ L (Y (M d) d m) (s m) o ≠ (𝟘,𝟘) := by
++    have hl := residual_late p c b t weak ht (M d) d m (s m) o (by rw [TreeN.add_zero]; exact TreeN.lt_succ_self m)
++    refine ⟨hl,?_⟩
++    rw [hl]
++    intro hz
++    exact CNNA.BlindPrefix.pulse_asymmetry p c b t weak ht d m (by rw [hz])
++
++theorem exact_prefix_removal (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (m : TreeN)
++    (hx : CNNA.PrefixRadius.Known p c b t weak d m x) (hu : B p x x = 𝟙) :
++    B p (Y x d m) (Y x d m) = cl104Pow r m * cl104Pow r m ∧
++      (∀ n, TreeN.PathLE n m → ∀ i, L (Y x d m) n i = (𝟘,𝟘)) ∧
++      (∀ n i, TreeN.PathLT (m+i) n → L (Y x d m) n i = L x n i) := by
++    refine ⟨?_,?_,fun n i hn => residual_late p c b t weak ht x d m n i hn⟩
++    · rw [residual,omegaHaarCompletion_pair_self]
++      exact CNNA.PrefixRadius.radius p c b t weak d ht m x hx hu
++    · intro n hn i
++      rw [residual_read,hx n hn i,CNNA.PrefixRadius.center_known p c b t weak d ht m n hn i,
++          add_neg_cancel,add_neg_cancel]
++
++theorem admitted_excludes_delayed_edit (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    ∃ x : V p, ¬ J x ∧ B p x x = 𝟙 ∧ MovingSupport.Joint p c b t weak x ∧
++      (∀ n, TreeN.PathLE n (s k) → ∀ i, L x n i = L (M d) n i) ∧
++      (∀ n i, R (L x n i) = R (L (M d) n i)) ∧
++      L x (s (s k)) o ≠ L (M d) (s (s k)) o := by
++    obtain ⟨x,hx,hu,hne,hbefore,hpower,_,hlate⟩ := CNNA.BlindPrefix.ray_counterpart p c b t weak ht d (s k)
++    have hp : ∀ n, TreeN.PathLE n (s k) → ∀ i, L x n i = L (M d) n i := by
++      intro n hn i
++      exact hbefore n i (TreeN.ne_of_lt
++        (TreeN.lt_of_lt_of_le (TreeN.lt_succ_of_le hn) (TreeN.le_add (s (s k)) i)))
++    refine ⟨x,?_,hu,hx,hp,hpower,hlate⟩
++    intro hmem
++    apply hne
++    have hh := TreeN.le_add (s o) k
++    rw [TreeN.succ_add,TreeN.zero_add] at hh
++    exact (recognized_iff p c b t weak d x hmem).1 (hp (s o) hh o)
++
++theorem recognized_with_use (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool)
++    (hx : J x) (hread : Recognized p c b t weak d x) :
++    (∀ k, L x (k+s o) k = L (M d) (s o) o) ∧
++      (∀ m, B p (Y x d m) (Y x d m) = cl104Pow r m * cl104Pow r m ∧
++          𝟘 < B p (Y x d m) (Y x d m) ∧ L (Y x d m) (s m) o = L x (s m) o ∧
++          L (Y x d m) (s m) o ≠ (𝟘,𝟘)) := by
++    have he := (recognized_iff p c b t weak d x hx).1 hread
++    subst x
++    exact ⟨fun k => (protected_read p c b t weak ht (M d) d k).1 rfl,
++       fun m => ⟨residual_energy p c b t weak ht d m,
++        residual_positive p c b t weak ht d m,(next_usable p c b t weak ht d m).1,
++        (next_usable p c b t weak ht d m).2⟩⟩
++
++theorem delayed_circular_excluded (ht : (𝟙+r)*t=𝟙) (k : TreeN) :
++    ∃ x : Bool → CNNA.PhasePackets.Space p, x false ≠ x true ∧
++      (∀ n, TreeN.PathLE n (s k) → ∀ i,
++        CNNA.BlindCircular.view p c b t weak (x false) n i =
++        CNNA.BlindCircular.view p c b t weak (x true) n i) ∧
++      ¬ (∀ d, J (x d).1 ∧ J (x d).2) := by
++    obtain ⟨x,_,hne,hp,_,_,_,_,_⟩ := CNNA.BlindCircular.twin_sources p c b t weak ht (s k) (s k) (TreeN.le_refl _)
++    refine ⟨x,hne,hp,?_⟩
++    intro hbank
++    apply hne
++    have hl := TreeN.le_add (s o) k
++    rw [TreeN.succ_add,TreeN.zero_add] at hl
++    have he := hp (s o) hl o
++    exact Prod.ext (CNNA.BlindPrefix.first_injective p c b t weak _ _
++      (hbank false).1 (hbank true).1 (congrArg Prod.fst he))
++      (CNNA.BlindPrefix.first_injective p c b t weak _ _
++      (hbank false).2 (hbank true).2 (congrArg Prod.snd he))
++
++end CNNA.SourcePreparation
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5BankExtraction.lean b/PHASE_III/Phase3_0262/CR03c95fa5BankExtraction.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5BankExtraction.lean
+@@ -0,0 +1,480 @@
++import Phase3_0262.CR03c95fa5Preparation
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.MemoryGeometry CNNA.SourcePreparation
++
++namespace CNNA.BankExtraction
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "D" => omegaHaarCompletion_difference
++local notation "Z" => omegaHaarCompletion_zero
++set_option maxHeartbeats 1300000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports)
++local notation "U" => cl104U p c.g.first c.k
++local notation "W" => spare p c
++local notation "P" => r174PlaneProjection p U W
++local notation "Q" => r174PlaneComplement p U W
++
++private theorem basis : r170OrthonormalFrame p U W :=
++  ⟨cl104_gUU p c.g.first c.k, spare_unit p c, spare_bank p c⟩
++
++def route (x y : V p) := A p (Q y) (P x)
++
++theorem split_id (x : V p) : route p c x x = x := by
++    apply omegaHaarCompletion_pair_ext p
++    intro w
++    rw [route,r174PlaneComplement,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_difference_right,LocalStar.sub_add_cancel']
++
++theorem perpendicular (x y : V p) : B p (Q x) (P y) = 𝟘 :=
++    r174Complement_frame p U W x (basis p c) _ _
++
++theorem route_pair (x y u v : V p) :
++    B p (route p c x y) (route p c u v) = B p (Q y) (Q v) + B p (P x) (P u) := by
++    rw [route,route,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_add_right,perpendicular,omegaHaarCompletion_pair_comm p (P x) (Q v),
++        perpendicular,add_zero,zero_add]
++
++theorem decomposition (x y : V p) : B p x y = B p (Q x) (Q y) + B p (P x) (P y) := by
++    have h := route_pair p c x x y y
++    rw [split_id,split_id] at h
++    exact h
++
++theorem route_bank (x y : V p) : P (route p c x y) = P x := by
++    obtain ⟨h₁,h₂⟩ := r174Complement_coord p U W y (basis p c)
++    obtain ⟨h₃,h₄⟩ := r174Frame_coord p U W (basis p c) (B p x U) (B p x W)
++    unfold route r174PlaneProjection
++    rw [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_left,h₁,h₂,h₃,h₄,zero_add,zero_add]
++
++theorem route_complement (x y : V p) : Q (route p c x y) = Q y := by
++    change D p (route p c x y) (P (route p c x y)) = Q y
++    rw [route_bank]
++    apply omegaHaarCompletion_pair_ext p
++    intro w
++    rw [omegaHaarCompletion_pair_difference_right,route,omegaHaarCompletion_pair_add_right,
++        add_assoc,add_neg_cancel,add_zero]
++
++def swap (z : V p × V p) := (route p c z.1 z.2,route p c z.2 z.1)
++
++theorem involution (z : V p × V p) : swap p c (swap p c z) = z := by
++    have h (x y : V p) : route p c (route p c x y) (route p c y x) = x := by
++        change A p (Q (route p c y x)) (P (route p c x y)) = x
++        rw [route_complement,route_bank]
++        exact split_id p c x
++    exact Prod.ext (h _ _) (h _ _)
++
++def pairing (z w : V p × V p) := B p z.1 w.1 + B p z.2 w.2
++
++theorem conservative (z w : V p × V p) :
++    pairing p (swap p c z) (swap p c w) = pairing p z w := by
++    simp only [pairing,swap,route_pair]
++    rw [decomposition p c z.1 w.1,decomposition p c z.2 w.2]
++    rw [add_assoc, ← add_assoc (B p (P z.1) (P w.1)),add_comm (B p (P z.1) (P w.1)),
++        ← add_assoc,add_comm (B p (Q z.2) (Q w.2)),add_assoc]
++
++theorem clean (x : V p) : swap p c (x,Z p) = (P x,Q x) := by
++    have hz : P (Z p) = Z p := by
++        simp only [r174PlaneProjection,omegaHaarCompletion_pair_zero_left,r169Frame,
++            omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    have hq : Q (Z p) = Z p :=
++        (omegaHaarCompletion_difference_zero_iff p _ _).mpr hz.symm
++    simp only [swap,route,hz,hq,omegaHaarCompletion_add_zero,omegaHaarCompletion_zero_add]
++
++variable (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "G" => MemoryLaw.inverse p c b t weak
++local notation "I" => UnaryPath.iterate
++local notation "L" => BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "J" => MovingFrame.member p c b t weak o
++local notation "H" => Recognized p c b t weak
++local notation "Y" => residual p c b t weak
++
++theorem prepared (x : V p) : J (P x) := ⟨B p x U,B p x W,rfl⟩
++
++theorem fixed_iff (x : V p) : J x ↔ P x = x := by
++    constructor
++    · rintro ⟨l,k,hk⟩
++      change x = r169Frame p U W l k at hk
++      obtain ⟨hl,hr⟩ := r174Frame_coord p U W (basis p c) l k
++      rw [hk,r174PlaneProjection,hl,hr]
++    · intro he
++      exact he ▸ prepared p c b t weak x
++
++theorem complement_iff (x : V p) : J x ↔ Q x = Z p := by
++    rw [fixed_iff,r174PlaneComplement,omegaHaarCompletion_difference_zero_iff]
++    exact eq_comm
++
++theorem auxiliary_iff (x y : V p) : J (route p c x y) ↔ J y := by
++    rw [complement_iff,route_complement,complement_iff]
++
++theorem auxiliary_error (x y : V p) :
++    r73HaarSqDist p (route p c x y) (P x) = B p (Q y) (Q y) := by
++    have he := route_complement p c x y
++    change D p (route p c x y) (P (route p c x y)) = Q y at he
++    rw [route_bank] at he
++    rw [r73HaarSqDist,he,omegaHaarCompletion_pair_self]
++
++def advance (z : V p × V p) := (F z.1,F z.2)
++def step (z : V p × V p) := swap p c (advance p c b t weak (swap p c z))
++def undo (z : V p × V p) := swap p c (G (swap p c z).1,G (swap p c z).2)
++local notation "T" => step p c b t weak
++local notation "Tinv" => undo p c b t weak
++
++theorem reversible (ht : (𝟙+r)*t=𝟙) (z : V p × V p) :
++    Tinv (T z) = z ∧ T (Tinv z) = z := by
++    have h₁ (x : V p) := (MemoryLaw.reversible p c b t ht weak x).1
++    have h₂ (x : V p) := (MemoryLaw.reversible p c b t ht weak x).2
++    simp only [step,undo,advance,involution,h₁,h₂,and_self]
++    exact involution p c z
++
++theorem step_pair (ht : (𝟙+r)*t=𝟙) (z w : V p × V p) :
++    pairing p (T z) (T w) = pairing p z w := by
++    rw [step,step,conservative]
++    change B p (F (swap p c z).1) (F (swap p c w).1) +
++        B p (F (swap p c z).2) (F (swap p c w).2) = _
++    rw [MemoryLaw.pair p c b t ht,MemoryLaw.pair p c b t ht]
++    exact conservative p c z w
++
++theorem channels (z : V p × V p) (n : TreeN) :
++    swap p c (I T n z) = (I F n (swap p c z).1,I F n (swap p c z).2) := by
++    induction n with
++    | nil => rfl
++    | cons h n ih =>
++        cases h
++        change swap p c (T (I T n z)) = (F (I F n (swap p c z).1),F (I F n (swap p c z).2))
++        rw [step,involution,ih]
++        rfl
++
++theorem transport (x : V p) (n : TreeN) :
++    swap p c (I T n (x,Z p)) = (I F n (P x),I F n (Q x)) := by
++    rw [channels,clean]
++
++theorem transport_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    B p (I F n (Q x)) (I F n (P x)) = 𝟘 ∧
++    B p (I F n (Q x)) (I F n (Q x)) + B p (I F n (P x)) (I F n (P x)) = B p x x := by
++    simp only [cl104_iterate_pair p F (MemoryLaw.pair p c b t ht weak)]
++    exact ⟨perpendicular p c x x,(decomposition p c x x).symm⟩
++
++def output (x : V p) (n i : TreeN) :=
++    PairedRadiation.atOut p c (swap p c (I T n (x,Z p))).1 i
++local notation "O" => output p c b t weak
++
++theorem actual (x : V p) (n i : TreeN) : O x n i = L (P x) n i := by
++    rw [output,transport]
++    rfl
++
++theorem certificate (x : V p) (d : Bool) :
++    O x (s o) o = L (M d) (s o) o ↔ P x = M d := by
++    rw [actual]
++    exact recognized_iff p c b t weak d (P x) (prepared p c b t weak x)
++
++theorem normalized_iff (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (hx : B p x x = 𝟙) :
++    O x (s o) o = L (M d) (s o) o ↔ x = M d := by
++    rw [certificate]
++    constructor
++    · intro he
++      have hh : B p (P x) (P x) = B p x x := by
++          rw [he,hx,MemoryLaw.ray_unit p c b t ht d]
++      exact (MovingSupport.projection_exact p U W x (basis p c) hh).trans he
++    · intro he
++      subst x
++      apply (fixed_iff p c b t weak _).mp
++      cases d
++      · exact ⟨𝟙,𝟘,(r169Frame_first p U W).symm⟩
++      · exact ⟨t*(cl104A b+cl104A b),t*(cl104Beta b*cl104Beta b),rfl⟩
++
++theorem protected_use (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool)
++    (h : O x (s o) o = L (M d) (s o) o) :
++    (∀ k, O x (k+s o) k = L (M d) (s o) o) ∧
++    (∀ m, B p (Y (P x) d m) (Y (P x) d m) = cl104Pow r m * cl104Pow r m ∧
++        𝟘 < B p (Y (P x) d m) (Y (P x) d m) ∧
++        L (Y (P x) d m) (s m) o = O x (s m) o ∧ O x (s m) o ≠ (𝟘,𝟘)) := by
++    rw [actual] at h
++    obtain ⟨ha,hb⟩ := recognized_with_use p c b t weak ht (P x) d (prepared p c b t weak x) h
++    refine ⟨fun k => (actual p c b t weak x _ _).trans (ha k),?_⟩
++    intro m
++    obtain ⟨h₁,h₂,h₃,h₄⟩ := hb m
++    rw [actual]
++    exact ⟨h₁,h₂,h₃,h₃ ▸ h₄⟩
++
++local notation "S" => omegaHaarCompletion_scale
++local notation "R" => PairedRadiation.atOut p c
++local notation "Dpow" => cl104Pow r
++local notation "ord" => FeedbackLaw.orders weak
++local notation "tr" => MemoryLaw.train p c b
++
++def run (x : V p) (n : TreeN) := I T n (P x,Z p)
++local notation "runAt" => run p c b t weak
++
++private theorem fixed_bank (x : V p) : P (P x) = P x :=
++    (fixed_iff p c o 𝟘 false _).mp (prepared p c o 𝟘 false _)
++
++private theorem blank_bank (x : V p) : Q (P x) = Z p :=
++    (complement_iff p c o 𝟘 false _).mp (prepared p c o 𝟘 false _)
++
++theorem run_split (x : V p) (n : TreeN) :
++    runAt x n = (P (I F n (P x)), Q (I F n (P x))) := by
++    have hz : I F n (Z p) = Z p := by
++        induction n with
++        | nil => rfl
++        | cons e n ih =>
++          cases e
++          change F (I F n (Z p)) = Z p
++          rw [ih,MemoryLaw.linear_zero]
++    have h := transport p c b t weak (P x) n
++    rw [fixed_bank,blank_bank,hz] at h
++    have hh := congrArg (swap p c) h
++    rw [involution,clean] at hh
++    exact hh
++
++theorem three_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    B p (I F n (Q x)) (I F n (Q x)) +
++      (B p (runAt x n).2 (runAt x n).2 + B p (runAt x n).1 (runAt x n).1) = B p x x := by
++    rw [run_split]
++    exact (congrArg (fun u => B p (I F n (Q x)) (I F n (Q x)) + u)
++        (decomposition p c (I F n (P x)) (I F n (P x))).symm).trans
++        (transport_budget p c b t weak ht x n).2
++
++theorem record_exact (x : V p) (n j : TreeN) : R (runAt x n).2 j = O x n j := by
++    rw [run_split,actual,BlindPrefix.sample]
++    let z := I F n (P x)
++    change R (Q z) j = R z j
++    have h : R (P z) j = (𝟘,𝟘) :=
++        MovingFrame.silent p c b t weak j (B p z U,B p z W)
++    have h₁ : B p (ffLateralOut p c.g.first (s j)) (P z) = 𝟘 := congrArg Prod.fst h
++    have h₂ : B p (ffLateralOut p c.g.second (s j)) (P z) = 𝟘 := congrArg Prod.snd h
++    simp only [PairedRadiation.atOut,r174PlaneComplement,omegaHaarCompletion_pair_difference_right,
++        h₁,h₂,neg_zero,add_zero]
++
++theorem record_shift (ht : (𝟙+r)*t=𝟙) (x : V p) (m i : TreeN) :
++    R (runAt x (i+m)).2 i = R (runAt x m).2 o := by
++    rw [record_exact,record_exact,actual,actual,BlindPrefix.shifted p c b t weak ht]
++
++private theorem bank_scaled (d : Bool) (u : K) : P (S p u (M d)) = S p u (M d) := by
++    apply (fixed_iff p c b t false _).mp
++    cases d
++    · refine ⟨u,𝟘,?_⟩
++      change S p u U = r169Frame p U W u 𝟘
++      rw [r169Frame,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    · refine ⟨u*(t*(cl104A b+cl104A b)),u*(t*(cl104Beta b*cl104Beta b)),?_⟩
++      change S p u (r169Frame p U W _ _) = r169Frame p U W _ _
++      rw [r169Frame,omegaHaarCompletion_scale_add,omegaHaarCompletion_scale_mul,
++          omegaHaarCompletion_scale_mul,r169Frame]
++
++private theorem train_split (z : V p) (hz : P z = z) (d : TreeN → Bool) (n : TreeN) :
++    P (A p z (tr d n o)) = z ∧ Q (A p z (tr d n o)) = tr d n o := by
++    obtain ⟨h₁,h₂⟩ := MemoryLaw.disjoint p c b d n o
++    have hp : P (A p z (tr d n o)) = z := by
++        unfold r174PlaneProjection
++        rw [omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_left,
++            omegaHaarCompletion_pair_comm p (tr d n o) U,
++            omegaHaarCompletion_pair_comm p (tr d n o) W,h₁,h₂,add_zero,add_zero]
++        exact hz
++    refine ⟨hp,?_⟩
++    rw [r174PlaneComplement,hp]
++    apply omegaHaarCompletion_pair_ext p
++    intro w
++    rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++        add_comm (B p w z),add_assoc,add_neg_cancel,add_zero]
++
++theorem actual_ports (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool)
++    (h : R (runAt x (s o)).2 o = L (M d) (s o) o) (n : TreeN) :
++    runAt x n = (S p (Dpow n) (M (ord d n)),tr (ord d) n o) := by
++    rw [record_exact,certificate] at h
++    rw [run_split,h,OrbitShift.forward_ray,MemoryLaw.unrolled p c b t ht]
++    have hh := train_split p c b _ (bank_scaled p c b t (ord d n) (Dpow n)) (ord d) n
++    exact Prod.ext hh.1 hh.2
++
++theorem reusable_energy (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool)
++    (h : R (runAt x (s o)).2 o = L (M d) (s o) o) (n : TreeN) :
++    B p (runAt x n).1 (runAt x n).1 = Dpow n * Dpow n ∧
++        𝟘 < B p (runAt x n).1 (runAt x n).1 := by
++    have hh : B p (runAt x n).1 (runAt x n).1 = Dpow n * Dpow n := by
++        rw [actual_ports p c b t weak ht x d h]
++        change B p (S p (Dpow n) _) (S p (Dpow n) _) = _
++        rw [omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++            MemoryLaw.ray_unit p c b t ht,mul_one]
++    rw [hh]
++    have hp := residual_positive p c b t weak ht d n
++    rw [residual_energy p c b t weak ht] at hp
++    exact ⟨rfl,hp⟩
++
++theorem next_pulse (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool)
++    (h : R (runAt x (s o)).2 o = L (M d) (s o) o) (n : TreeN) :
++    R (F (runAt x n).1) o = R (runAt x (s n)).2 o ∧
++        R (F (runAt x n).1) o ≠ (𝟘,𝟘) := by
++    have he : O x (s o) o = L (M d) (s o) o := (record_exact p c b t weak x _ _).symm.trans h
++    have hp := ((protected_use p c b t weak ht x d he).2 n).2.2.2
++    rw [record_exact,actual_ports p c b t weak ht x d h]
++    suffices h₁ : R (F (S p (Dpow n) (M (ord d n)))) o = O x (s n) o from
++        ⟨h₁,fun hz => hp (h₁.symm.trans hz)⟩
++    rw [actual,(certificate p c b t weak x d).mp he,BlindPrefix.sample,
++        OrbitShift.forward_ray]
++    change R (F (S p (Dpow n) (M (ord d n)))) o = MemorySpectrum.pulse p c b t weak d n
++    rw [MemoryLaw.linear_scale,MemorySpectrum.pulse_shape p c b t ht,PaperFNativeSampling.creal_scale,
++        ← BankPath.fresh p c b t ht weak (ord d n)]
++    simp only [PairedRadiation.atOut,omegaHaarCompletion_pair_scale_right]
++
++    rfl
++
++theorem unprepared_orbit :
++    ∃ x : V p, B p x x = 𝟙 ∧ ∀ n : TreeN, ¬ J (I F n x) := by
++    refine ⟨PairedRadiation.write p c o (𝟙,𝟘),?_,?_⟩
++    · rw [PairedRadiation.read_pair,PairedRadiation.read_write]
++      exact (congrArg (fun y : K => 𝟙*𝟙 + y) (zero_mul 𝟘)).trans
++        ((add_zero _).trans (one_mul _))
++    intro n h
++    rw [OrbitShift.forward_write] at h
++    obtain ⟨u,v,hv⟩ := h
++    have hh := MovingFrame.silent p c b t weak n (u,v)
++    change R (r169Frame p U W u v) n = (𝟘,𝟘) at hh
++    change PairedRadiation.write p c n (𝟙,𝟘) = r169Frame p U W u v at hv
++    rw [← hv,PairedRadiation.read_write] at hh
++    exact r171Positive_ne_zero _ zero_lt_one (congrArg Prod.fst hh)
++
++theorem delayed_edit_rejected (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    ∃ x : V p, B p x x = 𝟙 ∧ MovingSupport.Joint p c b t weak x ∧
++        (∀ n, TreeN.PathLE n (s k) → ∀ i, L x n i = L (M d) n i) ∧
++        (∀ n i, r173RotationNorm (L x n i) = r173RotationNorm (L (M d) n i)) ∧
++        L x (s (s k)) o ≠ L (M d) (s (s k)) o ∧
++        R (runAt x (s o)).2 o ≠ L (M d) (s o) o := by
++    obtain ⟨x,_,hu,hj,hp,ha,hl⟩ := admitted_excludes_delayed_edit p c b t weak ht d k
++    refine ⟨x,hu,hj,hp,ha,hl,?_⟩
++    intro he
++    rw [record_exact,normalized_iff p c b t weak ht x d hu] at he
++    exact hl (congrArg (fun z => L z (s (s k)) o) he)
++
++private theorem projected_pair (x y : V p) : B p (P x) y = B p x (P y) := by
++    have h₁ := perpendicular p c x y
++    have h₂ := perpendicular p c y x
++    rw [r174PlaneComplement,omegaHaarCompletion_pair_difference_left] at h₁ h₂
++    exact (omegaHaarCompletion_pair_comm p (P x) y).trans
++        ((eq_of_add_neg_eq_zero h₂).trans ((omegaHaarCompletion_pair_comm p (P y) (P x)).trans
++        (eq_of_add_neg_eq_zero h₁).symm))
++
++private theorem order_gram (ht : (𝟙+r)*t=𝟙) (n : TreeN) (d e : Bool) :
++    B p (M (ord d n)) (M (ord e n)) = B p (M d) (M e) := by
++    have h (i j : Bool) :
++        B p (M (FeedbackLaw.follow weak i)) (M (FeedbackLaw.follow weak j)) = B p (M i) (M j) := by
++        cases weak
++        · rfl
++        cases i <;> cases j
++        · exact (MemoryLaw.ray_unit p c b t ht true).trans (MemoryLaw.ray_unit p c b t ht false).symm
++        · exact omegaHaarCompletion_pair_comm p _ _
++        · exact omegaHaarCompletion_pair_comm p _ _
++        · exact (MemoryLaw.ray_unit p c b t ht false).trans (MemoryLaw.ray_unit p c b t ht true).symm
++    induction n with
++    | nil => rfl
++    | cons hd n ih =>
++        cases hd
++        exact (h (ord d n) (ord e n)).trans ih
++
++private def gramAt (n : TreeN) (x y : V p) := B p (P (I F n x)) (P (I F n y))
++local notation "gAt" => gramAt p c b t weak
++
++private theorem ray_gram (ht : (𝟙+r)*t=𝟙) (n : TreeN) (d e : Bool) :
++    gAt n (M d) (M e) = (Dpow n * Dpow n) * B p (M d) (M e) := by
++    have h (i : Bool) : P (I F n (M i)) = S p (Dpow n) (M (ord i n)) := by
++        rw [OrbitShift.forward_ray,MemoryLaw.unrolled p c b t ht]
++        exact (train_split p c b _ (bank_scaled p c b t (ord i n) (Dpow n)) (ord i) n).1
++    rw [gramAt,h d,h e,omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++        order_gram p c b t weak ht,mul_assoc]
++
++private theorem linear_gram (n : TreeN) (l k : K) (y : V p) :
++    gAt n (r169Frame p U W l k) y = l*gAt n U y + k*gAt n W y := by
++    unfold gramAt
++    rw [projected_pair,projected_pair p c (I F n U),projected_pair p c (I F n W),r169Frame,
++        cl104_iterate_add p F (MemoryLaw.linear_add p c b t weak),
++        cl104_iterate_scale p F (MemoryLaw.linear_scale p c b t weak),
++        cl104_iterate_scale p F (MemoryLaw.linear_scale p c b t weak),
++        omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++        omegaHaarCompletion_pair_scale_left]
++
++private theorem extend_gram (ht : (𝟙+r)*t=𝟙) (n : TreeN) (x y : V p)
++    (h : ∀ d, gAt n (M d) y = (Dpow n * Dpow n) * B p (M d) y) :
++    gAt n (P x) y = (Dpow n * Dpow n) * B p (P x) y := by
++    let a := Dpow n * Dpow n
++    let l := t*(cl104A b + cl104A b)
++    let k := t*(cl104Beta b * cl104Beta b)
++    have hu : gAt n U y = a * B p U y := h false
++    have hframe (u v : K) :
++        a * B p (r169Frame p U W u v) y = u * (a * B p U y) + v * (a * B p W y) := by
++        rw [r169Frame_pair_left,left_distrib,← mul_assoc,← mul_assoc a v,
++            mul_comm a u,mul_comm a v,mul_assoc,mul_assoc v]
++    have hw : gAt n W y = a * B p W y := by
++        have hh : gAt n (r169Frame p U W l k) y = a * B p (r169Frame p U W l k) y := h true
++        rw [linear_gram,hframe,hu] at hh
++        exact TreeR.mul_left_cancel_of_ne (BankPath.sine_ne b t ht) (add_left_cancel hh)
++    change gAt n (P x) y = a * B p (P x) y
++    rw [r174PlaneProjection,linear_gram,hframe,hu,hw]
++
++theorem all_directions (ht : (𝟙+r)*t=𝟙) (x y : V p) (n : TreeN) :
++    B p (runAt x n).1 (runAt y n).1 = (Dpow n * Dpow n) * B p (P x) (P y) := by
++    rw [run_split,run_split]
++    apply extend_gram p c b t weak ht n x (P y)
++    intro d
++    rw [omegaHaarCompletion_pair_comm p (M d) (P y),gramAt,omegaHaarCompletion_pair_comm]
++    exact extend_gram p c b t weak ht n y (M d) (fun e => ray_gram p c b t weak ht n e d)
++
++theorem positive_iff (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    𝟘 < B p (runAt x n).1 (runAt x n).1 ↔ 𝟘 < B p (P x) (P x) := by
++    have hp := residual_positive p c b t weak ht false n
++    rw [residual_energy p c b t weak ht] at hp
++    rw [all_directions p c b t weak ht]
++    constructor
++    · intro h
++      rcases TreeR.apart_of_apart_mul_right (Or.inr h : RApart (Dpow n * Dpow n * B p (P x) (P x)) 𝟘) with hneg|hpos
++      · exact False.elim (TreeR.not_lt_of_le (omegaHaarCompletion_pair_nonneg p _) hneg)
++      · exact hpos
++    · exact TreeR.mul_pos hp
++
++local notation "q" => cl104Beta b
++local notation "a" => cl104A b
++local notation "ρ" => r173RotationNorm
++local notation "κ" => (q*q + (a*q)*(a*q))
++
++theorem first_energy (x : V p) :
++    ρ (R (runAt x (s o)).2 o) = κ * B p (P x) (P x) := by
++    let u : r173RotationCoord := (B p x U,B p x W)
++    have h : F (P x) = MovingFrame.embed p c b t weak (s o) u :=
++        MovingFrame.transport p c b t weak o u
++    have e : B p (P x) (P x) = ρ u := by
++        have hf := basis p c
++        rw [r174PlaneProjection,r169Frame_pair p U W 𝟙 𝟙 hf.1 hf.2.1 hf.2.2,one_mul,one_mul]
++        rfl
++    rw [record_exact,actual]
++    change ρ (R (F (P x)) o) = _
++    rw [h,MovingFrame.fresh,r173Rotation_norm_mul,e]
++    rfl
++
++theorem early_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    κ * B p (runAt x n).1 (runAt x n).1 = (Dpow n * Dpow n) * ρ (R (runAt x (s o)).2 o) := by
++    rw [first_energy,all_directions p c b t weak ht,← mul_assoc κ,
++        mul_comm κ (Dpow n * Dpow n),mul_assoc (Dpow n * Dpow n) κ]
++
++theorem early_positive_iff (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    𝟘 < ρ (R (runAt x (s o)).2 o) ↔ 𝟘 < B p (runAt x n).1 (runAt x n).1 := by
++    rw [positive_iff p c b t weak ht,first_energy]
++    constructor
++    · intro h
++      rcases TreeR.apart_of_apart_mul_right (Or.inr h : RApart (κ * B p (P x) (P x)) 𝟘) with hneg|hpos
++      · exact False.elim (TreeR.not_lt_of_le (omegaHaarCompletion_pair_nonneg p _) hneg)
++      · exact hpos
++    · exact TreeR.mul_pos (PairSpectrum.shape_pos b)
++
++theorem record_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    B p (runAt x n).2 (runAt x n).2 + (Dpow n * Dpow n) * B p (P x) (P x) = B p (P x) (P x) := by
++    rw [← all_directions p c b t weak ht x x n,run_split]
++    exact (decomposition p c (I F n (P x)) (I F n (P x))).symm.trans
++        (cl104_iterate_pair p F (MemoryLaw.pair p c b t ht weak) n _ _)
++
++end CNNA.BankExtraction
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5FiniteRead.lean b/PHASE_III/Phase3_0262/CR03c95fa5FiniteRead.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5FiniteRead.lean
+@@ -0,0 +1,134 @@
++import Phase3_0262.CR03c95fa5Preparation
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.MemoryGeometry CNNA.SourcePreparation
++
++namespace CNNA.FiniteRead
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++set_option maxHeartbeats 900000
++set_option maxRecDepth 8192
++
++def gap (b : TreeN) : QStar := cl104BetaSqQ b * cl104BetaSqQ b
++
++def contrast (u : C) : K := u.1*u.1 + -(u.2*u.2)
++
++def label (q : QStar) : Bool := decide (q < 𝟘)
++
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "qβ" => cl104Beta b
++local notation "L" => CNNA.BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++
++theorem gap_pos : 𝟘 < gap b := TOField.mul_pos (cl104_beta_sq_pos b) (cl104_beta_sq_pos b)
++
++theorem split_gap :
++    qβ*qβ + -((cl104A b * qβ)*(cl104A b * qβ)) = ofQ (gap b) := by
++    rw [gap,ofQ_mul,← cl104_beta_sq_rational,mul_mul_mul_comm (cl104A b) qβ]
++    have h := congrArg (fun z => z*(qβ*qβ)) (cl104_beta_sq b)
++    rw [right_distrib,one_mul] at h
++    exact (congrArg (fun z => z + -(r * (qβ*qβ))) h.symm).trans
++        (by rw [add_assoc,add_neg_cancel,add_zero])
++
++theorem early_gap (ht : (𝟙+r)*t=𝟙) (d : Bool) :
++    contrast (L (M d) (s o) o) = if d then -ofQ (gap b) else ofQ (gap b) := by
++    change contrast (CNNA.PairedRadiation.atOut p c (CNNA.MemoryLaw.drive p c b t weak (M d)) o) = _
++    rw [CNNA.BankPath.fresh p c b t ht]
++    cases d
++    · exact split_gap b
++    · change (cl104A b * qβ)*(cl104A b * qβ) + -(qβ*qβ) = -ofQ (gap b)
++      rw [← split_gap,neg_add,neg_neg,add_comm]
++
++theorem robust (ht : (𝟙+r)*t=𝟙) (d : Bool) (e q : QStar)
++    (he : e < gap b) (hq : RClose (contrast (L (M d) (s o) o)) (ofQ q) e) :
++    label q = d := by
++    rw [early_gap p c b t weak ht] at hq
++    have hg := ofQ_lt_ofQ he
++    cases d
++    · change RClose (ofQ (gap b)) (ofQ q) e at hq
++      have h := TreeR.lt_of_lt_of_le hg hq.1
++      have hn : ¬q < 𝟘 := by
++          intro hq0
++          have hh := TreeR.add_lt_add_right (ofQ e) (ofQ_lt_ofQ hq0)
++          rw [ofQ_zero,zero_add] at hh
++          exact TreeR.lt_irrefl _ (TreeR.lt_trans hh h)
++      exact decide_eq_false hn
++    · change RClose (-ofQ (gap b)) (ofQ q) e at hq
++      have h := TreeR.add_lt_add_right (-ofQ (gap b)) hg
++      rw [add_neg_cancel,add_comm] at h
++      have hh := TreeR.lt_of_le_of_lt hq.2 h
++      rw [← ofQ_zero] at hh
++      exact decide_eq_true (TreeR.lt_of_ofQ_lt hh)
++
++theorem finite_test (ht : (𝟙+r)*t=𝟙) :
++    ∃ k : TreeN, eps k < gap b ∧ ∀ d : Bool,
++      (∃ q, RClose (contrast (L (M d) (s o) o)) (ofQ q) (eps k)) ∧
++      ∀ q, RClose (contrast (L (M d) (s o) o)) (ofQ q) (eps k) → label q = d := by
++    obtain ⟨k,hk⟩ := TOField.exists_eps_lt (gap_pos b)
++    exact ⟨k,hk,fun d => ⟨exists_rat_close _ k,fun q => robust p c b t weak ht d _ q hk⟩⟩
++
++theorem same_zero (ht : (𝟙+r)*t=𝟙) (e : QStar) (he : gap b ≤ e) (d : Bool) :
++    RClose (contrast (L (M d) (s o) o)) (ofQ 𝟘) e := by
++    have hg : (𝟘 : K) ≤ ofQ (gap b) := by
++        rw [← ofQ_zero]
++        exact TreeR.le_of_lt (ofQ_lt_ofQ (gap_pos b))
++    have h := ofQ_le_ofQ he
++    have he0 := TreeR.le_trans hg h
++    rw [early_gap p c b t weak ht,ofQ_zero]
++    cases d
++    · change ofQ (gap b) ≤ 𝟘 + ofQ e ∧ 𝟘 ≤ ofQ (gap b) + ofQ e
++      rw [zero_add]
++      exact ⟨h,by have hh := TreeR.add_le_add hg he0; rw [zero_add] at hh; exact hh⟩
++    · change -ofQ (gap b) ≤ 𝟘 + ofQ e ∧ 𝟘 ≤ -ofQ (gap b) + ofQ e
++      rw [zero_add]
++      have h₀ := TreeR.neg_le_neg hg
++      rw [neg_zero] at h₀
++      have hh := TreeR.add_le_add_right (-ofQ (gap b)) h
++      rw [add_neg_cancel,add_comm] at hh
++      exact ⟨TreeR.le_trans h₀ he0,hh⟩
++
++theorem decoder_iff (ht : (𝟙+r)*t=𝟙) (e : QStar) (he : 𝟘 ≤ e) :
++    (∃ f : QStar → Bool, (∀ d, ∃ q, RClose (contrast (L (M d) (s o) o)) (ofQ q) e) ∧
++       ∀ d q, RClose (contrast (L (M d) (s o) o)) (ofQ q) e → f q = d)
++      ↔ e < gap b := by
++    constructor
++    · rintro ⟨f,_,hf⟩
++      by_cases h : e < gap b
++      · exact h
++      · have hz := same_zero p c b t weak ht e (TOField.le_of_not_lt h)
++        have hbad := (hf false 𝟘 (hz false)).symm.trans (hf true 𝟘 (hz true))
++        cases hbad
++    · intro h
++      refine ⟨label,?_,fun d q => robust p c b t weak ht d e q h⟩
++      intro d
++      have hh := ofQ_le_ofQ he
++      rw [ofQ_zero] at hh
++      have exact_read (z : QStar) : RClose (ofQ z) (ofQ z) e := by
++          have hb := TreeR.add_le_add_right (ofQ z) hh
++          rw [zero_add,add_comm] at hb
++          exact ⟨hb,hb⟩
++      rw [early_gap p c b t weak ht]
++      cases d
++      · exact ⟨gap b,exact_read _⟩
++      · refine ⟨-gap b,?_⟩
++        change RClose (-ofQ (gap b)) (ofQ (-gap b)) e
++        rw [← ofQ_neg]
++        exact exact_read _
++
++theorem prepared_use (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : ∃ d, x = M d)
++    (e q : QStar) (he : e < gap b) (hq : RClose (contrast (L x (s o) o)) (ofQ q) e) :
++    x = M (label q) ∧ ∀ m,
++    L (residual p c b t weak x (label q) m) (s m) o = L x (s m) o ∧
++    L (residual p c b t weak x (label q) m) (s m) o ≠ (𝟘,𝟘) := by
++    obtain ⟨d,rfl⟩ := hx
++    rw [robust p c b t weak ht d e q he hq]
++    exact ⟨rfl, next_usable p c b t weak ht d⟩
++
++end CNNA.FiniteRead
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5OperationalRegister.lean b/PHASE_III/Phase3_0262/CR03c95fa5OperationalRegister.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5OperationalRegister.lean
+@@ -0,0 +1,251 @@
++import Phase3_0262.CR03c95fa5Preparation
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.PairedRadiation CNNA.OrbitShift CNNA.MemoryLaw CNNA.SourcePreparation
++
++namespace CNNA.OperationalRegister
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "R" => r173RotationNorm
++local notation "I" => UnaryPath.iterate
++set_option maxHeartbeats 1300000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "G" => MemoryLaw.inverse p c b t weak
++local notation "L" => BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "J" => MovingFrame.member p c b t weak o
++local notation "O" => atOut p c
++local notation "W" => write p c
++local notation "Z" => ((𝟘,𝟘) : C)
++
++def replace (x : V p) (u : C) : V p :=
++    A p (A p x (S p (-𝟙) (W o (O x o)))) (W o u)
++
++def exchange (z : V p × C) : V p × C := (replace p c z.1 z.2, O z.1 o)
++
++def gram (z w : V p × C) : K := B p z.1 w.1 + (z.2.1*w.2.1 + z.2.2*w.2.2)
++
++local notation "X" => exchange p c
++
++theorem read_replace (x : V p) (u : C) : O (replace p c x u) o = u := by
++    have ha (z w : V p) : O (A p z w) o = ((O z o).1+(O w o).1,(O z o).2+(O w o).2) := by
++        simp only [atOut,omegaHaarCompletion_pair_add_right]
++    have hn (z : V p) : O (S p (-𝟙) z) o = (-(O z o).1,-(O z o).2) := by
++        simp only [atOut,omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    rw [replace,ha,ha,hn,read_write,read_write]
++    simp only [add_neg_cancel,zero_add]
++
++theorem exchange_twice (z : V p × C) : X (X z) = z := by
++    rcases z with ⟨x,u⟩
++    refine Prod.ext ?_ (read_replace p c x u)
++    change replace p c (replace p c x u) (O x o) = x
++    rw [replace,read_replace]
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    simp only [replace,omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++        neg_mul,one_mul,add_assoc,add_neg_cancel,neg_add_cancel,add_zero]
++
++theorem exchange_pair (z w : V p × C) : gram p (X z) (X w) = gram p z w := by
++    have h (x y : V p) (u : C) : B p (replace p c x u) y =
++        B p x y + -((O x o).1*(O y o).1+(O x o).2*(O y o).2) +
++          (u.1*(O y o).1+u.2*(O y o).2) := by
++        rw [replace,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_add_left,
++            omegaHaarCompletion_pair_scale_left,neg_mul,one_mul,read_pair,read_pair]
++    have mid (a b d e : K) : a + -b + d + -d + e + b = a + e := by
++        rw [add_assoc (a + -b) d (-d),add_neg_cancel,add_zero,add_assoc (a + -b) e b,
++            add_comm e b,← add_assoc,add_assoc a (-b) b,neg_add_cancel,add_zero]
++    rcases z with ⟨x,u⟩
++    rcases w with ⟨y,v⟩
++    change B p (replace p c x u) (replace p c y v) +
++        ((O x o).1*(O y o).1+(O x o).2*(O y o).2) = B p x y + (u.1*v.1+u.2*v.2)
++    rw [h,read_replace,omegaHaarCompletion_pair_comm p x,h,omegaHaarCompletion_pair_comm p y x,
++        mul_comm (O y o).1,mul_comm (O y o).2,mul_comm v.1,mul_comm v.2,
++        mid]
++
++theorem on_outputs (ht : (𝟙+r)*t=𝟙) (x : V p) (u : C) (k i : TreeN) :
++    L (replace p c x u) k i = if k = i then u else L x k i := by
++    have h := BlindPrefix.read_edit p c b t weak ht x o k i u
++    rw [TreeN.zero_add] at h
++    exact h
++
++theorem on_bank (x : V p) (u : C) (k : TreeN) :
++    BankPath.readBank p c (I F k (replace p c x u)) = BankPath.readBank p c (I F k x) := by
++    simp only [replace,cl104_iterate_add p F (linear_add p c b t weak),
++        cl104_iterate_scale p F (linear_scale p c b t weak),forward_write,
++        BankPath.readBank,omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++        (bank_write p c k _).1,(bank_write p c k _).2,mul_zero,add_zero]
++
++
++
++abbrev Clock := Sum TreeN TreeN
++abbrev System := Clock × (V p × C)
++
++def free (z : V p × C) : V p × C := (F z.1,z.2)
++def back (z : V p × C) : V p × C := (G z.1,z.2)
++
++local notation "U" => free p c b t weak
++local notation "D" => back p c b t weak
++
++def tick : System p → System p
++    | (.inl [],z) => (.inr o,X (U z))
++    | (.inl (_::n),z) => (.inl n,U z)
++    | (.inr n,z) => (.inr (s n),U z)
++
++def untick : System p → System p
++    | (.inr [],z) => (.inl o,D (X z))
++    | (.inr (_::n),z) => (.inr n,D z)
++    | (.inl n,z) => (.inl (s n),D z)
++
++local notation "T" => tick p c b t weak
++local notation "H" => untick p c b t weak
++
++theorem reversible_clock (ht : (𝟙+r)*t=𝟙) (w : System p) :
++    H (T w) = w ∧ T (H w) = w := by
++    have hu (z : V p × C) : D (U z) = z := Prod.ext (reversible p c b t ht weak z.1).1 rfl
++    have hd (z : V p × C) : U (D z) = z := Prod.ext (reversible p c b t ht weak z.1).2 rfl
++    rcases w with ⟨j,z⟩
++    cases j with
++    | inl n =>
++      cases n with
++      | nil =>
++        change (Sum.inl o,D (X (X (U z)))) = (Sum.inl o,z) ∧ (Sum.inl o,U (D z)) = (Sum.inl o,z)
++        rw [exchange_twice,hu,hd]
++        exact ⟨rfl,rfl⟩
++      | cons h n =>
++        cases h
++        exact ⟨congrArg (fun y => (Sum.inl (s n),y)) (hu z),congrArg (fun y => (Sum.inl (s n),y)) (hd z)⟩
++    | inr n =>
++      cases n with
++      | nil =>
++        change (Sum.inr o,D (U z)) = (Sum.inr o,z) ∧ (Sum.inr o,X (U (D (X z)))) = (Sum.inr o,z)
++        rw [hu,hd,exchange_twice]
++        exact ⟨rfl,rfl⟩
++      | cons h n =>
++        cases h
++        exact ⟨congrArg (fun y => (Sum.inr (s n),y)) (hu z),congrArg (fun y => (Sum.inr (s n),y)) (hd z)⟩
++
++theorem common_clock_pair (ht : (𝟙+r)*t=𝟙) (j : Clock) (z w : V p × C) :
++    gram p (T (j,z)).2 (T (j,w)).2 = gram p z w := by
++    have h : gram p (U z) (U w) = gram p z w := by
++        change B p (F z.1) (F w.1) + _ = _
++        rw [MemoryLaw.pair p c b t ht]
++        rfl
++    cases j with
++    | inl n =>
++        cases n with
++        | nil => exact (exchange_pair p c (U z) (U w)).trans h
++        | cons => exact h
++    | inr => exact h
++
++def arm (x : V p) (u : C) : System p := (.inl o,x,u)
++def run (x : V p) (u : C) (k : TreeN) := (I T (s k) (arm p x u)).2
++local notation "Y" => run p c b t weak
++
++theorem trajectory (x : V p) (u : C) (k : TreeN) :
++    I T (s k) (arm p x u) = (Sum.inr k,I F k (replace p c (F x) u),L x (s o) o) := by
++    induction k with
++    | nil => rfl
++    | cons h k ih =>
++        cases h
++        exact congrArg T ih
++
++theorem run_eq (x : V p) (u : C) (k : TreeN) :
++    Y x u k = (I F k (replace p c (F x) u),L x (s o) o) :=
++    congrArg Prod.snd (trajectory p c b t weak x u k)
++
++theorem retained (x : V p) (u : C) (k : TreeN) : (Y x u k).2 = L x (s o) o :=
++    congrArg Prod.snd (run_eq p c b t weak x u k)
++
++theorem pairing (ht : (𝟙+r)*t=𝟙) (x y : V p) (u v : C) (k : TreeN) :
++    gram p (Y x u k) (Y y v k) = gram p (x,u) (y,v) := by
++    induction k with
++    | nil => exact common_clock_pair p c b t weak ht (.inl o) (x,u) (y,v)
++    | cons h k ih =>
++        cases h
++        change gram p (T (I T (s k) (arm p x u))).2 (T (I T (s k) (arm p y v))).2 = _
++        rw [trajectory,trajectory,common_clock_pair p c b t weak ht]
++        rw [run_eq,run_eq] at ih
++        exact ih
++
++theorem balance (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) :
++    B p (Y x Z k).1 (Y x Z k).1 + R (Y x Z k).2 = B p x x := by
++    have h := pairing p c b t weak ht x x Z Z k
++    change gram p (Y x Z k) (Y x Z k) = _
++    rw [h]
++    change B p x x + (𝟘 * 𝟘 + 𝟘 * 𝟘) = _
++    rw [mul_zero,add_zero,add_zero]
++
++theorem output (ht : (𝟙+r)*t=𝟙) (x : V p) (u : C) (k i : TreeN) :
++    O (Y x u k).1 i = if k = i then u else L x (s k) i := by
++    rw [run_eq]
++    change L (replace p c (F x) u) k i = _
++    rw [on_outputs p c b t weak ht,BlindPrefix.sample,BlindPrefix.sample,shift]
++
++theorem bank_unchanged (x : V p) (u : C) (k : TreeN) :
++    BankPath.readBank p c (Y x u k).1 = BankPath.readBank p c (I F (s k) x) := by
++    rw [run_eq,shift]
++    exact on_bank p c b t weak (F x) u k
++
++theorem later (ht : (𝟙+r)*t=𝟙) (x : V p) (u : C) (k : TreeN) :
++    O (Y x u (s k)).1 o = L x (s (s k)) o := by
++    rw [output p c b t weak ht,ite_eq_right (TreeN.succ_ne_zero k)]
++
++theorem identifies (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : J x) (d : Bool) (k : TreeN) :
++    (Y x Z k).2 = WeightedPair.shape b d ↔ x = M d := by
++    rw [retained,← BankPath.fresh p c b t ht weak d]
++    exact recognized_iff p c b t weak d x hx
++
++theorem ray_body (ht : (𝟙+r)*t=𝟙) (d : Bool) :
++    replace p c (F (M d)) Z = S p r (M (FeedbackLaw.follow weak d)) := by
++    rw [replace,BankPath.fresh p c b t ht,on_ray p c b t ht]
++    have hz : W o Z = omegaHaarCompletion_zero p := by
++        simp only [write,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    rw [hz,omegaHaarCompletion_add_zero]
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    rw [omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,omegaHaarCompletion_pair_scale_right,neg_mul,one_mul,add_assoc,
++        add_neg_cancel,add_zero]
++
++theorem ray_budget (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    B p (Y (M d) Z k).1 (Y (M d) Z k).1 = r*r ∧ 𝟘 < r*r ∧
++    r*r + R (Y (M d) Z k).2 = 𝟙 := by
++    have h : B p (Y (M d) Z k).1 (Y (M d) Z k).1 = r*r := by
++        rw [run_eq,ray_body p c b t weak ht]
++        dsimp only
++        rw [cl104_iterate_pair p F (MemoryLaw.pair p c b t ht weak),
++            omegaHaarCompletion_pair_scale_left,omegaHaarCompletion_pair_scale_right,
++            ray_unit p c b t ht,mul_one]
++    have hp := (PaperFNativeSampling.native_outlet_survival_interval b).1
++    exact ⟨h,TreeR.mul_pos hp hp,by rw [← h,balance p c b t weak ht,ray_unit p c b t ht]⟩
++
++theorem usable (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    O (Y (M d) Z (s k)).1 o = L (M d) (s (s k)) o ∧ O (Y (M d) Z (s k)).1 o ≠ Z := by
++    rw [later p c b t weak ht]
++    exact ⟨rfl,fun hz => BlindPrefix.pulse_asymmetry p c b t weak ht d (s k) (by rw [hz])⟩
++
++theorem false_positive (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    ∃ x : V p, ¬ J x ∧ B p x x = 𝟙 ∧ MovingSupport.Joint p c b t weak x ∧
++        (∀ j, (Y x Z j).2 = WeightedPair.shape b d) ∧
++        O (Y x Z (s k)).1 o ≠ O (Y (M d) Z (s k)).1 o := by
++    obtain ⟨x,hx,he,hj,hp,_,hd⟩ := admitted_excludes_delayed_edit p c b t weak ht d k
++    refine ⟨x,hx,he,hj,?_,by rw [later p c b t weak ht,later p c b t weak ht]; exact hd⟩
++    intro j
++    have hl := TreeN.le_add (s o) k
++    rw [TreeN.succ_add,TreeN.zero_add] at hl
++    rw [retained,hp _ hl]
++    exact BankPath.fresh p c b t ht weak d
++
++end CNNA.OperationalRegister
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5NativeRegister.lean b/PHASE_III/Phase3_0262/CR03c95fa5NativeRegister.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5NativeRegister.lean
+@@ -0,0 +1,271 @@
++import Phase3_0262.CR03c95fa5OperationalRegister
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.PairedRadiation CNNA.OrbitShift CNNA.MemoryLaw CNNA.SourcePreparation
++
++open CNNA.OperationalRegister CNNA.MemoryGeometry
++namespace CNNA.NativeRegister
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "R" => r173RotationNorm
++local notation "I" => UnaryPath.iterate
++set_option maxHeartbeats 240000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "G" => MemoryLaw.inverse p c b t weak
++local notation "L" => BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "J" => MovingFrame.member p c b t weak o
++local notation "O" => atOut p c
++local notation "W" => write p c
++local notation "Z" => ((𝟘,𝟘) : C)
++
++local notation "g" => c.g.first
++local notation "h" => c.g.second
++local notation "U" => cl104U p g c.k
++local notation "D" => omegaHaarCompletion_difference
++local notation "Y" => OperationalRegister.run p c b t weak
++
++def basis (j : TreeN) := PaperFO6Concurrent.mode p g c.k (s (s j))
++local notation "e" => basis p c
++
++theorem basis_unit (i : TreeN) : B p (e i) (e i) = 𝟙 :=
++    (ff_buffer_arm_gram p c.g.first.node c.g.first.arity c.k).1 (s (s i))
++
++theorem basis_cross (i j : TreeN) (hne : i ≠ j) : B p (e i) (e j) = 𝟘 :=
++    (ff_buffer_arm_gram p c.g.first.node c.g.first.arity c.k).2 (s (s i)) (s (s j))
++        (fun hh => hne (TreeN.succ_injective (TreeN.succ_injective hh)))
++
++theorem bank (j : TreeN) : B p U (e j) = 𝟘 :=
++    (ff_buffer_arm_gram p c.g.first.node c.g.first.arity c.k).2 o _ (Ne.symm (TreeN.succ_ne_zero (s j)))
++
++theorem spare_mode (j : TreeN) : B p (spare p c) (e j) = 𝟘 :=
++    (ff_buffer_arm_gram p c.g.first.node c.g.first.arity c.k).2 (s o) (s (s j))
++        (fun hh => TreeN.succ_ne_zero j (TreeN.succ_injective hh.symm))
++
++theorem first_port (i j : TreeN) : B p (ffLateralOut p g i) (e j) = 𝟘 :=
++    ff_buffer_arms_orthogonal p c.g.first.node c.g.first.arity c.g.first.out c.k (Ne.symm (cl104_k_ne_out g c.k c.ko)) i (s (s j))
++
++theorem second_port (i j : TreeN) : B p (ffLateralOut p h i) (e j) = 𝟘 :=
++    ff_buffer_arms_orthogonal p c.g.first.node c.g.first.arity c.g.second.out c.k (Ne.symm (cl104_k_ne_out h c.k c.lo)) i (s (s j))
++
++private theorem fixed_single (u : FFLateralSite) (k : Child (r248Arity u.arity))
++    (ho : k.idx ≠ u.out.idx) (hi : k.idx ≠ u.inlet.idx) (n : TreeN) :
++    ewBridgeOutletStep p u k b (PaperFO6Concurrent.mode p u k (s n)) =
++        PaperFO6Concurrent.mode p u k (s n) := by
++    let m := PaperFO6Concurrent.mode p u k (s n)
++    have hu : B p (cl104U p u k) m = 𝟘 :=
++        (ff_buffer_arm_gram p u.node u.arity k).2 o (s n) (Ne.symm (TreeN.succ_ne_zero n))
++    have hv : B p (ffLateralOut p u o) m = 𝟘 :=
++        ff_buffer_arms_orthogonal p u.node u.arity u.out k (Ne.symm (cl104_k_ne_out u k ho)) o (s n)
++    have hl := ff_lateral_other_cut_fixed p u false k ho hi m
++    have hw : omegaHaarCompletion_reminimize p (ffBufferRead u.node u.arity k) m = m :=
++        ff_buffer_read_same p u.node u.arity k (s n)
++    rw [hw] at hl
++    rw [ewBridgeOutletStep,cl104_rot_spectator p u k b m hu hv]
++    exact hl
++
++theorem fixed (j : TreeN) : F (e j) = e j := by
++    have h₁ : ewBridgeOutletStep p g c.k b (e j) = e j := fixed_single p b g c.k c.ko c.ki (s j)
++    have h₂ : ewBridgeOutletStep p h c.k b (e j) = e j := fixed_single p b h c.k c.lo c.li (s j)
++    have hl : leak p c b (e j) = e j := by
++        apply ff_outlet_rank_pass
++        simp only [normLeak,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++            spare_mode,first_port,second_port,mul_zero,add_zero]
++    rw [drive,correct,PaperFO6Concurrent.run,h₁,h₂,hl]
++    cases weak
++    · rfl
++    · refine ff_outlet_rank_pass p t (normFlip p c b) (e j) ?_
++      simp only [normFlip,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++        bank,spare_mode,mul_zero,add_zero]
++
++def saved (x : V p) : C := (B p (e o) x,B p (e (s o)) x)
++def store (u : C) : V p := A p (S p u.1 (e o)) (S p u.2 (e (s o)))
++local notation "H" => saved p c
++local notation "P" => store p c
++
++theorem stable (ht : (𝟙+r)*t=𝟙) (x : V p) : H (F x) = H x := by
++    have h₁ (j : TreeN) : B p (e j) (F x) = B p (e j) x := by
++        have hn := MemoryLaw.pair p c b t ht weak (e j) x
++        rw [fixed] at hn
++        exact hn
++    exact Prod.ext (h₁ _) (h₁ _)
++
++theorem read_store (u : C) : H (P u) = u := by
++    simp only [saved,store,omegaHaarCompletion_pair_add_right,omegaHaarCompletion_pair_scale_right,
++        basis_unit,basis_cross p c o (s o) (Ne.symm (TreeN.succ_ne_zero o)),
++        basis_cross p c (s o) o (TreeN.succ_ne_zero o),mul_zero,mul_one,zero_add,add_zero]
++
++theorem clear_of_member (x : V p) (hx : J x) : H x = Z := by
++    obtain ⟨a,d,he⟩ := hx
++    have hh (j : TreeN) : B p (e j) x = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm,he]
++        change B p (r169Frame p U (spare p c) a d) (e j) = _
++        rw [r169Frame,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++            omegaHaarCompletion_pair_scale_left,bank,spare_mode,mul_zero,mul_zero,add_zero]
++    exact Prod.ext (hh _) (hh _)
++
++def pack (z : V p × C) := A p z.1 (P z.2)
++def unpack (x : V p) := (D p x (P (H x)),H x)
++def swap (x : V p) := pack p c (exchange p c (unpack p c x))
++
++local notation "E" => pack p c
++local notation "Q" => unpack p c
++local notation "X" => exchange p c
++
++theorem pack_unpack (x : V p) : E (Q x) = x := by
++    apply omegaHaarCompletion_pair_ext p
++    intro z
++    simp only [pack,unpack,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_difference_right,add_assoc,neg_add_cancel,add_zero]
++
++theorem blank_unpack (x : V p) : H (Q x).1 = Z := by
++    have hu := read_store p c (H x)
++    have h₁ := congrArg Prod.fst hu
++    have h₂ := congrArg Prod.snd hu
++    simp only [saved] at h₁ h₂
++    simp only [unpack,saved,omegaHaarCompletion_pair_difference_right,h₁,h₂,add_neg_cancel]
++
++theorem saved_pack (z : V p × C) (hz : H z.1 = Z) : H (E z) = z.2 := by
++    have h₁ := congrArg Prod.fst hz
++    have h₂ := congrArg Prod.snd hz
++    simp only [saved] at h₁ h₂
++    unfold pack
++    change saved p c (A p z.1 (P z.2)) = _
++    simp only [saved,omegaHaarCompletion_pair_add_right,h₁,h₂,zero_add]
++    exact read_store p c z.2
++
++theorem unpack_pack (z : V p × C) (hz : H z.1 = Z) : Q (E z) = z := by
++    refine Prod.ext ?_ (saved_pack p c z hz)
++    change D p (E z) (P (H (E z))) = z.1
++    rw [saved_pack p c z hz]
++    apply omegaHaarCompletion_pair_ext p
++    intro y
++    rw [pack,omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++        add_assoc,add_neg_cancel,add_zero]
++
++theorem blank_exchange (z : V p × C) (hz : H z.1 = Z) : H (X z).1 = Z := by
++    have hh (i : TreeN) (u : C) : B p (e i) (W o u) = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm,read_pair,atOut]
++        dsimp only
++        rw [first_port,second_port,mul_zero,mul_zero,add_zero]
++    simp only [exchange,OperationalRegister.replace,saved,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,hh,mul_zero,add_zero]
++    exact hz
++
++theorem involution (x : V p) : swap p c (swap p c x) = x := by
++    rw [swap,swap,unpack_pack p c _ (blank_exchange p c _ (blank_unpack p c x)),
++        exchange_twice,pack_unpack]
++
++theorem pack_energy (z : V p × C) (hz : H z.1 = Z) :
++    B p (E z) (E z) = OperationalRegister.gram p z z := by
++    have hd (u : C) (x : V p) : B p (P u) x = u.1*(H x).1+u.2*(H x).2 := by
++        rw [store,omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++            omegaHaarCompletion_pair_scale_left]
++        rfl
++    have ho : B p z.1 (P z.2) = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm,hd,hz]
++        dsimp only
++        rw [mul_zero,mul_zero,add_zero]
++    rw [pack,PhasePackets.orthogonal_add p _ _ ho,hd,read_store]
++    rfl
++
++theorem conserved (x : V p) : B p (swap p c x) (swap p c x) = B p x x := by
++    rw [swap,pack_energy p c _ (blank_exchange p c _ (blank_unpack p c x)),
++        exchange_pair,← pack_energy p c _ (blank_unpack p c x),pack_unpack]
++
++theorem no_output (z : V p × C) (i : TreeN) : O (E z) i = O z.1 i := by
++    simp only [pack,store,atOut,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,first_port,second_port,mul_zero,add_zero]
++
++theorem pack_zero (x : V p) : E (x,Z) = x := by
++    simp only [pack,store,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++
++theorem free_pack (z : V p × C) : F (E z) = E (free p c b t weak z) := by
++    simp only [pack,store,free,linear_add,linear_scale,fixed]
++
++def recorded (x : V p) (k : TreeN) := I F k (swap p c (F x))
++local notation "T" => recorded p c b t weak
++
++theorem advance (x : V p) (k : TreeN) : T x (s k) = F (T x k) := rfl
++
++theorem energy (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) : B p (T x k) (T x k) = B p x x := by
++    rw [recorded,cl104_iterate_pair p F (MemoryLaw.pair p c b t ht weak),
++        conserved,MemoryLaw.pair p c b t ht]
++
++theorem realization (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : H x = Z) (k : TreeN) :
++    T x k = E (Y x Z k) ∧ H (Y x Z k).1 = Z := by
++    have hu : H (F x) = Z := (stable p c b t weak ht x).trans hx
++    induction k with
++    | nil =>
++        have hd : Q (F x) = (F x,Z) :=
++            (congrArg (unpack p c) (pack_zero p c (F x))).symm.trans (unpack_pack p c (F x,Z) hu)
++        change swap p c (F x) = E (X (F x,Z)) ∧ H (X (F x,Z)).1 = Z
++        rw [swap,hd]
++        exact ⟨rfl,blank_exchange p c _ hu⟩
++    | cons l k ih =>
++        cases l
++        have hn : Y x Z (s k) = free p c b t weak (Y x Z k) := by
++            rw [run_eq,run_eq]
++            rfl
++        change T x (s k) = E (Y x Z (s k)) ∧ H (Y x Z (s k)).1 = Z
++        rw [advance,ih.1,free_pack,hn]
++        exact ⟨rfl,(stable p c b t weak ht _).trans ih.2⟩
++
++theorem memory (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : H x = Z) (k : TreeN) :
++    H (T x k) = L x (s o) o := by
++    obtain ⟨he,hz⟩ := realization p c b t weak ht x hx k
++    rw [he,saved_pack p c _ hz,retained]
++
++theorem unaltered (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : H x = Z) (k i : TreeN) :
++    O (T x k) i = if k = i then Z else L x (s k) i := by
++    rw [(realization p c b t weak ht x hx k).1,no_output,output p c b t weak ht]
++
++theorem same_bank (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : H x = Z) (k : TreeN) :
++    BankPath.readBank p c (T x k) = BankPath.readBank p c (I F (s k) x) := by
++    rw [(realization p c b t weak ht x hx k).1,← bank_unchanged p c b t weak x Z k]
++    simp only [pack,store,BankPath.readBank,omegaHaarCompletion_pair_add_right,
++        omegaHaarCompletion_pair_scale_right,bank,spare_mode,mul_zero,add_zero]
++
++theorem admitted (ht : (𝟙+r)*t=𝟙) (x : V p) (hx : J x) (d : Bool) (k : TreeN) :
++    H (T x k) = WeightedPair.shape b d ↔ x = M d := by
++    rw [memory p c b t weak ht x (clear_of_member p c b t weak x hx),
++        ← BankPath.fresh p c b t ht weak d]
++    exact recognized_iff p c b t weak d x hx
++
++theorem ray_blank (d : Bool) : H (M d) = Z := by
++    have hh (j : TreeN) : B p (e j) (M d) = 𝟘 := by
++        rw [omegaHaarCompletion_pair_comm]
++        cases d <;> simp only [ray,ite_true,Bool.false_eq_true,ite_false,
++            omegaHaarCompletion_pair_add_left,omegaHaarCompletion_pair_scale_left,
++            bank,spare_mode,mul_zero,add_zero]
++    exact Prod.ext (hh _) (hh _)
++
++theorem usable_read (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    H (T (M d) k) = WeightedPair.shape b d ∧
++    O (T (M d) (s k)) o = L (M d) (s (s k)) o ∧ O (T (M d) (s k)) o ≠ Z := by
++    have hb := ray_blank p c b t d
++    rw [memory p c b t weak ht _ hb,(realization p c b t weak ht _ hb (s k)).1,no_output]
++    exact ⟨BankPath.fresh p c b t ht weak d,usable p c b t weak ht d k⟩
++
++theorem split_energy (ht : (𝟙+r)*t=𝟙) (d : Bool) (k : TreeN) :
++    let y := T (M d) k
++    B p (Q y).1 (Q y).1 = r*r ∧ 𝟘 < r*r ∧ r*r + R (H y) = B p y y := by
++    dsimp only
++    rw [energy p c b t weak ht,ray_unit p c b t ht]
++    obtain ⟨he,hz⟩ := realization p c b t weak ht (M d) (ray_blank p c b t d) k
++    rw [he,unpack_pack p c _ hz,saved_pack p c _ hz]
++    exact ray_budget p c b t weak ht d k
++
++end CNNA.NativeRegister
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5PreparedAnalyzer.lean b/PHASE_III/Phase3_0262/CR03c95fa5PreparedAnalyzer.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5PreparedAnalyzer.lean
+@@ -0,0 +1,365 @@
++import Phase3_0262.CR03c95fa5Preparation
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.MemoryGeometry CNNA.MemoryLaw CNNA.OrbitShift CNNA.SourcePreparation
++open CNNA.PairedRadiation CNNA.FeedbackLaw CNNA.EmissionBalance
++
++namespace CNNA.PreparedAnalyzer
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "I" => UnaryPath.iterate
++set_option maxHeartbeats 1600000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "a" => cl104A b
++local notation "r" => (a * a)
++local notation "β" => cl104Beta b
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "U" => cl104U p c.g.first c.k
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "Y" => residual p c b t weak
++local notation "L" => BlindPrefix.sample p c b t weak
++local notation "O" => atOut p c
++local notation "X" => MemorySpectrum.pulse p c b t weak
++
++def frame (d : Bool) (m k : TreeN) :=
++    I F (k+s (s m)) (Y (M d) d m)
++local notation "W" => frame p c b t weak
++
++theorem retained (ht : (𝟙+r)*t=𝟙) (d : Bool) (m k : TreeN) :
++    O (W d m k) k = X d (s m) ∧ O (W d m k) (s k) = X d m ∧
++    O (W d m k) (s (s k)) = (𝟘,𝟘) := by
++    have h₁ (n : TreeN) (hn : TreeN.PathLE m n) : L (Y (M d) d m) (s n) o = X d n := by
++      rw [residual_late p c b t weak ht (M d) d m (s n) o
++          (by rw [TreeN.add_zero]; exact TreeN.lt_succ_of_le hn),BlindPrefix.sample,forward_ray]
++      rfl
++    change L (Y (M d) d m) (k+s (s m)) k = _ ∧
++      L (Y (M d) d m) (k+s (s m)) (s k) = _ ∧
++      L (Y (M d) d m) (k+s (s m)) (s (s k)) = _
++    refine ⟨(BlindPrefix.shifted p c b t weak ht _ _ _).trans (h₁ (s m) (TreeN.le_succ m)),?_,?_⟩
++    · rw [TreeN.add_succ,← TreeN.succ_add,BlindPrefix.shifted p c b t weak ht]
++      exact h₁ m (TreeN.le_refl _)
++    · apply residual_early p c b t weak ht
++      rw [TreeN.add_succ,TreeN.add_succ,TreeN.add_succ,TreeN.add_succ,TreeN.add_comm]
++      exact TreeN.le_refl _
++
++theorem area_bridge (ht : (𝟙+r)*t=𝟙) (d : Bool) (m k : TreeN) :
++    RealAnalyzer.area p c (W d m k) k =
++      PairedRadiation.area p c (orbit p c b (orders weak d) U (s (s m))) := by
++    obtain ⟨hn,hp,_⟩ := retained p c b t weak ht d m k
++    rw [RealAnalyzer.area,hn,hp,MemorySpectrum.pulse,MemorySpectrum.pulse,
++        observed p c b t ht,observed p c b t ht,PairedRadiation.area]
++    have he : O (orbit p c b (orders weak d) U (s (s m))) (s o) =
++        O (orbit p c b (orders weak d) U (s m)) o := by
++      change O (applyOrder p c b (orders weak d (s m)) (orbit p c b (orders weak d) U (s m))) (s o) = _
++      cases orders weak d (s m) <;> simp only [applyOrder,PairedRadiation.out_stream,swap_out_stream]
++    rw [he]
++    rfl
++
++theorem area_zero_iff (ht : (𝟙+r)*t=𝟙) (d : Bool) (m k : TreeN) :
++    RealAnalyzer.area p c (W d m k) k = 𝟘 ↔ weak = false := by
++    rw [area_bridge p c b t weak ht,detect p c b _ U (bank_clean p c) (bank_empty p c)
++        (bank_positive p c)]
++    change follow weak (orders weak d m) = orders weak d m ↔ _
++    cases weak <;> cases orders _ d m <;> decide
++
++def reverse (z : C) : C := (z.2,z.1)
++def advance (w : Bool) (ρ : K) (z : C) : C :=
++    if w then (ρ*z.2,ρ*z.1) else (ρ*z.1,ρ*z.2)
++
++theorem pulse_pair (ht : (𝟙+r)*t=𝟙) (m : TreeN) : X true m = reverse (X false m) := by
++    have h : orders weak true m = !(orders weak false m) := by
++      induction m with
++      | nil => rfl
++      | cons j m ih =>
++        cases j
++        change follow weak (orders weak true m) = !(follow weak (orders weak false m))
++        rw [ih]
++        cases weak <;> rfl
++    rw [MemorySpectrum.pulse_shape p c b t ht,MemorySpectrum.pulse_shape p c b t ht,
++        PaperFNativeSampling.creal_scale,PaperFNativeSampling.creal_scale,h]
++    cases orders weak false m <;> rfl
++
++theorem pulse_step (ht : (𝟙+r)*t=𝟙) (d : Bool) (m : TreeN) :
++    X d (s m) = advance weak r (X d m) := by
++    have h : orders weak d (s m) = follow weak (orders weak d m) := rfl
++    rw [MemorySpectrum.pulse_shape p c b t ht,MemorySpectrum.pulse_shape p c b t ht,
++        PaperFNativeSampling.creal_scale,PaperFNativeSampling.creal_scale,h,cl104_pow_succ]
++    cases weak <;> cases orders _ d m <;>
++      simp only [follow,Bool.not_false,Bool.not_true,WeightedPair.shape,r179ComplexScale,
++        advance,ite_true,Bool.false_eq_true,ite_false,mul_assoc]
++
++def gap (z : C) := z.1*z.1 + -(z.2*z.2)
++
++theorem pulse_gap (ht : (𝟙+r)*t=𝟙) (d : Bool) (m : TreeN) : gap (X d m) ≠ 𝟘 := by
++    have hr : 𝟘 < cl104Pow r m := by
++      induction m with
++      | nil => exact zero_lt_one
++      | cons j n ih =>
++        cases j
++        change 𝟘 < cl104Pow r (s n)
++        rw [cl104_pow_succ]
++        exact TreeR.mul_pos (PaperFNativeSampling.native_outlet_survival_interval b).1 ih
++    let x := cl104Pow r m * β
++    have hx : x ≠ 𝟘 := TreeR.mul_ne_zero' (r171Positive_ne_zero _ hr) (cl104_beta_ne_zero b)
++    have h : gap (x,a*x) ≠ 𝟘 := by
++      change PairedRadiation.wedge (x,a*x) (a*x,x) ≠ 𝟘
++      rw [cross_formula]
++      exact TreeR.mul_ne_zero' (TreeR.mul_ne_zero' (cl104_beta_ne_zero b) (cl104_beta_ne_zero b))
++          (TreeR.mul_ne_zero' hx hx)
++    rw [MemorySpectrum.pulse_shape p c b t ht,PaperFNativeSampling.creal_scale]
++    have he : cl104Pow r m*(a*β) = a*x := mul_left_comm _ _ _
++    cases orders weak d m
++    · change gap (x,cl104Pow r m*(a*β)) ≠ 𝟘
++      rw [he]
++      exact h
++    · change gap (cl104Pow r m*(a*β),x) ≠ 𝟘
++      rw [he]
++      intro hh
++      apply h
++      rw [show gap (x,a*x) = -(gap (a*x,x)) by
++        simp only [gap,neg_add,neg_neg,add_comm],hh,neg_zero]
++
++def response (w : Bool) (ρ q : K) (z : C) :=
++    let u := z.1
++    let v := (advance w ρ z).1 + z.2
++    u*u + v*v + -(q*u*v + q*u*v)
++
++def factor (w : Bool) (ρ q : K) :=
++    if w then -(ρ*(ρ + (𝟙+𝟙))) else ρ * (ρ + -(q+q))
++
++theorem response_difference (w : Bool) (ρ q : K) (z : C) :
++    response w ρ q z + -(response w ρ q (reverse z)) = factor w ρ q * gap z := by
++    let x := PE.var o
++    let y := PE.var (s o)
++    let u := PE.var (s (s o))
++    let v := PE.var (s (s (s o)))
++    let f (i j : PE) := i*i+j*j + -(v*i*j + v*i*j)
++    cases w
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ,q]) (show polyCheck
++          (f x (u*x+y) + -(f y (u*y+x))) ((u * (u + -(v+v))) * (x*x + -(y*y))) = true
++            from by decide +kernel)
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ,q]) (show polyCheck
++          (f x (u*y+y) + -(f y (u*x+x))) ((-(u * (u+(PE.one+PE.one)))) * (x*x + -(y*y))) = true
++            from by decide +kernel)
++
++def power (q : K) (d : Bool) (m k : TreeN) :=
++    RealAnalyzer.energy p c (𝟙,𝟘) (𝟘,𝟙) q (W d m k) k
++
++local notation "E" => power p c b t weak
++
++theorem measured (ht : (𝟙+r)*t=𝟙) (q : K) (d : Bool) (m k : TreeN) :
++    E q d m k = response weak r q (X d m) := by
++    obtain ⟨hn,hp,hz⟩ := retained p c b t weak ht d m k
++    simp only [power,RealAnalyzer.energy,RealAnalyzer.trace,RealAnalyzer.tap,RealAnalyzer.dot,
++        hn,hp,hz,pulse_step p c b t weak ht,one_mul,zero_mul,add_zero,zero_add,response]
++
++theorem power_difference (ht : (𝟙+r)*t=𝟙) (q : K) (m k : TreeN) :
++    E q false m k + -(E q true m k) = factor weak r q * gap (X false m) := by
++    rw [measured p c b t weak ht,measured p c b t weak ht,pulse_pair p c b t weak ht,
++        response_difference]
++
++private theorem diff_zero (x y : K) : x + -y = 𝟘 ↔ x = y := by
++    constructor
++    · intro h
++      exact add_right_cancel (h.trans (add_neg_cancel y).symm)
++    · intro h
++      rw [h,add_neg_cancel]
++
++theorem factor_zero (q : K) : factor weak r q = 𝟘 ↔ weak = false ∧ r = q+q := by
++    have hr : 𝟘 < r := (PaperFNativeSampling.native_outlet_survival_interval b).1
++    have hrn := r171Positive_ne_zero _ hr
++    cases weak
++    · change r * (r + -(q+q)) = 𝟘 ↔ _
++      constructor
++      · intro h
++        exact ⟨rfl,(diff_zero _ _).mp (TreeR.mul_left_cancel_of_ne hrn (h.trans (mul_zero _).symm))⟩
++      · intro h
++        rw [(diff_zero _ _).mpr h.2,mul_zero]
++    · have hpos (x y : K) (hx : 𝟘 < x) (hy : 𝟘 < y) : 𝟘 < x+y := by
++        have h := TreeR.add_lt_add_right y hx
++        rw [zero_add] at h
++        exact TreeR.lt_trans hy h
++      have hh := TreeR.mul_ne_zero' hrn (r171Positive_ne_zero _ (hpos _ _ hr
++          (hpos _ _ zero_lt_one zero_lt_one)))
++      constructor
++      · intro h
++        change -(r*(r+(𝟙+𝟙))) = 𝟘 at h
++        exact False.elim (hh (by rw [← neg_neg (r*_),h,neg_zero]))
++      · intro h
++        cases h.1
++
++theorem power_equal_iff (ht : (𝟙+r)*t=𝟙) (q : K) (m k : TreeN) :
++    E q false m k = E q true m k ↔ weak = false ∧ r = q+q := by
++    rw [← diff_zero,power_difference p c b t weak ht,← factor_zero]
++    constructor
++    · intro h
++      rw [mul_comm] at h
++      exact TreeR.mul_left_cancel_of_ne (pulse_gap p c b t weak ht false m) (h.trans (mul_zero _).symm)
++    · intro h
++      rw [h,zero_mul]
++
++theorem power_separates (ht : (𝟙+r)*t=𝟙) (m k : TreeN) :
++    E 𝟘 false m k ≠ E 𝟘 true m k := by
++    intro he
++    have hh := ((power_equal_iff p c b t weak ht 𝟘 m k).mp he).2
++    rw [add_zero] at hh
++    exact r171Positive_ne_zero _ (PaperFNativeSampling.native_outlet_survival_interval b).1 hh
++
++def ownResponse (w : Bool) (ρ : K) (z : C) :=
++    let u := z.1
++    let v := (advance w ρ z).1 + z.2
++    r173RotationNorm z * (u*u + v*v) + -(RealAnalyzer.dot z (advance w ρ z) * (u*v + u*v))
++
++theorem own_difference (w : Bool) (ρ : K) (z : C) :
++    ownResponse w ρ z + -(ownResponse w ρ (reverse z)) =
++       r173RotationNorm z * (factor w ρ ρ * gap z) := by
++    let x := PE.var o
++    let y := PE.var (s o)
++    let u := PE.var (s (s o))
++    let f (i j k l : PE) :=
++        (i*i+j*j)*(i*i+(k+j)*(k+j)) + -((i*k+j*l)*(i*(k+j)+i*(k+j)))
++    cases w
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ]) (show polyCheck
++          (f x y (u*x) (u*y) + -(f y x (u*y) (u*x)))
++          ((x*x+y*y) * ((u * (u + -(u+u))) * (x*x + -(y*y)))) = true
++            from by decide +kernel)
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ]) (show polyCheck
++          (f x y (u*y) (u*x) + -(f y x (u*x) (u*y)))
++          ((x*x+y*y) * ((-(u * (u+(PE.one+PE.one)))) * (x*x + -(y*y)))) = true
++            from by decide +kernel)
++
++def selfPower (d : Bool) (m k : TreeN) :=
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (W d m k) k
++
++local notation "H" => selfPower p c b t weak
++
++theorem self_measured (ht : (𝟙+r)*t=𝟙) (d : Bool) (m k : TreeN) :
++    H d m k = ownResponse weak r (X d m) := by
++    obtain ⟨hn,hp,hz⟩ := retained p c b t weak ht d m k
++    simp only [selfPower,RealAnalyzer.selfPower,RealAnalyzer.trace,RealAnalyzer.tap,RealAnalyzer.dot,
++        hn,hp,hz,pulse_step p c b t weak ht,one_mul,zero_mul,add_zero,zero_add,ownResponse]
++
++theorem self_difference (ht : (𝟙+r)*t=𝟙) (m k : TreeN) :
++    H false m k + -(H true m k) =
++        r173RotationNorm (X false m) * (factor weak r r * gap (X false m)) := by
++    rw [self_measured p c b t weak ht,self_measured p c b t weak ht,pulse_pair p c b t weak ht,
++        own_difference]
++
++theorem self_separates (ht : (𝟙+r)*t=𝟙) (m k : TreeN) :
++    H false m k ≠ H true m k := by
++    intro he
++    have hh := (diff_zero _ _).mpr he
++    rw [self_difference p c b t weak ht] at hh
++    have hg := pulse_gap p c b t weak ht false m
++    have hn : X false m ≠ (𝟘,𝟘) := by
++      intro hx
++      apply hg
++      rw [hx]
++      exact add_neg_cancel _
++    have hf : factor weak r r ≠ 𝟘 := by
++      intro h
++      have hh' := ((factor_zero b weak r).mp h).2
++      have hr : r ≠ 𝟘 := r171Positive_ne_zero _ (PaperFNativeSampling.native_outlet_survival_interval b).1
++      exact hr (add_left_cancel (hh'.symm.trans (add_zero _).symm))
++    exact TreeR.mul_ne_zero' (LoopCharacters.nonzero_norm _ hn) (TreeR.mul_ne_zero' hf hg) hh
++
++def interior (d : Bool) (m n k : TreeN) :=
++    I F (k+s (s (s n))) (Y (M d) d m)
++local notation "G" => interior p c b t weak
++
++theorem interior_retained (ht : (𝟙+r)*t=𝟙) (d : Bool) (m n k : TreeN) (hm : TreeN.PathLE m n) :
++    O (G d m n k) k = X d (s (s n)) ∧ O (G d m n k) (s k) = X d (s n) ∧
++    O (G d m n k) (s (s k)) = X d n := by
++    have h₁ (i j : TreeN) (hj : TreeN.PathLE m j) : L (Y (M d) d m) (i+s j) i = X d j := by
++      rw [BlindPrefix.shifted p c b t weak ht,residual_late p c b t weak ht (M d) d m (s j) o
++          (by rw [TreeN.add_zero]; exact TreeN.lt_succ_of_le hj),BlindPrefix.sample,forward_ray]
++      rfl
++    have hm' := TreeN.le_trans hm (TreeN.le_succ n)
++    change L (Y (M d) d m) (k+s (s (s n))) k = _ ∧
++      L (Y (M d) d m) (k+s (s (s n))) (s k) = _ ∧
++      L (Y (M d) d m) (k+s (s (s n))) (s (s k)) = _
++    refine ⟨h₁ k _ (TreeN.le_trans hm' (TreeN.le_succ _)),?_⟩
++    rw [TreeN.add_succ,← TreeN.succ_add]
++    refine ⟨h₁ _ _ hm',?_⟩
++    rw [TreeN.add_succ,← TreeN.succ_add]
++    exact h₁ _ _ hm
++
++def insideResponse (w : Bool) (ρ : K) (z : C) :=
++    let y := advance w ρ z
++    let x := advance w ρ y
++    let u := y.1 + z.2
++    let v := x.1 + y.2
++    r173RotationNorm y * (u*u+v*v) + -(RealAnalyzer.dot y x * (u*v+u*v))
++
++def insideFactor (w : Bool) (ρ : K) :=
++    (ρ*ρ) * ((if w then (ρ+𝟙)*(ρ+𝟙) else 𝟙 + -(ρ*ρ)) * (ρ*ρ + -𝟙))
++
++set_option maxHeartbeats 6500000 in
++theorem inside_difference (w : Bool) (ρ : K) (z : C) :
++    insideResponse w ρ z + -(insideResponse w ρ (reverse z)) =
++       r173RotationNorm z * (insideFactor w ρ * gap z) := by
++    let x := PE.var o
++    let y := PE.var (s o)
++    let u := PE.var (s (s o))
++    let f (i j k l m : PE) :=
++        let g := j+i
++        let v := l+k
++        (j*j+k*k)*(g*g+v*v) + -((j*l+k*m)*(g*v+g*v))
++    let rhs (v : PE) := (x*x+y*y) * (((u*u) * (v * (u*u + -PE.one))) * (x*x + -(y*y)))
++    cases w
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ]) (show polyCheck
++          (f y (u*x) (u*y) (u*(u*x)) (u*(u*y)) + -(f x (u*y) (u*x) (u*(u*y)) (u*(u*x))))
++          (rhs (PE.one + -(u*u))) = true from by decide +kernel)
++    · exact polyCheck_sound (lookup [z.1,z.2,ρ]) (show polyCheck
++          (f y (u*y) (u*x) (u*(u*x)) (u*(u*y)) + -(f x (u*x) (u*y) (u*(u*y)) (u*(u*x))))
++          (rhs ((u+PE.one)*(u+PE.one))) = true from by decide +kernel)
++
++def interiorPower (d : Bool) (m n k : TreeN) :=
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (G d m n k) k
++local notation "J" => interiorPower p c b t weak
++
++theorem interior_measured (ht : (𝟙+r)*t=𝟙) (d : Bool) (m n k : TreeN) (hm : TreeN.PathLE m n) :
++    J d m n k = insideResponse weak r (X d n) := by
++    obtain ⟨hn,hp,hz⟩ := interior_retained p c b t weak ht d m n k hm
++    simp only [interiorPower,RealAnalyzer.selfPower,RealAnalyzer.trace,RealAnalyzer.tap,RealAnalyzer.dot,
++        hn,hp,hz,pulse_step p c b t weak ht,one_mul,zero_mul,add_zero,zero_add,insideResponse]
++
++theorem inside_nonzero : insideFactor weak r ≠ 𝟘 := by
++    obtain ⟨hr,hr'⟩ : 𝟘 < r ∧ r < 𝟙 := PaperFNativeSampling.native_outlet_survival_interval b
++    have ht := TreeR.mul_lt_mul_of_pos_left hr hr'
++    rw [mul_one] at ht
++    have hh := TreeR.lt_trans ht hr'
++    have h₁ : r*r ≠ 𝟙 := fun he => TreeR.lt_irrefl _ (he ▸ hh : (𝟙 : K) < 𝟙)
++    have h₂ : r*r + -𝟙 ≠ 𝟘 := fun he => h₁ ((diff_zero _ _).mp he)
++    have h₃ : 𝟙 + -(r*r) ≠ 𝟘 := fun he => h₁ ((diff_zero _ _).mp he).symm
++    have h₄ := TreeR.add_lt_add_right 𝟙 hr
++    rw [zero_add] at h₄
++    have h₅ := r171Positive_ne_zero _ (TreeR.lt_trans zero_lt_one h₄)
++    refine TreeR.mul_ne_zero' (r171Positive_ne_zero _ (TreeR.mul_pos hr hr)) (TreeR.mul_ne_zero' ?_ h₂)
++    cases weak
++    · exact h₃
++    · exact TreeR.mul_ne_zero' h₅ h₅
++
++theorem interior_separates (ht : (𝟙+r)*t=𝟙) (m n k : TreeN) (hm : TreeN.PathLE m n) :
++    J false m n k ≠ J true m n k := by
++    intro he
++    have hh := (diff_zero _ _).mpr he
++    rw [interior_measured p c b t weak ht false m n k hm,interior_measured p c b t weak ht true m n k hm,
++        pulse_pair p c b t weak ht,inside_difference] at hh
++    have hg := pulse_gap p c b t weak ht false n
++    have hn : X false n ≠ (𝟘,𝟘) := by
++      intro hx
++      apply hg
++      rw [hx]
++      exact add_neg_cancel _
++    exact TreeR.mul_ne_zero' (LoopCharacters.nonzero_norm _ hn)
++        (TreeR.mul_ne_zero' (inside_nonzero b weak) hg) hh
++
++end CNNA.PreparedAnalyzer
+diff --git a/PHASE_III/Phase3_0262/CR03c95fa5PreparationChain.lean b/PHASE_III/Phase3_0262/CR03c95fa5PreparationChain.lean
+new file mode 100644
+--- /dev/null
++++ b/PHASE_III/Phase3_0262/CR03c95fa5PreparationChain.lean
+@@ -0,0 +1,250 @@
++import Phase3_0262.CR03c95fa5NativeRegister
++import Phase3_0262.CR03c95fa5PreparedAnalyzer
++import Phase3_0262.CR03c95fa5BankExtraction
++import Phase3_0262.CR03c95fa5OperationalRegister
++import Phase3_0262.CR03c95fa5FiniteRead
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFO6Concurrent (Ports)
++open CNNA.MemoryGeometry CNNA.FiniteRead
++
++namespace CNNA.PreparationChain
++
++local notation "o" => TreeN.zero
++local notation "s" => TreeN.succ
++local notation "N" => OmegaNode o
++local notation "K" => TreeR QStar
++local notation "C" => r173RotationCoord
++local notation "V" => OmegaHaarNamedEnergyCompletion
++local notation "B" => omegaHaarCompletion_pair
++local notation "I" => UnaryPath.iterate
++local notation "R" => r173RotationNorm
++set_option maxHeartbeats 1300000
++set_option maxRecDepth 8192
++variable (p : N) (c : Ports) (b : TreeN) (t : K) (weak : Bool)
++local notation "r" => (cl104A b * cl104A b)
++local notation "F" => MemoryLaw.drive p c b t weak
++local notation "L" => BlindPrefix.sample p c b t weak
++local notation "M" => MemoryGeometry.ray p c b t
++local notation "P" => r174PlaneProjection p (cl104U p c.g.first c.k) (spare p c)
++local notation "Q" => r174PlaneComplement p (cl104U p c.g.first c.k) (spare p c)
++local notation "Z" => ((𝟘,𝟘) : C)
++local notation "O" => PairedRadiation.atOut p c
++local notation "Y" => OperationalRegister.run p c b t weak
++
++def run (x : V p) (k : TreeN) :=
++    (Y (BankExtraction.swap p c (x,omegaHaarCompletion_zero p)).1 Z k,
++     I F (s k) (BankExtraction.swap p c (x,omegaHaarCompletion_zero p)).2)
++
++local notation "U" => run p c b t weak
++
++theorem split (x : V p) (k : TreeN) :
++    U x k = (Y (P x) Z k, I F (s k) (Q x)) := by
++    rw [run,BankExtraction.clean]
++
++theorem total (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) :
++    B p (U x k).2 (U x k).2 +
++      (B p (U x k).1.1 (U x k).1.1 + R (U x k).1.2) = B p x x := by
++    rw [split]
++    change B p (I F (s k) (Q x)) (I F (s k) (Q x)) +
++      (B p (Y (P x) Z k).1 (Y (P x) Z k).1 + R (Y (P x) Z k).2) = _
++    rw [OperationalRegister.balance p c b t weak ht,cl104_iterate_pair p F
++        (MemoryLaw.pair p c b t ht weak)]
++    exact (BankExtraction.decomposition p c x x).symm
++
++theorem identify (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (k : TreeN) :
++    (U x k).1.2 = WeightedPair.shape b d ↔ P x = M d := by
++    rw [split]
++    exact OperationalRegister.identifies p c b t weak ht (P x)
++        (BankExtraction.prepared p c b t weak x) d k
++
++theorem read_before (x : V p) (k : TreeN) :
++    (U x k).1.2 = L (P x) (s o) o := by
++    rw [split]
++    exact OperationalRegister.retained p c b t weak (P x) Z k
++
++theorem later (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) :
++    O (U x (s k)).1.1 o = L (P x) (s (s k)) o := by
++    rw [split]
++    exact OperationalRegister.later p c b t weak ht (P x) Z k
++
++theorem finite_preparation (ht : (𝟙+r)*t=𝟙) :
++    ∃ n : TreeN, eps n < gap b ∧
++    ∀ x : V p, (∃ d, P x = M d) →
++      (∃ q, RClose (contrast (U x o).1.2) (ofQ q) (eps n)) ∧
++      ∀ q, RClose (contrast (U x o).1.2) (ofQ q) (eps n) →
++        P x = M (label q) ∧ ∀ k,
++        (U x k).1.2 = WeightedPair.shape b (label q) ∧
++        B p (U x k).1.1 (U x k).1.1 = r*r ∧ 𝟘 < r*r ∧
++        O (U x (s k)).1.1 o = L (M (label q)) (s (s k)) o ∧
++        O (U x (s k)).1.1 o ≠ Z := by
++    obtain ⟨n,hn⟩ := TOField.exists_eps_lt (gap_pos b)
++    refine ⟨n,hn,?_⟩
++    rintro x ⟨d,hd⟩
++    rw [read_before,hd]
++    refine ⟨exists_rat_close _ n,?_⟩
++    intro q hq
++    rw [robust p c b t weak ht d _ q hn hq]
++    refine ⟨rfl,?_⟩
++    intro k
++    refine ⟨(identify p c b t weak ht x d k).2 hd,?_⟩
++    rw [split,split,hd]
++    have h := OperationalRegister.ray_budget p c b t weak ht d k
++    exact ⟨h.1,h.2.1,OperationalRegister.usable p c b t weak ht d k⟩
++
++local notation "G" => MemoryLaw.inverse p c b t weak
++local notation "A" => omegaHaarCompletion_add
++local notation "S" => omegaHaarCompletion_scale
++local notation "W" => PairedRadiation.write p c
++local notation "D" => SourcePreparation.residual p c b t weak
++
++theorem single_train (d : Bool) :
++    OrbitShift.partialTrain p c b t weak d (s o) = G (W o (WeightedPair.shape b d)) := by
++    change G (A p (S p 𝟙 (W o (WeightedPair.shape b d))) (omegaHaarCompletion_zero p)) = _
++    rw [omegaHaarCompletion_scale_one,omegaHaarCompletion_add_zero]
++
++theorem state_after (ht : (𝟙+r)*t=𝟙) (d : Bool) :
++    F (D (M d) d (s o)) = OperationalRegister.replace p c (F (M d)) Z := by
++    rw [SourcePreparation.residual,single_train]
++    have h (x y : V p) : omegaHaarCompletion_difference p x y = A p x (S p (-𝟙) y) := by
++        apply omegaHaarCompletion_pair_ext p
++        intro z
++        rw [omegaHaarCompletion_pair_difference_right,omegaHaarCompletion_pair_add_right,
++            omegaHaarCompletion_pair_scale_right,neg_mul,one_mul]
++    have hz : W o Z = omegaHaarCompletion_zero p := by
++        simp only [PairedRadiation.write,omegaHaarCompletion_scale_zero,omegaHaarCompletion_add_zero]
++    rw [h,MemoryLaw.linear_add,MemoryLaw.linear_scale,(MemoryLaw.reversible p c b t ht weak _).2,
++        OperationalRegister.replace,BankPath.fresh p c b t ht,hz,omegaHaarCompletion_add_zero]
++
++theorem actual_body (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (hx : P x = M d) (k : TreeN) :
++    (U x k).1.1 = I F (s k) (D (M d) d (s o)) := by
++    rw [split,hx,OperationalRegister.run_eq,OrbitShift.shift p F k (D (M d) d (s o)),state_after p c b t weak ht]
++
++theorem actual_frame (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (hx : P x = M d) (k : TreeN) :
++    (U x (s (s k))).1.1 = PreparedAnalyzer.frame p c b t weak d (s o) k := by
++    rw [actual_body p c b t weak ht x d hx,PreparedAnalyzer.frame,
++       TreeN.add_succ,TreeN.add_succ,TreeN.add_succ,TreeN.add_zero]
++
++def delayed (x : V p) (k : TreeN) := (U x (s (s k))).1.1
++
++theorem delayed_iff (ht : (𝟙+r)*t=𝟙) (x y : V p)
++    (hx : P x = M false) (hy : P y = M true) (q : K) (k : TreeN) :
++    RealAnalyzer.energy p c (𝟙,𝟘) (𝟘,𝟙) q (delayed p c b t weak x k) k =
++    RealAnalyzer.energy p c (𝟙,𝟘) (𝟘,𝟙) q (delayed p c b t weak y k) k ↔
++      weak = false ∧ r = q + q := by
++    rw [delayed,delayed,actual_frame p c b t weak ht x false hx,
++        actual_frame p c b t weak ht y true hy]
++    exact PreparedAnalyzer.power_equal_iff p c b t weak ht q (s o) k
++
++theorem later_separation (ht : (𝟙+r)*t=𝟙) (x y : V p)
++    (hx : P x = M false) (hy : P y = M true) (k : TreeN) :
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (delayed p c b t weak x k) k ≠
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (delayed p c b t weak y k) k := by
++    rw [delayed,delayed,actual_frame p c b t weak ht x false hx,
++        actual_frame p c b t weak ht y true hy]
++    exact PreparedAnalyzer.self_separates p c b t weak ht (s o) k
++
++def inside (x : V p) (n k : TreeN) := (U x (k+s (s n))).1.1
++
++theorem actual_inside (ht : (𝟙+r)*t=𝟙) (x : V p) (d : Bool) (hx : P x = M d) (n k : TreeN) :
++    inside p c b t weak x n k = PreparedAnalyzer.interior p c b t weak d (s o) n k := by
++    rw [inside,actual_body p c b t weak ht x d hx,PreparedAnalyzer.interior,TreeN.add_succ k (s (s n))]
++
++theorem interior_separation (ht : (𝟙+r)*t=𝟙) (x y : V p)
++    (hx : P x = M false) (hy : P y = M true) (n k : TreeN) (hn : TreeN.PathLE (s o) n) :
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (inside p c b t weak x n k) k ≠
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (inside p c b t weak y n k) k := by
++    rw [actual_inside p c b t weak ht x false hx,actual_inside p c b t weak ht y true hy]
++    exact PreparedAnalyzer.interior_separates p c b t weak ht (s o) n k hn
++
++def nativeRun (x : V p) (k : TreeN) := NativeRegister.recorded p c b t weak (P x) k
++local notation "T" => nativeRun p c b t weak
++local notation "H" => NativeRegister.saved p c
++
++theorem packed (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) :
++    T x k = NativeRegister.pack p c (U x k).1 := by
++    rw [split]
++    exact (NativeRegister.realization p c b t weak ht (P x)
++        (NativeRegister.clear_of_member p c b t weak _ (BankExtraction.prepared p c b t weak x)) k).1
++
++theorem native_read (ht : (𝟙+r)*t=𝟙) (x : V p) (k : TreeN) :
++    H (T x k) = L (P x) (s o) o :=
++    NativeRegister.memory p c b t weak ht (P x)
++        (NativeRegister.clear_of_member p c b t weak _ (BankExtraction.prepared p c b t weak x)) k
++
++theorem native_outputs (ht : (𝟙+r)*t=𝟙) (x : V p) (k i : TreeN) :
++    O (T x k) i = O (U x k).1.1 i := by
++    rw [packed p c b t weak ht,NativeRegister.no_output]
++
++theorem native_self (ht : (𝟙+r)*t=𝟙) (x : V p) (k j : TreeN) (u v : C) :
++    RealAnalyzer.selfPower p c u v (T x k) j =
++    RealAnalyzer.selfPower p c u v (U x k).1.1 j := by
++    simp only [RealAnalyzer.selfPower,RealAnalyzer.trace,native_outputs p c b t weak ht]
++
++theorem native_interior (ht : (𝟙+r)*t=𝟙) (x y : V p)
++    (hx : P x = M false) (hy : P y = M true) (n k : TreeN) (hn : TreeN.PathLE (s o) n) :
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (T x (k+s (s n))) k ≠
++    RealAnalyzer.selfPower p c (𝟙,𝟘) (𝟘,𝟙) (T y (k+s (s n))) k := by
++    rw [native_self p c b t weak ht,native_self p c b t weak ht]
++    exact interior_separation p c b t weak ht x y hx hy n k hn
++
++theorem native_finite (ht : (𝟙+r)*t=𝟙) :
++    ∃ n : TreeN, eps n < gap b ∧
++    ∀ x : V p, (∃ d, P x = M d) →
++      (∃ q, RClose (contrast (H (T x o))) (ofQ q) (eps n)) ∧
++      ∀ q, RClose (contrast (H (T x o))) (ofQ q) (eps n) →
++        P x = M (label q) ∧ ∀ k,
++        H (T x k) = WeightedPair.shape b (label q) ∧
++        O (T x (s k)) o = L (M (label q)) (s (s k)) o ∧
++        O (T x (s k)) o ≠ Z := by
++    obtain ⟨n,hn⟩ := TOField.exists_eps_lt (gap_pos b)
++    refine ⟨n,hn,?_⟩
++    rintro x ⟨d,hd⟩
++    rw [native_read p c b t weak ht,hd]
++    refine ⟨exists_rat_close _ n,?_⟩
++    intro q hq
++    rw [robust p c b t weak ht d _ q hn hq]
++    refine ⟨rfl,?_⟩
++    intro k
++    unfold nativeRun
++    rw [hd]
++    exact NativeRegister.usable_read p c b t weak ht d k
++
++local notation "Aₙ" => BankExtraction.run p c b t weak
++local notation "κ" => (cl104Beta b * cl104Beta b +
++    (cl104A b * cl104Beta b)*(cl104A b * cl104Beta b))
++
++theorem stored_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (k n : TreeN) :
++    κ * B p (Aₙ x n).1 (Aₙ x n).1 =
++      (cl104Pow r n * cl104Pow r n) * R (H (T x k)) ∧
++    (𝟘 < R (H (T x k)) ↔ 𝟘 < B p (Aₙ x n).1 (Aₙ x n).1) := by
++    rw [native_read p c b t weak ht,← BankExtraction.actual p c b t weak,
++        ← BankExtraction.record_exact p c b t weak]
++    exact ⟨BankExtraction.early_budget p c b t weak ht x n,
++        BankExtraction.early_positive_iff p c b t weak ht x n⟩
++
++theorem same_active (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    P (T x n) = (Aₙ x (s n)).1 := by
++    have h := NativeRegister.same_bank p c b t weak ht (P x)
++        (NativeRegister.clear_of_member p c b t weak _ (BankExtraction.prepared p c b t weak x)) n
++    rw [BankExtraction.run_split]
++    change P (T x n) = P (I F (s n) (P x))
++    have h₁ : B p (cl104U p c.g.first c.k) (T x n) =
++        B p (cl104U p c.g.first c.k) (I F (s n) (P x)) := congrArg Prod.fst h
++    have h₂ : B p (spare p c) (T x n) =
++        B p (spare p c) (I F (s n) (P x)) := congrArg Prod.snd h
++    unfold r174PlaneProjection
++    rw [omegaHaarCompletion_pair_comm p (T x n) (cl104U p c.g.first c.k),
++        omegaHaarCompletion_pair_comm p (T x n) (spare p c),h₁,h₂,
++        omegaHaarCompletion_pair_comm p (cl104U p c.g.first c.k),
++        omegaHaarCompletion_pair_comm p (spare p c)]
++    rfl
++
++theorem native_budget (ht : (𝟙+r)*t=𝟙) (x : V p) (n : TreeN) :
++    κ * B p (P (T x n)) (P (T x n)) =
++      (cl104Pow r (s n) * cl104Pow r (s n)) * R (H (T x o)) ∧
++    (𝟘 < R (H (T x o)) ↔ 𝟘 < B p (P (T x n)) (P (T x n))) := by
++    rw [same_active p c b t weak ht]
++    exact stored_budget p c b t weak ht x o (s n)
++
++end CNNA.PreparationChain
+diff --git a/lakefile.toml b/lakefile.toml
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -1363,4 +1363,4 @@
+ [[lean_lib]]
+ name = "Phase3_CompletionMilestone"
+ srcDir = "PHASE_III"
+-globs = ["Phase3_0205.FoilO6CutoffPhase","Phase3_0205.FoilO6EnergyPhaseBlindness","Phase3_0206.FoilO6RewindBudget","Phase3_0206.GenesisDRPResidualCoupling","Phase3_0204.FoilO6BilateralEnergyObstruction","Phase3_0204.FoilO6EnergyGaps","Phase3_0204.FoilO6EnergyTransportBoundary","Phase3_0204.FoilO6MirroredEnergy","Phase3_0204.FoilSkyLogicalCalibration","Phase3_0203.FoilAffineChartDeterminant","Phase3_0203.FoilAxisEnergyExclusion","Phase3_0203.FoilLayeredEnergy","Phase3_0203.FoilO6QuadratureUncertainty","Phase3_0203.FoilResponseSky","Phase3_0203.FoilSiblingChartEnergy","Phase3_0203.FoilThermalTurn","Phase3_0202.FoilMultiChannelChart","Phase3_0202.FoilMultiChannelCycle","Phase3_0202.FoilMultiChannelList","Phase3_0202.FoilMultiChannelSpectrum","Phase3_0201.FoilFeederCrossingRank","Phase3_0201.FoilO4GlobalClock","Phase3_0201.FoilO6AveragedWindow","Phase3_0201.FoilO6LateralLadder","Phase3_0201.FoilO6LieContraction","Phase3_0201.FoilO6TaperedWindow","Phase3_0201.FoilO6WeightedWindow","Phase3_0201.FoilO6WindowReadout","Phase3_0201.FoilPrimitiveFeederBoundary","Phase3_0201.FoilProtectedFeeder","Phase3_0201.FoilProtectedOverlap","Phase3_0201.FoilR249Crossing","Phase3_0201.FoilR249CrossingRange","Phase3_0201.FoilR249FixedPathWords","Phase3_0201.FoilR249RotationPowers","Phase3_0201.FoilR249SiblingRotations","Phase3_0200.FoilCutBackAction","Phase3_0200.FoilDecisionTransfer","Phase3_0200.FoilEnergyNative","Phase3_0200.FoilGreenClockBoundary","Phase3_0200.FoilNativeFlow","Phase3_0200.FoilRegionalNative","Phase3_0199.GenesisFoilAdjacentTransport","Phase3_0199.GenesisFoilExactComparison","Phase3_0199.GenesisFoilFutureQuotient","Phase3_0198.GenesisDRPPhaseMeasure","Phase3_0198.GenesisDRPPhaseReadBoundary","Phase3_0198.GenesisDRPRecordLogic","Phase3_0198.GenesisDRPXorBoundary","Phase3_0198.GenesisFoilAutonomy","Phase3_0175.GenesisExteriorOutlet","Phase3_0175.GenesisPolarKernel","Phase3_0176.GenesisOutletIteration","Phase3_0176.GenesisPersistentPhaseAccess","Phase3_0176.GenesisPersistentPhaseReadout","Phase3_0176.GenesisPhaseStationarity","Phase3_0176.GenesisResponseRankFrontier","Phase3_0177.GenesisOutletBlock","Phase3_0177.GenesisOutletInformationRank","Phase3_0177.GenesisOutletReturnFree","Phase3_0177.GenesisPhaseRouting","Phase3_0178.GenesisCellObservability","Phase3_0178.GenesisMixedRecord","Phase3_0178.GenesisOutletHistoryRank","Phase3_0178.GenesisRecordAperture","Phase3_0179.GenesisObservationFactor","Phase3_0179.GenesisPrimitivePhaseProbe","Phase3_0179.GenesisRegionalSeparation","Phase3_0180.GenesisAtlasReturnSpectrum","Phase3_0180.GenesisPrimitivePhasePartnerReadout","Phase3_0180.GenesisRegionPreservingPhase","Phase3_0180.GenesisResponseComplementAtlas","Phase3_0181.GenesisAlgebraicDarkProjector","Phase3_0181.GenesisComplementBudget","Phase3_0181.GenesisComplementReconstruction","Phase3_0182.GenesisCofinalComplements","Phase3_0182.GenesisPrimitiveEndpointCapacity","Phase3_0182.GenesisPrimitiveHistoryCapacity","Phase3_0182.GenesisR249DarkReflection","Phase3_0183.GenesisDRPCountBridge","Phase3_0183.GenesisDRPRecordBridge","Phase3_0183.GenesisDRPSerialCounter","Phase3_0183.GenesisDRPStationaryPort","Phase3_0183.GenesisDRPTwoChannel","Phase3_0183.GenesisRationalQuotientStability","Phase3_0184.GenesisDRPBatchCount","Phase3_0184.GenesisDRPProtectedBridge","Phase3_0184.GenesisDRPProtectedTrain","Phase3_0184.GenesisDRPSharpPackets","Phase3_0184.GenesisDRPStationaryMoments","Phase3_0185.GenesisDRPCollectiveDelay","Phase3_0185.GenesisDRPDarkReserve","Phase3_0185.GenesisDRPDelayDilation","Phase3_0185.GenesisDRPIntrinsicLists","Phase3_0185.GenesisDRPLoadOptimality","Phase3_0185.GenesisDRPMatchedLoading","Phase3_0185.GenesisDRPMetastability","Phase3_0185.GenesisDRPPhasePreparation","Phase3_0185.GenesisDRPPhaseRelease","Phase3_0185.GenesisDRPReadyCapacity","Phase3_0185.GenesisDRPReservoirObstruction","Phase3_0185.GenesisDRPReservoirPhase","Phase3_0186.GenesisDRPAccessCondition","Phase3_0186.GenesisDRPBankNoDrain","Phase3_0186.GenesisDRPCorrelatedFeed","Phase3_0186.GenesisDRPFivePulse","Phase3_0186.GenesisDRPFixedLag","Phase3_0186.GenesisDRPFixedReference","Phase3_0186.GenesisDRPFixedWindow","Phase3_0186.GenesisDRPHomometric","Phase3_0186.GenesisDRPNightSupport","Phase3_0186.GenesisDRPOrthogonalSource","Phase3_0186.GenesisDRPPrimitiveRecurrence","Phase3_0186.GenesisDRPPrimitiveSide","Phase3_0186.GenesisDRPProtectedBurst","Phase3_0186.GenesisDRPReserveTrace","Phase3_0186.GenesisDRPStationaryContrast","Phase3_0186.GenesisDRPTraceInversion","Phase3_0187.GenesisDRPBeforeRead","Phase3_0187.GenesisDRPPortInverse","Phase3_0187.GenesisDRPSourceCalibration","Phase3_0187.GenesisDRPStepLemmas","Phase3_0188.GenesisDRPRegionalReadBoundary","Phase3_0188.GenesisDRPSiblingBoxes","Phase3_0188.GenesisDRPSiblingRecord","Phase3_0189.GenesisDRPExclusiveRecord","Phase3_0189.GenesisDRPRateIdentifiability","Phase3_0189.GenesisDRPRateRigidity","Phase3_0189.GenesisDRPStationaryLabelComparison","Phase3_0189.GenesisFoilSelection","Phase3_0190.GenesisFoilAngleCayley","Phase3_0190.GenesisFoilResidualRace","Phase3_0190.GenesisFoilSelectionNoGo","Phase3_0190.GenesisFoilSpectralSelection","Phase3_0191.GenesisFoilAffineSegment","Phase3_0191.GenesisFoilCellMixing","Phase3_0191.GenesisFoilRaceBudget","Phase3_0191.GenesisFoilRotationMoments","Phase3_0192.GenesisFoilExteriorBudget","Phase3_0193.GenesisDRPRecordPullback","Phase3_0193.GenesisFoilPulledFeedback","Phase3_0194.GenesisFoilOutgoingOrientation","Phase3_0195.GenesisFoilProductBoundary","Phase3_0195.GenesisFoilProjectiveBoundary","Phase3_0196.GenesisDRPExclusiveDistance","Phase3_0196.GenesisDRPFourSourceSharp","Phase3_0196.GenesisDRPPolynomialBudget","Phase3_0196.GenesisDRPProductVisible","Phase3_0196.GenesisDRPWordBank","Phase3_0196.GenesisDRPWordDistance","Phase3_0197.G768NonvacuityWitnesses","Phase3_0197.GenesisDRPAffineResponse","Phase3_0197.GenesisFoilLogicalBoundary","Phase3_0197.HaarLimitNamedSup","Phase3_0197.R221SignedSplitP55Plane","Phase3_0197.R55PB01DepthNoDigits","Phase3_0197.R55PB04CylinderEntourages","Phase3_0197.R55PB11DistanceToResponse","Phase3_0197.R71C_OneEdgeReuse","Phase3_0174.GenesisDtNOrientation","Phase3_0174.GenesisHaarExteriorReturn","Phase3_0174.GenesisHaarNonRelaxation","Phase3_0174.GenesisLocalComplexCut","Phase3_0174.GenesisOrientedAdjacency","Phase3_0174.GenesisPairedLateralEntry","Phase3_0174.GenesisParallelCommutation","Phase3_0173.GenesisComplexCutObstruction","Phase3_0173.GenesisLateralCaptureLaws","Phase3_0173.GenesisParallelChannels","Phase3_0171.GenesisJointDelayedInlet","Phase3_0171.GenesisJointGateLaws","Phase3_0171.GenesisLocalInlet","Phase3_0171.GenesisPointerRetention","Phase3_0172.GenesisBilateralBuffer","Phase3_0172.GenesisFixedReadout","Phase3_0172.GenesisGeometricLabel","Phase3_0172.GenesisJointAperture","Phase3_0172.GenesisLateralCapture","Phase3_0172.GenesisLateralCycle","Phase3_0172.GenesisLateralNamed","Phase3_0172.GenesisLateralNormObstruction","Phase3_0172.GenesisLateralTailModulus","Phase3_0172.GenesisLateralWindow","Phase3_0170.GenesisJointComposition","Phase3_0170.GenesisReadyEnergy","Phase3_0169.GenesisBinarySymmetry","Phase3_0169.GenesisDetectorBudget","Phase3_0169.GenesisExteriorSelfEnergy","Phase3_0169.GenesisFlagEdgeWitness","Phase3_0169.GenesisPhaseDiscrimination","Phase3_0168.GenesisRegionalPhaseFilter","Phase3_0168.GenesisSelfEnergyCertificate","Phase3_0167.GenesisFeedbackWedge","Phase3_0167.GenesisRegionalFeedback","Phase3_0166.GenesisCutBudget","Phase3_0166.GenesisSpectralReadout","Phase3_0165.GenesisCrossTransverse","Phase3_0165.GenesisFlagArityTail","Phase3_0164.GenesisCrossBargmann","Phase3_0164.GenesisCrossCutCoupling","Phase3_0164.GenesisFlagCoupling","Phase3_0164.GenesisProfileWedge","Phase3_0163.ComplementInteraction","Phase3_0163.GenesisComplementEnergy","Phase3_0163.GenesisMassBoostCriterion","Phase3_0163.GenesisMassTransport","Phase3_0163.GenesisResponseGapSelection","Phase3_0163.GenesisResponseTransportGap","Phase3_0163.GenesisSignedLaws","Phase3_0163.GenesisStoredSuperselection","Phase3_0162.GenesisStoredContrastBound","Phase3_0162.GenesisStoredPhaseDisturbance","Phase3_0162.GenesisStoredPhaseHorizon","Phase3_0162.GenesisStoredPhaseRegion","Phase3_0162.GenesisStoredShallowAccess","Phase3_0161.GenesisRightPrecursorSector","Phase3_0161.GenesisStoredPhaseGeometry","Phase3_0161.GenesisStoredPhaseMouth","Phase3_0161.GenesisStoredPhaseWitness","Phase3_0160.GenesisCorrectionCertificate","Phase3_0160.GenesisCorrectionProjection","Phase3_0160.GenesisDelayedVisibility","Phase3_0160.GenesisRecordFeedback","Phase3_0160.GenesisRegionalReduction","Phase3_0159.GenesisEntryObstruction","Phase3_0159.GenesisFiniteDetectorEffects","Phase3_0159.GenesisFirstDetectorEffects","Phase3_0159.GenesisSilentCorrection","Phase3_0158.GenesisCutCertificate","Phase3_0158.GenesisEscapeGram","Phase3_0158.GenesisEscapeSilence","Phase3_0158.GenesisResponseGramBridge","Phase3_0158.SharedRecordBankCertificate","Phase3_0158.SharedRecordBankDark","Phase3_0158.SharedRecordBankScalarQ","Phase3_0158.SharedRecordBankShadow","Phase3_0158.SharedRecordEscapeGeometry","Phase3_0158.SharedRecordFirstJointGram","Phase3_0158.SharedRecordJointCut","Phase3_0154.ExteriorActBase","Phase3_0154.ExteriorActChildL","Phase3_0154.ExteriorActChildR","Phase3_0154.ExteriorActOuterL","Phase3_0154.ExteriorActOuterR","Phase3_0154.ExteriorBinaryRelay","Phase3_0154.ExteriorClear","Phase3_0154.ExteriorComputablePhases","Phase3_0154.ExteriorCoordinates","Phase3_0154.ExteriorCrossProfile","Phase3_0154.ExteriorCrossTransfer","Phase3_0154.ExteriorCutBank","Phase3_0154.ExteriorEdgeDecoding","Phase3_0154.ExteriorEndToEnd","Phase3_0154.ExteriorFixedDescent","Phase3_0154.ExteriorFixedRight","Phase3_0154.ExteriorFixedScale","Phase3_0154.ExteriorFixedSibling","Phase3_0154.ExteriorJoin","Phase3_0154.ExteriorLetters","Phase3_0154.ExteriorLocalPrefixRead","Phase3_0154.ExteriorMixedEdge","Phase3_0154.ExteriorMixedProjection","Phase3_0154.ExteriorPacketCompiler","Phase3_0154.ExteriorPacketEntry","Phase3_0154.ExteriorPacketExample","Phase3_0154.ExteriorPackets","Phase3_0154.ExteriorParallelPrefix","Phase3_0154.ExteriorParallelStations","Phase3_0154.ExteriorParkGeometry","Phase3_0154.ExteriorPhaseCorrection","Phase3_0154.ExteriorPrivateMarker","Phase3_0154.ExteriorRelay","Phase3_0154.ExteriorRoutingPlan","Phase3_0154.ExteriorSeamedRelay","Phase3_0154.ExteriorShorterPackets","Phase3_0154.ExteriorSpectators","Phase3_0154.ExteriorTrace","Phase3_0154.ExteriorTwoLetterEntry","Phase3_0154.ExteriorWordBridge","Phase3_0154.FirstRecordLocal","Phase3_0154.FirstRecordNumeric","Phase3_0154.FirstRecordOnset","Phase3_0154.FirstRecordStations","Phase3_0154.NonlocalPencil","Phase3_0154.SharedRecordAutonomous","Phase3_0154.SharedRecordAutonomousDual","Phase3_0154.SharedRecordAutonomousDualInlet","Phase3_0154.SharedRecordAutonomousTail","Phase3_0154.SharedRecordCapture","Phase3_0154.SharedRecordCore","Phase3_0154.SharedRecordCutVisibility","Phase3_0154.SharedRecordDarkCapacity","Phase3_0154.SharedRecordDarkRows","Phase3_0154.SharedRecordDelayedInlet","Phase3_0154.SharedRecordDetector","Phase3_0154.SharedRecordDualCapture","Phase3_0154.SharedRecordDualReadout","Phase3_0154.SharedRecordExact","Phase3_0154.SharedRecordFiniteHistory","Phase3_0154.SharedRecordPreparation","Phase3_0154.SharedRecordProtection","Phase3_0154.SharedRecordSideOrbit","Phase3_0154.SharedRecordStoredLabels","Phase3_0154.SharedRecordTwoPorts","Phase3_0153.DirectedCrossingEnergy","Phase3_0153.DirectedWordSupport","Phase3_0153.HaarEdgeControl","Phase3_0152.DirectionalAutonomy","Phase3_0152.PrimitiveSeedTotality","Phase3_0152.PrimitiveWordEval","Phase3_0152.PrimitiveWordSupport","Phase3_0152.StrongPrimitiveSeed","Phase3_0151.CrossedDyads","Phase3_0151.CrossedMeet","Phase3_0151.ReducedAutonomy","Phase3_0151.SideChildCompletion","Phase3_0151.SideChildHidden","Phase3_0150.ArityPersistence","Phase3_0150.ComplementMatrixUnits","Phase3_0150.JointResponseFiniteRanks","Phase3_0150.JointResponseInfiniteDefect","Phase3_0150.JointResponseMatrixBank","Phase3_0149.AdjointComplementResponse","Phase3_0149.AdjointHaarPackets","Phase3_0149.AdjointLayerOscillation","Phase3_0149.AdjointPrimitiveBoundary","Phase3_0149.AdjointWordPair","Phase3_0149.BinaryTernaryMixedReadout","Phase3_0149.ComplementForkDynamics","Phase3_0149.ComplementMixedEdge","Phase3_0149.ComplementPhaseRecovery","Phase3_0149.ComplementReflectionWords","Phase3_0149.ComplementWordGenesis","Phase3_0149.ComplementWordResponse","Phase3_0149.CoreSign","Phase3_0149.StructuralDirection","Phase3_0148.CellCovariance","Phase3_0148.CoreNetworkLaws","Phase3_0148.DirectedAperture","Phase3_0148.GenesisEdgePreparation","Phase3_0148.GenesisResponseOrder","Phase3_0148.IntrinsicActualAdapter","Phase3_0148.IntrinsicAuxCompletion","Phase3_0148.IntrinsicAuxHistory","Phase3_0148.IntrinsicHistoryBridge","Phase3_0148.IntrinsicLaneRead","Phase3_0148.ResponseComplementNet","Phase3_0148.ResponseCoreResolution","Phase3_0148.TimeSymmetricObstruction","Phase3_0147.ActualWander","Phase3_0147.LaneGeometry","Phase3_0147.PreparationRule","Phase3_0147.SideSeed","Phase3_0146.ActualSparseInlet","Phase3_0146.AuxiliaryLabels","Phase3_0146.OutputRecord","Phase3_0146.ProvenanceMoments","Phase3_0145.ChannelStep","Phase3_0145.ConverterWord","Phase3_0145.GlobalOutput","Phase3_0145.HoldingApply","Phase3_0145.PacketPassage","Phase3_0145.PrimitiveFront","Phase3_0145.RecordApply","Phase3_0145.TranslatedPackets","Phase3_0144.FrontOperators","Phase3_0144.FrontPackets","Phase3_0144.OutputTransport","Phase3_0143.ConcreteOutput","Phase3_0143.ProtectedRecord","Phase3_0143.TwoStepLabels","Phase3_0142.CorrectedOutput","Phase3_0142.FrontShadow","Phase3_0141.HoldingInvariance","Phase3_0140.GlobalHolding","Phase3_0139.CaptureControl","Phase3_0139.DiagonalReadout","Phase3_0139.HoldingRotation","Phase3_0139.PlaneSaturation","Phase3_0138.SpectralTransfer","Phase3_0137.BranchingResolution","Phase3_0137.TwoNonSquare","Phase3_0137.ZornQuaternion","Phase3_0136.BranchingAdjoint","Phase3_0136.BranchingWord","Phase3_0135.BranchingBalance","Phase3_0135.BranchingDegree","Phase3_0135.BranchingNormalForm","Phase3_0135.EdgeBranching","Phase3_0134.BackwardExit","Phase3_0134.RegionalDynamics","Phase3_0134.RegionalGNS","Phase3_0134.RootShell","Phase3_0134.SpineTwist","Phase3_0133.BoxWrite","Phase3_0133.CaptureKernel","Phase3_0133.CarrierBank","Phase3_0133.DarkWords","Phase3_0133.DirectedCapture","Phase3_0133.SideBaseDisjoint","Phase3_0133.ThresholdReach","Phase3_0133.TwoBox","Phase3_0132.ForwardBoundary","Phase3_0132.ResolutionStep","Phase3_0132.ResolutionSum","Phase3_0131.DetectorWindow","Phase3_0131.ResolutionEnergy","Phase3_0131.WindowEnergy","Phase3_0130.ArityCofinality","Phase3_0130.DiagonalWindow","Phase3_0130.EssentialSign","Phase3_0130.MonotoneDiagonal","Phase3_0130.WindowTransport","Phase3_0129.DarkWindowError","Phase3_0129.SpineCofinality","Phase3_0128.SpineExhaustion","Phase3_0127.TransportedIncrement","Phase3_0125.MarkedChart","Phase3_0125.QuaternionFixture","Phase3_0125.ResponseSpin","Phase3_0126.MarkedAlgebras","Phase3_0126.SpinAction","Phase3_0126.SpinChartTransport","Phase3_0126.SpinFaithfulness","Phase3_0126.SpinHamilton","Phase3_0126.SpinWanderBridge","Phase3_0126.WanderingIncrement","Phase3_0126.WanderingWindowBound","Phase3_0124.DarkAccess","Phase3_0124.JointRead","Phase3_0124.RecordMonotonicity","Phase3_0124.RecordObstruction","Phase3_0124.SideProjectionLaws","Phase3_0124.SplitPulse","Phase3_0123.ResponseGeometry", "Phase3_0123.ScheduleControls", "Phase3_0123.SideExhaustion", "Phase3_0123.SideLimitOperator", "Phase3_0123.WaveLift", "Phase3_0122.SideLayerModulus", "Phase3_0122.WaveReadout", "Phase3_0121.LayerLimits", "Phase3_0121.LayerWave", "Phase3_0120.AggregateAngle","Phase3_0120.BranchAccess","Phase3_0120.ParallelLayers","Phase3_0119.CovariantUnique","Phase3_0119.EdgeTransport","Phase3_0119.SelectionGeometry","Phase3_0119.SelectionTransport","Phase3_0118.RegionalAccess","Phase3_0118.RegionalAutonomy","Phase3_0117.PlaneConnectivity","Phase3_0117.WordBudget","Phase3_0116.AngleBridge","Phase3_0116.PrimitiveWordGroup","Phase3_0116.ResidualEscape","Phase3_0116.EscapeBank","Phase3_0115.PrimitiveObservation","Phase3_0115.RegionalCoherence","Phase3_0115.FutureObservation","Phase3_0115.ResidualCoherence","Phase3_0115.CoherenceTransfer","Phase3_0114.AngleMultiplicity","Phase3_0114.AxisBridge","Phase3_0114.StateReduction","Phase3_0113.FixedArityWords","Phase3_0113.RankReadout","Phase3_0112.AnchorExistence","Phase3_0112.ExteriorConnectivity","Phase3_0112.GeneratedWord","Phase3_0112.ResidualCells","Phase3_0112.ResidualProjectors","Phase3_0111.AlignedResidual","Phase3_0111.DotCoherent","Phase3_0111.DotExterior","Phase3_0111.DotLateralThree","Phase3_0111.ExteriorMinimum","Phase3_0111.InvariantReadout","Phase3_0111.RankTransport","Phase3_0110.BlockContraction","Phase3_0110.PastTrace","Phase3_0110.ResidualGram","Phase3_0109.IncrementReadout","Phase3_0109.LateralEntry","Phase3_0109.NestedIncrement","Phase3_0109.TailTrace","Phase3_0108.CollectiveGreen","Phase3_0108.NestedTail","Phase3_0108.ProfileGram","Phase3_0108.ResponsePrefix","Phase3_0108.SecondOrderReadout","Phase3_0108.TernaryProfiles","Phase3_0107.DepthContraction","Phase3_0107.ModeLadder","Phase3_0107.OmegaPast","Phase3_0107.RegionalSign","Phase3_0107.RotationSupport","Phase3_0107.ShellWord","Phase3_0107.TwoProbes","Phase3_0106.GlobalBridge","Phase3_0106.HeightLorentz","Phase3_0106.InvariantForm","Phase3_0106.Neighbor","Phase3_0105.Memory","Phase3_0105.ShiftLapse","Phase3_0105.SixDiag","Phase3_0105.Trace","Phase3_0105.TransportSeparation","Phase3_0104.BinaryAtoms","Phase3_0104.MixedWitness","Phase3_0104.RecordReturn","Phase3_0103.BinaryBlockReadout","Phase3_0103.HistoryRobustness","Phase3_0103.MonitoredEffects","Phase3_0102.AngleContinuant","Phase3_0102.AngleIterationReadout","Phase3_0102.FixedArityDynamics","Phase3_0102.MonitoredAngleIteration","Phase3_0101.AnglePersistence","Phase3_0101.HistoryPersistence","Phase3_0101.MonitoredResponse","Phase3_0101.SectorPersistenceObstruction","Phase3_0100.CompletedGroup","Phase3_0100.DetectorResponse","Phase3_0100.GlobalCommutant","Phase3_0100.RankBlockSpan","Phase3_0099.ActionContinuant","Phase3_0099.AmbientPureResponse","Phase3_0099.CoreCompletion","Phase3_0099.PureResponse","Phase3_0099.RankFamilyBridge","Phase3_0099.RegionalScalar","Phase3_0099.SameArityRegion","Phase3_0098.CoreProductForm","Phase3_0098.GreenInformation","Phase3_0098.ResolutionInformation","Phase3_0098.WaveVariation","Phase3_0097.CoreBudget","Phase3_0097.CoreDistance","Phase3_0097.CoreGauge","Phase3_0097.CoreIteration","Phase3_0096.GreenScheduleBudget","Phase3_0096.TransportDefect","Phase3_0096.TransportWitness","Phase3_0096.WaveCoreRead","Phase3_0096.WaveFiniteBudget","Phase3_0095.GreenOrthogonality","Phase3_0095.HaarFullMatrix","Phase3_0095.ShellWaveTransport","Phase3_0095.GreenCommonLevel","Phase3_0095.WaveChartBridge","Phase3_0095.WaveTransportGap","Phase3_0094.AdaptiveGreenBudget","Phase3_0094.CylinderTowerMask","Phase3_0094.HaarCoordinateTrace","Phase3_0093.AdaptiveGreenBlock","Phase3_0093.CylinderMask","Phase3_0093.DynamicSchur","Phase3_0093.NetworkPerturbation","Phase3_0093.PhaseCliffordBridge","Phase3_0093.TraceTransport","Phase3_0093.WaveClosedDifference","Phase3_0093.WaveMaskTransport","Phase3_0092.AdaptiveGreenSplit","Phase3_0092.GradientNecessity","Phase3_0092.HaarBasisBridge","Phase3_0092.HaarTailCarrier","Phase3_0092.ParallelError","Phase3_0092.WaveCore","Phase3_0092.WaveDifference","Phase3_0091.AmbientSimplification","Phase3_0091.CylinderComparison","Phase3_0091.GradientComparison","Phase3_0091.HurwitzBounds","Phase3_0091.PairCertification","Phase3_0091.SpectralCut","Phase3_0091.SpectralTrace","Phase3_0090.ErrorDecomposition","Phase3_0090.HurwitzComparison","Phase3_0089.AmbientSectorProjection","Phase3_0089.NamedEdgeMask","Phase3_0089.SectorProjectionEndpoint","Phase3_0088.GalerkinEstimate","Phase3_0088.NamedGalerkinDensity","Phase3_0088.SectorKernelDecomposition","Phase3_0087.CutFlowContinuation","Phase3_0087.FrontierBalance","Phase3_0087.FrontierFlow","Phase3_0087.GalerkinCutFlow","Phase3_0087.RadialFlowTail","Phase3_0086.NamedNormalSource","Phase3_0086.RealGalerkin","Phase3_0085.GalerkinWitness","Phase3_0085.GroundedNormalAction","Phase3_0084.FinitePotentialBridge","Phase3_0084.RootGroundedGreen","Phase3_0083.SectorSupport","Phase3_0083.SectorAnnihilator","Phase3_0083.SectorCutModulus","Phase3_0082.SectorFlowCharacterization","Phase3_0081.BestApproximation","Phase3_0081.ReminimizeCone","Phase3_0081.SectorScaling","Phase3_0081.SectorTraceKernel","Phase3_0080.SectorBestApproximation","Phase3_0079.SectorOverlap","Phase3_0078.RadialProjection","Phase3_0078.RadialVariational","Phase3_0077.AncestorAverage", "Phase3_0077.RadialCapacity", "Phase3_0076.AncestorFit","Phase3_0076.CrossArity","Phase3_0076.MarkingVector","Phase3_0076.RadialLimit","Phase3_0075.AncestorMarking","Phase3_0075.RadialCauchy","Phase3_0074.FixedMarking","Phase3_0074.RadialEnergyTransfer","Phase3_0074.DisjointMarkingFit","Phase3_0001.Dynamics", "Phase3_0001.Reduction", "Phase3_0001.FiniteObservation", "Phase3_0001.CompletionContracts", "Phase3_0001.MultiPair", "Phase3_0002.Defect", "Phase3_0002.Lie", "Phase3_0002.Arity", "Phase3_0002.Approximation", "Phase3_0002.Independence", "Phase3_0002.ArityChain", "Phase3_0003.NamedProjectionLimit", "Phase3_0003.LimitGeometry", "Phase3_0003.LimitContracts", "Phase3_0004.ChainGeometry", "Phase3_0004.ProfileScale", "Phase3_0006.ChainHilbert", "Phase3_0006.ProfileLimit", "Phase3_0006.ComplexLie", "Phase3_0006.NamedSeries", "Phase3_0007.OuterNorm", "Phase3_0007.ChainCoordinates", "Phase3_0007.SquareSeries", "Phase3_0007.PairedSeries", "Phase3_0008.LinearSeries", "Phase3_0008.PairedAlgebra", "Phase3_0008.PairSpace", "Phase3_0008.PairSpaceLaws", "Phase3_0009.ComplexModule", "Phase3_0009.ProperSubspace", "Phase3_0009.PairMasks", "Phase3_0009.ProjectionLimits", "Phase3_0009.PairDynamics", "Phase3_0009.ApproximationClosure", "Phase3_0010.LimitInSpan", "Phase3_0010.MaskGeometry", "Phase3_0010.CutParity", "Phase3_0010.DiagonalObstruction", "Phase3_0010.OrthogonalComponent", "Phase3_0010.PresentedClosure", "Phase3_0011.ResponseCoupling", "Phase3_0011.MatrixUnits", "Phase3_0011.ResponseComplexClosure", "Phase3_0011.ResponseExpressions", "Phase3_0011.GlobalMatrixUnits", "Phase3_0012.ComponentExtension", "Phase3_0012.Compression", "Phase3_0012.FrameResponse", "Phase3_0012.ResidualRank", "Phase3_0012.Commutant", "Phase3_0013.AdjacentPairing", "Phase3_0013.OrderedPair", "Phase3_0013.HistoryTransport", "Phase3_0013.SpectralOrientation", "Phase3_0013.QuaternionTransport", "Phase3_0014.MatchingExistence", "Phase3_0014.DirectedCoupling", "Phase3_0014.BandwidthSelection", "Phase3_0014.ResidualCouplings", "Phase3_0014.ResidualNorm", "Phase3_0014.QuaternionVolume", "Phase3_0014.PairExchange", "Phase3_0015.ControlLaws", "Phase3_0015.PrefixSelection", "Phase3_0015.DirectedNormalization", "Phase3_0015.FullCouplingObstruction", "Phase3_0015.QuadraticScore", "Phase3_0015.PairQuadraticScore", "Phase3_0015.QuaternionReadout", "Phase3_0015.ResidualExact", "Phase3_0016.DirectedRigidity", "Phase3_0016.TransferBounds", "Phase3_0016.TransferLoss", "Phase3_0016.CutSaturation", "Phase3_0016.ResponseWeightDiagonal", "Phase3_0016.QuaternionUniqueness", "Phase3_0016.LayerComparison", "Phase3_0017.JSaturation", "Phase3_0017.RationalApproximation", "Phase3_0017.SkewPivot", "Phase3_0017.OddRationalKernel", "Phase3_0017.LayerExpansion", "Phase3_0017.ConditionalOptimality", "Phase3_0017.MatrixEnergy", "Phase3_0018.NormalizedKernel", "Phase3_0018.Deflation", "Phase3_0018.ApproximateKernel", "Phase3_0018.OddBoundClosure", "Phase3_0019.TransferTail", "Phase3_0019.TransferCompletion", "Phase3_0019.LimitRigidity", "Phase3_0019.ParityObstruction", "Phase3_0020.DirectedContraction", "Phase3_0020.CofinalOptimality", "Phase3_0020.EnergyRigidity", "Phase3_0021.BirthSchedule", "Phase3_0021.SignedClassification", "Phase3_0022.SignActions", "Phase3_0022.SignCovariance", "Phase3_0022.SignedResponse", "Phase3_0024.UnitSign", "Phase3_0024.SignCompleteness", "Phase3_0025.SignGeometry", "Phase3_0026.PlaneConjugation", "Phase3_0026.QuaternionPath", "Phase3_0026.ConjugatedResponse", "Phase3_0027.FrameBridge", "Phase3_0027.PlaneControls", "Phase3_0027.SignedStages", "Phase3_0027.WindowScore", "Phase3_0028.FrameOperators", "Phase3_0028.StageTail", "Phase3_0028.CircleParameter", "Phase3_0028.ParametrizedStages", "Phase3_0028.PrefixScore", "Phase3_0029.ShiftedStreams", "Phase3_0029.ParallelEndpoint", "Phase3_0029.ShiftedRotation", "Phase3_0030.HostControls", "Phase3_0030.RealRotation", "Phase3_0030.RotationChord", "Phase3_0030.ParallelPath", "Phase3_0030.GradientRead", "Phase3_0031.CrossWitness", "Phase3_0031.PathRigidity", "Phase3_0031.DiscretePaths", "Phase3_0032.BitBisection", "Phase3_0032.UnitIntervalBits", "Phase3_0032.OptimalContinuity", "Phase3_0033.BallBits", "Phase3_0033.PrefixChart", "Phase3_0034.PrefixObservers", "Phase3_0034.SignedTopology", "Phase3_0034.OptimalBalls", "Phase3_0035.OperatorTopology", "Phase3_0035.EndEncoding", "Phase3_0035.LimitProbe", "Phase3_0036.HostControls", "Phase3_0036.OrbitGeometry", "Phase3_0036.OrbitWeights", "Phase3_0036.OrbitCarrier", "Phase3_0038.PrefixBridge", "Phase3_0038.CylinderLimit", "Phase3_0038.OrbitUltrametric", "Phase3_0039.UnitMetricBridge", "Phase3_0041.IntrinsicPhase", "Phase3_0041.ReductionDefect", "Phase3_0042.ComplexLine", "Phase3_0042.EnergySeparation", "Phase3_0043.PairTopology", "Phase3_0043.LineBestApproximation", "Phase3_0044.ProjectiveDistance", "Phase3_0045.ProjectiveOrientation", "Phase3_0046.ProjectiveContrast", "Phase3_0047.ResponseGeometryBridge", "Phase3_0048.EdgeCarrierBridge", "Phase3_0049.CarrierTail", "Phase3_0050.EdgeProfiles", "Phase3_0050.GeometricElimination", "Phase3_0051.LimitCoordinates", "Phase3_0051.RootProbes", "Phase3_0051.FiniteCarrier", "Phase3_0051.ProjectionRealization", "Phase3_0052.WeightedTail", "Phase3_0052.EdgeTail", "Phase3_0052.CarrierTransport", "Phase3_0053.FiniteDensity", "Phase3_0053.EdgeDomination", "Phase3_0053.FiniteProjection", "Phase3_0054.ComputedEdgeBudget", "Phase3_0054.NamedFiniteBudget", "Phase3_0054.GlobalProjection", "Phase3_0054.GlobalProjectorMap", "Phase3_0055.ProjectorBlocks", "Phase3_0055.CompressedReturn", "Phase3_0055.ShellCoupling", "Phase3_0056.AdjointReturn", "Phase3_0056.ShellCoefficients", "Phase3_0056.ShellSeries", "Phase3_0056.ShellLimit", "Phase3_0057.KappaMonotonicity", "Phase3_0058.DedupBudget", "Phase3_0058.PairShift", "Phase3_0058.AmbientShift", "Phase3_0058.LeftInverseObstruction", "Phase3_0059.ShiftDefect", "Phase3_0059.AmbientShiftLaws", "Phase3_0059.SplitPrecision", "Phase3_0060.DefectTransport", "Phase3_0060.OmegaDefectBridge", "Phase3_0061.ContrastDefect", "Phase3_0061.FiniteLineElement", "Phase3_0061.PairChartTransport", "Phase3_0061.SpectralMoments", "Phase3_0061.TightPrecision", "Phase3_0061.AmbientChartTransport", "Phase3_0062.ContrastTransportLimits", "Phase3_0062.LineHolonomy", "Phase3_0062.SpectralRemainder", "Phase3_0062.LineHolonomyWitness", "Phase3_0063.GeneratedTriangle", "Phase3_0063.OrientationAverage", "Phase3_0063.RootPinResponse", "Phase3_0064.GlobalPinResponse", "Phase3_0064.ImplicitComposition", "Phase3_0064.NamedPremiseReduction", "Phase3_0064.ShellDefectBridge", "Phase3_0064.ShiftHolonomy", "Phase3_0065.AdjacentDefect", "Phase3_0066.EmbeddedGram", "Phase3_0066.RelativeMoments", "Phase3_0067.CoupledAlgebra", "Phase3_0067.CoupledDepthLie", "Phase3_0067.CoupledElimination", "Phase3_0067.GreenPinDual", "Phase3_0068.GreenRelativeMoments", "Phase3_0068.NormalContextTransport", "Phase3_0068.OutgoingCoherence", "Phase3_0069.ImplicitOperatorObstruction", "Phase3_0069.NamedEdgeModulus", "Phase3_0069.RegularizedGreen", "Phase3_0069.SingleDepthShift", "Phase3_0070.NamedNormPrecision", "Phase3_0070.ShiftIncidence", "Phase3_0070.SingleShiftAdjoint", "Phase3_0070.SymmetricGreen", "Phase3_0071.FullOmegaWiring", "Phase3_0071.HarmonicScale", "Phase3_0071.NormalGalerkin", "Phase3_0071.RadialGreen", "Phase3_0071.ShiftMultiplicity", "Phase3_0072.BlaschkeCoordinates", "Phase3_0072.NestedGalerkin", "Phase3_0072.OmegaWiredComparison", "Phase3_0072.WiredGreenBridge", "Phase3_0073.TwoCenterNormalFit", "Phase3_0073.UnrestrictedVariation", "Phase3_0073.WiredOptimizer","Phase3_0153.CrossingResidual","Phase3_0137.CompletedBranching","Phase3_0183.GenesisDRPExactRealDrain","Phase3_0207.CylinderJumpForm","Phase3_0207.CylinderImplicitOrder","Phase3_0208.ConstructiveWindow","Phase3_0208.ExhaustionMetastability","Phase3_0209.PairLLPO","Phase3_0209.CalibratedPairLLPO","Phase3_0210.CompressedLeakage","Phase3_0210.CompressedLeakageDecisions","Phase3_0210.CompressedLeakageRecord","Phase3_0210.ArchLeastBound","Phase3_0210.ArchLeastClient","Phase3_0210.ZeroNumeratorAlphabet","Phase3_0117.FiniteResponseWordSpan","Phase3_0186.GenesisDRPNontrivialHomometry","Phase3_0211.A01FiniteGram","Phase3_0211.A01ActualR249","Phase3_0211.A01FiniteWitness","Phase3_0211.A01BinaryCalibration","Phase3_0212.C45Trail","Phase3_0212.C45Sweep","Phase3_0212.C45Parking","Phase3_0212.C45Level","Phase3_0212.C45FinitePacket","Phase3_0212.PaddingDefect","Phase3_0212.C68Transport","Phase3_0212.C68GreedyGeometry","Phase3_0212.C68Drain","Phase3_0212.C68Selector","Phase3_0212.C68Matcher","Phase3_0212.C68Optimal","Phase3_0212.CutRayEdges","Phase3_0212.CutRayDistance","Phase3_0212.ConstructiveCutEscape","Phase3_0212.SiblingCoupling","Phase3_0212.SiblingDarkGram","Phase3_0212.SiblingOrder","Phase3_0212.SiblingInteraction","Phase3_0212.SiblingBinary","Phase3_0212.GenesisDRPRealCountBridge","Phase3_0212.EnergyHistoryLag","Phase3_0212.CompletedBranchingRelations","Phase3_0212.PassiveLayerSupport","Phase3_0212.ComplementaryCounter","Phase3_0212.NativeAccessFactor","Phase3_0212.RayLocalityDescent","Phase3_0212.CL104TwoTick","Phase3_0212.CL104Outlet","Phase3_0212.HoldingShell","Phase3_0212.C109Feeder","Phase3_0212.C109Trace","Phase3_0212.C109Clock","Phase3_0212.C109Main","Phase3_0212.DtNPerturbation","Phase3_0212.CriticalShellMoment","Phase3_0212.TripodIsospectral","Phase3_0212.CR1aefTrace","Phase3_0212.PhaseInstrument","Phase3_0212.NativeRingCertificate","Phase3_0212.NativeCompositionCore","Phase3_0212.NativeActualCarrier","Phase3_0212.NativeSixPfaffian","Phase3_0212.NativeHadamardBridge","Phase3_0212.ThreeSevenNonsquare","Phase3_0212.NativeFourObstruction","Phase3_0212.NativeSixObstruction","Phase3_0212.NativeCompositionObstruction","Phase3_0212.CR19b74Algebra","Phase3_0212.CL41Native","Phase3_0212.CL57Native","Phase3_0212.CR19b74ConstantRead","Phase3_0212.CR19b74FiniteRankRoute","Phase3_0212.CR19b74CutQuotient","Phase3_0212.CR19b74LateralNonfinite","Phase3_0212.CR19b74OutletNonfinite","Phase3_0212.CR19b74SameArityTail","Phase3_0212.CR19b74TailBand","Phase3_0212.CR19b74WordParity","Phase3_0212.C102Split","Phase3_0212.C102Pad","Phase3_0212.C103Gram","Phase3_0212.C103Frame","Phase3_0212.C103Ledger","Phase3_0212.C105Scan","Phase3_0212.C105Budget","Phase3_0212.C105Deficit","Phase3_0212.C105Obstruction","Phase3_0212.C99Core","Phase3_0212.C99Carrier","Phase3_0213.CL100Powers","Phase3_0213.CL100Selection","Phase3_0212.CL106Phase","Phase3_0212.CL106Covariance","Phase3_0212.CL110Flux","Phase3_0212.CL110Dipole","Phase3_0212.CL110Variance","Phase3_0212.CL112Hull","Phase3_0212.CL112Channel","Phase3_0215.CL113Update","Phase3_0215.CL113Inverse","Phase3_0215.CL113Leverage","Phase3_0215.CL113Metric","Phase3_0215.CL113FullEdge","Phase3_0215.CL113Quartet","Phase3_0215.CL113Matrix","Phase3_0214.CL111Pulled","Phase3_0214.CL111Comparison","Phase3_0212.CL114Ritz","Phase3_0212.CL114Filter","Phase3_0212.CR7656Necessity","Phase3_0216.CRf579Sharp","Phase3_0212.CL101Spectral","Phase3_0212.CL95ActualSiblingList","Phase3_0212.CL30NativeFactorization","Phase3_0212.CL107Window","Phase3_0212.CL107Actual","Phase3_0212.CL108","Phase3_0217.CL215ProjectiveDynamics","Phase3_0217.CL215ScalarTrack","Phase3_0218.CL216CompletionDynamics","Phase3_0218.CL216OutputStability","Phase3_0219.CL217RegionalRigidity","Phase3_0219.CL217VisibleStride","Phase3_0219.CL217Grid","Phase3_0219.CL217ExactStride","Phase3_0219.CL217EqualEnergy","Phase3_0219.CL217ReadHistory","Phase3_0220.CL218StarOverlap","Phase3_0220.CL218CrossCoupling","Phase3_0220.CL218NativeStarCancellation","Phase3_0220.CL218StarCompression","Phase3_0220.CL218CrossingSpan","Phase3_0220.CL218CollectiveSpectrum","Phase3_0220.CL218NativeFirstPlane","Phase3_0220.CL218NativeStarReturn","Phase3_0220.CL218NativeCompoundFrame","Phase3_0220.CL218NativeCompoundClosure","Phase3_0220.CL218NativeCompoundCouplings","Phase3_0220.CL218NativeCompoundMatrix","Phase3_0220.CL218NativeCompoundCoordinates","Phase3_0220.CL218NativeCompoundDeterminant","Phase3_0220.CL218NativeCompoundGram","Phase3_0220.CL218NativeCompoundEndpoint","Phase3_0221.CL219StarStride","Phase3_0221.CL219StarResonance","Phase3_0221.CL219StarSampling","Phase3_0221.CL219AdmittedStarClassification","Phase3_0222.CL220RegionalLogic","Phase3_0222.CL220RegionalPredictionLimit","Phase3_0223.CL221StarPeriod","Phase3_0223.CL221JoinedStar","Phase3_0223.CL221ParentReturn","Phase3_0223.CL221RefinementChain","Phase3_0223.CL221SimplexAngle","Phase3_0223.CL221ResonantPhaseRead","Phase3_0224.CL222JoinedSupport","Phase3_0224.CL222StarSupport","Phase3_0224.CL222SharedTicks","Phase3_0224.CL222JointReadAccuracy","Phase3_0225.CL223MeanResponse","Phase3_0225.CL223MeanProjection","Phase3_0225.CL223JoinedMean","Phase3_0225.CL223JoinedSignSplit","Phase3_0226.CL224JoinedSchur","Phase3_0226.CL224JoinedSchurRate","Phase3_0227.CL225StarBound","Phase3_0227.CL225StarTail","Phase3_0227.CL225ParentClockMinimax","Phase3_0227.CL225CompoundTurn","Phase3_0228.CL226OutwardStar","Phase3_0228.CL226LateWords","Phase3_0228.CL226LateHistoryEnergy","Phase3_0229.CL227EdgeLift","Phase3_0229.CL227RetainedClock","Phase3_0229.CL227Interleave","Phase3_0229.CL227ReverseRead","Phase3_0229.CL227ChildReadObstruction","Phase3_0230.CL228ContrastMemory","Phase3_0230.CL228ContrastReturnBound","Phase3_0231.CL229RootLayer","Phase3_0231.CL229OtherRoot","Phase3_0231.CL229SignMask","Phase3_0231.CL229TurnBound","Phase3_0231.CL229OtherPower","Phase3_0231.CL229RowSignGap","Phase3_0232.CL230MaskLimit","Phase3_0232.CL230MaskDisagreementEnergy","Phase3_0233.CL231WordBound","Phase3_0233.CL231WordLimit","Phase3_0233.CL231WordParityEquivalence","Phase3_0234.CL232Revisit","Phase3_0234.CL232Frontier","Phase3_0234.CL232ReturnedHistory","Phase3_0234.CL232RecurrentVisitBudget","Phase3_0235.CL233PairLimits","Phase3_0235.CL233PowerReverse","Phase3_0235.CL233PowerLimit","Phase3_0235.CL233PowerRowLocalization","Phase3_0236.CL234Switch","Phase3_0236.CL234DoubleDark","Phase3_0236.CL234Alternate","Phase3_0236.CL234SwitchFutureEquivalence","Phase3_0237.CL235ConflictCost","Phase3_0237.CL235ConflictToleranceStability","Phase3_0238.CL236SharedConflict","Phase3_0238.CL236SharedToleranceBudget","Phase3_0239.CL237StrictChoice","Phase3_0239.CL237EqualConflict","Phase3_0239.CL237ConflictDynamics","Phase3_0239.CL237ProspectiveConflict","Phase3_0243.CL140NativeMemoryCost","Phase3_0243.CL140AttainCost","Phase3_0243.CL140SharpCost","Phase3_0243.CL140PriceTest","Phase3_0244.CL205HLorentzClock","Phase3_0244.CL205GO6Core","Phase3_0244.CL205GFiniteResponse","Phase3_0244.CL205GArmAlgebra","Phase3_0244.CL205GCount","Phase3_0244.CL205GGenerator","Phase3_0244.CL205GGround","Phase3_0244.CL205EscapeCharacter","Phase3_0244.CL205GStateSelection","Phase3_0244.CL205GVacuumExtension","Phase3_0244.CL205GGlobalClock","Phase3_0244.CL205HArmBoost","Phase3_0244.CL205ArmRotation","Phase3_0245.CL214EventOrder","Phase3_0245.CL214NativeCuts","Phase3_0245.CL214NativeFrequency","Phase3_0245.CL214NativeRanks","Phase3_0245.CL214NativeRankLink","Phase3_0245.CL214WriterRecurrence","Phase3_0246.CR66c3a130DynamicsCore","Phase3_0246.CR66c3a130HistoryDynamics","Phase3_0246.CR66c3a130Precision","Phase3_0246.CR66c3a130HSpinClock","Phase3_0246.CR66c3a130GeometryBridge","Phase3_0246.CR66c3a130ConeTime","Phase3_0246.CR66c3a130SpatialModes","Phase3_0246.CR66c3a130ArmCausality","Phase3_0246.CR66c3a130BinaryMode","Phase3_0246.CR66c3a130Relay","Phase3_0246.CR66c3a130TransferPolynomial","Phase3_0246.CR66c3a130TwoReads","Phase3_0246.CR66c3a130WaveBridge","Phase3_0247.CR56640a52PacketAge","Phase3_0247.CR56640a52JointWriter","Phase3_0247.CR56640a52MemoryDuration","Phase3_0247.CR56640a52MemoryTrain","Phase3_0247.CR56640a52MemoryOrigin","Phase3_0248.CR3ae22482AutonomousWrites","Phase3_0248.CR3ae22482LocalVeto","Phase3_0248.CR3ae22482TrainLedger","Phase3_0248.CR3ae22482RecordedRanks","Phase3_0248.CR3ae22482WriteRectangle","Phase3_0249.CR89f8fc4fChargeTurn","Phase3_0249.CR89f8fc4fContrastBank","Phase3_0249.CR89f8fc4fFeedback","Phase3_0249.CR89f8fc4fFeedbackGeometry","Phase3_0249.CR89f8fc4fFeedbackRun","Phase3_0249.CR89f8fc4fFeedbackHold","Phase3_0250.CL160ArmVacuum","Phase3_0250.CL160TransportVacuum","Phase3_0250.CL160NativeSamplingMoment","Phase3_0250.CL160NativeO6SeamResponse","Phase3_0250.CL160NativeO6Concurrent","Phase3_0250.CL160NativeClosedReturn","Phase3_0250.CL160NativeRetentionFeedback","Phase3_0250.CL160NativePersistentRecordFeedback","Phase3_0250.CL160NativeSourceRecordBirth","Phase3_0250.CL160QuietControl","Phase3_0250.CL160ReturnForm","Phase3_0250.CL160NativeOutletLimit","Phase3_0250.CL160ReturnDecay","Phase3_0250.CL160TwoStepFloor","Phase3_0250.CL160ReturnBoundary","Phase3_0250.CL160SameRecord","Phase3_0250.CL160RecordDecision","Phase3_0251.CR270e0dabMaxwellChannel","Phase3_0251.CR270e0dabGGain","Phase3_0251.CR270e0dabChannelIdentification","Phase3_0251.CR270e0dabChannelDuality","Phase3_0251.CR270e0dabChannelFlux","Phase3_0251.CR270e0dabChannelFlight","Phase3_0251.CR270e0dabPairedRadiation","Phase3_0251.CR270e0dabNullScreen","Phase3_0251.CR270e0dabMobileFrame","Phase3_0251.CR270e0dabHaarScreen","Phase3_0251.CR270e0dabContactRank","Phase3_0251.CR270e0dabHaarFlight","Phase3_0251.CR270e0dabSwitchArea","Phase3_0251.CR270e0dabPacketScreen","Phase3_0252.CRbb48f6c0EndpointTransport","Phase3_0252.CRbb48f6c0LoopCharacters","Phase3_0252.CRbb48f6c0ContactCharacters","Phase3_0252.CRbb48f6c0EmissionBalance","Phase3_0252.CRbb48f6c0FeedbackLaw","Phase3_0252.CRbb48f6c0WeightedPair","Phase3_0252.CRbb48f6c0DirectionWalk","Phase3_0252.CRbb48f6c0PairSpectrum","Phase3_0252.CRbb48f6c0FullSpectrum","Phase3_0252.CRbb48f6c0IntrinsicOrder","Phase3_0252.CRbb48f6c0ScreenSpin","Phase3_0252.CRbb48f6c0LoopScreenBridge","Phase3_0252.CRbb48f6c0MarkArity","Phase3_0252.CRbb48f6c0MaterialTest","Phase3_0252.CRbb48f6c0OrbitRigidity","Phase3_0253.CR5901637bAncestorSynthesis","Phase3_0253.CR5901637bMemoryGeometry","Phase3_0253.CR5901637bProbeRigidity","Phase3_0253.CR5901637bAncestorLink","Phase3_0253.CR5901637bMemoryLaw","Phase3_0253.CR5901637bBankPath","Phase3_0253.CR5901637bMemoryHistory","Phase3_0253.CR5901637bStrongProduct","Phase3_0253.CR5901637bResidualGram","Phase3_0253.CR5901637bMemoryEvidence","Phase3_0253.CR5901637bObservableGram","Phase3_0253.CR5901637bWindowExact","Phase3_0253.CR5901637bMemoryIdentification","Phase3_0253.CR5901637bMemorySpectrum","Phase3_0253.CR5901637bPortWitness","Phase3_0253.CR5901637bMemoryWitness","Phase3_0254.CR53d36368BankEigen","Phase3_0254.CR53d36368MovingSupport","Phase3_0254.CR53d36368ContactSupport","Phase3_0254.CR53d36368OrbitPoisson","Phase3_0254.CR53d36368TimeDensity","Phase3_0254.CR53d36368OrbitShift","Phase3_0254.CR53d36368SingleOrbit","Phase3_0254.CR53d36368PhasePackets","Phase3_0254.CR53d36368PortHolonomy","Phase3_0254.CR53d36368MovingFrame","Phase3_0254.CR53d36368HelicityTest","Phase3_0254.CR53d36368MovingLinks","Phase3_0254.CR53d36368ScalarMirror","Phase3_0255.CR20b40093BlindPrefix","Phase3_0255.CR20b40093BlindCircular","Phase3_0255.CR20b40093LoopDelay","Phase3_0255.CR20b40093ConeDelay","Phase3_0255.CR20b40093GramThree","Phase3_0255.CR20b40093MarkGap","Phase3_0255.CR20b40093UniformGap","Phase3_0255.CR20b40093MarkSpan","Phase3_0255.CR20b40093MarkDynamics","Phase3_0255.CR20b40093MixedAnchors","Phase3_0255.CR20b40093PrefixRadius","Phase3_0255.CR20b40093RealAnalyzer","Phase3_0256.CR91d2748cRayTurn","Phase3_0256.CR91d2748cFiniteTurns","Phase3_0256.CR91d2748cStrongTurns","Phase3_0256.CR91d2748cRayConvergence","Phase3_0256.CR91d2748cOutsideBank","Phase3_0256.CR91d2748cBankDefect","Phase3_0256.CR91d2748cMarkCoupling","Phase3_0256.CR91d2748cNormBarrier","Phase3_0256.CR91d2748cCoherentTurns","Phase3_0256.CR91d2748cMirrorScale","Phase3_0256.CR91d2748cMirrorEstimate","Phase3_0256.CR91d2748cMirrorWord","Phase3_0256.CR91d2748cTurnMirrors","Phase3_0256.CR91d2748cIsometricTurns","Phase3_0256.CR91d2748cTurnPackets","Phase3_0256.CR91d2748cPortSpan","Phase3_0256.CR91d2748cResponseTurns","Phase3_0256.CR91d2748cTurnDomain","Phase3_0256.CR91d2748cQuarterTest","Phase3_0256.CR91d2748cCircularDomain","Phase3_0256.CR91d2748cOverlapRigidity","Phase3_0256.CR91d2748cInvariantPlanes","Phase3_0256.CR91d2748cSkewBarrier","Phase3_0257.CL238SchurConflict","Phase3_0257.CL238SchurSchedule","Phase3_0258.CL239GlobalConflict","Phase3_0258.CL239SharedRowDiscrepancy","Phase3_0259.CL240FiniteEscape","Phase3_0259.CL240EscapingAgreement","Phase3_0259.CL240EscapingUnitTolerance","Phase3_0260.CL241MixedRadialGram","Phase3_0260.CL241MixedChildProjection","Phase3_0260.CL241ParentRootReduction","Phase3_0260.CL241RootBlockFlowSpan","Phase3_0260.CL241AdjacentBalancedSpan","Phase3_0260.CL241AdjacentOrbitPlane","Phase3_0260.CL241AdjacentPreparedState","Phase3_0260.CL241AdjacentConeSupport","Phase3_0260.CL241AdjacentChildPreparation","Phase3_0260.CL241AdjacentGainClassification","Phase3_0260.CL241AdjacentNarrowSplit","Phase3_0260.CL241AdjacentOrbitCoordinates","Phase3_0260.CL241AdjacentOrbitRow","Phase3_0260.CL241AdjacentOrbitEqualization","Phase3_0260.CL241AdjacentOrbitReturns","Phase3_0260.CL241AdjacentOrbitAffineEqualization","Phase3_0260.CL241AdjacentOrbitGenericWeights","Phase3_0260.CL241AdjacentOrbitGenericSplit","Phase3_0260.CL241AdjacentOrbitGenericPrepared","Phase3_0260.CL241AdjacentThreeSixWitness","Phase3_0260.CL241AdjacentOrbitRational","Phase3_0260.CL241AdjacentOrbitReadout","Phase3_0260.CL241AdjacentOrbitSeparation","Phase3_0260.CL241EdgeTransfer","Phase3_0260.CL241SelectedEdgeReturn","Phase3_0261.CL288NativeBinaryPhaseCounter","Phase3_0261.CL288NativeSiblingBeat","Phase3_0261.CL288NativeBeatDenominator","Phase3_0261.CL288NativeEventWindow","Phase3_0261.CL288FirstEventTreeN","Phase3_0261.CL288JointStep","Phase3_0261.CL288TerminalTail","Phase3_0261.CL288OmegaTerminalDecision"]
++globs = ["Phase3_0205.FoilO6CutoffPhase","Phase3_0205.FoilO6EnergyPhaseBlindness","Phase3_0206.FoilO6RewindBudget","Phase3_0206.GenesisDRPResidualCoupling","Phase3_0204.FoilO6BilateralEnergyObstruction","Phase3_0204.FoilO6EnergyGaps","Phase3_0204.FoilO6EnergyTransportBoundary","Phase3_0204.FoilO6MirroredEnergy","Phase3_0204.FoilSkyLogicalCalibration","Phase3_0203.FoilAffineChartDeterminant","Phase3_0203.FoilAxisEnergyExclusion","Phase3_0203.FoilLayeredEnergy","Phase3_0203.FoilO6QuadratureUncertainty","Phase3_0203.FoilResponseSky","Phase3_0203.FoilSiblingChartEnergy","Phase3_0203.FoilThermalTurn","Phase3_0202.FoilMultiChannelChart","Phase3_0202.FoilMultiChannelCycle","Phase3_0202.FoilMultiChannelList","Phase3_0202.FoilMultiChannelSpectrum","Phase3_0201.FoilFeederCrossingRank","Phase3_0201.FoilO4GlobalClock","Phase3_0201.FoilO6AveragedWindow","Phase3_0201.FoilO6LateralLadder","Phase3_0201.FoilO6LieContraction","Phase3_0201.FoilO6TaperedWindow","Phase3_0201.FoilO6WeightedWindow","Phase3_0201.FoilO6WindowReadout","Phase3_0201.FoilPrimitiveFeederBoundary","Phase3_0201.FoilProtectedFeeder","Phase3_0201.FoilProtectedOverlap","Phase3_0201.FoilR249Crossing","Phase3_0201.FoilR249CrossingRange","Phase3_0201.FoilR249FixedPathWords","Phase3_0201.FoilR249RotationPowers","Phase3_0201.FoilR249SiblingRotations","Phase3_0200.FoilCutBackAction","Phase3_0200.FoilDecisionTransfer","Phase3_0200.FoilEnergyNative","Phase3_0200.FoilGreenClockBoundary","Phase3_0200.FoilNativeFlow","Phase3_0200.FoilRegionalNative","Phase3_0199.GenesisFoilAdjacentTransport","Phase3_0199.GenesisFoilExactComparison","Phase3_0199.GenesisFoilFutureQuotient","Phase3_0198.GenesisDRPPhaseMeasure","Phase3_0198.GenesisDRPPhaseReadBoundary","Phase3_0198.GenesisDRPRecordLogic","Phase3_0198.GenesisDRPXorBoundary","Phase3_0198.GenesisFoilAutonomy","Phase3_0175.GenesisExteriorOutlet","Phase3_0175.GenesisPolarKernel","Phase3_0176.GenesisOutletIteration","Phase3_0176.GenesisPersistentPhaseAccess","Phase3_0176.GenesisPersistentPhaseReadout","Phase3_0176.GenesisPhaseStationarity","Phase3_0176.GenesisResponseRankFrontier","Phase3_0177.GenesisOutletBlock","Phase3_0177.GenesisOutletInformationRank","Phase3_0177.GenesisOutletReturnFree","Phase3_0177.GenesisPhaseRouting","Phase3_0178.GenesisCellObservability","Phase3_0178.GenesisMixedRecord","Phase3_0178.GenesisOutletHistoryRank","Phase3_0178.GenesisRecordAperture","Phase3_0179.GenesisObservationFactor","Phase3_0179.GenesisPrimitivePhaseProbe","Phase3_0179.GenesisRegionalSeparation","Phase3_0180.GenesisAtlasReturnSpectrum","Phase3_0180.GenesisPrimitivePhasePartnerReadout","Phase3_0180.GenesisRegionPreservingPhase","Phase3_0180.GenesisResponseComplementAtlas","Phase3_0181.GenesisAlgebraicDarkProjector","Phase3_0181.GenesisComplementBudget","Phase3_0181.GenesisComplementReconstruction","Phase3_0182.GenesisCofinalComplements","Phase3_0182.GenesisPrimitiveEndpointCapacity","Phase3_0182.GenesisPrimitiveHistoryCapacity","Phase3_0182.GenesisR249DarkReflection","Phase3_0183.GenesisDRPCountBridge","Phase3_0183.GenesisDRPRecordBridge","Phase3_0183.GenesisDRPSerialCounter","Phase3_0183.GenesisDRPStationaryPort","Phase3_0183.GenesisDRPTwoChannel","Phase3_0183.GenesisRationalQuotientStability","Phase3_0184.GenesisDRPBatchCount","Phase3_0184.GenesisDRPProtectedBridge","Phase3_0184.GenesisDRPProtectedTrain","Phase3_0184.GenesisDRPSharpPackets","Phase3_0184.GenesisDRPStationaryMoments","Phase3_0185.GenesisDRPCollectiveDelay","Phase3_0185.GenesisDRPDarkReserve","Phase3_0185.GenesisDRPDelayDilation","Phase3_0185.GenesisDRPIntrinsicLists","Phase3_0185.GenesisDRPLoadOptimality","Phase3_0185.GenesisDRPMatchedLoading","Phase3_0185.GenesisDRPMetastability","Phase3_0185.GenesisDRPPhasePreparation","Phase3_0185.GenesisDRPPhaseRelease","Phase3_0185.GenesisDRPReadyCapacity","Phase3_0185.GenesisDRPReservoirObstruction","Phase3_0185.GenesisDRPReservoirPhase","Phase3_0186.GenesisDRPAccessCondition","Phase3_0186.GenesisDRPBankNoDrain","Phase3_0186.GenesisDRPCorrelatedFeed","Phase3_0186.GenesisDRPFivePulse","Phase3_0186.GenesisDRPFixedLag","Phase3_0186.GenesisDRPFixedReference","Phase3_0186.GenesisDRPFixedWindow","Phase3_0186.GenesisDRPHomometric","Phase3_0186.GenesisDRPNightSupport","Phase3_0186.GenesisDRPOrthogonalSource","Phase3_0186.GenesisDRPPrimitiveRecurrence","Phase3_0186.GenesisDRPPrimitiveSide","Phase3_0186.GenesisDRPProtectedBurst","Phase3_0186.GenesisDRPReserveTrace","Phase3_0186.GenesisDRPStationaryContrast","Phase3_0186.GenesisDRPTraceInversion","Phase3_0187.GenesisDRPBeforeRead","Phase3_0187.GenesisDRPPortInverse","Phase3_0187.GenesisDRPSourceCalibration","Phase3_0187.GenesisDRPStepLemmas","Phase3_0188.GenesisDRPRegionalReadBoundary","Phase3_0188.GenesisDRPSiblingBoxes","Phase3_0188.GenesisDRPSiblingRecord","Phase3_0189.GenesisDRPExclusiveRecord","Phase3_0189.GenesisDRPRateIdentifiability","Phase3_0189.GenesisDRPRateRigidity","Phase3_0189.GenesisDRPStationaryLabelComparison","Phase3_0189.GenesisFoilSelection","Phase3_0190.GenesisFoilAngleCayley","Phase3_0190.GenesisFoilResidualRace","Phase3_0190.GenesisFoilSelectionNoGo","Phase3_0190.GenesisFoilSpectralSelection","Phase3_0191.GenesisFoilAffineSegment","Phase3_0191.GenesisFoilCellMixing","Phase3_0191.GenesisFoilRaceBudget","Phase3_0191.GenesisFoilRotationMoments","Phase3_0192.GenesisFoilExteriorBudget","Phase3_0193.GenesisDRPRecordPullback","Phase3_0193.GenesisFoilPulledFeedback","Phase3_0194.GenesisFoilOutgoingOrientation","Phase3_0195.GenesisFoilProductBoundary","Phase3_0195.GenesisFoilProjectiveBoundary","Phase3_0196.GenesisDRPExclusiveDistance","Phase3_0196.GenesisDRPFourSourceSharp","Phase3_0196.GenesisDRPPolynomialBudget","Phase3_0196.GenesisDRPProductVisible","Phase3_0196.GenesisDRPWordBank","Phase3_0196.GenesisDRPWordDistance","Phase3_0197.G768NonvacuityWitnesses","Phase3_0197.GenesisDRPAffineResponse","Phase3_0197.GenesisFoilLogicalBoundary","Phase3_0197.HaarLimitNamedSup","Phase3_0197.R221SignedSplitP55Plane","Phase3_0197.R55PB01DepthNoDigits","Phase3_0197.R55PB04CylinderEntourages","Phase3_0197.R55PB11DistanceToResponse","Phase3_0197.R71C_OneEdgeReuse","Phase3_0174.GenesisDtNOrientation","Phase3_0174.GenesisHaarExteriorReturn","Phase3_0174.GenesisHaarNonRelaxation","Phase3_0174.GenesisLocalComplexCut","Phase3_0174.GenesisOrientedAdjacency","Phase3_0174.GenesisPairedLateralEntry","Phase3_0174.GenesisParallelCommutation","Phase3_0173.GenesisComplexCutObstruction","Phase3_0173.GenesisLateralCaptureLaws","Phase3_0173.GenesisParallelChannels","Phase3_0171.GenesisJointDelayedInlet","Phase3_0171.GenesisJointGateLaws","Phase3_0171.GenesisLocalInlet","Phase3_0171.GenesisPointerRetention","Phase3_0172.GenesisBilateralBuffer","Phase3_0172.GenesisFixedReadout","Phase3_0172.GenesisGeometricLabel","Phase3_0172.GenesisJointAperture","Phase3_0172.GenesisLateralCapture","Phase3_0172.GenesisLateralCycle","Phase3_0172.GenesisLateralNamed","Phase3_0172.GenesisLateralNormObstruction","Phase3_0172.GenesisLateralTailModulus","Phase3_0172.GenesisLateralWindow","Phase3_0170.GenesisJointComposition","Phase3_0170.GenesisReadyEnergy","Phase3_0169.GenesisBinarySymmetry","Phase3_0169.GenesisDetectorBudget","Phase3_0169.GenesisExteriorSelfEnergy","Phase3_0169.GenesisFlagEdgeWitness","Phase3_0169.GenesisPhaseDiscrimination","Phase3_0168.GenesisRegionalPhaseFilter","Phase3_0168.GenesisSelfEnergyCertificate","Phase3_0167.GenesisFeedbackWedge","Phase3_0167.GenesisRegionalFeedback","Phase3_0166.GenesisCutBudget","Phase3_0166.GenesisSpectralReadout","Phase3_0165.GenesisCrossTransverse","Phase3_0165.GenesisFlagArityTail","Phase3_0164.GenesisCrossBargmann","Phase3_0164.GenesisCrossCutCoupling","Phase3_0164.GenesisFlagCoupling","Phase3_0164.GenesisProfileWedge","Phase3_0163.ComplementInteraction","Phase3_0163.GenesisComplementEnergy","Phase3_0163.GenesisMassBoostCriterion","Phase3_0163.GenesisMassTransport","Phase3_0163.GenesisResponseGapSelection","Phase3_0163.GenesisResponseTransportGap","Phase3_0163.GenesisSignedLaws","Phase3_0163.GenesisStoredSuperselection","Phase3_0162.GenesisStoredContrastBound","Phase3_0162.GenesisStoredPhaseDisturbance","Phase3_0162.GenesisStoredPhaseHorizon","Phase3_0162.GenesisStoredPhaseRegion","Phase3_0162.GenesisStoredShallowAccess","Phase3_0161.GenesisRightPrecursorSector","Phase3_0161.GenesisStoredPhaseGeometry","Phase3_0161.GenesisStoredPhaseMouth","Phase3_0161.GenesisStoredPhaseWitness","Phase3_0160.GenesisCorrectionCertificate","Phase3_0160.GenesisCorrectionProjection","Phase3_0160.GenesisDelayedVisibility","Phase3_0160.GenesisRecordFeedback","Phase3_0160.GenesisRegionalReduction","Phase3_0159.GenesisEntryObstruction","Phase3_0159.GenesisFiniteDetectorEffects","Phase3_0159.GenesisFirstDetectorEffects","Phase3_0159.GenesisSilentCorrection","Phase3_0158.GenesisCutCertificate","Phase3_0158.GenesisEscapeGram","Phase3_0158.GenesisEscapeSilence","Phase3_0158.GenesisResponseGramBridge","Phase3_0158.SharedRecordBankCertificate","Phase3_0158.SharedRecordBankDark","Phase3_0158.SharedRecordBankScalarQ","Phase3_0158.SharedRecordBankShadow","Phase3_0158.SharedRecordEscapeGeometry","Phase3_0158.SharedRecordFirstJointGram","Phase3_0158.SharedRecordJointCut","Phase3_0154.ExteriorActBase","Phase3_0154.ExteriorActChildL","Phase3_0154.ExteriorActChildR","Phase3_0154.ExteriorActOuterL","Phase3_0154.ExteriorActOuterR","Phase3_0154.ExteriorBinaryRelay","Phase3_0154.ExteriorClear","Phase3_0154.ExteriorComputablePhases","Phase3_0154.ExteriorCoordinates","Phase3_0154.ExteriorCrossProfile","Phase3_0154.ExteriorCrossTransfer","Phase3_0154.ExteriorCutBank","Phase3_0154.ExteriorEdgeDecoding","Phase3_0154.ExteriorEndToEnd","Phase3_0154.ExteriorFixedDescent","Phase3_0154.ExteriorFixedRight","Phase3_0154.ExteriorFixedScale","Phase3_0154.ExteriorFixedSibling","Phase3_0154.ExteriorJoin","Phase3_0154.ExteriorLetters","Phase3_0154.ExteriorLocalPrefixRead","Phase3_0154.ExteriorMixedEdge","Phase3_0154.ExteriorMixedProjection","Phase3_0154.ExteriorPacketCompiler","Phase3_0154.ExteriorPacketEntry","Phase3_0154.ExteriorPacketExample","Phase3_0154.ExteriorPackets","Phase3_0154.ExteriorParallelPrefix","Phase3_0154.ExteriorParallelStations","Phase3_0154.ExteriorParkGeometry","Phase3_0154.ExteriorPhaseCorrection","Phase3_0154.ExteriorPrivateMarker","Phase3_0154.ExteriorRelay","Phase3_0154.ExteriorRoutingPlan","Phase3_0154.ExteriorSeamedRelay","Phase3_0154.ExteriorShorterPackets","Phase3_0154.ExteriorSpectators","Phase3_0154.ExteriorTrace","Phase3_0154.ExteriorTwoLetterEntry","Phase3_0154.ExteriorWordBridge","Phase3_0154.FirstRecordLocal","Phase3_0154.FirstRecordNumeric","Phase3_0154.FirstRecordOnset","Phase3_0154.FirstRecordStations","Phase3_0154.NonlocalPencil","Phase3_0154.SharedRecordAutonomous","Phase3_0154.SharedRecordAutonomousDual","Phase3_0154.SharedRecordAutonomousDualInlet","Phase3_0154.SharedRecordAutonomousTail","Phase3_0154.SharedRecordCapture","Phase3_0154.SharedRecordCore","Phase3_0154.SharedRecordCutVisibility","Phase3_0154.SharedRecordDarkCapacity","Phase3_0154.SharedRecordDarkRows","Phase3_0154.SharedRecordDelayedInlet","Phase3_0154.SharedRecordDetector","Phase3_0154.SharedRecordDualCapture","Phase3_0154.SharedRecordDualReadout","Phase3_0154.SharedRecordExact","Phase3_0154.SharedRecordFiniteHistory","Phase3_0154.SharedRecordPreparation","Phase3_0154.SharedRecordProtection","Phase3_0154.SharedRecordSideOrbit","Phase3_0154.SharedRecordStoredLabels","Phase3_0154.SharedRecordTwoPorts","Phase3_0153.DirectedCrossingEnergy","Phase3_0153.DirectedWordSupport","Phase3_0153.HaarEdgeControl","Phase3_0152.DirectionalAutonomy","Phase3_0152.PrimitiveSeedTotality","Phase3_0152.PrimitiveWordEval","Phase3_0152.PrimitiveWordSupport","Phase3_0152.StrongPrimitiveSeed","Phase3_0151.CrossedDyads","Phase3_0151.CrossedMeet","Phase3_0151.ReducedAutonomy","Phase3_0151.SideChildCompletion","Phase3_0151.SideChildHidden","Phase3_0150.ArityPersistence","Phase3_0150.ComplementMatrixUnits","Phase3_0150.JointResponseFiniteRanks","Phase3_0150.JointResponseInfiniteDefect","Phase3_0150.JointResponseMatrixBank","Phase3_0149.AdjointComplementResponse","Phase3_0149.AdjointHaarPackets","Phase3_0149.AdjointLayerOscillation","Phase3_0149.AdjointPrimitiveBoundary","Phase3_0149.AdjointWordPair","Phase3_0149.BinaryTernaryMixedReadout","Phase3_0149.ComplementForkDynamics","Phase3_0149.ComplementMixedEdge","Phase3_0149.ComplementPhaseRecovery","Phase3_0149.ComplementReflectionWords","Phase3_0149.ComplementWordGenesis","Phase3_0149.ComplementWordResponse","Phase3_0149.CoreSign","Phase3_0149.StructuralDirection","Phase3_0148.CellCovariance","Phase3_0148.CoreNetworkLaws","Phase3_0148.DirectedAperture","Phase3_0148.GenesisEdgePreparation","Phase3_0148.GenesisResponseOrder","Phase3_0148.IntrinsicActualAdapter","Phase3_0148.IntrinsicAuxCompletion","Phase3_0148.IntrinsicAuxHistory","Phase3_0148.IntrinsicHistoryBridge","Phase3_0148.IntrinsicLaneRead","Phase3_0148.ResponseComplementNet","Phase3_0148.ResponseCoreResolution","Phase3_0148.TimeSymmetricObstruction","Phase3_0147.ActualWander","Phase3_0147.LaneGeometry","Phase3_0147.PreparationRule","Phase3_0147.SideSeed","Phase3_0146.ActualSparseInlet","Phase3_0146.AuxiliaryLabels","Phase3_0146.OutputRecord","Phase3_0146.ProvenanceMoments","Phase3_0145.ChannelStep","Phase3_0145.ConverterWord","Phase3_0145.GlobalOutput","Phase3_0145.HoldingApply","Phase3_0145.PacketPassage","Phase3_0145.PrimitiveFront","Phase3_0145.RecordApply","Phase3_0145.TranslatedPackets","Phase3_0144.FrontOperators","Phase3_0144.FrontPackets","Phase3_0144.OutputTransport","Phase3_0143.ConcreteOutput","Phase3_0143.ProtectedRecord","Phase3_0143.TwoStepLabels","Phase3_0142.CorrectedOutput","Phase3_0142.FrontShadow","Phase3_0141.HoldingInvariance","Phase3_0140.GlobalHolding","Phase3_0139.CaptureControl","Phase3_0139.DiagonalReadout","Phase3_0139.HoldingRotation","Phase3_0139.PlaneSaturation","Phase3_0138.SpectralTransfer","Phase3_0137.BranchingResolution","Phase3_0137.TwoNonSquare","Phase3_0137.ZornQuaternion","Phase3_0136.BranchingAdjoint","Phase3_0136.BranchingWord","Phase3_0135.BranchingBalance","Phase3_0135.BranchingDegree","Phase3_0135.BranchingNormalForm","Phase3_0135.EdgeBranching","Phase3_0134.BackwardExit","Phase3_0134.RegionalDynamics","Phase3_0134.RegionalGNS","Phase3_0134.RootShell","Phase3_0134.SpineTwist","Phase3_0133.BoxWrite","Phase3_0133.CaptureKernel","Phase3_0133.CarrierBank","Phase3_0133.DarkWords","Phase3_0133.DirectedCapture","Phase3_0133.SideBaseDisjoint","Phase3_0133.ThresholdReach","Phase3_0133.TwoBox","Phase3_0132.ForwardBoundary","Phase3_0132.ResolutionStep","Phase3_0132.ResolutionSum","Phase3_0131.DetectorWindow","Phase3_0131.ResolutionEnergy","Phase3_0131.WindowEnergy","Phase3_0130.ArityCofinality","Phase3_0130.DiagonalWindow","Phase3_0130.EssentialSign","Phase3_0130.MonotoneDiagonal","Phase3_0130.WindowTransport","Phase3_0129.DarkWindowError","Phase3_0129.SpineCofinality","Phase3_0128.SpineExhaustion","Phase3_0127.TransportedIncrement","Phase3_0125.MarkedChart","Phase3_0125.QuaternionFixture","Phase3_0125.ResponseSpin","Phase3_0126.MarkedAlgebras","Phase3_0126.SpinAction","Phase3_0126.SpinChartTransport","Phase3_0126.SpinFaithfulness","Phase3_0126.SpinHamilton","Phase3_0126.SpinWanderBridge","Phase3_0126.WanderingIncrement","Phase3_0126.WanderingWindowBound","Phase3_0124.DarkAccess","Phase3_0124.JointRead","Phase3_0124.RecordMonotonicity","Phase3_0124.RecordObstruction","Phase3_0124.SideProjectionLaws","Phase3_0124.SplitPulse","Phase3_0123.ResponseGeometry", "Phase3_0123.ScheduleControls", "Phase3_0123.SideExhaustion", "Phase3_0123.SideLimitOperator", "Phase3_0123.WaveLift", "Phase3_0122.SideLayerModulus", "Phase3_0122.WaveReadout", "Phase3_0121.LayerLimits", "Phase3_0121.LayerWave", "Phase3_0120.AggregateAngle","Phase3_0120.BranchAccess","Phase3_0120.ParallelLayers","Phase3_0119.CovariantUnique","Phase3_0119.EdgeTransport","Phase3_0119.SelectionGeometry","Phase3_0119.SelectionTransport","Phase3_0118.RegionalAccess","Phase3_0118.RegionalAutonomy","Phase3_0117.PlaneConnectivity","Phase3_0117.WordBudget","Phase3_0116.AngleBridge","Phase3_0116.PrimitiveWordGroup","Phase3_0116.ResidualEscape","Phase3_0116.EscapeBank","Phase3_0115.PrimitiveObservation","Phase3_0115.RegionalCoherence","Phase3_0115.FutureObservation","Phase3_0115.ResidualCoherence","Phase3_0115.CoherenceTransfer","Phase3_0114.AngleMultiplicity","Phase3_0114.AxisBridge","Phase3_0114.StateReduction","Phase3_0113.FixedArityWords","Phase3_0113.RankReadout","Phase3_0112.AnchorExistence","Phase3_0112.ExteriorConnectivity","Phase3_0112.GeneratedWord","Phase3_0112.ResidualCells","Phase3_0112.ResidualProjectors","Phase3_0111.AlignedResidual","Phase3_0111.DotCoherent","Phase3_0111.DotExterior","Phase3_0111.DotLateralThree","Phase3_0111.ExteriorMinimum","Phase3_0111.InvariantReadout","Phase3_0111.RankTransport","Phase3_0110.BlockContraction","Phase3_0110.PastTrace","Phase3_0110.ResidualGram","Phase3_0109.IncrementReadout","Phase3_0109.LateralEntry","Phase3_0109.NestedIncrement","Phase3_0109.TailTrace","Phase3_0108.CollectiveGreen","Phase3_0108.NestedTail","Phase3_0108.ProfileGram","Phase3_0108.ResponsePrefix","Phase3_0108.SecondOrderReadout","Phase3_0108.TernaryProfiles","Phase3_0107.DepthContraction","Phase3_0107.ModeLadder","Phase3_0107.OmegaPast","Phase3_0107.RegionalSign","Phase3_0107.RotationSupport","Phase3_0107.ShellWord","Phase3_0107.TwoProbes","Phase3_0106.GlobalBridge","Phase3_0106.HeightLorentz","Phase3_0106.InvariantForm","Phase3_0106.Neighbor","Phase3_0105.Memory","Phase3_0105.ShiftLapse","Phase3_0105.SixDiag","Phase3_0105.Trace","Phase3_0105.TransportSeparation","Phase3_0104.BinaryAtoms","Phase3_0104.MixedWitness","Phase3_0104.RecordReturn","Phase3_0103.BinaryBlockReadout","Phase3_0103.HistoryRobustness","Phase3_0103.MonitoredEffects","Phase3_0102.AngleContinuant","Phase3_0102.AngleIterationReadout","Phase3_0102.FixedArityDynamics","Phase3_0102.MonitoredAngleIteration","Phase3_0101.AnglePersistence","Phase3_0101.HistoryPersistence","Phase3_0101.MonitoredResponse","Phase3_0101.SectorPersistenceObstruction","Phase3_0100.CompletedGroup","Phase3_0100.DetectorResponse","Phase3_0100.GlobalCommutant","Phase3_0100.RankBlockSpan","Phase3_0099.ActionContinuant","Phase3_0099.AmbientPureResponse","Phase3_0099.CoreCompletion","Phase3_0099.PureResponse","Phase3_0099.RankFamilyBridge","Phase3_0099.RegionalScalar","Phase3_0099.SameArityRegion","Phase3_0098.CoreProductForm","Phase3_0098.GreenInformation","Phase3_0098.ResolutionInformation","Phase3_0098.WaveVariation","Phase3_0097.CoreBudget","Phase3_0097.CoreDistance","Phase3_0097.CoreGauge","Phase3_0097.CoreIteration","Phase3_0096.GreenScheduleBudget","Phase3_0096.TransportDefect","Phase3_0096.TransportWitness","Phase3_0096.WaveCoreRead","Phase3_0096.WaveFiniteBudget","Phase3_0095.GreenOrthogonality","Phase3_0095.HaarFullMatrix","Phase3_0095.ShellWaveTransport","Phase3_0095.GreenCommonLevel","Phase3_0095.WaveChartBridge","Phase3_0095.WaveTransportGap","Phase3_0094.AdaptiveGreenBudget","Phase3_0094.CylinderTowerMask","Phase3_0094.HaarCoordinateTrace","Phase3_0093.AdaptiveGreenBlock","Phase3_0093.CylinderMask","Phase3_0093.DynamicSchur","Phase3_0093.NetworkPerturbation","Phase3_0093.PhaseCliffordBridge","Phase3_0093.TraceTransport","Phase3_0093.WaveClosedDifference","Phase3_0093.WaveMaskTransport","Phase3_0092.AdaptiveGreenSplit","Phase3_0092.GradientNecessity","Phase3_0092.HaarBasisBridge","Phase3_0092.HaarTailCarrier","Phase3_0092.ParallelError","Phase3_0092.WaveCore","Phase3_0092.WaveDifference","Phase3_0091.AmbientSimplification","Phase3_0091.CylinderComparison","Phase3_0091.GradientComparison","Phase3_0091.HurwitzBounds","Phase3_0091.PairCertification","Phase3_0091.SpectralCut","Phase3_0091.SpectralTrace","Phase3_0090.ErrorDecomposition","Phase3_0090.HurwitzComparison","Phase3_0089.AmbientSectorProjection","Phase3_0089.NamedEdgeMask","Phase3_0089.SectorProjectionEndpoint","Phase3_0088.GalerkinEstimate","Phase3_0088.NamedGalerkinDensity","Phase3_0088.SectorKernelDecomposition","Phase3_0087.CutFlowContinuation","Phase3_0087.FrontierBalance","Phase3_0087.FrontierFlow","Phase3_0087.GalerkinCutFlow","Phase3_0087.RadialFlowTail","Phase3_0086.NamedNormalSource","Phase3_0086.RealGalerkin","Phase3_0085.GalerkinWitness","Phase3_0085.GroundedNormalAction","Phase3_0084.FinitePotentialBridge","Phase3_0084.RootGroundedGreen","Phase3_0083.SectorSupport","Phase3_0083.SectorAnnihilator","Phase3_0083.SectorCutModulus","Phase3_0082.SectorFlowCharacterization","Phase3_0081.BestApproximation","Phase3_0081.ReminimizeCone","Phase3_0081.SectorScaling","Phase3_0081.SectorTraceKernel","Phase3_0080.SectorBestApproximation","Phase3_0079.SectorOverlap","Phase3_0078.RadialProjection","Phase3_0078.RadialVariational","Phase3_0077.AncestorAverage", "Phase3_0077.RadialCapacity", "Phase3_0076.AncestorFit","Phase3_0076.CrossArity","Phase3_0076.MarkingVector","Phase3_0076.RadialLimit","Phase3_0075.AncestorMarking","Phase3_0075.RadialCauchy","Phase3_0074.FixedMarking","Phase3_0074.RadialEnergyTransfer","Phase3_0074.DisjointMarkingFit","Phase3_0001.Dynamics", "Phase3_0001.Reduction", "Phase3_0001.FiniteObservation", "Phase3_0001.CompletionContracts", "Phase3_0001.MultiPair", "Phase3_0002.Defect", "Phase3_0002.Lie", "Phase3_0002.Arity", "Phase3_0002.Approximation", "Phase3_0002.Independence", "Phase3_0002.ArityChain", "Phase3_0003.NamedProjectionLimit", "Phase3_0003.LimitGeometry", "Phase3_0003.LimitContracts", "Phase3_0004.ChainGeometry", "Phase3_0004.ProfileScale", "Phase3_0006.ChainHilbert", "Phase3_0006.ProfileLimit", "Phase3_0006.ComplexLie", "Phase3_0006.NamedSeries", "Phase3_0007.OuterNorm", "Phase3_0007.ChainCoordinates", "Phase3_0007.SquareSeries", "Phase3_0007.PairedSeries", "Phase3_0008.LinearSeries", "Phase3_0008.PairedAlgebra", "Phase3_0008.PairSpace", "Phase3_0008.PairSpaceLaws", "Phase3_0009.ComplexModule", "Phase3_0009.ProperSubspace", "Phase3_0009.PairMasks", "Phase3_0009.ProjectionLimits", "Phase3_0009.PairDynamics", "Phase3_0009.ApproximationClosure", "Phase3_0010.LimitInSpan", "Phase3_0010.MaskGeometry", "Phase3_0010.CutParity", "Phase3_0010.DiagonalObstruction", "Phase3_0010.OrthogonalComponent", "Phase3_0010.PresentedClosure", "Phase3_0011.ResponseCoupling", "Phase3_0011.MatrixUnits", "Phase3_0011.ResponseComplexClosure", "Phase3_0011.ResponseExpressions", "Phase3_0011.GlobalMatrixUnits", "Phase3_0012.ComponentExtension", "Phase3_0012.Compression", "Phase3_0012.FrameResponse", "Phase3_0012.ResidualRank", "Phase3_0012.Commutant", "Phase3_0013.AdjacentPairing", "Phase3_0013.OrderedPair", "Phase3_0013.HistoryTransport", "Phase3_0013.SpectralOrientation", "Phase3_0013.QuaternionTransport", "Phase3_0014.MatchingExistence", "Phase3_0014.DirectedCoupling", "Phase3_0014.BandwidthSelection", "Phase3_0014.ResidualCouplings", "Phase3_0014.ResidualNorm", "Phase3_0014.QuaternionVolume", "Phase3_0014.PairExchange", "Phase3_0015.ControlLaws", "Phase3_0015.PrefixSelection", "Phase3_0015.DirectedNormalization", "Phase3_0015.FullCouplingObstruction", "Phase3_0015.QuadraticScore", "Phase3_0015.PairQuadraticScore", "Phase3_0015.QuaternionReadout", "Phase3_0015.ResidualExact", "Phase3_0016.DirectedRigidity", "Phase3_0016.TransferBounds", "Phase3_0016.TransferLoss", "Phase3_0016.CutSaturation", "Phase3_0016.ResponseWeightDiagonal", "Phase3_0016.QuaternionUniqueness", "Phase3_0016.LayerComparison", "Phase3_0017.JSaturation", "Phase3_0017.RationalApproximation", "Phase3_0017.SkewPivot", "Phase3_0017.OddRationalKernel", "Phase3_0017.LayerExpansion", "Phase3_0017.ConditionalOptimality", "Phase3_0017.MatrixEnergy", "Phase3_0018.NormalizedKernel", "Phase3_0018.Deflation", "Phase3_0018.ApproximateKernel", "Phase3_0018.OddBoundClosure", "Phase3_0019.TransferTail", "Phase3_0019.TransferCompletion", "Phase3_0019.LimitRigidity", "Phase3_0019.ParityObstruction", "Phase3_0020.DirectedContraction", "Phase3_0020.CofinalOptimality", "Phase3_0020.EnergyRigidity", "Phase3_0021.BirthSchedule", "Phase3_0021.SignedClassification", "Phase3_0022.SignActions", "Phase3_0022.SignCovariance", "Phase3_0022.SignedResponse", "Phase3_0024.UnitSign", "Phase3_0024.SignCompleteness", "Phase3_0025.SignGeometry", "Phase3_0026.PlaneConjugation", "Phase3_0026.QuaternionPath", "Phase3_0026.ConjugatedResponse", "Phase3_0027.FrameBridge", "Phase3_0027.PlaneControls", "Phase3_0027.SignedStages", "Phase3_0027.WindowScore", "Phase3_0028.FrameOperators", "Phase3_0028.StageTail", "Phase3_0028.CircleParameter", "Phase3_0028.ParametrizedStages", "Phase3_0028.PrefixScore", "Phase3_0029.ShiftedStreams", "Phase3_0029.ParallelEndpoint", "Phase3_0029.ShiftedRotation", "Phase3_0030.HostControls", "Phase3_0030.RealRotation", "Phase3_0030.RotationChord", "Phase3_0030.ParallelPath", "Phase3_0030.GradientRead", "Phase3_0031.CrossWitness", "Phase3_0031.PathRigidity", "Phase3_0031.DiscretePaths", "Phase3_0032.BitBisection", "Phase3_0032.UnitIntervalBits", "Phase3_0032.OptimalContinuity", "Phase3_0033.BallBits", "Phase3_0033.PrefixChart", "Phase3_0034.PrefixObservers", "Phase3_0034.SignedTopology", "Phase3_0034.OptimalBalls", "Phase3_0035.OperatorTopology", "Phase3_0035.EndEncoding", "Phase3_0035.LimitProbe", "Phase3_0036.HostControls", "Phase3_0036.OrbitGeometry", "Phase3_0036.OrbitWeights", "Phase3_0036.OrbitCarrier", "Phase3_0038.PrefixBridge", "Phase3_0038.CylinderLimit", "Phase3_0038.OrbitUltrametric", "Phase3_0039.UnitMetricBridge", "Phase3_0041.IntrinsicPhase", "Phase3_0041.ReductionDefect", "Phase3_0042.ComplexLine", "Phase3_0042.EnergySeparation", "Phase3_0043.PairTopology", "Phase3_0043.LineBestApproximation", "Phase3_0044.ProjectiveDistance", "Phase3_0045.ProjectiveOrientation", "Phase3_0046.ProjectiveContrast", "Phase3_0047.ResponseGeometryBridge", "Phase3_0048.EdgeCarrierBridge", "Phase3_0049.CarrierTail", "Phase3_0050.EdgeProfiles", "Phase3_0050.GeometricElimination", "Phase3_0051.LimitCoordinates", "Phase3_0051.RootProbes", "Phase3_0051.FiniteCarrier", "Phase3_0051.ProjectionRealization", "Phase3_0052.WeightedTail", "Phase3_0052.EdgeTail", "Phase3_0052.CarrierTransport", "Phase3_0053.FiniteDensity", "Phase3_0053.EdgeDomination", "Phase3_0053.FiniteProjection", "Phase3_0054.ComputedEdgeBudget", "Phase3_0054.NamedFiniteBudget", "Phase3_0054.GlobalProjection", "Phase3_0054.GlobalProjectorMap", "Phase3_0055.ProjectorBlocks", "Phase3_0055.CompressedReturn", "Phase3_0055.ShellCoupling", "Phase3_0056.AdjointReturn", "Phase3_0056.ShellCoefficients", "Phase3_0056.ShellSeries", "Phase3_0056.ShellLimit", "Phase3_0057.KappaMonotonicity", "Phase3_0058.DedupBudget", "Phase3_0058.PairShift", "Phase3_0058.AmbientShift", "Phase3_0058.LeftInverseObstruction", "Phase3_0059.ShiftDefect", "Phase3_0059.AmbientShiftLaws", "Phase3_0059.SplitPrecision", "Phase3_0060.DefectTransport", "Phase3_0060.OmegaDefectBridge", "Phase3_0061.ContrastDefect", "Phase3_0061.FiniteLineElement", "Phase3_0061.PairChartTransport", "Phase3_0061.SpectralMoments", "Phase3_0061.TightPrecision", "Phase3_0061.AmbientChartTransport", "Phase3_0062.ContrastTransportLimits", "Phase3_0062.LineHolonomy", "Phase3_0062.SpectralRemainder", "Phase3_0062.LineHolonomyWitness", "Phase3_0063.GeneratedTriangle", "Phase3_0063.OrientationAverage", "Phase3_0063.RootPinResponse", "Phase3_0064.GlobalPinResponse", "Phase3_0064.ImplicitComposition", "Phase3_0064.NamedPremiseReduction", "Phase3_0064.ShellDefectBridge", "Phase3_0064.ShiftHolonomy", "Phase3_0065.AdjacentDefect", "Phase3_0066.EmbeddedGram", "Phase3_0066.RelativeMoments", "Phase3_0067.CoupledAlgebra", "Phase3_0067.CoupledDepthLie", "Phase3_0067.CoupledElimination", "Phase3_0067.GreenPinDual", "Phase3_0068.GreenRelativeMoments", "Phase3_0068.NormalContextTransport", "Phase3_0068.OutgoingCoherence", "Phase3_0069.ImplicitOperatorObstruction", "Phase3_0069.NamedEdgeModulus", "Phase3_0069.RegularizedGreen", "Phase3_0069.SingleDepthShift", "Phase3_0070.NamedNormPrecision", "Phase3_0070.ShiftIncidence", "Phase3_0070.SingleShiftAdjoint", "Phase3_0070.SymmetricGreen", "Phase3_0071.FullOmegaWiring", "Phase3_0071.HarmonicScale", "Phase3_0071.NormalGalerkin", "Phase3_0071.RadialGreen", "Phase3_0071.ShiftMultiplicity", "Phase3_0072.BlaschkeCoordinates", "Phase3_0072.NestedGalerkin", "Phase3_0072.OmegaWiredComparison", "Phase3_0072.WiredGreenBridge", "Phase3_0073.TwoCenterNormalFit", "Phase3_0073.UnrestrictedVariation", "Phase3_0073.WiredOptimizer","Phase3_0153.CrossingResidual","Phase3_0137.CompletedBranching","Phase3_0183.GenesisDRPExactRealDrain","Phase3_0207.CylinderJumpForm","Phase3_0207.CylinderImplicitOrder","Phase3_0208.ConstructiveWindow","Phase3_0208.ExhaustionMetastability","Phase3_0209.PairLLPO","Phase3_0209.CalibratedPairLLPO","Phase3_0210.CompressedLeakage","Phase3_0210.CompressedLeakageDecisions","Phase3_0210.CompressedLeakageRecord","Phase3_0210.ArchLeastBound","Phase3_0210.ArchLeastClient","Phase3_0210.ZeroNumeratorAlphabet","Phase3_0117.FiniteResponseWordSpan","Phase3_0186.GenesisDRPNontrivialHomometry","Phase3_0211.A01FiniteGram","Phase3_0211.A01ActualR249","Phase3_0211.A01FiniteWitness","Phase3_0211.A01BinaryCalibration","Phase3_0212.C45Trail","Phase3_0212.C45Sweep","Phase3_0212.C45Parking","Phase3_0212.C45Level","Phase3_0212.C45FinitePacket","Phase3_0212.PaddingDefect","Phase3_0212.C68Transport","Phase3_0212.C68GreedyGeometry","Phase3_0212.C68Drain","Phase3_0212.C68Selector","Phase3_0212.C68Matcher","Phase3_0212.C68Optimal","Phase3_0212.CutRayEdges","Phase3_0212.CutRayDistance","Phase3_0212.ConstructiveCutEscape","Phase3_0212.SiblingCoupling","Phase3_0212.SiblingDarkGram","Phase3_0212.SiblingOrder","Phase3_0212.SiblingInteraction","Phase3_0212.SiblingBinary","Phase3_0212.GenesisDRPRealCountBridge","Phase3_0212.EnergyHistoryLag","Phase3_0212.CompletedBranchingRelations","Phase3_0212.PassiveLayerSupport","Phase3_0212.ComplementaryCounter","Phase3_0212.NativeAccessFactor","Phase3_0212.RayLocalityDescent","Phase3_0212.CL104TwoTick","Phase3_0212.CL104Outlet","Phase3_0212.HoldingShell","Phase3_0212.C109Feeder","Phase3_0212.C109Trace","Phase3_0212.C109Clock","Phase3_0212.C109Main","Phase3_0212.DtNPerturbation","Phase3_0212.CriticalShellMoment","Phase3_0212.TripodIsospectral","Phase3_0212.CR1aefTrace","Phase3_0212.PhaseInstrument","Phase3_0212.NativeRingCertificate","Phase3_0212.NativeCompositionCore","Phase3_0212.NativeActualCarrier","Phase3_0212.NativeSixPfaffian","Phase3_0212.NativeHadamardBridge","Phase3_0212.ThreeSevenNonsquare","Phase3_0212.NativeFourObstruction","Phase3_0212.NativeSixObstruction","Phase3_0212.NativeCompositionObstruction","Phase3_0212.CR19b74Algebra","Phase3_0212.CL41Native","Phase3_0212.CL57Native","Phase3_0212.CR19b74ConstantRead","Phase3_0212.CR19b74FiniteRankRoute","Phase3_0212.CR19b74CutQuotient","Phase3_0212.CR19b74LateralNonfinite","Phase3_0212.CR19b74OutletNonfinite","Phase3_0212.CR19b74SameArityTail","Phase3_0212.CR19b74TailBand","Phase3_0212.CR19b74WordParity","Phase3_0212.C102Split","Phase3_0212.C102Pad","Phase3_0212.C103Gram","Phase3_0212.C103Frame","Phase3_0212.C103Ledger","Phase3_0212.C105Scan","Phase3_0212.C105Budget","Phase3_0212.C105Deficit","Phase3_0212.C105Obstruction","Phase3_0212.C99Core","Phase3_0212.C99Carrier","Phase3_0213.CL100Powers","Phase3_0213.CL100Selection","Phase3_0212.CL106Phase","Phase3_0212.CL106Covariance","Phase3_0212.CL110Flux","Phase3_0212.CL110Dipole","Phase3_0212.CL110Variance","Phase3_0212.CL112Hull","Phase3_0212.CL112Channel","Phase3_0215.CL113Update","Phase3_0215.CL113Inverse","Phase3_0215.CL113Leverage","Phase3_0215.CL113Metric","Phase3_0215.CL113FullEdge","Phase3_0215.CL113Quartet","Phase3_0215.CL113Matrix","Phase3_0214.CL111Pulled","Phase3_0214.CL111Comparison","Phase3_0212.CL114Ritz","Phase3_0212.CL114Filter","Phase3_0212.CR7656Necessity","Phase3_0216.CRf579Sharp","Phase3_0212.CL101Spectral","Phase3_0212.CL95ActualSiblingList","Phase3_0212.CL30NativeFactorization","Phase3_0212.CL107Window","Phase3_0212.CL107Actual","Phase3_0212.CL108","Phase3_0217.CL215ProjectiveDynamics","Phase3_0217.CL215ScalarTrack","Phase3_0218.CL216CompletionDynamics","Phase3_0218.CL216OutputStability","Phase3_0219.CL217RegionalRigidity","Phase3_0219.CL217VisibleStride","Phase3_0219.CL217Grid","Phase3_0219.CL217ExactStride","Phase3_0219.CL217EqualEnergy","Phase3_0219.CL217ReadHistory","Phase3_0220.CL218StarOverlap","Phase3_0220.CL218CrossCoupling","Phase3_0220.CL218NativeStarCancellation","Phase3_0220.CL218StarCompression","Phase3_0220.CL218CrossingSpan","Phase3_0220.CL218CollectiveSpectrum","Phase3_0220.CL218NativeFirstPlane","Phase3_0220.CL218NativeStarReturn","Phase3_0220.CL218NativeCompoundFrame","Phase3_0220.CL218NativeCompoundClosure","Phase3_0220.CL218NativeCompoundCouplings","Phase3_0220.CL218NativeCompoundMatrix","Phase3_0220.CL218NativeCompoundCoordinates","Phase3_0220.CL218NativeCompoundDeterminant","Phase3_0220.CL218NativeCompoundGram","Phase3_0220.CL218NativeCompoundEndpoint","Phase3_0221.CL219StarStride","Phase3_0221.CL219StarResonance","Phase3_0221.CL219StarSampling","Phase3_0221.CL219AdmittedStarClassification","Phase3_0222.CL220RegionalLogic","Phase3_0222.CL220RegionalPredictionLimit","Phase3_0223.CL221StarPeriod","Phase3_0223.CL221JoinedStar","Phase3_0223.CL221ParentReturn","Phase3_0223.CL221RefinementChain","Phase3_0223.CL221SimplexAngle","Phase3_0223.CL221ResonantPhaseRead","Phase3_0224.CL222JoinedSupport","Phase3_0224.CL222StarSupport","Phase3_0224.CL222SharedTicks","Phase3_0224.CL222JointReadAccuracy","Phase3_0225.CL223MeanResponse","Phase3_0225.CL223MeanProjection","Phase3_0225.CL223JoinedMean","Phase3_0225.CL223JoinedSignSplit","Phase3_0226.CL224JoinedSchur","Phase3_0226.CL224JoinedSchurRate","Phase3_0227.CL225StarBound","Phase3_0227.CL225StarTail","Phase3_0227.CL225ParentClockMinimax","Phase3_0227.CL225CompoundTurn","Phase3_0228.CL226OutwardStar","Phase3_0228.CL226LateWords","Phase3_0228.CL226LateHistoryEnergy","Phase3_0229.CL227EdgeLift","Phase3_0229.CL227RetainedClock","Phase3_0229.CL227Interleave","Phase3_0229.CL227ReverseRead","Phase3_0229.CL227ChildReadObstruction","Phase3_0230.CL228ContrastMemory","Phase3_0230.CL228ContrastReturnBound","Phase3_0231.CL229RootLayer","Phase3_0231.CL229OtherRoot","Phase3_0231.CL229SignMask","Phase3_0231.CL229TurnBound","Phase3_0231.CL229OtherPower","Phase3_0231.CL229RowSignGap","Phase3_0232.CL230MaskLimit","Phase3_0232.CL230MaskDisagreementEnergy","Phase3_0233.CL231WordBound","Phase3_0233.CL231WordLimit","Phase3_0233.CL231WordParityEquivalence","Phase3_0234.CL232Revisit","Phase3_0234.CL232Frontier","Phase3_0234.CL232ReturnedHistory","Phase3_0234.CL232RecurrentVisitBudget","Phase3_0235.CL233PairLimits","Phase3_0235.CL233PowerReverse","Phase3_0235.CL233PowerLimit","Phase3_0235.CL233PowerRowLocalization","Phase3_0236.CL234Switch","Phase3_0236.CL234DoubleDark","Phase3_0236.CL234Alternate","Phase3_0236.CL234SwitchFutureEquivalence","Phase3_0237.CL235ConflictCost","Phase3_0237.CL235ConflictToleranceStability","Phase3_0238.CL236SharedConflict","Phase3_0238.CL236SharedToleranceBudget","Phase3_0239.CL237StrictChoice","Phase3_0239.CL237EqualConflict","Phase3_0239.CL237ConflictDynamics","Phase3_0239.CL237ProspectiveConflict","Phase3_0243.CL140NativeMemoryCost","Phase3_0243.CL140AttainCost","Phase3_0243.CL140SharpCost","Phase3_0243.CL140PriceTest","Phase3_0244.CL205HLorentzClock","Phase3_0244.CL205GO6Core","Phase3_0244.CL205GFiniteResponse","Phase3_0244.CL205GArmAlgebra","Phase3_0244.CL205GCount","Phase3_0244.CL205GGenerator","Phase3_0244.CL205GGround","Phase3_0244.CL205EscapeCharacter","Phase3_0244.CL205GStateSelection","Phase3_0244.CL205GVacuumExtension","Phase3_0244.CL205GGlobalClock","Phase3_0244.CL205HArmBoost","Phase3_0244.CL205ArmRotation","Phase3_0245.CL214EventOrder","Phase3_0245.CL214NativeCuts","Phase3_0245.CL214NativeFrequency","Phase3_0245.CL214NativeRanks","Phase3_0245.CL214NativeRankLink","Phase3_0245.CL214WriterRecurrence","Phase3_0246.CR66c3a130DynamicsCore","Phase3_0246.CR66c3a130HistoryDynamics","Phase3_0246.CR66c3a130Precision","Phase3_0246.CR66c3a130HSpinClock","Phase3_0246.CR66c3a130GeometryBridge","Phase3_0246.CR66c3a130ConeTime","Phase3_0246.CR66c3a130SpatialModes","Phase3_0246.CR66c3a130ArmCausality","Phase3_0246.CR66c3a130BinaryMode","Phase3_0246.CR66c3a130Relay","Phase3_0246.CR66c3a130TransferPolynomial","Phase3_0246.CR66c3a130TwoReads","Phase3_0246.CR66c3a130WaveBridge","Phase3_0247.CR56640a52PacketAge","Phase3_0247.CR56640a52JointWriter","Phase3_0247.CR56640a52MemoryDuration","Phase3_0247.CR56640a52MemoryTrain","Phase3_0247.CR56640a52MemoryOrigin","Phase3_0248.CR3ae22482AutonomousWrites","Phase3_0248.CR3ae22482LocalVeto","Phase3_0248.CR3ae22482TrainLedger","Phase3_0248.CR3ae22482RecordedRanks","Phase3_0248.CR3ae22482WriteRectangle","Phase3_0249.CR89f8fc4fChargeTurn","Phase3_0249.CR89f8fc4fContrastBank","Phase3_0249.CR89f8fc4fFeedback","Phase3_0249.CR89f8fc4fFeedbackGeometry","Phase3_0249.CR89f8fc4fFeedbackRun","Phase3_0249.CR89f8fc4fFeedbackHold","Phase3_0250.CL160ArmVacuum","Phase3_0250.CL160TransportVacuum","Phase3_0250.CL160NativeSamplingMoment","Phase3_0250.CL160NativeO6SeamResponse","Phase3_0250.CL160NativeO6Concurrent","Phase3_0250.CL160NativeClosedReturn","Phase3_0250.CL160NativeRetentionFeedback","Phase3_0250.CL160NativePersistentRecordFeedback","Phase3_0250.CL160NativeSourceRecordBirth","Phase3_0250.CL160QuietControl","Phase3_0250.CL160ReturnForm","Phase3_0250.CL160NativeOutletLimit","Phase3_0250.CL160ReturnDecay","Phase3_0250.CL160TwoStepFloor","Phase3_0250.CL160ReturnBoundary","Phase3_0250.CL160SameRecord","Phase3_0250.CL160RecordDecision","Phase3_0251.CR270e0dabMaxwellChannel","Phase3_0251.CR270e0dabGGain","Phase3_0251.CR270e0dabChannelIdentification","Phase3_0251.CR270e0dabChannelDuality","Phase3_0251.CR270e0dabChannelFlux","Phase3_0251.CR270e0dabChannelFlight","Phase3_0251.CR270e0dabPairedRadiation","Phase3_0251.CR270e0dabNullScreen","Phase3_0251.CR270e0dabMobileFrame","Phase3_0251.CR270e0dabHaarScreen","Phase3_0251.CR270e0dabContactRank","Phase3_0251.CR270e0dabHaarFlight","Phase3_0251.CR270e0dabSwitchArea","Phase3_0251.CR270e0dabPacketScreen","Phase3_0252.CRbb48f6c0EndpointTransport","Phase3_0252.CRbb48f6c0LoopCharacters","Phase3_0252.CRbb48f6c0ContactCharacters","Phase3_0252.CRbb48f6c0EmissionBalance","Phase3_0252.CRbb48f6c0FeedbackLaw","Phase3_0252.CRbb48f6c0WeightedPair","Phase3_0252.CRbb48f6c0DirectionWalk","Phase3_0252.CRbb48f6c0PairSpectrum","Phase3_0252.CRbb48f6c0FullSpectrum","Phase3_0252.CRbb48f6c0IntrinsicOrder","Phase3_0252.CRbb48f6c0ScreenSpin","Phase3_0252.CRbb48f6c0LoopScreenBridge","Phase3_0252.CRbb48f6c0MarkArity","Phase3_0252.CRbb48f6c0MaterialTest","Phase3_0252.CRbb48f6c0OrbitRigidity","Phase3_0253.CR5901637bAncestorSynthesis","Phase3_0253.CR5901637bMemoryGeometry","Phase3_0253.CR5901637bProbeRigidity","Phase3_0253.CR5901637bAncestorLink","Phase3_0253.CR5901637bMemoryLaw","Phase3_0253.CR5901637bBankPath","Phase3_0253.CR5901637bMemoryHistory","Phase3_0253.CR5901637bStrongProduct","Phase3_0253.CR5901637bResidualGram","Phase3_0253.CR5901637bMemoryEvidence","Phase3_0253.CR5901637bObservableGram","Phase3_0253.CR5901637bWindowExact","Phase3_0253.CR5901637bMemoryIdentification","Phase3_0253.CR5901637bMemorySpectrum","Phase3_0253.CR5901637bPortWitness","Phase3_0253.CR5901637bMemoryWitness","Phase3_0254.CR53d36368BankEigen","Phase3_0254.CR53d36368MovingSupport","Phase3_0254.CR53d36368ContactSupport","Phase3_0254.CR53d36368OrbitPoisson","Phase3_0254.CR53d36368TimeDensity","Phase3_0254.CR53d36368OrbitShift","Phase3_0254.CR53d36368SingleOrbit","Phase3_0254.CR53d36368PhasePackets","Phase3_0254.CR53d36368PortHolonomy","Phase3_0254.CR53d36368MovingFrame","Phase3_0254.CR53d36368HelicityTest","Phase3_0254.CR53d36368MovingLinks","Phase3_0254.CR53d36368ScalarMirror","Phase3_0255.CR20b40093BlindPrefix","Phase3_0255.CR20b40093BlindCircular","Phase3_0255.CR20b40093LoopDelay","Phase3_0255.CR20b40093ConeDelay","Phase3_0255.CR20b40093GramThree","Phase3_0255.CR20b40093MarkGap","Phase3_0255.CR20b40093UniformGap","Phase3_0255.CR20b40093MarkSpan","Phase3_0255.CR20b40093MarkDynamics","Phase3_0255.CR20b40093MixedAnchors","Phase3_0255.CR20b40093PrefixRadius","Phase3_0255.CR20b40093RealAnalyzer","Phase3_0256.CR91d2748cRayTurn","Phase3_0256.CR91d2748cFiniteTurns","Phase3_0256.CR91d2748cStrongTurns","Phase3_0256.CR91d2748cRayConvergence","Phase3_0256.CR91d2748cOutsideBank","Phase3_0256.CR91d2748cBankDefect","Phase3_0256.CR91d2748cMarkCoupling","Phase3_0256.CR91d2748cNormBarrier","Phase3_0256.CR91d2748cCoherentTurns","Phase3_0256.CR91d2748cMirrorScale","Phase3_0256.CR91d2748cMirrorEstimate","Phase3_0256.CR91d2748cMirrorWord","Phase3_0256.CR91d2748cTurnMirrors","Phase3_0256.CR91d2748cIsometricTurns","Phase3_0256.CR91d2748cTurnPackets","Phase3_0256.CR91d2748cPortSpan","Phase3_0256.CR91d2748cResponseTurns","Phase3_0256.CR91d2748cTurnDomain","Phase3_0256.CR91d2748cQuarterTest","Phase3_0256.CR91d2748cCircularDomain","Phase3_0256.CR91d2748cOverlapRigidity","Phase3_0256.CR91d2748cInvariantPlanes","Phase3_0256.CR91d2748cSkewBarrier","Phase3_0257.CL238SchurConflict","Phase3_0257.CL238SchurSchedule","Phase3_0258.CL239GlobalConflict","Phase3_0258.CL239SharedRowDiscrepancy","Phase3_0259.CL240FiniteEscape","Phase3_0259.CL240EscapingAgreement","Phase3_0259.CL240EscapingUnitTolerance","Phase3_0260.CL241MixedRadialGram","Phase3_0260.CL241MixedChildProjection","Phase3_0260.CL241ParentRootReduction","Phase3_0260.CL241RootBlockFlowSpan","Phase3_0260.CL241AdjacentBalancedSpan","Phase3_0260.CL241AdjacentOrbitPlane","Phase3_0260.CL241AdjacentPreparedState","Phase3_0260.CL241AdjacentConeSupport","Phase3_0260.CL241AdjacentChildPreparation","Phase3_0260.CL241AdjacentGainClassification","Phase3_0260.CL241AdjacentNarrowSplit","Phase3_0260.CL241AdjacentOrbitCoordinates","Phase3_0260.CL241AdjacentOrbitRow","Phase3_0260.CL241AdjacentOrbitEqualization","Phase3_0260.CL241AdjacentOrbitReturns","Phase3_0260.CL241AdjacentOrbitAffineEqualization","Phase3_0260.CL241AdjacentOrbitGenericWeights","Phase3_0260.CL241AdjacentOrbitGenericSplit","Phase3_0260.CL241AdjacentOrbitGenericPrepared","Phase3_0260.CL241AdjacentThreeSixWitness","Phase3_0260.CL241AdjacentOrbitRational","Phase3_0260.CL241AdjacentOrbitReadout","Phase3_0260.CL241AdjacentOrbitSeparation","Phase3_0260.CL241EdgeTransfer","Phase3_0260.CL241SelectedEdgeReturn","Phase3_0261.CL288NativeBinaryPhaseCounter","Phase3_0261.CL288NativeSiblingBeat","Phase3_0261.CL288NativeBeatDenominator","Phase3_0261.CL288NativeEventWindow","Phase3_0261.CL288FirstEventTreeN","Phase3_0261.CL288JointStep","Phase3_0261.CL288TerminalTail","Phase3_0261.CL288OmegaTerminalDecision","Phase3_0262.CR03c95fa5Preparation","Phase3_0262.CR03c95fa5BankExtraction","Phase3_0262.CR03c95fa5FiniteRead","Phase3_0262.CR03c95fa5OperationalRegister","Phase3_0262.CR03c95fa5NativeRegister","Phase3_0262.CR03c95fa5PreparedAnalyzer","Phase3_0262.CR03c95fa5PreparationChain"]
+diff --git a/tools/export/ExportDeps_All.lean b/tools/export/ExportDeps_All.lean
+--- a/tools/export/ExportDeps_All.lean
++++ b/tools/export/ExportDeps_All.lean
+@@ -1516,7 +1516,14 @@
+ import Phase3_0261.CL288FirstEventTreeN
+ import Phase3_0261.CL288JointStep
+ import Phase3_0261.CL288TerminalTail
+-import Phase3_0261.CL288OmegaTerminalDecision
++import Phase3_0261.CL288OmegaTerminalDecision
++import Phase3_0262.CR03c95fa5Preparation
++import Phase3_0262.CR03c95fa5BankExtraction
++import Phase3_0262.CR03c95fa5FiniteRead
++import Phase3_0262.CR03c95fa5OperationalRegister
++import Phase3_0262.CR03c95fa5NativeRegister
++import Phase3_0262.CR03c95fa5PreparedAnalyzer
++import Phase3_0262.CR03c95fa5PreparationChain
+ -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
+ -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
+ 
+@@ -4442,7 +4449,14 @@
+   `Phase3_0261.CL288FirstEventTreeN,
+   `Phase3_0261.CL288JointStep,
+   `Phase3_0261.CL288TerminalTail,
+-  `Phase3_0261.CL288OmegaTerminalDecision
++  `Phase3_0261.CL288OmegaTerminalDecision,
++  `Phase3_0262.CR03c95fa5Preparation,
++  `Phase3_0262.CR03c95fa5BankExtraction,
++  `Phase3_0262.CR03c95fa5FiniteRead,
++  `Phase3_0262.CR03c95fa5OperationalRegister,
++  `Phase3_0262.CR03c95fa5NativeRegister,
++  `Phase3_0262.CR03c95fa5PreparedAnalyzer,
++  `Phase3_0262.CR03c95fa5PreparationChain
+ ]
+ 
+ def exportKindOf : ConstantInfo → String
