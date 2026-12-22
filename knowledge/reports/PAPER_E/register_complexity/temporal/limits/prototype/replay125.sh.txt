@@ -1,0 +1,25 @@
+set -eu
+S=$(cd "$(dirname "$0")" && pwd)
+cd "$(git -C "$S" rev-parse --show-toplevel)"
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+sha256sum --quiet -c "$S/evidence/dependencies.sha256.txt"
+sha256sum --quiet -c "$S/evidence/product-roots.sha256.txt"
+(cd "$S" && sha256sum --quiet -c evidence/study.sha256.txt)
+(cd "$S/.." && sha256sum --quiet -c evidence/study.sha256.txt)
+cmp knowledge/reports/PAPER_H/relational_motion/src/JointStep.lean PHASE_III/Phase3_0261/CL288JointStep.lean
+printf '%s\n' 'import Phase3_0261.CL288JointStep' > "$T/JointStep.lean"
+echo '7a8b4ed35dc2627b43a409f785a921b3611e1f0aa7dde625de7c0b7b33e6e66d  JointStep.lean' | (cd "$T" && sha256sum --quiet -c -)
+export LEAN_PATH="$T:${LEAN_PATH:?set LEAN_PATH for the built production imports}"
+lean --version
+modules=()
+while read -r name src; do
+    if [ "$name" = JointStep ]; then src=$T/JointStep.lean; fi
+    echo "$name"
+    lean -j1 -DwarningAsError=true -R "$(dirname "$src")" -o "$T/$name.olean" "$src"
+    echo 'exit 0'
+    modules+=("$name")
+done < "$S/evidence/order.tsv.txt"
+test "${#modules[@]}" = 125
+leanchecker --verbose "${modules[@]}"
+echo 'kernel exit 0'

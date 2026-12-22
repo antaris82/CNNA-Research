@@ -154,6 +154,12 @@ $$
 
 Soll diese Gesamtzahl für alle $k$ gelten, erzwingt `necessary_scale` daher $T_0=T$. Dieser Umkehrschluss setzt die Gesamtzahl als Prüfkriterium ein. Er darf nicht zur Herleitung derselben Gesamtzahl benutzt werden.
 
+### Was eine gemeinsame Kalibrierung voraussetzt
+
+Die Ablesung verwendet die gemeinsame Skala $T=w_A(k)+w_B(k)$ aus dem Anfangszustand und eine gemeinsame Blockordnung. Die Maximalität der Ausgabe ist gesetzt. Für die Idealbahn kann jeder Arm im Voraus auf eins eingestellt werden. Als analytische Folgerung bestimmt auch ein einzelner Arm die Skala aus drei eigenen normierten Gewichten über $7T=8w_i(k)-2w_i(k+1)+8w_i(k+2)$. Die räumliche Verfügbarkeit der Zeitmarken und der Messdaten bleibt offen.
+
+[Kalibrierung.md](Kalibrierung.md) unterscheidet getrennte Kalibrierung, verschiedene Schwellen und die Forderungen „höchstens eine“ und „genau eine“ Ausgabe. Die Zusatzrechnung und die neuen Schwellentests liegen außerhalb der unabhängigen Prüfung von `7f6ea7ba`. Der [Prüfbericht zum Aufbau](HANDOFF.md) nennt die genaue Reichweite und die Importfolge.
+
 ## 6. Noch zu beweisen
 
 **Eine gemeinsame dynamische Realisierung** ist das verbleibende Ziel. Dafür müssen drei Übergänge am selben Zustand geprüft werden.

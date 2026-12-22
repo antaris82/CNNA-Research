@@ -23,6 +23,8 @@ $$
 
 Die Annahme wird in Lean gemeinsam mit den tatsächlichen Nähebedingungen der Antworten zum Blockzentrum und zur selben Referenzzeit verwendet. Bei identischer Blocknummer wird überhaupt keine Metrik gebraucht. Ein solcher Mindestabstand aller möglichen Paare ist für die kontinuierliche Quelle nicht aus der Arbeit ersichtlich. Die Modellrechnung ist deshalb keine Bestimmung von $P(A\cap B\mid H)$ im Versuchsaufbau.
 
+Die gemeinsame Skala der Ablesung entspricht der Summe beider Portgewichte. Ein bestimmter Wert kann vorab an beiden Armen eingestellt werden. Für die Schwellen $2T$ und $3T$ bleibt auf der Idealbahn jede zweite A- und jede dritte B-Marke erhalten. Auch diese Auswahl bleibt koinzidenzfrei. Dabei ändern sich beide Einzelraten und es entstehen Leerblöcke. Der Test auf Koinzidenzen allein identifiziert daher keine gemeinsame Schwelle. Der [analytische Nachtrag](Kalibrierung.md) prüft diese Unterscheidung und gibt die Voraussetzungen für einen Schluss auf die Skala an.
+
 ## 2. Die Größenordnung in Tabelle I
 
 Setze $p_A=P(A\mid H)$, $p_B=P(B\mid H)$, $p_{AB}=P(A\cap B\mid H)$ und $\alpha=p_{AB}/(p_Ap_B)$. Die Tabelle verwendet verschiedene Anzahlen von Ankündigungen für die einzelnen Messungen. Aus den gedruckten Zählwerten ergeben sich die folgenden Quotienten. Die letzte Spalte verwendet die separaten empirischen Marginalen und rechnet deren Produkt auf die Zahl der Ankündigungen in der Dreifachmessung hoch.
