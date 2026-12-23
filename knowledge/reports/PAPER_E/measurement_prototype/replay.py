@@ -12,7 +12,7 @@ here = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--root", type=Path, default=here.parents[3], help="CNNA checkout root")
 cli.add_argument("--reuse-studies", action="store_true", help="use prebuilt study dependencies on LEAN_PATH")
-cli.add_argument("--extension-only", action="store_true", help="rebuild only the 46 Review 15 modules with previous dependencies on LEAN_PATH")
+cli.add_argument("--extension-only", action="store_true", help="rebuild only the 58 Review 16 modules with previous dependencies on LEAN_PATH")
 cli.add_argument("--logs", type=Path, help="empty or new output directory")
 args = cli.parse_args()
 root = args.root.resolve()
@@ -48,9 +48,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9","lag11","cert11","clock11","source12","link13","live14","unit15")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9","lag11","cert11","clock11","source12","link13","live14","unit15","unit16")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"Unit15Fuel","Unit15Sharp","Unit15Errors","Unit15TRotateStrict","Unit15SPassive","Unit15DSigned","Unit15TPatch","Unit15TAxis","Live14Direct","Flow14Rest","Det14Record","Live14Total","Pulse14Sharp","Link13Record","Action13Units","Time13Frame","Rot13Synthesis","Pilot12Experiment","Sync12Digital","Herald12Stored","Rot12Lock","Long11Faults","Long11Test","Cert11Values","Clock11Gate","FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"Unit16Installation","Unit16Removed","Unit16Trial","Unit16ARecord","Unit16LActual","Unit16LPrepare","Unit15Fuel","Unit15Sharp","Unit15Errors","Unit15TRotateStrict","Unit15SPassive","Unit15DSigned","Unit15TPatch","Unit15TAxis","Live14Direct","Flow14Rest","Det14Record","Live14Total","Pulse14Sharp","Link13Record","Action13Units","Time13Frame","Rot13Synthesis","Pilot12Experiment","Sync12Digital","Herald12Stored","Rot12Lock","Long11Faults","Long11Test","Cert11Values","Clock11Gate","FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -67,9 +67,9 @@ order = list(TopologicalSorter(graph).static_order())
 order = [m for m in order if m in needed or not args.reuse_studies]
 
 if args.extension_only:
-    needed = {m for m,p in modules.items() if p.parent.name in {"unit15"}}
-    if len(needed) != 46:
-        raise SystemExit("Unexpected Review 15 module count")
+    needed = {m for m,p in modules.items() if p.parent.name in {"unit16"}}
+    if len(needed) != 58:
+        raise SystemExit("Unexpected Review 16 module count")
     order = [m for m in order if m in needed]
 
 def probe(names):
@@ -446,6 +446,328 @@ open Lean Elab Command in
 #print axioms CNNA.PaperEUnit.Source.rail_bound
 #print axioms CNNA.PaperEUnit.Source.leakage
 #print axioms CNNA.PaperEUnit.Source.no_independent_rail
+#print axioms CNNA.PaperEUnit.Arrival.after_delay
+#print axioms CNNA.PaperEUnit.Arrival.silent
+#print axioms CNNA.PaperEUnit.Arrival.unfilled
+#print axioms CNNA.PaperEUnit.Arrival.sent_pair
+#print axioms CNNA.PaperEUnit.Arrival.initial_silence
+#print axioms CNNA.PaperEUnit.Arrival.faithful
+#print axioms CNNA.PaperEUnit.Arrival.withdraw_zero
+#print axioms CNNA.PaperEUnit.Arrival.load_eq
+#print axioms CNNA.PaperEUnit.Arrival.arrive
+#print axioms CNNA.PaperEUnit.Arrival.consumed
+#print axioms CNNA.PaperEUnit.Arrival.operated
+#print axioms CNNA.PaperEUnit.Arrival.factored
+#print axioms CNNA.PaperEUnit.Arrival.signed_row
+#print axioms CNNA.PaperEUnit.Arrival.recorded
+#print axioms CNNA.PaperEUnit.Arrival.saved
+#print axioms CNNA.PaperEUnit.Arrival.stream_eq
+#print axioms CNNA.PaperEUnit.Arrival.wire_account
+#print axioms CNNA.PaperEUnit.Arrival.all_rows
+#print axioms CNNA.PaperEUnit.Arrival.drained_at_end
+#print axioms CNNA.PaperEUnit.Arrival.closed
+#print axioms CNNA.PaperEUnit.Arrival.extended
+#print axioms CNNA.PaperEUnit.Arrival.composed
+#print axioms CNNA.PaperEUnit.Arrival.chained
+#print axioms CNNA.PaperEUnit.Arrival.herm_parts
+#print axioms CNNA.PaperEUnit.Arrival.twice
+#print axioms CNNA.PaperEUnit.Arrival.unitary
+#print axioms CNNA.PaperEUnit.Arrival.exchange
+#print axioms CNNA.PaperEUnit.Arrival.empty
+#print axioms CNNA.PaperEUnit.Arrival.untouched
+#print axioms CNNA.PaperEUnit.Arrival.removed
+#print axioms CNNA.PaperEUnit.Arrival.cost
+#print axioms CNNA.PaperEUnit.Arrival.feedback_eq
+#print axioms CNNA.PaperEUnit.Arrival.returned
+#print axioms CNNA.PaperEUnit.Arrival.tracked
+#print axioms CNNA.PaperEUnit.Arrival.no_distortion
+#print axioms CNNA.PaperEUnit.Arrival.pick_index
+#print axioms CNNA.PaperEUnit.Arrival.forwarded
+#print axioms CNNA.PaperEUnit.Arrival.forwarded_live
+#print axioms CNNA.PaperEUnit.Arrival.change_test
+#print axioms CNNA.PaperEUnit.Arrival.test_gate
+#print axioms CNNA.PaperEUnit.Arrival.adjoint
+#print axioms CNNA.PaperEUnit.Arrival.isometry
+#print axioms CNNA.PaperEUnit.Arrival.inverse
+#print axioms CNNA.PaperEUnit.Arrival.additive
+#print axioms CNNA.PaperEUnit.Arrival.homogeneous
+#print axioms CNNA.PaperEUnit.Arrival.older
+#print axioms CNNA.PaperEUnit.Arrival.propagated
+#print axioms CNNA.PaperEUnit.Arrival.after_load
+#print axioms CNNA.PaperEUnit.Arrival.clear
+#print axioms CNNA.PaperEUnit.Arrival.port_unobstructed
+#print axioms CNNA.PaperEUnit.Arrival.next_archive
+#print axioms CNNA.PaperEUnit.Arrival.debit
+#print axioms CNNA.PaperEUnit.Arrival.ledger
+#print axioms CNNA.PaperEUnit.Arrival.live_wire
+#print axioms CNNA.PaperEUnit.Arrival.live_operated
+#print axioms CNNA.PaperEUnit.Arrival.online_step
+#print axioms CNNA.PaperEUnit.Arrival.online_eq
+#print axioms CNNA.PaperEUnit.Arrival.online_map
+#print axioms CNNA.PaperEUnit.Arrival.online_recorded
+#print axioms CNNA.PaperEUnit.Arrival.online_signed
+#print axioms CNNA.PaperEUnit.Arrival.diagonal
+#print axioms CNNA.PaperEUnit.Arrival.store_gram
+#print axioms CNNA.PaperEUnit.Arrival.online_form
+#print axioms CNNA.PaperEUnit.Arrival.online_usage
+#print axioms CNNA.PaperEUnit.Arrival.online_pair
+#print axioms CNNA.PaperEUnit.Arrival.online_all_rows
+#print axioms CNNA.PaperEUnit.Arrival.online_closed
+#print axioms CNNA.PaperEUnit.Arrival.read_write
+#print axioms CNNA.PaperEUnit.Arrival.write_test
+#print axioms CNNA.PaperEUnit.Arrival.dot_comm
+#print axioms CNNA.PaperEUnit.Arrival.again
+#print axioms CNNA.PaperEUnit.Arrival.collected
+#print axioms CNNA.PaperEUnit.Arrival.pair_comm
+#print axioms CNNA.PaperEUnit.Arrival.pair_plus
+#print axioms CNNA.PaperEUnit.Arrival.pair_scale
+#print axioms CNNA.PaperEUnit.Arrival.half_cancel
+#print axioms CNNA.PaperEUnit.Arrival.separate
+#print axioms CNNA.PaperEUnit.Arrival.ready_read
+#print axioms CNNA.PaperEUnit.Arrival.test_change
+#print axioms CNNA.PaperEUnit.Arrival.change_pair
+#print axioms CNNA.PaperEUnit.Arrival.retained
+#print axioms CNNA.PaperEUnit.Arrival.decode_packet
+#print axioms CNNA.PaperEUnit.Arrival.recovered
+#print axioms CNNA.PaperEUnit.Arrival.translation
+#print axioms CNNA.PaperEUnit.Arrival.shift_at
+#print axioms CNNA.PaperEUnit.Exchange.distinguish
+#print axioms CNNA.PaperEUnit.Exchange.scale_balance
+#print axioms CNNA.PaperEUnit.Exchange.retention_pos
+#print axioms CNNA.PaperEUnit.Exchange.retention_lt
+#print axioms CNNA.PaperEUnit.Exchange.level
+#print axioms CNNA.PaperEUnit.Exchange.port_cos
+#print axioms CNNA.PaperEUnit.Exchange.port_gain
+#print axioms CNNA.PaperEUnit.Exchange.reserve_eq
+#print axioms CNNA.PaperEUnit.Exchange.sine_pos
+#print axioms CNNA.PaperEUnit.Exchange.sine_eq
+#print axioms CNNA.PaperEUnit.Exchange.initial_contact
+#print axioms CNNA.PaperEUnit.Exchange.armed
+#print axioms CNNA.PaperEUnit.Exchange.gate_turn
+#print axioms CNNA.PaperEUnit.Exchange.weight
+#print axioms CNNA.PaperEUnit.Exchange.debit
+#print axioms CNNA.PaperEUnit.Exchange.whole
+#print axioms CNNA.PaperEUnit.Exchange.entries
+#print axioms CNNA.PaperEUnit.Exchange.trade
+#print axioms CNNA.PaperEUnit.Exchange.determinant
+#print axioms CNNA.PaperEUnit.Exchange.indicator
+#print axioms CNNA.PaperEUnit.Exchange.stored_part
+#print axioms CNNA.PaperEUnit.Exchange.snapshot
+#print axioms CNNA.PaperEUnit.Exchange.arm_snapshot
+#print axioms CNNA.PaperEUnit.Exchange.three_turns
+#print axioms CNNA.PaperEUnit.Exchange.positive
+#print axioms CNNA.PaperEUnit.Exchange.strict
+#print axioms CNNA.PaperEUnit.Exchange.decreases
+#print axioms CNNA.PaperEUnit.Exchange.precision
+#print axioms CNNA.PaperEUnit.Exchange.decay
+#print axioms CNNA.PaperEUnit.Exchange.unitary_device
+#print axioms CNNA.PaperEUnit.Exchange.prepare
+#print axioms CNNA.PaperEUnit.Exchange.returned
+#print axioms CNNA.PaperEUnit.Exchange.account_device
+#print axioms CNNA.PaperEUnit.Exchange.untriggered
+#print axioms CNNA.PaperEUnit.Cascade.split
+#print axioms CNNA.PaperEUnit.Cascade.written_norm
+#print axioms CNNA.PaperEUnit.Cascade.slot_norm
+#print axioms CNNA.PaperEUnit.Cascade.slot_cost
+#print axioms CNNA.PaperEUnit.Cascade.reserves
+#print axioms CNNA.PaperEUnit.Cascade.reserve_identity
+#print axioms CNNA.PaperEUnit.Cascade.before
+#print axioms CNNA.PaperEUnit.Cascade.one_debit
+#print axioms CNNA.PaperEUnit.Cascade.repeated
+#print axioms CNNA.PaperEUnit.Cascade.marker_gain
+#print axioms CNNA.PaperEUnit.Cascade.combined
+#print axioms CNNA.PaperEUnit.Cascade.balance
+#print axioms CNNA.PaperEUnit.Cascade.empty
+#print axioms CNNA.PaperEUnit.Cascade.pure_debit
+#print axioms CNNA.PaperEUnit.Cascade.funded
+#print axioms CNNA.PaperEUnit.Cascade.before_cross
+#print axioms CNNA.PaperEUnit.Cascade.after_cross
+#print axioms CNNA.PaperEUnit.Cascade.low
+#print axioms CNNA.PaperEUnit.Cascade.preserved
+#print axioms CNNA.PaperEUnit.Cascade.copy_gain
+#print axioms CNNA.PaperEUnit.Cascade.seat_balance
+#print axioms CNNA.PaperEUnit.Cascade.copy_balance
+#print axioms CNNA.PaperEUnit.Cascade.pad_tally
+#print axioms CNNA.PaperEUnit.Cascade.copy_debit
+#print axioms CNNA.PaperEUnit.Cascade.swap_iso
+#print axioms CNNA.PaperEUnit.Cascade.fold_iso
+#print axioms CNNA.PaperEUnit.Cascade.scale_dark
+#print axioms CNNA.PaperEUnit.Cascade.iso_dark
+#print axioms CNNA.PaperEUnit.Cascade.fold_pad
+#print axioms CNNA.PaperEUnit.Cascade.path_dark
+#print axioms CNNA.PaperEUnit.Cascade.vac_sum
+#print axioms CNNA.PaperEUnit.Cascade.vac_scalar
+#print axioms CNNA.PaperEUnit.Cascade.vac_inner
+#print axioms CNNA.PaperEUnit.Cascade.inner_vac
+#print axioms CNNA.PaperEUnit.Cascade.path_pair
+#print axioms CNNA.PaperEUnit.Cascade.path_sum
+#print axioms CNNA.PaperEUnit.Cascade.path_scalar
+#print axioms CNNA.PaperEUnit.Cascade.linear_extension
+#print axioms CNNA.PaperEUnit.Cascade.keep_vac
+#print axioms CNNA.PaperEUnit.Cascade.single_path
+#print axioms CNNA.PaperEUnit.Cascade.one_branch
+#print axioms CNNA.PaperEUnit.Cascade.lit
+#print axioms CNNA.PaperEUnit.Cascade.marginal
+#print axioms CNNA.PaperEUnit.Cascade.joint
+#print axioms CNNA.PaperEUnit.Cascade.coincident
+#print axioms CNNA.PaperEUnit.Cascade.wire_vac
+#print axioms CNNA.PaperEUnit.Cascade.drive_route
+#print axioms CNNA.PaperEUnit.Cascade.start_pair
+#print axioms CNNA.PaperEUnit.Cascade.output
+#print axioms CNNA.PaperEUnit.Cascade.price
+#print axioms CNNA.PaperEUnit.Cascade.path_lamp
+#print axioms CNNA.PaperEUnit.Cascade.terminal
+#print axioms CNNA.PaperEUnit.Cascade.copy_iso
+#print axioms CNNA.PaperEUnit.Cascade.strand_dark
+#print axioms CNNA.PaperEUnit.Cascade.strand_pair
+#print axioms CNNA.PaperEUnit.Cascade.strand_sum
+#print axioms CNNA.PaperEUnit.Cascade.strand_scalar
+#print axioms CNNA.PaperEUnit.Cascade.pad_linear
+#print axioms CNNA.PaperEUnit.Cascade.spread_pair
+#print axioms CNNA.PaperEUnit.Cascade.spread_route
+#print axioms CNNA.PaperEUnit.Cascade.edge_iso
+#print axioms CNNA.PaperEUnit.Cascade.local_edge
+#print axioms CNNA.PaperEUnit.Cascade.reversible
+#print axioms CNNA.PaperEUnit.Cascade.restored
+#print axioms CNNA.PaperEUnit.Cascade.reverse_roll
+#print axioms CNNA.PaperEUnit.Cascade.roll_reverse
+#print axioms CNNA.PaperEUnit.Cascade.pulse_pair
+#print axioms CNNA.PaperEUnit.Cascade.pulse_inverse
+#print axioms CNNA.PaperEUnit.Cascade.pulse_sum
+#print axioms CNNA.PaperEUnit.Cascade.pulse_scale
+#print axioms CNNA.PaperEUnit.Cascade.pulse_fires
+#print axioms CNNA.PaperEUnit.Cascade.pulse_resets
+#print axioms CNNA.PaperEUnit.Cascade.slot_flip
+#print axioms CNNA.PaperEUnit.Cascade.slot_lamp
+#print axioms CNNA.PaperEUnit.Cascade.strand_keep
+#print axioms CNNA.PaperEUnit.Cascade.copy_branch
+#print axioms CNNA.PaperEUnit.Cascade.copy_marginal
+#print axioms CNNA.PaperEUnit.Cascade.copy_joint
+#print axioms CNNA.PaperEUnit.Cascade.signal_keep
+#print axioms CNNA.PaperEUnit.Cascade.copy_signal
+#print axioms CNNA.PaperEUnit.Cascade.copy_initial
+#print axioms CNNA.PaperEUnit.Cascade.first_unchanged
+#print axioms CNNA.PaperEUnit.Exchange.port
+#print axioms CNNA.PaperEUnit.Exchange.distance
+#print axioms CNNA.PaperEUnit.Exchange.fringe
+#print axioms CNNA.PaperEUnit.Exchange.erase
+#print axioms CNNA.PaperEUnit.Exchange.actual
+#print axioms CNNA.PaperEUnit.Exchange.sum_rows
+#print axioms CNNA.PaperEUnit.Exchange.total_budget
+#print axioms CNNA.PaperEUnit.Limits.prepared
+#print axioms CNNA.PaperEUnit.Limits.seed_data
+#print axioms CNNA.PaperEUnit.Limits.calibrated
+#print axioms CNNA.PaperEUnit.Limits.frame
+#print axioms CNNA.PaperEUnit.Limits.lower_data
+#print axioms CNNA.PaperEUnit.Limits.cubic_tradeoff
+#print axioms CNNA.PaperEUnit.Limits.leakage
+#print axioms CNNA.PaperEUnit.Limits.test_line
+#print axioms CNNA.PaperEUnit.Limits.line_value
+#print axioms CNNA.PaperEUnit.Limits.sharp
+#print axioms CNNA.PaperEUnit.Limits.cross
+#print axioms CNNA.PaperEUnit.Limits.gram
+#print axioms CNNA.PaperEUnit.Limits.realgram
+#print axioms CNNA.PaperEUnit.Limits.norm_live
+#print axioms CNNA.PaperEUnit.Limits.distance
+#print axioms CNNA.PaperEUnit.Limits.no_extra
+#print axioms CNNA.PaperEUnit.Limits.full_dark
+#print axioms CNNA.PaperEUnit.Limits.record_self
+#print axioms CNNA.PaperEUnit.Limits.gram_plane
+#print axioms CNNA.PaperEUnit.Limits.gram_ready
+#print axioms CNNA.PaperEUnit.Limits.live_cell
+#print axioms CNNA.PaperEUnit.Limits.cell_lamp
+#print axioms CNNA.PaperEUnit.Limits.cube_cell
+#print axioms CNNA.PaperEUnit.Limits.point
+#print axioms CNNA.PaperEUnit.Limits.overlap_plane
+#print axioms CNNA.PaperEUnit.Limits.benefit
+#print axioms CNNA.PaperEUnit.Limits.reverse_gap
+#print axioms CNNA.PaperEUnit.Limits.separation
+#print axioms CNNA.PaperEUnit.Limits.no_products
+#print axioms CNNA.PaperEUnit.Tag.twiceF
+#print axioms CNNA.PaperEUnit.Tag.reversible
+#print axioms CNNA.PaperEUnit.Tag.proj_zero
+#print axioms CNNA.PaperEUnit.Tag.off_zero
+#print axioms CNNA.PaperEUnit.Tag.from_zero
+#print axioms CNNA.PaperEUnit.Tag.onto_zero
+#print axioms CNNA.PaperEUnit.Tag.off_input
+#print axioms CNNA.PaperEUnit.Tag.ready_input
+#print axioms CNNA.PaperEUnit.Tag.first
+#print axioms CNNA.PaperEUnit.Tag.second
+#print axioms CNNA.PaperEUnit.Tag.armed_off
+#print axioms CNNA.PaperEUnit.Tag.armed_control
+#print axioms CNNA.PaperEUnit.Tag.proj_test
+#print axioms CNNA.PaperEUnit.Tag.off_test
+#print axioms CNNA.PaperEUnit.Tag.mix_test
+#print axioms CNNA.PaperEUnit.Tag.picked
+#print axioms CNNA.PaperEUnit.Tag.proj_mix
+#print axioms CNNA.PaperEUnit.Tag.off_mix
+#print axioms CNNA.PaperEUnit.Tag.recover
+#print axioms CNNA.PaperEUnit.Tag.twice
+#print axioms CNNA.PaperEUnit.Tag.mix_sum
+#print axioms CNNA.PaperEUnit.Tag.mix_scale
+#print axioms CNNA.PaperEUnit.Tag.mix_pair
+#print axioms CNNA.PaperEUnit.Limits.tangent
+#print axioms CNNA.PaperEUnit.Limits.at_least
+#print axioms CNNA.PaperEUnit.Tag.twiceV
+#print axioms CNNA.PaperEUnit.Tag.sumV
+#print axioms CNNA.PaperEUnit.Tag.scaleV
+#print axioms CNNA.PaperEUnit.Tag.pairV
+#print axioms CNNA.PaperEUnit.Tag.twiceB
+#print axioms CNNA.PaperEUnit.Tag.sumB
+#print axioms CNNA.PaperEUnit.Tag.scaleB
+#print axioms CNNA.PaperEUnit.Tag.four
+#print axioms CNNA.PaperEUnit.Tag.pairB
+#print axioms CNNA.PaperEUnit.Limits.nn_sum
+#print axioms CNNA.PaperEUnit.Limits.sum_pos
+#print axioms CNNA.PaperEUnit.Limits.diff_nn
+#print axioms CNNA.PaperEUnit.Limits.diff_pos
+#print axioms CNNA.PaperEUnit.Limits.by_diff
+#print axioms CNNA.PaperEUnit.Limits.drop_pos
+#print axioms CNNA.PaperEUnit.Limits.young
+#print axioms CNNA.PaperEUnit.Limits.tangent_piece
+#print axioms CNNA.PaperEUnit.Exchange.faithful
+#print axioms CNNA.PaperEUnit.Exchange.calibrated
+#print axioms CNNA.PaperEUnit.Exchange.signal
+#print axioms CNNA.PaperEUnit.Exchange.level_gain
+#print axioms CNNA.PaperEUnit.Exchange.initial_form
+#print axioms CNNA.PaperEUnit.Exchange.cold
+#print axioms CNNA.PaperEUnit.Exchange.credit
+#print axioms CNNA.PaperEUnit.Exchange.paid
+#print axioms CNNA.PaperEUnit.Exchange.agreement
+#print axioms CNNA.PaperEUnit.Exchange.select_iso
+#print axioms CNNA.PaperEUnit.Exchange.silent_run
+#print axioms CNNA.PaperEUnit.Exchange.selected
+#print axioms CNNA.PaperEUnit.Exchange.line
+#print axioms CNNA.PaperEUnit.Exchange.single
+#print axioms CNNA.PaperEUnit.Exchange.paired
+#print axioms CNNA.PaperEUnit.Exchange.amplified
+#print axioms CNNA.PaperEUnit.Exchange.interferometer
+#print axioms CNNA.PaperEUnit.Exchange.one_state
+#print axioms CNNA.PaperEUnit.Exchange.one_visit
+#print axioms CNNA.PaperEUnit.Exchange.lost_control
+#print axioms CNNA.PaperEUnit.Exchange.limit_light
+#print axioms CNNA.PaperEUnit.Exchange.vanish
+#print axioms CNNA.PaperEUnit.Exchange.interior
+#print axioms CNNA.PaperEUnit.Exchange.restored
+#print axioms CNNA.PaperEUnit.Exchange.split
+#print axioms CNNA.PaperEUnit.Exchange.ledger
+#print axioms CNNA.PaperEUnit.Exchange.surviving
+#print axioms CNNA.PaperEUnit.Exchange.newest
+#print axioms CNNA.PaperEUnit.Exchange.at_age
+#print axioms CNNA.PaperEUnit.Exchange.row
+#print axioms CNNA.PaperEUnit.Exchange.report
+#print axioms CNNA.PaperEUnit.Exchange.account
+#print axioms CNNA.PaperEUnit.Exchange.factor
+#print axioms CNNA.PaperEUnit.Exchange.cube
+#print axioms CNNA.PaperEUnit.Exchange.compressed
+#print axioms CNNA.PaperEUnit.Exchange.active
+#print axioms CNNA.PaperEUnit.Exchange.increasing
+#print axioms CNNA.PaperEUnit.Exchange.shortfall
+#print axioms CNNA.PaperEUnit.Exchange.one
+#print axioms CNNA.PaperEUnit.Exchange.reversible
+#print axioms CNNA.PaperEUnit.Exchange.packet_form
+#print axioms CNNA.PaperEUnit.Exchange.driven_live
+#print axioms CNNA.PaperEUnit.Exchange.branches
 """
 
 with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
@@ -470,7 +792,7 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
     names = [m for m in order if m in needed]
     audit = probe(names)
     if args.extension_only:
-        audit = audit.split("#print axioms",1)[0] + audit.split("#print axioms CNNA.PaperELive.direct_clock",1)[1]
+        audit = audit.split("#print axioms",1)[0] + audit.split("#print axioms CNNA.PaperEUnit.Source.no_independent_rail",1)[1]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
                            input=audit,cwd=wd,env=env))
     def replay_groups(label, selected, batch):

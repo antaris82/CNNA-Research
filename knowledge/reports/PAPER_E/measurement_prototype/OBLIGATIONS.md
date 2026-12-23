@@ -2,6 +2,15 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 16
+
+The [operating receiver](unit16/Unit16Installation.lean) uses signed H17 amplitudes, fixed joint access after both delays, a unitary bank and a new archive slot per step. The [proof map](unit16/README.md) separates established back action from required physical coupling.
+
+1. Supply a local route to the common processor or replace it by separated receivers. Derive the relative internal and source clocks. Neither the old coincidence window nor physical detector time is an established property of H19.
+2. Provide an independent work reservoir whose initial energy does not follow the row intensity. Derive the Hamiltonian, the trigger dependence of its depletion and the cost of protecting or renewing the marker states. The present diagonal account vanishes on a zero row.
+3. Prove a criterion for the production of a single robust event by the same instrument. Test its source dependence, threshold, dark rate and joint output statistics. A sum of correlated responses cannot discharge those obligations.
+4. Any proposed exact cubic realization should specify what remains available after contact. With just the isolated cell and a fixed auxiliary state the [sharp bound](unit16/Unit16Removed.lean) applies. Retaining the controlling input gives a different preparation. At fixed strength, tripling the visits recovers the sector weight only. See [the state witness](unit16/Unit16Ages.lean).
+
 ## Review 15
 
 [Proof map](unit15/README.md) · [Unitarity](unit15/Unit15Network.lean) · [Reservoir](unit15/Unit15Fuel.lean) · [Review questions](REVIEW15.md)

@@ -1,10 +1,10 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW15.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW16.md)
 
-This index links all 711 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,339 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 785 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,339 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 29
+## Study root · 31
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
@@ -12,15 +12,15 @@ This index links all 711 files in this directory tree, including itself and [SHA
 
 [REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW13.md](REVIEW13.md) · [REVIEW14.md](REVIEW14.md)
 
-[REVIEW15.md](REVIEW15.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md)
+[REVIEW15.md](REVIEW15.md) · [REVIEW16.md](REVIEW16.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md)
 
-[REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py)
+[REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS)
 
-[check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review12.py](check_review12.py) · [check_review13.py](check_review13.py)
+[check_lags.py](check_lags.py) · [check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review12.py](check_review12.py)
 
-[check_review14.py](check_review14.py) · [check_review15.py](check_review15.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+[check_review13.py](check_review13.py) · [check_review14.py](check_review14.py) · [check_review15.py](check_review15.py) · [check_review16.py](check_review16.py)
 
-[replay.py](replay.py)
+[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
 
 ## adapter · 9
 
@@ -181,6 +181,12 @@ This index links all 711 files in this directory tree, including itself and [SHA
 [README.md](evidence/review15/README.md) · [axioms.log](evidence/review15/axioms.log) · [build.log](evidence/review15/build.log) · [control.log](evidence/review15/control.log)
 
 [kernel.log](evidence/review15/kernel.log) · [reservoir-kernel.log](evidence/review15/reservoir-kernel.log) · [reservoir.log](evidence/review15/reservoir.log) · [toolchain.log](evidence/review15/toolchain.log)
+
+## evidence/review16 · 8
+
+[README.md](evidence/review16/README.md) · [axioms.log](evidence/review16/axioms.log) · [build.log](evidence/review16/build.log) · [control.log](evidence/review16/control.log)
+
+[kernel.log](evidence/review16/kernel.log) · [rebuilt14-kernel.log](evidence/review16/rebuilt14-kernel.log) · [rebuilt14.log](evidence/review16/rebuilt14.log) · [toolchain.log](evidence/review16/toolchain.log)
 
 ## evidence/review9 · 10
 
@@ -499,6 +505,40 @@ This index links all 711 files in this directory tree, including itself and [SHA
 [Unit15TRotateStripe.lean](unit15/Unit15TRotateStripe.lean) · [Unit15TSector.lean](unit15/Unit15TSector.lean) · [Unit15TSign.lean](unit15/Unit15TSign.lean) · [Unit15Yield.lean](unit15/Unit15Yield.lean)
 
 [check_units.py](unit15/check_units.py)
+
+## unit16 · 64
+
+[Arrival.md](unit16/Arrival.md) · [Cascade.md](unit16/Cascade.md) · [Copy.md](unit16/Copy.md) · [Limits.md](unit16/Limits.md)
+
+[README.md](unit16/README.md) · [Unit16AArchive.lean](unit16/Unit16AArchive.lean) · [Unit16AArrive.lean](unit16/Unit16AArrive.lean) · [Unit16AAutonomous.lean](unit16/Unit16AAutonomous.lean)
+
+[Unit16ABalance.lean](unit16/Unit16ABalance.lean) · [Unit16AChain.lean](unit16/Unit16AChain.lean) · [Unit16AComplex.lean](unit16/Unit16AComplex.lean) · [Unit16ADrain.lean](unit16/Unit16ADrain.lean)
+
+[Unit16AFeedback.lean](unit16/Unit16AFeedback.lean) · [Unit16AGate.lean](unit16/Unit16AGate.lean) · [Unit16AHistory.lean](unit16/Unit16AHistory.lean) · [Unit16ALedger.lean](unit16/Unit16ALedger.lean)
+
+[Unit16ALive.lean](unit16/Unit16ALive.lean) · [Unit16AOnline.lean](unit16/Unit16AOnline.lean) · [Unit16ARead.lean](unit16/Unit16ARead.lean) · [Unit16AReal.lean](unit16/Unit16AReal.lean)
+
+[Unit16ARecord.lean](unit16/Unit16ARecord.lean) · [Unit16AShift.lean](unit16/Unit16AShift.lean) · [Unit16Ages.lean](unit16/Unit16Ages.lean) · [Unit16Angle.lean](unit16/Unit16Angle.lean)
+
+[Unit16Axis.lean](unit16/Unit16Axis.lean) · [Unit16Balance.lean](unit16/Unit16Balance.lean) · [Unit16Cell.lean](unit16/Unit16Cell.lean) · [Unit16Decay.lean](unit16/Unit16Decay.lean)
+
+[Unit16Device.lean](unit16/Unit16Device.lean) · [Unit16FAperture.lean](unit16/Unit16FAperture.lean) · [Unit16FBudget.lean](unit16/Unit16FBudget.lean) · [Unit16FCoherence.lean](unit16/Unit16FCoherence.lean)
+
+[Unit16FCopy.lean](unit16/Unit16FCopy.lean) · [Unit16FFold.lean](unit16/Unit16FFold.lean) · [Unit16FInput.lean](unit16/Unit16FInput.lean) · [Unit16FMarginal.lean](unit16/Unit16FMarginal.lean)
+
+[Unit16FOutput.lean](unit16/Unit16FOutput.lean) · [Unit16FPad.lean](unit16/Unit16FPad.lean) · [Unit16FRelay.lean](unit16/Unit16FRelay.lean) · [Unit16FSlot.lean](unit16/Unit16FSlot.lean)
+
+[Unit16FSpread.lean](unit16/Unit16FSpread.lean) · [Unit16Fringe.lean](unit16/Unit16Fringe.lean) · [Unit16Installation.lean](unit16/Unit16Installation.lean) · [Unit16LActual.lean](unit16/Unit16LActual.lean)
+
+[Unit16LAngle.lean](unit16/Unit16LAngle.lean) · [Unit16LCubic.lean](unit16/Unit16LCubic.lean) · [Unit16LLoad.lean](unit16/Unit16LLoad.lean) · [Unit16LPlane.lean](unit16/Unit16LPlane.lean)
+
+[Unit16LPrepare.lean](unit16/Unit16LPrepare.lean) · [Unit16LProject.lean](unit16/Unit16LProject.lean) · [Unit16LSplit.lean](unit16/Unit16LSplit.lean) · [Unit16LTangent.lean](unit16/Unit16LTangent.lean)
+
+[Unit16LVector.lean](unit16/Unit16LVector.lean) · [Unit16LYoung.lean](unit16/Unit16LYoung.lean) · [Unit16Lamp.lean](unit16/Unit16Lamp.lean) · [Unit16Paid.lean](unit16/Unit16Paid.lean)
+
+[Unit16Relay.lean](unit16/Unit16Relay.lean) · [Unit16Removed.lean](unit16/Unit16Removed.lean) · [Unit16Response.lean](unit16/Unit16Response.lean) · [Unit16Trail.lean](unit16/Unit16Trail.lean)
+
+[Unit16Trial.lean](unit16/Unit16Trial.lean) · [Unit16Triple.lean](unit16/Unit16Triple.lean) · [Unit16Weak.lean](unit16/Unit16Weak.lean) · [check_backaction.py](unit16/check_backaction.py)
 
 ## window · 10
 

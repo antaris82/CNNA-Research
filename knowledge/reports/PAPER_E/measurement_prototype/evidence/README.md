@@ -1,3 +1,9 @@
+# Review 16 · Coherent record and apparatus limits
+
+[58 new modules and author checks](review16/README.md) · [Axiom audit](review16/axioms.log) · [Dependency rebuild](review16/rebuilt14.log) · [Finite calculations](review16/control.log)
+
+The 498-module study preserves all 440 inherited Lean sources. Reviews below cover their own versions.
+
 # Review 15 · Unitary transfer and control requirements
 
 [46 new modules and author checks](review15/README.md) · [Actual reservoir replay](review15/reservoir-kernel.log) · [Control samples](review15/control.log) · [Independent review questions](../REVIEW15.md)
