@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension"} <= modules.keys():
+if set(modules).intersection(parents) or not {"LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -90,6 +90,30 @@ open Lean Elab Command in
     unless found.contains m do throwError "empty or absent module {m}"
   IO.println s!"modules={found.size} declarations={total} theorem_constants={proofs}"
   for (a,c) in ax.toList do IO.println s!"{a}: {c}"
+#print axioms CNNA.PaperEActivation.closed_budget
+#print axioms CNNA.PaperEActivation.finite_prototype
+#print axioms CNNA.PaperEActivation.certified_settings
+#print axioms CNNA.PaperEActivation.exclusive
+#print axioms CNNA.PaperEActivation.silent
+#print axioms CNNA.PaperEActivation.executable
+#print axioms CNNA.PaperEActivation.retained
+#print axioms CNNA.PaperEActivation.cross_defect
+#print axioms CNNA.PaperEActivation.neither_setting
+#print axioms CNNA.PaperEActivation.equal_control
+#print axioms CNNA.PaperEWindow.Binary.witness
+#print axioms CNNA.PaperEWindow.Binary.double_release
+#print axioms CNNA.PaperEWindow.Binary.lamp_witness
+#print axioms CNNA.PaperEWindow.running_cubic
+#print axioms CNNA.PaperEWindow.drive_balance
+#print axioms CNNA.PaperEWindow.balanced_control
+#print axioms CNNA.PaperECapture.blind_left
+#print axioms CNNA.PaperECapture.slot_location
+#print axioms CNNA.PaperECapture.current_bank
+#print axioms CNNA.PaperECapture.exhausted
+#print axioms CNNA.PaperECapture.no_return
+#print axioms CNNA.PaperEExact.certified_iff
+#print axioms CNNA.PaperEExact.accept_bit
+#print axioms CNNA.PaperEExact.launch_window
 #print axioms CNNA.PaperELag.theorem_eight
 #print axioms CNNA.PaperELag.finite_realization
 #print axioms CNNA.PaperELag.aperiodic
@@ -136,6 +160,8 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
             raise SystemExit(f"{m}: unexpected compiler output\n{output}")
         log.append(m+" OK\n")
         print(m,flush=True)
+    if not args.reuse_studies:
+        report("upstream-order.log","".join(line for line in log if line.split()[0] in parents))
     report("build.log","".join(line for line in log if line.split()[0] in needed))
     names = [m for m in order if m in needed]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
@@ -145,3 +171,22 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
         if ("replaying "+m) not in kernel.splitlines():
             raise SystemExit("Missing kernel replay: "+m+"\n"+kernel)
     report("kernel.log",kernel)
+
+    demo = here / "execproof" / "io"
+    def execute(file, *args):
+        return run(["lean","-j2","-DwarningAsError=true","--run",str(demo/file),*args],cwd=wd,env=env)
+    import sys
+    sample = execute("Demo.lean","21")
+    if sample != (demo/"sample.csv").read_text():
+        raise SystemExit("Executable trace differs from sample")
+    report("contacts.csv",sample)
+    more = execute("Demo.lean","64")
+    (wd/"64.csv").write_text(more)
+    ok = run([sys.executable,str(demo/"check_contacts.py")],cwd=wd,env=env)
+    ok += run([sys.executable,str(demo/"check_contacts.py"),str(wd/"64.csv")],cwd=wd,env=env)
+    for bound,expected in [("202","false"),("203","true")]:
+        result = execute("Gain.lean","20",bound)
+        if result.strip() != f"last_block=20 normalized_gain={bound} spaced={expected}":
+            raise SystemExit("Gain test failed: "+result)
+        ok += result
+    report("executed.log",ok)

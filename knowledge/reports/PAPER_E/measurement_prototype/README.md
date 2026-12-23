@@ -1,12 +1,26 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft and native Lean study for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). These are project credits. The new proofs, manuscript changes and verification scripts are by ChatGPT for this extension. Claude's manuscript report concerns [the previous draft](https://github.com/antaris82/CNNA-Research/tree/cab618d8e20b8169bb90fd1b4d56e944d91bd45c/knowledge/reports/PAPER_E/measurement_prototype). **Independent review of this revision is pending.** No approval, catalogue event, sealed candidate or integration is represented here.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude's Review 3 concerns the [parent d7bb6180](https://github.com/antaris82/CNNA-Research/commit/d7bb61803fc3b438d7864383bb67e56a498cb678). The active extension awaits external review. It is an unsealed study.
 
-[Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Independent calculations](CHECKS.md) · [Open proof obligations and controls](OBLIGATIONS.md) · [3+1 geometry](lorentz/Lorentz.md)
+[Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
-## Review of the arrival and station extension
+## Read the two experiments separately
 
-Direct parent [c2b812c5](https://github.com/antaris82/CNNA-Research/commit/c2b812c505f7f1423e61d33a2b90ebf94d42416a). All 33 previous Lean modules are unchanged. This branch adds 25 native modules. The new results are in §8, pp. 10–13. [Start with the argument and its hypotheses](space/README.md).
+**Single release, p. 16.** Two identical precharged Ω elements receive scores from a free CL-288 collision stream. At tick three one changes into an age-one record and the other stays charged. The same record persists at every later tick. Only the onsets change in a control giving **two releases at tick two**. See [WindowWitness](window/WindowWitness.lean), [ThresholdControl](trigger/ThresholdControl.lean) and [the detector law](window/README.md).
+
+**Finite rotating train, pp. 14–15.** One ballistic transport supports two-sided ranging and reception. A fixed nonlinear update acts on the transport carrier and a finite supply of two-arm detector elements. It reads stored input and output amplitudes. Both delay settings produce the full reference sequence on any specified finite horizon with adequate gain and supply. No fixed nonnegative gain gives the exact state sequence for all horizons. Compare [finite_prototype](trigger/BenchProtocol.lean) with [neither_setting](readthrough/NoExactTrace.lean). This is a new way to realize finite H6 marks under H10–H11. The infinite lag limits remain properties of the reference word.
+
+**Physical scope.** The supplied nonlinear gate, onset, access to the entire local store and finite charged supply are detector hypotheses. Norm conservation does not imply a joint linear unitary. A material avalanche, herald, macroscopic stability and recovery are open. Identification of an input block with a trial at Guerreiro's apparatus is an experimental hypothesis.
+
+### Try it
+
+Run `python3 window/check_window.py` and `python3 readthrough/check_active.py` here for two independent, exact Python calculations with no external packages. The [Lean program](execproof/io/Demo.lean) evaluates the native binary algorithm behind Figure 1. [Gain.lean](execproof/io/Gain.lean) checks a sufficient finite margin condition. The [observed trace](evidence/contacts.csv) and [gain checks](evidence/executed.log) are reproduced by the replay below.
+
+The 21-row test uses normalized gain $g=KP$. At $g=202$ the condition fails and at $203$ it holds. The longer [calculation](evidence/check_active.log) instead uses integer $K$ with $P=3033/1024$. In blocks 0–2072, $K=1995$ succeeds while $1994$ gives a partial release in block 345. The two programs parameterize gain differently. No step evaluates an arbitrary infinite Hilbert vector.
+
+## Earlier arrival and station results
+
+Starting from [c2b812c5](https://github.com/antaris82/CNNA-Research/commit/c2b812c505f7f1423e61d33a2b90ebf94d42416a), the previous revision added 25 native modules to its original 33. Those results are in §8, pp. 10–13. [Start with the argument and its hypotheses](space/README.md).
 
 | Question | Lean entry point | Result |
 |---|---|---|
@@ -14,10 +28,10 @@ Direct parent [c2b812c5](https://github.com/antaris82/CNNA-Research/commit/c2b81
 | Is first arrival guaranteed by a finite cone? | [FrontDistance](front/FrontDistance.lean), [FrontAttenuation](front/FrontAttenuation.lean) | A two-sided ranging law for specific coins, a trapping counterexample and a decaying front below any fixed sensitivity. [Proof](front/FRONT.md). |
 | Can a stationary probe be located? | [Ranging](space/Ranging.lean), [UniformSign](space/UniformSign.lean) | Two launch tests determine the signed cell. The interval signs are forced for every admitted axial projection with distinct stations exactly when $2m<d$ at equal slots. |
 | Can the same dynamics give all three signs? | [Ambiguity](space/Ambiguity.lean) | Yes, when $m=d$ and the laboratory baseline is unspecified. The charts hold the projected splitter fixed. |
-| Are the two settings tied to actual amplitudes? | [WriterRoute](space/WriterRoute.lean), [OpticalMeter](space/OpticalMeter.lean) | Pointwise equality of the prepared ballistic and protected readouts. Both sets of delays, strict conditional signs and corrected pair statistics. The train and the ranging test use different transport parameters. |
+| Are the two settings tied to actual amplitudes? | [WriterRoute](space/WriterRoute.lean), [OpticalMeter](space/OpticalMeter.lean) | Pointwise equality of the prepared ballistic and protected readouts. Both sets of delays, strict conditional signs and corrected pair statistics. The earlier ranging test uses a different coin. Section 8.6 gives the common ballistic construction. |
 | Does the serial counter require joint arbitration? | [SerialLocal](serial/SerialLocal.lean), [review](serial/Review.md) | Asymmetric local comparisons suffice on the rational fixed-total domain after the balanced first pair. A variable-total example defeats that inference. H6 remains a hypothesis. |
 
-**Dependency status.** Five modules of the [CL-291 candidate](../../../../candidates/CL-291/b4f76474a9d145599a0b317fc1226fda/) are included by source hash. They are outside the production path in this checkout. See also the [original prototype](../register_complexity/temporal/limits/prototype/) and [local studies](../register_complexity/temporal/limits/prototype/local/). This review package makes no change to these dependencies.
+**Dependency status.** Six modules of the [CL-291 candidate](../../../../candidates/CL-291/b4f76474a9d145599a0b317fc1226fda/) are included by source hash. They are outside the production path in this checkout. See also the [original prototype](../register_complexity/temporal/limits/prototype/) and [local studies](../register_complexity/temporal/limits/prototype/local/). This review package makes no change to these dependencies.
 
 ## Previous lag theorem
 
@@ -27,7 +41,7 @@ C_\ell=\lim_{M\to\infty}\frac1M\sum_{k=1}^M D_B(k)D_A(k+\ell),\qquad
 C_0=0,\quad C_1=(1-p-b)/2,\quad C_2=(7p+b-1)/2.
 $$
 
-[Theorem 8](formal/LagLimits.lean) is closed. No parameter asks for the limiting frequencies, density of the orbit, a trigonometric oracle or a discrepancy estimate. The exact [separation](angle/CosSeparation.lean) $C_1<1/4<C_2$ uses polynomial bounds. The observable and its differentiation from the comparison experiment are on pp. 7–9 and 13–15.
+[Theorem 8](formal/LagLimits.lean) is closed. No parameter asks for the limiting frequencies, density of the orbit, a trigonometric oracle or a discrepancy estimate. The exact [separation](angle/CosSeparation.lean) $C_1<1/4<C_2$ uses polynomial bounds. The observable and its differentiation from the comparison experiment are on pp. 7–9, 13 and 17–18.
 
 | Proof layer | Inspect | What is established |
 |---|---|---|
@@ -44,7 +58,7 @@ $$
 
 Lean 4.35.0, native `TreeN`, `QStar`, `Quad` and `TreeR QStar`. The proof path imports no Mathlib module or scalar bridge. Ordinary real notation is justified by the uniqueness of the normalized angle and the elementary double-angle identities in the paper. A theorem transporting these results to Mathlib's `Real.arccos` or `Filter.Tendsto` would also have to identify the scalar completions, order, natural casts, principal branch and convergence notions. It is not part of this dependency graph. The Python calculations and Lean environment inspection are outside the mathematical development.
 
-The ideal theorem uses the actual response orbit, register and counter identities of the study. Packet injection from each turn, maximal payment at contacts, calibration and the marker preparation are retained protocol choices. There is no autonomous heralded laser or interpretation as a complete measurement theory.
+The ideal theorem uses the actual response orbit, register and counter identities of the study. The earlier lag result assumes H6. The active extension replaces that rule on finite runs under the new response law. Preloading, calibration and the marker preparation remain choices. There is no autonomous heralded laser or interpretation as a complete measurement theory.
 
 ## Reproduce from a checkout
 
@@ -56,7 +70,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 (cd "$S" && sha256sum -c SHA256SUMS)
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
-python3 "$S/check_lags.py"
+python3 "$S/window/check_window.py"\npython3 "$S/readthrough/check_active.py"\npython3 "$S/check_lags.py"
 python3 "$S/lorentz/check_lorentz.py" --max-lag 64
 python3 "$S/static/check_static.py"
 python3 "$S/train/check_train.py"
@@ -65,9 +79,9 @@ python3 "$S/serial/audit_lags.py"
 python3 "$S/space/check_routes.py"
 ~~~
 
-The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,169 product files and 138 additional files (133 upstream studies and five CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,171 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The author checked the 1,307 upstream blobs against the Git tree of the parent. A product cache was used with additional targeted builds. The [upstream study rebuild](evidence/upstream-order.log) compiled all 138 dependencies and the first 56 modules in isolation. After adding Ranging and UniformSign, the final replay rebuilt all 58 package modules with the upstream objects on the search path. It used warnings as errors, an axiom check of every package declaration and Lean kernel replay. The listed probes and totals are in [axioms.log](evidence/axioms.log). Generated equation lemmas can change owners with import order, as [reproduced on the previous revision](serial/Review.md). A [separate kernel replay](evidence/selected-kernel.log) targeted 12 upstream modules. The default commands above rebuild all studies. A cold build of the entire production repository and external review of this revision remain outstanding.
+The [scope report](evidence/README.md) records the source comparison and staged author build, including the 93 proof modules, 142 upstream builds, two separate Lean executables and kernel checks. This package preserves all 58 parent Lean modules. The proof probe rejects any dependency on an axiom other than propext or Quot.sound. The active release, finite horizon guarantee, gain obstruction and execution tests await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -77,4 +91,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Check the quantifiers in `calibrated_test` and `reference_run` first. In particular, try reversing the sign of B, removing a silent write, reading the incoming component, changing the baseline at fixed travel times, taking a fixed detection threshold and pairing equal raw ticks. Verify the theorem hypotheses in the previous lag study as well. Attach any assessment to the exact commit and SHA256SUMS. No catalogue action is requested by this document.
+Read the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
