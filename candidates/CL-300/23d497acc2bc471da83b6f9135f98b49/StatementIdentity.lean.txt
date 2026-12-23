@@ -1,0 +1,105 @@
+import RunStages
+open CSR CRing TField TOField TreeR
+namespace LocalStar.Rootless.PortBridge
+local notation "R" => TreeR QStar
+variable (g : FFLateralSite) (f : TreeN) (a b : R)
+example : let t := ffDRPCalibratedTail g f a b
+    t[0]?.getD 𝟘 = (match t with | x :: _ => x | _ => 𝟘) := rfl
+example : let t := ffDRPCalibratedTail g f a b
+    t[1]?.getD 𝟘 = (match t with | _ :: x :: _ => x | _ => 𝟘) := rfl
+example : let t := ffDRPCalibratedTail g f a b
+    t[2]?.getD 𝟘 = (match t with | _ :: _ :: x :: _ => x | _ => 𝟘) := rfl
+end LocalStar.Rootless.PortBridge
+
+open CSR CRing TField TOField TreeR LocalStar.PolyId
+namespace LocalStar.Rootless.PortBridge
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 8192
+local notation "R" => TreeR QStar
+local notation "o" => TreeN.zero
+local notation "N" => OmegaNode o
+local notation "two" => omegaRealTwo
+variable (p : N) (g : FFLateralSite) (f : TreeN)
+local notation "c" => ffRecordSelfAmplitude g f
+local notation "d2" => (𝟙+(c*c)*(c*c))
+local notation "G" => ffDRPRecordGain g f
+example (a b : R) :
+    let c0 := ffDRPCalibratedMouth g f a b
+    let t := ffDRPCalibratedTail g f a b
+    let c1 := t[0]?.getD 𝟘
+    let c2 := t[1]?.getD 𝟘
+    let c3 := t[2]?.getD 𝟘
+    let m1 := ffDRPNext g f c0 𝟘
+    let m2 := ffDRPNext g f c1 m1
+    let m3 := ffDRPNext g f c2 m2
+    let d := normer g f
+    let x := axisX g f a b
+    let y := axisY g f a b
+    ffDRPNext g f c3 m3 = 𝟘 ∧
+    d*ffDRPEmit g f c0 𝟘 = c*c*x ∧ d*ffDRPEmit g f c1 m1 = c*c*y ∧
+    d*ffDRPEmit g f c2 m2 = -x ∧ d*ffDRPEmit g f c3 m3 = -y := by
+    exact emissions g f a b
+end LocalStar.Rootless.PortBridge
+
+open CSR CRing TField TOField TreeR LocalStar.PolyId
+namespace LocalStar.Rootless.PortBridge
+local notation "R" => TreeR QStar
+local notation "o" => TreeN.zero
+local notation "s" => TreeN.succ
+local notation "N" => OmegaNode o
+local notation "two" => omegaRealTwo
+variable (p : N) (g : FFLateralSite) (f : TreeN)
+local notation "c" => ffRecordSelfAmplitude g f
+local notation "T" => trace p g f
+example (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (a b : R) :
+    let u := ffDRPCalibratedMouth g f a b
+    let t := ffDRPCalibratedTail g f a b
+    let v := t[0]?.getD 𝟘
+    let w := t[1]?.getD 𝟘
+    let z := t[2]?.getD 𝟘
+    let m := ffDRPNext g f u 𝟘
+    let n := ffDRPNext g f v m
+    let r := ffDRPNext g f w n
+    let e₀ := ffDRPEmit g f u 𝟘
+    let e₁ := ffDRPEmit g f v m
+    let e₂ := ffDRPEmit g f w n
+    let e₃ := ffDRPEmit g f z r
+    let A := fresh p g f a b false
+    let B := fresh p g f a b true
+    (two*A TreeN.two = e₀+e₁ ∧ two*B TreeN.two = e₁ + -e₀) ∧
+    (two*A (s TreeN.two) = e₂+e₃ ∧ two*B (s TreeN.two) = e₃ + -e₂) := by
+    exact paired_writes p g f h hf a b
+end LocalStar.Rootless.PortBridge
+
+open CSR CRing TField TOField TreeR
+namespace LocalStar.Rootless.PortBridge
+local notation "R" => TreeR QStar
+local notation "o" => TreeN.zero
+local notation "s" => TreeN.succ
+local notation "N" => OmegaNode o
+variable (p : N) (g : FFLateralSite) (f : TreeN)
+local notation "c" => ffRecordSelfAmplitude g f
+local notation "U" => ffDRPProtectedRound p g f
+local notation "C" => ffDRPState p g f
+local notation "M" => ffDRPNext g f
+local notation "E" => ffDRPEmit g f
+local notation "B" => ffDRPBank p g o
+local notation "W" => ffDRPStored p g
+local notation "A" => omegaHaarCompletion_add p
+example (h : g.arity = o) (hf : TreeN.PathLE g.arity f) (a b : R) :
+    let m := ffDRPCalibratedMouth g f a b
+    let l := ffDRPCalibratedTail g f a b
+    let u := l[0]?.getD 𝟘
+    let v := l[1]?.getD 𝟘
+    let w := l[2]?.getD 𝟘
+    let t := M u (M m 𝟘)
+    let e := E m 𝟘
+    let d := E u (M m 𝟘)
+    let x := E v t
+    let y := E w (M v t)
+    let r := run p g f a b
+    r TreeN.one = C m 𝟘 [u,v,w,𝟘] [] ∧
+    r TreeN.two = C v t [w,𝟘] [d,e] ∧
+    r (s TreeN.two) = A (B [y,x]) (W (ffDRPBurstPlus d e) (ffDRPBurstMinus d e) TreeN.two) := by
+    exact stages p g f h hf a b
+end LocalStar.Rootless.PortBridge
