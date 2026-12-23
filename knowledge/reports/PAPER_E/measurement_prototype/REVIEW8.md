@@ -1,5 +1,7 @@
 # Review 8 · Timing, late choice and several outputs
 
+**Subsequent supplement:** [Review 8.1 · Variable spacing](REVIEW8_VARIABLE.md). The following is the parent proof map; its counts refer to Review 8.
+
 Unsealed study for independent review. Parent [c856900a](https://github.com/antaris82/CNNA-Research/commit/c856900ad84498fb1ef6b435f0dbd17160a8aa39). The 201 earlier proof modules are unchanged. The review of that parent does not establish any of the additions here.
 
 [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [TeX](CNNA_Two_Channel_Measurement_Prototype.tex) · [Evidence](evidence/README.md) · [Proof conventions](PROOF_NOTES.md) · [Separate analysis](numerics/Spacing.md)
@@ -18,7 +20,7 @@ Unsealed study for independent review. Parent [c856900a](https://github.com/anta
 | §7.1 | [Angle](angle/Angle.md), [lag coding](coding/LagCoding.lean), [limit](formal/LagLimits.lean) | The paper uses ordinary rotations and an explicit arc overlap calculation. The earlier Lean results are unchanged. |
 | §8.17 | [Dot modules and controller](dot8/PROOF.md) | The cost assumes the H13 final transfer. Continuous arrivals, one slot per sample and serial service are needed for the buffer conclusion. The four-input obstruction needs independent input and control data in an orthogonal sum. |
 | §8.18 | [One run](pad8/PadRun.lean), [proof map](pad8/PROOF.md) | One common gap for each finite train. The state contains one supply for the entire run. The two arms are read after their respective flight delays. |
-| §§8.18–8.19 | [Proof and external lemma](numerics/Spacing.md), [margin computation](numerics/finite_margin.py) | The explicit size, perturbation estimate, limiting frequencies and logarithmic order are analytical or numerical results outside Lean. |
+| §§8.18 and 8.20 | [Proof and external lemma](numerics/Spacing.md), [margin computation](numerics/finite_margin.py) | The explicit size, perturbation estimate, limiting frequencies and logarithmic order are analytical or numerical results outside Lean. |
 | §10.2 | [Independent seven-step enclosure](numerics/ray_independent.py) | Stationary incident orientation and a specified coherence operator. It tests full releases on the same intensity ray at fixed gain. |
 | §10.4 | [Optics](dot8/DotDelayedChoice.lean), [fixed imports](dot8support/PROVENANCE.md) | The final switch does not enter the earlier dynamics. Full collection includes the source remainder. No random switch, herald or spacelike timing test is implemented. |
 | §§10.4–10.5 | [Exact counters](many8/PROOF.md), [independent rational controls](many8/check.py) | Empty initial credits, complementary credits, arbitrary settings and restricted settings have different quantifiers. Three-channel density uses an extra analytical hypothesis. |

@@ -112,3 +112,7 @@ c9c7823f1867c4e9fbf12c363ae3be9665b4668f60b5d881b895978c2b417f73  PAPER_E_TRACKI
 ## The two declaration counts in Review 4
 
 The [order probe](count_order.py) uses the [same 93 modules](parent-order.txt) with two different import orders. With their oleans on LEAN_PATH, run `python3 evidence/count_order.py` from the package directory. The [measured counts](count_order.log) reproduce both reports, regardless of which order was used by the earlier reviewer. Under alphabetical imports Lean attributes the generated equations `CNNA.PaperFNativeBinary.threeQuarterQ.eq_1` and `CNNA.PaperFNativeSampling.czero.eq_1` to TwoScales and FixedLimit, outside the selected set. In the parent order their owners are WindowBinary and CoupledInlet. The difference is 4,624 versus 4,622 declarations, 1,243 versus 1,241 theorem constants. Both equations are present in both environments. These counts are not counts of distinct mathematical findings.
+
+## Review 8.1 supplement
+
+The table above records the parent 232-module Review 8 replay, unchanged. The two new modules `PadRowwise` and `PadVariableRun` have a **separate targeted** clean build, kernel replay and 67-constant audit in [`dot8-variable`](../dot8-variable/). The 234-module whole-study replay still requires independent execution. The separate variable-gap checker and output are bound by the updated manifest.

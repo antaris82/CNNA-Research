@@ -4,11 +4,15 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 8.1 · Variable spacing
+
+[Supplementary review](REVIEW8_VARIABLE.md). Two new proof modules extend the sufficient-gap argument to certified rowwise release schedules with one shared receiver run. The separate 6,000-block interval replay uses 34,384 source ticks rather than 108,000, saving 68.2%; the fixed detector equation is unchanged. The earlier 232 study modules remain byte-identical; this 38-page extension has 234 total modules and awaits independent review.
+
 ## Review 8
 
-[Start with the claim and test map](REVIEW8.md). The 37-page draft uses mode amplitudes, output weights, detector states and time intervals. Technical implementation details are in [proof notes](PROOF_NOTES.md). All 201 parent proof modules are unchanged. The new study contains 232 modules, including ten additional frozen dependencies.
+[Start with the claim and test map](REVIEW8.md). The parent 37-page draft uses mode amplitudes, output weights, detector states and time intervals. Technical implementation details are in [proof notes](PROOF_NOTES.md). All 201 parent proof modules are unchanged. The parent Review 8 study contains 232 modules, including ten additional frozen dependencies.
 
-* **One run.** [PadRun.one_run](pad8/PadRun.lean) connects a finite, pre-spaced input to the ballistic transport, both active H12 detectors and a common supply. [Proof map](pad8/PROOF.md). See §§8.17–8.19 for service cost, the two distinct clocks, a finite error tolerance and the [analytical estimates](numerics/Spacing.md).
+* **One run.** [PadRun.one_run](pad8/PadRun.lean) connects a finite, pre-spaced input to the ballistic transport, both active H12 detectors and a common supply. [Proof map](pad8/PROOF.md). See §§8.17–8.20 for service cost, the two distinct clocks, a finite error tolerance and the [analytical estimates](numerics/Spacing.md).
 * **Testable limits.** [Passive and controlled operations](dot8/PROOF.md) and [several outputs](many8/PROOF.md) address the questions in [Stör's post 18](https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157189). §§10.4–10.5 separate optical predictions, prescribed counting rules and groups of physical events.
 * **Run the checks.** From this directory use python3 -B check_review8.py for all new numerical comparisons. This verifies the manifest and import pins. The separate Lean instructions below build and replay the proof modules.
 
@@ -128,7 +132,7 @@ python3 "$S/numerics/check.py"
 
 The two evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) distinguishes the 232 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 201 proof modules of the preceding revision are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
+The [parent scope report](evidence/README.md) distinguishes the 232 parent proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 232 proof modules of Review 8 are unchanged; two modules have been added. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 

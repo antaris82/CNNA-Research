@@ -2,12 +2,16 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 8.1
+
+The [rowwise extension](REVIEW8_VARIABLE.md) establishes the same settled counts for a common prescribed variable schedule when each contact has its certified release witness and the supplied gap dominates it. The 6,000-block example passes a separate exact interval replay. Open: derive the source schedule from a coupled emitter, prove robustness for minimum individual gaps, relate completion indices to actual unequal flight times and heralded events, and justify the event criterion. The uniform-padding tolerance and asymptotic statements are unchanged and are not transferred to the variable preparation.
+
 ## Review 8
 
 The [proof map](REVIEW8.md) and [source-to-proof conventions](PROOF_NOTES.md) supersede earlier scope summaries.
 
 1. **Reception and cadence.** A finite sufficiently spaced prescribed train is closed in one joint run of ballistic propagation, recording and H12. The writer outputs initialize the field. An autonomously emitting writer with replenishment, a gain mechanism, local feedback and reciprocal energy transfer must still be derived. Holding an unchanged H13 input stream at one new sample per update with bounded serial buffering is ruled out under §8.17.
-2. **Precision.** The 6,000-block tolerance bounds all cumulative errors at specified gains. Varying the gain, introducing leakage from old records or attributing a duration in seconds requires more analysis. The explicit estimates of §§8.18–8.19 are outside Lean.
+2. **Precision.** The 6,000-block tolerance bounds all cumulative errors at specified gains. Varying the gain, introducing leakage from old records or attributing a duration in seconds requires more analysis. The explicit estimates of §§8.18 and 8.20 are outside Lean.
 3. **Physical timing.** Time of arrival, first full output, release permission, scheduled reading and laboratory click are distinct. Model the herald and timing distributions and assign a joint coincidence window. The separation of the two opportunities in the original comparison does not fix a separation for detector completions.
 4. **Readout.** Derive or constrain the choice of initial credits. The equal-subdivision counterexample excludes a universal multi-output obstruction. The positive-density error result requires hypotheses on the doses. Neither supplies multiparticle event groups.
 5. **Late choice.** Include a physical switch and its timing, the relation between the retained component and detected modes, and a joint event model. MI1 and MI2 for the same instrument, the DRP on a physically identified class of sources and conditional state changes remain open.

@@ -25,7 +25,7 @@ for line in (root/'dot8support/upstream.tsv').read_text().splitlines():
     require(sha256(b).hexdigest()==digest,source)
 print('mirror source pins verified')
 modules=[x for x in root.glob('*/*.lean') if x.parent.name!='evidence']
-require(len(modules)==len(set(x.stem for x in modules))==232,'module inventory')
+require(len(modules)==len(set(x.stem for x in modules))==234,'module inventory')
 for file in modules:
     require(not re.search(r'\b(sorry|admit|native_decide|Classical|Mathlib)\b',file.read_text()),file.name)
 print('module inventory and text scan passed')
@@ -36,3 +36,7 @@ for command in ['many8/check','dot8/clock_check','numerics/ray_independent',
     require(result==expected,command)
     print(command,'OK')
 print('These are finite controls. For proof compilation and kernel replay run replay.py separately.')
+
+result=sp.check_output([sys.executable,"-B",str(root/"numerics/variable_check.py")],cwd=root)
+require(result==(root/"dot8-variable/variable_check.log").read_bytes(),"variable gaps")
+print("numerics/variable_check OK")

@@ -10,3 +10,5 @@ The manuscript specifies calibrated modes, signal weights, rotations, projection
 * The exact PadRun.one_run assertion is about a specified H12 update with supplied gain and initial modes. The elementary calculation for a guaranteed sufficient gap and the analytical argument for its optimal order have different premises. In particular the latter uses a published Diophantine estimate. No new axiom or bridge for that result was added to the Lean sources.
 
 The earlier [review map](REVIEW7.md) remains available for version-specific proof names and the historical boundary between analytical and Lean results.
+
+* Review 8.1: `PadRowwise.rowwise` and `PadVariableRun.variable_one_run` use per-row release witnesses and a single prepared variable gap function. The finite interval check independently reproduces the numerical schedule; it is not itself a Lean certificate of all 6,000 selected waits. Parent uniform-gap stability and asymptotic bounds are unchanged.
