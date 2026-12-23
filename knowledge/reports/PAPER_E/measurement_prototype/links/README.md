@@ -34,7 +34,7 @@ The tables link each module to its source. Use the linked inventories for SHA-25
 
 ### Project modules
 
-[1178 files](../evidence/products.tsv) · [1–150](Project-01.md) · [151–300](Project-02.md) · [301–450](Project-03.md) · [451–600](Project-04.md) · [601–750](Project-05.md) · [751–900](Project-06.md) · [901–1050](Project-07.md) · [1051–1178](Project-08.md)
+[1179 files](../evidence/products.tsv) · [1–150](Project-01.md) · [151–300](Project-02.md) · [301–450](Project-03.md) · [451–600](Project-04.md) · [601–750](Project-05.md) · [751–900](Project-06.md) · [901–1050](Project-07.md) · [1051–1179](Project-08.md)
 
 ### Other study imports
 

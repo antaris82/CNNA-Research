@@ -1,0 +1,12 @@
+# Review 15 · Author verification
+
+[Scope](../../REVIEW15.md) · [Proof map](../../unit15/README.md) · [Compiler](toolchain.log) · [Order](build.log) · [Axioms](axioms.log) · [Kernel replay](kernel.log) · [Reservoir](reservoir.log) · [Reservoir replay](reservoir-kernel.log) · [Finite controls](control.log)
+
+Lean 4.35.0 without Mathlib. The [replay](../../replay.py) checks the source digests of 1,179 project inputs and 142 upstream modules. The 18 separate calibration modules are outside the extension replay. The 46 new modules were compiled from source in a fresh temporary directory with warnings as errors using prebuilt earlier dependencies. The previous 394 study modules remain byte-identical. This import order assigns 3,762 declarations and 383 theorem constants to the 46 new modules. The audit checks every selected declaration and reports the dependencies of 49 endpoints. The only permitted axioms are `propext` and `Quot.sound`. Counts of generated declarations can depend on import order. The kernel log is checked against the exact module set in batches of four. The [full procedure](../../REVIEW15.md) is supplied for independent verification.
+
+The additional source `Phase3_0185.GenesisDRPReservoirPhase` was built unmodified from the tracked source and checked separately with leanchecker. Its arithmetic proof at line 168 exceeded a 2,850 MB Lean limit during setup. The successful run used `lean -M 7000 -j1 -DwarningAsError=true` with the corresponding import paths. No proof substitution was made. Its own diagnostics print selected axiom dependencies. The extension audit checks transitive dependencies of the new uses as well.
+
+[check_units.py](../../unit15/check_units.py) uses rational arithmetic on the explicit probe coordinates. The splitter matrix is tested on all eight coordinate vectors and an occupied input. The test uses the real rotation in units of $\sqrt7$, the orthogonal residual amplitude in units of $\sqrt{1063}$, and explicit transport of the record ages for up to six controls. It includes a sharp calibrated quadratic fit and the no-signal test. The Python calculation is a check of these finite examples. It has no role in the Lean proofs.
+
+Run `python3 -B unit15/check_units.py` from the study directory for the new examples. Run `python3 -B check_review15.py` for the linked sequence of controls. See [the general instructions](../../README.md#reproduce-from-a-checkout) for supplementary historical scripts.
+

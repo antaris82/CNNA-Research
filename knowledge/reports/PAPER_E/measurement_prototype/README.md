@@ -4,6 +4,14 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 15 · Can the switches be unitary?
+
+[New pages, 50–55](CNNA_Two_Channel_Measurement_Prototype.pdf#page=50) · [Proof and assumption map](unit15/README.md) · [Fuel and aperture](unit15/Unit15Fuel.lean) · [Calibration](unit15/Unit15Sharp.lean) · [Controls](unit15/check_units.py) · [Checks](evidence/review15/README.md) · [Claude and Dot](REVIEW15.md)
+
+A reversible four-port operator replaces the H17 splitter with equality of every state in the initialized run. Two distinct obstructions remain for a common additive reservoir. The source fails a two-phase separation test. A positive quadratic receiver readout has a sharp worst error of at least $1/5$ on three calibration probes once the bright input saturates.
+
+H18 supplies a fixed complex unitary on an enlarged register. Two prepared controls reproduce the cubic lamp response at unit gain. The proof gives an optimality bound, an actual reserve debit on the original port and a nonzero response without a signal when the reserve is charged. The control preparation and the timed coupling to the captured bank remain open. No new claim of physical click formation or experimental agreement is made. Both independent reviews are pending.
+
 ## Review 14 · One finite evolution
 
 [New pages, 45–49](CNNA_Two_Channel_Measurement_Prototype.pdf#page=45) · [Proof guide](live14/README.md) · [Step and account](live14/Live14Omega.lean) · [No divider](live14/Live14Direct.lean) · [Trace](evidence/review14/trace.csv) · [Author checks](evidence/review14/README.md) · [Review request](REVIEW14.md) · [All files](FILES.md)
@@ -162,7 +170,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review14.py"
+python3 -B "$S/check_review15.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -178,9 +186,9 @@ python3 "$S/space/check_routes.py"
 python3 "$S/numerics/check.py"
 ~~~
 
-The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,178 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,179 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) and [extension report](evidence/review14/README.md) distinguish the 394 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 344 parent proof modules are unchanged.
+The [scope report](evidence/README.md) and [extension report](evidence/review15/README.md) distinguish the 440 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 394 parent proof modules are unchanged.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -190,4 +198,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Start with [REVIEW14.md](REVIEW14.md) and [REVIEW13.md](REVIEW13.md). For earlier claims see [REVIEW12.md](REVIEW12.md), [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md). Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Start with [REVIEW15.md](REVIEW15.md), [REVIEW14.md](REVIEW14.md) and [REVIEW13.md](REVIEW13.md). For earlier claims see [REVIEW12.md](REVIEW12.md), [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md). Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.

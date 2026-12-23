@@ -2,6 +2,10 @@
 
 [Source index](README.md) · [Study files](../FILES.md)
 
+### [PHASE_II/RESEARCH_R245_BINARY_Q_RANK](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK)
+
+- [RESEARCH_R245_BINARY_Q_RANK.R245_MiddleRank](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245_MiddleRank.lean)
+
 ### [PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX)
 
 - [RESEARCH_R246_ANCESTOR_MATRIX.R246C_AncestorInvariance](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX/R246C_AncestorInvariance.lean)
@@ -207,4 +211,3 @@
 - [Rootless_Global.G114IndependentFluxBilinearity](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G114IndependentFluxBilinearity.lean)
 - [Rootless_Global.G115FiniteInterfaceCurrentBalance](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G115FiniteInterfaceCurrentBalance.lean)
 - [Rootless_Global.G116IndependentFluxSymmetry](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G116IndependentFluxSymmetry.lean)
-- [Rootless_Global.G117IndependentDualNaturality](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G117IndependentDualNaturality.lean)

@@ -60,6 +60,7 @@
 - [Phase3_0185.GenesisDRPPhaseRelease](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0185/GenesisDRPPhaseRelease.lean)
 - [Phase3_0185.GenesisDRPReadyCapacity](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0185/GenesisDRPReadyCapacity.lean)
 - [Phase3_0185.GenesisDRPReservoirObstruction](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0185/GenesisDRPReservoirObstruction.lean)
+- [Phase3_0185.GenesisDRPReservoirPhase](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0185/GenesisDRPReservoirPhase.lean)
 
 ### [PHASE_III/Phase3_0186](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0186)
 
@@ -321,4 +322,3 @@
 
 - [RESEARCH_R245_BINARY_Q_RANK.R245C_EndpointProjectors](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245C_EndpointProjectors.lean)
 - [RESEARCH_R245_BINARY_Q_RANK.R245_BlockSpectrum](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245_BlockSpectrum.lean)
-- [RESEARCH_R245_BINARY_Q_RANK.R245_MiddleRank](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245_MiddleRank.lean)

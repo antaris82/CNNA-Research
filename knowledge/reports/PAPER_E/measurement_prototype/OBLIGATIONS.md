@@ -2,6 +2,17 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 15
+
+[Proof map](unit15/README.md) · [Unitarity](unit15/Unit15Network.lean) · [Reservoir](unit15/Unit15Fuel.lean) · [Review questions](REVIEW15.md)
+
+The signed splitter in Review 14 now has a fixed reversible realization on the existing fields. The following distinctions constrain a microscopic replacement.
+
+1. **Pilot and clock.** The two equal-stock starts require extra squared input separation of at least $1/4$ even to match the newest late intensities. Can the prepare-and-return mechanism generate distinguishable auxiliary states from ordinary earlier interactions? Exhibit their cross pairings and their work cost. A clock carrying the answer by construction would relocate the switch.
+2. **Receiver input.** Three receiver probes force a worst error of at least $1/5$ for a common additive isometry and a fixed positive quadratic readout at saturation. This includes an arbitrary changed final reservoir. Determine whether the reachable source family supplies the separating probes or satisfies another observable identity. The receiver test alone says nothing about a fit on one orbit.
+3. **Product controls.** H18 gives unitary evolution after a specified input preparation. With a dark reference and two matched factors it attains the cubic response. For positive overlap no finite number yields exact saturation. Derive a causal preparation from the signal or change the completion criterion and quantify both errors. Account for all outgoing control modes, the original clock and the recharge cost.
+4. **Two kinds of supply.** The actual port gives a reserve debit and a phase-sensitive transfer. A charged reserve alone emits for zero incident signal. The target cell starts with its own energy. Show how a dark preparation, interaction timing and local rearming emerge on a common carrier. Identify which complex action is preserved beyond the active planes. Calculate the joint process of both arms and a physical herald before applying a laboratory interpretation.
+
 ## Review 14
 
 [Proof guide](live14/README.md) · [Direct operation](live14/Live14Direct.lean) · [Review questions](REVIEW14.md)

@@ -1,10 +1,10 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW14.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW15.md)
 
-This index links all 648 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,338 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 711 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,339 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 27
+## Study root · 29
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
@@ -12,13 +12,15 @@ This index links all 648 files in this directory tree, including itself and [SHA
 
 [REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW13.md](REVIEW13.md) · [REVIEW14.md](REVIEW14.md)
 
-[REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md)
+[REVIEW15.md](REVIEW15.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md)
 
-[REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py)
+[REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py)
 
-[check_review11.py](check_review11.py) · [check_review12.py](check_review12.py) · [check_review13.py](check_review13.py) · [check_review14.py](check_review14.py)
+[check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review12.py](check_review12.py) · [check_review13.py](check_review13.py)
 
-[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
+[check_review14.py](check_review14.py) · [check_review15.py](check_review15.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+
+[replay.py](replay.py)
 
 ## adapter · 9
 
@@ -173,6 +175,12 @@ This index links all 648 files in this directory tree, including itself and [SHA
 [README.md](evidence/review14/README.md) · [axioms.log](evidence/review14/axioms.log) · [build.log](evidence/review14/build.log) · [control.log](evidence/review14/control.log)
 
 [kernel.log](evidence/review14/kernel.log) · [returns.log](evidence/review14/returns.log) · [toolchain.log](evidence/review14/toolchain.log) · [trace.csv](evidence/review14/trace.csv)
+
+## evidence/review15 · 8
+
+[README.md](evidence/review15/README.md) · [axioms.log](evidence/review15/axioms.log) · [build.log](evidence/review15/build.log) · [control.log](evidence/review15/control.log)
+
+[kernel.log](evidence/review15/kernel.log) · [reservoir-kernel.log](evidence/review15/reservoir-kernel.log) · [reservoir.log](evidence/review15/reservoir.log) · [toolchain.log](evidence/review15/toolchain.log)
 
 ## evidence/review9 · 10
 
@@ -461,6 +469,36 @@ This index links all 648 files in this directory tree, including itself and [SHA
 [FiniteBench.lean](trigger/FiniteBench.lean) · [README.md](trigger/README.md) · [Retention.lean](trigger/Retention.lean) · [ThresholdControl.lean](trigger/ThresholdControl.lean)
 
 [UniformGain.lean](trigger/UniformGain.lean)
+
+## unit15 · 53
+
+[Attainment.md](unit15/Attainment.md) · [Detector.md](unit15/Detector.md) · [README.md](unit15/README.md) · [Rotate.md](unit15/Rotate.md)
+
+[Source.md](unit15/Source.md) · [Transport.md](unit15/Transport.md) · [Unit15Coupling.lean](unit15/Unit15Coupling.lean) · [Unit15DAttain.lean](unit15/Unit15DAttain.lean)
+
+[Unit15DAttainCS.lean](unit15/Unit15DAttainCS.lean) · [Unit15DAttainForm.lean](unit15/Unit15DAttainForm.lean) · [Unit15DAttainLine.lean](unit15/Unit15DAttainLine.lean) · [Unit15DCell.lean](unit15/Unit15DCell.lean)
+
+[Unit15DDose.lean](unit15/Unit15DDose.lean) · [Unit15DGram.lean](unit15/Unit15DGram.lean) · [Unit15DInput.lean](unit15/Unit15DInput.lean) · [Unit15DPositive.lean](unit15/Unit15DPositive.lean)
+
+[Unit15DSigned.lean](unit15/Unit15DSigned.lean) · [Unit15DSwitch.lean](unit15/Unit15DSwitch.lean) · [Unit15Errors.lean](unit15/Unit15Errors.lean) · [Unit15Fuel.lean](unit15/Unit15Fuel.lean)
+
+[Unit15Network.lean](unit15/Unit15Network.lean) · [Unit15Observable.lean](unit15/Unit15Observable.lean) · [Unit15Optimal.lean](unit15/Unit15Optimal.lean) · [Unit15Port.lean](unit15/Unit15Port.lean)
+
+[Unit15Product.lean](unit15/Unit15Product.lean) · [Unit15Resource.lean](unit15/Unit15Resource.lean) · [Unit15Reversal.lean](unit15/Unit15Reversal.lean) · [Unit15SBound.lean](unit15/Unit15SBound.lean)
+
+[Unit15SDevice.lean](unit15/Unit15SDevice.lean) · [Unit15SLook.lean](unit15/Unit15SLook.lean) · [Unit15SMetric.lean](unit15/Unit15SMetric.lean) · [Unit15SOrbit.lean](unit15/Unit15SOrbit.lean)
+
+[Unit15SPassive.lean](unit15/Unit15SPassive.lean) · [Unit15SPilot.lean](unit15/Unit15SPilot.lean) · [Unit15SRobust.lean](unit15/Unit15SRobust.lean) · [Unit15Sharp.lean](unit15/Unit15Sharp.lean)
+
+[Unit15TAngle.lean](unit15/Unit15TAngle.lean) · [Unit15TAxis.lean](unit15/Unit15TAxis.lean) · [Unit15TCarrier.lean](unit15/Unit15TCarrier.lean) · [Unit15TComplex.lean](unit15/Unit15TComplex.lean)
+
+[Unit15TGate.lean](unit15/Unit15TGate.lean) · [Unit15TLive.lean](unit15/Unit15TLive.lean) · [Unit15TPatch.lean](unit15/Unit15TPatch.lean) · [Unit15TRotate.lean](unit15/Unit15TRotate.lean)
+
+[Unit15TRotateFrame.lean](unit15/Unit15TRotateFrame.lean) · [Unit15TRotateLayer.lean](unit15/Unit15TRotateLayer.lean) · [Unit15TRotatePower.lean](unit15/Unit15TRotatePower.lean) · [Unit15TRotateStrict.lean](unit15/Unit15TRotateStrict.lean)
+
+[Unit15TRotateStripe.lean](unit15/Unit15TRotateStripe.lean) · [Unit15TSector.lean](unit15/Unit15TSector.lean) · [Unit15TSign.lean](unit15/Unit15TSign.lean) · [Unit15Yield.lean](unit15/Unit15Yield.lean)
+
+[check_units.py](unit15/check_units.py)
 
 ## window · 10
 
