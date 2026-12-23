@@ -1,0 +1,9 @@
+# Author verification of the long-delay extension
+
+[Toolchain](toolchain.log) · [Build](build.log) · [All-declaration audit and selected endpoints](axioms.log) · [Kernel replay](kernel.log) · [Review procedure](../../REVIEW11.md)
+
+The extension comprises 13 [lag](../../lag11/README.md), 8 [certificate](../../cert11/README.md) and 7 [time](../../clock11/README.md) modules. The logs apply to these 28 modules. Each was compiled with warnings as errors and replayed with leanchecker. The audit visits every declaration assigned to the selected modules and rejects axioms outside the two allowed names. The lines after the summary are explicit endpoint probes. Compiler-generated declarations can be attributed differently when import order changes.
+
+The 238 earlier study sources match the [parent](https://github.com/antaris82/CNNA-Research/commit/2c3015d656e8af04bb38c075c27802130b226011) byte for byte. Their objects and upstream objects were reused. The external source inventories were checked against the pinned paths. The temporary JointStep adapter remains as described in the [build instructions](../../README.md#reproduce-from-a-checkout). Earlier [verification records](../README.md) describe their own revisions. This author check is separate from the requested fresh full replay by each reviewer.
+
+The [replay script](../../replay.py) defaults to the whole package. Its **--extension-only** mode requires the parent study objects, upstream study objects and project build on LEAN_PATH. Only the extension is compiled and audited in that mode. The [finite checks](../../check_review11.py) independently decode the signed witnesses, reconstruct the angle intervals, test the two indexing conventions, repeat the sensitivity scenarios and run the earlier checks. They use no experimental event file.

@@ -66,11 +66,11 @@
 \vspace{7pt}
 {\fontsize{25}{28}\selectfont\sffamily\bfseries\color{ink}From mode weights to detector records\par}
 {\large\sffamily\color{muted}A first two-channel prototype for studying anticoincidence\par}
-{\small\sffamily\color{muted}Edited by Jan Seeck\hfill \href{https://github.com/antaris82/CNNA-Research}{CNNA repository}\enspace$\cdot$\enspace \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Research files}\par}
+{\small\sffamily\color{muted}Edited by Jan Seeck\hfill \href{https://github.com/antaris82/CNNA-Research}{CNNA repository}\enspace$\cdot$\enspace \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Research files}\par}
 \vspace{4pt}
 \hrule height .55pt
 \vspace{6pt}
-\lead{Abstract}Do local energy transfers explain exclusive clicks? We compare two-mode interference, stored weights and individual responses. A detector can track the incident intensity while producing no full events. A second design fails within four packets. Sufficient spacing restores the prescribed counts for any finite train. Ordered heralds at a beam splitter offer a test of the proposed counting law (Section~\ref{sec:ordered}). Its physical interpretation remains open.
+\lead{Abstract}Do local energy transfers explain exclusive clicks? We compare two-mode interference, stored weights and individual responses. A detector can track the incident intensity while producing no full events. A second design fails within four packets. Sufficient spacing restores the prescribed counts for any finite train. We derive two long-delay tests from the port motion, relate their timing to receiver states and quantify the effect of lost heralds (Sections~\ref{sec:returns}--\ref{sec:perturbed}). The physical interpretation of the records remains open.
 
 \section{What would count as a detection?}\label{sec:target}
 In the experiment of Guerreiro et al.~\cite{G}, an observed herald $H$ defines a trial. Let $A,B$ denote responses in the assigned time windows. The measured suppression concerns
@@ -1209,11 +1209,110 @@ This estimate assumes the coupling factor applies to the signal conditional on t
 \]
 The $1\,\mathrm{ns}$ coincidence window sets the range of accepted relative times. Detector recovery may have a different duration. Neither a mean spacing nor a window width bounds the shortest gap between successive inputs.
 
-\lead{A test on the same type of apparatus}A heralded source, a fixed beam splitter and two output detectors suffice to measure the ordered pairs in Section~\ref{sec:ordered}. Applying the equal-dose prediction to this apparatus is a hypothesis about the input. The rotating test needs a separate preparation, for example a prescribed polarization sequence and a fixed polarizing splitter. The lag counts heralds, independently of the $1\,\mathrm{ns}$ calibration and of any detector response principle.
+\lead{A test on the same type of apparatus}A heralded source, a fixed beam splitter and two output detectors suffice to measure the ordered pairs in Section~\ref{sec:ordered}. Applying the equal-dose prediction to this apparatus is a hypothesis about the input. The rotating test needs a separate preparation, for example a prescribed polarization sequence and a fixed polarizing splitter. With one herald per update, the lag counts heralds, independently of the $1\,\mathrm{ns}$ calibration and of any detector response principle.
 
-\blocknote{\textbf{Data needed.} The histograms and Table~I in~\cite{G} lack the trial order. If synchronized $H,A,B$ time tags survive, reanalyse them. Otherwise repeat the measurement and retain every accepted herald, including $00$ and $11$. Fix gates and delays in advance. Bound missed heralds, background, multiple pairs, dead time and afterpulses before attributing a discrepancy to the counting law. See the \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/heralds/README.md}{analysis protocol} and \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/heralds/ordered_heralds.py}{counting script}.}
+\blocknote{\textbf{Data needed.} The histograms and Table~I in~\cite{G} lack the trial order. If synchronized $H,A,B$ time tags survive, reanalyse them. Otherwise repeat the measurement and retain every accepted herald, including $00$ and $11$. Fix gates and delays in advance. Bound missed heralds, background, multiple pairs, dead time and afterpulses before attributing a discrepancy to the counting law. See the \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/heralds/README.md}{analysis protocol} and \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/heralds/ordered_heralds.py}{counting script}.}
 
 Testing the separate physical clock hypothesis of Section~\ref{sec:variable} also requires a calibrated tick duration, ordered arrival and completion times, and a recovery law.
+\newpage
+\subsection{Two returns of the port phase}\label{sec:returns}
+\uses{H2, H5, H6}Use $q_*$, empty balances, $P_A=P_B=T$, and index the active blocks as in Theorem~\ref{thm:lag}. Write $p=\phase/\pi$, $b=\beta/\pi$ and let $\delta_\ell=\{\ell p\}$ in turns. The displacement is computed from the port rotation. The two gaps between the phase intervals have lengths
+\[
+ \gamma=\frac{1-3p-b}{2},\qquad \Gamma=\frac{1+p-b}{2}.
+\]
+\lead{Return law}For even $\ell$ with $0<\delta_\ell<\min(p,b,\Gamma)$ and $\delta_\ell\ne\gamma$,
+\[
+ C_\ell=\delta_\ell+\min(\delta_\ell,\gamma),\qquad
+ G_{BA}(\ell)=4C_\ell .
+\]
+In particular $\delta_{100}=100p-23$ and $\delta_{752}=752p-173$. They satisfy
+$0<\delta_{752}<\gamma<\delta_{100}<\min(p,b,\Gamma)$. Thus
+\begin{align*}
+ G_{BA}(100)&=4(100p-23+\gamma), &0.029406154620&<G_{BA}(100)<0.029406154621,\\
+ G_{BA}(752)&=8(752p-173), &0.001592274292&<G_{BA}(752)<0.001592274298.
+\end{align*}
+\begin{proof}
+On each parity the B set in Theorem~\ref{thm:lag} is a union of two arcs or its complement. In turns their lengths are $p,b$ and the shorter centre separation is $1/2-p$. Subtracting the half lengths on each side gives the two gaps above. An even delay preserves parity. A B-to-A pair is an exit from the B set under translation by $\delta_\ell$. Translation preserves length, so the entering and exiting sets have equal length. Complementing the B set exchanges them.
+
+A displacement shorter than both arcs cannot cross two gaps. At the end of each arc, the set landing in the following gap of length $s$ has length $\min(s,\delta_\ell)$. Summing the two contributions and averaging on each parity proves the formula. The two eligible marginal frequencies tend to $1/2$ even with the shift of the A window. Their product is eventually positive. Dividing the joint frequency by this product yields the stated limit.
+\end{proof}
+\lead{Numerical certification}At scale $2^{50}$ the quantities $p,b$ lie respectively between the consecutive integers starting at $259017164862312$ and $344331476583604$, after scaling. The proof encloses the cosine doubling recursion at each step and uses the phase addition law to determine the integer turns. All four strict decimal bounds above are verified in Lean. They describe the limiting law only.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\ell$ & H6 limit & Independent, same weights & First 2,047 anchors & All eligible pairs in 5,999 blocks\\
+\midrule
+100 &0.029406&0.500282&14&42 / 5,899\\
+752 &0.001592&0.500000&1&3 / 5,247\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two columns count simulated B-to-A occurrences before losses. A denominator counts eligible anchors. Both lags were selected from the rotation before comparison with any ordered experimental data. A confirmatory test should fix its lags and preparation in advance.
+
+\blocknote{\textbf{Robustness at known indices.} If only a set $E$ of blocks is mislabelled, the change in the joint count on $M$ anchors is at most $|E\cap[1,M]|+|E\cap[1+\ell,M+\ell]|$. Each affected pair touches one of these sets. If $E$ has density zero the two marginal limits and the normalized limit persist. Deleting a row and renumbering can change all later indices.}
+
+\newpage
+\subsection{Elapsed time in the two receivers}\label{sec:elapsed}
+\uses{H2--H8, H10, H12}Consider one prepared finite train with the two ballistic receivers, sufficient supply and zero initial balances. Let $d_t$ be the number of silent rounds inserted after source row $t$, starting at zero. Denote the number of elapsed rounds after $j$ rows by $C_d(j)$. At the checkpoint after $k$ blocks the local time coordinate at receiver $i$ is $a_i+C_d(4k)$, with flight delay $a_i$. For a difference of $\ell$ blocks the corrected separation in rounds is
+\[
+ S_d(k,\ell)=C_d(4k+4\ell)-C_d(4k)
+ =4\ell+\sum_{t=4k}^{4k+4\ell-1}d_t .
+\]
+Here $k$ counts completed blocks. An active mark on block $j$ compares checkpoints $j$ and $j+1$ including the initial silent block.
+
+\lead{Read the clock from the state}Every receiver update moves one supplied cell to the used sequence, including in silence. Induction on the actual evolution gives depth $t$ after $t$ rounds within the supply. The two input banks read at the corresponding checkpoints sum to $kW$, with $W=2GT$. This second reading counts transferred weight. For the integrated register response $X_{k,\ell}$ and null directions $h_A,h_B$, $e_0=(h_A+h_B)/2$ satisfies
+\[
+ g(Le_0,Le_0)=1,\qquad
+ g(LX_{k,\ell},Le_0)=\ell W,\qquad
+ W S_d(k,\ell)=(4+2E)\,g(LX_{k,\ell},Le_0)
+\]
+for a constant pause $E$ after each of the two contacts. Variable pauses obey the sum above.
+
+\lead{Two time coordinates and one calibration}Under H8 represent sample $t$ on a stationary arm by $Z_i(t)=z+L(t,x_i,0,0)$. Projecting $Z_i(t)-z$ onto $Le_0$ gives the measured depth $t$. For $t'-t=S_d(k,\ell)$ the squared interval on that arm is $S_d(k,\ell)^2$. In the existing two null coordinates a rest duration $s$ transforms as $(s,s)\mapsto(us,vs)$, $uv=1$. The lifted axial boost gives these same components by $t'\pm x'$ in the four-dimensional representation. Their product is $s^2$.
+
+Any common additive conversion $f$ of rounds satisfies $f(t)=t f(1)$ by induction. With $\tau=f(1)>0$ the duration is $\tau S_d(k,\ell)$. The first positive input in each bank occurs at $a_i+1+C_d(2)$ by the initial two quiet rows and the first positive dose. Subtracting these local pilot readings cancels both flight delays in the difference. It requires access to the banks. This pilot is distinct from a herald.
+
+\lead{Independent calibration test}For constant $E$, a pilot interval of known duration $T_{\rm ref}$ spanning $n>0$ rounds fixes $\tau=T_{\rm ref}/n$. A second interval with $m$ rounds must have duration $mT_{\rm ref}/n$ in either arm. In particular the ratio of the two predicted checkpoint separations is $752/100=7.52$ before any conversion to seconds. For a varying schedule use the ratio of the corresponding $S_d$. This test requires an independent reference and identified checkpoints.
+
+\lead{One finite experiment for both lags}Fix $KP\ge1$ and $\kappa>1$. For any precision and every sufficiently long finite observation choose one sufficient pause for both lags and both routes. The H12 checkpoint counts then equal H6. The positive block durations make $S_d(k,\ell)$ strictly increasing in $\ell$, so the corrected time selects the same unique pair. With fixed stations and $2m<d$ in H8, the two first bank responses are spacelike on the matched route and timelike on the moved route, for every admissible positive baseline. Here $d$ denotes the route change.
+
+\blocknote{The marked rest frame, stationary embedding and common additive conversion are hypotheses. They leave one time scale for this clock. Taking $\tau=1$ ns and $E=7$ gives $1.8$ and $13.536$ microseconds at the two lags. A coincidence window of 1 ns establishes neither this scale nor the identification with physical click times.}
+
+\newpage
+\subsection{Which disturbances obscure the returns?}\label{sec:perturbed}
+\lead{Timing errors}Let $B$ be a lower bound on the number of rounds per block. In a settled H12 run assign a timestamp to every full increment. Assume no missing or spurious increments and an error of at most $\rho$ from the flight-corrected checkpoint. If $2\rho<B\tau$, the windows of radius $\rho$ are disjoint. A search over all timestamps therefore recovers the exact pairs. This is a deterministic guarantee for bounded errors. It requires the total error, including latency and calibration drift, to meet the bound.
+
+For the simulated 6,000-block schedule each first completion occurs at the planned end or one tick earlier. The 42 pairs at lag 100 span 555--563 rounds. The three pairs at lag 752 span 4,209--4,212 rounds. A one-tick gate five ticks after each block start retains only 12 and zero pairs, respectively, even without jitter. Centering at the planned end minus half a tick instead gives radius $\tau/2+\epsilon$ for additional timing error $\epsilon$. Since $B\ge4$, $\epsilon<1.5\tau$ suffices for disjoint gates of that radius. The one-tick latency bound is specific to this simulated train.
+
+\lead{Lost heralds}Let every actual input update the counters and retain each herald independently with probability $h$. If the retained trials are renumbered, the true separation between retained indices $\ell$ steps apart is the number of trials to the $\ell$th success. For positive $\ell$ the ratio of limiting expected frequencies is
+\[
+ G_{\rm kept}(\ell)=\sum_{m=\ell}^\infty
+ \binom{m-1}{\ell-1}h^\ell(1-h)^{m-\ell}G_{BA}(m).
+\]
+The two conditional marginal means remain $1/2$. This calculation concerns the ratio of expected frequencies. It does not evaluate the expectation of a finite ratio.
+
+\begin{center}\small
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+ & \multicolumn{2}{c}{H6} & \multicolumn{2}{c}{Independent, same weights}\\
+$h$ &100&752&100&752\\
+\midrule
+1       &0.029406&0.001592&0.500282&0.500000\\
+0.9999  &0.038449&0.071064&0.504825&0.533191\\
+0.999   &0.119674&0.618122&0.545970&0.810225\\
+0.99    &0.776840&1.002438&0.893213&0.999759\\
+0.56    &0.999837&1.000000&1.000000&1.000000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last row uses the approximate herald detector efficiency in~\cite{G} for illustration. The proportion of actual counter updates with a recorded herald is unknown. The reported output and herald jitters are 400 ps and 1.2 ns. Neither figure bounds individual errors. The mean herald spacing near $105\,\mu\mathrm{s}$ also differs from the fast train's $5.595$ ns per block at the illustrative scale. Preset longer spacings are possible. Given a sufficient base spacing $b_k$, extra silence realizes $\max(b_k,L_k)$ for any requested spacing $L_k$ in rounds.
+
+\lead{Preparation error}A common rotation error of $+10^{-3}$ radians per step changes the two calculated ratios to $0.157$ and $0.958$ if H6 continues to integrate the altered complementary doses. In contrast, with independent Gaussian errors in each prepared angle of the same rms size, the respective upper bounds on the long-run ratios of expected frequencies are $0.046$ and $0.078$. The latter bounds do not control a finite acquisition.
+
+\blocknote{\textbf{Experimental priority.} Preserve the original preparation index independently of output and trigger, or ensure only accepted triggers advance the counters. Use lag 100 first. The longer return is sensitive to missing updates in the log and to coherent phase drift. The \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/noise11/README.md}{supplement} compares phase errors, output losses, accidental events and gate widths. These statistical calculations are separate from the Lean proofs.}
+
 \newpage
 \section{What does the detector response principle fix?}\label{sec:drp}
 Neumaier and St\"or~\cite[Sec.~4.3]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). Stationarity is required at the relevant resolution. Let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source. Their idealization excludes dark counts and dead time.
@@ -1453,19 +1552,20 @@ State update (MC), 4.2 &No update derived &Which conditional operations predict 
 \lead{Reproducible calculations}The programs separate first completion from permission to proceed. Each finite run has sufficient ready elements. The gains and schedules are independent of the laboratory data.
 
 {\small
-\lead{Proof status}Lean~4.35.0 without Mathlib checks register transport, H6 exclusivity, threshold rigidity, Theorem~\ref{thm:lag}, finite realization, mass tracking, the uniform gap, the four-block failure, H13 service, finite spacing and the variable schedule criteria. It also checks the contrast and initial-credit bounds, optical recombination and the equal-split identity. Numerical schedules and tolerances, quantitative recurrence and waiting estimates, three-channel density, onset and surplus estimates, the seven-step rate test and stationary measures use separate arguments. The trial comparisons in Section~\ref{sec:ordered} combine these results with explicit observation hypotheses.
+\lead{Proof status}Lean~4.35.0 without Mathlib checks register transport, H6 exclusivity, threshold rigidity, Theorem~\ref{thm:lag}, finite realization, mass tracking, the uniform gap, the four-block failure, H13 service, finite spacing and the variable schedule criteria. It checks the two long-lag limits, the clock identities and the bounded timing test. It also checks the contrast and initial-credit bounds, optical recombination and the equal-split identity. Numerical schedules and tolerances, quantitative recurrence and waiting estimates, three-channel density, onset and surplus estimates, the seven-step rate test and stationary measures use separate arguments. The trial comparisons in Section~\ref{sec:ordered} combine these results with explicit observation hypotheses.
 
 \lead{Credits}Editor, Jan Seeck. Formalization, OpenAI (Sol 6.x, Astra 6.3, Dot). Review, Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed a tracking proof and proposed repeated contact, pulse spacing, multi-output and late-choice tests. Claude's Review 8 covers revision \texttt{946e9cbb}. Independent review of this revision by Claude and Dot is pending.}
 
-\lead{Public research material}\href{https://github.com/antaris82/CNNA-Research}{CNNA Research} \quad \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Complete file index} \quad \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/SHA256SUMS}{Checksums}\par
+\lead{Public research material}\href{https://github.com/antaris82/CNNA-Research}{CNNA Research} \quad \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Complete file index} \quad \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/SHA256SUMS}{Checksums}\par
 {\small
 \renewcommand{\arraystretch}{1.13}\noindent%
 \begin{tabularx}{\linewidth}{@{}p{.225\linewidth}Y@{}}
 \toprule
-Study & \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/README.md}{Guide} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/CNNA_Two_Channel_Measurement_Prototype.tex}{LaTeX} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/CNNA_Two_Channel_Measurement_Prototype.pdf}{PDF} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/REVIEW10.md}{Review scope} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/OBLIGATIONS.md}{Open questions}\\
-Predictions & \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/formal/LagLimits.lean}{Lag limits} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/CHECKS.md}{Numerical checks} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/static/StaticPreload.lean}{Fixed split} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/heralds/README.md}{Trial analysis}\\
+Long delays & \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/lag11/README.md}{Limits} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/cert11/README.md}{Bounds} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/clock11/README.md}{Clocks} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/noise11/README.md}{Disturbances} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/evidence/review11/axioms.log}{Axioms} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/evidence/review11/kernel.log}{Replay}\\
+Study & \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/README.md}{Guide} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/CNNA_Two_Channel_Measurement_Prototype.tex}{LaTeX} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/CNNA_Two_Channel_Measurement_Prototype.pdf}{PDF} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/REVIEW11.md}{Review scope} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/OBLIGATIONS.md}{Open questions}\\
+Predictions & \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/formal/LagLimits.lean}{Lag limits} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/CHECKS.md}{Numerical checks} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/static/StaticPreload.lean}{Fixed split} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/heralds/README.md}{Trial analysis}\\
 Apparatus & \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/space/README.md}{Geometry} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/fast9/FastRun.lean}{Common run} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/evidence/completions_9.csv}{6,000 simulated blocks} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/execproof/README.md}{Execution}\\
-Verification & \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/PROOF_NOTES.md}{Proof map} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/replay.py}{Rebuild} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/evidence/review9/axioms.log}{Axioms} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/evidence/review9/kernel.log}{Kernel} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/links/README.md}{Dependencies}\\
+Verification & \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/PROOF_NOTES.md}{Proof map} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/replay.py}{Rebuild} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/evidence/review9/axioms.log}{Axioms} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E/measurement_prototype/evidence/review9/kernel.log}{Kernel} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/links/README.md}{Dependencies}\\
 Research record & \href{https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge}{Catalogue} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/query.py}{Queries} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_E}{Paper E} $\cdot$ \href{https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/knowledge/reports/PAPER_H}{Paper H}\\
 \bottomrule
 \end{tabularx}\par}
@@ -1484,8 +1584,8 @@ Supplementary manuscript, 16 November 2026, Sections 6, 7, 9 and 10.
 \bibitem{S18} T. St\"or (TomS). \href{https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157189}{Astronews community, post 18}, accessed 23 December 2026.
 \bibitem{J} V. Jacques et al. \emph{Experimental realization of Wheeler's delayed-choice GedankenExperiment}. \href{https://doi.org/10.1126/science.1136303}{Science \textbf{315}, 966--968 (2007)}.
 \bibitem{OW} J. Ouaknine and J. Worrell. \href{https://www.cs.ox.ac.uk/james.worrell/simple-eff.pdf}{\emph{Effective Positivity Problems for Simple Linear Recurrence Sequences}}, Corollary 6, p.~11.
-\bibitem{C} CNNA, Paper E. \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-ordered-heralds-e6d30500/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Two-channel measurement prototype and research supplement}.
-Lean sources and verification records at \href{https://github.com/antaris82/CNNA-Research/commit/e6d305002d94a83ffc8160b5973891c2a087a6b7}{\texttt{e6d30500}}.
+\bibitem{C} CNNA, Paper E. \href{https://github.com/antaris82/CNNA-Research/blob/review/paper-e-omega-time-2c3015d6/knowledge/reports/PAPER_E/measurement_prototype/FILES.md}{Two-channel measurement prototype and research supplement}.
+Earlier verification records at \href{https://github.com/antaris82/CNNA-Research/commit/e6d305002d94a83ffc8160b5973891c2a087a6b7}{\texttt{e6d30500}}.
 \end{thebibliography}
 \endgroup
 \end{document}

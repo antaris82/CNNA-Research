@@ -2,6 +2,14 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 11
+
+The [lag proofs](lag11/README.md) establish the H6 limits and their robustness against a zero-density set of bit errors at fixed indices. Their joint counts transfer to the scheduled H12 records on sufficient finite runs. The [time proofs](clock11/README.md) read the elapsed rounds, cancel constant flight offsets with a first positive input and connect the rest clock to the Lorentz representation. The operation of a real detector still requires independent checks.
+
+- Identify which preparations advance the counters and record their original indices. Show that physical heralds label these updates. The [sensitivity tests](noise11/README.md) quantify the cost of compressing a log.
+- Derive the emission and supply schedule or provide it as a laboratory control. Justify the common additive time scale by an independent duration measurement. Verify stationarity of the chosen stations, the timing of the pilot and a bound on total drift and latency. A one-nanosecond acceptance gate cannot do this.
+- Relate the first full release and the electrical detection event, including dead time, missing and additional detections. Supply an error law for the actual source and detectors. The computed scenarios do not supply a joint physical noise model.
+
 ## Review 9
 
 [Fast completion](REVIEW9.md) closes the per-row settlement test at fixed H12 dynamics. In the 6,000-block example the supplied variable schedules tolerate cumulative input errors up to 5 parts in ten million at every tick. Corrected completions in opposite arms are separated by at least four model ticks. Raw coincidences at an imposed offset need not come from the same block.

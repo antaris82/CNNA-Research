@@ -12,6 +12,7 @@ here = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--root", type=Path, default=here.parents[3], help="CNNA checkout root")
 cli.add_argument("--reuse-studies", action="store_true", help="use prebuilt study dependencies on LEAN_PATH")
+cli.add_argument("--extension-only", action="store_true", help="rebuild only the 28 Review 11 modules with previous dependencies on LEAN_PATH")
 cli.add_argument("--logs", type=Path, help="empty or new output directory")
 args = cli.parse_args()
 root = args.root.resolve()
@@ -47,9 +48,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9","lag11","cert11","clock11")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"Long11Faults","Long11Test","Cert11Values","Clock11Gate","FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -64,6 +65,12 @@ for k,p in {**parents,**modules}.items():
     graph[k] = [d for d in deps if d in parents or d in modules]
 order = list(TopologicalSorter(graph).static_order())
 order = [m for m in order if m in needed or not args.reuse_studies]
+
+if args.extension_only:
+    needed = {m for m,p in modules.items() if p.parent.name in {"lag11","cert11","clock11"}}
+    if len(needed) != 28:
+        raise SystemExit("Unexpected Review 11 module count")
+    order = [m for m in order if m in needed]
 
 def probe(names):
     return "import Lean\n" + "".join("import "+m+"\n" for m in names) + """
@@ -212,6 +219,32 @@ open Lean Elab Command in
 #print axioms CNNA.PaperEChannels.rotating_exclusive
 #print axioms CNNA.PaperEChannels.balanced_failure
 #print axioms CNNA.PaperEChannels.error_count
+#print axioms CNNA.PaperELag.Long.nearMean
+#print axioms CNNA.PaperELag.Long.exact_limits
+#print axioms CNNA.PaperELag.Long.marginals
+#print axioms CNNA.PaperELag.Long.sparse_limits
+#print axioms CNNA.PaperELag.Long.transformed
+#print axioms CNNA.PaperELag.Long.value100
+#print axioms CNNA.PaperELag.Long.value752
+#print axioms CNNA.PaperELag.Long.common_run
+#print axioms CNNA.PaperELag.Long.empirical_limits
+#print axioms CNNA.PaperELag.Long.sparse_ratio
+#print axioms CNNA.PaperELag.Long.cubic_both
+#print axioms CNNA.PaperELag.Long.instance_exists
+#print axioms CNNA.PaperELag.Long.two_runs
+#print axioms CNNA.PaperELag.Long.paced_checkpoints
+#print axioms CNNA.PaperELag.Long.signs_at_first
+#print axioms CNNA.PaperEClock.two_clocks
+#print axioms CNNA.PaperEClock.duration
+#print axioms CNNA.PaperEClock.pilot_delay
+#print axioms CNNA.PaperEClock.fixed_span
+#print axioms CNNA.PaperEClock.synchronized
+#print axioms CNNA.PaperEClock.pair_iff
+#print axioms CNNA.PaperEClock.pace_rows
+#print axioms CNNA.PaperEClock.jitter_pair
+#print axioms CNNA.PaperEClock.calibrated
+#print axioms CNNA.PaperEClock.rest_duration
+#print axioms CNNA.PaperEClock.any_pace
 """
 
 with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
@@ -230,12 +263,15 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
             raise SystemExit(f"{m}: unexpected compiler output\n{output}")
         log.append(m+" OK\n")
         print(m,flush=True)
-    if not args.reuse_studies:
+    if not args.reuse_studies and not args.extension_only:
         report("upstream-order.log","".join(line for line in log if line.split()[0] in parents))
     report("build.log","".join(line for line in log if line.split()[0] in needed))
     names = [m for m in order if m in needed]
+    audit = probe(names)
+    if args.extension_only:
+        audit = audit.split("#print axioms",1)[0] + audit.split("#print axioms CNNA.PaperEChannels.error_count",1)[1]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
-                           input=probe(names),cwd=wd,env=env))
+                           input=audit,cwd=wd,env=env))
     def replay_groups(label, selected, batch):
         check_env = dict(env, LEAN_NUM_THREADS="2")
         combined = []
@@ -250,7 +286,9 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
                 (args.logs / (label+".partial")).write_text("".join(combined))
         if args.logs:
             (args.logs / (label+".partial")).replace(args.logs / label)
-    replay_groups("kernel.log",names,10)
+    replay_groups("kernel.log",names,1 if args.extension_only else 10)
+    if args.extension_only:
+        raise SystemExit(0)
 
     demo = here / "execproof" / "io"
     def execute(file, *args):

@@ -2,7 +2,7 @@
 
 [CNNA Research](https://github.com/antaris82/CNNA-Research) · [Source snapshot](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7) · [Study files](../FILES.md) · [Verification guide](../README.md#reproduce-from-a-checkout)
 
-The manuscript is a review draft. The links below use the parent commit e6d305002d94a83ffc8160b5973891c2a087a6b7 for unchanged files outside the study. For the manuscript, scripts and audit of this revision use the [study directory](../README.md).
+The manuscript is a review draft. The links below use the pinned source commit e6d305002d94a83ffc8160b5973891c2a087a6b7 for unchanged files outside the study. For the manuscript, scripts and audit of this revision use the [study directory](../README.md).
 
 ## Research catalogue
 
@@ -52,7 +52,7 @@ The tables link each module to its source. Use the linked inventories for SHA-25
 
 [Provenance and import rename](../dot8support/PROVENANCE.md) · [Original hashes](../dot8support/upstream.tsv)
 
-The historical CL-287 candidate paths do not occur at the parent commit. These links point to the checked copies used here. The original import in Peak can be recovered as documented. MirrorOverlap also has a source in Paper H.
+The historical CL-287 candidate paths do not occur at the pinned source commit. These links point to the checked copies used here. The original import in Peak can be recovered as documented. MirrorOverlap also has a source in Paper H.
 
 - [TwinMirror](../adapter/TwinMirror.lean)
 - [MirrorReadout](../dot8support/MirrorReadout.lean)

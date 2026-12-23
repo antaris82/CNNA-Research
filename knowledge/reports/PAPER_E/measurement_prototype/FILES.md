@@ -1,20 +1,22 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW10.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW11.md)
 
-This index links all 429 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 472 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 19
+## Study root · 21
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
 [OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
 
-[REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md)
+[REVIEW11.md](REVIEW11.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md)
 
-[REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py)
+[REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py)
 
-[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
+[check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+
+[replay.py](replay.py)
 
 ## adapter · 9
 
@@ -55,6 +57,20 @@ This index links all 429 files in this directory tree, including itself and [SHA
 ## carry · 2
 
 [LagAdd.lean](carry/LagAdd.lean) · [LagCarry.lean](carry/LagCarry.lean)
+
+## cert11 · 9
+
+[Cert11Base.lean](cert11/Cert11Base.lean) · [Cert11Bx.lean](cert11/Cert11Bx.lean) · [Cert11Orbit.lean](cert11/Cert11Orbit.lean) · [Cert11Px.lean](cert11/Cert11Px.lean)
+
+[Cert11Returns.lean](cert11/Cert11Returns.lean) · [Cert11Scale.lean](cert11/Cert11Scale.lean) · [Cert11Step.lean](cert11/Cert11Step.lean) · [Cert11Values.lean](cert11/Cert11Values.lean)
+
+[README.md](cert11/README.md)
+
+## clock11 · 8
+
+[Clock11Bank.lean](clock11/Clock11Bank.lean) · [Clock11Duration.lean](clock11/Clock11Duration.lean) · [Clock11Gate.lean](clock11/Clock11Gate.lean) · [Clock11Pace.lean](clock11/Clock11Pace.lean)
+
+[Clock11Pair.lean](clock11/Clock11Pair.lean) · [Clock11Scale.lean](clock11/Clock11Scale.lean) · [Clock11Zero.lean](clock11/Clock11Zero.lean) · [README.md](clock11/README.md)
 
 ## coding · 9
 
@@ -132,6 +148,12 @@ This index links all 429 files in this directory tree, including itself and [SHA
 
 [studies.tsv](evidence/studies.tsv) · [toolchain.log](evidence/toolchain.log) · [upstream-order.log](evidence/upstream-order.log) · [variable_check_9.log](evidence/variable_check_9.log)
 
+## evidence/review11 · 5
+
+[README.md](evidence/review11/README.md) · [axioms.log](evidence/review11/axioms.log) · [build.log](evidence/review11/build.log) · [kernel.log](evidence/review11/kernel.log)
+
+[toolchain.log](evidence/review11/toolchain.log)
+
 ## evidence/review9 · 10
 
 [axioms.log](evidence/review9/axioms.log) · [build.log](evidence/review9/build.log) · [contacts.csv](evidence/review9/contacts.csv) · [executed.log](evidence/review9/executed.log)
@@ -182,6 +204,16 @@ This index links all 429 files in this directory tree, including itself and [SHA
 
 [ordered_heralds.py](heralds/ordered_heralds.py) · [synthetic.csv](heralds/synthetic.csv) · [synthetic.log](heralds/synthetic.log) · [test_ordered_heralds.py](heralds/test_ordered_heralds.py)
 
+## lag11 · 14
+
+[Long11Defs.lean](lag11/Long11Defs.lean) · [Long11Exit.lean](lag11/Long11Exit.lean) · [Long11Faults.lean](lag11/Long11Faults.lean) · [Long11Geometry.lean](lag11/Long11Geometry.lean)
+
+[Long11Masks.lean](lag11/Long11Masks.lean) · [Long11Mean.lean](lag11/Long11Mean.lean) · [Long11Orbit.lean](lag11/Long11Orbit.lean) · [Long11Ratio.lean](lag11/Long11Ratio.lean)
+
+[Long11Result.lean](lag11/Long11Result.lean) · [Long11Sparse.lean](lag11/Long11Sparse.lean) · [Long11Tail.lean](lag11/Long11Tail.lean) · [Long11Test.lean](lag11/Long11Test.lean)
+
+[Long11Together.lean](lag11/Long11Together.lean) · [README.md](lag11/README.md)
+
 ## links · 12
 
 [Calibration-01.md](links/Calibration-01.md) · [Earlier-01.md](links/Earlier-01.md) · [Project-01.md](links/Project-01.md) · [Project-02.md](links/Project-02.md)
@@ -203,6 +235,12 @@ This index links all 429 files in this directory tree, including itself and [SHA
 [ChannelLimits.lean](many8/ChannelLimits.lean) · [ChannelSplit.lean](many8/ChannelSplit.lean) · [ChannelWindows.lean](many8/ChannelWindows.lean) · [PROOF.md](many8/PROOF.md)
 
 [check.py](many8/check.py)
+
+## noise11 · 5
+
+[README.md](noise11/README.md) · [indexed.log](noise11/indexed.log) · [indexed.py](noise11/indexed.py) · [sensitivity.log](noise11/sensitivity.log)
+
+[sensitivity.py](noise11/sensitivity.py)
 
 ## numerics · 25
 

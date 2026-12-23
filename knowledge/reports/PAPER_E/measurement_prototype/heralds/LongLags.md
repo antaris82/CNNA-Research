@@ -35,7 +35,7 @@ invariance. Complementing $E$ or reversing the shift thus leaves the exit
 measure unchanged. For the union, exits across a gap of length $s$ have
 measure $\min(\delta,s)$. The shift is shorter than each arc, so it
 cannot cross two gaps. Summing proves the formula. Exclusivity makes the
-exit exactly a B to A transition. This derivation is on paper.
+exit exactly a B to A transition. The [Lean proof](../lag11/README.md) handles the two positive shifts used below, including their strict positions relative to the short gap. The extension to either direction here is an argument by translation.
 
 ## Selecting the lags
 
@@ -84,4 +84,4 @@ the return tests. The exact port recurrence in $\mathbb Q(\sqrt7)$ and the
 phase coding agree through block 2,799. The 5,999-block column uses the
 phase coding with outward bounds. The varying comparison uses
 $\exp(2i\varphi)=(1+3i\sqrt7)/8$ to enclose each limit by integer
-arithmetic. No new Lean result is claimed.
+arithmetic. The [Lean enclosures](../cert11/README.md) use a different angular certificate. The search for the first lag satisfying each selection rule and the independent comparison are separate calculations.
