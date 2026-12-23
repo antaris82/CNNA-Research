@@ -2,7 +2,18 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
-## Review 13
+## Review 14
+
+[Proof guide](live14/README.md) · [Direct operation](live14/Live14Direct.lean) · [Review questions](REVIEW14.md)
+
+**Closed for the initialized effective model.** H17 replaces the second preparation in item 2 of Review 13. The full step runs with uniform source inputs, initially blank transport and one stock per arm. The earlier comparison uses a shift by $5m-1$. There is no separate readout that starts a prepared receiver. A direct regime with one common tick exists at sufficient gain for each finite horizon.
+
+1. **Physical realization.** Derive or realize the H15 interpolation, H12 contact and renewal, and the particular two-output plus residual partition from a common microscopic coupling. The proven ledger is for one trajectory. Test cross-pairings before claiming a unitary extension. Quantify any additional state required and check whether it stays accessible.
+2. **Control and supplies.** At fixed positive pilot gain H15 eventually incurs a fractional defect. A longer divider alone cannot remove it. Can a different normalized coupling generate the required sequence without an increasing gain, while charging for the control and for feedback? Repeated operation would also require replacement or discharge of ready cells and a mechanism for carrying away the recorded output.
+3. **Clock.** The order of contacts and the two allowed return gaps now come from the initialized pilot. The elementary step, lengths and service regime remain choices. Test whether a material source and two receivers admit the same time conversion under transport, dispersion and recovery. No return signal currently asks the source to wait.
+4. **Readout.** Determine whether the early monitor could be realized by an actual herald detector without changing the transported amplitudes. Preserve the difference between the monitor, a full element at a corrected checkpoint and a laboratory click in the recorded gate. Check the operating range of a single instrument before claiming a stationary DRP response.
+
+## Review 13 · Earlier obligations
 
 [Joint guide](link13/README.md) · [Trace from the detector](link13/Link13Record.lean) · [Review checklist](REVIEW13.md)
 

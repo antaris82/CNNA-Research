@@ -1,3 +1,9 @@
+# Review 14 · Autonomous source and receivers
+
+[50 new modules and author checks](review14/README.md) · [Two regimes](review14/control.log) · [Trace](review14/trace.csv) · [Requested reviews](../REVIEW14.md)
+
+The 394-module study preserves all 344 parent Lean files. Earlier checks below apply to their own revisions.
+
 # Review 13 · Linked source and receiver timing
 
 [32 new modules and author checks](review13/README.md) · [Clock calculation](review13/control.log) · [Record trace](review13/trace.csv) · [Requested reviews](../REVIEW13.md)

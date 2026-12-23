@@ -1,24 +1,24 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW13.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW14.md)
 
-This index links all 582 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,338 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 648 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,338 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 25
+## Study root · 27
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
 [OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
 
-[REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW13.md](REVIEW13.md) · [REVIEW6.md](REVIEW6.md)
+[REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW13.md](REVIEW13.md) · [REVIEW14.md](REVIEW14.md)
 
-[REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md)
+[REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md)
 
-[SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py) · [check_review11.py](check_review11.py)
+[REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py)
 
-[check_review12.py](check_review12.py) · [check_review13.py](check_review13.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+[check_review11.py](check_review11.py) · [check_review12.py](check_review12.py) · [check_review13.py](check_review13.py) · [check_review14.py](check_review14.py)
 
-[replay.py](replay.py)
+[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
 
 ## adapter · 9
 
@@ -168,6 +168,12 @@ This index links all 582 files in this directory tree, including itself and [SHA
 
 [kernel.log](evidence/review13/kernel.log) · [toolchain.log](evidence/review13/toolchain.log) · [trace.csv](evidence/review13/trace.csv)
 
+## evidence/review14 · 8
+
+[README.md](evidence/review14/README.md) · [axioms.log](evidence/review14/axioms.log) · [build.log](evidence/review14/build.log) · [control.log](evidence/review14/control.log)
+
+[kernel.log](evidence/review14/kernel.log) · [returns.log](evidence/review14/returns.log) · [toolchain.log](evidence/review14/toolchain.log) · [trace.csv](evidence/review14/trace.csv)
+
 ## evidence/review9 · 10
 
 [axioms.log](evidence/review9/axioms.log) · [build.log](evidence/review9/build.log) · [contacts.csv](evidence/review9/contacts.csv) · [executed.log](evidence/review9/executed.log)
@@ -257,6 +263,36 @@ This index links all 582 files in this directory tree, including itself and [SHA
 [Project-03.md](links/Project-03.md) · [Project-04.md](links/Project-04.md) · [Project-05.md](links/Project-05.md) · [Project-06.md](links/Project-06.md)
 
 [Project-07.md](links/Project-07.md) · [Project-08.md](links/Project-08.md) · [README.md](links/README.md) · [Study-01.md](links/Study-01.md)
+
+## live14 · 56
+
+[Det14Clock.lean](live14/Det14Clock.lean) · [Det14Counts.lean](live14/Det14Counts.lean) · [Det14Drive.lean](live14/Det14Drive.lean) · [Det14Freeze.lean](live14/Det14Freeze.lean)
+
+[Det14Gain.lean](live14/Det14Gain.lean) · [Det14Gates.lean](live14/Det14Gates.lean) · [Det14Incoming.lean](live14/Det14Incoming.lean) · [Det14Margin.lean](live14/Det14Margin.lean)
+
+[Det14Record.lean](live14/Det14Record.lean) · [Det14Replay.lean](live14/Det14Replay.lean) · [Det14Retention.lean](live14/Det14Retention.lean) · [Det14Rows.lean](live14/Det14Rows.lean)
+
+[Det14Step.lean](live14/Det14Step.lean) · [Det14Transfer.lean](live14/Det14Transfer.lean) · [Det14Witness.lean](live14/Det14Witness.lean) · [Detectors.md](live14/Detectors.md)
+
+[Flow.md](live14/Flow.md) · [Flow14Capture.lean](live14/Flow14Capture.lean) · [Flow14End.lean](live14/Flow14End.lean) · [Flow14Flight.lean](live14/Flow14Flight.lean)
+
+[Flow14Ledger.lean](live14/Flow14Ledger.lean) · [Flow14Lift.lean](live14/Flow14Lift.lean) · [Flow14Prices.lean](live14/Flow14Prices.lean) · [Flow14Rest.lean](live14/Flow14Rest.lean)
+
+[Flow14Total.lean](live14/Flow14Total.lean) · [Flow14Weight.lean](live14/Flow14Weight.lean) · [Flow14Wire.lean](live14/Flow14Wire.lean) · [Live14Balance.lean](live14/Live14Balance.lean)
+
+[Live14Cadence.lean](live14/Live14Cadence.lean) · [Live14Delay.lean](live14/Live14Delay.lean) · [Live14Device.lean](live14/Live14Device.lean) · [Live14Direct.lean](live14/Live14Direct.lean)
+
+[Live14Experiment.lean](live14/Live14Experiment.lean) · [Live14Omega.lean](live14/Live14Omega.lean) · [Live14Rails.lean](live14/Live14Rails.lean) · [Live14Samples.lean](live14/Live14Samples.lean)
+
+[Live14Schedule.lean](live14/Live14Schedule.lean) · [Live14Stock.lean](live14/Live14Stock.lean) · [Live14Tags.lean](live14/Live14Tags.lean) · [Live14Total.lean](live14/Live14Total.lean)
+
+[Live14Wave.lean](live14/Live14Wave.lean) · [PULSE14.md](live14/PULSE14.md) · [Pulse14Cost.lean](live14/Pulse14Cost.lean) · [Pulse14Dark.lean](live14/Pulse14Dark.lean)
+
+[Pulse14Drain.lean](live14/Pulse14Drain.lean) · [Pulse14Ledger.lean](live14/Pulse14Ledger.lean) · [Pulse14Loss.lean](live14/Pulse14Loss.lean) · [Pulse14Match.lean](live14/Pulse14Match.lean)
+
+[Pulse14Rank.lean](live14/Pulse14Rank.lean) · [Pulse14Read.lean](live14/Pulse14Read.lean) · [Pulse14Sharp.lean](live14/Pulse14Sharp.lean) · [Pulse14Step.lean](live14/Pulse14Step.lean)
+
+[Pulse14Turns.lean](live14/Pulse14Turns.lean) · [README.md](live14/README.md) · [check_live.py](live14/check_live.py) · [check_returns.py](live14/check_returns.py)
 
 ## lorentz · 8
 

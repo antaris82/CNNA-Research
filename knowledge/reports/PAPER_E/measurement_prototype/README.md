@@ -4,6 +4,14 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 14 · One finite evolution
+
+[New pages, 45–49](CNNA_Two_Channel_Measurement_Prototype.pdf#page=45) · [Proof guide](live14/README.md) · [Step and account](live14/Live14Omega.lean) · [No divider](live14/Live14Direct.lean) · [Trace](evidence/review14/trace.csv) · [Author checks](evidence/review14/README.md) · [Review request](REVIEW14.md) · [All files](FILES.md)
+
+H17 replaces the second preparation with a live withdrawal from the existing source. Initially both fields and delay lines are empty. The same transition advances the source, both lines, the outgoing field and the bench with its two H12 receivers. Contact gaps follow from the pilot. At sufficient receiver gain the source needs no additional divider. We prove the norm identity, the sharp local source condition and the full comparison with the earlier receiver calculation.
+
+The pilot, matched supply, switches, gains, routes and residual channel are model choices. The two regimes trade service time against gain for finite stocks. One fixed positive pilot gain cannot sustain exact local balance for all lengths in this design. Material coupling, renewal and physical clicks remain open. The 58-page draft awaits independent checks by Claude and Dot before main. Earlier entries refer to their respective revisions.
+
 ## Review 13 · Linked clocks and optical ranging
 
 [New pages, 40–44](CNNA_Two_Channel_Measurement_Prototype.pdf#page=40) · [Proof guide](link13/README.md) · [Existing structures](link13/Inventory.md) · [Full trace](evidence/review13/trace.csv) · [Author checks](evidence/review13/README.md) · [Independent reviews requested](REVIEW13.md) · [All study files](FILES.md) · [Catalogue](links/README.md)
@@ -154,7 +162,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review13.py"
+python3 -B "$S/check_review14.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -172,7 +180,7 @@ python3 "$S/numerics/check.py"
 
 The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,178 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) and [extension report](evidence/review13/README.md) distinguish the 344 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 312 parent proof modules are unchanged.
+The [scope report](evidence/README.md) and [extension report](evidence/review14/README.md) distinguish the 394 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 344 parent proof modules are unchanged.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -182,4 +190,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read [REVIEW12.md](REVIEW12.md), [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Start with [REVIEW14.md](REVIEW14.md) and [REVIEW13.md](REVIEW13.md). For earlier claims see [REVIEW12.md](REVIEW12.md), [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md). Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
