@@ -1,0 +1,15 @@
+Lean 4.35.0; exact replay 274ed156f127314296297407887a18d2157afda4. Verify SHA-256 support.tsv pins on claim base and replay. Set ROOT to exact checkout, CANDIDATE to sealed directory, FRESH to an empty isolated directory.
+cd "$ROOT"
+lake build $(cat "$CANDIDATE/roots.txt") > stock-build.log
+export LEAN_PATH="$FRESH:$ROOT/.lake/build/lib/lean"
+while IFS=$'\t' read -r m f; do
+  (cd "$ROOT/$(dirname "$f")" && lean -DwarningAsError=true -o "$FRESH/$m.olean" "$m.lean") || exit 1
+done < "$CANDIDATE/build-order.tsv"
+cd "$CANDIDATE"
+for m in HeldTurns HeldBudget HeldRefinement; do
+  lean -DwarningAsError=true -o "$FRESH/$m.olean" "$m.lean" || exit 1
+done
+for m in $(cut -f1 build-order.tsv) HeldTurns HeldBudget HeldRefinement; do
+  leanchecker -v "$m" || exit 1
+done
+Copy AxiomAudit.lean.txt to a temporary file AxiomAudit.lean outside the native source tree; lean -DwarningAsError=true AxiomAudit.lean > axioms.log. Exact all-constant enumeration by module, including private and generated declarations, fails on unexpected axioms. Run python3 checks.py separately.
