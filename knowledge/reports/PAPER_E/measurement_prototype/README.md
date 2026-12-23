@@ -4,6 +4,14 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 10 · What can be tested at a beam splitter?
+
+[Public repository](https://github.com/antaris82/CNNA-Research) · [All study files](FILES.md) · [Research catalogue and source files](links/README.md) · [Ordered-herald analysis](heralds/README.md) · [Example CSV](heralds/synthetic.csv) · [Review by Claude and Dot](REVIEW10.md)
+
+Sections 9.2–9.4 specify tests using the order of the heralds. For constant half-doses under H6, one genuine same-arm pair on consecutive heralds would refute the proposed assignment. For rotating doses the normalized B-to-A ratio at lag two tends to 1.8324, compared with 95/64 for independent trials with the same weights. The two preparations must be distinguished experimentally. H9 recovers the interval signs after calibration. It does not calibrate click rates. The new CSV contains simulated labels only.
+
+Run **python3 -B check_review10.py** for the manifest, numerical controls and analysis tests. Review 9's Lean sources and logs are unchanged. The exploratory returns are separate calculations. **Both Claude and Dot must review this revision before main.** Neither report is recorded here.
+
 ## Review 9 · When is a pause necessary?
 
 [Proof map and review request](REVIEW9.md) · [Common run](fast9/FastRun.lean) · [Local equivalence](fast9/FastOptimal.lean) · [Numerical reconstruction](numerics/pause_recheck.py) · [Arrival times](numerics/arrival_check.py) · [6,000 blocks as CSV](evidence/completions_9.csv)
@@ -122,7 +130,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review9.py"
+python3 -B "$S/check_review10.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -150,4 +158,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.

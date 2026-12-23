@@ -1,0 +1,332 @@
+# Paper E · All study files
+
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW10.md)
+
+This index links all 429 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
+
+## Study root · 19
+
+[CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
+
+[OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
+
+[REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md)
+
+[REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py)
+
+[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
+
+## adapter · 9
+
+[AdapterTrace.lean](adapter/AdapterTrace.lean) · [DisjointPhaseLayout.lean](adapter/DisjointPhaseLayout.lean) · [ExclusiveProjectionBudget.lean](adapter/ExclusiveProjectionBudget.lean) · [ExclusiveSeedBudget.lean](adapter/ExclusiveSeedBudget.lean)
+
+[PhaseCaptureAdapter.lean](adapter/PhaseCaptureAdapter.lean) · [README.md](adapter/README.md) · [ReadyReleaseAdapter.lean](adapter/ReadyReleaseAdapter.lean) · [SixArmReadyConflict.lean](adapter/SixArmReadyConflict.lean)
+
+[TwinMirror.lean](adapter/TwinMirror.lean)
+
+## algorithm · 5
+
+[H11Algebra.lean](algorithm/H11Algebra.lean) · [H11Marks.lean](algorithm/H11Marks.lean) · [H11Uniform.lean](algorithm/H11Uniform.lean) · [H11Wave.lean](algorithm/H11Wave.lean)
+
+[PROOF.md](algorithm/PROOF.md)
+
+## ancillary · 14
+
+[DotHiddenEffectMixture.lean](ancillary/DotHiddenEffectMixture.lean) · [DotOrthogonalReadoutLimit.lean](ancillary/DotOrthogonalReadoutLimit.lean) · [DotPhaseEnsemble.lean](ancillary/DotPhaseEnsemble.lean) · [DotPositiveEffectLimit.lean](ancillary/DotPositiveEffectLimit.lean)
+
+[DotSameInstrumentMix.lean](ancillary/DotSameInstrumentMix.lean) · [PROOF.md](ancillary/PROOF.md) · [PreloadedBank.lean](ancillary/PreloadedBank.lean) · [PreloadedDRP.lean](ancillary/PreloadedDRP.lean)
+
+[PreloadedLimit.lean](ancillary/PreloadedLimit.lean) · [PreloadedOverdrive.lean](ancillary/PreloadedOverdrive.lean) · [PreloadedRay.lean](ancillary/PreloadedRay.lean) · [PreloadedResponse.lean](ancillary/PreloadedResponse.lean)
+
+[PreloadedTape.lean](ancillary/PreloadedTape.lean) · [preloaded_check.py](ancillary/preloaded_check.py)
+
+## angle · 4
+
+[Angle.md](angle/Angle.md) · [CosAngle.lean](angle/CosAngle.lean) · [CosSeparation.lean](angle/CosSeparation.lean) · [CosUnique.lean](angle/CosUnique.lean)
+
+## breach · 12
+
+[BreachBData.lean](breach/BreachBData.lean) · [BreachBits.lean](breach/BreachBits.lean) · [BreachCells.lean](breach/BreachCells.lean) · [BreachCount.lean](breach/BreachCount.lean)
+
+[BreachLive.lean](breach/BreachLive.lean) · [BreachPair.lean](breach/BreachPair.lean) · [BreachRatios.lean](breach/BreachRatios.lean) · [BreachRest.lean](breach/BreachRest.lean)
+
+[BreachSecond.lean](breach/BreachSecond.lean) · [BreachStages.lean](breach/BreachStages.lean) · [BreachTrain.lean](breach/BreachTrain.lean) · [PROOF.md](breach/PROOF.md)
+
+## carry · 2
+
+[LagAdd.lean](carry/LagAdd.lean) · [LagCarry.lean](carry/LagCarry.lean)
+
+## coding · 9
+
+[LagCoding.lean](coding/LagCoding.lean) · [LagCuts.lean](coding/LagCuts.lean) · [LagDip.lean](coding/LagDip.lean) · [LagExperiment.lean](coding/LagExperiment.lean)
+
+[LagMasks.lean](coding/LagMasks.lean) · [LagPulses.lean](coding/LagPulses.lean) · [LagSectors.lean](coding/LagSectors.lean) · [LagSigns.lean](coding/LagSigns.lean)
+
+[LagWindows.lean](coding/LagWindows.lean)
+
+## completion · 7
+
+[H12Auxiliary.lean](completion/H12Auxiliary.lean) · [H12Floor.lean](completion/H12Floor.lean) · [H12Latency.lean](completion/H12Latency.lean) · [H12Remainder.lean](completion/H12Remainder.lean)
+
+[H12Slots.lean](completion/H12Slots.lean) · [H12Train.lean](completion/H12Train.lean) · [PROOF.md](completion/PROOF.md)
+
+## dot · 3
+
+[BallisticRanging.lean](dot/BallisticRanging.lean) · [DetectorPairTap.lean](dot/DetectorPairTap.lean) · [FrontTrigger.lean](dot/FrontTrigger.lean)
+
+## dot8 · 8
+
+[DotDelayedChoice.lean](dot8/DotDelayedChoice.lean) · [DotServiceBudget.lean](dot8/DotServiceBudget.lean) · [DotServiceFirst.lean](dot8/DotServiceFirst.lean) · [DotServicePort.lean](dot8/DotServicePort.lean)
+
+[DotServiceWindow.lean](dot8/DotServiceWindow.lean) · [PROOF.md](dot8/PROOF.md) · [PortController.lean](dot8/PortController.lean) · [clock_check.py](dot8/clock_check.py)
+
+## dot8-variable · 11
+
+[Audit.lean.txt](dot8-variable/Audit.lean.txt) · [NUMERIC.md](dot8-variable/NUMERIC.md) · [axioms_all.tsv](dot8-variable/axioms_all.tsv) · [build.log](dot8-variable/build.log)
+
+[kernel.log](dot8-variable/kernel.log) · [pad-deps-build.log](dot8-variable/pad-deps-build.log) · [pdf-build.log](dot8-variable/pdf-build.log) · [replay.txt](dot8-variable/replay.txt)
+
+[source-scan.log](dot8-variable/source-scan.log) · [support.tsv](dot8-variable/support.tsv) · [variable_check.log](dot8-variable/variable_check.log)
+
+## dot8support · 12
+
+[Aperture.lean](dot8support/Aperture.lean) · [CL287Orientation.lean](dot8support/CL287Orientation.lean) · [MaskError.lean](dot8support/MaskError.lean) · [MirrorOverlap.lean](dot8support/MirrorOverlap.lean)
+
+[MirrorReadout.lean](dot8support/MirrorReadout.lean) · [MirrorVisibility.lean](dot8support/MirrorVisibility.lean) · [OneStepVisibility.lean](dot8support/OneStepVisibility.lean) · [PROVENANCE.md](dot8support/PROVENANCE.md)
+
+[Peak.lean](dot8support/Peak.lean) · [ReadError.lean](dot8support/ReadError.lean) · [Recombination.lean](dot8support/Recombination.lean) · [upstream.tsv](dot8support/upstream.tsv)
+
+## ensemble · 12
+
+[GridComparison.lean](ensemble/GridComparison.lean) · [GridCoupled.lean](ensemble/GridCoupled.lean) · [GridHarmonic.lean](ensemble/GridHarmonic.lean) · [GridHermite.lean](ensemble/GridHermite.lean)
+
+[GridJoint.lean](ensemble/GridJoint.lean) · [GridLimit.lean](ensemble/GridLimit.lean) · [GridMargins.lean](ensemble/GridMargins.lean) · [GridMark.lean](ensemble/GridMark.lean)
+
+[GridPairMean.lean](ensemble/GridPairMean.lean) · [GridRun.lean](ensemble/GridRun.lean) · [PROOF.md](ensemble/PROOF.md) · [grid_check.py](ensemble/grid_check.py)
+
+## evidence · 52
+
+[AdapterAudit.log](evidence/AdapterAudit.log) · [AdapterKernel.log](evidence/AdapterKernel.log) · [ClaudeAudit.log](evidence/ClaudeAudit.log) · [ClaudeKernel.log](evidence/ClaudeKernel.log)
+
+[DotAudit.log](evidence/DotAudit.log) · [DotKernel.log](evidence/DotKernel.log) · [README.md](evidence/README.md) · [arrival_check_9.log](evidence/arrival_check_9.log)
+
+[audit_lags.log](evidence/audit_lags.log) · [axioms.log](evidence/axioms.log) · [band_7.log](evidence/band_7.log) · [build.log](evidence/build.log)
+
+[burst.log](evidence/burst.log) · [check_8.log](evidence/check_8.log) · [check_active.log](evidence/check_active.log) · [check_front.log](evidence/check_front.log)
+
+[check_lags.log](evidence/check_lags.log) · [check_lorentz.log](evidence/check_lorentz.log) · [check_routes.log](evidence/check_routes.log) · [check_static.log](evidence/check_static.log)
+
+[check_train.log](evidence/check_train.log) · [check_window.log](evidence/check_window.log) · [chords.log](evidence/chords.log) · [clock_check_8.log](evidence/clock_check_8.log)
+
+[completions_9.csv](evidence/completions_9.csv) · [contacts.csv](evidence/contacts.csv) · [count_order.log](evidence/count_order.log) · [count_order.py](evidence/count_order.py)
+
+[executed.log](evidence/executed.log) · [experiment_check_9.log](evidence/experiment_check_9.log) · [finite_margin_8.log](evidence/finite_margin_8.log) · [grid_check_7.log](evidence/grid_check_7.log)
+
+[hold_check_7.log](evidence/hold_check_7.log) · [kernel.log](evidence/kernel.log) · [net_independent_9.log](evidence/net_independent_9.log) · [onset.log](evidence/onset.log)
+
+[padding_check_8.log](evidence/padding_check_8.log) · [parent-order.txt](evidence/parent-order.txt) · [pause_recheck_9.log](evidence/pause_recheck_9.log) · [preloaded_check_7.log](evidence/preloaded_check_7.log)
+
+[products.tsv](evidence/products.tsv) · [ray_check_7.log](evidence/ray_check_7.log) · [ray_independent_8.log](evidence/ray_independent_8.log) · [recheck.log](evidence/recheck.log)
+
+[rigidity.tsv](evidence/rigidity.tsv) · [roots.txt](evidence/roots.txt) · [selected-kernel.log](evidence/selected-kernel.log) · [settled_7.log](evidence/settled_7.log)
+
+[studies.tsv](evidence/studies.tsv) · [toolchain.log](evidence/toolchain.log) · [upstream-order.log](evidence/upstream-order.log) · [variable_check_9.log](evidence/variable_check_9.log)
+
+## evidence/review9 · 10
+
+[axioms.log](evidence/review9/axioms.log) · [build.log](evidence/review9/build.log) · [contacts.csv](evidence/review9/contacts.csv) · [executed.log](evidence/review9/executed.log)
+
+[focus.log](evidence/review9/focus.log) · [kernel.log](evidence/review9/kernel.log) · [rigidity-axioms.log](evidence/review9/rigidity-axioms.log) · [rigidity-kernel.log](evidence/review9/rigidity-kernel.log)
+
+[toolchain.log](evidence/review9/toolchain.log) · [upstream-order.log](evidence/review9/upstream-order.log)
+
+## execproof · 8
+
+[BinaryDigits.lean](execproof/BinaryDigits.lean) · [BinaryGain.lean](execproof/BinaryGain.lean) · [BinaryGates.lean](execproof/BinaryGates.lean) · [BinaryOrder.lean](execproof/BinaryOrder.lean)
+
+[BinaryPort.lean](execproof/BinaryPort.lean) · [BinaryRun.lean](execproof/BinaryRun.lean) · [BinaryTrace.lean](execproof/BinaryTrace.lean) · [README.md](execproof/README.md)
+
+## execproof/io · 4
+
+[Demo.lean](execproof/io/Demo.lean) · [Gain.lean](execproof/io/Gain.lean) · [check_contacts.py](execproof/io/check_contacts.py) · [sample.csv](execproof/io/sample.csv)
+
+## fast9 · 4
+
+[FastAdmission.lean](fast9/FastAdmission.lean) · [FastOptimal.lean](fast9/FastOptimal.lean) · [FastRows.lean](fast9/FastRows.lean) · [FastRun.lean](fast9/FastRun.lean)
+
+## fixed · 9
+
+[ArmRate.lean](fixed/ArmRate.lean) · [CaptureBarrier.lean](fixed/CaptureBarrier.lean) · [DriveWindow.lean](fixed/DriveWindow.lean) · [GainBridge.lean](fixed/GainBridge.lean)
+
+[OffsetWitness.lean](fixed/OffsetWitness.lean) · [README.md](fixed/README.md) · [ResidualBarrier.lean](fixed/ResidualBarrier.lean) · [Subcritical.lean](fixed/Subcritical.lean)
+
+[WeakGain.lean](fixed/WeakGain.lean)
+
+## formal · 10
+
+[LagArc.lean](formal/LagArc.lean) · [LagCesaro.lean](formal/LagCesaro.lean) · [LagCosine.lean](formal/LagCosine.lean) · [LagDensity.lean](formal/LagDensity.lean)
+
+[LagFrame.lean](formal/LagFrame.lean) · [LagLengths.lean](formal/LagLengths.lean) · [LagLimits.lean](formal/LagLimits.lean) · [LagMeans.lean](formal/LagMeans.lean)
+
+[LagOrient.lean](formal/LagOrient.lean) · [LagPhase.lean](formal/LagPhase.lean)
+
+## front · 7
+
+[FRONT.md](front/FRONT.md) · [FrontArrival.lean](front/FrontArrival.lean) · [FrontAttenuation.lean](front/FrontAttenuation.lean) · [FrontDistance.lean](front/FrontDistance.lean)
+
+[FrontShift.lean](front/FrontShift.lean) · [FrontTrain.lean](front/FrontTrain.lean) · [check_front.py](front/check_front.py)
+
+## heralds · 8
+
+[LongLags.md](heralds/LongLags.md) · [README.md](heralds/README.md) · [long_lags.log](heralds/long_lags.log) · [long_lags.py](heralds/long_lags.py)
+
+[ordered_heralds.py](heralds/ordered_heralds.py) · [synthetic.csv](heralds/synthetic.csv) · [synthetic.log](heralds/synthetic.log) · [test_ordered_heralds.py](heralds/test_ordered_heralds.py)
+
+## links · 12
+
+[Calibration-01.md](links/Calibration-01.md) · [Earlier-01.md](links/Earlier-01.md) · [Project-01.md](links/Project-01.md) · [Project-02.md](links/Project-02.md)
+
+[Project-03.md](links/Project-03.md) · [Project-04.md](links/Project-04.md) · [Project-05.md](links/Project-05.md) · [Project-06.md](links/Project-06.md)
+
+[Project-07.md](links/Project-07.md) · [Project-08.md](links/Project-08.md) · [README.md](links/README.md) · [Study-01.md](links/Study-01.md)
+
+## lorentz · 8
+
+[Lorentz.md](lorentz/Lorentz.md) · [ScreenCone.lean](lorentz/ScreenCone.lean) · [ScreenLag.lean](lorentz/ScreenLag.lean) · [ScreenMeter.lean](lorentz/ScreenMeter.lean)
+
+[ScreenRegister.lean](lorentz/ScreenRegister.lean) · [ScreenSeries.lean](lorentz/ScreenSeries.lean) · [ScreenTransport.lean](lorentz/ScreenTransport.lean) · [check_lorentz.py](lorentz/check_lorentz.py)
+
+## many8 · 9
+
+[ChannelChoice.lean](many8/ChannelChoice.lean) · [ChannelErrors.lean](many8/ChannelErrors.lean) · [ChannelIdentity.lean](many8/ChannelIdentity.lean) · [ChannelLedger.lean](many8/ChannelLedger.lean)
+
+[ChannelLimits.lean](many8/ChannelLimits.lean) · [ChannelSplit.lean](many8/ChannelSplit.lean) · [ChannelWindows.lean](many8/ChannelWindows.lean) · [PROOF.md](many8/PROOF.md)
+
+[check.py](many8/check.py)
+
+## numerics · 25
+
+[Band.md](numerics/Band.md) · [README.md](numerics/README.md) · [Recontact.md](numerics/Recontact.md) · [Recurrence.md](numerics/Recurrence.md)
+
+[Settled.md](numerics/Settled.md) · [Spacing.md](numerics/Spacing.md) · [arrival_check.py](numerics/arrival_check.py) · [band.py](numerics/band.py)
+
+[check.py](numerics/check.py) · [chord_integer.py](numerics/chord_integer.py) · [experiment_check.py](numerics/experiment_check.py) · [finite_margin.py](numerics/finite_margin.py)
+
+[fixed_intervals.csv](numerics/fixed_intervals.csv) · [fixed_intervals.py](numerics/fixed_intervals.py) · [hold_check.py](numerics/hold_check.py) · [net_bound.py](numerics/net_bound.py)
+
+[net_independent.py](numerics/net_independent.py) · [padding_check.py](numerics/padding_check.py) · [pause_recheck.py](numerics/pause_recheck.py) · [ray_check.py](numerics/ray_check.py)
+
+[ray_independent.py](numerics/ray_independent.py) · [recontact_burst.py](numerics/recontact_burst.py) · [settled.py](numerics/settled.py) · [timing_table.py](numerics/timing_table.py)
+
+[variable_check.py](numerics/variable_check.py)
+
+## pad8 · 11
+
+[PROOF.md](pad8/PROOF.md) · [PadBlocks.lean](pad8/PadBlocks.lean) · [PadFlat.lean](pad8/PadFlat.lean) · [PadHold.lean](pad8/PadHold.lean)
+
+[PadMachine.lean](pad8/PadMachine.lean) · [PadPair.lean](pad8/PadPair.lean) · [PadRowwise.lean](pad8/PadRowwise.lean) · [PadRun.lean](pad8/PadRun.lean)
+
+[PadTape.lean](pad8/PadTape.lean) · [PadVariableRun.lean](pad8/PadVariableRun.lean) · [PadWire.lean](pad8/PadWire.lean)
+
+## readthrough · 10
+
+[CoupledInlet.lean](readthrough/CoupledInlet.lean) · [CoupledLedger.lean](readthrough/CoupledLedger.lean) · [CoupledRange.lean](readthrough/CoupledRange.lean) · [CoupledTrace.lean](readthrough/CoupledTrace.lean)
+
+[CoupledWriter.lean](readthrough/CoupledWriter.lean) · [NeedGain.lean](readthrough/NeedGain.lean) · [NoExactTrace.lean](readthrough/NoExactTrace.lean) · [NoGlobalGain.lean](readthrough/NoGlobalGain.lean)
+
+[NoSaturation.lean](readthrough/NoSaturation.lean) · [check_active.py](readthrough/check_active.py)
+
+## recurrence · 11
+
+[CapturedGrowth.lean](recurrence/CapturedGrowth.lean) · [DotRenewBackAction.lean](recurrence/DotRenewBackAction.lean) · [DotWindowCounting.lean](recurrence/DotWindowCounting.lean) · [FiniteEmpty.lean](recurrence/FiniteEmpty.lean)
+
+[PROOF.md](recurrence/PROOF.md) · [RobustRun.lean](recurrence/RobustRun.lean) · [RobustTick.lean](recurrence/RobustTick.lean) · [SampledBands.lean](recurrence/SampledBands.lean)
+
+[SmallReturn.lean](recurrence/SmallReturn.lean) · [StrictFirst.lean](recurrence/StrictFirst.lean) · [TerminalMarks.lean](recurrence/TerminalMarks.lean)
+
+## regrowth · 9
+
+[PROOF.md](regrowth/PROOF.md) · [RegrowthBench.lean](regrowth/RegrowthBench.lean) · [RegrowthBound.lean](regrowth/RegrowthBound.lean) · [RegrowthCell.lean](regrowth/RegrowthCell.lean)
+
+[RegrowthCertified.lean](regrowth/RegrowthCertified.lean) · [RegrowthCollision.lean](regrowth/RegrowthCollision.lean) · [RegrowthEnd.lean](regrowth/RegrowthEnd.lean) · [RegrowthLatency.lean](regrowth/RegrowthLatency.lean)
+
+[RegrowthTape.lean](regrowth/RegrowthTape.lean)
+
+## serial · 5
+
+[Review.md](serial/Review.md) · [SerialExtension.lean](serial/SerialExtension.lean) · [SerialLocal.lean](serial/SerialLocal.lean) · [SerialStatic.lean](serial/SerialStatic.lean)
+
+[audit_lags.py](serial/audit_lags.py)
+
+## service · 12
+
+[PROOF.md](service/PROOF.md) · [ServiceClock.lean](service/ServiceClock.lean) · [ServiceContrast.lean](service/ServiceContrast.lean) · [ServiceEffect.lean](service/ServiceEffect.lean)
+
+[ServiceGuard.lean](service/ServiceGuard.lean) · [ServiceHold.lean](service/ServiceHold.lean) · [ServicePair.lean](service/ServicePair.lean) · [ServiceProgram.lean](service/ServiceProgram.lean)
+
+[ServiceQuadratic.lean](service/ServiceQuadratic.lean) · [ServiceRun.lean](service/ServiceRun.lean) · [ServiceState.lean](service/ServiceState.lean) · [ServiceTrain.lean](service/ServiceTrain.lean)
+
+## space · 11
+
+[Ambiguity.lean](space/Ambiguity.lean) · [Fold.lean](space/Fold.lean) · [Gate.lean](space/Gate.lean) · [OpticalMeter.lean](space/OpticalMeter.lean)
+
+[README.md](space/README.md) · [Ranging.lean](space/Ranging.lean) · [Routes.lean](space/Routes.lean) · [SpaceMetric.lean](space/SpaceMetric.lean)
+
+[UniformSign.lean](space/UniformSign.lean) · [WriterRoute.lean](space/WriterRoute.lean) · [check_routes.py](space/check_routes.py)
+
+## static · 6
+
+[README.md](static/README.md) · [SHA256SUMS](static/SHA256SUMS) · [StaticControl.lean](static/StaticControl.lean) · [StaticPreload.lean](static/StaticPreload.lean)
+
+[StaticRegister.lean](static/StaticRegister.lean) · [check_static.py](static/check_static.py)
+
+## static/evidence · 5
+
+[Queries.lean.txt](static/evidence/Queries.lean.txt) · [axioms.log](static/evidence/axioms.log) · [build.log](static/evidence/build.log) · [control.log](static/evidence/control.log)
+
+[kernel.log](static/evidence/kernel.log)
+
+## sweep · 11
+
+[DimResponse.lean](sweep/DimResponse.lean) · [HalfGrid.lean](sweep/HalfGrid.lean) · [MassHit.lean](sweep/MassHit.lean) · [PROOF.md](sweep/PROOF.md)
+
+[RemainderGap.lean](sweep/RemainderGap.lean) · [RobustGap.lean](sweep/RobustGap.lean) · [RotorBound.lean](sweep/RotorBound.lean) · [RotorVisits.lean](sweep/RotorVisits.lean)
+
+[Stretch.lean](sweep/Stretch.lean) · [Traversal.lean](sweep/Traversal.lean) · [UniformSweep.lean](sweep/UniformSweep.lean)
+
+## tracking · 11
+
+[DotFixedGain.lean](tracking/DotFixedGain.lean) · [DotFractionTape.lean](tracking/DotFractionTape.lean) · [DotPartialLamp.lean](tracking/DotPartialLamp.lean) · [DotTrainBounds.lean](tracking/DotTrainBounds.lean)
+
+[DotTrainGain.lean](tracking/DotTrainGain.lean) · [DotUnitGain.lean](tracking/DotUnitGain.lean) · [README.md](tracking/README.md) · [TrackingBench.lean](tracking/TrackingBench.lean)
+
+[TrackingCell.lean](tracking/TrackingCell.lean) · [TrackingScalar.lean](tracking/TrackingScalar.lean) · [TrackingTape.lean](tracking/TrackingTape.lean)
+
+## train · 11
+
+[README.md](train/README.md) · [SHA256SUMS](train/SHA256SUMS) · [TrainAddress.lean](train/TrainAddress.lean) · [TrainBalance.lean](train/TrainBalance.lean)
+
+[TrainBridge.lean](train/TrainBridge.lean) · [TrainClock.lean](train/TrainClock.lean) · [TrainLag.lean](train/TrainLag.lean) · [TrainModes.lean](train/TrainModes.lean)
+
+[TrainReader.lean](train/TrainReader.lean) · [TrainTail.lean](train/TrainTail.lean) · [check_train.py](train/check_train.py)
+
+## train/evidence · 4
+
+[Queries.lean.txt](train/evidence/Queries.lean.txt) · [axioms.log](train/evidence/axioms.log) · [kernel.log](train/evidence/kernel.log) · [replay.log](train/evidence/replay.log)
+
+## trigger · 9
+
+[ActiveBlocks.lean](trigger/ActiveBlocks.lean) · [ActiveTape.lean](trigger/ActiveTape.lean) · [BenchProtocol.lean](trigger/BenchProtocol.lean) · [Clicks.lean](trigger/Clicks.lean)
+
+[FiniteBench.lean](trigger/FiniteBench.lean) · [README.md](trigger/README.md) · [Retention.lean](trigger/Retention.lean) · [ThresholdControl.lean](trigger/ThresholdControl.lean)
+
+[UniformGain.lean](trigger/UniformGain.lean)
+
+## window · 10
+
+[README.md](window/README.md) · [WindowBinary.lean](window/WindowBinary.lean) · [WindowBooks.lean](window/WindowBooks.lean) · [WindowGate.lean](window/WindowGate.lean)
+
+[WindowMachine.lean](window/WindowMachine.lean) · [WindowRelease.lean](window/WindowRelease.lean) · [WindowRun.lean](window/WindowRun.lean) · [WindowSpan.lean](window/WindowSpan.lean)
+
+[WindowWitness.lean](window/WindowWitness.lean) · [check_window.py](window/check_window.py)
+
