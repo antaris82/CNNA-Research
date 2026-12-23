@@ -1,3 +1,37 @@
+# Review 9 · Author checks at the variable-gap extension
+
+[Scope, sources and independent review request](../REVIEW9.md) · [Rebuild instructions](../README.md#reproduce-from-a-checkout)
+
+The base is Dot's unsealed revision 766c40944f8e5801d1476d4cf171ec81ade811f4. The 234 parent proof files were retained byte for byte. The four additions are OpenAI's FastAdmission, FastOptimal, FastRows and FastRun. They reuse Dot's variable-spacing and transport results and the existing H12 machine. The study has no Mathlib bridge. The evidence below is an author replay. It does not record an independent approval.
+
+| Check | Evidence and scope |
+|---|---|
+| Inputs | [1,176 project pins](products.tsv), [142 prior study pins](studies.tsv), [18 additional local calibration files](rigidity.tsv). Source hashes were verified. Only the pinned module names are resolved. |
+| Build | [Lean version](review9/toolchain.log), [238 study files](review9/build.log), [142 upstream entries](review9/upstream-order.log). All were rebuilt with Lean 4.35.0 and warnings as errors. JointStep uses the existing one-line re-export after checking byte equality with CL288JointStep. |
+| Axioms | [All selected declarations and targeted probes](review9/axioms.log). In this import order 11,086 declarations, including 2,648 theorem constants, depend only on propext and Quot.sound. Generated declarations may change owner on reordering. |
+| Kernel | [Full package](review9/kernel.log) and [separate replay of the six modules from Dot and OpenAI](review9/focus.log). |
+| Local calibration | [Probe](review9/rigidity-axioms.log) and [replay](review9/rigidity-kernel.log) include the previously separate Rigidity and LocalApparatus endpoints. The 18 additional modules cover 889 declarations, including 254 theorem constants. They are outside the 238 count. |
+| Execution | [Contact trace](review9/contacts.csv), [verified outputs](review9/executed.log). These checks run the Lean contact program for 21 and 64 blocks and the finite gain example. The variable-schedule tables use separate Python interval computations. |
+| Timing | [Two schedules and receiver replays](pause_recheck_9.log), [flight offset controls](arrival_check_9.log), [Dot's 8.1 calculation](variable_check_9.log). Both precisions reproduce the earlier schedule and event hashes. |
+| Numerical audit | [Short arcs](net_independent_9.log), [experimental aggregates](experiment_check_9.log). These are separate calculations. The three-channel density, spacing estimates, four-tick consequence and uncertainty diagnostic are not new Lean theorems. |
+| Paper | Two pdfLaTeX passes. 40 pages, no unresolved references or overfull boxes. |
+
+**Build method.** The workspace contained a partially reusable build of the project. Of 1,176 production module sources, 1,135 had a cached object and identical source, and 41 needed compilation. No clean build of the entire production tree is claimed. Missing production objects and study modules were staged by their import order, with independent modules compiled in parallel. The staged sources were checked byte for byte against the replay inputs before the declaration probe and kernel run. For a fresh review the shipped replay.py compiles the corresponding files in its own temporary directory. The supplementary calibration check also runs there. The 142 upstream entries are not included in the declaration count or the 238-module kernel claim.
+
+**Recovery.** Two simultaneous large leanchecker processes stopped with signal 9. The 238 package checks were repeated from the staged objects, in groups of ten for the first 220 and one group of 18 for the remainder. The 18 separate calibration modules were recompiled and checked in groups of six. The replay script limits kernel threads, uses small groups and writes a partial transcript after every successful group. The failed attempts supply no part of the final coverage claim.
+
+## Incoming review fingerprints
+
+These are checksums of the reports supplied for review of 946e9cbb. The report in the archive matches the separate Review 8 report. None of these reports covers this revision.
+
+~~~text
+85bcee37d2279e07ad1d65ea4190168537b87769e85e561262a4ac7dee6ab41b  PAPER_E_REVIEW8_CLAUDE.md
+e775f86cb4b2f8e9a72eaf04a3eebf4cdbd53ada1e5a96345e8a070f5e40b60a  PAPER_E_REVIEW8.tgz
+7d41ccfd9d4db359cd644ff46d870b624344f6ffb614a09d0ab1517e27116cad  PAPER_E_FULLTEXT_CHECK_CLAUDE.md
+~~~
+
+The following records are historical. The aggregate files outside review9 retain their previous contents.
+
 # Review 8 · Author verification
 
 Review parent c856900ad84498fb1ef6b435f0dbd17160a8aa39. All 201 parent proof modules are unchanged. This branch is an unsealed study. No new acceptance, reservation, catalogue event or integration is recorded.

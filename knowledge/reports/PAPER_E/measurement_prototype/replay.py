@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -193,6 +193,14 @@ open Lean Elab Command in
 #print axioms CNNA.PaperESpace.uncorrected
 #print axioms CNNA.PaperESerial.local_word
 #print axioms CNNA.PaperESerial.recorded
+#print axioms CNNA.PaperEPadding.immediate_iff
+#print axioms CNNA.PaperEPadding.fast_optimal
+#print axioms CNNA.PaperEPadding.hot_test_iff
+#print axioms CNNA.PaperEPadding.fast_transaction
+#print axioms CNNA.PaperEPadding.fast_rows
+#print axioms CNNA.PaperEPadding.fast_one_run
+#print axioms CNNA.PaperEPadding.rowwise
+#print axioms CNNA.PaperEPadding.variable_one_run
 #print axioms CNNA.PaperEPadding.one_run
 #print axioms CNNA.PaperEPadding.finite_blocks
 #print axioms CNNA.PaperEPadding.actual
@@ -228,11 +236,21 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
     names = [m for m in order if m in needed]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
                            input=probe(names),cwd=wd,env=env))
-    kernel = "".join(run(["leanchecker","--verbose",*names[i:i+20]],env=env,cwd=wd) for i in range(0,len(names),20))
-    for m in names:
-        if ("replaying "+m) not in kernel.splitlines():
-            raise SystemExit("Missing kernel replay: "+m+"\n"+kernel)
-    report("kernel.log",kernel)
+    def replay_groups(label, selected, batch):
+        check_env = dict(env, LEAN_NUM_THREADS="2")
+        combined = []
+        for i in range(0,len(selected),batch):
+            group = selected[i:i+batch]
+            output = run(["leanchecker","--verbose",*group],env=check_env,cwd=wd)
+            if set(output.splitlines()) != {"replaying "+m for m in group}:
+                raise SystemExit("Incomplete or unexpected kernel output for "+str(group))
+            combined.append(output)
+            print(output,end="",flush=True)
+            if args.logs:
+                (args.logs / (label+".partial")).write_text("".join(combined))
+        if args.logs:
+            (args.logs / (label+".partial")).replace(args.logs / label)
+    replay_groups("kernel.log",names,10)
 
     demo = here / "execproof" / "io"
     def execute(file, *args):
@@ -252,3 +270,26 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
             raise SystemExit("Gain test failed: "+result)
         ok += result
     report("executed.log",ok)
+
+    # Separate local-calibration branch. Its modules are not included in the package count.
+    local = checked("rigidity")
+    if set(local).intersection(modules.keys() | parents.keys()) or "LocalApparatus" not in local:
+        raise SystemExit("Local study collision or missing endpoint")
+    rg = {}
+    for k,p in local.items():
+        deps = re.findall(r"^import\s+([\w.]+)",p.read_text(),re.M)
+        if set(deps) - (local.keys() | parents.keys()):
+            raise SystemExit("Unpinned calibration dependency at "+k)
+        rg[k] = [d for d in deps if d in local]
+    extra = list(TopologicalSorter(rg).static_order())
+    for m in extra:
+        (wd/(m+".lean")).write_bytes(local[m].read_bytes())
+        out = run(["lean","-j2","-DwarningAsError=true","-o",m+".olean",m+".lean"],cwd=wd,env=env)
+        if out.strip():
+            raise SystemExit(f"{m}: unexpected compiler output\n{out}")
+    verify = probe(extra).split("#print axioms",1)[0]
+    for thm in ("threshold_rigidity","register_rigidity"):
+        verify += "#print axioms CNNA.PaperECalibration."+thm+"\n"
+    report("rigidity-axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
+                                     input=verify,cwd=wd,env=env))
+    replay_groups("rigidity-kernel.log",extra,6)

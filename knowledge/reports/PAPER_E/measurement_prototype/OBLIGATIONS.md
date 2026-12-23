@@ -2,7 +2,13 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
-## Review 8.1
+## Review 9
+
+[Fast completion](REVIEW9.md) closes the per-row settlement test at fixed H12 dynamics. In the 6,000-block example the supplied variable schedules tolerate cumulative input errors up to 5 parts in ten million at every tick. Corrected completions in opposite arms are separated by at least four model ticks. Raw coincidences at an imposed offset need not come from the same block.
+
+The identified costs assume non-overlap at each boundary, an exact rotation, a specified gain and ample ready cells. Open questions include operation with overlapping active cells, autonomous generation of the schedule, robustness to receiver and clock errors, physical gain and depletion, heralding, and the conversion of a stored vector into a registered material event. No stationarity claim follows from changing the preparation with the horizon.
+
+## Review 8.1 (historical)
 
 The [rowwise extension](REVIEW8_VARIABLE.md) establishes the same settled counts for a common prescribed variable schedule when each contact has its certified release witness and the supplied gap dominates it. The 6,000-block example passes a separate exact interval replay. Open: derive the source schedule from a coupled emitter, prove robustness for minimum individual gaps, relate completion indices to actual unequal flight times and heralded events, and justify the event criterion. The uniform-padding tolerance and asymptotic statements are unchanged and are not transferred to the variable preparation.
 

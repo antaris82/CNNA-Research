@@ -1001,16 +1001,54 @@ Indeed, the rotation recurrence in Section~\ref{sec:lag} gives $v=(a+b\sqrt7)/(6
 \blocknote{The spacing is supplied. No fixed $D$ guarantees the stated contact result for all lengths. For fixed $D$, take the arbitrarily small positive early excesses in Section~\ref{sec:settled}. If all earlier contacts were correct and settled, the new weight after $D$ updates is at most $2gv(1+2\kappa)^D$, which can be below one. This argument works for every $\kappa>1$.}
 
 \newpage
-\subsection{Contact-dependent pauses}
-The gaps need not all equal the worst-case gap. Compute the first permitted waiting period for each arm at each contact and prepare a common source schedule using the larger of the two periods. At a settled boundary the next response depends on the stored mass, not on the ages of past records. Therefore any gap at least as large as a certified settling period gives the same count at that boundary. In a separate interval calculation with $g=\kappa=2$ and 6,000 blocks, a schedule prepared in advance uses 10,384 additional ticks. The unchanged H12 receiver, replayed at 96 and 192 binary places, yields 2,999 and 3,000 complete records in A and B. The total is 34,384 source ticks instead of 108,000 with a gap of seven at each active contact, a reduction of 68.2\%. Every completion has a distinct index in this common schedule with equal flight offsets. No run-time release decision is made. The calculation does not establish a common laboratory coincidence window for unequal flight offsets, a perturbation tolerance for these minimal gaps or an autonomous source.
+\subsection{Contact-dependent pauses}\label{sec:variable}
+\uses{H2, H4, H5, H7, H10--H12}Index the original four rows per block by $t=0,\ldots,4N-1$. Insert $d_t$ silent rows after row $t$. Both arms receive this one prepared sequence with delays $a_i$. Row $t$ ends at $a_i+\sum_{s=0}^t(1+d_s)$. Supply $a_A+a_B+\sum_t(1+d_t)$ ready pairs.
 
-For a finite train let $h_A(k)$ and $h_B(k)$ denote certified settling periods after contact $k$. The same source schedule is sufficient for each arm if
+\lead{Exact contact test}Fix $q_*$, $g\ge1$ and $\kappa>1$. Start with an empty tape. At each row, let $j$ denote the number already stored in one arm, with all other elements ready. Set $v=W_{\rm new}-j-1$ and $x_+=\max(x,0)$. For $v>0$ define
 \[
-d(k)\ge\max\{h_A(k),h_B(k)\}.
+ \ell_0=1-(1-gv)_+^2,\qquad
+ \ell_{m+1}=1-(1-\ell_m)(1-\kappa\ell_m)_+^2 .
 \]
-At each contact boundary the recurrence agrees with the settled reference count for that arm. Induction therefore gives the same corrected late counts as the uniform-gap preparation, with total count equal to the block index. This comparison does not imply equality of the complete receiver states: earlier records may have different ages.
+For $v\le0$ every pause works. For $v>0$ the entire tape is settled at the end of the row exactly under the following condition.
+\[
+\begin{array}{ll}
+ d_t=0 &: gv\ge1,\\
+ d_t>0 &: \kappa\ell_{d_t-1}\ge1.
+\end{array}
+\]
+If both delayed inputs pass the tests in every row, the early and late counts agree with H6 in one run. In particular the sum at the corrected late readings of block $k$ equals $k$.
 
-\blocknote{The variable schedule reduces the required prepared silence. It does not derive the source's emission times from the receiver or a physical clock. The finite tolerance estimate of the preceding section is for the uniform gap, not the minimal variable schedule.}
+\emph{Proof.} For $v\le0$ the ready element stays ready. For $v>0$ the fresh element is fully stored on admission exactly when $gv\ge1$. For $d_t>0$ the remaining fraction is $(1-\ell_{d_t-1})(1-\kappa\ell_{d_t-1})_+^2$. If the test fails, both factors are strictly positive. An active cell still has positive stored weight, so it cannot be ready. The bound $\ell_0\ge v$ prevents a second start at constant input. Induction now gives the counts as in Section~\ref{sec:spacing}.\hfill$\square$
+
+\lead{Completion versus permission}For each arm take the first permissible wait and use their maximum. H13 requires a final held tick even for an element already full on admission. The H12 source schedule can omit that tick. Neither schedule uses feedback from the receivers.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+$N=6\,000$, $g=\kappa=2$ & Extra ticks & Source ticks & Saved\\
+\midrule
+Seven after each early and late row &84\,000&108\,000&---\\
+Prepared from H13 permission &10\,384&34\,384&68.16\%\\
+Prepared from H12 completion &9\,568&33\,568&68.92\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The 816 immediate completions split as 409 in A and 407 in B. Each variable schedule gives 2,999 and 3,000 completions with distinct indices for equal flight offsets. For the nominal input, each settled prefix fixes $j$ independently of past waits. The maximum of the two first completion waits is therefore the least common gap row by row. This argument requires settlement after every row. It leaves overlapping responses open.
+
+\lead{Finite error test}At every tick allow $|\Delta W|\le5\cdot10^{-7}$ in each arm. Enclose each excess at both endpoints. Inactive rows stay inactive. At every start the lower bound on $\ell_0$ exceeds the upper bound on the excess throughout the pause. Lower and upper endpoint iterations of the monotone update first reach one at the same tick. Induction preserves all completion indices within each schedule. The separate interval calculation uses 96 and 192 binary places and fixes gains, initial states and timing. It gives no laboratory coincidence window.
+
+\lead{Four-tick separation}For any finite nominal train satisfying the tests and $1\le g<337/81$, successive first completions are at least four corrected ticks apart. Indeed, each belongs to a different block. From the end of one block the next late row takes at least four ticks. The early row takes at least three, but its excess is bounded by the maximum early dose $81/337$ since the previous balance is below one. Thus $gv<1$ there and at least one more tick is required. The bound is attained in both examples.
+
+For coincidence half-width $h$ and relative timing error bounded by $b$, $h+b<4$ therefore excludes corrected pairs. Before correction a B delay of 100 ticks as in Section~\ref{sec:lab} produces 166 equal indices for the H13-based schedule and 110 for H12. All involve different blocks. These counts use no herald gate.
+
+
+
+
+
+
+
+
+
 
 \newpage
 \subsection{How often is a long wait necessary?}\label{sec:tail}
@@ -1084,7 +1122,7 @@ Timelike  &0.01616&0.01019& $4/18\,345\,000$ &$(2.2\pm1.1)\,10^{-7}$\\
 \]
 These ratios are our calculations. If the separately sampled rates are comparable, $1-p_A-p_B+p_{11}$ is approximately $0.972$ and $0.974$, respectively. In the ideal active blocks of the prototype the empty fraction is zero. Its joint law cannot be identified with the raw heralded data.
 
-\lead{Locality}Guerreiro et al.~\cite[Conclusion]{G} discuss nonlocal coordination at detection. Our marks depend only on each arm's own weights and common preparation and calibration data. The rule contains no communication between arms. The assigned sites and prepared train do not establish laboratory locality. Anticoincidence alone is not a Bell test.
+\lead{Locality}Guerreiro et al.~\cite[Conclusion]{G} infer nonlocal coordination at detection from energy conservation in each event. They defer comparison with Bell nonlocality. Our marks use arm-local weights and common preparation and calibration data. The rule has no inter-arm messages. This does not establish laboratory locality. Anticoincidence alone is no Bell test.
 
 \newpage
 \subsection{Control with a fixed equal split}
@@ -1104,7 +1142,7 @@ For the signed input $(\lambda,\lambda)$ the two amplitude histories are opposit
 The initial asymmetry suffices for exclusivity on the entire static train. Equal inputs cannot generate it from equal initial balances.
 
 \subsection{What would distinguish the process?}
-\lead{Comparison hypothesis}Only for this test, assign successive heralds to consecutive active blocks. Suppose output marks can only be deleted, $X_{i,k}=B_{i,k}D_i(k)$ with $B_{i,k}\in\{0,1\}$. Then $X_{A,k}X_{B,k}=0$ pointwise. Deletions can generate empty trials but cannot generate the observed triples. Background, multiple pairs or incorrect assignments require separate terms. The authors estimate a different-pair contribution for the spacelike data in their Eq.~(3).
+\lead{Comparison hypothesis}Only for this test, assign successive heralds to consecutive active blocks. Let $X_{i,k}=B_{i,k}D_i(k)$, $B_{i,k}\in\{0,1\}$, so output marks may be deleted. Then $X_{A,k}X_{B,k}=0$ pointwise. Deletions allow empty trials. To compare raw triples one must include different pairs, background and gate assignment.
 
 \lead{Lags}If deletions are independent across arms and trials with fixed efficiencies $\xi_A,\xi_B>0$, the limiting expected single frequencies are $\xi_i/2$ and the limiting expected joint frequency at lag $\ell$ is $\xi_A\xi_B C_\ell$. Their normalized ratio is $4C_\ell$. For independent, identically prepared heralded photons with independent detector trials, the joint probability at every positive lag factors into the two marginals. Thus
 \[
@@ -1124,15 +1162,57 @@ The initial asymmetry suffices for exclusivity on the entire static train. Equal
 Four independent fair exclusive outputs without loss give expectation $1/8$. The ideal model also has bounded count discrepancy~\eqref{eq:rate}, whereas the standard deviation of a fair binomial count is $\sqrt n/2$. Testing runs or lags requires ordered herald records retaining empty trials. Table~I of~\cite{G} lacks these sequences. A change of optical delay within one trial is different from shifting the output by one trial.
 
 \newpage
+\subsection{What do four triples constrain?}\label{sec:noise}
+\lead{Different pairs}For the spacelike configuration only, Guerreiro et al.~\cite[Table~I and Eq.~(3)]{G} estimate the chance that the two outputs originate from different pairs. Using their printed probabilities,
+\[
+ \begin{aligned}
+ p_{\rm diff}&\simeq p_N(p_A+p_B)\\
+    &=(9.0\cdot10^{-6})(0.01703+0.01090)
+       \simeq 2.51\cdot10^{-7}.
+ \end{aligned}
+\]
+Here $p_N$ is their probability of a noise count per herald in a displaced time bin. On the scale of the triple run this gives $17\,145\,000\,p_{\rm diff}\simeq4.31$ triples. The published comparison is
+\[
+ \begin{array}{lcc}
+ \toprule
+ & \text{Probability per herald} & \text{Central count}\\
+ \midrule
+ \text{Different pairs, estimated} &(2.5\pm2.6)\,10^{-7}&\simeq4.3\\
+ \text{All triples, observed} &(2.3\pm1.2)\,10^{-7}&4\\
+ \bottomrule
+ \end{array}
+\]
+We quote both uncertainties as printed. For comparison, a first-order calculation assuming independent errors gives
+\[
+ \big[(p_A+p_B)^2\sigma_N^2+p_N^2(\sigma_A^2+\sigma_B^2)\big]^{1/2}
+ \simeq 0.36\cdot10^{-7}.
+\]
+This check does not reproduce the quoted uncertainty of Eq.~(3). The spacelike count is compatible with the different-pair estimate. It neither isolates a same-pair contribution nor establishes that this contribution vanishes. We apply no subtraction to either run.
+
+\lead{Efficiency scale}For a balanced splitter, using the approximate coupling and signal detector efficiencies reported in~\cite{G} gives
+\[
+ \tfrac12\cdot 0.35\cdot 0.10=0.0175 .
+\]
+This estimate assumes the coupling factor applies to the signal conditional on the herald and omits other losses. It gives the scale of $p_A$ while leaving the smaller $p_B$ unexplained. It supplies no calibration for the prototype.
+
+\lead{Three time scales}The two triple runs last 30 minutes each~\cite[Figs.~5 and 7]{G}. Their reciprocal mean herald rates are
+\[
+ \frac{1800\,\mathrm s}{17\,145\,000}\simeq105.0\,\mu\mathrm s,\qquad
+ \frac{1800\,\mathrm s}{18\,345\,000}\simeq98.1\,\mu\mathrm s.
+\]
+The $1\,\mathrm{ns}$ coincidence window sets the range of accepted relative times. Detector recovery may have a different duration. Neither a mean spacing nor a window width bounds the shortest gap between successive inputs.
+
+\blocknote{\textbf{Required data.} Testing Section~\ref{sec:variable} would require a calibrated tick duration, ordered arrival and completion times, and the detector recovery law. These data would also distinguish a missed record from one completed outside the window. The published totals cannot establish the contact-by-contact spacing condition.}
+\newpage
 \section{What does the detector response principle fix?}\label{sec:drp}
-Neumaier and St\"or~\cite[Sec.~4.3]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). Stationarity is required at the relevant resolution. Let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source.
+Neumaier and St\"or~\cite[Sec.~4.3]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). Stationarity is required at the relevant resolution. Let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source. Their idealization excludes dark counts and dead time.
 
 \lead{Detector Response Theorem}Neumaier and St\"or~\cite[Sec.~4.4, Theorem~1]{NS} show that on the full positive cone the DRP implies unique effects
 \begin{equation}
  p_i(\rho_S)=\tr(\rho_S E_i),\qquad E_i\ge0,\quad\sum_iE_i=\id .
  \label{eq:drp}
 \end{equation}
-In outline, the Jordan decomposition and complex linear extension give a bounded functional on trace class. Trace duality yields~\eqref{eq:drp}. Positivity and normalization follow from the rate bounds and sum for all density operators.
+Jordan decomposition and complex linear extension give a bounded functional on trace class. Trace duality yields~\eqref{eq:drp}. The rate bounds and sum on density operators give positivity and normalization.
 
 \lead{Restricted comparison}Turning~\eqref{eq:rate} into an intensity law requires a fixed block duration and a physical relation between $T$ and $\tr\rho_S$. Recalibrating $P_i=T$ for every input fixes the rate at $1/2$. Scaling on a single ray cannot prove additivity under mixtures. Even a calibration on all diagonal states cannot distinguish $E_\pm=\id/2$ from $F_\pm=(\id\pm\sigma_x)/2$.
 
@@ -1161,7 +1241,7 @@ For histories one must derive the ordered operations~\cite[Sec.~9.2]{N} or a joi
 \subsection{One instrument, two tests}\label{sec:toms}
 St\"or's post~\cite{S} lists two open tasks, labelled MI1 and MI2 in~\cite[Sec.~4.3]{NS}. He separately leaves collapse open. He conjectures that partial ignorance of detector initial data accounts for effective randomness, that effective nonlinear dynamics of detector degrees of freedom accounts for localized events and effective collapse, and that solvable models realizing the DRP can be constructed. The post gives no joint counting law.
 
-\lead{MI1. What changes in a single run?}The projections rise and persist in localized receiver cells. MI1 asks for a steep change of a mesoscopically averaged field in sufficiently persistent local equilibrium. Neither local equilibration nor a relation to a material current has been derived. H10 and H12 prescribe effective nonlinear controls. No reduction of a Schwinger--Dyson hierarchy is used.
+\lead{MI1. What changes in a single run?}The projections rise and persist in localized receiver cells. MI1 asks for a steep rise of an integral over a classical field in sufficiently persistent local equilibrium. H10 and H12 specify effective nonlinear controls. The material field, local equilibration and reduction from microscopic dynamics remain open.
 
 \lead{An additive obstruction}Let $r$ be ready, $v=\tfrac12 r+\tfrac{\sqrt3}{2}d_1$, $\ell(v)=3/4$, and $F$ the H12 update with $\kappa=2$. Both inputs have squared norm two. The first is fixed and the second loses its ready component. Consequently
 \[
@@ -1184,6 +1264,36 @@ Adding the tests at $(2+d,-z)$ and $(-z,2-d)$ gives $0\le4(4\ell(v)-d^2)$. If $p
 A finite preparation-independent convex mixture is another such effect. At the early A contact of Section~\ref{sec:service}, $\ell(v)=m<1/2$. The same element has unit projection two local ticks later. A fixed effect on the earlier cell cannot return the later unit response while keeping ready dark. This tests a proposed reduction to the cell alone. It leaves open correlations with other input modes and a change of the measured observable.
 
 \blocknote{With normalized pure-state inputs, a common unitary, a fixed auxiliary state and a final binary measurement also induce an input effect. A valid reduction must specify what information the auxiliary degrees of freedom already carry.}
+\newpage
+\subsection*{A comparison with the metastable-element model}
+\lead{What is assumed?}Neumaier and St\"or~\cite[Sec.~4.3]{NS} describe localized metastable elements as typical. Neumaier~\cite[Sec.~7.2]{N} discusses the Mandel--Wolf model of independent two-state elements in a classical optical field. For a monochromatic pulse of energy $E$ shared equally among $L$ elements, the elementary counting argument assumes
+\[
+ p=\gamma E/L\ll1,\qquad Z=\sum_{j=1}^L Z_j,\qquad
+ Z_j\ \text{independent Bernoulli variables of parameter }p .
+\]
+It follows that
+\[
+ \Pr(Z=m)=\binom Lm p^m(1-p)^{L-m},\qquad \mathbb E Z=\gamma E .
+\]
+As $L\to\infty$ at fixed $E$ and $\gamma$, this tends in law to a Poisson count of mean $\gamma E$. For $\gamma>0$ even a weak pulse has positive probability of an event. Linearity in $E$ enters through the single-element probability. Independence determines the count law. The comparison with coherent light does not specify the state heralded by a pair source.
+
+\lead{What is derived here?}Each H10 cell starts ready. With the specified control a new record can have any intermediate weight. In H11 this weight is retained, in H12 it can increase on subsequent contacts. The model supplies neither an escape mechanism from a metastable state nor a lifetime under fluctuations. A persistent stored projection alone does not establish metastability.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}YY@{}}
+\toprule
+Question & Pulse model in~\cite[Sec.~7.2]{N} & H11 with fixed gain\\
+\midrule
+Elementary rule & Probability proportional to energy share & Deterministic transfer from a cumulative excess\\
+Weak response & Rare events with positive mean & Positive stored mass can coexist with zero full events\\
+Open comparison & Derive the elementary probability for a physical instrument & Derive a material response and test its event rate\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A discriminator on a detector current can coexist with rare responses to weak fields~\cite[Secs.~6.3 and 7.1]{N}. The issue for H11 is an interval of positive \emph{input} intensities without a single full release. The next test states which source and clock identifications make this a failure of the DRP.
+
+\lead{Scope of the theorem}Section~4.4 of~\cite{NS} credits Neumaier and Westra with a finite-dimensional precursor. It also distinguishes Busch's dual result, which reconstructs a state from consistent probabilities on effects. Neither direction supplies a dynamics of activation.
 
 \newpage
 \subsection{A rate test at fixed gain}\label{sec:ray}
@@ -1313,12 +1423,13 @@ Nonorthogonal inputs leave identical meter states. The family is connected by no
 \renewcommand{\arraystretch}{1.1}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}Y@{}}
 \toprule
-Task and section~\cite{NS}&Current result &Question for a physical realization\\
+Task &Current result &Question for a physical realization\\
 \midrule
 Quantum description of the laboratory (MCH), 4.1 &One prepared finite train &Can one evolution generate the source, supply, readout, environment coupling and reset?\\
 Local events (MD, MI1), 4.2--4.3 &H12 contrast limit, H13 waits &Which interaction produces the gain, onset, amplification and reset in a material detector?\\
 MP, 4.2 and 4.5 &Stored weights persist &Which macroscopic variables stay near local equilibrium, and for how long?\\
-Event process (MI2), 4.3 &H11 rate failure, H12 surplus &Which reduction yields the joint law of $H,A,B$ with timing errors?\\
+Event process (MI2), 4.3 &H11 rate failure, H12 surplus &Which reduction of the MI1 instrument yields a stochastic process with DRP rates?\\
+Experiment~\cite{G} &Corrected block counts &Which joint law of $H,A,B$ predicts coincidences with delays and timing errors?\\
 Born rule (MB), 4.2, 4.4 &Mean weight with zero full releases &Does the same instrument obey the DRP for the admitted mixtures?\\
 State update (MC), 4.2 &No update derived &Which conditional operations predict a second measurement?\\
 \bottomrule
@@ -1328,12 +1439,12 @@ State update (MC), 4.2 &No update derived &Which conditional operations predict 
 \subsection{Evidence and contributions}
 \lead{Reading the results}Three claims require different checks. The rotation and the register identities determine the mode weights. Section~\ref{sec:records} adds a rule for marks. Sections~\ref{sec:feedback}--\ref{sec:spacing} test physical candidates for that rule. A count per source block, a completion per detector update and a coincidence per laboratory window can differ even in a single run.
 
-\lead{Reproducible calculations}The accompanying programs evaluate individual contacts and compare them with the detector updates. The examples at 6,000 blocks use interval bounds at two precisions. They record first completion and permission to proceed separately. In the finite runs each detector has enough ready elements for the entire observation time. Neither the source preparation nor the detector gains have been fitted to the laboratory data.
+\lead{Reproducible calculations}The programs evaluate contacts and detector updates separately. Interval calculations at two precisions distinguish first completion from permission to proceed. Each finite run has sufficient ready elements. The gains and schedules are independent of the laboratory data.
 
 {\small
-\lead{Proof status}Lean~4.35.0 without Mathlib checks Theorem~\ref{thm:lag}, the four-block failure, local completion, the contrast bound, the initial-credit limits, finite spacing, optical recombination and the equal-split counter identity. The spacing, tolerance and waiting-time estimates, three-channel density argument, onset bounds, surplus density, seven-step rate test and stationary measures use separate arguments. The supplement maps claims to proofs and computations.
+\lead{Proof status}Lean~4.35.0 without Mathlib checks register transport, H6 exclusivity, threshold rigidity, Theorem~\ref{thm:lag}, finite realization, mass tracking, the uniform gap, the four-block failure, H13 service, finite spacing and the variable schedule criteria. It also checks the contrast and initial-credit bounds, optical recombination and the equal-split identity. Numerical schedules and tolerances, quantitative recurrence and waiting estimates, three-channel density, onset and surplus estimates, the seven-step rate test and stationary measures use separate arguments. The supplement gives the scope of each check.
 
-\lead{Credits}Editor, Jan Seeck. Formalization, OpenAI (Sol 6.x, Astra 6.3, Dot). Review, Anthropic (Claude Opus 5.5, Fable 5.2). Claude also contributed a tracking proof and proposed repeated contact. Review 7 covers the preceding version. The additions await independent review.}
+\lead{Credits}Editor, Jan Seeck. Formalization, OpenAI (Sol 6.x, Astra 6.3, Dot). Review, Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed a tracking proof and proposed repeated contact, pulse spacing, multi-output and late-choice tests. Claude's Review 8 covers revision \texttt{946e9cbb}. Later extensions await independent review.}
 \begingroup\small
 \renewcommand{\refname}{References and source status}
 \begin{thebibliography}{4}
@@ -1344,7 +1455,7 @@ State update (MC), 4.2 &No update derived &Which conditional operations predict 
 \bibitem{NS} A. Neumaier and T. St\"or. \emph{Measurement in a Laplacian Quantum Universe}.
 \href{https://doi.org/10.3390/e28111265}{Entropy \textbf{28}, 1265 (2026)}.
 \bibitem{N} A. Neumaier. \href{https://arnold-neumaier.at/ms/univQP.pdf}{\emph{Universal quantum physics}}.
-Supplementary manuscript, 16 November 2026, Sections 7, 9 and 10.
+Supplementary manuscript, 16 November 2026, Sections 6, 7, 9 and 10.
 \bibitem{S} T. St\"or (TomS). \href{https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157188}{Astronews community, post 17}, accessed 23 December 2026.
 \bibitem{S18} T. St\"or (TomS). \href{https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157189}{Astronews community, post 18}, accessed 23 December 2026.
 \bibitem{J} V. Jacques et al. \emph{Experimental realization of Wheeler's delayed-choice GedankenExperiment}. \href{https://doi.org/10.1126/science.1136303}{Science \textbf{315}, 966--968 (2007)}.

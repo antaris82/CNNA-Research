@@ -1,12 +1,20 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. [Review 7](REVIEW7.md) concerns [c856900a](https://github.com/antaris82/CNNA-Research/commit/c856900ad84498fb1ef6b435f0dbd17160a8aa39). This new revision is unsealed and awaits independent review.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking proof and proposed repeated contact, pulse spacing, multi-output and late-choice tests. Claude's Review 8 concerns [946e9cbb](https://github.com/antaris82/CNNA-Research/commit/946e9cbb02344c7c470410e8496bf21cf807b9c5). The extensions since then are unsealed.
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 9 · When is a pause necessary?
+
+[Proof map and review request](REVIEW9.md) · [Common run](fast9/FastRun.lean) · [Local equivalence](fast9/FastOptimal.lean) · [Numerical reconstruction](numerics/pause_recheck.py) · [Arrival times](numerics/arrival_check.py) · [6,000 blocks as CSV](evidence/completions_9.csv)
+
+The 40-page draft starts from Dot's [766c4094](https://github.com/antaris82/CNNA-Research/commit/766c40944f8e5801d1476d4cf171ec81ade811f4). In §8.19 the H12 receiver already completes 816 records on admission, so 33,568 source ticks suffice in the 6,000-block example. Every contact interval ends settled. The duration, finite error test and timing controls are separate from the Lean proof. §§9–11 compare the observed triples and the published noise estimate, distinguish H10 readiness from a physical metastable detector, and separate MI2 from the joint herald experiment.
+
+Run **python3 -B check_review9.py** for the manifest and finite controls. For a fresh Lean replay use the checkout instructions below. The package contains 238 study modules. The threshold-rigidity branch receives a separate check.
+
 ## Review 8.1 · Variable spacing
 
-[Supplementary review](REVIEW8_VARIABLE.md). Two new proof modules extend the sufficient-gap argument to certified rowwise release schedules with one shared receiver run. The separate 6,000-block interval replay uses 34,384 source ticks rather than 108,000, saving 68.2%; the fixed detector equation is unchanged. The earlier 232 study modules remain byte-identical; this 38-page extension has 234 total modules and awaits independent review.
+[Supplementary review](REVIEW8_VARIABLE.md). Two new proof modules extend the sufficient-gap argument to certified rowwise release schedules with one shared receiver run. The separate 6,000-block interval replay uses 34,384 source ticks rather than 108,000, saving 68.2%; the fixed detector equation is unchanged. The earlier 232 study modules remained byte-identical. That 38-page revision contained 234 modules.
 
 ## Review 8
 
@@ -114,7 +122,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review8.py"
+python3 -B "$S/check_review9.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -130,16 +138,16 @@ python3 "$S/space/check_routes.py"
 python3 "$S/numerics/check.py"
 ~~~
 
-The two evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [parent scope report](evidence/README.md) distinguishes the 232 parent proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 232 proof modules of Review 8 are unchanged; two modules have been added. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
+The [scope report](evidence/README.md) distinguishes the 238 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The original 234 proof modules are unchanged.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
-[Compiler](evidence/build.log) · [Axioms](evidence/axioms.log) · [Kernel](evidence/kernel.log) · [Lag checks](evidence/check_lags.log) · [Lorentz checks](evidence/check_lorentz.log) · [Static checks](evidence/check_static.log)
+[Compiler](evidence/review9/build.log) · [Axioms](evidence/review9/axioms.log) · [Kernel](evidence/review9/kernel.log) · [Lag checks](evidence/check_lags.log) · [Lorentz checks](evidence/check_lorentz.log) · [Static checks](evidence/check_static.log)
 
 To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It needs no external figures or bibliography file. The PDF checksum identifies the supplied binary. A locally generated PDF can have a different timestamp or font subset.
 
 ## Review request
 
-Read [REVIEW8.md](REVIEW8.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
