@@ -2,6 +2,11 @@
 
 [Source index](README.md) · [Study files](../FILES.md)
 
+### [PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX)
+
+- [RESEARCH_R246_ANCESTOR_MATRIX.R246C_AncestorInvariance](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX/R246C_AncestorInvariance.lean)
+- [RESEARCH_R246_ANCESTOR_MATRIX.R246_AncestorMatrix](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX/R246_AncestorMatrix.lean)
+
 ### [PHASE_II/RESEARCH_R247_GLOBAL_ORDER](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R247_GLOBAL_ORDER)
 
 - [RESEARCH_R247_GLOBAL_ORDER.R247C_PathProjectors](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R247_GLOBAL_ORDER/R247C_PathProjectors.lean)
@@ -203,5 +208,3 @@
 - [Rootless_Global.G115FiniteInterfaceCurrentBalance](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G115FiniteInterfaceCurrentBalance.lean)
 - [Rootless_Global.G116IndependentFluxSymmetry](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G116IndependentFluxSymmetry.lean)
 - [Rootless_Global.G117IndependentDualNaturality](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G117IndependentDualNaturality.lean)
-- [Rootless_Global.G120BoundaryGaugeDescent](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G120BoundaryGaugeDescent.lean)
-- [Rootless_Global.G123DualRadicalCharacterization](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G123DualRadicalCharacterization.lean)

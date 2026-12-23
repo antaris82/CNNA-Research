@@ -1,22 +1,24 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW12.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW13.md)
 
-This index links all 535 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 582 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,338 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 23
+## Study root · 25
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
 [OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
 
-[REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md)
+[REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW13.md](REVIEW13.md) · [REVIEW6.md](REVIEW6.md)
 
-[REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS)
+[REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md)
 
-[check_lags.py](check_lags.py) · [check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review12.py](check_review12.py)
+[SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py) · [check_review10.py](check_review10.py) · [check_review11.py](check_review11.py)
 
-[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
+[check_review12.py](check_review12.py) · [check_review13.py](check_review13.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+
+[replay.py](replay.py)
 
 ## adapter · 9
 
@@ -160,6 +162,12 @@ This index links all 535 files in this directory tree, including itself and [SHA
 
 [kernel.log](evidence/review12/kernel.log) · [pilot.log](evidence/review12/pilot.log) · [source.log](evidence/review12/source.log) · [toolchain.log](evidence/review12/toolchain.log)
 
+## evidence/review13 · 7
+
+[README.md](evidence/review13/README.md) · [axioms.log](evidence/review13/axioms.log) · [build.log](evidence/review13/build.log) · [control.log](evidence/review13/control.log)
+
+[kernel.log](evidence/review13/kernel.log) · [toolchain.log](evidence/review13/toolchain.log) · [trace.csv](evidence/review13/trace.csv)
+
 ## evidence/review9 · 10
 
 [axioms.log](evidence/review9/axioms.log) · [build.log](evidence/review9/build.log) · [contacts.csv](evidence/review9/contacts.csv) · [executed.log](evidence/review9/executed.log)
@@ -219,6 +227,28 @@ This index links all 535 files in this directory tree, including itself and [SHA
 [Long11Result.lean](lag11/Long11Result.lean) · [Long11Sparse.lean](lag11/Long11Sparse.lean) · [Long11Tail.lean](lag11/Long11Tail.lean) · [Long11Test.lean](lag11/Long11Test.lean)
 
 [Long11Together.lean](lag11/Long11Together.lean) · [README.md](lag11/README.md)
+
+## link13 · 38
+
+[Action.md](link13/Action.md) · [Action13Area.lean](link13/Action13Area.lean) · [Action13Clock.lean](link13/Action13Clock.lean) · [Action13Packets.lean](link13/Action13Packets.lean)
+
+[Action13Pilot.lean](link13/Action13Pilot.lean) · [Action13Plane.lean](link13/Action13Plane.lean) · [Action13Scale.lean](link13/Action13Scale.lean) · [Action13Units.lean](link13/Action13Units.lean)
+
+[Action13Windows.lean](link13/Action13Windows.lean) · [Inventory.md](link13/Inventory.md) · [Link13Archive.lean](link13/Link13Archive.lean) · [Link13Circuit.lean](link13/Link13Circuit.lean)
+
+[Link13Divider.lean](link13/Link13Divider.lean) · [Link13Edge.lean](link13/Link13Edge.lean) · [Link13Experiment.lean](link13/Link13Experiment.lean) · [Link13Light.lean](link13/Link13Light.lean)
+
+[Link13Read.lean](link13/Link13Read.lean) · [Link13Record.lean](link13/Link13Record.lean) · [Link13Scale.lean](link13/Link13Scale.lean) · [README.md](link13/README.md)
+
+[Rot13Decode.lean](link13/Rot13Decode.lean) · [Rot13Hamilton.lean](link13/Rot13Hamilton.lean) · [Rot13Lift.lean](link13/Rot13Lift.lean) · [Rot13Port.lean](link13/Rot13Port.lean)
+
+[Rot13Readout.lean](link13/Rot13Readout.lean) · [Rot13Sense.lean](link13/Rot13Sense.lean) · [Rot13Source.lean](link13/Rot13Source.lean) · [Rot13Synthesis.lean](link13/Rot13Synthesis.lean)
+
+[Rotation.md](link13/Rotation.md) · [Time.md](link13/Time.md) · [Time13Beam.lean](link13/Time13Beam.lean) · [Time13Decode.lean](link13/Time13Decode.lean)
+
+[Time13Echo.lean](link13/Time13Echo.lean) · [Time13Frame.lean](link13/Time13Frame.lean) · [Time13Input.lean](link13/Time13Input.lean) · [Time13Shift.lean](link13/Time13Shift.lean)
+
+[Time13Trace.lean](link13/Time13Trace.lean) · [check_link.py](link13/check_link.py)
 
 ## links · 12
 

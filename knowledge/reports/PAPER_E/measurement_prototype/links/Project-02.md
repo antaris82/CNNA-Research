@@ -246,6 +246,10 @@
 
 - [Phase3_0123.ScheduleControls](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0123/ScheduleControls.lean)
 
+### [PHASE_III/Phase3_0126](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0126)
+
+- [Phase3_0126.MarkedAlgebras](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0126/MarkedAlgebras.lean)
+
 ### [PHASE_III/Phase3_0130](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0130)
 
 - [Phase3_0130.EssentialSign](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0130/EssentialSign.lean)
@@ -257,6 +261,7 @@
 ### [PHASE_III/Phase3_0137](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0137)
 
 - [Phase3_0137.TwoNonSquare](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0137/TwoNonSquare.lean)
+- [Phase3_0137.ZornQuaternion](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0137/ZornQuaternion.lean)
 
 ### [PHASE_III/Phase3_0148](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0148)
 
@@ -329,8 +334,3 @@
 - [Phase3_0171.GenesisJointDelayedInlet](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0171/GenesisJointDelayedInlet.lean)
 - [Phase3_0171.GenesisJointGateLaws](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0171/GenesisJointGateLaws.lean)
 - [Phase3_0171.GenesisLocalInlet](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0171/GenesisLocalInlet.lean)
-
-### [PHASE_III/Phase3_0172](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172)
-
-- [Phase3_0172.GenesisBilateralBuffer](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisBilateralBuffer.lean)
-- [Phase3_0172.GenesisGeometricLabel](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisGeometricLabel.lean)

@@ -1,3 +1,9 @@
+# Review 13 · Linked source and receiver timing
+
+[32 new modules and author checks](review13/README.md) · [Clock calculation](review13/control.log) · [Record trace](review13/trace.csv) · [Requested reviews](../REVIEW13.md)
+
+The 344-module study preserves all 312 parent Lean files. Earlier checks below apply to their own revisions.
+
 # Review 12 · Source, autonomous phase control and timing
 
 [46 new modules and author checks](review12/README.md) · [Two independent reviews requested](../REVIEW12.md) · [Source comparisons](../source12/Sources.md)

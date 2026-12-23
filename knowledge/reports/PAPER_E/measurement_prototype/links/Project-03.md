@@ -4,6 +4,8 @@
 
 ### [PHASE_III/Phase3_0172](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172)
 
+- [Phase3_0172.GenesisBilateralBuffer](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisBilateralBuffer.lean)
+- [Phase3_0172.GenesisGeometricLabel](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisGeometricLabel.lean)
 - [Phase3_0172.GenesisLateralCapture](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisLateralCapture.lean)
 - [Phase3_0172.GenesisLateralCycle](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisLateralCycle.lean)
 - [Phase3_0172.GenesisLateralNamed](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_III/Phase3_0172/GenesisLateralNamed.lean)
@@ -320,8 +322,3 @@
 - [RESEARCH_R245_BINARY_Q_RANK.R245C_EndpointProjectors](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245C_EndpointProjectors.lean)
 - [RESEARCH_R245_BINARY_Q_RANK.R245_BlockSpectrum](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245_BlockSpectrum.lean)
 - [RESEARCH_R245_BINARY_Q_RANK.R245_MiddleRank](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R245_BINARY_Q_RANK/R245_MiddleRank.lean)
-
-### [PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX)
-
-- [RESEARCH_R246_ANCESTOR_MATRIX.R246C_AncestorInvariance](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX/R246C_AncestorInvariance.lean)
-- [RESEARCH_R246_ANCESTOR_MATRIX.R246_AncestorMatrix](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/PHASE_II/RESEARCH_R246_ANCESTOR_MATRIX/R246_AncestorMatrix.lean)

@@ -4,6 +4,14 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 13 · Linked clocks and optical ranging
+
+[New pages, 40–44](CNNA_Two_Channel_Measurement_Prototype.pdf#page=40) · [Proof guide](link13/README.md) · [Existing structures](link13/Inventory.md) · [Full trace](evidence/review13/trace.csv) · [Author checks](evidence/review13/README.md) · [Independent reviews requested](REVIEW13.md) · [All study files](FILES.md) · [Catalogue](links/README.md)
+
+From a stored receiver cell, its age and an optical echo, [trace_to_source](link13/Link13Record.lean) recovers the originating input row and connects it to the edge of a divided source oscillator. [joint_experiment](link13/Link13Experiment.lean) uses one timing protocol for both arms. The existing complex structure on the port intertwines the oscillator and transverse rotation. Its oriented triangular area is a dimensionless scale. A common dilation survives fixing light speed and action. One measured nonzero echo would calibrate the common tick under the stated assumptions.
+
+The pilot, divider, echo calibration and second preparation are specified apparatus choices. A joint live transfer, a laboratory herald and an absolute energy and time assignment remain open. The 53-page draft is for independent review by Claude and Dot before main. Earlier entries below refer to their respective revisions.
+
 ## Review 12 · Rotation and source records
 
 [New proofs](source12/README.md) · [Optical sources](source12/Sources.md) · [Verification](evidence/review12/README.md) · [Claude and Dot](REVIEW12.md) · [Complete study index](FILES.md) · [Catalogue and dependencies](links/README.md)
@@ -146,7 +154,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review12.py"
+python3 -B "$S/check_review13.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -162,9 +170,9 @@ python3 "$S/space/check_routes.py"
 python3 "$S/numerics/check.py"
 ~~~
 
-The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,178 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) and [extension report](evidence/review12/README.md) distinguish the 312 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 238 parent proof modules are unchanged.
+The [scope report](evidence/README.md) and [extension report](evidence/review13/README.md) distinguish the 344 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 312 parent proof modules are unchanged.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 

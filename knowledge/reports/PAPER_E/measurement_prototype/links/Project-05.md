@@ -4,6 +4,8 @@
 
 ### [GlobalOmega/FreeResponse/Rootless_Global](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global)
 
+- [Rootless_Global.G120BoundaryGaugeDescent](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G120BoundaryGaugeDescent.lean)
+- [Rootless_Global.G123DualRadicalCharacterization](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G123DualRadicalCharacterization.lean)
 - [Rootless_Global.G12FiniteMin](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G12FiniteMin.lean)
 - [Rootless_Global.G130TraceGaugeEquivalence](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G130TraceGaugeEquivalence.lean)
 - [Rootless_Global.G133OmegaMarkedStarEnergy](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/GlobalOmega/FreeResponse/Rootless_Global/G133OmegaMarkedStarEnergy.lean)
@@ -263,5 +265,3 @@
 - [Rootless_Global.G333InfiniteEdgeEnergyIsometry](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G333InfiniteEdgeEnergyIsometry.lean)
 - [Rootless_Global.G334FiniteSectorParameterForm](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G334FiniteSectorParameterForm.lean)
 - [Rootless_Global.G336ExplicitEdgeExhaustion](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G336ExplicitEdgeExhaustion.lean)
-- [Rootless_Global.G337FiniteSupportExhaustionCoherence](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G337FiniteSupportExhaustionCoherence.lean)
-- [Rootless_Global.G338CoMovingPrimitiveVariation](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G338CoMovingPrimitiveVariation.lean)

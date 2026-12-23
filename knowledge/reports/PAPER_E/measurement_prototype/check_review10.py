@@ -35,7 +35,7 @@ def files():
             _, _, path = row.split("\t")
             sources.add(path)
     mapped = {unquote(p) for p in re.findall(r"/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/([^)]+)\)", links)}
-    require(len(sources) == 1336 and sources <= mapped, "external source index")
+    require(len(sources) == 1338 and sources <= mapped, "external source index")
     print("study files and indexed external inputs", len(manifest), len(sources), flush=True)
 
 

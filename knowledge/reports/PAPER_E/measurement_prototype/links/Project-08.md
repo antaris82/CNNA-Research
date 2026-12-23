@@ -1,9 +1,11 @@
-# Project modules · 1051–1176
+# Project modules · 1051–1178
 
 [Source index](README.md) · [Study files](../FILES.md)
 
 ### [Interfaces/LocalGlobalBridge/Rootless_Global](https://github.com/antaris82/CNNA-Research/tree/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global)
 
+- [Rootless_Global.G660HaarSignedLieGeneration](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G660HaarSignedLieGeneration.lean)
+- [Rootless_Global.G661HaarLorentzLieGeneration](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G661HaarLorentzLieGeneration.lean)
 - [Rootless_Global.G662HaarSplitLieGeneration](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G662HaarSplitLieGeneration.lean)
 - [Rootless_Global.G663HaarSignedFrameReflection](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G663HaarSignedFrameReflection.lean)
 - [Rootless_Global.G664HaarMarkedSignedPrincipalChart](https://github.com/antaris82/CNNA-Research/blob/e6d305002d94a83ffc8160b5973891c2a087a6b7/Interfaces/LocalGlobalBridge/Rootless_Global/G664HaarMarkedSignedPrincipalChart.lean)

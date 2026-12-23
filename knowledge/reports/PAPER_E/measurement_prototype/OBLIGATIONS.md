@@ -2,6 +2,18 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 13
+
+[Joint guide](link13/README.md) · [Trace from the detector](link13/Link13Record.lean) · [Review checklist](REVIEW13.md)
+
+1. **Clock selection.** H16 fixes the smallest constant integer divider for an already sufficient base pause, with the short gap admitted. Its finite shift is autonomous. The base pause depends on the instrument, gain and intended horizon. Determine which physical coupling or chip geometry realizes that shift and selects a service rate. A clock conversion independent of this construction is still required.
+2. **Live transfer.** The two archives now give both the input packets and their spacing. Preparing the receiver bench still uses readout of the finished source. Construct a causal transport injection with an explicit energy supply and a latency budget. Show that it preserves the measured rank and does not change the gain test. The idle-state argument for a finite ring does not yield a common linear isometry for H15.
+3. **Light and time.** The mirror is used in a separate run. Test path stability, medium dispersion, reflection latency and availability of record ages. A scalar optical path is distinct from spatial separation. Treat a mean jitter and a hard error bound separately. The tag timing margin requires no lost, inserted or reordered observations.
+4. **Action and orientation.** Prove or independently calibrate the energy represented by a unit of mode weight. Derive a generator and carrier coupling or leave them unspecified. The single-plane Lie action, orientation and two quaternion lifts do not prove a global complex-linear detector or an actual photon spin assignment.
+5. **Experiment.** The ordered results test the stated two-mode preparation and clock protocol. The 1 ns window, reported singles and aggregate coincidences cannot establish this assignment. Measure the trigger, control, early tag, input contact and first full response separately. Test the inferred time conversion on an independent path. Physical pair production, a heralding measurement and detector click identification remain open.
+
+The next sections are historical and describe their named revisions.
+
 ## Review 12
 
 The [source and control proofs](source12/README.md) remove the list of preparation phases and, under H15, the list of source trigger times. Their strongest joint result is equality of the subsequent receiver history after reading the two source memories and preparing the transport. This is a finite construction with additional couplings. It does not derive every coupling from the bare source.

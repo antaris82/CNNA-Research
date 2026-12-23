@@ -25,7 +25,7 @@ for line in (root/'dot8support/upstream.tsv').read_text().splitlines():
     require(sha256(b).hexdigest()==digest,source)
 print('mirror source pins verified')
 modules=[x for x in root.glob('*/*.lean') if x.parent.name!='evidence']
-require(len(modules)==len(set(x.stem for x in modules))==312,'module inventory')
+require(len(modules)==len(set(x.stem for x in modules))==344,'module inventory')
 for file in modules:
     require(not re.search(r'\b(sorry|admit|native_decide|Classical|Mathlib)\b',file.read_text()),file.name)
 print('module inventory and text scan passed')

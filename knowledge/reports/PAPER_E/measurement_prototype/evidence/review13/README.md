@@ -1,0 +1,15 @@
+# Review 13 · Author verification
+
+[Scope](../../REVIEW13.md) · [Technical guide](../../link13/README.md) · [Toolchain](toolchain.log) · [Build order](build.log) · [Axiom probe](axioms.log) · [Kernel replay](kernel.log) · [Control output](control.log) · [Moved-route trace](trace.csv)
+
+**Lean 4.35.0, no Mathlib imports.** The [extension replay](../../replay.py) built the 32 new modules in an empty temporary directory with warnings as errors, audited 2,340 declarations (264 theorem constants including generated items in this order) and replayed all 32 with leanchecker. Each declaration uses at most propext and Quot.sound. The log also lists 61 selected endpoints. The imports include two additional project modules, [MarkedAlgebras](https://github.com/antaris82/CNNA-Research/blob/05f22c0a5ef0dd538a4121b0a6b15b03ef88cc2d/PHASE_III/Phase3_0126/MarkedAlgebras.lean) and [ZornQuaternion](https://github.com/antaris82/CNNA-Research/blob/05f22c0a5ef0dd538a4121b0a6b15b03ef88cc2d/PHASE_III/Phase3_0137/ZornQuaternion.lean). They were built separately. This audit count excludes imported modules.
+
+The 312 inherited proof files are unchanged. Author replay reused existing objects for the parent modules and earlier dependencies. It checked the source manifests. The [full build](../../README.md#reproduce-from-a-checkout) also replays earlier studies. The extension-only option requires their built objects on LEAN_PATH. A full checkout replay by both reviewers is requested. These checks do not constitute a seal or experimental evidence.
+
+## Numerical controls
+
+From the study root run **python3 -B check_review13.py**. The [script](../../link13/check_link.py) recomputes positive slots using integer coordinates, builds the archive-driven schedule and runs the existing [directed-interval H12 simulation](../../numerics/variable_check.py) at 96 and 192 bits. Both coincide on the listed discrete results. The [old completion labels](../completions_9.csv) are cross-checks, never inputs to the new schedule. The stationary mirror is simulated on the two directed components. The final nominal carrier calculation uses floating point. This is separate code from the Lean proofs.
+
+The CSV uses zero-based block, pilot slot and row. Times refer to updates already completed. Block zero has no full response. The columns edge and monitor_tag use independent origins, so only differences can be matched without an offset. In the moved route the echo is 20 or 220 ticks. Detector time minus half of that echo and minus the local age at first completion gives backdated. A further subtraction of 3 (early) or 11 (late) gives block_origin. This plus the initial 25-tick edge equals edge. The finite trace has 5,999 rows. The lag histograms for tag times include the tag of block zero. The completion histograms omit it and use propagation-corrected dates before removing age.
+
+Generate the same CSV with **python3 -B link13/check_link.py --trace**. Verify the digest against [control.log](control.log). This test checks a specific finite design. It does not evaluate infinite-dimensional vectors numerically and it does not read laboratory event files.
