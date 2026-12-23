@@ -1,19 +1,27 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. Review 4 concerned the [parent 2740925a](https://github.com/antaris82/CNNA-Research/commit/2740925a3520dceae1bdddf917c50d8f7d002646). The new extension is unsealed.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. Review 5 concerned the [parent d9039299](https://github.com/antaris82/CNNA-Research/commit/d90392990a784492319324e38ebc4263f7e14b29). The new results await independent review.
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 6
+
+[Start here for the independent checks](REVIEW6.md). Sections 8.10–8.15 and 10.1 give the new results. The short answer to the physical question remains open. Single-cell saturation, projected mass, a macroscopic response and a heralded click are four distinct observables.
+
+* **H11**. For every fixed finite normalized gain $g≥1$, one common positive gap and a finite length work in both settings on the ideal train. Every window of that length after startup contains a block with **all eight fresh projections below one minus that gap**. [Lean theorem](sweep/RobustGap.lean) · [proof map](sweep/PROOF.md) · [algorithm and scope](algorithm/PROOF.md).
+* **H12**. After $k$ received blocks, $κ>1$ and sufficient additional supply ensure at least $k-1$ full positions after a residue-dependent wait. [Native bounds](completion/PROOF.md). For $κ≥2$, stopped counts can exceed the reference on a positive lower density of lengths. [Paper argument](numerics/Settled.md). The ongoing completion process still needs its own analysis.
+* **Response and back-action**. The [dim-source test](sweep/DimResponse.lean) separates mean positive storage from a fixed event cut. The [auxiliary constraint](completion/H12Auxiliary.lean) quantifies the failure of a fixed additive isometric extension for one actual pair. Pages 26–28 compare with Stör's [post 17](https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157188) and the [Entropy paper](https://doi.org/10.3390/e28111265).
+
 ## Fixed gains and delayed completions
 
-Read Sections 8.9–8.11, pp. 17–19, with the [native scope](fixed/README.md) and the [analytic recurrence argument](numerics/Recurrence.md).
+Read Sections 8.9–8.15, pp. 17–23, with the [native scope](fixed/README.md) and the [analytic recurrence argument](numerics/Recurrence.md).
 
 | Question | Result | Main check |
 |---|---|---|
 | Can an undisturbed passive receiver supply gain? | The corrected one-contact adapter has receipt weight bounded by input perturbation energy. Readiness remains unchanged without input. | [Dot controls](adapter/README.md) |
 | What does tracking establish? | For $g=KP\ge1$ and dose increments at most $P$, projected output tracks input to one price per arm. The mean projected increment on the rotating train is $T/2$. | [Tracking](tracking/README.md), [prefix theorem](fixed/ArmRate.lean) |
-| Can that coincide with no full events? | For the ideal train at $0\le g<337/256$ every used cell stays below one. | [Weak gain](fixed/WeakGain.lean), [gap](fixed/GainBridge.lean) |
-| Could a different exclusive word survive H11? | At each fixed finite gain some blocks must be empty, with a uniform gap bound for the ideal corrected sequence. The proof combines native inequalities with a paper argument. | [Barrier](fixed/CaptureBarrier.lean), [offset test](fixed/OffsetWitness.lean), [certificates](numerics/net_bound.py) |
+| Can that coincide with no full events? | For the ideal train at $0\le g<337/256$ every used cell stays below one. A [tighter onset enclosure](numerics/Band.md) uses external integer computations. | [Weak gain](fixed/WeakGain.lean), [gap](fixed/GainBridge.lean) |
+| Could a different exclusive word survive H11? | At each fixed finite gain some blocks must be empty, with a uniform gap bound for the ideal corrected sequence. General recurrence is native. The explicit shorter bounds have a separate analytic proof. | [Barrier](fixed/CaptureBarrier.lean), [offset test](fixed/OffsetWitness.lean), [certificates](numerics/net_bound.py) |
 | What changes under H12? | A positive seed completes in finite time for old-cell gain $\kappa>1$, subject to reserve. Completion time is unbounded across seeds. Two arms can finish together. | [Machine and counterexample](regrowth/PROOF.md) |
 | What happens on the specified rotor? | At $K=1995$ and $P=3033/1024$ the 5,999 tested post-start blocks have 724 non-single blocks under H11 and six under H12 with $\kappa=2$. | [Independent finite checks](numerics/README.md) |
 
@@ -99,7 +107,7 @@ python3 "$S/numerics/check.py"
 
 The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) distinguishes the 127 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 93 original study modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
+The [scope report](evidence/README.md) distinguishes the 157 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 127 parent proof modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -109,4 +117,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW6.md](REVIEW6.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.

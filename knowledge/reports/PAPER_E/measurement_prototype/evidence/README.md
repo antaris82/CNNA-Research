@@ -1,8 +1,28 @@
-# Review 4 follow-up and verification boundary
+# Author checks of the Review 5 extension
 
-Editor Jan Seeck. Formalization team OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude authored the four tracking modules and proposed the old-cell extension. The new Lean development and paper argument require independent review. This is an unsealed study. No catalogue event, external scholarly peer review, acceptance or integration is claimed.
+Editor Jan Seeck. OpenAI (Sol 6.x, Astra 6.3, Dot) formalization. Anthropic (Claude Opus 5.5, Fable 5.2) review team. The two reviews supplied for d9039299 do not vet the new revision. Unsealed. No catalogue event or integration.
 
-## Sources and attribution
+## New sources
+
+All 127 parent Lean files of the proof package are preserved. The 30 additions consist of ten modules in recurrence (two by Dot), ten in sweep, four in algorithm and six in completion. RotorBound and RotorVisits reuse and extend the project's earlier private chart calculations. See [REVIEW6.md](../REVIEW6.md) for proof boundaries. The aggregate inspection logs in this folder now refer to this run.
+
+* [Build](build.log) and [toolchain](toolchain.log). Lean 4.35.0 with warnings as errors. All 1,176 product and 142 study source pins matched. Product objects, the upstream study staging directory and prior study builds were reused. The new sources were compiled against them. The final probe compared the staged source bytes with every selected input. JointStep was replaced only in the build directory by the recorded one-line re-export after comparing both sources. A full production rebuild was not attempted.
+* [Axioms](axioms.log). In the combined import order, 7,571 declarations and 1,923 theorem constants for 157 modules, with only propext and Quot.sound. [Kernel replay](kernel.log) covers all 157, including both new Dot files, in sequential groups of at most 20. An overlapping preliminary run on 156 modules ended with exit −9 during one group. Only the complete final run is counted. No Mathlib is used. The [replay script](../replay.py) rebuilds in a new temporary directory.
+* [Execution](executed.log). Repeated the 21- and 64-block native reference checks and the normalized gain tests. See [algorithm limitations](../algorithm/PROOF.md) for the separate quadratic H11 state calculation. [Integer certificates](onset.log) reproduce three stopped H12 checks, six oriented chord pairs and the H11 gain enclosure. These scripts and the sharper numerical bounds are outside the kernel.
+* The 28-page English manuscript compiled twice with pdfLaTeX. The main new sections are 8.10, 8.12, 8.14, 8.15 and 10.1. The source of the detector program is the published paper. Post 17 supplies the authors' discussion context. The product reference was checked at manuscript page 30 of Universal quantum physics.
+* The standalone pre-existing logs for older numerical tests, dependency replay and provenance are retained from the parent. Statements below under the earlier run are historical. The new logs above supersede combined count and scope figures.
+
+## Review 5 inputs and Dot sources (SHA-256)
+
+~~~text
+6e32664a882582178827c4d72d7df5425a1ccf729b824ce10cdd1f8f4f582e3c  2026-12-23_CNNA_Dot_Review5(1).zip
+5f36123c7fd97c5401e130316b7f62ee624decdf59cea106ff8f4d4df4a16f32  PAPER_E_REVIEW5.tgz
+f24a9f877c75b54322e616d996eae7f0da8e03444b6b6e630dcac49bfb9df46c  PAPER_E_REVIEW5_CLAUDE.md
+6f0fd3396e0db5d657ea423e680ddde49951e2438e5e7e58a3dfb8243e2c9711  DotRenewBackAction.lean
+a879aac411e83299939d5eac628fc86631fca8629eaa662d3ce1ee06fce04e9e  DotWindowCounting.lean
+~~~
+
+## Review 4 follow-up recorded in d9039299
 
 The [review parent](https://github.com/antaris82/CNNA-Research/commit/2740925a3520dceae1bdddf917c50d8f7d002646) contributed 93 unchanged proof modules. Its three earlier Dot bridges were received as files and first committed by the author of the parent. There is no assumption of a prior separate Dot commit for these files. The [previous review record](https://github.com/antaris82/CNNA-Research/blob/2740925a3520dceae1bdddf917c50d8f7d002646/knowledge/reports/PAPER_E/measurement_prototype/evidence/README.md) describes the preceding round.
 
@@ -14,7 +34,7 @@ The [review parent](https://github.com/antaris82/CNNA-Research/commit/2740925a35
 | 8 fixed-gain modules | OpenAI. D1, both gain ranges, mean increments, constructive barrier and conditional offset test. | [Proof map](../fixed/README.md) |
 | 8 self-contact modules | OpenAI formalization of the D2 proposal with latency, finite bench, conservation and counterexample. | [Proof map](../regrowth/PROOF.md) |
 
-## What was rerun
+### Previous author run
 
 - Lean 4.35.0. All [1,176 project](products.tsv) and [142 study or candidate](studies.tsv) source checksums were verified locally and their Git blobs matched to the review parent. The additional CL-287 dependency is included in the 127-module count. Its SHA-256 matches the adapter pin.
 - Matching production objects were reused with targeted builds for missing imports. A full catalogue build was outside this review. All 142 upstream entries were staged and built, including a one-line import adapter after checking that both JointStep source files are identical.
@@ -23,11 +43,11 @@ The [review parent](https://github.com/antaris82/CNNA-Research/commit/2740925a35
 - [Lean executions](executed.log) check all six comparison bits in 21- and 64-block runs and the two normalized gain tests. The two drivers are outside the 127 proof modules. [The interval check](recheck.log) re-evaluates the old-cell and fresh-cell maps at two precision schedules. The two scripts for short chords and simultaneous completions also ran. Other unchanged historical check logs are inherited from the parent.
 - [Manuscript](../CNNA_Two_Channel_Measurement_Prototype.pdf) built twice with pdfLaTeX, 23 pages. Sections 8.9–8.11 separate kernel results from the angular proof, finite calculations and H12. The reference experiment and detector-response citations are carried over from the previous draft.
 
-## What the proof check cannot establish
+### Earlier boundary superseded by Review 6
 
-The native relation `Marking` requires witnesses identifying full and subunit projections. A universally decidable real equality predicate has not been introduced. The changing-offset inequality in `captured_shift` is proved for those witnesses. The angular finite cover, extraction of an endpoint in each window and the final bound on empty blocks are ordinary mathematical arguments. The threshold law, prepared rotation, fresh reserves and use of the stored projection in feedback are apparatus choices. No theorem converts a full unit projection into a material click.
+The native relation `Marking` requires witnesses identifying full and subunit projections. A universally decidable real equality predicate has not been introduced. The changing-offset inequality in `captured_shift` is proved for those witnesses. In d9039299 the finite cover and count were on paper. This extension supplies an independent native argument in RobustGap. The threshold law, prepared rotation, fresh reserves and use of the stored projection in feedback are apparatus choices. No theorem converts a full unit projection into a material click.
 
-## Review inputs
+### Earlier inputs
 
 The following hashes identify the received files. The source files and compact new verification logs suffice for replay.
 

@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -90,6 +90,21 @@ open Lean Elab Command in
     unless found.contains m do throwError "empty or absent module {m}"
   IO.println s!"modules={found.size} declarations={total} theorem_constants={proofs}"
   for (a,c) in ax.toList do IO.println s!"{a}: {c}"
+#print axioms CNNA.DotWindowCounting.actual_empty_window
+#print axioms CNNA.DotRenewBackAction.actual_partial_cross
+#print axioms CNNA.PaperEEmpty.small_return
+#print axioms CNNA.PaperESweep.sweep_budget
+#print axioms CNNA.PaperESweep.cover_all
+#print axioms CNNA.PaperEEmpty.finite_empty
+#print axioms CNNA.PaperEAlgorithm.computed
+#print axioms CNNA.PaperEAlgorithm.both_settings
+#print axioms CNNA.PaperETracking.test_level
+#print axioms CNNA.PaperETracking.dim_response
+#print axioms CNNA.PaperEEmpty.robust_gap
+#print axioms CNNA.PaperEEmpty.gap_settings
+#print axioms CNNA.PaperECompletion.both
+#print axioms CNNA.PaperECompletion.sustained
+#print axioms CNNA.PaperECompletion.no_common_auxiliary
 #print axioms CNNA.PaperEActivation.bench_tracking
 #print axioms CNNA.DotActiveDetector.captured_backlog
 #print axioms CNNA.DotActiveDetector.no_full_either_setting
@@ -185,7 +200,7 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
     names = [m for m in order if m in needed]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
                            input=probe(names),cwd=wd,env=env))
-    kernel = run(["leanchecker","--verbose",*names],env=env,cwd=wd)
+    kernel = "".join(run(["leanchecker","--verbose",*names[i:i+20]],env=env,cwd=wd) for i in range(0,len(names),20))
     for m in names:
         if ("replaying "+m) not in kernel.splitlines():
             raise SystemExit("Missing kernel replay: "+m+"\n"+kernel)

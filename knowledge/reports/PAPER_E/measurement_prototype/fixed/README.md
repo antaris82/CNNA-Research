@@ -14,7 +14,7 @@ Let \(C=\|q\|^2/2\), \(P=3033/1024\), \(D(q)=P(256/337)C\). Here \(K\) is the na
    \[
    \ell+(1-KD(q))^2\le1,\qquad \ell<1.
    \]
-   Thus \(1\le KP<337/256\) suffices on the ideal trajectory. For any fixed gain strictly in this range, `refined_gap` extends the exclusion to sufficiently fine long-window preparations. This supplies a uniform gap for each fixed preparation and gain. Sharpness of the band edge is open.
+   Thus \(1\le KP<337/256\) suffices on the ideal trajectory. For any fixed gain strictly in this range, `refined_gap` extends the exclusion to sufficiently fine long-window preparations. This supplies a uniform gap for each fixed preparation and gain. A separate [interval proof](../numerics/Band.md) brackets the true onset more tightly.
 4. **ArmRate** compares initial segments of different lengths at each of the four phases. Starting from the dark pre-arrival segment, the mass recurrence gives identical mass at matched times. `retarded_output` identifies the newly exposed Ω cell itself at tick \(t+a\) with the reference output at tick \(t\), when \(t+1\le4k\), for every train of \(n\ge k\) blocks and arm delay \(a\). `snapshot_mass` and `actual_sum` identify mass after \(4k+a\) ticks with the common prefix sum. The port potential identity gives the following discrepancy and limit in `arm_deviation` and `arm_rate`,
    \[
      |M_i(k)-kC/2|\le1+2C/\sqrt7,\qquad
@@ -40,4 +40,4 @@ $$
 m_A+m_B=n+c-[x>\gamma]-[x=0]-[x=\gamma].
 $$
 
-For $x=\gamma=0$ both ties count. The shorter formula proposed in Review 4 requires both ties to be absent. A constant offset across a window requires no further positive partial releases. The [uniform recurrence proof](../numerics/Recurrence.md) does not assume this. The ceiling formula, classification of all finite tapes in ordinary real analysis, angular net and counting argument are manuscript results. The native offset theorem is conditional on the supplied witnesses.
+For $x=\gamma=0$ both ties count. The shorter formula proposed in Review 4 requires both ties to be absent. A constant offset across a window requires no further positive partial releases. The [uniform recurrence proof](../numerics/Recurrence.md) does not assume this. The ceiling formula, classification of all finite tapes in ordinary real analysis, angular net and counting argument are manuscript results. The native offset theorem alone is conditional. [H11Uniform](../algorithm/H11Uniform.lean) supplies the markings on the quadratic field. [RobustGap](../sweep/RobustGap.lean) proves recurrence independently, even without them.

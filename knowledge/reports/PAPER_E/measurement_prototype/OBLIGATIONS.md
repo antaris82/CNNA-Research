@@ -2,13 +2,22 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
-## Review 4 follow-up
+## Review 5 follow-up
+
+The new [review map](REVIEW6.md) binds the claims to the code or to external arguments. All conclusions assume the specified localized response laws and a finite supply through the observation time.
+
+1. **Angular recurrence and counting.** Closed natively in two ways. [Quadratic gains](algorithm/PROOF.md) admit exact marking. [RobustGap](sweep/PROOF.md) needs no marking classification at arbitrary real gains. The sharp gap lengths and limiting defect fractions remain unknown.
+2. **H12 on the actual train.** [Lower bounds](completion/PROOF.md) hold at arbitrary horizons. A [paper argument](numerics/Settled.md) excludes exact settled counts for all stopping lengths at fixed $g≥1,κ≥2$, even with uniformly bounded padding. Open questions include $1<κ<2$, full completion times and joint statistics in an uninterrupted run.
+3. **Local feedback.** If the old start count $J$ matches the ideal floor and that floor stays fixed, avoiding a surplus requires $J-M≤J+1-W_{new}$. This singles out an observable deficit. Waiting until all started cells finish is sufficient for start counts with nonintegral contacts. A clock enforcing such waits, its costs, a dynamic rule dealing with overlapping cells and a microscopic implementation remain to be derived. [Common auxiliary inputs](completion/H12Auxiliary.lean) fail for the additive isometry and the specified pair.
+4. **MI1 and MI2.** [DimResponse](sweep/DimResponse.lean) gives an explicit family for testing the response choice. It does not derive stationarity, local equilibrium, an ensemble of detector states, a stochastic reduction, DRP or collapse. The prototype retains no modeled herald. Section 10.1 distinguishes hypothetical identifications from proved statements.
+
+## Earlier review questions
 
 | Obligation | New result | Remaining test |
 |---|---|---|
 | D0 and D1 | [Tracking](fixed/README.md) includes actual bank data, both delays and finite prefixes. Neither margins nor H6 are needed. | Derive the detector control and explain when a response rate counts completed events. |
-| F1 and D3 | [Fixed gain](numerics/Recurrence.md) forces recurrent empty corrected blocks for H11 on the ideal train. A changing fractional offset is allowed. | Formalize the angular covering and counting step. Determine the actual long-time defect fraction, if it exists. |
-| D2 | [Self-contact](regrowth/PROOF.md) completes every positive seed at $\kappa>1$ given enough fresh pairs. It preserves certified words and total norm. | Derive or constrain feedback from the apparatus. Bound pending cells on the specific rotor, prove a long-time joint law or a corresponding obstruction. |
+| F1 and D3 | [Fixed gain](numerics/Recurrence.md) forces recurrent empty corrected blocks for H11 on the ideal train. A changing fractional offset is allowed. | Optimize the explicit bounds. Determine the actual long-time defect fraction, if it exists. |
+| D2 | [Self-contact](regrowth/PROOF.md) completes every positive seed at $\kappa>1$ given enough fresh pairs. It preserves certified words and total norm. | Derive or constrain feedback from the apparatus. Bound pending cells in the running experiment and prove a long-time joint law or a corresponding obstruction. |
 | Countercontrols | A general two-arm tape can complete twice at one tick. [General doses](numerics/Recontact.md) can synchronize arbitrarily many cells. The [rotor](numerics/README.md) has a separate three-completion block in a finite run. | General dose constructions need an independent reachability proof before any transfer to the rotor. |
 | Physical interpretation | A persistent projection with unit weight is an exact internal property. | Establish a stable observable with a specified tolerance and amplification, test source and detector perturbations, recovery and joint heralded timings. |
 

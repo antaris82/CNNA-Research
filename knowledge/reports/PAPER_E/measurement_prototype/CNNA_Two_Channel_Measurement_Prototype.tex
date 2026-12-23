@@ -70,7 +70,7 @@
 \vspace{4pt}
 \hrule height .55pt
 \vspace{6pt}
-\lead{Abstract}Can a local input produce an exclusive physical click? For rotating two-mode packets we realize a counting rule on every finite horizon with sufficient gain. At fixed finite gain the projected mass can track the input while full releases leave recurrent empty blocks. A second feedback law completes positive seeds but admits coincident completions. A separate collision produces one persistent record. Agreement with the two laboratory interval signs requires calibration. Physical identification remains open.
+\lead{Abstract}Can a local input produce an exclusive physical click? Rotating two-mode packets realize a reference count on finite horizons with sufficient gain. On the ideal train at fixed gain $g\ge1$, entire blocks stay uniformly below saturation at bounded intervals. Recontact can instead give excess records after stopping. We separate stored energy, event rates and laboratory clicks. The spacetime comparison requires calibration. Is this first prototype physically interpretable?
 
 \section{What would count as a detection?}\label{sec:target}
 In the experiment of Guerreiro et al.~\cite{G}, an observed herald $H$ defines a trial. Let $A,B$ denote responses in the assigned time windows. The measured suppression concerns
@@ -729,6 +729,35 @@ Here $Q_0$ projects onto the normalized receipt mode. This adapter transfers the
 \blocknote{The mean projected weight is fixed even when no element completes. Identifying that mean with the rate in a detector response law would require a separate event theorem.}
 
 \newpage
+\subsection{Locating the onset of full releases}\label{sec:band}
+\uses{H2, H4, H5, H7, H10, H11}Fix $q_*$ and initially empty tapes. Supply enough ready elements for each observed prefix. Let $g_{\inf}$ be the infimum of normalized gains admitting at least one full release in some finite prefix. Integer interval certificates give
+\[
+ g_-=1.368916732215\ \le\ g_{\inf}\ <\ g_+=1.368916732216 .
+\]
+For $0\le g\le g_-$, neither arm ever completes. At $g_+$ both arms complete with positive lower density along consistent prefixes. The proof uses no monotonicity of the event sequence in $g$.
+
+\lead{Reduction to a bounded history}It remains to examine $337/256\le g\le g_+$. Silent ticks leave $r$ unchanged. Early contacts satisfy $gu\le81g/337<1$. After block zero the interval $[1/2,1]$ is invariant. Indeed for $u\ge0$ the update
+\[
+ F_g(u)=u+(1-gu)_+^2,\qquad x_+=\max(x,0),
+\]
+has minimum $1/g-1/(4g^2)>1/2$. For $u<0$ the residual is $r+d$ and cannot fall. The upper bound follows from~\eqref{eq:mass}.
+
+For block $k$, put $p=2k\phase\pm\pi/2$ with the plus sign in A, and $t=\tan(p/2)$. The preceding weights, including the target, are
+\[
+ w_i(k-j)=\tfrac12\bigl(1+\cos(p-2j\phase)\bigr),\qquad
+ w_i(k)=1/(1+t^2).
+\]
+Outside $|t|\le1/4$ even the late contact obeys $gu\le g(256/337)(16/17)<1$.
+
+\lead{Interval proof}For $k>120$ allow \emph{every} incoming residual in $[1/2,1]$ before block $k-120$. Propagate the 120 preceding blocks and the last early contact. Bound each weight over a $t$ interval by its endpoint range enlarged by half the squared interval length, using a second derivative bound of four. For $u\ge0$, $F_g$ decreases weakly in $g$ and is convex in $u$. Its extrema thus require only gain endpoints, argument endpoints and the minimum at $u=(2g-1)/(2g^2)$. Split at $u=0$.
+
+To verify the interpolation bound, use $p'=2/(1+t^2)$ and $p''=-4t/(1+t^2)^2$. Hence the second derivative of the weight has magnitude at most $(4+4|t|)/2\le4$ on this chart. The maximum absolute error of linear interpolation on $[a,b]$ is at most $4(b-a)^2/8$.
+
+For $g\le g_-$ the remaining gain and phase rectangle is covered by 184 boxes certifying $gu<1$ at the late contact. Two gain intervals cover startup through block 120. At $g_+$ a whole open phase interval gives $gu>1+10^{-14}$. Irrational rotation visits it with positive frequency in each arm. Binary powering of $e^{2i\phase}=(1+3i\sqrt7)/8$ with outward rounding places B in this interval at block $60\,606\,448\,852\,625$. Continuity at this finite witness gives the strict upper bound.
+
+\blocknote{The outward integer calculations in \texttt{band.py} are external to Lean. The witness need not be the first completion. The enclosure concerns the first possible full release, independently of exclusivity.}
+
+\newpage
 \subsection{Empty blocks recur at every fixed finite gain}\label{sec:empty}
 \uses{H2, H4, H5, H7, H10, H11}Fix $q_*$ and $1\le g<\infty$. Count full releases in the four corrected ticks of each block. Let $a=1/(2g)$. There is an effective integer $B=B(g)$ such that any $L$ consecutive blocks after block zero contain at least
 \begin{equation}
@@ -760,7 +789,33 @@ If $S(j)-S(n)\le a/4$ then $r(j)$ modulo one lies strictly between 0 and $a$. Th
 
 \emph{Counting.} Across both arms the input is $L$, the initial residual sum at most 2 and the final one at least $2a$. Subtract the partial mass in disjoint windows. Each nonempty block costs at least one full release, proving~\eqref{eq:empty}.
 \end{proof}
-{\small At $g=2$, $(q,b)=(37,13)$ gives a bound of 1,600 blocks. At $K=1995$ it is $53{,}678{,}964{,}230$. These conservative bounds are certified by integer interval arithmetic. The angular covering and final count are paper proofs.}
+{\small At $g=2$, $(q,b)=(37,13)$ gives a bound of 1,600 blocks. At $K=1995$ it is $53{,}678{,}964{,}230$. These conservative bounds are certified by integer interval arithmetic. These lengths concern exact saturation. A separate native argument follows.}
+
+\newpage
+\subsection{A uniform gap below full response}\label{sec:robust}
+\uses{H2, H4, H5, H7, H10, H11}Take $q_*$ and fix any real $g=KP\ge1$. There are $J\ge1$ and $0<\varepsilon<1$ such that in \emph{every} interval of $J$ corrected blocks starting at $n\ge1$ one block satisfies
+\[
+  \ell_{i,t}<1-\varepsilon \qquad(i=A,B,\quad 4k+a_i\le t<4(k+1)+a_i).
+\]
+Here $k$ is the selected block and $\ell_{i,t}$ the fresh lamp. Both settings have the same bounds, possibly different witnesses. Supply must cover the contacts. This native theorem requires no decision of equality on the completed reals.
+
+\begin{proof}
+\emph{Covering.} Choose $\delta=4e>0$ with $2\delta\le1$ and $16g\delta<1$. A uniform $B$ gives, for any $k\ge1$ and $0\le d\le W_A(k)$, a $j\in[k,k+B]$ with
+\[
+ W_A(j)=d+l+v,\qquad l\in\mathbb N,\quad \delta\le v\le4\delta .
+\]
+Here is the algebraic alternative to the chord construction. The letter $B$ now denotes its own bound. Overlapping strips in both coordinates give a nonzero small return of the port rotation by finite pigeonhole. Double its index for an even stride. For a return $p$ within $\delta/4$ of the identity in each coordinate, $|d_{n+2p}-d_n|\le\delta$ by the rotation addition law. Reduce the return tolerance further as needed. For the corresponding cosine orbit $(x,y)$ with step $(a,b)$ choose $0<1-a\le1/32$. While $w=1+x\ge1/4$, put $Y=by$. The unit circle identity gives
+\[
+ |Y|\le w,\qquad wY'-w'Y=(1-a)((1+a)w-by)\ge ww'(1-a)/32 .
+\]
+Here $w'=1+ax-by$. Indeed $|b|\le1/4$, $1+a\ge3/2$, and $ww'\le4$. Hence $Y/w$ cannot stay in $[-1,1]$ for more than $64/(1-a)$ consecutive transitions with both endpoints in the chart. Apply this also to the antipodal orbit. Uniformly one reaches $d_n\le-1/2+\delta$ and then $d_n\ge-\delta$. Choose $m/2\in[d+2\delta,d+3\delta+1/2]$ on the half grid. Within four steps one can start with $n/2=m/2+l_0$, $l_0\ge0$ integral. The even stride preserves this residue. Starting at the low visit, $m/2+d_n-d\le4\delta$. At the subsequent high visit this expression is at least $\delta$. Since one step changes it by at most $\delta$, some sample lies in $[\delta,4\delta]$. The two chart bounds and the stride are independent of $k,d$.
+
+\emph{Mass test.} Choose $2B\varepsilon\le e$. Split a window at the hit for $d=M_A(k)$. On either part of length $s$, either a strict gap block occurs or the arm mass gains are at least $x-e,y-e$ for integers $x+y=s$. Indeed, per arm and block either $\Delta M<1-\varepsilon$ or $\Delta M\ge1-2\varepsilon$. Each fresh lamp is bounded by the mass gain. These open comparisons allow overlap.
+
+Use the integer pair for the first part. Then $\Delta M_A\ge x+v$. Otherwise $0<v+x-\Delta M_A\le v+e<1/(2g)$, contradicting the residual barrier modulo one. Combining both parts gives total gain at least $B+v-3e\ge B+e$. Repeat $h$ times with $he>2$. Tracking limits the gain to $hB+2$. Thus a gap occurs, and $J=hB+1$ suffices.
+\end{proof}
+
+\blocknote{\textbf{Explicit check outside Lean.} At $g=2$, Section~\ref{sec:empty} gives $B=100$. Target $M_A(k)$ instead of $S(k)$. Then $1/16<v<3/16$. Take $e=1/64$, $\varepsilon=1/12800$. Since $v\ge4e$ and $v+e<1/4$, the mass test applies. With $h=129$ every 12,900 blocks after startup include one with all eight weights below $1-1/12800$. See \texttt{chord\_integer.py}.}
 
 \newpage
 \subsection{A second law for partially excited elements}\label{sec:renew}
@@ -802,6 +857,71 @@ $K$ & $\kappa$ & Empty & Double & Triple & Total with count $\ne1$\\
  W_j=1+(j-1)\ell_{j-1}+(1-\sqrt{1-\ell_j})/g,\quad \ell_0=0.
 \]
 For $g\ge1$, $\kappa>1$, all increments lie in $[0,1]$. At step $j$ the $j$ excited cells have equal weights $\ell_j$. Freeze the dose after $N$ steps. The new cells stay dark and all $N$ older cells complete together, powered by their own reserves. This construction uses freely prescribed local inputs. Its realization by the rotating train is open.
+
+\newpage
+\subsection{How many cells complete under self-contact?}\label{sec:pickup}
+\uses{H2, H4, H5, H7, H10, H12}Fix $q_*$, $g\ge1$, $\kappa>1$. Let $k\ge1$ blocks of a train of length $N\ge k$ have arrived by tick $t\ge4k+\max(a_A,a_B)$. Continue the updates for $d+1$ ticks, with supply for all observed ticks. Let $m_i$ count distinct slots fully in the stored subspace at that later time. Put $\rho_i=W_i(k)-\floor{W_i(k)}>0$.
+
+\lead{Delayed lower bounds}In both transport settings,
+\begin{align*}
+ \kappa^d>4t &\quad\Longrightarrow\quad m_A+m_B\ge k-2,\\
+ \kappa^d\rho_i>2t &\quad\Longrightarrow\quad m_i\ge\floor{W_i(k)}.
+\end{align*}
+If the second test holds for both arms the total is at least $k-1$. These bounds persist while the supply lasts. No uniform positive lower bound on $\rho_i$ is used.
+
+\begin{proof}
+Self-contact adds nonnegative mass. Hence the upper residual inequality $W-M\le1$ in~\eqref{eq:mass} survives. In particular $W_i(k)\le M_i(t)+1$. On each of the $t$ used slots apply the overlapping alternatives
+\[
+   1<\kappa^d\ell\qquad\text{or}\qquad \kappa^d\ell<2 .
+\]
+Every selected slot in the first case reaches unit weight within $d$ ticks and is stored by tick $d+1$. The sum over the other slots is bounded by $2t/\kappa^d$. Thus $M_i(t)\le m_i+2t/\kappa^d$. Sum and use integrality for the first bound. For the second, $m_i\le\floor{W_i(k)}-1$ would give $\rho_i\le2t/\kappa^d$.
+\end{proof}
+\blocknote{This counts persistent positions in a tape. It assigns no unique input block to a stored slot. Even after stopping, an upper bound by the reference count fails.}
+
+\lead{A four-block check}With $g=\kappa=2$, $W_A(4)=2-15\sqrt7/256$. The two A elements excited in block 3 are both partial at the last contact. One silent update completes both. The B count stays at two. More checks are shown below. The third column counts full cells when the last dose reaches the arm.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Blocks & $g$ & At stop A/B & Settled A/B & Reference A/B\\
+\midrule
+4 & $2$ & $0/2$ & $2/2$ & $1/2$\\
+346 & $280P$ & $172/173$ & $172/174$ & $172/173$\\
+80,410 & $1995P$ & $40204/40205$ & $40204/40206$ & $40204/40205$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small The slot bounds are native. The examples use outward integer enclosures in \texttt{settled.py}. Extra ticks per arm are $(1,0),(0,1),(0,2)$ respectively.}
+
+
+\newpage
+\subsection{Stopping and settling the rotating train}\label{sec:settled}
+\uses{H2, H4, H5, H7, H10, H12}Fix $q_*$, finite $g\ge1$ and $\kappa\ge2$. After $n$ blocks stop the input and supply silent ticks until all started cells complete. Use corrected contact times. In \emph{each} arm, the lengths $n$ for which the settled count exceeds $\floor{W_i(n)}$ have positive lower density. At those lengths the total exceeds $n-1$. For consistent prefixes this remains true with at most $L_0$ extra silent ticks between contacts, for any fixed $L_0$.
+
+\begin{proof}
+Let $J$ count cells with positive lamp weight. At a contact the previous mass satisfies $M\le J$. The bound $W-M\le1$ after each tick persists since self-contact only adds weight to the update in~\eqref{eq:mass}. Thus silence starts no cell. Since positive cells complete in finite time, the settled count is $J$. Nonintegrality at positive endpoints gives $J\ge\floor W$.
+
+Write $h=1$ for A, $h=-1$ for B. Choose $k=2m-(1-h)/2$. For $\alpha=(2k-1)\phase$ set $(c,s)=h(\cos\alpha,\sin\alpha)$ with $s>0$. By~\eqref{eq:ideal},
+\[
+ W_i(k)=m-\delta,\qquad
+ \delta=\frac{1-h}{4}+\frac{3h/4-c}{\sqrt7},\qquad
+ w_i(k),w_i(k-1)=\frac{4-3s\mp\sqrt7 c}{8}.
+\]
+Take $c\in[.747,.748]$ in A and $[.570,.5715]$ in B. Direct interval bounds give $0<\delta<.002$, $.002<w_i(k)<.005$, $.35<w_i(k-1)<.55$. The early excess $e=\eta w_i(k)-\delta$ changes from negative to positive. Irrational rotation visits the open set
+\[
+ 0< e < \frac{1}{2000g(1+2\kappa)^{L_0}}
+\]
+with positive frequency along the selected parity.
+
+The endpoint signs are certified by rational bounds in \texttt{settled.py}. The preceding endpoints $k-1,k$ both have floor $m-1$. If neither already has a surplus, block $k-1$ started no cell. Inactivity at its late contact requires $M\ge m-1-\delta$ before updating. Every previously positive lamp then exceeds $.998$ and completes in that update. Block $k$ starts a cell early. Its weight is at most $2ge$ and grows by a factor at most $1+2\kappa$ per extra tick. Before the late decision it is below $.001$. The late increment exceeds $.001$, forcing a second start, yet $\floor{W_i(k+1)}=m$. Each such triple contains a surplus. One length belongs to at most three triples.
+\end{proof}
+
+\lead{A local condition for exact counting}Suppose $J$ matches the floor at the previous contact and let $D=J-M$ be the unfilled weight. The new excess is $W_{\rm new}-J-1+D$. If the floor increases, the excess is positive. If the floor stays fixed, no extra cell starts exactly when
+\[
+  D\le J+1-W_{\rm new}.
+\]
+This gives a quantitative target for a feedback law. It concerns starts. A proof of completion time is still needed. The occurrence of a new contact is determined by the incident train.
+
+\blocknote{This paper proof concerns separate stopped preparations. Waiting for all earlier cells to complete \emph{before every new dose} restores the floor rule by induction. That changes the timing and requires waits without a uniform bound.}
 
 \newpage
 \section{Comparison with the heralded experiment}\label{sec:exp}
@@ -892,7 +1012,7 @@ Four independent fair exclusive outputs without loss give expectation $1/8$. The
 
 \newpage
 \section{What does the detector response principle fix?}\label{sec:drp}
-Neumaier and St\"or~\cite[Sec.~4.3]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). For stationary sources let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source.
+Neumaier and St\"or~\cite[Sec.~4.3]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). Stationarity is required at the relevant resolution. Let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source.
 
 \lead{Detector Response Theorem}Neumaier and St\"or~\cite[Sec.~4.4, Theorem~1]{NS} show that on the full positive cone the DRP implies unique effects
 \begin{equation}
@@ -922,7 +1042,35 @@ This example builds exclusivity into the output space. On the input space, two b
  p_{11}=\frac{\tr\mathcal I_{111}(\rho)}
  {\sum_{a,b}\tr\mathcal I_{1ab}(\rho)} .
 \]
-For histories one must derive the ordered operations~\cite[Sec.~9.2]{N} or a joint process retaining memory. The prototype supplies neither the herald operation nor conditional state updates. Neumaier and St\"or~\cite[Sec.~4.5]{NS} include persistence in the measurement definition and motivate it phenomenologically. A dynamical stability estimate remains a model obligation.
+For histories one must derive the ordered operations~\cite[Sec.~9.2]{N} or a joint process retaining memory. The prototype supplies neither the herald operation nor conditional state updates. Neumaier and St\"or~\cite[Sec.~4.5]{NS} include persistence in the measurement definition and motivate it phenomenologically. Post~17~\cite{S} leaves both MI tasks and the collapse problem open.
+
+\newpage
+\subsection{One instrument, two tests}\label{sec:toms}
+St\"or's discussion~\cite{S} asks for a model of one interaction with a macroscopic detector. The underlying evolution is to be deterministic and unitary. Effective nonlinearity of field correlations and partial ignorance of initial detector data are proposed mechanisms. The existence of working detectors in a linear regime is empirical. Deriving that regime for a specified instrument remains open~\cite[Secs.~4.3--4.4]{NS}.
+
+\lead{MI1. What changes in a single run?}The fresh and older cells are explicit localized degrees of freedom at a receiver. Their projections can rise and persist. MI1 asks for a steep change of a mesoscopically averaged field with sufficiently persistent local equilibrium. Neither local equilibration nor a relation of $\ell$ to a material current has been derived. H10 and H12 prescribe effective nonlinear controls. No reduction of a Schwinger--Dyson hierarchy is used.
+
+\lead{A constraint on back-action}Let $r$ be ready, $v=\tfrac12 r+\tfrac{\sqrt3}{2}d_1$, $\ell(v)=3/4$, and $F$ the H12 update with $\kappa=2$. Both inputs have squared norm two. The first is fixed and the second loses its ready component. Consequently
+\[
+ \ip{r}{v}=1,\quad \ip{Fr}{Fv}=0,\qquad
+ \|r-v\|^2=2,\quad \|Fr-Fv\|^2=4 .
+\]
+Suppose a common isometry produces these outputs with additive squared separation on cell and auxiliary space. For any auxiliary inputs $x,y$ and outputs $x',y'$,
+\[
+  D(x,y)=2+D(x',y')\ge2.
+\]
+Identical auxiliary inputs are impossible, even allowing different outputs. This native bound is on distinguishability. It gives no absolute reservoir energy. With the same auxiliary input, approximate cell outputs each within norm $b$ would require $2\le\sqrt2+2b$ by the triangle inequality. This last estimate is on paper. Correlated inputs or a different choice of observables require a separate analysis.
+
+\lead{Tensor-product check on paper}If the two inputs are interpreted as normalized pure states, their overlap has modulus $1/2$. Perfect discrimination after any common unitary with a fixed auxiliary input would pull back to an effect $0\le E\le I$ with expectations one and zero. Positivity gives $E\hat r=\hat r$ and $E\hat v=0$, contradicting $\ip{\hat r}{\hat v}\ne0$. This argument assumes a state interpretation beyond the real mode model.
+
+\lead{MI2. A falsifiable rate test}Keep $P,K$ and the block duration fixed, $g\ge1$. For every input direction with $0<T\le1$ and $gT\le1/2$, the native tracking and gap bounds give
+\[
+  \lim_{n\to\infty}M_i(n)/n=T/2>0,\qquad
+  \ell_{i,t}\le1-(1-g\lambda)^2\le3/4\quad\text{at every H11 contact}.
+\]
+Indeed $\lambda=256T/337$. Taking $q=(r,-r)$ with $r=1/(2g)$ realizes such an input. Every per-cell cut above $3/4$ is silent. If these inputs represent stationary positive-intensity sources and A,B exhaust the event responses, the DRP sum fails. On any admitted intensity ray, homogeneity would propagate zero event rates to the whole ray. A current measurement, a different response criterion or a restricted operating domain changes the test.
+
+\blocknote{The DRP theorem needs no amendment here. A concrete reduction must identify the event variable of MI1 and recover its rates in MI2. What local field, time resolution and initial detector ensemble justify that identification for a single instrument?}
 
 \newpage
 \section{Is the prototype physically interpretable?}\label{sec:open}
@@ -931,6 +1079,8 @@ A constraint applies if every normalized real port input is to be read without d
  \ip{\psi}{\chi}=\ip{\psi}{\chi}\ip{m_\psi}{m_\chi}.
 \]
 Nonorthogonal inputs leave identical meter states. The family is connected by nonorthogonal pairs, so the meter carries no information about the input. This assumes a fixed, initially independent pure meter and pure port output. Fresh packets, initial correlations and back-action require separate analyses.
+
+\lead{Operating regime}Stationarity of the rotating sequence is unproved. A proposed stationary test can average the incident orientation uniformly. The dim bound holds for every orientation. Connecting the resulting ensemble to a physical $\rho_S$ still requires a source model. Section~4.4 of~\cite{NS} distinguishes resolved low-intensity events from direct current measurements. Our test requires a specified response in each regime.
 
 \subsection{Open questions in the terminology of Neumaier and St\"or}
 {\small
@@ -942,19 +1092,17 @@ Task and section~\cite{NS}&Current result &Question for a physical realization\\
 MCH, 4.1 &Finite autonomous replay &Can one evolution generate the source, supply, readout, environment coupling and reset?\\
 MD, 4.2 and MI1, 4.3 &Local saturation under H10--H12 &Which interaction produces the gain, onset, amplification and reset in a material detector?\\
 MP, 4.2 and 4.5 &Stored weights persist &Which macroscopic variables stay near local equilibrium, and for how long?\\
-MI2, 4.3 &Lag law for H6, empty blocks for H11 &Which reduction yields the joint law of $H,A,B$ with timing errors?\\
-MB, 4.2 and 4.4 &Mean weight with zero full releases &Does one detector obey the DRP on the intended sources, including mixtures?\\
-MC, 4.2 &Branch weights &Which conditional operations predict a second measurement?\\
+MI2, 4.3 &H11 gaps, H12 surplus on stopping &Which reduction yields the joint law of $H,A,B$ with timing errors?\\
+MB, 4.2 and 4.4 &Mean weight with zero full releases &Does the same instrument obey the DRP for the admitted mixtures?\\
+MC, 4.2 &No update derived &Which conditional operations predict a second measurement?\\
 \bottomrule
 \end{tabularx}}
 
 \subsection{Evidence and contributions}
 {\small
-\lead{Native scope}Lean~4.35.0 without Mathlib. Native proofs cover Theorem~\ref{thm:lag}, finite capture, both gain regimes, the residual barrier, a conditional offset test, self-contact and the three-tick counterexample. No Mathlib bridge supplies a premise.
+\lead{Native scope}Lean~4.35.0 without Mathlib. Theorem~\ref{thm:lag}, finite capture, robust gaps, delayed lower bounds and the dim test have native proofs. The chord lengths, gain enclosure, stopped surplus and DRP comparison require separate arguments.
 
-\lead{Scope}The angular net and counting argument of Section~\ref{sec:empty}, trigonometric identification and meter argument are on paper. Tables use separate computations. The DRP theorem is from~\cite{NS}.
-
-\lead{Project credits}Jan Seeck (editor), OpenAI (formalization by Sol 6.x, Astra 6.3 and Dot), Anthropic (review by Claude Opus 5.5 and Fable 5.2). Claude also contributed four tracking modules and proposed self-contact. Review 4 covered the parent \texttt{2740925a}. The extension awaits independent review.}
+\lead{Project credits}Jan Seeck (editor), OpenAI (formalization by Sol 6.x, Astra 6.3 and Dot), Anthropic (review by Claude Opus 5.5 and Fable 5.2). Claude contributed tracking and proposed recontact. Review 5 covered \texttt{d9039299}. New results await independent review.}
 \begingroup\small
 \renewcommand{\refname}{References and source status}
 \begin{thebibliography}{4}
@@ -966,8 +1114,9 @@ MC, 4.2 &Branch weights &Which conditional operations predict a second measureme
 \href{https://doi.org/10.3390/e28111265}{Entropy \textbf{28}, 1265 (2026)}.
 \bibitem{N} A. Neumaier. \href{https://arnold-neumaier.at/ms/univQP.pdf}{\emph{Universal quantum physics}}.
 Supplementary manuscript, 16 November 2026, Sections 7, 9 and 10.
-\bibitem{C} CNNA, Paper E. Native Lean study extending \texttt{2740925a}.
-Proof map in the accompanying source package, including \texttt{GainBridge} and \texttt{RegrowthBench}.
+\bibitem{S} T. St\"or (TomS). \href{https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157188}{Astronews community, post 17}, accessed 23 December 2026.
+\bibitem{C} CNNA, Paper E. Native Lean study extending \texttt{d9039299}.
+Proof maps and scripts accompany the manuscript.
 \end{thebibliography}
 \endgroup
 \end{document}

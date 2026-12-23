@@ -1,5 +1,7 @@
 # Fixed-gain checks
 
+For the new certificates run `python3 band.py`, `python3 settled.py` and `python3 chord_integer.py`. See [Band.md](Band.md), [Settled.md](Settled.md) and the [explicit robust bound](../sweep/PROOF.md). Results are in [onset.log](../evidence/onset.log). The following commands reproduce the earlier 22 rows.
+
 Run `python3 check.py` from this directory using the Python standard library. The individual commands below expose each comparison.
 
 ```sh
