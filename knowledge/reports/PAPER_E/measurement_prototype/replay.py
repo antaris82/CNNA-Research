@@ -12,7 +12,7 @@ here = Path(__file__).resolve().parent
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--root", type=Path, default=here.parents[3], help="CNNA checkout root")
 cli.add_argument("--reuse-studies", action="store_true", help="use prebuilt study dependencies on LEAN_PATH")
-cli.add_argument("--extension-only", action="store_true", help="rebuild only the 28 Review 11 modules with previous dependencies on LEAN_PATH")
+cli.add_argument("--extension-only", action="store_true", help="rebuild only the 46 Review 12 modules with previous dependencies on LEAN_PATH")
 cli.add_argument("--logs", type=Path, help="empty or new output directory")
 args = cli.parse_args()
 root = args.root.resolve()
@@ -48,9 +48,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9","lag11","cert11","clock11")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8","fast9","lag11","cert11","clock11","source12")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"Long11Faults","Long11Test","Cert11Values","Clock11Gate","FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"Pilot12Experiment","Sync12Digital","Herald12Stored","Rot12Lock","Long11Faults","Long11Test","Cert11Values","Clock11Gate","FastRun","FastRows","FastOptimal","FastAdmission","PadVariableRun","PadRowwise","PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -67,9 +67,9 @@ order = list(TopologicalSorter(graph).static_order())
 order = [m for m in order if m in needed or not args.reuse_studies]
 
 if args.extension_only:
-    needed = {m for m,p in modules.items() if p.parent.name in {"lag11","cert11","clock11"}}
-    if len(needed) != 28:
-        raise SystemExit("Unexpected Review 11 module count")
+    needed = {m for m,p in modules.items() if p.parent.name in {"source12"}}
+    if len(needed) != 46:
+        raise SystemExit("Unexpected Review 12 module count")
     order = [m for m in order if m in needed]
 
 def probe(names):
@@ -245,6 +245,53 @@ open Lean Elab Command in
 #print axioms CNNA.PaperEClock.calibrated
 #print axioms CNNA.PaperEClock.rest_duration
 #print axioms CNNA.PaperEClock.any_pace
+#print axioms CNNA.PaperESource.exists_machine
+#print axioms CNNA.PaperESource.step_pair
+#print axioms CNNA.PaperESource.step_inverse
+#print axioms CNNA.PaperESource.step_add
+#print axioms CNNA.PaperESource.step_scale
+#print axioms CNNA.PaperESource.steady_iff
+#print axioms CNNA.PaperESource.steady_source
+#print axioms CNNA.PaperESource.emitted
+#print axioms CNNA.PaperESource.ledger
+#print axioms CNNA.PaperESource.output_error
+#print axioms CNNA.PaperESource.from_dark
+#print axioms CNNA.PaperESource.missing
+#print axioms CNNA.PaperETrigger.born_source
+#print axioms CNNA.PaperETrigger.exhaustion
+#print axioms CNNA.PaperETrigger.no_joint_isometry
+#print axioms CNNA.PaperETrigger.common_state
+#print axioms CNNA.PaperETrigger.cell_truth
+#print axioms CNNA.PaperETrigger.one_gain
+#print axioms CNNA.PaperETrigger.lamp_time
+#print axioms CNNA.PaperETrigger.lamp_counts
+#print axioms CNNA.PaperETrigger.Live.cost
+#print axioms CNNA.PaperETrigger.Live.resolved
+#print axioms CNNA.PaperETrigger.Live.tracks
+#print axioms CNNA.PaperETrigger.Live.complete
+#print axioms CNNA.PaperETrigger.Live.to_receivers
+#print axioms CNNA.PaperEHerald.trace
+#print axioms CNNA.PaperEHerald.indexed
+#print axioms CNNA.PaperEHerald.time_from_tags
+#print axioms CNNA.PaperEHerald.digit_iff
+#print axioms CNNA.PaperESync.weight_clock
+#print axioms CNNA.PaperESync.free_mismatch
+#print axioms CNNA.PaperESync.from_detector
+#print axioms CNNA.PaperEPilot.law
+#print axioms CNNA.PaperEPilot.gain_iff
+#print axioms CNNA.PaperEPilot.indexed
+#print axioms CNNA.PaperEPilot.conserved
+#print axioms CNNA.PaperEPilot.bounded
+#print axioms CNNA.PaperEPilot.spacing
+#print axioms CNNA.PaperEPilot.build
+#print axioms CNNA.PaperEPilot.sharp
+#print axioms CNNA.PaperEPilot.missed_after
+#print axioms CNNA.PaperEPilot.missed_record
+#print axioms CNNA.PaperEPilot.pairing_loss
+#print axioms CNNA.PaperEPilot.event_iff
+#print axioms CNNA.PaperEPilot.intervals
+#print axioms CNNA.PaperEPilot.duration
+#print axioms CNNA.PaperEPilot.experiment
 """
 
 with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
@@ -269,7 +316,7 @@ with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
     names = [m for m in order if m in needed]
     audit = probe(names)
     if args.extension_only:
-        audit = audit.split("#print axioms",1)[0] + audit.split("#print axioms CNNA.PaperEChannels.error_count",1)[1]
+        audit = audit.split("#print axioms",1)[0] + audit.split("#print axioms CNNA.PaperEClock.any_pace",1)[1]
     report("axioms.log",run(["lean","-j2","-DwarningAsError=true","--stdin"],
                            input=audit,cwd=wd,env=env))
     def replay_groups(label, selected, batch):

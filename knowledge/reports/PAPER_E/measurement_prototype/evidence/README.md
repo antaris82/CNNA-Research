@@ -1,3 +1,9 @@
+# Review 12 · Source, autonomous phase control and timing
+
+[46 new modules and author checks](review12/README.md) · [Two independent reviews requested](../REVIEW12.md) · [Source comparisons](../source12/Sources.md)
+
+The 312-module study contains the earlier 266 sources unchanged. Each historical replay command refers to the version of the script in its own revision.
+
 # Review 11 · Author checks for the time and lag extension
 
 [28 new modules](review11/README.md) · [Review request](../REVIEW11.md) · [Sensitivity analysis](../noise11/README.md)

@@ -2,6 +2,16 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
+## Review 12
+
+The [source and control proofs](source12/README.md) remove the list of preparation phases and, under H15, the list of source trigger times. Their strongest joint result is equality of the subsequent receiver history after reading the two source memories and preparing the transport. This is a finite construction with additional couplings. It does not derive every coupling from the bare source.
+
+1. Derive or realize the common turn of all waiting pairs and the bank, including the orientation and the finite supply. A cold bank converges in output amplitude. Bound the resulting accumulated offset and test whether the original ordered statistics survive it.
+2. Replace or justify the H15 signed response and source control. The common isometry fails already on an idle and a fully active input. Account for the response to partial signals, the source deficit, feedback and replenishment. The selected control cannot deliver the full sequence with one fixed finite gain.
+3. Derive transport preparation, switching and H12 pacing from a joint causal dynamics. A direct identification of the raw pilot step with one nanosecond and every positive with an observed herald is inconsistent with the observed average rates under continuous operation. Measure the independently calibrated timing relation and log its losses. Do not repair the comparison by fitting an extra free time conversion.
+4. Derive a genuine third-arm detection and the conditional signal state including the vacuum, multiple pairs and dark counts. Identify which trigger decisions update the source, which pulses reach the counter and which events are logged. See [physics controls](source12/Sources.md).
+5. Preserve the earlier separation between a full record and an electrical click. Neither new monitor proves the stochastic process and rates of a physical instrument.
+
 ## Review 11
 
 The [lag proofs](lag11/README.md) establish the H6 limits and their robustness against a zero-density set of bit errors at fixed indices. Their joint counts transfer to the scheduled H12 records on sufficient finite runs. The [time proofs](clock11/README.md) read the elapsed rounds, cancel constant flight offsets with a first positive input and connect the rest clock to the Lorentz representation. The operation of a real detector still requires independent checks.

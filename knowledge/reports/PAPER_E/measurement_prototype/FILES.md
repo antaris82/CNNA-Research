@@ -1,22 +1,22 @@
 # Paper E · All study files
 
-[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW11.md)
+[Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW12.md)
 
-This index links all 472 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 535 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,336 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 21
+## Study root · 23
 
 [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
 [OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
 
-[REVIEW11.md](REVIEW11.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md) · [REVIEW8.md](REVIEW8.md)
+[REVIEW11.md](REVIEW11.md) · [REVIEW12.md](REVIEW12.md) · [REVIEW6.md](REVIEW6.md) · [REVIEW7.md](REVIEW7.md)
 
-[REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS) · [check_lags.py](check_lags.py)
+[REVIEW8.md](REVIEW8.md) · [REVIEW8_VARIABLE.md](REVIEW8_VARIABLE.md) · [REVIEW9.md](REVIEW9.md) · [SHA256SUMS](SHA256SUMS)
 
-[check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review8.py](check_review8.py) · [check_review9.py](check_review9.py)
+[check_lags.py](check_lags.py) · [check_review10.py](check_review10.py) · [check_review11.py](check_review11.py) · [check_review12.py](check_review12.py)
 
-[replay.py](replay.py)
+[check_review8.py](check_review8.py) · [check_review9.py](check_review9.py) · [replay.py](replay.py)
 
 ## adapter · 9
 
@@ -153,6 +153,12 @@ This index links all 472 files in this directory tree, including itself and [SHA
 [README.md](evidence/review11/README.md) · [axioms.log](evidence/review11/axioms.log) · [build.log](evidence/review11/build.log) · [kernel.log](evidence/review11/kernel.log)
 
 [toolchain.log](evidence/review11/toolchain.log)
+
+## evidence/review12 · 8
+
+[README.md](evidence/review12/README.md) · [axioms.log](evidence/review12/axioms.log) · [build.log](evidence/review12/build.log) · [clocks.log](evidence/review12/clocks.log)
+
+[kernel.log](evidence/review12/kernel.log) · [pilot.log](evidence/review12/pilot.log) · [source.log](evidence/review12/source.log) · [toolchain.log](evidence/review12/toolchain.log)
 
 ## evidence/review9 · 10
 
@@ -303,6 +309,36 @@ This index links all 472 files in this directory tree, including itself and [SHA
 [ServiceGuard.lean](service/ServiceGuard.lean) · [ServiceHold.lean](service/ServiceHold.lean) · [ServicePair.lean](service/ServicePair.lean) · [ServiceProgram.lean](service/ServiceProgram.lean)
 
 [ServiceQuadratic.lean](service/ServiceQuadratic.lean) · [ServiceRun.lean](service/ServiceRun.lean) · [ServiceState.lean](service/ServiceState.lean) · [ServiceTrain.lean](service/ServiceTrain.lean)
+
+## source12 · 53
+
+[Contact12Adaptive.lean](source12/Contact12Adaptive.lean) · [Contact12Band.lean](source12/Contact12Band.lean) · [Contact12Born.lean](source12/Contact12Born.lean) · [Contact12Budget.lean](source12/Contact12Budget.lean)
+
+[Contact12Event.lean](source12/Contact12Event.lean) · [Contact12Extract.lean](source12/Contact12Extract.lean) · [Contact12Live.lean](source12/Contact12Live.lean) · [Contact12Read.lean](source12/Contact12Read.lean)
+
+[Contact12Receiver.lean](source12/Contact12Receiver.lean) · [Contact12Source.lean](source12/Contact12Source.lean) · [Contact12Store.lean](source12/Contact12Store.lean) · [Contact12Train.lean](source12/Contact12Train.lean)
+
+[Herald12Band.lean](source12/Herald12Band.lean) · [Herald12Core.lean](source12/Herald12Core.lean) · [Herald12Dates.lean](source12/Herald12Dates.lean) · [Herald12Digital.lean](source12/Herald12Digital.lean)
+
+[Herald12Field.lean](source12/Herald12Field.lean) · [Herald12Order.lean](source12/Herald12Order.lean) · [Herald12Pairs.lean](source12/Herald12Pairs.lean) · [Herald12Rows.lean](source12/Herald12Rows.lean)
+
+[Herald12Stored.lean](source12/Herald12Stored.lean) · [Herald12Trace.lean](source12/Herald12Trace.lean) · [Pilot12Clock.lean](source12/Pilot12Clock.lean) · [Pilot12Emitter.lean](source12/Pilot12Emitter.lean)
+
+[Pilot12Experiment.lean](source12/Pilot12Experiment.lean) · [Pilot12Failure.lean](source12/Pilot12Failure.lean) · [Pilot12Gain.lean](source12/Pilot12Gain.lean) · [Pilot12Limit.lean](source12/Pilot12Limit.lean)
+
+[Pilot12Order.lean](source12/Pilot12Order.lean) · [Pilot12Receiver.lean](source12/Pilot12Receiver.lean) · [Pilot12Run.lean](source12/Pilot12Run.lean) · [README.md](source12/README.md)
+
+[Rot12Budget.lean](source12/Rot12Budget.lean) · [Rot12Gap.lean](source12/Rot12Gap.lean) · [Rot12Hold.lean](source12/Rot12Hold.lean) · [Rot12Layer.lean](source12/Rot12Layer.lean)
+
+[Rot12Lock.lean](source12/Rot12Lock.lean) · [Rot12Machine.lean](source12/Rot12Machine.lean) · [Rot12Match.lean](source12/Rot12Match.lean) · [Rot12Source.lean](source12/Rot12Source.lean)
+
+[Rot12Steady.lean](source12/Rot12Steady.lean) · [Rotation.md](source12/Rotation.md) · [Sources.md](source12/Sources.md) · [Sync12Decoder.lean](source12/Sync12Decoder.lean)
+
+[Sync12Digital.lean](source12/Sync12Digital.lean) · [Sync12Hold.lean](source12/Sync12Hold.lean) · [Sync12Ordinal.lean](source12/Sync12Ordinal.lean) · [Sync12Returns.lean](source12/Sync12Returns.lean)
+
+[Sync12Weight.lean](source12/Sync12Weight.lean) · [check_clocks.py](source12/check_clocks.py) · [check_pilot.py](source12/check_pilot.py) · [check_source.py](source12/check_source.py)
+
+[figure.py](source12/figure.py)
 
 ## space · 11
 

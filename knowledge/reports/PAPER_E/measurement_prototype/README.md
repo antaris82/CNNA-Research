@@ -4,6 +4,14 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## Review 12 · Rotation and source records
+
+[New proofs](source12/README.md) · [Optical sources](source12/Sources.md) · [Verification](evidence/review12/README.md) · [Claude and Dot](REVIEW12.md) · [Complete study index](FILES.md) · [Catalogue and dependencies](links/README.md)
+
+Sections 9.8–9.12 of the 48-page manuscript generate the rotating sequence from equal pairs and give a separate source control with no preloaded list of trigger times. For every requested finite receiver train, an adequately charged and amplified source produces the signed inputs. Its fresh full marks are four or five raw source steps apart. Any fixed finite pilot gain eventually misses a full mark. Reading the terminal records and preparing the receiver input are two operations. The two clocks are not identified.
+
+Identifying every source mark with an observed herald at one nanosecond per step fails the aggregate rate comparison. This model does not yet prepare a physical photon pair or produce a third photodetection. Run **python3 -B check_review12.py** for the [source](source12/check_source.py), [trigger](source12/check_pilot.py), [timing](source12/check_clocks.py) and earlier checks. The new Lean entry point is [Pilot12Experiment](source12/Pilot12Experiment.lean). **Keep this revision off main pending independent reviews by Claude and Dot.** Earlier sections and logs describe their own revisions.
+
 ## Review 11 · Ordered returns and elapsed time
 
 [Public repository](https://github.com/antaris82/CNNA-Research) · [All study files](FILES.md) · [External sources and catalogue](links/README.md) · [Review by Claude and Dot requested](REVIEW11.md)
@@ -138,7 +146,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
-python3 -B "$S/check_review11.py"
+python3 -B "$S/check_review12.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -156,7 +164,7 @@ python3 "$S/numerics/check.py"
 
 The three evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) and [extension report](evidence/review11/README.md) distinguish the 266 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 238 parent proof modules are unchanged.
+The [scope report](evidence/README.md) and [extension report](evidence/review12/README.md) distinguish the 312 proof modules from the 142 upstream entries, 18 additional calibration modules, Lean executables and finite integer checks. The 238 parent proof modules are unchanged.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -166,4 +174,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW12.md](REVIEW12.md), [REVIEW11.md](REVIEW11.md), [REVIEW10.md](REVIEW10.md), [REVIEW9.md](REVIEW9.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
