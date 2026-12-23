@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static")
-           for p in (here / folder).glob("*.lean")}
-if set(modules).intersection(parents) or not {"LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload"} <= modules.keys():
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial")
+           for p in sorted((here / folder).glob("*.lean"))}
+if set(modules).intersection(parents) or not {"LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -97,6 +97,27 @@ open Lean Elab Command in
 #print axioms CNNA.PaperELag.frame_cubic
 #print axioms CNNA.PaperELag.independent_separation
 #print axioms CNNA.PaperEAngle.unique
+#print axioms CNNA.PaperETrain.total
+#print axioms CNNA.PaperETrain.first_contact
+#print axioms CNNA.PaperETrain.block_index
+#print axioms CNNA.PaperETrain.limit_at_stations
+#print axioms CNNA.PaperETrain.finite_at_stations
+#print axioms CNNA.PaperEFront.distance_exists
+#print axioms CNNA.PaperEFront.both_below
+#print axioms CNNA.PaperEFront.trapped_exists
+#print axioms CNNA.PaperESpace.reference_run
+#print axioms CNNA.PaperESpace.uniform_iff
+#print axioms CNNA.PaperESpace.calibrated_test
+#print axioms CNNA.PaperESpace.decoded
+#print axioms CNNA.PaperESpace.stationary
+#print axioms CNNA.PaperESpace.flight
+#print axioms CNNA.PaperESpace.shorter
+#print axioms CNNA.PaperESpace.same_dynamics
+#print axioms CNNA.PaperESpace.feasible
+#print axioms CNNA.PaperESpace.site_line
+#print axioms CNNA.PaperESpace.uncorrected
+#print axioms CNNA.PaperESerial.local_word
+#print axioms CNNA.PaperESerial.recorded
 """
 
 with tempfile.TemporaryDirectory(prefix="paper-e-") as work:
