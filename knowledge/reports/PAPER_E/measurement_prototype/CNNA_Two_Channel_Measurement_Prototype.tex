@@ -1,0 +1,513 @@
+% Standalone draft. Compile twice with pdfLaTeX. No external figures or .bib file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools,amsthm}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{183047}
+\definecolor{sea}{HTML}{006862}
+\definecolor{muted}{HTML}{41596B}
+\definecolor{mist}{HTML}{EDF5F4}
+\definecolor{rust}{HTML}{9B462C}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={From mode weights to detector records},
+ pdfsubject={A two-channel measurement prototype and the limits of its physical interpretation}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}From mode weights to detector records}
+\fancyhead[R]{\sffamily\small\color{muted}CNNA \enspace/\enspace Paper E}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Discussion draft \enspace\textperiodcentered\enspace 23 December 2026}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\textcolor{sea}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlist{nosep,leftmargin=1.6em,itemsep=3pt}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\newtheoremstyle{compact}{5pt}{2pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{compact}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\status}[1]{\textsf{\bfseries\color{sea}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\mathbb I}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\llate}{\mathrm l}
+\newcommand{\phase}{\varphi}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\blocknote}[1]{\par\begingroup\setlength{\fboxsep}{8pt}\noindent
+\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\begin{document}
+\thispagestyle{first}
+{\sffamily\bfseries\color{sea}\small CNNA\enspace / \enspace PAPER E \hfill MATHEMATICAL PHYSICS}\par
+\vspace{7pt}
+{\fontsize{25}{28}\selectfont\sffamily\bfseries\color{ink}From mode weights to detector records\par}
+{\large\sffamily\color{muted}A first two-channel prototype for studying anticoincidence\par}
+\vspace{5pt}
+\hrule height .55pt
+\vspace{7pt}
+\lead{Abstract}We study a two-mode unitary evolution coupled by a calibrated protocol to two persistent registers. Three consecutive weights in either arm determine the common scale. If each register reports the largest integer count covered by its cumulative weight, eventual unit total increments uniquely fix both thresholds. On a specified preparation the first block is silent and each later block has exactly one mark. Two admissible contact times can nevertheless give the same block totals. We derive the first two lagged coincidence densities and compare the observables with heralded antibunching and with the detector response principle. The open question is whether a physical apparatus can generate the protocol and its readout.
+
+\vspace{5pt}
+\section{What would count as a detection?}\label{sec:target}
+In the experiment of Guerreiro et al.~\cite{G}, an observed herald $H$ defines a trial. Let $A,B$ denote responses in the assigned time windows. The measured suppression concerns
+\begin{equation}
+ p_{11}=\Pr(A\cap B\mid H)\ll p_Ap_B,\qquad
+ p_A=\Pr(A\mid H),\quad p_B=\Pr(B\mid H).
+ \label{eq:target}
+\end{equation}
+The possibilities $00,10,01,11$ must all be retained. By contrast, the prototype starts from a prepared mode pair. Its trial index is a block number $k$. We call an integer increment a \emph{mark} and reserve \emph{click} for a physical detector response.
+
+\lead{Quantum-optical benchmark}For two bosonic output modes let $n_i=a_i^\dagger a_i$. An ideal balanced splitter maps a single input excitation to $(\ket{1,0}+i\ket{0,1})/\sqrt2$ in one phase convention. A coherent input of mean occupation one yields a product of coherent outputs of mean occupation $1/2$. Consequently
+\[
+\begin{array}{lccc}
+\toprule
+\text{Input, second port in vacuum} &\langle n_A\rangle&\langle n_B\rangle&\langle n_A n_B\rangle\\
+\midrule
+\text{One excitation} &1/2&1/2&0\\
+\text{Coherent state} &1/2&1/2&1/4\\
+\bottomrule
+\end{array}
+\]
+The first row follows from the support of the state, the second from factorization. Number moments differ from binary click probabilities. A pair of mean mode weights cannot identify the preparation.
+
+\blocknote{\textbf{Question.} Can the preparation, the two local responses and their relative timing be realized by one dynamics, with the marks identified as physical detection events? We establish conditional statements about the records. The physical identification is open.}
+
+\subsection{Which inputs are currently supplied?}
+{\small\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}Y@{}}
+\toprule
+Status & Scope of the calculation\\ \midrule
+Constructed data &Preparation limits, rotation, relative phase marker, write fractions and storage identities. These are inputs to the present paper.\\
+Protocol choices &Oriented reference, gain calibration, order of blocks, access to the initial state, and an initially empty counting balance.\\
+Detector hypothesis &Maximal integer output at a specified contact, or an independently justified response condition sufficient to enforce it.\\
+Physical identification &A block as a heralded trial, weight as energy or flux, and a mark as a localized click all remain open.\\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\section{The preparation and the two registers}\label{sec:interface}
+\lead{Status of the input}The CNNA construction supplies the following identities and limits. We use them as \emph{input hypotheses} and omit the underlying construction. Complex mode spaces represent the calibrated real matrix elements. This does not presume a common complex-linear realization of all microscopic operations.
+
+\subsection{Preparation from two orthogonal records}
+Let $X$ be the prepared vector with unit input amplitude, $U_j$ the preparation evolution at refinement $j$, $Q_{j,0},Q_{j,1}$ mutually orthogonal projections on stored modes and $P_j$ an orthogonal projection retaining a specified input subspace. With $U_j$ unitary on the represented modes set
+\[
+ Y_{j,d}=U_j^\dagger Q_{j,d}U_jX,\quad
+ u_j=(\id-P_j)Y_{j,0},\quad v_j=(\id-P_j)Y_{j,1}.
+\]
+\status{Calibration.} Use the first residual as the phase reference and set
+\begin{equation}
+ q^{(j)}=4\big(\norm{u_j}^2,\ \operatorname{Re}\ip{u_j}{v_j}\big)^{\mathsf T}.
+ \label{eq:input}
+\end{equation}
+The second entry retains a sign. Orthogonality gives, exactly,
+\[
+ \norm{u_j}^2=\norm{Y_{j,0}}^2-\norm{P_jY_{j,0}}^2,\qquad
+ \ip{u_j}{v_j}=-\ip{P_jY_{j,0}}{P_jY_{j,1}} .
+\]
+Thus retained vectors and one output weight suffice. The adjoint pullback is a calculation. Its physical implementation requires a separate argument.
+
+\status{Preparation limit.} For the constructed family with $m_j=j+2$, an additional observation window of length $m_j^3$ gives $q^{(j)}\to q_*=(1,-1)^{\mathsf T}$. A window of length $m_j$ gives zero in the limit. Pairings of either residual with a fixed test vector tend to zero. The moving reference in~\eqref{eq:input} matters. Only convergence to $q_*$ is needed below.
+
+\subsection{Evolution and storage}
+For $q_0=(x_0,y_0)^{\mathsf T}\ne0$ define $T=\norm{q_0}^2/2$ and
+\begin{equation}
+ q_k=R^kq_0=(x_k,y_k)^{\mathsf T},\qquad
+ R=\begin{pmatrix}c&-s\\s&c\end{pmatrix},\qquad
+ c=-\frac34,\quad s=\frac{\sqrt7}{4}.
+ \label{eq:R}
+\end{equation}
+On the two-mode space $\C^2$, $R$ is unitary. Let $\Pi_i=\ket{i}\bra{i}$ for $i=A,B$ and $\ket{\psi_k}=(x_k\ket A+y_k\ket B)/\sqrt{2T}$. After division by a fixed register gain, the stored weights are
+\begin{equation}
+ w_i(k)=T\bra{\psi_k}\Pi_i\ket{\psi_k},\qquad
+ w_A(k)=x_k^2/2,\quad w_B(k)=y_k^2/2,\quad w_A(k)+w_B(k)=T .
+ \label{eq:weight}
+\end{equation}
+The register input uses $(x_k,-y_k)$ in its calibrated axes. Orthogonal early and late storage modes carry respectively $\eta w_i(k)$ and $(1-\eta)w_i(k)$, with $\eta=81/337$. These fractions and persistence under subsequent protected storage are supplied identities. Blocks are linked by the specified preparation map. No repeated projective measurement of a single undisturbed qubit is assumed.
+
+\lead{Equivalent storage amplitudes}For the reported weights one can use four orthonormal record modes $\ket{i,\ee},\ket{i,\llate}$ and the isometry
+\[
+ V_{\rm rec}\ket i=\sqrt{\eta}\ket{i,\ee}+\sqrt{1-\eta}\ket{i,\llate} .
+\]
+Apply it to $(x_k\ket A-y_k\ket B)/\sqrt2$. Orthogonality gives the two weights above. Output phases are immaterial for these projections. This representation specifies neither a photon number sector nor an autonomous transfer to the next block.
+
+\newpage
+\section{What can one arm determine?}\label{sec:arm}
+\begin{prop}[Local reconstruction]\label{prop:arm}
+For either arm and any $k$, write $z_j=w_i(k+j)$. Then
+\begin{equation}
+ 7T=8z_0-2z_1+8z_2 .
+ \label{eq:reconstruct}
+\end{equation}
+For an unknown input, two successive weights are insufficient in general. Three readings with individual additive errors bounded by $\delta$ determine $T$ to within $18\delta/7$.
+\end{prop}
+\begin{proof}
+The trace-free quadratic coordinates $(x^2-y^2,2xy)$ rotate through twice the angle of $R$. Hence $z_2-T/2=(z_1-T/2)/4-(z_0-T/2)$ since $2(c^2-s^2)=1/4$. Substitution gives~\eqref{eq:reconstruct}. In arm A the inputs $(1,0)$ and $(1,2c/s)$ have equal first coordinates and opposite next first coordinates, but unequal norms. A quarter turn exchanges arms. The error bound follows by the triangle inequality and is attained by $(\delta,-\delta,\delta)$ for unrestricted additive errors.
+\end{proof}
+Locality here refers to the data from a single arm. The rotation law, gain and ordering of the samples are known. A window starting at $k$ is available only after reading $k+2$. On the restricted family $q_0=rq_*$, one value suffices because $T=2w_i(0)$. This uses knowledge of the input direction.
+
+\begin{prop}[A bounded correction to uniform accumulation]\label{prop:potential}
+Set $W_i(n)=\sum_{k=0}^{n-1}w_i(k)$ and
+\[
+ F_A(x,y)=\frac{s(y^2-x^2)+2cxy}{2\sqrt7},\qquad F_B=-F_A .
+\]
+Then, for either arm,
+\begin{equation}
+ W_i(n)=nT/2+F_i(q_n)-F_i(q_0),\qquad
+ |F_i(q_k)|\le T/\sqrt7 .
+ \label{eq:potential}
+\end{equation}
+\end{prop}
+\begin{proof}
+Expansion gives $F_A(Rq)-F_A(q)=(x^2-y^2)/4=w_A-T/2$. The sign reverses for B. Sum the differences. Cauchy--Schwarz and $(y^2-x^2)^2+4x^2y^2=(x^2+y^2)^2$ give the bound.
+\end{proof}
+
+\lead{Phase information}The same three readings determine both endpoint corrections at the start of the window. Indeed, substituting~\eqref{eq:R} yields
+\[
+ 7F_i(q_k)=z_0-5z_1+4z_2,\qquad
+ 7F_i(q_{k+1})=4(z_0-z_1).
+\]
+The existing quarter turn $J(x,y)=(-y,x)$ commutes with $R$. It exchanges the two weights. For example, $q_*$ and $Jq_*$ give $w_A(0)=1/2$ but $w_A(1)=1/2\mp3\sqrt7/16$, respectively. On an isolated complex line endowed with $J$ these would represent the same ray. The two-mode description retains the oriented axes, with $J$ represented by $-i\sigma_y$. An observable relative reference is a physical requirement of this representation.
+
+\lead{Clock information}On the marked subspace the response step has the form $R\oplus(-1)$, with a prepared unit reference mode orthogonal to the port. Its signed coefficient $h_k=(-1)^kh_0$, $h_0=1$, gives $\epsilon_k=(1-h_0h_k)/4\in\{0,1/2\}$ in the chosen phase convention. The protected write cycle leaves this mode invariant. Neither its preparation nor access to the initial phase follows from the two register weights.
+
+\lead{A signed cross term}With $z(k)=x_ky_k/2$, the two regional weights give $z(k)^2=w_A(k)w_B(k)$. A second reading recovers the signed value via
+\[
+ 2cs\,z(k)=w_B(k+1)-s^2 w_A(k)-c^2w_B(k).
+\]
+This follows by squaring $y_{k+1}=sx_k+cy_k$. The two components and their relative sign determine quadratic data. They supply no conversion of $k$ into laboratory time.
+
+\newpage
+\section{From weights to individual marks}\label{sec:records}
+\status{Readout assumption.} Start both balances at zero. Choose fixed units $P_i>0$ and impose maximal integer output at each specified contact. With block $k$ starting at $W_i(k)$, define
+\begin{align}
+ N_i(k)&=\floor{W_i(k)/P_i},\quad
+ N_i^\ee(k)=\floor{(W_i(k)+\eta w_i(k))/P_i},\quad N_i^\llate(k)=N_i(k+1),\label{eq:floor}\\
+ D_i(k)&=N_i(k+1)-N_i(k),\qquad r_i(k)=W_i(k)-P_iN_i(k).\notag
+\end{align}
+Equivalently, $0\le r_i<P_i$ at every readout. For $P_i=T$, $0\le w_i\le T$ forces
+\[
+ D_i(k)=\ind_{\{r_i(k)+w_i(k)\ge T\}},\qquad
+ r_i(k+1)=r_i(k)+w_i(k)-TD_i(k).
+\]
+Hence the recursion follows from the specified range of the remainder. For smaller units, increments can exceed one.
+
+\begin{thm}[Exclusive blocks and stable contacts]\label{thm:exclusive}
+Let $q_0=rq_*$ with $r\ne0$, so $T=r^2$, and set $P_A=P_B=T$. Block zero is silent. For $k\ge1$ exactly one arm increments, at exactly one of its two contacts. For any fixed finite horizon, the complete sequence of arms and contacts is unchanged by sufficiently small perturbations of $q_0,P_A,P_B$.
+\end{thm}
+\begin{proof}
+Put $\phase=\arccos(3/4)$. Since $R$ rotates by $\pi-\phase$, direct summation gives
+\begin{equation}
+ \frac{w_A(k)}T=\frac{1-\sin(2k\phase)}2,\qquad
+ \frac{W_{A,B}(n)}T=\frac n2\pm d_n,\quad
+ d_n=\frac{\cos((2n-1)\phase)-\cos\phase}{\sqrt7}.
+ \label{eq:ideal}
+\end{equation}
+The quotient $\phase/\pi$ is irrational. Otherwise $2\cos\phase=3/2$ would be a rational algebraic integer. Also $\sin(2k\phase)\in\sqrt7\,\mathbb Q$ by the addition law. Thus $d_n\in\sqrt7\,\mathbb Q$ and $d_n\ne0$ for $n\ge2$ by irrationality. At $n=1$ both values equal $1/2$. No positive endpoint is integral. Early readings have rational part $(k+\eta)/2$, also nonintegral.
+
+The two endpoint values sum to $n$, hence $N_A(n)+N_B(n)=n-1$ and $r_A(n)+r_B(n)=T$ for $n\ge1$. Taking differences proves the assertion. The minimum distance to $\Z$ over finitely many noninitial readings is positive. Continuity preserves all their floors.
+\end{proof}
+
+\lead{Finite preparations}For $q^{(j)}\to q_*$ and $P_i^{(j)}\to1$, including $P_i^{(j)}=2w_i^{(j)}(0)$, the quantifiers are $\forall L\ \exists K(L)\ \forall j\ge K(L)$. One finite preparation for all horizons is not implied.
+
+\lead{No running sum is needed}At $P_i=T$ define $b_i(k)=\epsilon_k+[F_i(q_k)-F_i(q_0)]/T$. Equation~\eqref{eq:potential} gives $-1<b_i(k)<2$ and $N_i(k)=\floor{k/2}+\floor{b_i(k)}$. Hence $D_i(k)=2\epsilon_k+\floor{b_i(k+1)}-\floor{b_i(k)}$. This still requires the initial reference.
+
+\begin{center}
+\begin{tikzpicture}[x=0.705cm,y=0.54cm,font=\sffamily\footnotesize]
+ \foreach \k in {0,...,20}{
+   \draw[muted!25] (\k-.5,-.35) -- (\k-.5,1.4);
+   \node[muted] at (\k,2.0) {\k};
+ }
+ \draw[muted!25] (20.5,-.35) -- (20.5,1.4);
+ \foreach \y/\arm in {0/B,1/A}{
+   \node[anchor=east,ink,font=\sffamily\bfseries\small] at (-.58,\y){\arm};
+   \draw[muted!30] (-.50,\y)--(20.5,\y);
+ }
+ \node[anchor=east,muted] at (-.58,2) {$k$};
+ \foreach \k/\y in {3/1,4/1,7/1,11/1,14/0,15/0,18/0,19/0}
+    \fill[sea] (\k-.18,\y) circle[radius=2.6pt];
+ \foreach \k/\y in {1/0,2/0,5/0,6/0,8/1,9/0,10/0,12/1,13/1,16/1,17/1,20/1}
+    \fill[rust] (\k+.18,\y) ++(-2.2pt,-2.2pt) rectangle ++(4.4pt,4.4pt);
+\end{tikzpicture}\par
+{\small\color{muted}\textbf{Figure 1.} Exact sequence from~\eqref{eq:floor} for $q_*$. A left circle marks the early contact and a right square the late contact. The horizontal offsets indicate order only.}
+\end{center}
+
+\lead{Dependence on initialization}With initial remainders $a,b\in[0,T)$, the sum of remainders stays congruent to $a+b$ modulo $T$ because every block contributes exactly $T$. For $a+b\notin\{0,T\}$ it can never equal $T$. Complementarity is therefore a property of the specified preparation and readout. It is not a universal attracting state.
+
+\newpage
+\section{Can the two thresholds be inferred?}\label{sec:rigidity}
+\begin{thm}[Rigidity of the threshold pair]\label{thm:rigid}
+For $q_0=rq_*$, $r\ne0$, assume zero initial balances and~\eqref{eq:floor} at all block boundaries with arbitrary fixed $P_A,P_B>0$. Then
+\[
+ \big(\exists K\ \forall k\ge K\quad D_A(k)+D_B(k)=1\big)
+ \quad\Longleftrightarrow\quad P_A=P_B=T .
+\]
+\end{thm}
+\begin{proof}
+Sufficiency follows from Theorem~\ref{thm:exclusive}. For necessity put $a=T/P_A$, $b=T/P_B$, $\rho_n=na/2$ and $S=N_A+N_B$. On a tail $S(n)=n+C$ for an integer $C$. Since $d_n$ is bounded, division by $n$ gives $a+b=2$. In particular $0<a<2$. Extend $d_j$ to all integers by the cosine in~\eqref{eq:ideal}. Put $L_t(n)=\rho_n+t d_n$. Then
+\[
+ N_A(n)=\floor{L_a(n)},\qquad N_B(n)=\floor{n-L_b(n)} .
+\]
+
+\emph{Return and common cell.} For arbitrarily large $p$ and arbitrarily small $\delta>0$ we can arrange, with $m$ integral,
+\begin{equation}
+ 0\le h=pa/2-m<\delta,\qquad
+ |d_{j+p}-d_j|<\delta\quad(j\in\Z).
+ \label{eq:return}
+\end{equation}
+Indeed, positive multiples of $(a/2,\phase/\pi)$ on the two-torus return arbitrarily close to zero by partitioning the torus into small squares and subtracting two visits. Such returns are unbounded by irrationality. The closure of every positive tail therefore contains every negative multiple, by translating returns. If a small nonzero first displacement is negative, approximate its inverse by a late positive multiple. The cosine in~\eqref{eq:ideal} is uniformly continuous. This proves~\eqref{eq:return}.
+
+At $n=p+1$, both $L_a,L_b$ lie strictly between $m$ and $m+1$ for small $\delta$, since $d_1=0$ and $0<a/2<1$. Thus $C=-1$. On the whole tail, both $L_a(n)$ and $L_b(n)$ lie in the closed interval $[N_A(n),N_A(n)+1]$.
+
+\emph{Barrier.} Suppose $a\ne1$, and put $t=\min(a,b)<1$. For any tail index $n$ and integer $M$ with $u=\rho_n-M>0$, we claim $u+d_n\ge0$. Otherwise the mean of $L_a,L_b$ is below $M$, so both are at most $M$. Hence $u+t d_n\le0$, and $u+d_n\le-(1-t)u$. Choose a return with $2\delta<(1-t)u$. Advancing $(n,M)$ by $(p,m)$ increases $u$ by $h\ge0$ and $u+d_n$ by at most $2\delta$. The strict inequality persists and the same bound renews at each step. This would give $d_{n+jp}<0$ for all $j\ge0$, impossible since $p\phase/\pi$ is irrational and the rotation visits the open arc where $d>0$.
+
+\emph{Contradiction.} Set $\ell=\floor a$. Take a new, arbitrarily close late return. At $p+2,p-2$ take $M=m+\ell,m-\ell-1$ respectively. The positive displacements $h+a-\ell$ and $h+\ell+1-a$ sum to $1+2h$. Since $d_{-2}=d_3$, the barrier implies
+\[
+ 0\le1+2h+d_{p+2}+d_{p-2}
+ \le 1+d_2+d_3+4\delta=1-27\sqrt7/64+4\delta<0
+\]
+for a sufficiently close late return. Thus $a=b=1$.
+\end{proof}
+
+\lead{What the equivalence does not select}Requiring only the absence of double marks is weaker. With $P_A=2T$ and $P_B=3T$, the counts are $\floor{N_A^{*}/2}$ and $\floor{N_B^{*}/3}$, where $N_i^{*}$ are the counts at $P_i=T$. The new marks form subsets of the original marks, so coincidences remain absent. Empty blocks now occur. The performance requirement in Theorem~\ref{thm:rigid} is not a dynamical reason to select a threshold.
+
+\lead{Rate bound}For any $q_0\ne0$, fixed $P_i>0$ and $n>0$, subtract the remainder in~\eqref{eq:potential} to obtain
+\begin{equation}
+ \left|\frac{N_i(n)}n-\frac{T}{2P_i}\right|<
+ \frac{1+2T/(\sqrt7 P_i)}n .
+ \label{eq:rate}
+\end{equation}
+This bounds integer units per block. A binary response probability requires a separate identification.
+
+\newpage
+\section{Which part of a mark is dynamical?}\label{sec:contact}
+
+\lead{Storage and withdrawal}In one protected write, the sum $S_i(m)$ of squared amplitudes in the first $m$ memory modes obeys $S'_i(m+1)=S_i(m)+|z_i|^2$, where $z_i$ is the fresh amplitude. This tracks an expanding memory region. If a positive unit $P$ were also withdrawn from that same balance, $S'_i(m+1)+aP=S_i(m)+|z_i|^2$ would force $a=0$. A count labels a record. Any energetic cost of amplification requires another reservoir or modified dynamics.
+
+\begin{prop}[Two possible contact times]\label{prop:contact}
+Keep maximal output at block boundaries but allow an intermediate remainder in $[0,2T)$, with nondecreasing counts. At $q_0=q_*$ and $P_A=P_B=T=1$ the same stored data allow two different timings in block $3$.
+\end{prop}
+\begin{proof}
+Equation~\eqref{eq:ideal} gives $W_A(3)=3/2-15\sqrt7/64$ and $w_A(3)=1/2+45\sqrt7/256$. Hence
+\[
+ 0<W_A(3)<1<W_A(3)+\eta w_A(3)<W_A(4)<2.
+\]
+At the early contact, subtracting either zero or one from the accumulated amount leaves an admissible remainder. Both choices end at count one with remainder $W_A(4)-1$.
+\[
+\begin{array}{lccc}
+ \toprule
+ \text{Cumulative count in A}&\text{Before}&\text{Early}&\text{Late}\\
+ \midrule
+ \text{Maximal at both contacts}&0&1&1\\
+ \text{Deferred until block end}&0&0&1\\
+ \bottomrule
+\end{array}
+\]
+The inequalities are strict, so the example persists for sufficiently long finite preparations.
+\end{proof}
+
+\begin{prop}[A sufficient response condition]\label{prop:gain}
+Fix a contact with accumulated input $C$, unit $P>0$ and $C/P\notin\Z$. For separate preparations with amplitudes multiplied by $2^j$, the inputs are $4^j C$. If their integer outputs $M_j\ge0$ at the same fixed $P$ satisfy, for some finite $L$,
+\begin{equation}
+ 0\le4^jC-PM_j\le L,\qquad M_{j+1}+1\le4(M_j+1)\quad(j\ge0),
+ \label{eq:gain}
+\end{equation}
+then $M_0=\floor{C/P}$. Conversely the maximal outputs satisfy these bounds.
+\end{prop}
+\begin{proof}
+Iteration gives $M_j+1\le4^j(M_0+1)$. Divide the balance by $4^j$ and let $j\to\infty$ to get $PM_0\le C\le P(M_0+1)$. The upper endpoint is excluded. Conversely, use $M_j=\floor{4^jC/P}$ and $\floor{4x}\le4\floor{x}+3$.
+\end{proof}
+
+\blocknote{\textbf{Remaining assumption.} Quadratic scaling of the inputs follows from~\eqref{eq:R}--\eqref{eq:weight}. The uniform remainder bound and the inequality for the outputs in~\eqref{eq:gain} are extra hypotheses. They cannot hold for an arbitrarily amplified positive input and a fixed saturation cap.}
+
+\lead{A constraint on amplification}Let $K$ be a contraction describing propagation followed by projection onto a record. If $\norm{x}^2,\norm{x+u}^2\le M$, then
+\[
+ \big|\,\norm{K(x+u)}^2-\norm{Kx}^2\,\big|\le 2\sqrt M\,\norm u
+\]
+by the reverse triangle inequality. The bound is uniform over all protected unitary steps. At fixed $M$, this particular quadratic signal cannot acquire a finite jump from arbitrarily small perturbations.
+
+\subsection{Why the starting point matters}
+Let $q'=R^4q_*$. For all $j\ge0$, the port and marker of the original run at $4+j$ agree with those of a fresh run at $j$ starting from $q'$. Yet $D_A(4;q_*)=1$ by~\eqref{eq:ideal}, while $D_A(0;q')=0$ since $w_A(0;q')<1$. Thus even the entire subsequent port and marker trajectory cannot decode the first mark uniformly over unit-scale preparations when the balance can be restarted. A stored initial reference or an internal detector memory could distinguish these cases.
+
+\newpage
+\section{Coincidences at different delays}\label{sec:lag}
+On the calibrated orbit of Theorem~\ref{thm:exclusive}, with $\ell\ge0$, define
+\[
+ C_\ell(M)=\frac1M\sum_{k=1}^{M}D_B(k)D_A(k+\ell),\qquad C_\ell=\lim_{M\to\infty} C_\ell(M).
+\]
+Delay B by one block, setting $\widetilde N_B(k+1)=N_B(k)$ and $\widetilde N_B(0)=0$. The delay changes its cumulative count by at most one. The new remainder at $k+1$ is $r_B(k)+w_B(k)<2T$. This readout relaxes maximality, preserves the limiting rate and tests $C_1$ up to an endpoint term.
+
+\begin{prop}[A finite test]\label{prop:four}
+No arm marks four consecutive active blocks. Every six successive active transitions include a B-to-A pair and an A-to-B pair.
+\end{prop}
+\begin{proof}
+For any run of $m$ blocks, subtract~\eqref{eq:potential} at the endpoints and use $0\le r_i<T$. The count differs from $m/2$ by less than $1+2/\sqrt7<2$. Thus four blocks cannot all have the same label. Seven labels without a B-to-A transition would consist of at most three A's followed by at most three B's. Exchange A and B for the other direction.
+\end{proof}
+
+\begin{thm}[Exact lag densities, additional analytic result]\label{thm:lag}
+Let $\beta=\arccos((2\sqrt7-3)/4)$. Then
+\begin{equation}
+ C_0=0,\qquad C_1=\frac{\pi-\phase-\beta}{2\pi}\simeq0.232059,\qquad
+ C_2=\frac{7\phase+\beta-\pi}{2\pi}\simeq0.458101 .
+ \label{eq:lags}
+\end{equation}
+\end{thm}
+\begin{proof}
+Let $t=(2k-1)\phase\bmod 2\pi$. Write $H_j,L_j$ for the open arcs in $t$ of radii $\phase,\beta$ centered at $-2j\phase,\pi-2j\phase$, respectively. By~\eqref{eq:ideal}, $H_j$ means $d_{k+j}>0$ and $L_j$ means $d_{k+j}<-1/2$. Arc boundaries have zero frequency. At even $k$, $N_A(k)=k/2-1+\ind_{H_0}(t)$, and for odd $k$, $N_A(k)=(k-1)/2-\ind_{L_0}(t)$, away from endpoints. Taking differences gives
+\[
+\begin{array}{c|c|c|c}
+ k& D_B(k)=1 & B(k)A(k+1) & B(k)A(k+2)\\ \hline
+ \text{even}& H_0\cup L_1& L_1 &(H_0\cup L_1)\setminus(H_2\cup L_3)\\
+ \text{odd}& (L_0\cup H_1)^c &(L_0\cup H_1\cup L_2)^c &(L_2\cup H_3)\setminus(L_0\cup H_1)
+\end{array}
+\]
+The last two columns denote joint occurrences at the indicated indices. To check the arcs, $\pi/5<\phase<\pi/4$ and $\phase<\beta<\pi-3\phase$ since $\cos(\pi-3\phase)=9/16<\cos\beta<3/4$. Adjacent unlike arcs are disjoint, as are like arcs two steps apart. Each set difference removes one overlap of length $\phase+\beta-(6\phase-\pi)$. Indeed, the distance $6\phase-\pi$ lies between $\beta-\phase$ and $\beta+\phase$. The two parity lengths for lag one are $2\beta$ and $2\pi-4\beta-2\phase$. For lag two both are $7\phase+\beta-\pi$.
+
+Each parity subsequence advances by $4\phase$, an irrational rotation. The mean of every nonconstant Fourier mode tends to zero by the finite geometric sum. Trigonometric approximation and continuous upper and lower bounds for the arc indicators give normalized arc length. Averaging the two parity lengths proves~\eqref{eq:lags}.
+\end{proof}
+\lead{Finite check}For $M=2047$ the three coincidence counts are $0,474,939$. To reproduce these counts, start with $(u,v)=(1,0)$ and iterate $(u,v)\mapsto (u-21v,3u+v)/8$. These are the coefficients of $\exp(2ik\phase)=u+i\sqrt7\,v$. Accumulate $(1\mp\sqrt7\,v)/2$ for A and B through block $2049$, take the floor differences in~\eqref{eq:floor} and compare the indicated pairs. All comparisons reduce to rational signs and squaring in $\mathbb Q(\sqrt7)$.
+
+\newpage
+\section{Comparison with the heralded experiment}\label{sec:exp}
+
+Guerreiro et al.~\cite[Fig.~2, Fig.~3 and Table~I]{G} used a continuously pumped down-conversion source. Detection at $810\,\mathrm{nm}$ heralded the $1550\,\mathrm{nm}$ arm sent to a fibre beam splitter. The output detectors were about $10\,\mathrm m$ apart. Moving a $10\,\mathrm m$ fibre delay from A to B changed the spacetime separation of the detection opportunities. The coincidence window was $1\,\mathrm{ns}$.
+
+\lead{Observable}For herald times $h_j$ and delay-corrected windows $I_i(h_j)$, let $\mathcal N_i(I)$ count physical clicks. Define
+\begin{equation}
+ X_{i,j}=\ind_{\{\mathcal N_i(I_i(h_j))>0\}},\qquad
+ \widehat p_{11}=\frac1{M_H}\sum_{j=1}^{M_H}X_{A,j}X_{B,j}.
+ \label{eq:herald}
+\end{equation}
+Every accepted herald contributes to the denominator, including those with no output. A convention for overlapping gates is required if a click can be assigned more than once.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Separation & $p_A$ & $p_B$ & $N_{HAB}/N_H^{(AB)}$ & $p_{11}$\\
+\midrule
+Spacelike &0.01703&0.01090& $4/17\,145\,000$ &$(2.3\pm1.2)\,10^{-7}$\\
+Timelike  &0.01616&0.01019& $4/18\,345\,000$ &$(2.2\pm1.1)\,10^{-7}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{muted}Reported central values and triple probabilities from Table~I of~\cite{G}. The reported triple count is $4\pm2$ in each configuration. The single-arm runs have separate herald denominators.}
+
+\lead{Derived comparison}Using the printed count ratios for each run gives
+\[
+ \widehat\alpha=\frac{\widehat p_{11}}{\widehat p_A\widehat p_B}
+ \simeq 0.001259\ \text{(spacelike)},\qquad 0.001324\ \text{(timelike)} .
+\]
+These are our descriptive ratios. If the separately sampled rates are comparable, $1-p_A-p_B+p_{11}$ is approximately $0.972$ and $0.974$, respectively. In the ideal active blocks of the prototype the empty fraction is zero. Its joint law cannot be identified with the raw heralded data.
+
+\subsection{What would a test require?}
+\lead{Losses}Suppose, provisionally, that each successive herald corresponds to one active block and that a mark can only be deleted, $X_{i,k}=B_{i,k}D_i(k)$ with $B_{i,k}\in\{0,1\}$. Then $X_{A,k}X_{B,k}=0$ pointwise, regardless of efficiency. Deletions can generate empty trials but cannot generate the observed triples. Background, multiple pairs or incorrect assignments require separate terms. The authors estimate a different-pair contribution for the spacelike data in their Eq.~(3).
+
+\lead{A discriminating statistic}Under the same correspondence and deletion model,
+\[
+ \sum_{i=A,B}\prod_{j=0}^3 X_{i,k+j}=0 .
+\]
+Four independent fair exclusive outputs without loss give expectation $1/8$ instead. The test requires ordered records retaining empty trials. Discarding them can create apparent runs of length four. Table~I provides no such sequence. Changing the optical delay within a heralded trial also differs from shifting an output to the next trial in Section~\ref{sec:lag}.
+
+\lead{A conditional lag test}If deletions are independent across arms and trials with constant efficiencies $\xi_A,\xi_B>0$, then the expected joint frequency at lag $\ell$ tends to $\xi_A\xi_B C_\ell$. Dividing by the product of the two limiting expected single frequencies gives $4C_\ell$, about $0.9282$ and $1.8324$ for lags one and two. This prediction is conditional on the block-to-herald mapping. No laboratory clock, propagation geometry or herald generator has been derived.
+
+\newpage
+\section{What does the detector response principle fix?}\label{sec:drp}
+Neumaier and St\"or~\cite[Secs.~4.1--4.5]{NS} distinguish a localized response (MI1) from the derivation of an effective stochastic process (MI2). For stationary sources let $\rho_S\ge0$ be trace class, with intensity $\tr\rho_S$. Their detector response principle (DRP) requires additive, positively homogeneous nonnegative mean rates $p_i$ summing to $\tr\rho_S$. Each element must respond to some source.
+
+\lead{Rate representation}On the full positive cone the DRP implies unique effects
+\begin{equation}
+ p_i(\rho_S)=\tr(\rho_S E_i),\qquad E_i\ge0,\quad\sum_iE_i=\id .
+ \label{eq:drp}
+\end{equation}
+Indeed, additivity extends each rate by differences to self-adjoint trace-class operators. The bound $0\le p_i(\rho_S)\le\tr\rho_S$ gives continuity via the Jordan decomposition. Complex linear extension and trace duality give~\eqref{eq:drp}. Positivity and normalization follow by testing rank-one inputs. For assigned outcomes $x_i$, the normalized expectation is $\tr(\rho_S\sum_i x_i E_i)/\tr\rho_S$.
+
+\lead{A restricted comparison}By~\eqref{eq:rate}, for fixed $P_i$ the average number of units per block tends to $T/(2P_i)$. A physical intensity law would require a fixed block duration and a justified relation between $T$ and $\tr\rho_S$. Recalibrating $P_i=T$ for every input fixes the rate at $1/2$. Neither scaling on a single ray nor convergence of mode weights proves additivity under mixtures for the same instrument. In particular, diagonal preparations alone cannot distinguish the two POVMs $E_\pm=\id/2$ and $F_\pm=(\id\pm\sigma_x)/2$.
+
+\begin{prop}[Reducing a coincidence]\label{prop:compression}
+For an isometry $V$ and two commuting output effects $Q_A,Q_B$, write $E_i=V^\dagger Q_i V$. Then
+\[
+ V^\dagger Q_A Q_B V-E_AE_B=V^\dagger Q_A(\id-VV^\dagger)Q_B V .
+\]
+Even commuting $E_A,E_B$ need not make the right-hand side vanish.
+\end{prop}
+\begin{proof}
+Insert $\id=VV^\dagger+(\id-VV^\dagger)$. Take $V\psi=(\psi,\psi)/\sqrt2$ and $Q_i$ the projections onto the two summands. The joint effect is zero and $E_AE_B=\id/4$.
+\end{proof}
+The example builds exclusivity into the output space. On the input space, two binary tests with yes-effects $\id/2$ admit both $G_{10}=G_{01}=\id/2$, $G_{00}=G_{11}=0$, and $G_{ab}=\id/4$ for all pairs. Marginal effects alone leave the joint POVM undetermined.
+
+\blocknote{\textbf{Suggested clarification.} In applying the product prescription of Neumaier~\cite[Sec.~9.1]{N}, specify the space on which the joint effects act and justify any reduction before multiplication. For histories, Sec.~9.2 uses ordered transition operators. Deriving these operators and the physical time assignment is a separate task. Equation~\eqref{eq:drp} is unaffected.}
+
+\lead{The joint observable required for a heralded trial}For an effective instrument, let $\mathcal I_{hab}$ be completely positive operations whose sum is trace preserving, with $h,a,b\in\{0,1\}$ indicating responses in specified windows. For a state $\rho$ and a nonzero herald probability, one needs
+\[
+ p_{11}=\frac{\tr\mathcal I_{111}(\rho)}
+ {\sum_{a,b}\tr\mathcal I_{1ab}(\rho)} .
+\]
+For repeated trials the operations must also describe retained memory or be replaced by a joint process. The prototype supplies neither the herald operation nor conditional state updates. In the reduction proposed in Sec.~4.5 of~\cite{NS}, the physical origin and persistence of localized records must enter through the instrument model. The DRP at the level of single rates contains no stability estimate.
+
+\newpage
+\section{Is the prototype physically interpretable?}\label{sec:open}
+A literal interpretation as a series of undisturbed readings on an unknown pure state already faces a constraint. Suppose an isometry acts for every normalized real input in the two-mode family as
+\[
+ \ket{\psi}\ket{0}\longmapsto R\ket{\psi}\ket{m_\psi}.
+\]
+Preservation of inner products gives $\ip{\psi}{\chi}=\ip{\psi}{\chi}\ip{m_\psi}{m_\chi}$. Nonorthogonal inputs leave identical meter states. Any two inputs in this family are connected by nonorthogonal pairs, so the meter carries no information about the input. This argument assumes a fixed, initially independent pure meter and a pure undisturbed output. Separate preparations, correlations and back-action require their own analysis.
+
+\subsection{Outstanding obligations in the terminology of Neumaier and St\"or}
+{\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}>{\raggedright\arraybackslash}p{.315\linewidth}Y@{}}
+\toprule
+Task~\cite{NS}&Established here or supplied &Question for a physical realization\\
+\midrule
+MCH, Sec.~4.1 &Shared mode and register description &Can a closed model generate preparation, supply, readout and reset, including the relevant environment?\\
+MD and MI1 &Two registers, resolved contacts, conditional exclusivity &Which local field integral rises rapidly enough to produce a mark at a particular contact?\\
+MP &Protected weights persist &Which macroscopic variables remain close to local equilibrium, for how long and under which perturbations?\\
+MI2 &Joint deterministic sequences and lag densities &Which reduction gives the joint process of $H,A,B$ with controlled timing errors and the required rates?\\
+MB &Quadratic effects and count bounds &Does the same physical device obey the DRP on the claimed source class, including mixtures?\\
+MC &Branch weights are available &Which conditional operations on the outgoing system predict a second measurement?\\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Scope of the formal evidence}
+{\small The Lean~4 study~\cite{C} connects the residual preparation to actual stored weights. It resolves signs and threshold comparisons on the ideal orbit in $\mathbb Q(\sqrt7)$, establishes a common finite-horizon approximation for both arms and both contacts, and proves threshold rigidity and the timing alternative. Its constructive return argument avoids assuming uniform distribution. The proofs here use ordinary real analysis. The exact lag limits in Theorem~\ref{thm:lag}, the operator comparison in Proposition~\ref{prop:compression} and the pure-meter argument above are additional paper arguments. A single physical realization remains open.}
+
+\begingroup\small
+\renewcommand{\refname}{References and source status}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{3pt}
+\bibitem{G} T. Guerreiro, B. Sanguinetti, H. Zbinden, N. Gisin and A. Suarez.
+\emph{Single-photon space-like antibunching}. Phys. Lett. A \textbf{376}, 2174--2177 (2012).
+\href{https://doi.org/10.1016/j.physleta.2012.05.019}{DOI}. Data from \href{https://arxiv.org/pdf/1204.1712}{arXiv:1204.1712}.
+\bibitem{NS} A. Neumaier and T. St\"or. \emph{Measurement in a Laplacian Quantum Universe}.
+\href{https://doi.org/10.3390/e28111265}{Entropy \textbf{28}, 1265 (2026)}.
+\bibitem{N} A. Neumaier. \href{https://arnold-neumaier.at/ms/univQP.pdf}{\emph{Universal quantum physics}}.
+Supplementary manuscript, 16 November 2026, Sections 7, 9 and 10.
+\bibitem{C} CNNA, Paper E. Lean~4 research snapshot \texttt{d915ff62}, CL-307--310.
+Internal study, including \texttt{finite\_package}, \texttt{register\_rigidity} and \texttt{ideal\_alternatives}. No public release or independent certification of the entire snapshot is claimed.
+\end{thebibliography}
+\endgroup
+\end{document}
