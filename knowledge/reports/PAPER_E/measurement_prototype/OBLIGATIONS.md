@@ -2,7 +2,17 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
-## Review 5 follow-up
+## Review 7
+
+See the [new proof map](REVIEW7.md) before the historical questions below.
+
+1. **Fixed H12.** The guard is false even with native transport and both receivers in the same evolution. Four blocks suffice. No choice of extra supply after stopping undoes that start. A gain-independent obstruction to every feedback architecture has not been proved.
+2. **H13.** Per-arm holds give total service for finite ideal inputs. The budget of charged cells is proved. Construct an autonomous input buffer, couple its release to the observed cell without prescribing the clock, prove a total balance including control, and recover laboratory delay bounds. The dissipative or ancillary mechanism must explain distinguishability. Pairing preservation of each frozen gate does not supply it.
+3. **MI1.** Identify a material equilibrium observable and derive its coupling and persistence. The contrast bound applies to positive contractions on the earlier cell, even with imperfect darkness. Its use for larger spaces requires the stated common input reduction.
+4. **MI2.** H11 fails the proposed exhaustive event-rate test even with the stated old tapes. Is the measured output current or a resolved event? Justify stationarity, the admitted intensity cone, the event cut and the physical time convention for the same instrument. The stationary joining on paper is for reduced balances. The full record bank grows.
+5. **Joint statistics.** The initial-credit grid comparison is settled for H6. Its physical prior, information about shared preparation, and the full herald process are open. No conclusions about Bell tests, laboratory coincidence windows or collapse follow from it.
+
+## Review 5 follow-up (historical)
 
 The new [review map](REVIEW6.md) binds the claims to the code or to external arguments. All conclusions assume the specified localized response laws and a finite supply through the observation time.
 

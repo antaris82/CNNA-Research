@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -90,6 +90,23 @@ open Lean Elab Command in
     unless found.contains m do throwError "empty or absent module {m}"
   IO.println s!"modules={found.size} declarations={total} theorem_constants={proofs}"
   for (a,c) in ax.toList do IO.println s!"{a}: {c}"
+#print axioms CNNA.PaperEBreach.native_pair_witness
+#print axioms CNNA.PaperEService.deficit_iff
+#print axioms CNNA.PaperEService.transaction
+#print axioms CNNA.PaperEService.progress
+#print axioms CNNA.PaperEService.captured_total
+#print axioms CNNA.PaperEService.local_exact
+#print axioms CNNA.PaperEService.pair_exact
+#print axioms CNNA.PaperEService.next_poll
+#print axioms CNNA.PaperEService.contrast
+#print axioms CNNA.PaperEService.dark_bound
+#print axioms CNNA.PaperEService.reached_contrast
+#print axioms CNNA.PaperEBreach.captured_live
+#print axioms CNNA.PaperEBreach.captured_settings
+#print axioms CNNA.PaperEGrid.comparison
+#print axioms CNNA.PaperEAncillary.drp_test
+#print axioms CNNA.PaperEAncillary.no_ray_homogeneity
+#print axioms CNNA.DotHiddenEffectMixture.actual_hidden_effect_cap
 #print axioms CNNA.DotWindowCounting.actual_empty_window
 #print axioms CNNA.DotRenewBackAction.actual_partial_cross
 #print axioms CNNA.PaperEEmpty.small_return

@@ -1,3 +1,23 @@
+# Author checks of the Review 7 extension
+
+Parent a343c236. Study for independent review. The previous reports cover the parent only. See [REVIEW7.md](../REVIEW7.md) for attribution and limits.
+
+* All 157 parent proof files were preserved byte for byte. Of 44 additions, 11 concern the four-block witness, 11 concern the clock and effect bounds, 10 concern H6 ensembles and 12 concern effects and H11 initial records. Five of the latter were compared bytewise with the supplied Dot archive. No catalogue action was taken.
+* [Compiler](toolchain.log) and [build inventory](build.log). Lean 4.35.0, warnings treated as errors. All 1,176 product and 142 upstream study source pins matched. This author run reused upstream objects and previously built parent modules. It compiled the new files, checked all staged source bytes and used the documented JointStep re-export within staging. No fresh full lake build of the project is claimed. [replay.py](../replay.py) is the independent build route.
+* [Axiom inspection](axioms.log) of every selected declaration gave 9,498 declarations and 2,292 theorem constants in the supplied import order. The only dependencies of these declarations on axioms were propext and Quot.sound. [Kernel replay](kernel.log) covers 201/201. No Mathlib modules or adapters. The older aggregate figures below apply to earlier revisions and the aggregate files at the links now show this run.
+* [Execution](executed.log) includes 21 and 64 reference blocks and two gain controls. The new program proves bounded-search soundness and eventual success. For larger held runs we used the separate [outward interval checker](../numerics/hold_check.py), without benchmarking the Lean interpreter on that workload. The new [numerical controls](../REVIEW7.md#independent-reproduction) are external. The [184 boxes](band_7.log) and [three stopped runs](settled_7.log) were also repeated.
+* The 31-page manuscript compiled twice under pdfLaTeX with no overfull boxes or unresolved references. Sections 8.16 and 10.1–10.3 are the primary review targets. The stationary extension and the seven-row ray certificate are on paper and in Python.
+
+## Review 6 input digests (SHA-256)
+
+~~~text
+eeb5eb67e9b9ffd010b10d54c13a16a96056c516669cd1886300b335da3d337b  2026-12-23_CNNA_Dot_Review6_TomS(1).zip
+394673babc91b7e10b4e9910e8fa0b091c9b46c889d4272a500021061e50dfe5  PAPER_E_REVIEW6.tgz
+528eb6ea1bdbbefb7c54138b01951c75efff7c20f16eda5adc1630d066f20784  PAPER_E_REVIEW6_CLAUDE.md
+~~~
+
+## Historical record
+
 # Author checks of the Review 5 extension
 
 Editor Jan Seeck. OpenAI (Sol 6.x, Astra 6.3, Dot) formalization. Anthropic (Claude Opus 5.5, Fable 5.2) review team. The two reviews supplied for d9039299 do not vet the new revision. Unsealed. No catalogue event or integration.

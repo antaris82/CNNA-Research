@@ -1,16 +1,24 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. Review 5 concerned the [parent d9039299](https://github.com/antaris82/CNNA-Research/commit/d90392990a784492319324e38ebc4263f7e14b29). The new results await independent review.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. [Review 6](REVIEW6.md) concerned the [parent a343c236](https://github.com/antaris82/CNNA-Research/commit/a343c236b33d862afb3809c165884cb8b96c1cc3). The new results await independent review.
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
-## Review 6
+## Review 7
+
+[Start with the proof and test map](REVIEW7.md). The 31-page draft updates §8.16 and §§10.1–10.3. All 157 parent proof modules are unchanged. The new 44 modules bring the study to 201. This is a separate, unsealed review branch.
+
+* [Four captured blocks](breach/PROOF.md) refute automatic control of the unfilled weight for the H12 receiver in both geometries. [Local service](service/PROOF.md) restores the contact-indexed reference using the same tape update with additional holds. The added clock and buffer remain physical assumptions.
+* [H11 with old records](ancillary/PROOF.md) gives zero new full releases at positive weak input. A [short control](numerics/ray_check.py) and a rotation argument test positive homogeneity at fixed gain without overload. These conclusions concern the selected event criterion.
+* [H6 preload ensembles](ensemble/PROOF.md) with identical marginals yield joint limits zero or one eighth. No distribution of initial states is derived.
+
+## Review 6 history
 
 [Start here for the independent checks](REVIEW6.md). Sections 8.10–8.15 and 10.1 give the new results. The short answer to the physical question remains open. Single-cell saturation, projected mass, a macroscopic response and a heralded click are four distinct observables.
 
 * **H11**. For every fixed finite normalized gain $g≥1$, one common positive gap and a finite length work in both settings on the ideal train. Every window of that length after startup contains a block with **all eight fresh projections below one minus that gap**. [Lean theorem](sweep/RobustGap.lean) · [proof map](sweep/PROOF.md) · [algorithm and scope](algorithm/PROOF.md).
 * **H12**. After $k$ received blocks, $κ>1$ and sufficient additional supply ensure at least $k-1$ full positions after a residue-dependent wait. [Native bounds](completion/PROOF.md). For $κ≥2$, stopped counts can exceed the reference on a positive lower density of lengths. [Paper argument](numerics/Settled.md). The ongoing completion process still needs its own analysis.
-* **Response and back-action**. The [dim-source test](sweep/DimResponse.lean) separates mean positive storage from a fixed event cut. The [auxiliary constraint](completion/H12Auxiliary.lean) quantifies the failure of a fixed additive isometric extension for one actual pair. Pages 26–28 compare with Stör's [post 17](https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157188) and the [Entropy paper](https://doi.org/10.3390/e28111265).
+* **Response and back-action**. The [dim-source test](sweep/DimResponse.lean) separates mean positive storage from a fixed event cut. The [auxiliary constraint](completion/H12Auxiliary.lean) quantifies the failure of a fixed additive isometric extension for one actual pair. Sections 10–11 compare with Stör's [post 17](https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157188) and the [Entropy paper](https://doi.org/10.3390/e28111265).
 
 ## Fixed gains and delayed completions
 
@@ -93,6 +101,10 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 (cd "$S" && sha256sum -c SHA256SUMS)
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
+python3 -B "$S/numerics/hold_check.py"
+python3 -B "$S/numerics/ray_check.py"
+python3 -B "$S/ancillary/preloaded_check.py"
+python3 -B "$S/ensemble/grid_check.py"
 python3 "$S/window/check_window.py"
 python3 "$S/readthrough/check_active.py"
 python3 "$S/check_lags.py"
@@ -107,7 +119,7 @@ python3 "$S/numerics/check.py"
 
 The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) distinguishes the 157 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 127 parent proof modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
+The [scope report](evidence/README.md) distinguishes the 201 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 127 parent proof modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -117,4 +129,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read [REVIEW6.md](REVIEW6.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW7.md](REVIEW7.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
