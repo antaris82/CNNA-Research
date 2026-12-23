@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -90,6 +90,25 @@ open Lean Elab Command in
     unless found.contains m do throwError "empty or absent module {m}"
   IO.println s!"modules={found.size} declarations={total} theorem_constants={proofs}"
   for (a,c) in ax.toList do IO.println s!"{a}: {c}"
+#print axioms CNNA.PaperEActivation.bench_tracking
+#print axioms CNNA.DotActiveDetector.captured_backlog
+#print axioms CNNA.DotActiveDetector.no_full_either_setting
+#print axioms CNNA.DotPhaseCaptureAdapter.phaseCapture_receipt_budget
+#print axioms CNNA.PaperETracking.captured_tracking
+#print axioms CNNA.PaperETracking.ideal_settings
+#print axioms CNNA.PaperETracking.refined_gap
+#print axioms CNNA.PaperETracking.retarded_output
+#print axioms CNNA.PaperETracking.arm_rate
+#print axioms CNNA.PaperETracking.weak_settings
+#print axioms CNNA.PaperEBarrier.captured_barrier
+#print axioms CNNA.PaperEBarrier.verified_preload
+#print axioms CNNA.PaperEBarrier.captured_shift
+#print axioms CNNA.PaperERegeneration.bench_finished
+#print axioms CNNA.PaperERegeneration.native_balance
+#print axioms CNNA.PaperERegeneration.same_pattern
+#print axioms CNNA.PaperERegeneration.never_finishes
+#print axioms CNNA.PaperERegeneration.delayed
+#print axioms CNNA.PaperERegeneration.Control.double_completion
 #print axioms CNNA.PaperEActivation.closed_budget
 #print axioms CNNA.PaperEActivation.finite_prototype
 #print axioms CNNA.PaperEActivation.certified_settings

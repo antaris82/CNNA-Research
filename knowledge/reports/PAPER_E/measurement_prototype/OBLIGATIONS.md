@@ -2,7 +2,17 @@
 
 The logical question is which premises survive a change of apparatus. The block index, the index of the internal marker, a storage age, a preparation refinement, an optical delay and a laboratory timestamp have different domains. The result uses one fixed **ordering** of blocks.
 
-## Findings through the active extension of d7bb6180
+## Review 4 follow-up
+
+| Obligation | New result | Remaining test |
+|---|---|---|
+| D0 and D1 | [Tracking](fixed/README.md) includes actual bank data, both delays and finite prefixes. Neither margins nor H6 are needed. | Derive the detector control and explain when a response rate counts completed events. |
+| F1 and D3 | [Fixed gain](numerics/Recurrence.md) forces recurrent empty corrected blocks for H11 on the ideal train. A changing fractional offset is allowed. | Formalize the angular covering and counting step. Determine the actual long-time defect fraction, if it exists. |
+| D2 | [Self-contact](regrowth/PROOF.md) completes every positive seed at $\kappa>1$ given enough fresh pairs. It preserves certified words and total norm. | Derive or constrain feedback from the apparatus. Bound pending cells on the specific rotor, prove a long-time joint law or a corresponding obstruction. |
+| Countercontrols | A general two-arm tape can complete twice at one tick. [General doses](numerics/Recontact.md) can synchronize arbitrarily many cells. The [rotor](numerics/README.md) has a separate three-completion block in a finite run. | General dose constructions need an independent reachability proof before any transfer to the rotor. |
+| Physical interpretation | A persistent projection with unit weight is an exact internal property. | Establish a stable observable with a specified tolerance and amplification, test source and detector perturbations, recovery and joint heralded timings. |
+
+## Earlier results
 
 The attached inventory used theorem signatures for several upstream claims. The revision composes the existing statements in Lean. It also checks counterexamples and exact contact arithmetic. See the [serial control and scope audit](serial/Review.md), the [writer](train/README.md), the [pulse tests](front/FRONT.md) and the [spacetime proof map](space/README.md).
 

@@ -1,8 +1,23 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude's Review 3 concerns the [parent d7bb6180](https://github.com/antaris82/CNNA-Research/commit/d7bb61803fc3b438d7864383bb67e56a498cb678). The active extension awaits external review. It is an unsealed study.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. Review 4 concerned the [parent 2740925a](https://github.com/antaris82/CNNA-Research/commit/2740925a3520dceae1bdddf917c50d8f7d002646). The new extension is unsealed.
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
+
+## Fixed gains and delayed completions
+
+Read Sections 8.9–8.11, pp. 17–19, with the [native scope](fixed/README.md) and the [analytic recurrence argument](numerics/Recurrence.md).
+
+| Question | Result | Main check |
+|---|---|---|
+| Can an undisturbed passive receiver supply gain? | The corrected one-contact adapter has receipt weight bounded by input perturbation energy. Readiness remains unchanged without input. | [Dot controls](adapter/README.md) |
+| What does tracking establish? | For $g=KP\ge1$ and dose increments at most $P$, projected output tracks input to one price per arm. The mean projected increment on the rotating train is $T/2$. | [Tracking](tracking/README.md), [prefix theorem](fixed/ArmRate.lean) |
+| Can that coincide with no full events? | For the ideal train at $0\le g<337/256$ every used cell stays below one. | [Weak gain](fixed/WeakGain.lean), [gap](fixed/GainBridge.lean) |
+| Could a different exclusive word survive H11? | At each fixed finite gain some blocks must be empty, with a uniform gap bound for the ideal corrected sequence. The proof combines native inequalities with a paper argument. | [Barrier](fixed/CaptureBarrier.lean), [offset test](fixed/OffsetWitness.lean), [certificates](numerics/net_bound.py) |
+| What changes under H12? | A positive seed completes in finite time for old-cell gain $\kappa>1$, subject to reserve. Completion time is unbounded across seeds. Two arms can finish together. | [Machine and counterexample](regrowth/PROOF.md) |
+| What happens on the specified rotor? | At $K=1995$ and $P=3033/1024$ the 5,999 tested post-start blocks have 724 non-single blocks under H11 and six under H12 with $\kappa=2$. | [Independent finite checks](numerics/README.md) |
+
+A full event in this table means the first unit output projection of a model element. H12 can complete a superposition of ages. There is no experimental identification, measured dark rate, dead time or herald input. H11's lower-density argument uses the protected roll and does not apply to H12.
 
 ## Read the two experiments separately
 
@@ -70,18 +85,21 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 (cd "$S" && sha256sum -c SHA256SUMS)
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
-python3 "$S/window/check_window.py"\npython3 "$S/readthrough/check_active.py"\npython3 "$S/check_lags.py"
+python3 "$S/window/check_window.py"
+python3 "$S/readthrough/check_active.py"
+python3 "$S/check_lags.py"
 python3 "$S/lorentz/check_lorentz.py" --max-lag 64
 python3 "$S/static/check_static.py"
 python3 "$S/train/check_train.py"
 python3 "$S/front/check_front.py"
 python3 "$S/serial/audit_lags.py"
 python3 "$S/space/check_routes.py"
+python3 "$S/numerics/check.py"
 ~~~
 
-The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,171 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) records the source comparison and staged author build, including the 93 proof modules, 142 upstream builds, two separate Lean executables and kernel checks. This package preserves all 58 parent Lean modules. The proof probe rejects any dependency on an axiom other than propext or Quot.sound. The active release, finite horizon guarantee, gain obstruction and execution tests await independent review.
+The [scope report](evidence/README.md) distinguishes the 127 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 93 original study modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 

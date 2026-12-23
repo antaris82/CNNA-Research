@@ -1,35 +1,44 @@
-# Verification scope
+# Review 4 follow-up and verification boundary
 
-Editor Jan Seeck. Formalization team OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). This extension has author-side checks. External review of the extension is pending. No catalogue event, integration or reviewer signature is implied.
+Editor Jan Seeck. Formalization team OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude authored the four tracking modules and proposed the old-cell extension. The new Lean development and paper argument require independent review. This is an unsealed study. No catalogue event, external scholarly peer review, acceptance or integration is claimed.
 
-## Source boundary
+## Sources and attribution
 
-[Parent d7bb6180](https://github.com/antaris82/CNNA-Research/commit/d7bb61803fc3b438d7864383bb67e56a498cb678) contains the preceding 58 proof modules. They are unchanged. The source files in dot/ are the three received bridge modules by Dot, unchanged. The further proofs bind their outputs to stored current-state readings, add an active element and its controls, and implement executable finite comparisons.
+The [review parent](https://github.com/antaris82/CNNA-Research/commit/2740925a3520dceae1bdddf917c50d8f7d002646) contributed 93 unchanged proof modules. Its three earlier Dot bridges were received as files and first committed by the author of the parent. There is no assumption of a prior separate Dot commit for these files. The [previous review record](https://github.com/antaris82/CNNA-Research/blob/2740925a3520dceae1bdddf917c50d8f7d002646/knowledge/reports/PAPER_E/measurement_prototype/evidence/README.md) describes the preceding round.
 
-| Input reviewed for this revision | SHA-256 |
-|---|---|
-| PAPER_E_REVIEW3_CLAUDE.md | 713bb7fa81748b79e2b4de13dc8eaa646dd6e13f2faf819c58c76813fce09397 |
-| PAPER_E_REVIEW3.tgz | 428d469f35d101a9afd676d9783f6f114844a5579113f054aad5233e3ba51c14 |
-| 2026-12-23_CNNA_Dot_PaperE_Bruecken(1).zip | dbaa3295edd8e01f339afb6cd22edb459f323df51694a4596dac10dc5dca9143 |
-
-Review 3 covered the 25 additions to the parent and eight dependencies. It included kernel replay, selected theorem statements, calculations and source checks. It was not a line-by-line audit of all proofs. The author's prior totals differed by one generated theorem from that reviewer’s totals. This directory reports what the current environment probe counted with the current imports, including generated declarations.
+| New files | Authorship and scope | Countercheck |
+|---|---|---|
+| 4 Tracking modules | Claude, original bytes. D0 assumes a bounded nondecreasing dose history. | [144 declarations, 26 theorem constants](ClaudeAudit.log), [kernel](ClaudeKernel.log) |
+| 6 Dot gain modules | Dot, original bytes. General bound, unit-gain specialization, actual terminal energy and absence of full records. | [262 declarations, 60 theorem constants](DotAudit.log), [kernel](DotKernel.log) |
+| 7 adapter modules and the CL-287 dependency | Dot. [File rename and imported candidate](../adapter/README.md). | [605 declarations including TwinMirror](AdapterAudit.log), [kernel](AdapterKernel.log) |
+| 8 fixed-gain modules | OpenAI. D1, both gain ranges, mean increments, constructive barrier and conditional offset test. | [Proof map](../fixed/README.md) |
+| 8 self-contact modules | OpenAI formalization of the D2 proposal with latency, finite bench, conservation and counterexample. | [Proof map](../regrowth/PROOF.md) |
 
 ## What was rerun
 
-- All 1,313 upstream sources were compared with the parent Git tree. The 1,171 project files and 142 study or candidate files are pinned in [products.tsv](products.tsv) and [studies.tsv](studies.tsv). Six candidate modules come from CL-291, including CellLinear.
-- A product object cache and targeted builds supplied the production imports. All 142 upstream study entries were compiled in an isolated staging directory with warnings as errors. After byte comparison only the duplicate JointStep was replaced there by the one-line import of Phase3_0261.CL288JointStep. The [upstream log](upstream-order.log) lists successful modules in the final dependency ordering.
-- The [93 proof modules](build.log) include 35 additions. The staged build was extended as proofs were added. Final source bytes were checked against the staged inputs. The supplied [replay](../replay.py) uses a fresh temporary directory by default. [All 93 modules](kernel.log) were replayed in the final run. [Twenty selected dependencies](selected-kernel.log) also passed. No cold build of all production modules or repository-wide kernel replay is claimed.
-- [Axiom inspection](axioms.log) scanned 4,624 declarations, 1,243 of them theorem constants. Only propext and Quot.sound occurred. No mathematical file imports Mathlib or uses placeholders, native_decide or Classical. The two command-line drivers and the environment probe are separate from that proof graph.
-- [Actual Lean output](contacts.csv) was byte-compared with the sample. The [execution log](executed.log) covers two runs, six bits per row, integer checks of both amplitudes and the normalized gain tests. See [check_window.log](check_window.log) and [check_active.log](check_active.log) for independent reduced-coordinate calculations. Other numerical logs document preceding stages and were retained unchanged.
+- Lean 4.35.0. All [1,176 project](products.tsv) and [142 study or candidate](studies.tsv) source checksums were verified locally and their Git blobs matched to the review parent. The additional CL-287 dependency is included in the 127-module count. Its SHA-256 matches the adapter pin.
+- Matching production objects were reused with targeted builds for missing imports. A full catalogue build was outside this review. All 142 upstream entries were staged and built, including a one-line import adapter after checking that both JointStep source files are identical.
+- [127 proof modules](build.log) compiled with warnings as errors in the study staging directory. Final source bytes were checked against this staging directory before running the probe, kernel and drivers. The [clean replay script](../replay.py) recompiles into a fresh directory. It includes every new folder and checks the dependency inventories. This author run reused the staged objects after checking their source bytes.
+- [Axiom inspection](axioms.log) covered 6,312 declarations including 1,732 theorem constants in the combined import order. Only `propext` and `Quot.sound` occurred. The [module replay](kernel.log) covers all 127. The [additional replay](selected-kernel.log) covers 141 upstream studies excluding the empty adapter and 13 production imports. No Mathlib module or scalar bridge supplies a premise.
+- [Lean executions](executed.log) check all six comparison bits in 21- and 64-block runs and the two normalized gain tests. The two drivers are outside the 127 proof modules. [The interval check](recheck.log) re-evaluates the old-cell and fresh-cell maps at two precision schedules. The two scripts for short chords and simultaneous completions also ran. Other unchanged historical check logs are inherited from the parent.
+- [Manuscript](../CNNA_Two_Channel_Measurement_Prototype.pdf) built twice with pdfLaTeX, 23 pages. Sections 8.9–8.11 separate kernel results from the angular proof, finite calculations and H12. The reference experiment and detector-response citations are carried over from the previous draft.
 
-## Review 3 follow-up
+## What the proof check cannot establish
 
-| Point | Where to verify |
-|---|---|
-| P1 | Sections 8.4 and 8.6 distinguish the reference writer from the ballistic run. The two-sided calibration replaces the dispersive calibration for the new result. CoupledRange.blind_left checks the discarded point input. |
-| P2 | Section 8.4 confines necessity of the projection criterion to H8. Group delay and vacuum travel are different. |
-| P3 | Section 10 uses the bounds on all density operators and cites the authors’ Theorem 1. |
-| P4 | The abstract asserts only conditional agreement of interval signs under H8 and H9. |
-| P5 | Section 11.2 records the scope of review. Section 9.1 on printed page 30 of [Universal quantum physics](https://arnold-neumaier.at/ms/univQP.pdf) contains both the commuting product formula and the Grangier comparison. |
+The native relation `Marking` requires witnesses identifying full and subunit projections. A universally decidable real equality predicate has not been introduced. The changing-offset inequality in `captured_shift` is proved for those witnesses. The angular finite cover, extraction of an endpoint in each window and the final bound on empty blocks are ordinary mathematical arguments. The threshold law, prepared rotation, fresh reserves and use of the stored projection in feedback are apparatus choices. No theorem converts a full unit projection into a material click.
 
-The input report and transferred archive are identified by their hashes for provenance. A new review should start from the tracked code and build artifacts.
+## Review inputs
+
+The following hashes identify the received files. The source files and compact new verification logs suffice for replay.
+
+~~~text
+4620e1898ce09eb258b3befad022c3cb0a8e2936bdba55f3b17d20a7ef8cc8e3  2026-12-23_CNNA_Dot_Detektoradapter(1).zip
+ebd65a5187fd15f1799748e9aeb08a52f6449b8e2cf0c45e73bf9eb79d8ff759  2026-12-23_CNNA_Dot_Review4_FixedGain(1).zip
+522bbf2d8f67b610d1eaacb8f9ec09077f5fe55ffbd8a6a4ab3d6f49cf8f2187  PAPER_E_REVIEW4.tgz
+2fc0e19c9025f5eebc4d22b7feed9263c84c98b0eaab7c292eca96e9cd9326b9  PAPER_E_REVIEW4_CLAUDE.md
+c9c7823f1867c4e9fbf12c363ae3be9665b4668f60b5d881b895978c2b417f73  PAPER_E_TRACKING_DRAFT_CLAUDE.tgz
+~~~
+
+## The two declaration counts in Review 4
+
+The [order probe](count_order.py) uses the [same 93 modules](parent-order.txt) with two different import orders. With their oleans on LEAN_PATH, run `python3 evidence/count_order.py` from the package directory. The [measured counts](count_order.log) reproduce both reports, regardless of which order was used by the earlier reviewer. Under alphabetical imports Lean attributes the generated equations `CNNA.PaperFNativeBinary.threeQuarterQ.eq_1` and `CNNA.PaperFNativeSampling.czero.eq_1` to TwoScales and FixedLimit, outside the selected set. In the parent order their owners are WindowBinary and CoupledInlet. The difference is 4,624 versus 4,622 declarations, 1,243 versus 1,241 theorem constants. Both equations are present in both environments. These counts are not counts of distinct mathematical findings.
