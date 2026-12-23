@@ -47,9 +47,9 @@ def checked(group):
     return result
 
 products, parents = checked("products"), checked("studies")
-modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary")
+modules = {p.stem:p for folder in ("formal","coding","carry","angle","lorentz","static","space","front","train","serial","dot","window","readthrough","trigger","execproof","tracking","adapter","fixed","regrowth","recurrence","sweep","algorithm","completion","breach","service","ensemble","ancillary","dot8support","dot8","many8","pad8")
            for p in sorted((here / folder).glob("*.lean"))}
-if set(modules).intersection(parents) or not {"BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
+if set(modules).intersection(parents) or not {"PadRun","PadBlocks","DotDelayedChoice","PortController","ChannelWindows","DotServiceWindow","BreachPair","BreachLive","ServiceEffect","ServiceProgram","GridComparison","PreloadedRay","DimResponse","RobustGap","H11Uniform","H12Remainder","H12Auxiliary","WeakGain","OffsetWitness","RegrowthCollision","DotTrainGain","TrackingBench","GainBridge","ArmRate","PhaseCaptureAdapter","LagLimits","LagFrame","CosSeparation","ScreenMeter","StaticPreload","OpticalMeter","UniformSign","Ranging","FrontAttenuation","TrainLag","SerialLocal","SerialExtension","Retention","BenchProtocol","NoExactTrace","WindowWitness","ThresholdControl","BinaryGates","CoupledRange","CoupledInlet"} <= modules.keys():
     raise SystemExit("Unexpected study layout")
 if parents["JointStep"].read_bytes() != products["Phase3_0261.CL288JointStep"].read_bytes():
     raise SystemExit("Resolve JointStep collision explicitly before continuing.")
@@ -193,6 +193,17 @@ open Lean Elab Command in
 #print axioms CNNA.PaperESpace.uncorrected
 #print axioms CNNA.PaperESerial.local_word
 #print axioms CNNA.PaperESerial.recorded
+#print axioms CNNA.PaperEPadding.one_run
+#print axioms CNNA.PaperEPadding.finite_blocks
+#print axioms CNNA.PaperEPadding.actual
+#print axioms CNNA.DotServiceBudget.pair_capacity_obstruction
+#print axioms CNNA.DotServiceWindow.window_balance
+#print axioms CNNA.PaperEPortController.impossible_omega
+#print axioms CNNA.DotDelayedChoice.closed_formula
+#print axioms CNNA.DotDelayedChoice.one_path_no_fringe
+#print axioms CNNA.PaperEChannels.rotating_exclusive
+#print axioms CNNA.PaperEChannels.balanced_failure
+#print axioms CNNA.PaperEChannels.error_count
 """
 
 with tempfile.TemporaryDirectory(prefix="paper-e-") as work:

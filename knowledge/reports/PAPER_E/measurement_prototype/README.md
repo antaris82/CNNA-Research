@@ -1,10 +1,18 @@
 # Paper E · From mode weights to detector records
 
-**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. [Review 6](REVIEW6.md) concerned the [parent a343c236](https://github.com/antaris82/CNNA-Research/commit/a343c236b33d862afb3809c165884cb8b96c1cc3). The new results await independent review.
+**Discussion draft for independent review.** Editor Jan Seeck. Formalization by OpenAI (Sol 6.x, Astra 6.3, Dot). Review team Anthropic (Claude Opus 5.5, Fable 5.2). Claude contributed the tracking lemmas and the self-contact proposal. [Review 7](REVIEW7.md) concerns [c856900a](https://github.com/antaris82/CNNA-Research/commit/c856900ad84498fb1ef6b435f0dbd17160a8aa39). This new revision is unsealed and awaits independent review.
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
-## Review 7
+## Review 8
+
+[Start with the claim and test map](REVIEW8.md). The 37-page draft uses mode amplitudes, output weights, detector states and time intervals. Technical implementation details are in [proof notes](PROOF_NOTES.md). All 201 parent proof modules are unchanged. The new study contains 232 modules, including ten additional frozen dependencies.
+
+* **One run.** [PadRun.one_run](pad8/PadRun.lean) connects a finite, pre-spaced input to the ballistic transport, both active H12 detectors and a common supply. [Proof map](pad8/PROOF.md). See §§8.17–8.19 for service cost, the two distinct clocks, a finite error tolerance and the [analytical estimates](numerics/Spacing.md).
+* **Testable limits.** [Passive and controlled operations](dot8/PROOF.md) and [several outputs](many8/PROOF.md) address the questions in [Stör's post 18](https://www.astronews.com/community/threads/a-qft-based-quantum-universe-without-many-worlds.12619/post-157189). §§10.4–10.5 separate optical predictions, prescribed counting rules and groups of physical events.
+* **Run the checks.** From this directory use python3 -B check_review8.py for all new numerical comparisons. This verifies the manifest and import pins. The separate Lean instructions below build and replay the proof modules.
+
+## Review 7 history
 
 [Start with the proof and test map](REVIEW7.md). The 31-page draft updates §8.16 and §§10.1–10.3. All 157 parent proof modules are unchanged. The new 44 modules bring the study to 201. This is a separate, unsealed review branch.
 
@@ -102,6 +110,7 @@ S=knowledge/reports/PAPER_E/measurement_prototype
 lake build $(cat "$S/evidence/roots.txt")
 lake env python3 "$S/replay.py" --logs "$(mktemp -d)"
 python3 -B "$S/numerics/hold_check.py"
+python3 -B "$S/check_review8.py"
 python3 -B "$S/numerics/ray_check.py"
 python3 -B "$S/ancillary/preloaded_check.py"
 python3 -B "$S/ensemble/grid_check.py"
@@ -117,9 +126,9 @@ python3 "$S/space/check_routes.py"
 python3 "$S/numerics/check.py"
 ~~~
 
-The two TSV inventories give the module name, SHA-256 and repository path of every discovered upstream source. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
+The two evidence inventories give module names, SHA-256 and repository paths for external build inputs. [Mirror provenance](dot8support/PROVENANCE.md) covers the additional vendored sources. They bind 1,176 product files and 142 additional files (136 upstream studies and six CL-291 sources). The existing study copy of `JointStep` is byte-identical to `Phase3_0261.CL288JointStep`. After checking equality the script uses a single-line temporary adapter, `import Phase3_0261.CL288JointStep`. No tracked upstream file is rewritten. Any source mismatch stops the replay.
 
-The [scope report](evidence/README.md) distinguishes the 201 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 127 parent proof modules are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
+The [scope report](evidence/README.md) distinguishes the 232 proof modules, the 142 upstream entries, the two Lean executables and the integer interval calculations. All 201 proof modules of the preceding revision are unchanged. The replay rejects proof dependencies on axioms other than propext and Quot.sound. New proofs and the additional analytical argument await independent review.
 
 [Two optical paths](evidence/check_routes.log) · [Wavefronts](evidence/check_front.log) · [Calibrated source](evidence/check_train.log) · [Independent lag arithmetic](evidence/audit_lags.log)
 
@@ -129,4 +138,4 @@ To rebuild the stand-alone manuscript, run pdfLaTeX twice on the source. It need
 
 ## Review request
 
-Read [REVIEW7.md](REVIEW7.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.
+Read [REVIEW8.md](REVIEW8.md) and the [audit guide](trigger/README.md) first. Independently test whether a comparator, a chosen release time, a global arbitration rule or an unaccounted supply enters the step. Check the different delays, the one-tick latency in the separate collision experiment and the scope of the no-fixed-gain theorem. Report the commit and SHA256SUMS. No catalogue action is requested by this document.

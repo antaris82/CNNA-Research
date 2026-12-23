@@ -1,3 +1,33 @@
+# Review 8 · Author verification
+
+Review parent c856900ad84498fb1ef6b435f0dbd17160a8aa39. All 201 parent proof modules are unchanged. This branch is an unsealed study. No new acceptance, reservation, catalogue event or integration is recorded.
+
+| Test | Result |
+|---|---|
+| [Toolchain](toolchain.log) and [build](build.log) | Lean 4.35.0. All 232 selected modules compiled from source in a fresh temporary directory with warnings as errors. |
+| Source inventories | 1,176 project pins and 142 upstream study pins verified. The final replay used previously compiled upstream objects via the reuse option. No fresh project-wide lake build. The prior upstream order file is retained as a staging reference. |
+| [Axioms](axioms.log) | 10,901 declarations including 2,622 theorem constants for this import order. The only axiom dependencies were propext and Quot.sound. Generated theorem ownership can change with import order. |
+| [Kernel replay](kernel.log) | 232/232 via leanchecker. Each module name was required in its output. |
+| [Executed Lean controls](executed.log) | 21 and 64 blocks reproduced, six bits per row. The two 21-block normalized gain tests returned false at 202 and true at 203. |
+| [Silent intervals](padding_check_8.log) | Original two dark rows and 0 through 8 extra ticks per early and late contact. 6,000 blocks at 96 and 192 binary places. Startup excluded from block errors. |
+| [Cumulative error](finite_margin_8.log) | The first table uses only a coarse growth bound. The last three lines sharpen it for gain two by evaluating the lower trajectory. |
+| [Local clocks](clock_check_8.log) | Separate first unit output and first permitted advance, including nonzero counter offsets. |
+| [Seven rows](ray_independent_8.log) | 128 rational subintervals, derivative enclosure and exact last weight. This recomputes the DRP control independently of ray_check.py. |
+| [Counter controls](check_8.log) | Rational state and setting checks, exact subdivisions and three-channel balances. |
+| Manuscript | Two pdfLaTeX passes. 37 pages with no unresolved references or overfull boxes. |
+
+The five Dot Lean sources were compared bytewise with the supplied zip. The corresponding CL-287 and mirror pins are checked separately, including the disambiguation of Orientation. See [provenance](../dot8support/PROVENANCE.md). The machine proof inventory includes the ten additional frozen support files. No Mathlib adapter was used. The [analytical time estimates](../numerics/Spacing.md) use a published external separation bound for the logarithmic order only.
+
+## Incoming evidence, SHA-256
+
+~~~text
+28dd839fda964e52886d950e0717167012527fe45e2372c072055f8f9130ea0c  2026-12-23_CNNA_TomS18_H13(1).zip
+4c713d86d6e37ff3a0b607564e9d9992473a8d60939304bfc974cbe40d78c161  PAPER_E_REVIEW7_CLAUDE.md
+9e23ef79f84b02ab4d079b5f7b431329d0f6bb4089e7430044ffa5b69729c3d1  PAPER_E_REVIEW7.tgz
+~~~
+
+The following records describe earlier revisions. The aggregate log filenames above now refer to Review 8.
+
 # Author checks of the Review 7 extension
 
 Parent a343c236. Study for independent review. The previous reports cover the parent only. See [REVIEW7.md](../REVIEW7.md) for attribution and limits.

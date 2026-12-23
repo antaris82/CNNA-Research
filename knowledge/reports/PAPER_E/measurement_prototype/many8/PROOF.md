@@ -1,0 +1,21 @@
+# H6 with variable settings and more than two channels
+
+All Lean claims below concern the existing threshold-one H6 routine `countStep` and its iterate `run` in `CL288NativeBinaryPhaseCounter`. The inputs are doses in the existing exact representation and rational preloads. We assume \(0\le r_i(0)<1\), \(0\le w_i(k)\le1\). Each channel compares its own sum with one, including equality, then subtracts the emitted mark. This excludes the serial variant with asymmetric tie handling. There is no physical time or source model in this extension.
+
+## Exact finite results in Lean
+
+* `ChannelLedger.joint_ledger`, `one_iff`. Write \(R_k=\sum_i r_i(k)\) and \(M_k=\sum_i m_i(k)\). For any finite channel count, \(M_k+R_{k+1}=R_k+\sum_i w_i(k)\). At unit total dose, one mark is equivalent to unchanged total residue. Only its fractional part is invariant in general. The initial sum need not be integral.
+* `ChannelLedger.no_dose`, `ChannelChoice.bright`, `no_ties`, `first_open`. Doses zero and one leave the residue unchanged and emit zero and one respectively. Complementary initial residues and complementary doses suffice for one mark under arbitrary changes of setting **provided** the first comparator never sees exactly one. Starting empty, a first strictly split input produces zero marks. This also applies after any initial sequence of completely routed blocks, by the zero and unit identities.
+* `ChannelLimits.balanced_failure`. For any two current residues \(r,t\in[0,1)\), choose \(a=(1-r+t)/2\) and \(b=(1+r-t)/2\). These positive inputs sum to one and give both comparators the same input \((1+r+t)/2\). Both fire or both stay silent. The quantifiers are “for each state some setting”, assuming these doses are available. This does not refute exclusivity for a restricted menu.
+* `ChannelIdentity.split_count`, `split_mark`, `rotating_exclusive`. Replace arm A of preload \(p\) by \(n\ge1\) channels with doses \(w_A(k)/n\) and preloads \((p+j)/n\), \(0\le j<n\). Writing \(X=p+\sum_{k<K}w_A(k)\), their cumulative count is \(\sum_j\lfloor(X+j)/n\rfloor=\lfloor X\rfloor\) by the existing grid identity. Taking successive differences proves equality of total marks at every block. In particular, splitting A of the actual rotating H6 pair with original preloads \(1/4,3/4\) gives one mark at **every** block for every channel count \(n+1\). The equal subdivision and correlated initialization are prescribed. No interaction between counters is needed after preparation. This proves an exception to a general multichannel impossibility claim, not a physical implementation.
+* `ChannelErrors.error_bits`, `binary_id`, `ChannelWindows.error_count`. For three channels of unit total dose let \(E_N\) count blocks with other than one mark, \(P_N\) count unordered simultaneous pairs with multiplicity, \(D_N\) count blocks with exactly two marks and \(T_N\) count triples. The eight binary cases give \(P_N=D_N+3T_N\) on summing the pointwise identity. The finite run theorem gives
+  \[
+  E_N+R_0=P_N+D_N+R_N.
+  \]
+  Thus a positive limiting lower density of pairs forces a positive limiting lower density of errors, since \(0\le R_k<3\). The limit inference is elementary analysis outside Lean.
+
+## Scope of a density statement (analysis only)
+
+Consider constant positive real shares \(a+b+c=1\) with \(1,a,b\) linearly independent over the rationals. For every preload, the first two residues are uniformly distributed on the two-torus. Indeed each nonconstant Fourier mode averages to zero by the finite geometric series. The same holds for the other two pairs by substitution of \(c=1-a-b\). Each pair fires on a rectangle of area equal to the product of its shares. Thus \(P_N/N\to S=ab+bc+ca\), and the limiting lower error density is at least \(S>0\). If the initial sum is integral, a triple would require all three residues to end at zero, possible at most once by irrationality. Then \(E_N/N\to2S<2/3\). Mere topological density of a variable trajectory gives no such frequencies. The independence assumption cannot hold for three constant shares all in \(\mathbb Q(\sqrt7)\). This comparison does not certify any of the review's numerical runs.
+
+Module names above identify source files. All declarations use the namespace `CNNA.PaperEChannels`. Import `ChannelWindows` to obtain the complete chain.
