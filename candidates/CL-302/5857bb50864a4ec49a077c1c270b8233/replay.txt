@@ -1,0 +1,11 @@
+On canonical main b681acde9f9dfa1b1e15ae98769fd8bd50165213, with Lean/Lake 4.35.0, verify the claim base c4ac11f9cf1fa2795b57ed585e3785f5da9b32af, claim 5857bb50864a4ec49a077c1c270b8233 and exact independent CL-300/CL-301 acceptance events.
+Verify every sealed-support.tsv and transitive-pins-*.tsv SHA-256 at both claim base and replay revision; compare each original source and mathematical copy via provenance.tsv. Verify both complete support manifests as well.
+Run lake build with the +module names of stock-modules.txt.
+Make a fresh work directory W with src (this candidate's src) and support (copy all .lean files from the two exact sealed candidate src directories identified by sealed-support.tsv), and empty olean; no edits, no production installation. From project root:
+export LEAN_PATH="$W/olean:$PWD/.lake/build/lib/lean"
+While reading build-order.txt (relative to W), for each f, m=basename "$f" .lean:
+lean -j1 -DwarningAsError=true -R "$W/$(dirname "$f")" -o "$W/olean/$m.olean" "$W/$f"
+leanchecker --verbose "$m"
+Each exit must equal zero. These include 17 support and 10 new candidate modules.
+Copy external AxiomAudit.lean.txt and DependencyAudit.lean.txt to .lean files outside production; run lean -DwarningAsError=true against each with the same LEAN_PATH. Compare 331 constants of the 10 candidate modules with axioms.log. The complete native repo dependency source list is bound by the 1123 transitive pins; support is pinned separately. Audit scripts are tools, not production modules.
+Run python3 controls.py and python3 original-crosscheck.py. The original script contains exact checks and separate floating analytical comparisons, not Lean evidence.
