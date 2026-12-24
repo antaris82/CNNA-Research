@@ -1,0 +1,30 @@
+Exact claim base 1c12bd5f7488721cf9da6fe9038314a56b7829dd; replay main a2705a854624b7a8b7abf3a169d31248427a7937, tree f4ba5f2563f9a9c00c52fcf944a7858f34bdd05b. Lean 4.35.0.
+Use clean checkout ROOT at replay main, sealed candidate directory C, empty work directory T. Check support.tsv hashes and transitive-pins-*.tsv; every production path must match claim base and replay. Verify all manifest hashes and their complete file lists in accepted-support.json and pending-support.json. CL-309's sealed paths do not exist at claim base; the source study and exact original theorem sections are pinned there. CL-309 is still candidate_ready at the replay, not accepted.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "exact temporary adapter") 
+      cmp "$ROOT/$f" "$ROOT/PHASE_III/Phase3_0261/CL288JointStep.lean" || exit 1
+      printf '%s\n' 'import Phase3_0261.CL288JointStep' > "$T/flat/$m.lean";;
+    "candidate source"|"adapted candidate source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean || exit 1
+python3 -B "$C/controls.py"
+The temporary audit code is not part of any proof module's import graph. The mathematical files contain no external arithmetic fixture.

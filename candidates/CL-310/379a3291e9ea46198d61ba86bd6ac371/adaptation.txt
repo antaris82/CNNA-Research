@@ -1,0 +1,116 @@
+--- original/GainLaw.lean
++++ candidate/GainLaw.lean
+@@ -1,4 +1,5 @@
+ import ContactMerge
++import PortScale
+ 
+ open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
+ open CNNA.PaperFNativeBinary CNNA.PaperFNativeBinary.SeedInvariant CNNA.PaperETemporal
+@@ -32,32 +33,6 @@
+ theorem cast_quad (k : TreeN) : num (quadN k) = quadR (num k) := by
+   rw [quadN,TreeR.natR_add,TreeR.natR_add,quadR]
+ 
+-def portScale (r : F) (q : C) : C := (r*q.1,r*q.2)
+-
+-private theorem turn_scale (r : F) (q : C) (k : TreeN) :
+-    turn (portScale r q) k = portScale r (turn q k) := by
+-  dsimp only [turn,portScale,r173RotationMul]
+-  rw [left_distrib r,left_distrib r,mul_neg,mul_left_comm (z k).1 r,
+-    mul_left_comm (z k).2 r,mul_left_comm (z k).2 r,mul_left_comm (z k).1 r]
+-
+-private theorem sample_scale (r : F) (q : C) (i : Bool) :
+-    sample i (portScale r q) = r*sample i q := by
+-  cases i <;> rfl
+-
+-theorem deposit_scale (r : F) (q : C) (i : Bool) (k : TreeN) :
+-    deposit i (turn (portScale r q) k) = r*r*deposit i (turn q k) := by
+-  rw [turn_scale,deposit,deposit,sample_scale,mul_mul_mul_comm r,mul_left_comm H]
+-
+-theorem acc_scale (r : F) (q : C) (i : Bool) (k : TreeN) :
+-    acc i (portScale r q) k = r*r*acc i q k := by
+-  induction k with
+-  | nil => exact (mul_zero _).symm
+-  | cons h n ih =>
+-    cases h
+-    change acc i (portScale r q) n + deposit i (turn (portScale r q) n) =
+-      r*r*(acc i q n + deposit i (turn q n))
+-    rw [ih,deposit_scale,left_distrib]
+-
+ theorem crossing_scale (r : F) (q : C) (i e : Bool) (k : TreeN) :
+     crossing (portScale r q) i e k = r*r*crossing q i e k := by
+   cases e
+@@ -69,10 +44,6 @@
+     cash p (portScale r q) i e k = r*r*cash p q i e k := by
+   rw [cash_eq,cash_eq,crossing_scale,mul_left_comm _ (r*r)]
+ 
+-theorem capacity_scale (r : F) (q : C) : capacity (portScale r q) = r*r*capacity q := by
+-  dsimp only [capacity,portScale,r173RotationNorm]
+-  rw [mul_mul_mul_comm r,mul_mul_mul_comm r q.2,← left_distrib,mul_left_comm H]
+-
+ private theorem double_eq (q : C) : doubled q = portScale (𝟙+𝟙) q := by
+   rw [doubled,portScale,right_distrib,right_distrib (𝟙:F) 𝟙 q.2,one_mul,one_mul]
+ 
+--- original/LocalApparatus.lean
++++ candidate/LocalApparatus.lean
+@@ -1,4 +1,4 @@
+-import Rigidity
++import RegisterRigidity
+ import Thinning
+ import Settlement
+ import RestartTest
+@@ -28,55 +28,6 @@
+ local notation "G" => ffDRPRecordGain apparatus u
+ local notation "decode" => SingleArm.calibrate
+ 
+-def rowSum (p : N) (q : C) (i : Bool) (t : TreeN → TreeN) : TreeN → F
+-  | [] => 𝟘
+-  | _::n => rowSum p q i t n + SingleArm.row p q i n (t n)
+-
+-theorem accumulated (p : N) (q : C) (i : Bool) (t : TreeN → TreeN) (n : TreeN) :
+-    rowSum p q i t n = acc i q n := by
+-  induction n with
+-  | nil => rfl
+-  | cons d n ih =>
+-    rw [rowSum,ih,SingleArm.row_eq]
+-    rfl
+-
+-def NamedPrice (p : N) (q : C) (i : Bool) (t : TreeN → TreeN) (T : F) (A : TreeN → TreeN) :=
+-  ∀ n, Cell T (rowSum p q i t n) (A n)
+-
+-private theorem unpack {p : N} {i : Bool} {t A : TreeN → TreeN} {r T : F}
+-    (hr : 𝟘 < r*r) (hp : 𝟘<T) (h : NamedPrice p (portScale r ideal) i t T A) :
+-    ∃ a : F, 𝟘 < a ∧ r*r*a = T ∧ Priced i a A := by
+-  obtain ⟨v,hv⟩ := TreeR.exists_inv_of_apart (Or.inr hr : RApart (r*r) 𝟘)
+-  have he : r*r*(v*T) = T := by rw [← mul_assoc,hv,one_mul]
+-  have hpos : 𝟘<v*T := c109_pos_of_mul_pos hr (by rw [mul_comm,he]; exact hp)
+-  refine ⟨_,hpos,he,fun n => ?_⟩
+-  have hc := h n
+-  rw [accumulated,acc_scale] at hc
+-  have hh (k : TreeN) : v*(num k*T) = num k*(v*T) := mul_left_comm _ _ _
+-  have g : 𝟘<v := c109_pos_of_mul_pos hr (by rw [mul_comm,hv]; exact TreeR.zero_lt_one)
+-  have hl := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt g) hc.1
+-  have hu := TreeR.mul_lt_mul_of_pos_left g hc.2
+-  rw [hh,← mul_assoc v (r*r),mul_comm v (r*r),hv,one_mul] at hl hu
+-  exact ⟨hl,hu⟩
+-
+-theorem register_rigidity {p : N} {A B ta tb : TreeN → TreeN} {r X Y : F}
+-    (hr : 𝟘 < r*r) (hx : 𝟘<X) (hy : 𝟘<Y)
+-    (h : NamedPrice p (portScale r ideal) false ta X A)
+-    (g : NamedPrice p (portScale r ideal) true tb Y B) (k l : TreeN) :
+-    (∃ n, Tail A B n) ↔
+-      X = decode (SingleArm.window p (portScale r ideal) false ta k) ∧
+-      Y = decode (SingleArm.window p (portScale r ideal) true tb l) := by
+-  obtain ⟨a,ha,he,hm⟩ := unpack hr hx h
+-  obtain ⟨b,hb,hf,hn⟩ := unpack hr hy g
+-  rw [threshold_rigidity ha hb hm hn,SingleArm.calibrated,SingleArm.calibrated,
+-    capacity_scale,ideal_unit,← he,← hf]
+-  constructor
+-  · rintro ⟨rfl,rfl⟩
+-    exact ⟨rfl,rfl⟩
+-  · intro hh
+-    exact ⟨TreeR.mul_left_cancel_of_apart (Or.inr hr) hh.1,
+-      TreeR.mul_left_cancel_of_apart (Or.inr hr) hh.2⟩
+-
+ theorem local_contact_laws (p : N) (i e : Bool) (k m t : TreeN) (h : TreeN → TreeN) :
+     let T := (G+G)*decode (SingleArm.window p ideal i h t)
+     let W := cash p ideal i e k
