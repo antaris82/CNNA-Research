@@ -1,0 +1,29 @@
+Exact claim base d5b2e992d4946f9b0baecff1501731f4ebf7bf69; replay main 494ae891f244bc6155f1268cdc232dec418e3c95, tree bcdf2286e163e211bb60c56e094b680a9b17b601; Lean 4.35.0.
+Use clean checkout ROOT at replay main, candidate C, empty T. Verify support.tsv SHA256/path rows and support manifests. CL-295,311,312,313 accepted; CL-314 candidate_ready only. All 11 stock candidate roots are identical to the earlier unsealed study at acdaca40 and both bases; OutletStability is new by Dot. Prior sealed candidate support files with exact original study pinned; CL-314 sealed support added after claim base and original study at claim/replay is unchanged. JointStep adapter targets exact integrated original. Verify all transitive-pins-*.tsv at claim and replay.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "candidate source"|"new Dot source"|"exact import adapter") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean || exit 1
+cd "$ROOT"
+python3 "$C/pin_production.py" "$C"
+python3 -B "$C/controls.py"
+Temporary audits are not proof-module imports. The native proof modules contain no Python fixtures or classical extension.
