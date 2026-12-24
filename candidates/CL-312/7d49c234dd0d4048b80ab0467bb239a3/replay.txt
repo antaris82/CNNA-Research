@@ -1,0 +1,27 @@
+Exact claim base 7c474840fe9d2ff598238cf5e42f15c4c9fd5694; replay main 4e0a755b7b398f8948241bf0d45bdb923b6b0dcc, tree 6c65b3c3a92c3e5ca9b1ae5cffcf05f4297eed2c. Lean 4.35.0.
+Use clean checkout ROOT at replay main, sealed candidate directory C, empty work directory T. Check support.tsv hashes and transitive-pins-*.tsv; every production path must match claim base and replay. Verify exact CL-311 manifest on replay (candidate_ready, not yet independently accepted), all manifest hashes and the exact original unsealed study sources at both base and replay. Three CL-311 Flat modules are dependency support, not duplicated new candidate files. Five study files are byte-identical to acdaca406e29d364f2032593118a9eb1d71076fd and claim/replay; PhaseReturnRead is the new native endpoint. Do not load other study groups.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "candidate source"|"new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean || exit 1
+python3 -B "$C/controls.py"
+The temporary audits are not part of any proof module's import graph. The mathematical files contain no external arithmetic fixture.

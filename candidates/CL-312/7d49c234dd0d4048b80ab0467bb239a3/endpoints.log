@@ -1,0 +1,624 @@
+CNNA.TailCoherence.inlet_step (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b j : TreeN) :
+  CNNA.ClosedReturn.round p c b (LocalStar.Rootless.ffLateralIn p c.g.second j) =
+    LocalStar.Rootless.ewBridgeOutletStep p c.g.second c.k b (LocalStar.Rootless.ffLateralIn p c.g.second j)
+'CNNA.TailCoherence.inlet_step' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.inlet_walk (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n j : TreeN) :
+  UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n (LocalStar.Rootless.ffLateralIn p c.g.second (n + j)) =
+    LocalStar.Rootless.ffLateralIn p c.g.second j
+'CNNA.TailCoherence.inlet_walk' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.load_arrives (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) :
+  UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c 𝟘 n) =
+    LocalStar.Rootless.ffLateralIn p c.g.second TreeN.zero
+'CNNA.TailCoherence.load_arrives' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.signal_arrives (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t : TreeR QStar) :
+  UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ
+      (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n)) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralOut p c.g.second TreeN.zero)
+'CNNA.TailCoherence.signal_arrives' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.actual_split (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t : TreeR QStar) :
+  UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c t n) =
+    LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.ffLateralIn p c.g.second TreeN.zero)
+      (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralOut p c.g.second TreeN.zero))
+'CNNA.TailCoherence.actual_split' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.boundary_blind (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t k : TreeR QStar) (w : List LocalStar.Rootless.OmegaHaarAnchorIndex)
+  (hw :
+    ∀ (i : LocalStar.Rootless.OmegaHaarAnchorIndex),
+      ListOps.InL i w →
+        LocalStar.Rootless.p3accBoundaryAlphabet
+          (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.inlet) i)
+  (x : LocalStar.Rootless.R181ResponseExpr)
+  (hx :
+    LocalStar.Rootless.r185RegionExpr
+      (LocalStar.Rootless.r185ConeRegion
+        (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.inlet))
+      x) :
+  have l := UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c 𝟘 n);
+  have v :=
+    UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ
+      (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n));
+  have obs := LocalStar.Rootless.r181AlgebraClass p (LocalStar.Rootless.p3dmPullWord w x);
+  LocalStar.Rootless.cnna113CoherentRead p l v k obs = LocalStar.Rootless.cnna113MixtureRead p l v k obs
+'CNNA.TailCoherence.boundary_blind' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.regional_blind (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t k : TreeR QStar) (x : LocalStar.Rootless.R181ResponseAlgebra p)
+  (hx :
+    LocalStar.Rootless.r185RegionAlgebra p
+      (fun i =>
+        LocalStar.Rootless.r185ConeRegion
+            (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.inlet) i ∨
+          LocalStar.Rootless.r185ConeRegion
+            (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.out) i)
+      x) :
+  have l := UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c 𝟘 n);
+  have v :=
+    UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ
+      (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n));
+  LocalStar.Rootless.cnna113CoherentRead p l v k x = LocalStar.Rootless.cnna113MixtureRead p l v k x
+'CNNA.TailCoherence.regional_blind' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.pulse_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t : TreeR QStar) :
+  CNNA.ClosedReturn.fresh p c
+      (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ.succ.succ
+        (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n))) =
+    -(LocalStar.Rootless.cl104A b * (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t))
+'CNNA.TailCoherence.pulse_read' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.recovered_cross_term (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : CNNA.PaperFO6Concurrent.Ports) (b n : TreeN) (t : TreeR QStar) :
+  have m := n.succ.succ;
+  have e :=
+    LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b *
+      (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t);
+  CNNA.ClosedReturn.outputEnergy p c b (CNNA.TailLedger.hidden p c t n) m =
+    CNNA.ClosedReturn.outputEnergy p c b (CNNA.TailLedger.hidden p c 𝟘 n) m +
+        CNNA.ClosedReturn.outputEnergy p c b
+          (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n)) m +
+      -(e + e)
+'CNNA.TailCoherence.recovered_cross_term' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.recovery (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) :
+  have t := -(LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b);
+  have m := n.succ.succ;
+  CNNA.ClosedReturn.outputEnergy p c b (CNNA.TailLedger.hidden p c 𝟘 n) m +
+      CNNA.ClosedReturn.outputEnergy p c b
+        (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n)) m <
+    CNNA.ClosedReturn.outputEnergy p c b (CNNA.TailLedger.hidden p c t n) m
+'CNNA.TailCoherence.recovery' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.next_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  CNNA.ClosedReturn.outputEnergy p c b (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ z) TreeN.zero.succ =
+    CNNA.ClosedReturn.outputEnergy p c b z n.succ.succ
+'CNNA.TailCoherence.next_pair' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.no_regional_representation (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : CNNA.PaperFO6Concurrent.Ports) (b n : TreeN) :
+  have t := -(LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b);
+  have l := UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c 𝟘 n);
+  have v :=
+    UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ
+      (LocalStar.Rootless.omegaHaarCompletion_scale p t (LocalStar.Rootless.ffLateralIn p c.g.second n));
+  have read := fun z => CNNA.ClosedReturn.outputEnergy p c b z TreeN.zero.succ;
+  ¬∃ x,
+      LocalStar.Rootless.r185RegionAlgebra p
+          (fun i =>
+            LocalStar.Rootless.r185ConeRegion
+                (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.inlet) i ∨
+              LocalStar.Rootless.r185ConeRegion
+                (LocalStar.Rootless.ffBufferRead c.g.second.node c.g.second.arity c.g.second.out) i)
+          x ∧
+        LocalStar.Rootless.r185VectorState p l x = read l ∧
+          LocalStar.Rootless.r185VectorState p v x = read v ∧
+            LocalStar.Rootless.r185VectorState p (LocalStar.Rootless.omegaHaarCompletion_add p l v) x =
+              read (LocalStar.Rootless.omegaHaarCompletion_add p l v)
+'CNNA.TailCoherence.no_regional_representation' depends on axioms: [propext, Quot.sound]
+CNNA.TailCoherence.same_level (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (t r : TreeR QStar) (hr : 𝟘 ≤ r) (m : TreeN) (hm : TreeN.zero.PathLT m) :
+  have z := UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ (CNNA.TailLedger.hidden p c t n);
+  LocalStar.Rootless.ffO6MirroredEnergy p c.g.second r m z = LocalStar.Rootless.omegaHaarCompletion_scale p r z
+'CNNA.TailCoherence.same_level' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.level_nonneg (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  𝟘 ≤ LocalStar.Rootless.ClockCharge.levelSum p g k x
+'LocalStar.Rootless.ClockCharge.level_nonneg' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.occupation_cell (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.occupation p g j x =
+    LocalStar.Rootless.omegaHaarCompletion_pair p x
+      (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCell p g j) x)
+'LocalStar.Rootless.ClockCharge.occupation_cell' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.clock_zero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.PaperG.Dynamics.clockCut p g TreeN.zero = LocalStar.Rootless.r181AlgebraZero p
+'LocalStar.Rootless.ClockCharge.clock_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.clock_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) :
+  LocalStar.Rootless.PaperG.Dynamics.clockCut p g k.succ =
+    LocalStar.Rootless.r181AlgebraAdd p (LocalStar.Rootless.PaperG.Dynamics.clockCut p g k)
+      (LocalStar.Rootless.r181AlgebraScale p (LocalStar.Rootless.ffO6LadderCount k)
+        (LocalStar.Rootless.PaperG.Dynamics.clockCell p g k))
+'LocalStar.Rootless.ClockCharge.clock_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.level_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.levelSum p g k.succ x =
+    LocalStar.Rootless.ClockCharge.levelSum p g k x +
+      LocalStar.Rootless.ffO6LadderCount k * LocalStar.Rootless.ClockCharge.occupation p g k x
+'LocalStar.Rootless.ClockCharge.level_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.fixed_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) (t : LocalStar.Rootless.R181ResponseExpr)
+  (ht :
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r181ResponseEval p t x)
+          (LocalStar.Rootless.r181ResponseEval p t y) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p x y)
+  (j : TreeN) (hj : (LocalStar.Rootless.PaperG.Dynamics.clockBound t).PathLE j)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.occupation p g j (LocalStar.Rootless.r181ResponseEval p t x) =
+    LocalStar.Rootless.ClockCharge.occupation p g j x
+'LocalStar.Rootless.ClockCharge.fixed_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.fixed_orbit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) (t : LocalStar.Rootless.R181ResponseExpr)
+  (ht :
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r181ResponseEval p t x)
+          (LocalStar.Rootless.r181ResponseEval p t y) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p x y)
+  (j : TreeN) (hj : (LocalStar.Rootless.PaperG.Dynamics.clockBound t).PathLE j) (n : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.occupation p g j (UnaryPath.iterate (LocalStar.Rootless.r181ResponseEval p t) n x) =
+    LocalStar.Rootless.ClockCharge.occupation p g j x
+'LocalStar.Rootless.ClockCharge.fixed_orbit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.fixed_window (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) (t : LocalStar.Rootless.R181ResponseExpr)
+  (ht :
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r181ResponseEval p t x)
+          (LocalStar.Rootless.r181ResponseEval p t y) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p x y)
+  (k : TreeN) (hk : (LocalStar.Rootless.PaperG.Dynamics.clockBound t).PathLE k) (m n : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  have y := UnaryPath.iterate (LocalStar.Rootless.r181ResponseEval p t) n x;
+  LocalStar.Rootless.ClockCharge.levelSum p g (k + m) y + LocalStar.Rootless.ClockCharge.levelSum p g k x =
+    LocalStar.Rootless.ClockCharge.levelSum p g (k + m) x + LocalStar.Rootless.ClockCharge.levelSum p g k y
+'LocalStar.Rootless.ClockCharge.fixed_window' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.step_actual (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a b : LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ClockCharge.stepExpr a b) =
+    LocalStar.Rootless.omegaHaarCompletion_responseStep p a b
+'LocalStar.Rootless.ClockCharge.step_actual' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.actual_window (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) (a b : LocalStar.Rootless.OmegaHaarAnchorIndex)
+  (k : TreeN)
+  (hk : (LocalStar.Rootless.PaperG.Dynamics.clockBound (LocalStar.Rootless.ClockCharge.stepExpr a b)).PathLE k)
+  (m n : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  have y := LocalStar.Rootless.omegaHaarCompletion_responseIterate p a b n x;
+  LocalStar.Rootless.ClockCharge.levelSum p g (k + m) y + LocalStar.Rootless.ClockCharge.levelSum p g k x =
+    LocalStar.Rootless.ClockCharge.levelSum p g (k + m) x + LocalStar.Rootless.ClockCharge.levelSum p g k y
+'LocalStar.Rootless.ClockCharge.actual_window' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.release_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (j : TreeN) :
+  LocalStar.Rootless.ClockCharge.release p g x j.succ =
+    LocalStar.Rootless.ClockCharge.release p g x j + LocalStar.Rootless.ClockCharge.occupation p g j x
+'LocalStar.Rootless.ClockCharge.release_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.reverse_read (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g j)
+      (LocalStar.Rootless.ffLateralLimit p g true x) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g j.succ) x
+'LocalStar.Rootless.ClockCharge.reverse_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.reverse_orbit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j n : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g j)
+      (UnaryPath.iterate (LocalStar.Rootless.ffLateralLimit p g true) n x) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g (n + j)) x
+'LocalStar.Rootless.ClockCharge.reverse_orbit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.reverse_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.reserve p g x =
+    LocalStar.Rootless.ClockCharge.reserve p g (LocalStar.Rootless.ffLateralLimit p g true x) +
+      LocalStar.Rootless.ClockCharge.occupation p g TreeN.zero x
+'LocalStar.Rootless.ClockCharge.reverse_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.exact_release (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  LocalStar.Rootless.ClockCharge.reserve p g x =
+    LocalStar.Rootless.ClockCharge.reserve p g (UnaryPath.iterate (LocalStar.Rootless.ffLateralLimit p g true) n x) +
+      LocalStar.Rootless.ClockCharge.release p g x n
+'LocalStar.Rootless.ClockCharge.exact_release' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.release_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  LocalStar.Rootless.ClockCharge.release p g x n ≤ LocalStar.Rootless.ClockCharge.reserve p g x ∧
+    LocalStar.Rootless.ClockCharge.reserve p g x ≤ LocalStar.Rootless.omegaHaarCompletion_energy p x
+'LocalStar.Rootless.ClockCharge.release_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.same_reserve (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffComplexCut g) x =
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffComplexCut g) y)
+  (n : TreeN) : LocalStar.Rootless.ClockCharge.release p g x n = LocalStar.Rootless.ClockCharge.release p g y n
+'LocalStar.Rootless.ClockCharge.same_reserve' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.no_exterior_switch (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r u : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hu :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffComplexCut g) u =
+      LocalStar.Rootless.omegaHaarCompletion_zero p)
+  (n : TreeN) :
+  LocalStar.Rootless.ClockCharge.release p g (LocalStar.Rootless.omegaHaarCompletion_add p r u) n =
+    LocalStar.Rootless.ClockCharge.release p g r n
+'LocalStar.Rootless.ClockCharge.no_exterior_switch' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.level_return (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.levelSum p g k (LocalStar.Rootless.ffLateralLimit p g true x) +
+      LocalStar.Rootless.ClockCharge.release p g (LocalStar.Rootless.ffLateralLimit p g true x) k =
+    LocalStar.Rootless.ClockCharge.levelSum p g k x +
+      LocalStar.Rootless.ffO6LadderCount k * LocalStar.Rootless.ClockCharge.occupation p g k x
+'LocalStar.Rootless.ClockCharge.level_return' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.late_dark (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j n : TreeN) (hn : n.PathLE j) :
+  LocalStar.Rootless.ClockCharge.release p g (LocalStar.Rootless.ffLateralOut p g j) n = 𝟘
+'LocalStar.Rootless.ClockCharge.late_dark' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.delayed_unit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) (u : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hu :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffComplexCut g) u =
+      LocalStar.Rootless.omegaHaarCompletion_zero p) :
+  have x := LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.ffLateralOut p g j) u;
+  LocalStar.Rootless.ClockCharge.reserve p g x = 𝟙 ∧
+    (∀ (n : TreeN), n.PathLE j → LocalStar.Rootless.ClockCharge.release p g x n = 𝟘) ∧
+      LocalStar.Rootless.ClockCharge.release p g x j.succ = 𝟙 ∧
+        LocalStar.Rootless.ClockCharge.reserve p g
+            (UnaryPath.iterate (LocalStar.Rootless.ffLateralLimit p g true) j.succ x) =
+          𝟘
+'LocalStar.Rootless.ClockCharge.delayed_unit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.remote_change (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) :
+  LocalStar.Rootless.ClockCharge.occupation p g j (LocalStar.Rootless.ffLateralOut p g j) = 𝟙 ∧
+    LocalStar.Rootless.ClockCharge.occupation p g j
+        (LocalStar.Rootless.ffLateralLimit p g true (LocalStar.Rootless.ffLateralOut p g j)) =
+      𝟘
+'LocalStar.Rootless.ClockCharge.remote_change' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.release_nonneg (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  𝟘 ≤ LocalStar.Rootless.ClockCharge.release p g x n
+'LocalStar.Rootless.ClockCharge.release_nonneg' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.deep_modes (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m d : TreeN) :
+  have a := LocalStar.Rootless.ffTailArm g.node g.arity g.out m;
+  LocalStar.Rootless.ClockCharge.release p g x (m + d) =
+    LocalStar.Rootless.ClockCharge.release p g x m +
+      LocalStar.Rootless.ClockCharge.release p g
+        (UnaryPath.iterate (LocalStar.Rootless.ffLateralLimit p g true) m
+          (LocalStar.Rootless.omegaHaarCompletion_reminimize p a x))
+        d
+'LocalStar.Rootless.ClockCharge.deep_modes' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.reverse_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (UnaryPath.iterate (LocalStar.Rootless.ffLateralLimit p g true) m x) =
+    LocalStar.Rootless.omegaHaarCompletion_energy p x
+'LocalStar.Rootless.ClockCharge.reverse_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.deep_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m d : TreeN) :
+  have a := LocalStar.Rootless.ffTailArm g.node g.arity g.out m;
+  LocalStar.Rootless.ClockCharge.release p g x m ≤ LocalStar.Rootless.ClockCharge.release p g x (m + d) ∧
+    LocalStar.Rootless.ClockCharge.release p g x (m + d) ≤
+      LocalStar.Rootless.ClockCharge.release p g x m +
+        LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_reminimize p a x)
+'LocalStar.Rootless.ClockCharge.deep_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.uniform_tail (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (k : TreeN) :
+  ∃ b,
+    ∀ (h : LocalStar.Rootless.FFLateralSite) (m d : TreeN),
+      b.PathLE m →
+        LocalStar.Rootless.ClockCharge.release p h x m ≤ LocalStar.Rootless.ClockCharge.release p h x (m + d) ∧
+          LocalStar.Rootless.ClockCharge.release p h x (m + d) ≤
+            LocalStar.Rootless.ClockCharge.release p h x m + TreeR.ofQ (TOField.eps k)
+'LocalStar.Rootless.ClockCharge.uniform_tail' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.moving_witness (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) :
+  have x := LocalStar.Rootless.ffLateralOut p g j;
+  LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 ∧
+    LocalStar.Rootless.ClockCharge.release p g x j = 𝟘 ∧ LocalStar.Rootless.ClockCharge.release p g x j.succ = 𝟙
+'LocalStar.Rootless.ClockCharge.moving_witness' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.delay_cost (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m d : TreeN) :
+  LocalStar.Rootless.ClockCharge.levelSum p g m x +
+      LocalStar.Rootless.ffO6LadderCount m *
+        (LocalStar.Rootless.ClockCharge.release p g x (m + d) + -LocalStar.Rootless.ClockCharge.release p g x m) ≤
+    LocalStar.Rootless.ClockCharge.levelSum p g (m + d) x
+'LocalStar.Rootless.ClockCharge.delay_cost' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockCharge.delayed_cost_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) :
+  LocalStar.Rootless.ClockCharge.levelSum p g j (LocalStar.Rootless.ffLateralOut p g j) = 𝟘 ∧
+    LocalStar.Rootless.ClockCharge.levelSum p g j.succ (LocalStar.Rootless.ffLateralOut p g j) =
+      LocalStar.Rootless.ffO6LadderCount j
+'LocalStar.Rootless.ClockCharge.delayed_cost_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.frame_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (f : LocalStar.Rootless.R175Frame p) (x : LocalStar.Quat.H4 LocalStar.Rootless.R175Scalar) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.p3ea_writeH p f x) = LocalStar.Quat.normH x
+'LocalStar.Rootless.ClockGeometry.frame_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.zorn_on_arm (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x y : LocalStar.Quat.H4 LocalStar.Rootless.R175Scalar) :
+  have w := LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p g);
+  LocalStar.Zorn.normG (LocalStar.Zorn.p3epEmbed x) = LocalStar.Rootless.omegaHaarCompletion_energy p (w x) ∧
+    LocalStar.Zorn.normG (LocalStar.Zorn.p3epDouble x y) =
+      LocalStar.Rootless.omegaHaarCompletion_energy p (w x) + -LocalStar.Rootless.omegaHaarCompletion_energy p (w y)
+'LocalStar.Rootless.ClockGeometry.zorn_on_arm' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.frame_first (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (f : LocalStar.Rootless.R175Frame p) : LocalStar.Rootless.p3ea_writeH p f LocalStar.Rootless.p3ea_oneH = f.a
+'LocalStar.Rootless.ClockGeometry.frame_first' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.frame_second (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (f : LocalStar.Rootless.R175Frame p) : LocalStar.Rootless.p3ea_writeH p f { a := 𝟘, x1 := 𝟙, x2 := 𝟘, x3 := 𝟘 } = f.b
+'LocalStar.Rootless.ClockGeometry.frame_second' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.split_cancellation (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  have w := LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p g) LocalStar.Rootless.p3ea_oneH;
+  LocalStar.Rootless.omegaHaarCompletion_energy p w = 𝟙 ∧
+    LocalStar.Zorn.normG (LocalStar.Zorn.p3epDouble LocalStar.Rootless.p3ea_oneH LocalStar.Rootless.p3ea_oneH) = 𝟘
+'LocalStar.Rootless.ClockGeometry.split_cancellation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.first_two (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (hk : TreeN.one.PathLT k) :
+  LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p g k)
+        (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p g k)
+        (LocalStar.Rootless.ffLateralOut p g TreeN.one) =
+      LocalStar.Rootless.ffLateralOut p g TreeN.one
+'LocalStar.Rootless.ClockGeometry.first_two' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.rotation_breaks_level_symmetry (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (hk : TreeN.one.PathLT k) :
+  ¬LocalStar.Rootless.PaperH.spinCommutes (LocalStar.Rootless.hArmFrame p g)
+        (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p g k)) ∧
+    ¬LocalStar.Rootless.HLieCommutes p (LocalStar.Rootless.hArmFrame p g)
+        (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p g k))
+        (LocalStar.Rootless.r177SignBiv LocalStar.Rootless.r177LorentzSigns LocalStar.Rootless.r175E12)
+'LocalStar.Rootless.ClockGeometry.rotation_breaks_level_symmetry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.turn_skew (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.OmegaHaarSkewOperator p (LocalStar.Rootless.ClockGeometry.turn p g)
+'LocalStar.Rootless.ClockGeometry.turn_skew' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.turn_binary (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) :
+  LocalStar.Rootless.ClockGeometry.turn p g = LocalStar.Rootless.ResponseDynamics.armTurn p g hg
+'LocalStar.Rootless.ClockGeometry.turn_binary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.turn_from_cut (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (hk : TreeN.one.PathLT k) :
+  LocalStar.Rootless.r181AlgebraRep p
+      (LocalStar.Rootless.PaperG.Dynamics.clockBracket p g k (LocalStar.Rootless.hArmBoost p g)) =
+    LocalStar.Rootless.ClockGeometry.turn p g
+'LocalStar.Rootless.ClockGeometry.turn_from_cut' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.turn_first (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.ClockGeometry.turn p g (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+    LocalStar.Rootless.ffLateralOut p g TreeN.one
+'LocalStar.Rootless.ClockGeometry.turn_first' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.turn_contact (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.ClockGeometry.turn p g) 𝟙
+    (LocalStar.Rootless.ffLateralOut p g TreeN.zero) (LocalStar.Rootless.ffLateralOut p g TreeN.one)
+'LocalStar.Rootless.ClockGeometry.turn_contact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.arm_exchange (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (hk : TreeN.one.PathLT k) :
+  have x := LocalStar.Rootless.ffLateralOut p g TreeN.zero;
+  have y := LocalStar.Rootless.ffLateralOut p g TreeN.one;
+  LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.ClockGeometry.turn p g) 𝟙 x y ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p y = LocalStar.Rootless.omegaHaarCompletion_energy p x ∧
+      LocalStar.Rootless.ClockGeometry.graphEnergy p g y = LocalStar.Rootless.ClockGeometry.graphEnergy p g x ∧
+        LocalStar.Rootless.ResponseDynamics.signedSquare p (LocalStar.Rootless.hArmFrame p g) x = 𝟙 ∧
+          LocalStar.Rootless.ResponseDynamics.signedSquare p (LocalStar.Rootless.hArmFrame p g) y = -𝟙 ∧
+            LocalStar.Rootless.ClockCharge.levelSum p g k x = 𝟘 ∧ LocalStar.Rootless.ClockCharge.levelSum p g k y = 𝟙
+'LocalStar.Rootless.ClockGeometry.arm_exchange' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.graph_first (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p g (LocalStar.Rootless.ffLateralOut p g TreeN.zero) = 𝟙
+'LocalStar.Rootless.ClockGeometry.graph_first' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.graph_deep (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) (hj : TreeN.one.PathLT j) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p g (LocalStar.Rootless.ffLateralOut p g j) = 𝟘
+'LocalStar.Rootless.ClockGeometry.graph_deep' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.outlet_charge (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : TreeN) :
+  LocalStar.Rootless.ClockCharge.reserve p g (LocalStar.Rootless.ffLateralOut p g j) = 𝟙
+'LocalStar.Rootless.ClockGeometry.outlet_charge' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.inlet_charge (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  LocalStar.Rootless.ClockCharge.reserve p g (LocalStar.Rootless.ffLateralIn p g TreeN.zero) = 𝟘
+'LocalStar.Rootless.ClockGeometry.inlet_charge' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.invariant_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (k : TreeN) (hk : TreeN.one.PathLT k) (a b c : TreeR QStar) :
+  (∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.ClockGeometry.account p g k a b c (LocalStar.Rootless.ffLateralLimit p g true x) =
+        LocalStar.Rootless.ClockGeometry.account p g k a b c x) ↔
+    a = 𝟘 ∧ b = 𝟘 ∧ c = 𝟘
+'LocalStar.Rootless.ClockGeometry.invariant_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.graph_two_ticks (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p g x = LocalStar.Rootless.ClockCharge.release p g x TreeN.one.succ
+'LocalStar.Rootless.ClockGeometry.graph_two_ticks' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.graph_as_debit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.reserve p g x =
+    LocalStar.Rootless.ClockCharge.reserve p g
+        (LocalStar.Rootless.ffLateralLimit p g true (LocalStar.Rootless.ffLateralLimit p g true x)) +
+      LocalStar.Rootless.ClockGeometry.graphEnergy p g x
+'LocalStar.Rootless.ClockGeometry.graph_as_debit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.second_tick (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockCharge.levelSum p g TreeN.one.succ x =
+    LocalStar.Rootless.ClockCharge.occupation p g TreeN.one x
+'LocalStar.Rootless.ClockGeometry.second_tick' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.pair_from_ledger (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p g x =
+    LocalStar.Rootless.ClockCharge.occupation p g TreeN.zero x +
+      LocalStar.Rootless.ClockCharge.levelSum p g TreeN.one.succ x
+'LocalStar.Rootless.ClockGeometry.pair_from_ledger' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.clock_interval (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (b : LocalStar.Rootless.ResponseCone.Boost) :
+  LocalStar.Rootless.ResponseCone.interval (LocalStar.Rootless.ResponseCone.boost b (𝟘, 𝟘))
+      (LocalStar.Rootless.ResponseCone.boost b (LocalStar.Rootless.ClockGeometry.twoReads p g x)) =
+    LocalStar.Rootless.ClockGeometry.signedRate p g x * LocalStar.Rootless.ClockGeometry.signedRate p g x
+'LocalStar.Rootless.ClockGeometry.clock_interval' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.midpoint_release (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t : TreeR QStar) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h : LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.ClockGeometry.turn p g) t x y) (n : TreeN) :
+  LocalStar.Rootless.ClockCharge.release p g y n.succ.succ = LocalStar.Rootless.ClockCharge.release p g x n.succ.succ
+'LocalStar.Rootless.ClockGeometry.midpoint_release' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ClockGeometry.timing_only (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) :
+  have x := LocalStar.Rootless.ffLateralOut p g TreeN.zero;
+  have y := LocalStar.Rootless.ffLateralOut p g TreeN.one;
+  LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.ClockGeometry.turn p g) 𝟙 x y ∧
+    LocalStar.Rootless.ClockCharge.release p g x TreeN.one = 𝟙 ∧
+      LocalStar.Rootless.ClockCharge.release p g y TreeN.one = 𝟘 ∧
+        ∀ (n : TreeN),
+          LocalStar.Rootless.ClockCharge.release p g y n.succ.succ =
+            LocalStar.Rootless.ClockCharge.release p g x n.succ.succ
+'LocalStar.Rootless.ClockGeometry.timing_only' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.chamber_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (j : TreeN) :
+  LocalStar.Rootless.ClockCharge.occupation p (CNNA.ClockInlet.inlet c.g.second) j x =
+    CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) j.succ x) *
+      CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) j.succ x)
+'CNNA.ClockInlet.chamber_read' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.supply (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  CNNA.TailLedger.incoming p c b x n.succ =
+    CNNA.ClosedReturn.slot p c x * CNNA.ClosedReturn.slot p c x +
+      LocalStar.Rootless.ClockCharge.release p (CNNA.ClockInlet.inlet c.g.second) x n
+'CNNA.ClockInlet.supply' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.exact_chamber (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  CNNA.ClosedReturn.activeEnergy p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ x) +
+      CNNA.ClosedReturn.emitted p c b x n.succ =
+    CNNA.ClosedReturn.activeEnergy p c x +
+      (CNNA.ClosedReturn.slot p c x * CNNA.ClosedReturn.slot p c x +
+        LocalStar.Rootless.ClockCharge.release p (CNNA.ClockInlet.inlet c.g.second) x n)
+'CNNA.ClockInlet.exact_chamber' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.delayed_cost (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m d : TreeN) :
+  LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m x +
+      LocalStar.Rootless.ffO6LadderCount m *
+        (CNNA.TailLedger.incoming p c b x (m + d).succ + -CNNA.TailLedger.incoming p c b x m.succ) ≤
+    LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) (m + d) x
+'CNNA.ClockInlet.delayed_cost' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.live_tail (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (k : TreeN) :
+  ∃ r,
+    ∀ (c' : CNNA.PaperFO6Concurrent.Ports) (b' m d : TreeN),
+      r.PathLE m →
+        have f := CNNA.TailLedger.incoming p c' b' x;
+        f m.succ ≤ f (m + d).succ ∧ f (m + d).succ ≤ f m.succ + TreeR.ofQ (TOField.eps k)
+'CNNA.ClockInlet.live_tail' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.two_payments (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) x =
+    CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) TreeN.zero.succ x) *
+        CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) TreeN.zero.succ x) +
+      CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) TreeN.one.succ x) *
+        CNNA.ClosedReturn.slot p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) TreeN.one.succ x)
+'CNNA.ClockInlet.two_payments' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.installed_balance (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  CNNA.ClosedReturn.activeEnergy p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) TreeN.one.succ.succ x) +
+      CNNA.ClosedReturn.emitted p c b x TreeN.one.succ.succ =
+    CNNA.ClosedReturn.activeEnergy p c x +
+      (CNNA.ClosedReturn.slot p c x * CNNA.ClosedReturn.slot p c x +
+        LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) x)
+'CNNA.ClockInlet.installed_balance' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.dark_spectrum (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx : ∀ (n : TreeN), CNNA.ClosedReturn.fresh p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) n.succ x) = 𝟘) :
+  LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) x = 𝟘 ∧
+    (∀ (k : TreeN), LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) k x = 𝟘) ∧
+      ∀ (n : TreeN), LocalStar.Rootless.ClockCharge.release p (CNNA.ClockInlet.inlet c.g.second) x n = 𝟘
+'CNNA.ClockInlet.dark_spectrum' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.slot_fixed (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) :
+  LocalStar.Rootless.ClockGeometry.turn p (CNNA.ClockInlet.inlet c.g.second)
+      (LocalStar.Rootless.ffLateralOut p c.g.second TreeN.zero) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'CNNA.ClockInlet.slot_fixed' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.rotation_supply (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (t : TreeR QStar)
+  (ht :
+    LocalStar.Rootless.ResponseDynamics.midpoint p
+      (LocalStar.Rootless.ClockGeometry.turn p (CNNA.ClockInlet.inlet c.g.second)) t x y)
+  (n : TreeN) : CNNA.TailLedger.incoming p c b y n.succ.succ.succ = CNNA.TailLedger.incoming p c b x n.succ.succ.succ
+'CNNA.ClockInlet.rotation_supply' depends on axioms: [propext, Quot.sound]
+CNNA.ClockInlet.timing_at_inlet (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) :
+  have x := LocalStar.Rootless.ffLateralIn p c.g.second TreeN.zero;
+  have y := LocalStar.Rootless.ffLateralIn p c.g.second TreeN.one;
+  LocalStar.Rootless.ResponseDynamics.midpoint p
+      (LocalStar.Rootless.ClockGeometry.turn p (CNNA.ClockInlet.inlet c.g.second)) 𝟙 x y ∧
+    CNNA.TailLedger.incoming p c b x TreeN.one.succ = 𝟙 ∧
+      CNNA.TailLedger.incoming p c b y TreeN.one.succ = 𝟘 ∧
+        ∀ (n : TreeN),
+          CNNA.TailLedger.incoming p c b y n.succ.succ.succ = CNNA.TailLedger.incoming p c b x n.succ.succ.succ
+'CNNA.ClockInlet.timing_at_inlet' depends on axioms: [propext, Quot.sound]
+CNNA.SignedBranches.advance (z : TreeZ) :
+  CNNA.SignedBranches.encode (CNNA.SignedBranches.away z) = (CNNA.SignedBranches.encode z).succ.succ
+'CNNA.SignedBranches.advance' does not depend on any axioms
+CNNA.SignedBranches.encode_decode (n : TreeN) : CNNA.SignedBranches.encode (CNNA.SignedBranches.decode n) = n
+'CNNA.SignedBranches.encode_decode' does not depend on any axioms
+CNNA.SignedBranches.decode_even (n : TreeN) :
+  CNNA.SignedBranches.decode (CNNA.SignedBranches.even n) = CNNA.SignedBranches.nonnegative n
+'CNNA.SignedBranches.decode_even' does not depend on any axioms
+CNNA.SignedBranches.decode_odd (n : TreeN) :
+  CNNA.SignedBranches.decode (CNNA.SignedBranches.even n).succ = CNNA.SignedBranches.negative n
+'CNNA.SignedBranches.decode_odd' does not depend on any axioms
+CNNA.SignedBranches.decode_encode (z : TreeZ) : CNNA.SignedBranches.decode (CNNA.SignedBranches.encode z) = z
+'CNNA.SignedBranches.decode_encode' does not depend on any axioms
+CNNA.SignedBranches.parent_child (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (z : TreeZ) :
+  LocalStar.Rootless.omegaParent axis (CNNA.SignedBranches.child axis v z) = v
+'CNNA.SignedBranches.parent_child' depends on axioms: [propext]
+CNNA.SignedBranches.label_child (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (z : TreeZ) :
+  CNNA.SignedBranches.label axis (CNNA.SignedBranches.child axis v z) = z
+'CNNA.SignedBranches.label_child' depends on axioms: [propext]
+CNNA.SignedBranches.child_parent (axis : TreeN) (w : LocalStar.Rootless.OmegaNode axis) :
+  CNNA.SignedBranches.child axis (LocalStar.Rootless.omegaParent axis w) (CNNA.SignedBranches.label axis w) = w
+'CNNA.SignedBranches.child_parent' depends on axioms: [propext]
+CNNA.SignedBranches.child_injective (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) {z u : TreeZ}
+  (h : CNNA.SignedBranches.child axis v z = CNNA.SignedBranches.child axis v u) : z = u
+'CNNA.SignedBranches.child_injective' depends on axioms: [propext]
+CNNA.SignedBranches.all_children (axis : TreeN) (v w : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.omegaParent axis w = v ↔
+    ∃ z, CNNA.SignedBranches.child axis v z = w ∧ ∀ (u : TreeZ), CNNA.SignedBranches.child axis v u = w → u = z
+'CNNA.SignedBranches.all_children' depends on axioms: [propext]
+CNNA.SignedBranches.height_child (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (z : TreeZ) :
+  LocalStar.Rootless.omegaHeight axis (CNNA.SignedBranches.child axis v z) =
+    LocalStar.Rootless.omegaHeight axis v + TreeZ.oneZ
+'CNNA.SignedBranches.height_child' does not depend on any axioms
+CNNA.SignedBranches.all_heights (axis : TreeN) (d : TreeZ) : ∃ v, LocalStar.Rootless.omegaHeight axis v = d
+'CNNA.SignedBranches.all_heights' does not depend on any axioms
+CNNA.PhaseReturnRead.read_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (g l t : TreeR QStar) :
+  CNNA.PhaseReturnRead.reading p c b n g l t =
+    g * (LocalStar.Rootless.cl104A b * (𝟙 + -(LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t))) *
+        (LocalStar.Rootless.cl104A b * (𝟙 + -(LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t))) +
+      l
+'CNNA.PhaseReturnRead.read_exact' depends on axioms: [propext, Quot.sound]
+CNNA.PhaseReturnRead.phase_ratio (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (g l t : TreeR QStar) :
+  have x := CNNA.PhaseReturnRead.reading p c b n g l (-t);
+  have y := CNNA.PhaseReturnRead.reading p c b n g l t;
+  have z := CNNA.PhaseReturnRead.reading p c b n g l 𝟘;
+  x + y + -(z + z) + (x + y + -(z + z)) = LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t * (x + -y)
+'CNNA.PhaseReturnRead.phase_ratio' depends on axioms: [propext, Quot.sound]
+CNNA.PhaseReturnRead.contrast_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (g l t : TreeR QStar) :
+  have r := LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t;
+  CNNA.PhaseReturnRead.reading p c b n g l (-t) + -CNNA.PhaseReturnRead.reading p c b n g l t =
+    g * LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b * (r + r + (r + r))
+'CNNA.PhaseReturnRead.contrast_exact' depends on axioms: [propext, Quot.sound]
+CNNA.PhaseReturnRead.phase_unique (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b n : TreeN) (g l t u : TreeR QStar) :
+  have x := CNNA.PhaseReturnRead.reading p c b n g l (-t);
+  have y := CNNA.PhaseReturnRead.reading p c b n g l t;
+  have z := CNNA.PhaseReturnRead.reading p c b n g l 𝟘;
+  x + -y ≠ 𝟘 →
+    x + y + -(z + z) + (x + y + -(z + z)) = u * (x + -y) →
+      u = LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b * t
+'CNNA.PhaseReturnRead.phase_unique' depends on axioms: [propext, Quot.sound]
