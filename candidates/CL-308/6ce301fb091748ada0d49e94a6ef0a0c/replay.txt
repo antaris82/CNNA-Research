@@ -1,0 +1,25 @@
+Exact replay bf437c90a363f3e0516c237806c1b9f44dae4d4f; claim source b94c4f5ae0eebd055a24344d4c5b48552f4c6497. Lean 4.35.0.
+Use clean checkout ROOT, sealed candidate directory C, empty work directory T. Verify support.tsv, all transitive-pins-*.tsv, prior CL-307 manifest plus all files, prior accepted-support.json manifests and current canonical states. All source paths pinned; one original JointStep adapter with SHA-256 7a8b4ed35dc2627b43a409f785a921b3611e1f0aa7dde625de7c0b7b33e6e66d.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "exact temporary adapter") printf '%s\n' 'import Phase3_0261.CL288JointStep' > "$T/flat/$m.lean";;
+    "candidate source"|"new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" AxiomAudit.lean
+cp "$C/DependencyAudit.lean.txt" DependencyAudit.lean
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+python3 -B "$C/controls.py"
+Temporary audit code is not part of mathematical imports. 6 candidate modules; 124 support modules including the adapter and TinyBounds. The source scan allows technical syntax only (tuple projections, notation precedence, tactic options/depth).
