@@ -1,0 +1,45 @@
+'CNNA.PaperECalibration.actual_returns' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.rate_sum' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.anchor' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.noncross' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.no_pair' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.threshold_rigidity' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.priced_unit' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.priced_thinned' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.two_three' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.gap_in_three' depends on axioms: [propext, Quot.sound]
+'CNNA.PaperECalibration.register_rigidity' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperECalibration.actual_returns : ∀ {a : TreeR QStar}, 𝟘 < a → CNNA.PaperECalibration.Returns a
+@CNNA.PaperECalibration.threshold_rigidity : ∀ {A B : TreeN → TreeN} {X Y : TreeR QStar},
+  𝟘 < X →
+    𝟘 < Y →
+      CNNA.PaperECalibration.Priced false X A →
+        CNNA.PaperECalibration.Priced true Y B → ((∃ n, CNNA.PaperECalibration.Tail A B n) ↔ X = 𝟙 ∧ Y = 𝟙)
+CNNA.PaperECalibration.two_three : CNNA.PaperECalibration.Priced false (TreeR.natR TreeN.two)
+    (CNNA.PaperECalibration.thinned false TreeN.one) ∧
+  CNNA.PaperECalibration.Priced true (TreeR.natR TreeN.two.succ) (CNNA.PaperECalibration.thinned true TreeN.two) ∧
+    ∀ (k : TreeN),
+      CNNA.PaperECalibration.thinned false TreeN.one k.succ = CNNA.PaperECalibration.thinned false TreeN.one k ∨
+        CNNA.PaperECalibration.thinned true TreeN.two k.succ = CNNA.PaperECalibration.thinned true TreeN.two k
+CNNA.PaperECalibration.gap_in_three : ∀ (d e k : TreeN),
+  CNNA.PaperECalibration.Still d.succ e.succ k ∨
+    CNNA.PaperECalibration.Still d.succ e.succ k.succ ∨ CNNA.PaperECalibration.Still d.succ e.succ k.succ.succ
+@CNNA.PaperECalibration.register_rigidity : ∀ {p : LocalStar.Rootless.OmegaNode TreeN.zero} {A B ta tb : TreeN → TreeN}
+  {r X Y : TreeR QStar},
+  𝟘 < r * r →
+    𝟘 < X →
+      𝟘 < Y →
+        CNNA.PaperECalibration.NamedPrice p (CNNA.PaperECalibration.portScale r CNNA.PaperEPrototype.ideal) false ta X
+            A →
+          CNNA.PaperECalibration.NamedPrice p (CNNA.PaperECalibration.portScale r CNNA.PaperEPrototype.ideal) true tb Y
+              B →
+            ∀ (k l : TreeN),
+              (∃ n, CNNA.PaperECalibration.Tail A B n) ↔
+                X =
+                    CNNA.PaperEPrototype.SingleArm.calibrate
+                      (CNNA.PaperEPrototype.SingleArm.window p
+                        (CNNA.PaperECalibration.portScale r CNNA.PaperEPrototype.ideal) false ta k) ∧
+                  Y =
+                    CNNA.PaperEPrototype.SingleArm.calibrate
+                      (CNNA.PaperEPrototype.SingleArm.window p
+                        (CNNA.PaperECalibration.portScale r CNNA.PaperEPrototype.ideal) true tb l)
