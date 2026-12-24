@@ -1,0 +1,46 @@
+Exact claim base 494ae891f244bc6155f1268cdc232dec418e3c95; replay main f8cd65911a336c14b2945e5c061a20f0e698e9f2 tree f6bbce9edbe0f848c02980d73aecdf10ff43fbe1. Lean 4.35.0. Use clean checkout ROOT at replay main, candidate C, empty T. Verify support.tsv SHA256/path rows, support manifests and original-support.tsv and original-support-manifest.json; all transitive-pins-*.tsv at claim and replay. CL-295,311,312,313 accepted. CL-314 candidate_ready only; its support belongs to the historical exact-source replay and is eliminated from the normalized candidate dependency graph. Historical study sources match acdaca40 and claim/replay. JointStep adapter targets exact integrated original.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean" "$T/original-flat" "$T/original-olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "exact import adapter") cp "$C/src/$m.lean" "$T/original-flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/original-flat/$m.lean";;
+  esac
+done < "$C/original-build-order.tsv"
+python3 "$C/source_scan.py" "$T/original-flat"
+export LEAN_PATH="$T/original-olean:$ROOT/.lake/build/lib/lean"
+cd "$T/original-flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/original-olean/$m.olean" "$m.lean" || exit 1
+done < "$C/original-build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/original-build-order.tsv") || exit 1
+cp "$C/StatementIdentity.lean.txt" "$T/StatementIdentity.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true StatementIdentity.lean > statement-old.log || exit 1
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "candidate source"|"candidate source (import normalization)"|"new Dot source"|"exact import adapter") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true StatementIdentity.lean > statement-new.log || exit 1
+cmp statement-old.log statement-new.log
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean || exit 1
+cd "$ROOT"
+python3 "$C/pin_production.py" "$C"
+python3 -B "$C/controls.py"
+Run the two kernel checkers serially; an initial concurrent attempt was killed by the host (exit 137), both subsequently passed serially with identical built modules. Mathematical sources do not import the temporary audits or use Python fixtures.
