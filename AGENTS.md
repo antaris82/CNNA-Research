@@ -13,3 +13,5 @@ ChatGPT must follow CHATGPT_WORKFLOW.md for DAG-based inventory, canonical catal
 Read WORKFLOW_VALIDATION.md before any write: publication tiers and an active publication hold, scoped identities, conflict quarantine/repair, no rebase of unpublished event commits, single active Dot claim (no pending-candidate cap) and separate external peer review status.
 
 Proof obligations: follow INTEGRATION_PROTOCOL.md (owner decision 2026-12-20). Dot, Claude and ChatGPT may each reserve, author, independently verify/accept, integrate and close; never verify your own proof or integration; disclose all proof authors, including reused drafts. Closure requires exact independent verification and resolved blocking children.
+
+Native automation: follow the [certificate-backed syntax macro policy](INTEGRATION_PROTOCOL.md#native-proof-automation-certificate-backed-syntax-macros) once activated. Scope-reviewed macros may use native soundness certificates without an axiom exemption. Historical sealed source checks (including CL-27) remain immutable; CL-323 and the macro-dependent CL-320 version require their own source-bound conformance evidence.

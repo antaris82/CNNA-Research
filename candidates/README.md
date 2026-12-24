@@ -18,7 +18,7 @@ Mathematical proof chain, critical counterexamples and boundary cases, independe
 Original paper/author/title/year, verified DOI or URL, precise definition/theorem/page and checked scope. Compare the actual assumptions and conclusion. Mark unavailable originals explicitly. Do not equate classical results with native constructive proofs or claim novelty from missing literature.
 
 ## Implementation and build evidence
-Candidate files, declaration names, proposed placement, exact commands and exit codes, actual Lean/toolchain versions, source revision, build.log and axioms.log when run. Record failures and resource limits. No claims of kernel verification without a successful actual run.
+Candidate files, declaration names, proposed placement, exact commands and exit codes, actual Lean/toolchain versions, source revision, build.log and axioms.log when run. Record failures and resource limits. No claims of kernel verification without a successful actual run. For native macro-bearing work, after protected activation follow the [certificate-backed syntax macro policy](../INTEGRATION_PROTOCOL.md#native-proof-automation-certificate-backed-syntax-macros): list the exact permitted macro declarations and calls, source hashes and scope; attach the candidate-specific source conformance check, certificate soundness binding, build, kernel replay, all-constant transitive axiom evidence (including macro helpers), successful real calls and rejected false identities. Keep the historical CL-27 sealed audit unchanged; do not use it as a blanket ban on new reviewed macro-bearing candidates.
 
 ## Result and remaining obligations
 Solved, partial, already present, refuted or blocked. State exact limitations, child Change IDs, whether they block the parent, and next step.
