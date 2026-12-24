@@ -1,0 +1,98 @@
+\section{A finite apparatus with two local receivers}\label{sec:installation}
+We now ask for the marks of Fig.~2 in the state of a running device. We keep $q_*$ and hence $T=1$. It is useful to build a single receiver first. This exposes where the energy for its display enters and why a finite time budget matters.
+
+\subsection{From dose to a completed cell}
+Each receiver contains ready cells. In a single cell let $r$ be ready, $h$ armed and $d_j$ the record of age $j\ge1$. The vectors are orthogonal with squared norm two. The full age chain extends backwards through $h$ by unused input modes. A bilateral release shift $U$ takes $h$ to $d_1$, shifts older records and fixes $r$ (see Appendix~\ref{app:receiver} for its extension). A projection $Q$ kills $r,h$ and maps the $d_j$ to an orthonormal family. The lamp reading of $v$ is $\ell(v)=\|Qv\|^2$. It ranges from zero to one on the live span of ready and record vectors of squared norm two.
+
+\phantomsection\label{def:h10}With $0\le z\le1$ reflect in the hyperplane normal to $\sqrt z\,r-\sqrt{2-z}\,h$ and then apply $U$ (H10). The normal has squared norm four, so on a fresh cell the output is
+\[
+ F_zr=(1-z)r+\sqrt{z(2-z)}\,d_1,\qquad f(z)=\ell(F_zr)=1-(1-z)^2 .
+\]
+A completed cell has $\ell=1$. The reflected component came from the initially loaded cell. Holding $z$ fixed preserves pairings. Choosing $z$ as a function of each run's input state preserves the norm of each run, but can change the pairing between two runs.
+
+\phantomsection\label{def:h11}In H11 use one fresh cell per arm at every receiver tick. Let $W$ be the cumulative dose at that inlet before the new increment $d$. Let $M$ be the sum of all existing lamp readings there. The rule is
+\begin{equation}\label{eq:fresh}
+ u=W+d-M-1,\qquad z=\min(1,\max(0,gu)),\qquad M^+=M+f(z).
+\end{equation}
+Old cells only age. Thus the receiver uses an excess relative to its own record. No integer part enters its update. The gain $g$ acts on normalized dose, so that $g=KP$ for gain $K$ on the writer's squared norm.
+
+\begin{lemma}[Finite matching]\label{lem:match}
+For any finite benchmark train a single finite gain gives exactly the H6 early and late counts as full H11 releases in both arms.
+\end{lemma}
+\begin{proof}
+Induct from $W=M=0$ and suppose $M$ is the previous count. Each increment is at most one. If the floor stays fixed, $u\le0$. If it increases, $u$ equals the new fractional part and is strictly positive by Theorem~\ref{th:counts}. Choose $g$ at least the largest reciprocal of these positive excesses on the finite list, or one if the list is empty. Then $z$ is zero or one in exactly the required cases.
+\end{proof}
+For fixed finite $g\ge1$, $0\le W-M\le1$ by~\eqref{eq:fresh}. The projected mass tracks the dose with bounded error. Yet arbitrarily late blocks occur at bounded gaps with \emph{every} fresh reading uniformly below one (Proposition~\ref{prop:receiverGap}). A large accumulated mass need not consist of complete records.
+
+\subsection{Why finishing old cells can produce too many marks}
+\phantomsection\label{def:h12}In H12 let every old cell also undergo a new contact with $z=\min(1,\kappa\ell)$, using its own pre-update reading. Its remaining ready fraction is $1-\ell$. The new age-one component is orthogonal after projection to all the shifted records. Thus
+\begin{equation}\label{eq:renew}
+ H(\ell)=1-(1-\ell)(1-\kappa\ell)_+^2,\qquad x_+=\max(x,0).
+\end{equation}
+For $\kappa=1$ this gives $\Phi(\ell)=1-(1-\ell)^3$. A partial cell approaches one but never reaches it in finite time. For $\kappa>1$ an unsaturated positive reading grows by at least the factor $\kappa$ until it completes.
+
+The difficulty is that another cell can start during this growth. In block three of Fig.~2, take $g=\kappa=2$. The early start in A contributes a mass $m$ strictly between $1/4$ and $1/2$. At the late contact $2(W_A(4)-1-m)>1/2$. A second cell starts. Both eventually complete despite $W_A(4)<2$. Appendix~\ref{app:service} proves the inequalities and a persistent surplus result. A rule for what to admit next is part of the detector.
+
+H13\phantomsection\label{def:h13} holds the next sample until settlement. When a cell starts with excess $u\in(0,1)$, $f(\min(1,gu))\ge u$ for $g\ge1$. At unchanged dose this leaves no positive fresh excess. Old readings can only rise. For $\kappa>1$ the first cell therefore finishes alone. Induction recovers the floors. Equivalently a source can insert silence sufficient for the slower arm at each contact. The two procedures cost time. For fixed $g\ge1,\kappa>1$ the least constant pause after every benchmark contact that settles both arms through $N$ blocks grows as $\log N$ (Proposition~\ref{prop:waitingLaw}).
+
+\subsection{Closing the path from the source}
+An apparatus that accepts a prewritten train could already contain the answer in its initial directions. Instead load $n$ equal pairs $-q_*$ and a matched bank. A delivery rotates the waiting inputs and acts by a fixed orthogonal collision on the bank and the first input. In the rotating frame the bank obeys $x^+=a x+bq_*$ with $0<a<1$, $a^2+b^2=1$. Its fixed point $x=(1+a)q_*/b$ gives outgoing pair $R^kq_*$ on delivery $k$ (H14).
+
+An independent pilot rotates at each turn (H15). If its present second coordinate is $h_t$, set $s_t=h_t h_{t+1}$, using the known rotation to compute the second factor from the present state. With $f_t=\min(1,\max(0,K_s s_t))$ and $d_t=f_t(2-f_t)$, the source step interpolates between waiting and delivery. A partial interpolation of a vector $X$ and its orthogonal update $UX$ loses $d_t(1-d_t)\|UX-X\|^2$ of squared norm. Hence exact balance on the matched train for $K_s>0$ requires saturation at every positive $s_t$. Finitely many turns permit this choice. No finite $K_s$ works for all turns.
+
+In H16 the completed pilot tape schedules a second run. H17 replaces the tape by cyclic slots, two delay lines, the field, its inlets and the supplied H12 arrays, all in the same state. At each update the returning slot drives emission. The lines release the two signed rows, the field advances, and each tap transfers its arriving component into protected storage. The next update uses this depleted field. The tapped doses drive the two local arrays. A third, outgoing sector takes the remainder of the source transfer. Appendix~\ref{app:source} gives the map and its balance.
+
+\begin{theorem}[Finite installation]\label{th:installation}
+For each $N\ge1$ there is an H17 initial state and one time-independent update giving $N$ benchmark packets and the H6 counts at the two receivers' respective settled checkpoints. All supplies are finite and the total squared norm is conserved. One may fix $g\ge1,\ \kappa>1$ and choose a sufficient spacing, or omit the extra spacing and choose a sufficiently large receiver gain. Both constructions require a pilot gain chosen for the horizon.
+\end{theorem}
+\begin{proof}
+Write $\nu=\varphi/\pi$. Pilot positives occur when the interval $(t\nu,(t+1)\nu)$ contains an integer, since $h_t=(-1)^{t+1}\sin(t\varphi)$. They have indices $t_k=\fl{(k+1)/\nu}$, with gaps four or five. Take $n=t_{N-1}+1$ turns and saturate all those positives. Withdrawal clears the emitted head. Thus every selected turn sees the next matched input, with no delivery on other turns.
+
+Choose an integer pause $E$ at least as large as the longest settling requirement in either arm, or use Lemma~\ref{lem:match} and $E=0$. Let $m=\lceil(4+2E)/4\rceil$ updates per turn. Transfer $k$ occurs at $e_k=m(t_k+1)$. The two line outputs at $e_k+2$ and $e_k+3+E$ are separated by $1+E$ updates. The next early output is at least $4m-1-E\ge 3+E$ updates after the late one. Propagation adds a fixed $a_i$ to both dates in arm $i$. The receiver therefore sees the prescribed deposits with sufficient silence. Supply cells through both final checkpoints. The induction above gives the counts. The norm identity follows by adding the binary source balance, the orthogonal split into the two lines and the outgoing sector, and the norm-preserving receiver contacts, as detailed in Appendix~\ref{app:source}.
+\end{proof}
+
+\paragraph{One record in a full run}\label{par:record}
+For $6\,000$ packets, $n=26\,081$, $K_s=67\,999$, $g=\kappa=2$, $E=7$ and delays $(10,110)$, the A mark in block three has four dates. The source transfers at update 90, injects at 92, the A inlet receives at 102 and the cell completes at 104. There are $2\,999$ completed A cells and $3\,000$ completed B cells. Of these $5\,999$ completions, $5\,183$ occur after their contact. Removing the divider at the same receiver gain leaves A unsettled at update 31. Increasing the receiver gain to $100\,000$ allows direct service in this run. These are finite calculations~\cite{Log}.
+
+\paragraph{Two readings of time}
+The number of receiver updates measures elapsed operation, including silence. The sum of the two normalized inlet doses at separately flight-corrected packet endpoints measures delivered packet number. It pauses between deliveries. An independently timed return echo over $2a_i$ updates calibrates a common conversion. For two early tags separated by $\ell$ ranks, a source with $m$ slots predicts
+\[
+ \frac{\Delta T}{T_{\rm echo}}=\frac{m(t_{k+\ell}-t_k)}{2a_i}.
+\]
+At lag $100$ the gap is $434$ or $435$ pilot turns, hence $2170$ or $2175$ updates for $m=5$. The test concerns identified tags. Completion may occur later. No absolute duration or physical click is inferred (Appendix~\ref{sec:echo}).
+
+\section{A coherent receiver and an independent reserve}\label{sec:coherence}
+Can the state-dependent step be obtained by giving a fixed unitary more space? We separate the storage of a signal, the copying of a record and the discharge of a preloaded element.
+
+\subsection{Storage and the cost in contrast}
+Route an arriving signed pair $(a,b)$ to a common port at compensated ages. A swap with two blank sectors removes the pair from the field (H19). Use half the original cell pairing for the joint norm, so $r,d_j$ have unit norm. The lamp retains its original calibration. On live cells it equals the squared norm off the ready line in this new convention. The extracted state is $(a|0\rangle+b|1\rangle)r$. Apply the same unitary $F_0\oplus F_{1/4}$ at each internal contact. With $\rho=3/4$ the excited sector maps $r$ to $\rho r+s d_1$, and both sectors advance old records by one age. Induction gives
+\[
+ \psi_t=a|0\rangle r+b|1\rangle v_t,\qquad
+ v_t=\rho^t r+s\sum_{j=1}^t\rho^{t-j}d_j .
+\]
+Orthogonality gives a recorded weight $L_t=b^2(1-\rho^{2t})$. The reduced signal has Gram matrix
+\[
+ G_t=\begin{pmatrix}a^2&ab\rho^t\\ ab\rho^t&b^2\end{pmatrix},
+ \qquad \det G_t=a^2 L_t .
+\]
+For a separate normalized calibration pair $(a,b)=(c,s)$ the initially dark recombination has amplitude $cs(v_t-r)$, hence weight $63(1-\rho^t)/128$. The incoming H17 rows have squared norms $0,2c^6,2c^2$ and need not equal this test pair. Inverting the contacts restores exact darkness. This is effective decoherence for the specified reduction.
+
+Couple a blank bit to the projection off the ready line, then pass the bit value to $M-1$ neighbours by reversible controlled flips. Only the all-zero and all-one strings occur. Every positive marker and every pair of positive markers has weight $L_t$. The sum is $M L_t$. This is a redundancy gain. A budget obtained by assigning weight two to each blank and one to each written marker starts at $2M(a^2+b^2)$. It vanishes when the arriving pair vanishes.
+
+\subsection{The limit of the cubic construction}
+Write $S_t=1-\rho^{2t}$. Tripling the contact time gives $S_{3t}=\Phi(S_t)$. For $0<b^2<1$ and $t\ge1$ it gives $L_{3t}<\Phi(L_t)$ since $\Phi(x)/x=1+(1-x)+(1-x)^2$ is strictly decreasing. Two extra matched control factors can reproduce the cubic weight (H18). They carry information that is absent from an identically prepared ancillary system.
+
+Indeed, remove the original control and compare two normalized cell states of overlap $\alpha=\sqrt{1-\ell}$. Tensor each cell with the same unit auxiliary vector, allowing arbitrary correlations among its internal factors. A common unitary preserves the overlap. If $p_0,p$ are the respective readings of one effect, split the pairing using the effect and its complement and apply Cauchy--Schwarz twice. Then
+\[
+ \alpha\le\sqrt{p_0p}+\sqrt{(1-p_0)(1-p)} .
+\]
+Exact darkness $p_0=0$ forces $p\le\ell$. For $p\ge\Phi(\ell)$ the least $p_0$ is about $0.160758$ at $\ell=7/16$ and $0.150408$ at $\ell=3/4$ (Appendix~\ref{app:unitary}). These are lower bounds on effect readings. They have no units of counts per second.
+
+\subsection{What an independent charge changes}
+In a separate construction on $\Omega$~\cite{Studies}, a charge $r_0$ and reference $u_0$ are present even without an inlet pulse. The step rotates a charged mode into a return bank through an angle $2\arctan(u_0 i)$ determined by the current inlet amplitude $i$. The silent state is fixed. A single pulse $t$ transfers
+\[
+ r_0^2\frac{4u_0^2t^2}{(1+u_0^2t^2)^2}
+\]
+out of the charge, reaching full transfer at $u_0t=1$. The formula is the squared sine of the stipulated angle times $r_0^2$. The nontrivial further assertion is that the active bank radiates the transferred norm into protected outgoing ages, even with arbitrarily deep inlet modes available. Appendix~\ref{app:reserve} proves the limit and the corresponding restriction for a common isometry.
+
+Three hypotheses do different work here. The preload pays the additional norm. The selected dependence of the angle on the inlet makes the silent preparation stationary. The outgoing shift protects the result. For $r_0\ne0$, at full transfer the pairing with the silent state changes by $r_0^2$, which excludes this very law as a common linear isometry on those inputs. A stationary silent state by itself gives no lifetime against fluctuations. Neither a thermodynamic metastability law nor conversion of the norm debit into physical work has been derived. The H17 completion count, the H19 projection and this outgoing energy budget remain distinct observables.

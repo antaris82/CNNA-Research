@@ -1,0 +1,103 @@
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER E \hfill PROTOTYPE R2 \quad 24 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}A two-channel measurement prototype\par}
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Edited by Jan Seeck}\par
+\vspace{2pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.}
+We study a source, two propagation paths and two receivers. Each packet deposits complementary weights. If the receivers take the largest integer count paid for by their accumulated weights, equal units and empty initial registers give exactly one mark per packet after the first, provided no later boundary is integral. A specified rotation supplies this last condition and fixes the order of the marks. We construct a finite apparatus in which charged cells reproduce these counts. Its contact law depends on the state, and its gain or waiting time must be budgeted. A different receiver uses a joint unitary interaction to write correlated records and reduce interference. It gives no sequence of localized clicks. At a fixed balanced splitter, retained counter marks in the same arm never occupy consecutive original updates. The published heralded totals alone cannot test this prediction. We also test one instrument against the detector response principle.
+
+\section{The question}\label{sec:question}
+Suppose two separated receivers see the same train of packets. Neither has a wire carrying the other receiver's decision. Can the two registers nevertheless advance, between them, by exactly one unit per packet? If they do, what physical event has occurred?
+
+Consider a balanced splitter. One excitation and a vacuum input give
+$(|1,0\rangle+i|0,1\rangle)/\sqrt2$. Each number mean is $1/2$ and the mean of their product is zero. A coherent input of mean occupation one and a vacuum input give independent coherent outputs with the same means and product mean $1/4$. The two means therefore leave even the product moment undetermined. Binary detector data require a response model.
+
+A \emph{dose} is an additive quadratic quantity and a \emph{mark} an integer increment. The source transfers a packet, the line receives it at injection and capture removes the arriving amplitude. A cell reaches \emph{completion} when its entire ready component has moved to record modes. A \emph{click} is an observed detector response in a specified time window. Theorem~\ref{th:installation} equates marks and completions at specified checkpoints. Appendix~\ref{app:index} lists assumptions and Lean coverage.
+
+\paragraph{The quantifiers}
+Choose the train length first. Both arms share a calibration and a prepared source. The installation runs without a list of future marks. Its resources depend on the chosen horizon.
+
+\vspace{3pt}
+\kicker{GUIDE TO THE PAPER}
+\begingroup\small\renewcommand{\arraystretch}{1.08}
+\noindent\begin{tabularx}{\linewidth}{@{}Yr@{\quad\quad}Yr@{}}
+\toprule
+\headrow{Main argument} & \headrow{p.} &\headrow{Proofs and reference} &\headrow{p.}\\\midrule
+\hyperref[fig:setup]{Apparatus and model comparison}&\pageref{fig:setup}&\hyperref[app:arithmetic]{Prices, drift and lag frequencies}&\pageref{app:arithmetic}\\
+\hyperref[sec:carrier]{Carrier and packet}&\pageref{sec:carrier}&\hyperref[app:stations]{Transport and geometry}&\pageref{app:stations}\\
+\hyperref[sec:counts]{Exclusive marks}&\pageref{sec:counts}&\hyperref[app:receiver]{Finite gain and recurrent gaps}&\pageref{app:receiver}\\
+\hyperref[sec:installation]{Two local receivers}&\pageref{sec:installation}&\hyperref[app:service]{Settlement and waiting times}&\pageref{app:service}\\
+\hyperref[sec:coherence]{Coherent receiver and reserve}&\pageref{sec:coherence}&\hyperref[app:source]{Source and clocks}&\pageref{app:source}\\
+\hyperref[sec:experiment]{The heralded experiment}&\pageref{sec:experiment}&\hyperref[app:unitary]{Unitary gates and sharp bounds}&\pageref{app:unitary}\\
+\hyperref[sec:response]{The detector response principle}&\pageref{sec:response}&\hyperref[app:reserve]{Discharge on the full carrier}&\pageref{app:reserve}\\
+\hyperref[sec:conclusion]{Conclusion}&\pageref{sec:conclusion}&\hyperref[app:extensions]{Observation and other tests}&\pageref{app:extensions}\\
+\hyperref[sec:refs]{References}&\pageref{sec:refs}&\hyperref[app:index]{Assumptions and clocks}&\pageref{app:index}\\
+\bottomrule
+\end{tabularx}\endgroup
+\clearpage
+\phantomsection\label{fig:setup}\kicker{THE APPARATUS \hfill TWO ALTERNATIVE READOUTS}
+\vspace{5pt}
+\noindent\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\sffamily\small,
+ stage/.style={draw=ink!65,rounded corners=2pt,fill=ink!3,minimum height=1.02cm,align=center,text=ink},
+ cell/.style={stage,draw=teal,fill=teal!5},
+ flow/.style={->,ink,line width=.75pt},alt/.style={->,dashed,teal,line width=.8pt}]
+\node[stage,minimum width=3cm] (src) at (1.58,2) {Finite supply\\and pilot};
+\node[stage,minimum width=2.45cm] (wr) at (5,2) {Signed\\writer};
+\node[stage,minimum width=2.65cm] (a) at (8.75,3.05) {Path A\\delay $a_A$};
+\node[stage,minimum width=2.65cm] (b) at (8.75,.95) {Path B\\delay $a_B$};
+\node[cell,minimum width=3.62cm] (ca) at (13.73,3.05) {Inlet A\\local cell array};
+\node[cell,minimum width=3.62cm] (cb) at (13.73,.95) {Inlet B\\local cell array};
+\draw[flow] (src)--(wr);
+\draw[flow] (wr.east)--++(.34,0) |-(a);
+\draw[flow] (wr.east)--++(.34,0) |-(b);
+\draw[flow] (a)--(ca);
+\draw[flow] (b)--(cb);
+\node[cell,minimum width=4cm] (co) at (13.54,-1.02) {Joint coherent port\\memory and markers};
+\draw[alt,preaction={draw=white,line width=3pt,solid,-}] (10.56,3.05) -- (10.56,-.88) -- (11.54,-.88);
+\draw[alt] (11.02,.95)--(11.02,-1.23)--(11.54,-1.23);
+\draw[grey,line width=.55pt] (.10,-.1)--(9.7,-.1);
+\node[anchor=west,align=left,text=grey,font=\sffamily\footnotesize] at (.03,-.94)
+ {Solid paths feed two local receivers (H17).\\Dashed paths route the same two amplitudes to one\\coherent receiver instead (H19).};
+\end{tikzpicture}
+\par\noindent\small\textbf{Figure 1.} An emission has one row index and two arrival times. Comparing the inlets at equal row index compensates for flight time. Reading both amplitudes coherently requires additional routing. No amplitude is copied at the branch in this diagram.\normalsize
+\vspace{10pt}
+
+\noindent\textbf{Which apparatus is being used?} The identifiers H1--H19 keep the link to the research log~\cite{Log}. A later row can replace a preceding rule. In particular the last two rows have different inputs and neither supplies the mark train in the first row.
+
+\begingroup\small\renewcommand{\arraystretch}{1.19}\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.18\linewidth}Y Y@{}}
+\toprule
+\headrow{Version}&\headrow{Operation and observable}&\headrow{Condition or obstruction}\\ \midrule
+H6\newline Counter&At each contact subtract all affordable units. Read integer differences.&Exclusivity uses complementary doses, initialization and threshold separation.\\
+\addlinespace
+H10--H11\newline Fresh cells&Control a reflection by local excess. Measure projected weight and full releases.&A finite list can be matched. At fixed gain records may stay partial.\\
+\addlinespace
+H12\newline Self-contact&Revisit every old cell. Count eventual completions.&Two seeds can start before one has settled. Both can finish.\\
+\addlinespace
+H13\newline Held input&Admit the next sample after settlement. Count completed cells.&Waiting restores the count. The time per sample varies.\\
+\addlinespace
+H14--H17\newline Coupled run&Feed a triggered source through delays into the field and the local arrays.&A finite supply, pilot calibration and receiver service are required.\\
+\addlinespace
+H18\newline Control bank&Supply independent control factors to a unitary gate. Read a projection.&Matching a nonlinear scalar response costs extra preparation.\\
+\addlinespace
+H19\newline Coherent port&Exchange an arriving pair with blank sectors. Read contrast or markers.&The markers are correlated. No choice of a single outcome is made.\\
+\bottomrule
+\end{tabularx}\endgroup
+
+\vspace{12pt}
+\kicker{ONE EARLY RECORD IN ARM A \hfill H17}
+\noindent\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\sffamily\small]
+\draw[ink,->,line width=.7pt] (.3,0)--(15.7,0);
+\foreach \x/\t/\lab in {1.15/90/transfer,3.10/92/injection,12.85/102/capture,14.8/104/completion}{
+ \fill[teal] (\x,0) circle[radius=2.7pt];
+ \node[text=ink] at (\x,.4){$\t$};
+ \node[text=grey,font=\sffamily\footnotesize] at (\x,-.44){\lab};
+}
+\node[teal,font=\sffamily\footnotesize] at (7.95,.36){10 ticks in flight};
+\end{tikzpicture}
+\par\noindent{\small The early row of block three gives four different dates in the divided run on p.~\pageref{par:record}. The inlet receives it two ticks before its cell completes. Measuring from the launch omits the two ticks already spent in the delay line.}
+\clearpage

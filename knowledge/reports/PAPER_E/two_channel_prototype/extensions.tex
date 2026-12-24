@@ -1,0 +1,94 @@
+\section{Observation windows and further tests}\label{app:extensions}
+
+\subsection{How a gap changes a lag}
+If every update occurs but its herald is retained independently with probability $h$, the true distance between two retained indices $\ell>0$ apart is the waiting time to the $\ell$th success. The last trial succeeds and the preceding $m-1$ trials contain $\ell-1$ successes. Thus for the stationary phase average
+\[
+ G_{\rm kept}(\ell)=\sum_{m=\ell}^\infty
+ \binom{m-1}{\ell-1}h^\ell(1-h)^{m-\ell}G_{BA}(m).
+\]
+The two mean marginal frequencies remain $1/2$. This formula divides expected frequencies. It does not take the expectation of a ratio of finite counts.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Rotating H6}&\multicolumn{2}{c}{Independent, same weights}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$h$ &100&752&100&752\\\midrule
+1       &0.029406&0.001592&0.500282&0.500000\\
+0.9999  &0.038449&0.071064&0.504825&0.533191\\
+0.999   &0.119674&0.618122&0.545970&0.810225\\
+0.99    &0.776840&1.002438&0.893213&0.999759\\
+0.56    &0.999837&1.000000&1.000000&1.000000\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each true lag, split the circle at the endpoints of the B set in Appendix~\ref{app:arithmetic} and the translated A set on the target parity. Testing one interior point per interval gives the intersection length. The table is a numerical evaluation of the resulting series. Losing one update in a thousand can move the lag-752 ratio from $0.0016$ to about $0.62$.
+
+\paragraph{Timestamp assignment}
+Suppose calibrated checkpoints are at least $B$ ticks apart and every timestamp lies within $\epsilon$ ticks of its proper checkpoint. If $2\epsilon<B$, the corresponding intervals are disjoint. With no additions or losses this recovers all pairs. In a separate variably padded H12 schedule of $6\,000$ packets, the 42 pairs at lag 100 span 555--563 ticks and the three pairs at lag 752 span 4,209--4,212 ticks. Using only tick five after each block start retains 12 and zero pairs. The indices are unchanged. The observation rule has changed. A detector jitter quoted as a width does not by itself give a worst-case bound.
+
+\subsection{A clock contrast without a time unit}
+A separate register calibration~\cite{Studies} uses the phase orbit $z_k=(c+is)^k$. Write $z_k=x+iy$. Feed the two lobes $x+y,x-y$ to registers with common quadratic coefficient $G>0$. Their difference is
+$C_k=4Gxy=2G\operatorname{Im} z_{2k}$. The signed comparison of the two quadratures is $q_k^{\rm clk}=-G(x^2-y^2)=-G\operatorname{Re} z_{2k}$. The storage step leaves these readings invariant with age. The signed value is lost if one retains its square only.
+
+Read phases $k,k+1,k+3,k+4$ at times $\tau_1,\ldots,\tau_4$, giving $X_j=C_{k_j}+b+d\tau_j$ with common unknown offset and slope. Suppose the time ratio $\zeta=(\tau_3-\tau_2)/(\tau_4-\tau_1)$ is known and lies in $(0,1)$. Then
+\begin{equation}\label{eq:clk}
+ (X_3-X_2)-\zeta(X_4-X_1)
+  =-(1-\zeta/4)\,v\,q_{k+2}^{\rm clk},\qquad v=4\operatorname{Im}z_2=-3\sqrt7/2 .
+\end{equation}
+Indeed, the difference at symmetric phase distances $l$ about $k+2$ equals $-4\operatorname{Im}z_{2l}\,q_{k+2}^{\rm clk}$ by complex multiplication. The outer difference is $2\operatorname{Re}z_2=1/4$ times the inner one. Subtraction cancels the affine drift and the remaining coefficient is nonzero. Any positive affine change of the time coordinate preserves $\zeta$. This is a result for four phase-related preparations, with known phases. It supplies no oscillator frequency in SI units.
+
+\subsection{A rational check of the bright interval}
+For Proposition~\ref{prop:rates} compute $(u_j,v_j)$ as in Appendix~\ref{app:arithmetic}. In a seven-block window the exact weights are
+\[
+ w_i(k-j)=\frac12\left(1+\frac{u_j(1-t^2)+2t\sqrt7\,v_j}{1+t^2}\right).
+\]
+To enclose them independently let each occurrence of $t$ range over the two endpoints $-901/10000,-899/10000$ and bound $\sqrt7$ between adjacent multiples of $10^{-22}$ by integer squaring. On this interval $t^2$ is monotone, the denominator positive, and each independent endpoint choice bounds one factor. Take the smallest and largest corner values for each $j$. For $j=6,\ldots,0$ apply the early and late increments in order, stopping just before the last late one. On an interval of excesses the extrema of $u+(1-[3u/2]_0^1)^2$ occur at endpoints or at included points from $\{0,4/9,2/3\}$. Round the lower bound down and the upper bound up to multiples of $10^{-18}$ at each step. This yields
+\[
+ b_{\rm early}\ge 928343734419/10^{12},\qquad
+ w_i(k)\ge991947361400/10^{12}.
+\]
+The lower bounds alone certify the strict final inequality. The accompanying calculation uses integer and rational operations for these comparisons.
+
+\subsection{A late choice of measurement}
+Consider the optical question in a delayed-choice arrangement~\cite{J}. Let $(l_j,r_j)$ denote orthogonal path pairs, with $p_j=|l_j|^2+|r_j|^2$, $\sum p_j=1$ and equal path weights $p_j/2$ before the switch. Full collection includes all modes contributing to this normalization. Open paths give $1/2$ each. A late balanced recombination with phase $|z|=1$ maps the pair to $(z l_j+r_j,r_j-z l_j)/\sqrt2$. Expanding both squares on a selected set $S$ gives
+\[
+ I_\pm(S)=\frac{P_S\pm\operatorname{Re}(z\Gamma_S)}2,\qquad
+ P_S=\sum_{j\in S}p_j,\qquad \Gamma_S=2\sum_{j\in S}l_j\overline{r_j}.
+\]
+The earlier state is common to both choices. With $l_j=r_j$ throughout, full collection and $z=\pm1$ give deterministic single-port weights. At H6 unit prices these settings leave the credits unchanged. For any fixed credits $r,t\in[0,1)$ the split
+$((1-r+t)/2,(1+r-t)/2)$ makes the available balances equal. Thus any instrument allowing all splits has a setting at which the two counters make the same decision. Perfect contrast does not guarantee exclusive marks for arbitrary changes of setting.
+
+\subsection{More than two outputs}
+Splitting one H6 arm with credit $r$ equally into $n$ subarms and assigning credits $(r+j)/n$ preserves its total count at every time. For $X=W+r$, write $\fl X=nq+l$, $0\le l<n$. Exactly $l$ of the quantities $\fl{(X+j)/n}$, $0\le j<n$, are $q+1$ and the others $q$. Thus their sum is $\fl X$. Starting the two rotating arms with credits $1/4,3/4$ avoids every tie and gives one mark per block. Splitting one arm as above realizes the same property for $n+1$ outputs through coordinated preparation.
+
+For contrast let three fixed positive doses $a_i$ sum to one, with $1,a_1,a_2$ rationally independent. For any initial credits each pair of residuals is uniformly distributed on the unit square. The proof uses the same geometric sums as in Appendix~\ref{app:arithmetic} for each nonconstant Fourier mode on the two-torus. Pair frequencies are $a_i a_j$. The third residual is determined by the first two modulo one, so boundaries of the sets with $m$ marks are finite unions of line segments. Their frequencies $p_m$ exist. The mean is one by telescoping. Counting simultaneous pairs gives
+\[
+ p_0=p_2+2p_3,\qquad S=\sum_{i<j}a_i a_j=p_2+3p_3,\qquad
+ 1-p_1=2S-3p_3\ge S>0.
+\]
+Thus complementary total dose does not generalize the two-arm theorem to arbitrary partitions. Neither family describes the grouping of several physical hits into a reaction channel.
+
+\subsection{The rotation seen by three different probes}
+The oscillator, polarization and phase comparisons in~\cite{Log,Studies} concern a specified plane. Here are the algebraic identifications that enter the instrument.
+
+\paragraph{The oriented port}
+Write $J(x,y)=(-y,x)$. A normalized oscillator step on a real position--momentum plane with this quarter turn has the same matrix $R=cI+sJ$ when sampled at angle $\pi-\varphi$. In particular $z_{t+2}+z_t=2c z_{t+1}$ for its successive states, since $R+R^{-1}=2cI$. The oriented area of a unit pilot step is $\langle Jz_t,z_{t+1}\rangle/2=s/2$. For the ordered product $R=(2P_1-I)(2P_2-I)$ of two line reflections, subtraction of the reversed product gives
+\[
+ 4[P_1,P_2]=R-R^{-1}=2sJ .
+\]
+For example take $P_2$ along the first axis and $P_1$ at half the rotation angle. Thus the normalized commutator gives the infinitesimal rotation generator on this plane. On a null screen take the ray generated by $(1,1,0,0)$ and form its Lorentz orthogonal complement modulo the ray. Representatives $(0,0,x,y)$ have the Euclidean metric after sign reversal. The rotation generator in the last two coordinates acts there by the same $J$. Neither identification fixes a time between samples.
+
+\paragraph{A quadratic probe}
+The reflections $F(x,y)=(x,-y)$ and $G_1(x,y)=(y,x)$ square to the identity and anticommute. Hence $(d_1F+d_2G_1)^2=(d_1^2+d_2^2)I$, the Euclidean Clifford relation. In complex coordinates this operator is $C_d v=d\overline v$, where $d=d_1+i d_2$. With $\zeta=c+is$, direct multiplication gives $RC_d=C_{\zeta^2 d}R$. The quadratic coordinate $(x+iy)^2$ therefore sees twice the angle. At fixed oriented step, the three measurements $w_A(k), w_B(k), w_B(k+1)$ recover $x_ky_k$ by \S\ref{sec:carrier}. Equality of the resulting complex squares gives equality of the ports up to joint sign. Exchanging the reflection order conjugates the pilot from $(1,0)$. Its powers in each channel and the pilot products $h_th_{t+1}$ remain unchanged, while the oriented area reverses sign.
+
+\paragraph{A spin lift}
+In the quaternion basis $(1,\mathbf i,\mathbf j,\mathbf k)$ put $u=(1+\sqrt7\,\mathbf i)/\sqrt8$. Then $u^2=c+s\mathbf i$. Conjugation by $u$ takes $\mathbf j$ to $c\mathbf j+s\mathbf k$ and $\mathbf k$ to $-s\mathbf j+c\mathbf k$ by the quaternion multiplication rules. Both $u$ and $-u$ give this rotation. For completeness, in a Zorn matrix convention for the split octonions put
+\[
+ Z(a,v)=\begin{pmatrix}a&-v\\v&a\end{pmatrix},\qquad v\in\R^3 .
+\]
+In this convention the diagonal entries of the product of two general blocks $(a,x;y,b)$ and $(d,h;k,e)$ are $ad+x\cdot k$ and $be+y\cdot h$, and the off-diagonal entries are $ah+ex-y\times k$ and $dy+bk+x\times h$. Substitution gives
+\[
+ Z(a,v)Z(d,w)=Z(ad-v\cdot w,\,aw+dv+v\times w).
+\]
+This is precisely the quaternion product. The lift therefore stays inside an associative subalgebra, even in this larger representation. It supplies neither a helicity measurement nor a new source of amplification.

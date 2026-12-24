@@ -1,0 +1,64 @@
+\section{When is there exactly one mark?}\label{sec:counts}
+Define $W_i(n)=\sum_{k<n}w_i(k)$, with the sum starting at zero. There is a bounded endpoint correction to uniform accumulation. Put
+\[
+ F_A(x,y)=\frac{s(y^2-x^2)+2cxy}{2\sqrt7},\qquad F_B=-F_A .
+\]
+Expanding $F_A(Rq)-F_A(q)$ gives $(x^2-y^2)/4=w_A-T/2$. Summing this identity and its negative, we obtain
+\begin{equation}\label{eq:pot}
+ W_i(n)=nT/2+F_i(q_n)-F_i(q_0),\qquad |F_i(q_n)|\le T/\sqrt7 .
+\end{equation}
+The bound follows by Cauchy--Schwarz since $(y^2-x^2)^2+4x^2y^2=4T^2$. Both arms therefore have the same long-run dose even when their individual deposits differ greatly.
+
+\subsection{Local rule and global consequence}
+\phantomsection\label{def:h6}Choose fixed prices $P_i>0$ in normalized dose units, and initial credits $0\le r_i^0<P_i$. The counter (H6) subtracts as many units as possible at every contact. Thus its count at the start of block $k$, its count after the early contact and its block increment are
+\begin{align}
+ N_i(k)&=\fl{\frac{r_i^0+W_i(k)}{P_i}},&
+ N_i^e(k)&=\fl{\frac{r_i^0+W_i(k)+\eta w_i(k)}{P_i}},\label{eq:floor}\\
+ D_i(k)&=N_i(k+1)-N_i(k).&&\notag
+\end{align}
+Equivalently the remainder $r_i=r_i^0+W_i-P_i N_i$ lies in $[0,P_i)$ after every read. With $P_i=T$, the block recurrence is
+$D_i(k)=\ind_{\{r_i(k)+w_i(k)\ge T\}}$ and $r_i(k+1)=r_i(k)+w_i(k)-TD_i(k)$.
+It uses only local data. Maximal subtraction is a constitutive assumption.
+
+\begin{theorem}[Complementary counting]\label{th:counts}
+Start empty with $P_A=P_B=T$. Let $w_A,w_B$ be any nonnegative complementary deposits of sum $T$ in every block. If $W_A(n)/T$ is nonintegral for every $n\ge1$, the first block is empty and every later block contains exactly one mark. For $q_0=\lambda q_*$, $\lambda\ne0$, the rotation~\eqref{eq:rot} satisfies this condition. Its early contacts also avoid all thresholds.
+\end{theorem}
+\begin{proof}
+The two endpoint arguments of the floor sum to $n$. When one is nonintegral so is the other, and their fractional parts sum to one. Hence
+$N_A(n)+N_B(n)=n-1$ for $n\ge1$. The counts start at zero and cannot decrease. Taking differences proves the first assertion.
+
+For the specified input the initial angle is $-\pi/4$ modulo $\pi$. Doubling the angle and summing the resulting sine progression gives
+\begin{equation}\label{eq:ideal}
+ \frac{w_A(k)}{T}=\frac{1-\sin(2k\varphi)}2,\qquad
+ \frac{W_{A,B}(n)}{T}=\frac n2\pm d_n,\quad
+ d_n=\frac{\cos((2n-1)\varphi)-\cos\varphi}{\sqrt7}.
+\end{equation}
+Indeed, $d_0=0$ and $d_{k+1}-d_k=-\sin(2k\varphi)/2$. If $\varphi/\pi$ were rational, $2\cos\varphi$ would be a rational algebraic integer, being the sum of a root of unity and its inverse. But $3/2$ is not an integer. It follows that $d_n=0$ only for $n=0,1$. Each $d_n$ belongs to $\sqrt7\,\mathbb Q$ by angle addition. Thus the endpoints for $n\ge2$ are irrational and at $n=1$ both are $1/2$. An early reading divided by $T$ has rational part $(k+\eta)/2$, which is never an integer. This proves the claim even if its irrational part vanishes.
+\end{proof}
+
+\noindent\begin{tikzpicture}[x=.716cm,y=.48cm,font=\sffamily\footnotesize]
+\foreach \k in {0,...,20}{\draw[line!60] (\k-.5,-.4)--(\k-.5,1.45);\node[grey] at (\k,2.1) {\k};}
+\foreach \y/\arm in {0/B,1/A}{\node[anchor=east,ink] at (-.58,\y){\arm};\draw[line] (-.5,\y)--(20.5,\y);}
+\node[anchor=east,grey] at (-.58,2.1){$k$};
+\foreach \k/\y in {3/1,4/1,7/1,11/1,14/0,15/0,18/0,19/0}
+ \fill[teal] (\k-.14,\y) circle[radius=2.7pt];
+\foreach \k/\y in {1/0,2/0,5/0,6/0,8/1,9/0,10/0,12/1,13/1,16/1,17/1,20/1}
+ \fill[ink] (\k+.14,\y) ++(-2.2pt,-2.2pt) rectangle ++(4.4pt,4.4pt);
+\end{tikzpicture}
+\par\noindent{\small\textbf{Figure 2.} The first 21 blocks at $q_*$. Circles denote early marks and squares late marks. The horizontal displacement within a block indicates order. Block zero deposits $1/2$ in each register.}\par
+
+\paragraph{Where the timing enters}
+In A, $W_A(3)=3/2-15\sqrt7/64$ and $w_A(3)=1/2+45\sqrt7/256$. Hence
+\[
+ W_A(3)<1<W_A(3)+\eta w_A(3)<W_A(4)<2 .
+\]
+Maximality forces the mark at the early contact. If the remainder may reach two units during a block, the mark can be deferred to the late contact without changing either endpoint. Similarly, a stored history that retains all its weight does not itself pay for an additional independent output. Subtraction in~\eqref{eq:floor} is bookkeeping until a transfer law has been given.
+
+\subsection{Which assumptions can be removed?}
+The mean from~\eqref{eq:pot} implies that eventual exclusivity requires $T/P_A+T/P_B=2$. This condition on reciprocal prices is insufficient. Appendix~\ref{app:arithmetic} proves that for this orbit and empty registers, eventual exclusivity actually forces $P_A=P_B=T$. Asking only for no double marks is weaker. With $P_A=2T$ and $P_B=3T$ one retains every second A mark and every third B mark of the equal-price train. Double marks are still absent and the total rate is $5/12$.
+
+For any finite horizon $N$, let $\Delta_N$ be the minimum distance to an integer over the normalized early and late readings of both arms, omitting the initial empty state. Then $\Delta_N>0$. Perturbations smaller than $\Delta_N$ in these cumulative arguments preserve every floor. The corresponding remainder changes by exactly the perturbation in price units. In particular H1 with $q^{(j)}\to q_*$ and $P_i^{(j)}\to1$ gives the benchmark decisions for all sufficiently large $j$ at each fixed $N$. The order of quantifiers is
+\[
+ \forall N\ \exists j_0(N)\ \forall j\ge j_0(N).
+\]
+Even endpoints approach integers arbitrarily closely by irrational rotation. The proof gives no uniform margin. Appendix~\ref{app:arithmetic} exhibits both the drift failure and the dependence on the two initial credits.

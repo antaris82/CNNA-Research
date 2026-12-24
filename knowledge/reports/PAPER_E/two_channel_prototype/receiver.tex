@@ -1,0 +1,409 @@
+\section{Active cells at finite gain}\label{app:receiver}
+
+The distinction between accumulated weight and the number of completed cells
+already appears for a prescribed train. Throughout these two appendices the
+receiver sees the benchmark $q_*=(1,-1)^{\mathsf T}$ with its own flight delay
+removed. Write $W$ for its current cumulative dose, $W_i(n)$ for that dose
+after $n$ blocks in arm $i$, and $w_i(k)$ for the increment in block $k$.
+Each block supplies four successive increments
+$0,0,\eta w_i(k),(1-\eta)w_i(k)$, with $\eta=81/337$.
+The factor $P=3033/1024$ converts $W$ to the writer's units. The gain
+used below is $g=KP$, where $K$ acts in those units.
+
+\subsection{The cell map and its control}
+
+Use mutually orthogonal ready, armed and record vectors $r,h,d_1,d_2,\ldots$
+of squared norm two. The release isometry $U$ fixes $r$, sends $h$ to $d_1$
+and shifts $d_j$ to $d_{j+1}$. A projection $Q$ kills $r,h$ and the $Qd_j$
+are orthonormal. For a state $v$ write $\ell(v)=\|Qv\|^2$. Here is an explicit realization on the unused modes. Put $d_0=h$,
+adjoin orthogonal $d_j$ for $j<0$ and $e_j$ for $j\ge1$, each of
+squared norm two. Shift $d_j\mapsto d_{j+1}$ bilaterally and fix $r$
+and every $e_j$. Project orthogonally onto the closed span of
+$d_j+e_j$ for $j\ge1$. Then $Qd_j=(d_j+e_j)/2$ for positive $j$,
+as required. This realizes the same live readout and makes $U$ onto.
+The one-sided restriction alone would only be isometric.
+
+The controlled contact H10 uses a scalar $z\in[0,1]$ and acts by
+\[
+ n_z=\sqrt z\,r-\sqrt{2-z}\,h,\qquad
+ F_z v=U\bigl(v-\tfrac12\langle n_z,v\rangle n_z\bigr).
+\]
+Since $\|n_z\|^2=4$, the expression in parentheses is a reflection.
+In particular $F_zr=(1-z)r+\sqrt{z(2-z)}\,d_1$, with record weight
+$f(z)=1-(1-z)^2$. A fixed $F_z$ preserves all pairings. A rule choosing
+$z$ from an unchanged signal generally fails to do so on the direct sum.
+For example, the same $r$ in two runs contributes two to the initial
+pairing, but $F_0r$ and $F_1r$ contribute zero.
+
+In H11 one charged cell is supplied per arm per tick, including silent
+ticks. Old cells shift by $U$. Let $M$ be the sum of the old record weights,
+$b=W-M$, and $d$ the next dose increment. Put $[x]_0^1=\min(1,\max(0,x))$.
+The fresh cell reads $W+d$ and the old $M$ locally. Its update gives
+\begin{equation}\label{eq:receiverMass}
+ u=b+d-1,\qquad z=[gu]_0^1,\qquad
+ M^+=M+f(z),\qquad b^+=u+(1-z)^2 .
+\end{equation}
+The formula for $M^+$ uses orthogonality after projection and preservation
+of older record ages under the shift. All cells keep their squared norm
+two. Including unused cells, $L$ pairs therefore contribute $4L$ to the
+conserved squared norm. The input controls where that weight resides.
+No amount $P$ is debited from the signal when a cell completes.
+
+\begin{proposition}[Finite realization]\label{prop:receiverFinite}
+For every finite number of blocks a common gain suffices to realize all
+H6 early and late increments as full H11 releases, for either arm and both
+flight settings, with supply through the last observation.
+\end{proposition}
+\begin{proof}
+Suppose $M$ equals the previous reference count $j$. Write the new dose
+as $j'+\rho$, with $j'-j\in\{0,1\}$. At a positive benchmark contact
+$0<\rho<1$. If $j'=j$ the control vanishes. Otherwise $u=\rho$ and
+$g\rho\ge1$ suffices for a full release. Select $g$ strictly above the
+largest reciprocal on this finite list and induct, starting with $M=0$.
+Zero inputs before arrival leave the cells ready. The strict inequalities
+also give stability under sufficiently close finite preparations with the
+same writer unit. The reference integers occur only in this proof.
+\end{proof}
+
+\paragraph{A separate one-cell test}
+To isolate the role of the onset, let a source state initially $(1,0)$
+rotate through $2\pi/3$ and shrink by $\sqrt e$ per tick, with $e=1/64$.
+Before shrinking, emit $\sqrt{1-e}$ times the state. Accumulate half the
+squared sum and half the squared difference of the emitted coordinates
+in $B_+,B_-$. Their total after $t$ emissions is $1-e^t$. Each arm now
+reuses a single cell, controlled by $[512(B_\pm-1/2)]_0^1$ from the
+\emph{previous} sums. Both first sums equal $63/128$. The second minus
+sum gains $(1-e)e(1+\sqrt3/2)/2$, reaching at least $1/2+1/512$.
+Monotonicity and the total bound keep the plus sum below $1/2$ forever.
+Only the minus cell releases, at tick three. With zero rotation neither
+releases. With the original rotation and onset $1/4$ both release at
+tick two. The same norm budget admits all three outcomes.
+
+\subsection{Tracking and failure of exact completion}
+
+Return to H11 with fresh cells. For $g\ge1$, $0\le b\le1$ follows by
+induction. For $u\le0$ the new balance is $b+d\le1$. For $u>0$ we have
+$u\le d\le1$ and $u\le z\le f(z)\le1$. Thus after $n$ blocks,
+\[
+ n-2\le M_A+M_B\le n,\qquad
+ |M_i-n/2|\le 1+2/\sqrt7 .
+\]
+Yet $u\le d\le256/337$ rules out any completion for
+$1\le g<337/256$. For $0<g<1$ the invariant $gb\le1$ suffices.
+It gives $gu\le1-g(1-d)<1$, and in the active case
+$gb^+\le z+(1-z)^2\le1$. Zero gain gives no response.
+Hence even a mean weight of $1/2$ per arm is consistent with zero
+completed cells.
+
+\begin{proposition}[Recurrent gaps]\label{prop:receiverGap}
+For each fixed finite $g\ge1$ there are $J_0\ge1$ and $\epsilon>0$
+such that every $J_0$ consecutive blocks after startup include a block
+in which all eight fresh weights are below $1-\epsilon$.
+\end{proposition}
+\begin{proof}
+Set $a=1/(2g)$. After block zero each balance is $1/2$.
+Thereafter $a\le b\le1$. Inactive steps cannot decrease $b$,
+saturation leaves $b^+\ge1/g$, and a partial step satisfies
+$gb^+\ge z+(1-z)^2\ge1/2$.
+
+Let $\varphi=\arccos(3/4)$, so the port angle is $\pi-\varphi$.
+The endpoints
+\[
+ W_A(j)=j/2+\bigl(\cos((2j-1)\varphi)-3/4\bigr)/\sqrt7
+\]
+have the following uniform return property. There is a $B$ such that
+for every $n$ and real $y$ some $n<j\le n+B$ satisfies
+$W_A(j)-y\in\mathbb Z+(a/4,3a/4)$.
+Indeed on each parity the cosine argument advances by the irrational
+rotation $4\varphi$. A sufficiently long finite initial orbit is a net
+of any prescribed accuracy by density and compactness. Every translated
+orbit segment has the same property. The two parity images modulo one
+are intervals of length $2/\sqrt7>1/2$ translated by $1/2$.
+Target $y+a/2$ on the appropriate image and take the net fine enough
+for an error less than $a/4$.
+
+Suppose every block in a window of length $B$ has a weight at least
+$1-\epsilon$, with $B\epsilon\le a/8$. Select one such weight in
+each block. Take $y=M_A(n)$ and split at the return $j$.
+If $x$ selected weights in the first part belong to A, its mass gain
+$D$ there satisfies $D\ge x-B\epsilon$. Write $W_A(j)-y=m+v$ with
+$m$ integral and $a/4<v<3a/4$. If $D<x+v$, the balance at $j$ is
+$m-x+(v+x-D)$, with the parenthesis strictly between zero and $a$.
+This contradicts the balance bounds, including the endpoint $b=1$.
+Thus $D\ge x+v$. Adding the remaining selected weights yields combined
+mass gain greater than $B+a/8$. Over $h$ disjoint consecutive windows
+this would exceed $hB+2$ once $ha/8>2$, whereas the total input is
+$hB$ and the initial balance sum is at most two. Take $J_0=hB$.
+\end{proof}
+
+\paragraph{Onset of a first completion}
+For the benchmark with initially empty tapes, a separate integer interval
+calculation places the infimum of gains allowing any completion in
+$[1.368916732215,1.368916732216)$. The
+interval certificate
+covers startup and then propagates every admissible incoming balance
+in $[1/2,1]$ through 120 preceding blocks. In the gain range requiring
+this check the lower bound follows from the minimum
+$1/g-1/(4g^2)>1/2$ of $u+(1-gu)_+^2$ on $u\ge0$, where
+$x_+=\max(x,0)$. A strict saturation witness at the upper endpoint
+persists for slightly smaller gains by continuity. This numerical test
+concerns a single success. Proposition~\ref{prop:receiverGap} concerns
+the recurrent failure of near-completion.
+
+\section{Self-contact, completion and the cost of waiting}\label{app:service}
+
+\subsection{How a completed cell can cause an overcount}
+
+Under H12 the fresh cell still uses the pre-update $M$ in
+\eqref{eq:receiverMass}. Each old cell now undergoes $F_z$ with
+$z=[\kappa\ell]_0^1$, $\kappa\ge0$, computed from its own weight.
+For $v=\alpha r+\sum_j c_jd_j$ the normalization gives
+$\alpha^2=1-\ell$. The new age-one term and the shifted older terms are
+orthogonal even after projection. Consequently
+\begin{equation}\label{eq:renewalCell}
+ \ell^+=H(\ell)=1-(1-\ell)(1-\kappa\ell)_+^2 .
+\end{equation}
+At $\kappa=1$ the unrecorded fraction is cubed. For $0\le\kappa\le1$
+a partial cell remains partial at every finite time. For $\kappa>1$,
+$H(\ell)\ge\kappa\ell$ below saturation, since
+$(1-\ell)(1-\kappa\ell)^2\le1-\kappa\ell$ there. Thus every positive
+seed completes in finite time. There is no common completion time for
+all seeds, since $H(\ell)\le(1+2\kappa)\ell$.
+
+Suppose $g\ge1$ and $\kappa>1$. Let $J$ count cells with positive
+weight. The inequality $W-M\le1$ survives, since self-contact adds
+nonnegative mass to the fresh-cell update. Indeed, if the old balance is
+negative, the new excess cannot be positive. Silence therefore starts
+no cell. After stopping the input and allowing enough updates, the
+number completed is exactly $J$. At a positive benchmark endpoint,
+$J\ge M\ge W-1$ and nonintegrality give $J\ge\lfloor W\rfloor$.
+
+\paragraph{A four-block counterexample}
+Take $g=\kappa=2$. In A the dose at the end of the first three blocks is
+$3/2-15\sqrt7/64<1$. The last block adds
+$w=1/2+45\sqrt7/256$. Write $W_e=W_A(3)+\eta w$ and $W_l=W_A(3)+w$.
+Substitution gives
+\[
+ 1<W_e<W_l<2,\qquad
+ \tfrac14<m=f(2(W_e-1))<\tfrac12,\qquad
+ \tfrac12<2(W_l-1-m)<1 .
+\]
+The late admission sees the early cell with weight $m$, so a second
+cell starts. Neither is full at that admission, but both then exceed
+$1/2$ and both complete at the next silent tick. The reference count
+is one. The error concerns the number of cells started, so further
+waiting after the train cannot correct it.
+
+\begin{proposition}[Surplus at stopping times]\label{prop:receiverSurplus}
+Let $g\ge1$ be finite and $\kappa\ge2$. For each arm the set of train
+lengths at which its settled count exceeds the H6 count has positive
+lower density. The conclusion persists for a fixed schedule of at
+most $L_0$ additional silent ticks between successive contacts.
+\end{proposition}
+\begin{proof}
+Put $\sigma=1$ for A and $-1$ for B. Choose $k=2m-(1-\sigma)/2$,
+$t=(2k-1)\varphi$ and $(c',s')=\sigma(\cos t,\sin t)$ with $s'>0$.
+Summing the benchmark doses gives
+\begin{align*}
+ W_i(k)&=m-\delta, &
+ \delta&=(1-\sigma)/4+(3\sigma/4-c')/\sqrt7,\\
+ w_i(k)&=(4-3s'-\sqrt7c')/8, &
+ w_i(k-1)&=(4-3s'+\sqrt7c')/8 .
+\end{align*}
+On $[.747,.748]$ for $c'$ in A and $[.570,.5715]$ in B,
+substitution of $s'=\sqrt{1-(c')^2}$ gives
+$0<\delta<.002$, $.002<w_i(k)<.005$ and
+$.35<w_i(k-1)<.55$. At the two endpoints
+$e=\eta w_i(k)-\delta$ is respectively below $-.0002$ and above
+$.0001$. Hence the open condition
+$0<e<1/(2000g(1+2\kappa)^{L_0})$ occurs with positive frequency by
+equidistribution on this parity.
+
+The reference count is $m-1$ after both $k-1$ and $k$ blocks.
+If neither length already has a surplus, block $k-1$ started no cell.
+Its late admission therefore saw $M\ge m-1-\delta$ among $m-1$
+positive cells. Each had weight at least $1-\delta$ and completed in
+that update. The next early dose starts one cell, of weight at most
+$2ge$. Even with the extra ticks this contributes less than $.001$
+at the late decision. Since $(1-\eta)w_i(k)>.001$, a second cell
+starts, while the reference count after $k+1$ blocks is only $m$.
+Every such triple contains a surplus and each length belongs to at most
+three triples.
+\end{proof}
+
+\subsection{Exact service of finite inputs}
+
+Under H13 a receiver can hold the current dose while old cells continue
+to evolve. It admits the next sample immediately if the previous one
+started no cell. Otherwise, when $\kappa\ell\ge1$ for the selected cell,
+it performs one final held tick before advancing. An alternative is to
+prepare silent rows at the source, keeping H12 unchanged.
+
+\begin{proposition}[Settled contact counts]\label{prop:settledSchedule}
+Let $g\ge1$, $\kappa>1$, and supply one ready cell per receiver tick.
+H13 completes every finite benchmark train with the H6 count after
+each serviced contact. Alternatively, one common finite source schedule
+gives both counts in a single run, at the ends of the respective
+delay-corrected intervals.
+\end{proposition}
+\begin{proof}
+Assume $j$ cells are full and all others ready, with $j\le W<j+1$.
+For the next dose set $v=W+d-j-1<1$. If $v\le0$, no cell starts.
+Equality at a positive contact is excluded by nonintegrality. If
+$v>0$, the initial weight $\ell_0=1-(1-gv)_+^2$ is at least $v$.
+Thus $W+d\le j+\ell_0+1$. During the hold the mass cannot decrease,
+so no fresh cell starts. The selected cell completes in finite time.
+The new count $j+1$ is the floor of $W+d$, which proves the induction.
+
+For the source schedule set $\ell_m=H^m(\ell_0)$ when $v>0$.
+With no pause, settlement requires and suffices that $gv\ge1$.
+With $d_*$ silent ticks, $d_*>0$, the corresponding condition is
+$\kappa\ell_{d_*-1}\ge1$ by \eqref{eq:renewalCell}. Take the maximum
+of the two least sufficient waits at each row. Transport preserves
+the inserted zeros. Prior settled counts determine each new excess,
+so these waits are minimal among common schedules requiring settlement
+after every row.
+\end{proof}
+
+\paragraph{Throughput}
+At the end of service of $t$ samples in $u$ ticks with $j$ records, H13
+requires $u\ge t+j$, including the mandatory held tick for an immediate
+completion. Across both arms $n$ blocks give $n-1$ records. With one
+arrival per tick, serial service and no compression, the larger backlog
+at the respective service endpoints is at least $\lceil(n-1)/2\rceil$
+if arrivals continue. A finite buffer cannot support this rate
+indefinitely.
+
+For $6\,000$ blocks at $g=\kappa=2$, interval calculations give the
+following common source schedules. Each includes the $24\,000$ original
+rows. The $816$ immediate completions explain the difference between
+the last two lengths.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source rule & Extra rows & Total rows\\
+\midrule
+Seven silent rows per contact & $84\,000$ & $108\,000$\\
+First permission under H13 & $10\,384$ & $34\,384$\\
+First completion under H12 & $9\,568$ & $33\,568$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For these schedules, with fixed gains and timing, an absolute error
+of at most $5\cdot10^{-7}$ in each \emph{cumulative} reading, including
+silence, preserves the counts in the interval test. This finite
+tolerance does not bound the drift per pulse independently.
+For $1\le g<337/81$, the early excess never exceeds $81/337$, so
+early completion needs a further tick. Since the next block already
+has two silent rows, successive completions on a common settled schedule
+are separated by at least four corrected ticks. Raw receiver indices
+need not retain this separation.
+
+\subsection{Waiting times of the benchmark}
+
+\begin{proposition}[Frequency and worst case]\label{prop:waitingLaw}
+Fix $1\le g<\infty$ and $\kappa>1$. For either arm and each contact
+type the limiting fraction of blocks requiring more than $m$ extra H13
+ticks exists and is $\Theta((1+2\kappa)^{-m})$ as $m\to\infty$.
+For the same train, let $D_{\min}(N)$ be the least constant number of
+extra ticks imposed after \emph{each} contact to settle both arms
+through $N$ blocks. Then $D_{\min}(N)=\Theta(\log N)$.
+\end{proposition}
+\begin{proof}
+\emph{From excess to time.}
+At a start with settled previous contacts the positive excess $v$ is
+the fractional part of the new cumulative dose. Write $\lambda=1+2\kappa$,
+$x_0=f(\min(1,gv))$ and $x_{j+1}=H(x_j)$, where
+$H(x)=1-(1-x)\max(0,1-\kappa x)^2$.
+For $m\ge1$ the extra tick required even for immediate completion has
+been allowed. A start still waiting has $x_m<1$. We claim
+\[
+ 0<v<\frac{1}{2g\lambda^m}
+ \ \Longrightarrow\ x_m<1
+ \ \Longrightarrow\ 0<v<\frac{\lambda}{(\kappa-1)\lambda^m}.
+\]
+Indeed $v\le x_0\le 2gv$ and $H(x)\le\lambda x$. Conversely, if
+$x_m<1$, then at every earlier step $z=\kappa x_j<1$ and
+\[
+ H(x_j)=\lambda x_j(1-z)^2+z^2(3-2z),\qquad
+ 1-H(x_j)=(1-x_j)(1-z)^2.
+\]
+Induction yields $\lambda^j x_0(1-x_j)\le x_j$.
+Since $\kappa x_{m-1}<1$,
+\[
+ (\kappa-1)\lambda^{m-1}v
+ \le \kappa\lambda^{m-1}x_0(1-x_{m-1})
+ \le \kappa x_{m-1}<1 .
+\]
+
+\emph{From time to frequency.}
+Put $\sigma=1$ for A and $-1$ for B. On parity $p=k\bmod2$, subtract
+$\lfloor k/2\rfloor$ from $W_i(k)+f w_i(k)$, now using $f=\eta$ or $1$
+for the contact fraction. With $t=(2k-1)\varphi$ the remainder is
+\[
+ c_f+\sigma\left(\frac{\cos t}{\sqrt7}-\frac f2\sin(t+\varphi)\right),
+ \quad c_f=\frac{p+f}2-\frac{3\sigma}{4\sqrt7},
+ \quad R_f^2=\frac17-\frac{f(1-f)}4 ,
+\]
+where $R_f$ is the amplitude. Every integer crossing is transverse.
+Indeed $(a-c_f)^2$ is irrational for an integer $a$ except when
+$a=p=f=1$, in which case it is $9/112\ne R_f^2$.
+At each early crossing used in Proposition~\ref{prop:receiverSurplus}
+the incident dose is positive. For a late crossing take $p=1$ and
+$t=-\varphi$, where the late increment is $(1-\eta)/2$ for either arm.
+
+Partition each parity circle at the integer crossings of the previous
+and current readings. On each open piece the two floors are constant
+and determine whether a start occurs. Both the initial response and
+$H$ are nondecreasing. Thus for fixed $m$ the waiting condition at a
+start cuts the current sinusoid at a single excess level. The event is
+a finite union of arcs up to endpoints, so equidistribution on each
+parity gives a limiting frequency. For $m=0$ use the compulsory tick
+directly. Near any transverse crossing the arc with fractional part in
+$(0,\delta)$ has length comparable to $\delta$. There are finitely many
+crossings. At the positive-increment crossings above, that entire
+one-sided arc consists of starts for small enough $\delta$. Applying
+the two bounds on $v$ proves the frequency estimate.
+
+\emph{Lower bound for the common pause.}
+Put $J=\lfloor N/2\rfloor$. Two of $0,4\varphi,\ldots,4J\varphi$
+lie in one of $J$ equal arcs modulo $2\pi$. Their difference gives
+$1\le j\le J$ with $4j\varphi$ within $2\pi/J$ of a full turn.
+At $n=2j$ the two final doses are $j\pm d_n$, with
+\[
+ 0<|d_n|\le \frac{2\pi}{\sqrt7 J}
+\]
+by Theorem~\ref{th:counts} and the Lipschitz bound for cosine.
+At exact return the smaller late increment in block $n-1$ would be
+$(1-\eta)(1/2-3\sqrt7/16)>0$. By continuity both late increments
+exceed $|d_n|$ for large $J$. The arm just above $j$ has therefore
+started at the late contact with excess $|d_n|$. Since
+$x_m\le 2g\lambda^m |d_n|$, the common pause is at least
+$\log_\lambda J-O(1)$. The arm can depend on $J$.
+
+\emph{Upper bound.}
+On either parity the phase advances by $\xi=e^{4i\varphi}$, algebraic
+and of infinite order. Every crossing phase is algebraic on the unit
+circle by the quadratic equation for $e^{it}$. Divide it by the initial
+phase to get a target $\zeta$. By algebraic separation~\cite[Cor.~6]{OW},
+$|\xi^j-\zeta|>j^{-D}$ for $j\ge2$ when the two numbers differ, for
+some $D>0$ depending on the pair. Theorem~\ref{th:counts} excludes
+exact ties at the contacts. Take the largest exponent over the finite
+target list and allow for the first two indices. Transversality near
+each crossing and compactness away from the crossings bound every
+positive excess through $N$ below by $cN^{-D}$ for some $c>0$.
+The time estimate then gives a sufficient pause of $D\log_\lambda N+O(1)$.
+Induction over contacts is legitimate because settlement restores the
+reference floors each time. We have not evaluated the separation
+constants. The result gives no optimum for variable schedules.
+\end{proof}
+
+\paragraph{Counting the last tick}
+At a start put $r=\min\{j\ge0:\kappa x_j\ge1\}$. H13 spends $r+1$
+extra ticks, including the final held update. If $x_0=1$, the H12
+source schedule needs no pause for that cell. Otherwise the least
+H12 pause is also $r+1$. As a finite check at $g=\kappa=2$, the maxima
+of $r$ through $10^2,10^3,10^4,10^5,10^6$ blocks were $3,5,6,7,8$.
+The corresponding H13 maxima were $4,6,7,8,9$. Calculations at 45 and
+70 decimal digits agreed. These finite values do not determine the
+asymptotic exponent.
