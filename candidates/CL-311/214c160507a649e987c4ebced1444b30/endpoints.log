@@ -1,0 +1,70 @@
+'CNNA.PortDischarge.same_residual' depends on axioms: [propext, Quot.sound]
+'CNNA.PortDischarge.maximum' depends on axioms: [propext, Quot.sound]
+'CNNA.PortDischarge.binary' depends on axioms: [propext, Quot.sound]
+'CNNA.PortAfterglow.cumulative' depends on axioms: [propext, Quot.sound]
+'CNNA.PortAfterglow.cumulative_limit' depends on axioms: [propext, Quot.sound]
+'CNNA.FullReturn.full_decay' depends on axioms: [propext, Quot.sound]
+'CNNA.FullReturn.net_limit' depends on axioms: [propext, Quot.sound]
+'CNNA.FullReturn.no_dark_stock' depends on axioms: [propext, Quot.sound]
+'CNNA.FullReturn.dark_stock_later' depends on axioms: [propext, Quot.sound]
+'CNNA.TailLedger.opposite_signs' depends on axioms: [propext, Quot.sound]
+'CNNA.IsometricLimit.dark' depends on axioms: [propext, Quot.sound]
+'CNNA.IsometricLimit.all_future' depends on axioms: [propext, Quot.sound]
+'CNNA.PairedRelease.stock_pair' depends on axioms: [propext, Quot.sound]
+'CNNA.PairedRelease.prompt_pair' depends on axioms: [propext, Quot.sound]
+'CNNA.PairedRelease.excess_pair' depends on axioms: [propext, Quot.sound]
+'CNNA.PairedRelease.pair_nonpositive' depends on axioms: [propext, Quot.sound]
+CNNA.PairedRelease.excess_pair : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN),
+  g.arity.PathLE f →
+    ∀ (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN),
+      CNNA.PortAfterglow.excess p g f xs a n + CNNA.PortAfterglow.excess p g f xs (-a) n =
+        -(CNNA.PortAfterglow.retention g f n *
+            (CNNA.PairedRelease.signalStock g f a + CNNA.PairedRelease.signalStock g f a))
+CNNA.PairedRelease.pair_nonpositive : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN),
+  g.arity.PathLE f →
+    ∀ (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN),
+      CNNA.PortAfterglow.excess p g f xs a n + CNNA.PortAfterglow.excess p g f xs (-a) n ≤ 𝟘
+CNNA.FullReturn.net_limit : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  TreeR.ConvergesTo (fun n => CNNA.ClosedReturn.emitted p c b z n + -CNNA.TailLedger.incoming p c b z n)
+    (CNNA.ClosedReturn.activeEnergy p c z)
+CNNA.FullReturn.no_dark_stock : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  (∀ (i : TreeN), CNNA.ClosedReturn.fresh p c (UnaryPath.iterate (CNNA.ClosedReturn.round p c b) i.succ z) = 𝟘) →
+    CNNA.ClosedReturn.activeEnergy p c z = 𝟘
+CNNA.IsometricLimit.dark : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  (∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U x) (U y) = LocalStar.Rootless.omegaHaarCompletion_pair p x y) →
+    ∀ (r u : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a : LocalStar.Rootless.OmegaHaarAnchorIndex),
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p a (U r) = LocalStar.Rootless.omegaHaarCompletion_zero p →
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+            (LocalStar.Rootless.omegaHaarCompletion_reminimize p a
+              (U (LocalStar.Rootless.omegaHaarCompletion_add p r u))) ≤
+          LocalStar.Rootless.omegaHaarCompletion_energy p u
+CNNA.IsometricLimit.all_future : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (k : TreeN),
+  ∃ m,
+    ∀ (l : TreeN),
+      m.PathLE l →
+        ∀ (n : TreeN),
+          (∀ (a : LocalStar.Rootless.OmegaHaarAnchorIndex),
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                  (LocalStar.Rootless.omegaHaarCompletion_difference p
+                    (LocalStar.Rootless.omegaHaarCompletion_reminimize p a
+                      (UnaryPath.iterate (CNNA.ClosedReturn.round p c.toPorts b) n x))
+                    (LocalStar.Rootless.omegaHaarCompletion_reminimize p a
+                      (UnaryPath.iterate (CNNA.ClosedReturn.round p c.toPorts b) n
+                        (CNNA.InfiniteBlocks.trim p c x l)))) ≤
+                TreeR.ofQ (TOField.eps k)) ∧
+            ∀ (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+              LocalStar.Rootless.omegaHaarCompletion_pair p v v = 𝟙 →
+                have z :=
+                  LocalStar.Rootless.omegaHaarCompletion_pair p v
+                      (UnaryPath.iterate (CNNA.ClosedReturn.round p c.toPorts b) n x) +
+                    -LocalStar.Rootless.omegaHaarCompletion_pair p v
+                        (UnaryPath.iterate (CNNA.ClosedReturn.round p c.toPorts b) n
+                          (CNNA.InfiniteBlocks.trim p c x l));
+                z * z ≤ TreeR.ofQ (TOField.eps k)
