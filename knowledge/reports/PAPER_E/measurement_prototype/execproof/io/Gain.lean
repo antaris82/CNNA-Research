@@ -1,3 +1,4 @@
+import DriverArguments
 import BinaryGain
 
 /- Command line deliberately kept outside the proof modules. -/
@@ -11,13 +12,7 @@ def binary (n : Nat) : Signed :=
   ((List.range n.log2.succ).map (fun i => n.testBit i), [])
 
 def main (args : List String) : IO Unit := do
-  let pair := match args with
-    | [] => some (20, 203)
-    | [a, b] => do
-      let n ← a.toNat?
-      let g ← b.toNat?
-      some (n, g)
-    | _ => none
+  let pair := NativeDecimal.gainPair args
   let some (n, g) := pair
     | throw (IO.userError "Usage: lean --run io/Gain.lean [last-block normalized-gain]")
   let ok := certified (binary g) (horizon n)

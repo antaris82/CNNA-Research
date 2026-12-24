@@ -2,11 +2,11 @@
 
 [Repository](https://github.com/antaris82/CNNA-Research) · [Study guide](README.md) · [Manuscript](CNNA_Two_Channel_Measurement_Prototype.pdf) · [Trial analysis](heralds/README.md) · [External sources and catalogue](links/README.md) · [Review request](REVIEW16.md)
 
-This index links all 785 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,339 external build entries, the earlier Paper E files and the interferometer sources.
+This index links all 789 files in this directory tree, including itself and [SHA256SUMS](SHA256SUMS). Links are relative to the revision being viewed. Older reviews and logs describe their own revisions. Use the [source index](links/README.md) for all 1,339 external build entries, the earlier Paper E files and the interferometer sources.
 
-## Study root · 31
+## Study root · 32
 
-[CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
+[check_appendix.py](check_appendix.py) · [CHECKS.md](CHECKS.md) · [CNNA_Two_Channel_Measurement_Prototype.pdf](CNNA_Two_Channel_Measurement_Prototype.pdf) · [CNNA_Two_Channel_Measurement_Prototype.tex](CNNA_Two_Channel_Measurement_Prototype.tex) · [FILES.md](FILES.md)
 
 [OBLIGATIONS.md](OBLIGATIONS.md) · [PROOF_NOTES.md](PROOF_NOTES.md) · [README.md](README.md) · [REVIEW10.md](REVIEW10.md)
 
@@ -196,11 +196,13 @@ This index links all 785 files in this directory tree, including itself and [SHA
 
 [toolchain.log](evidence/review9/toolchain.log) · [upstream-order.log](evidence/review9/upstream-order.log)
 
-## execproof · 8
+## execproof · 11
 
 [BinaryDigits.lean](execproof/BinaryDigits.lean) · [BinaryGain.lean](execproof/BinaryGain.lean) · [BinaryGates.lean](execproof/BinaryGates.lean) · [BinaryOrder.lean](execproof/BinaryOrder.lean)
 
 [BinaryPort.lean](execproof/BinaryPort.lean) · [BinaryRun.lean](execproof/BinaryRun.lean) · [BinaryTrace.lean](execproof/BinaryTrace.lean) · [README.md](execproof/README.md)
+
+[DecimalSpec.lean](execproof/DecimalSpec.lean) · [DriverArguments.lean](execproof/DriverArguments.lean) · [NativeDecimal.lean](execproof/NativeDecimal.lean)
 
 ## execproof/io · 4
 

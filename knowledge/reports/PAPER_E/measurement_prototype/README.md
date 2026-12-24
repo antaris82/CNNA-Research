@@ -4,6 +4,12 @@
 
 [Manuscript PDF](CNNA_Two_Channel_Measurement_Prototype.pdf) · [LaTeX source](CNNA_Two_Channel_Measurement_Prototype.tex) · [Proof and assumption map](trigger/README.md) · [Execution](execproof/README.md) · [Audit](evidence/README.md) · [Remaining obligations](OBLIGATIONS.md)
 
+## K9 and executable input
+
+This unsealed revision of [Review 16](https://github.com/antaris82/CNNA-Research/commit/ddfb9de1801d4f095ef21cb7529acf0bd4a009a7) distinguishes the two preloads in the [manuscript appendix](CNNA_Two_Channel_Measurement_Prototype.pdf#page=71). It prioritizes the lag-one test and separates a model-based sample-size estimate from observations. Run [check_appendix.py](check_appendix.py) with Python 3 for the numerical controls.
+
+The [decimal input study](../parser_reference/README.md) adds three native modules to the 498 in Review 16. Both executables now use the same verified parser. Their comparison with Lean's standard parser is outside the prototype. The historical review reports, seals and logs below still describe their original revisions.
+
 ## Review 16 · Can the signal write its own control?
 
 [New pages, 56–61](CNNA_Two_Channel_Measurement_Prototype.pdf#page=56) · [Proof map](unit16/README.md) · [Online experiment](unit16/Unit16Installation.lean) · [Unitary detector](unit16/Unit16Device.lean) · [Sharp bound](unit16/Unit16Removed.lean) · [Calculations](unit16/check_backaction.py) · [Checks](evidence/review16/README.md) · [Claude and Dot](REVIEW16.md)

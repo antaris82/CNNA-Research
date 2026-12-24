@@ -6,6 +6,10 @@ for **every** block. The driver prints the six comparison bits, with
 no lookup table, floating-point arithmetic, random draw or forced choice of arm.
 Run the demo to recover the blank block and all twenty subsequent marks.
 
+## Decimal arguments
+
+[NativeDecimal.lean](NativeDecimal.lean) and [DriverArguments.lean](DriverArguments.lean) implement both argument parsers. [DecimalSpec.lean](DecimalSpec.lean) proves their character-level specifications. The [external comparison and replay](../../parser_reference/README.md) cover the standard parser and both isolated executable entry points. The seven original computational modules are unchanged.
+
 ## Reproduce
 
 Use Lean 4.35.0. Run the package replay for a clean dependency build. The
@@ -15,7 +19,7 @@ matching project and study objects, in particular `UniformGain.olean`, `Contacts
 
 ```bash
 export LEAN_PATH="$PWD:$LEAN_PATH"
-modules="BinaryDigits BinaryOrder BinaryPort BinaryRun BinaryTrace BinaryGates BinaryGain"
+modules="NativeDecimal DriverArguments DecimalSpec BinaryDigits BinaryOrder BinaryPort BinaryRun BinaryTrace BinaryGates BinaryGain"
 for name in $modules; do
   lean -j2 -DwarningAsError=true -o "$name.olean" "$name.lean" || exit 1
 done

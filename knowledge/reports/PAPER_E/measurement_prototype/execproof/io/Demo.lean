@@ -1,3 +1,4 @@
+import DriverArguments
 import BinaryTrace
 
 /- IO and block labels only. All comparison bits come from CNNA.PaperEExact. -/
@@ -17,10 +18,7 @@ private def rows : Nat → Nat → Machine → IO Unit
     rows n (k+1) (advance m)
 
 def main (args : List String) : IO Unit := do
-  let n := match args with
-    | [] => 21
-    | [s] => s.toNat?.getD 0
-    | _ => 0
+  let n := NativeDecimal.demoBlocks args
   if n == 0 then
     throw (IO.userError "Usage: lean --run io/Demo.lean [positive-number-of-blocks]")
   IO.println "k,A_full,A_early,A_late,B_full,B_early,B_late"
