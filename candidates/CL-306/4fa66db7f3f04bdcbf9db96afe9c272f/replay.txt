@@ -1,0 +1,13 @@
+At clean 85303bf5b1c287b8234c8b7d5048303a81082549, pinned Lean 4.35.0.
+Verify the candidate manifest and each path in sealed-support.tsv and transitive-pins-*.tsv; check accepted source manifests against catalogue digests, including claim base 6f555b08f62f8778c528936174bdbfc49d026225. Copy each pinned support .lean into support/<basename>.lean. Copy src files to a separate WORK.
+lake build $(sed 's/^/+/' stock-modules.txt)
+export LEAN_PATH="$WORK/olean:$PWD/.lake/build/lib/lean"
+mkdir -p "$WORK/olean"
+while read -r f; do m=$(basename "$f" .lean); lean -j1 -DwarningAsError=true -R "$WORK/$(dirname "$f")" -o "$WORK/olean/$m.olean" "$WORK/$f" || exit 1; done < build-order.txt
+leanchecker --verbose $(sed -E 's#^.*/##;s#\.lean$##' build-order.txt)
+cp AxiomAudit.lean.txt "$WORK/AxiomAudit.lean"
+cp DependencyAudit.lean.txt "$WORK/DependencyAudit.lean"
+lean -j1 -DwarningAsError=true "$WORK/AxiomAudit.lean"
+lean -j1 -DwarningAsError=true "$WORK/DependencyAudit.lean"
+python3 -B controls.py
+External probes not production imports. All four candidate source modules must build/replay; compare original GateLedger/LossRatio SHA and exact support.
