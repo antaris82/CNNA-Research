@@ -1,0 +1,25 @@
+Lean 4.35.0, exact replay revision a98cc86d4bd800fd7285c743a8b7a6dfef71fd28 and claim base d19f803cf829de7f3790a5ade30fc393a1fbebdb. Work from a clean full checkout at the replay revision. C is the absolute sealed candidate directory (available separately); ROOT is the checkout root; T is an empty temporary directory.
+Check each support.tsv SHA256 and every production source pin against base and replay. Verify all candidate manifest files and the accepted-support.json bindings against the canonical catalogue and each full support manifest. The provenance.tsv records original and selected source hashes. Original 27 study source bytes are unchanged. The accepted CL-300 and CL-303 implementations supersede the corresponding draft paths for NormalizedReadout, PairReadout, ModeClock. The source of JointStep equals the registered Phase3_0261.CL288JointStep; compile only a temporary import adapter. GateLedger was pinned study support at the isolated replay; it is byte-identical to the CL-306 candidate now accepted on b94c4f5a, the seal base. It must appear only once.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "exact temporary adapter") printf '%s\n' 'import Phase3_0261.CL288JointStep' > "$T/flat/$m.lean";;
+    "candidate source"|"new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/flat/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/flat/DependencyAudit.lean"
+lean -j1 -DwarningAsError=true AxiomAudit.lean || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean || exit 1
+python3 -B "$C/controls.py"
+The two audit files are external tools, not production imports. Only the 28 src modules are proposed as candidate additions; reuse all the 96 named support modules once and do not duplicate previously integrated declarations. No production changes in the candidate.
