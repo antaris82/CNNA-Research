@@ -1,0 +1,16 @@
+From clean checkout 7a77065f19b27cbf99514951c8fdd2f5a8c04018, pinned Lean 4.35.0:
+Copy exact support paths listed in sealed-support.tsv (src files flatten to support/<module>.lean). Compare complete manifest SHA-256 for each path and all transitive-pins files to the reserved base. Copy new source files to src/. Execute:
+lake build $(sed 's/^/+/' stock-modules.txt)
+export LEAN_PATH="$WORK/olean:$PWD/.lake/build/lib/lean"
+mkdir -p "$WORK/olean"
+while read -r f; do
+  m="$(basename "$f" .lean)"
+  lean -j1 -DwarningAsError=true -R "$WORK/$(dirname "$f")" -o "$WORK/olean/$m.olean" "$WORK/$f" || exit 1
+done <build-order.txt
+while read -r f; do leanchecker --verbose "$(basename "$f" .lean)" || exit 1; done <build-order.txt
+cp AxiomAudit.lean.txt "$WORK/AxiomAudit.lean"
+cp DependencyAudit.lean.txt "$WORK/DependencyAudit.lean"
+lean -j1 "$WORK/AxiomAudit.lean"
+lean -j1 "$WORK/DependencyAudit.lean"
+python3 controls.py
+External audit probes not production imports.
