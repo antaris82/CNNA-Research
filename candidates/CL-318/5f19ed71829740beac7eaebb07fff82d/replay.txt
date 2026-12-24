@@ -1,0 +1,28 @@
+Exact claim base 45e0b935b0681953eb323e4f24729bd5f480eb68; replay main cf5062d8a9c7997f47e60ceff395670e8a556f22 tree 6781f40242cb041380433bd5f3f2663c6603a8e1. Lean 4.35.0. Use clean checkout ROOT at replay main, candidate C, empty T. Verify support.tsv SHA256/path rows, support manifests and all transitive-pins-*.tsv at claim and replay. CL-295,311,312,313 accepted. Original roots match acdaca40 and claim/replay; JointStep adapter targets exact integrated original.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "candidate source"|"new Dot source"|"exact import adapter") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean > axioms.log || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean > dependencies.log || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean > endpoints.log || exit 1
+cd "$ROOT"
+python3 "$C/pin_production.py" "$C"
+python3 -B "$C/controls.py"
+The original 23-module stock replay (without FramePredict) was built and kernel-checked first. Final replay uses a separate fresh olean directory. The auxiliary audit modules using import Lean are external probes only; no mathematical source imports them.

@@ -1,0 +1,385 @@
+CNNA.Res17Time.next_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second TreeN.zero)
+        (CNNA.Radiative.orbit p c b x n) =
+      CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ) ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second TreeN.one)
+        (CNNA.Radiative.orbit p c b x n) =
+      CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ.succ)
+'CNNA.Res17Time.next_pair' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.clock_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have a := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ);
+  have d := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ.succ);
+  LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) (CNNA.Radiative.orbit p c b x n) =
+      a * a + d * d ∧
+    LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) TreeN.one.succ
+          (CNNA.Radiative.orbit p c b x n) =
+        d * d ∧
+      LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) (CNNA.Radiative.orbit p c b x n) =
+          (LocalStar.Rootless.omegaRealTwo * (a * a), LocalStar.Rootless.omegaRealTwo * (d * d)) ∧
+        LocalStar.Rootless.ClockGeometry.signedRate p (CNNA.ClockInlet.inlet c.g.second)
+            (CNNA.Radiative.orbit p c b x n) =
+          LocalStar.Rootless.omegaRealTwo * (a * d)
+'CNNA.Res17Time.clock_read' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.drive_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have a := CNNA.LoadedContact.control p c (CNNA.Radiative.orbit p c b x n.succ);
+  have d := CNNA.LoadedContact.control p c (CNNA.Radiative.orbit p c b x n.succ.succ);
+  have u := CNNA.LoadedContact.pilot p c x;
+  a * a + d * d =
+      u * u *
+        LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second)
+          (CNNA.Radiative.orbit p c b x n) ∧
+    d * d =
+        u * u *
+          LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) TreeN.one.succ
+            (CNNA.Radiative.orbit p c b x n) ∧
+      LocalStar.Rootless.omegaRealTwo * (a * d) =
+        u * u *
+          LocalStar.Rootless.ClockGeometry.signedRate p (CNNA.ClockInlet.inlet c.g.second)
+            (CNNA.Radiative.orbit p c b x n)
+'CNNA.Res17Time.drive_read' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.interval_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) (v : LocalStar.Rootless.ResponseCone.Boost) :
+  have a := CNNA.LoadedContact.control p c (CNNA.Radiative.orbit p c b x n.succ);
+  have d := CNNA.LoadedContact.control p c (CNNA.Radiative.orbit p c b x n.succ.succ);
+  have u := CNNA.LoadedContact.pilot p c x;
+  have time :=
+    LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) (CNNA.Radiative.orbit p c b x n);
+  LocalStar.Rootless.omegaRealTwo * (a * d) * (LocalStar.Rootless.omegaRealTwo * (a * d)) =
+    u * u * (u * u) *
+      LocalStar.Rootless.ResponseCone.interval (LocalStar.Rootless.ResponseCone.boost v (𝟘, 𝟘))
+        (LocalStar.Rootless.ResponseCone.boost v time)
+'CNNA.Res17Time.interval_read' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.balance (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have y := CNNA.Radiative.orbit p c b x n.succ;
+  have z := CNNA.Radiative.orbit p c b x n.succ.succ;
+  have w := CNNA.Radiative.orbit p c b x n.succ.succ.succ;
+  CNNA.Radiative.stock p c w + CNNA.ClosedReturn.fresh p c.toPorts w * CNNA.ClosedReturn.fresh p c.toPorts w +
+      CNNA.ClosedReturn.fresh p c.toPorts z * CNNA.ClosedReturn.fresh p c.toPorts z =
+    CNNA.Radiative.stock p c y +
+      LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) (CNNA.Radiative.orbit p c b x n)
+'CNNA.Res17Time.balance' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.early_late (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (d : TreeN) :
+  have x := CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) d;
+  have y := CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d.succ) d;
+  LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) x = t * t ∧
+    LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) y = t * t ∧
+      LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) TreeN.one.succ x = 𝟘 ∧
+        LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) TreeN.one.succ y = t * t ∧
+          LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) x =
+              (LocalStar.Rootless.omegaRealTwo * (t * t), 𝟘) ∧
+            LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) y =
+                (𝟘, LocalStar.Rootless.omegaRealTwo * (t * t)) ∧
+              ∀ (v : LocalStar.Rootless.ResponseCone.Boost),
+                LocalStar.Rootless.ResponseCone.interval (LocalStar.Rootless.ResponseCone.boost v (𝟘, 𝟘))
+                      (LocalStar.Rootless.ResponseCone.boost v
+                        (LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) x)) =
+                    𝟘 ∧
+                  LocalStar.Rootless.ResponseCone.interval (LocalStar.Rootless.ResponseCone.boost v (𝟘, 𝟘))
+                      (LocalStar.Rootless.ResponseCone.boost v
+                        (LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) y)) =
+                    𝟘
+'CNNA.Res17Time.early_late' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.delayed_depletion (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d : TreeN) :
+  have x := CNNA.LoadedContact.pulse p c r u t d;
+  have y := CNNA.LoadedContact.pulse p c r u t d.succ;
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b x d.succ.succ) =
+      𝟘 ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+          (CNNA.Radiative.orbit p c b y d.succ.succ) =
+        r ∧
+      ∀ (n : TreeN),
+        LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+              (CNNA.Radiative.orbit p c b x (d.succ.succ + n)) =
+            𝟘 ∧
+          LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+              (CNNA.Radiative.orbit p c b y (d.succ.succ.succ + n)) =
+            𝟘
+'CNNA.Res17Time.delayed_depletion' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.no_scalar_clock (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (hr : r ≠ 𝟘) (ht : u * t = 𝟙) (d : TreeN) (v : LocalStar.Rootless.ResponseCone.Boost) :
+  ¬∃ f,
+      ∀ (j : TreeN),
+        have x := CNNA.LoadedContact.pulse p c r u t j;
+        have z := CNNA.Radiative.orbit p c b x d;
+        f (LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) z)
+            (LocalStar.Rootless.ResponseCone.interval (LocalStar.Rootless.ResponseCone.boost v (𝟘, 𝟘))
+              (LocalStar.Rootless.ResponseCone.boost v
+                (LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) z))) =
+          LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (CNNA.Radiative.orbit p c b x d.succ.succ)
+'CNNA.Res17Time.no_scalar_clock' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.ambient_midpoint (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hf : LocalStar.Rootless.r170OrthonormalFrame p a d)
+  (t : TreeR QStar) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.r175SimpleAction p a d) (-t) x
+    (LocalStar.Rootless.r174AmbientRotation p a d (CNNA.ContactTreeN.turn t) x)
+'CNNA.Res17Time.ambient_midpoint' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.contact_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  y = CNNA.Radiative.contact p c x ↔
+    LocalStar.Rootless.ResponseDynamics.midpoint p
+      (LocalStar.Rootless.r175SimpleAction p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (LocalStar.Rootless.cl104U p c.g.first c.k))
+      (-CNNA.LoadedContact.control p c x) x y
+'CNNA.Res17Time.contact_iff' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.timed_contact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have a :=
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second TreeN.zero)
+      (CNNA.Radiative.orbit p c b x n);
+  have d :=
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second TreeN.one)
+      (CNNA.Radiative.orbit p c b x n);
+  have u := CNNA.LoadedContact.pilot p c x;
+  (∀ (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      y = CNNA.Radiative.contact p c (CNNA.Radiative.orbit p c b x n.succ) ↔
+        LocalStar.Rootless.ResponseDynamics.midpoint p
+          (LocalStar.Rootless.r175SimpleAction p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (LocalStar.Rootless.cl104U p c.g.first c.k))
+          (-(u * a)) (CNNA.Radiative.orbit p c b x n.succ) y) ∧
+    ∀ (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      y = CNNA.Radiative.contact p c (CNNA.Radiative.orbit p c b x n.succ.succ) ↔
+        LocalStar.Rootless.ResponseDynamics.midpoint p
+          (LocalStar.Rootless.r175SimpleAction p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (LocalStar.Rootless.cl104U p c.g.first c.k))
+          (-(u * d)) (CNNA.Radiative.orbit p c b x n.succ.succ) y
+'CNNA.Res17Time.timed_contact' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.exchange_loaded (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (k : TreeN)
+  (hk : TreeN.one.PathLT k) (r u t : TreeR QStar) (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  y = CNNA.LoadedContact.pulse p c r u t TreeN.one ↔
+    LocalStar.Rootless.ResponseDynamics.midpoint p
+      (LocalStar.Rootless.r181AlgebraRep p
+        (LocalStar.Rootless.PaperG.Dynamics.clockBracket p (CNNA.ClockInlet.inlet c.g.second) k
+          (LocalStar.Rootless.hArmBoost p (CNNA.ClockInlet.inlet c.g.second))))
+      𝟙 (CNNA.LoadedContact.pulse p c r u t TreeN.zero) y
+'CNNA.Res17Time.exchange_loaded' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.four_reads (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+      (CNNA.Radiative.orbit p c b x n) =
+    { a := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ),
+      x1 := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ.succ),
+      x2 := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ.succ.succ),
+      x3 := CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x n.succ.succ.succ.succ) }
+'CNNA.Res17Time.four_reads' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.frame_ledger (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have q :=
+    LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+      (CNNA.Radiative.orbit p c b x n);
+  have w := LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) q;
+  have a :=
+    LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) (CNNA.Radiative.orbit p c b x n) +
+      LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second)
+        (CNNA.Radiative.orbit p c b x n.succ.succ);
+  LocalStar.Rootless.omegaHaarCompletion_energy p w = a ∧
+    LocalStar.Zorn.normG (LocalStar.Zorn.p3epEmbed q) = a ∧
+      LocalStar.Rootless.omegaHaarCompletion_energy p x =
+        a +
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+            (LocalStar.Rootless.omegaHaarCompletion_difference p (CNNA.Radiative.orbit p c b x n) w)
+'CNNA.Res17Time.frame_ledger' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.signed_correction (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  have z := CNNA.Radiative.orbit p c b x n;
+  have y :=
+    LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+      (LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) z);
+  LocalStar.Rootless.ResponseDynamics.signedSquare p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+        y =
+      (LocalStar.Rootless.ClockGeometry.twoReads p (CNNA.ClockInlet.inlet c.g.second) z).fst +
+        -(LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second) z +
+            LocalStar.Rootless.ClockGeometry.graphEnergy p (CNNA.ClockInlet.inlet c.g.second)
+              (CNNA.Radiative.orbit p c b x n.succ.succ)) ∧
+    LocalStar.Rootless.ResponseDynamics.signedSquare p
+        (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) z =
+      LocalStar.Rootless.ResponseDynamics.signedSquare p
+          (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) y +
+        -LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p z y)
+'CNNA.Res17Time.signed_correction' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.spin_delay (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r u t : TreeR QStar) :
+  have a :=
+    LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+      (CNNA.LoadedContact.pulse p c r u t TreeN.zero);
+  have d :=
+    LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+      (CNNA.LoadedContact.pulse p c r u t TreeN.one);
+  have q := LocalStar.Rootless.p3ebHamiltonLift (true, false, false);
+  d = LocalStar.Quat.hmulS 𝟙 q a ∧
+    LocalStar.Zorn.p3epEmbed d = LocalStar.Zorn.zmulG (LocalStar.Zorn.p3epEmbed q) (LocalStar.Zorn.p3epEmbed a) ∧
+      LocalStar.Rootless.ResponseDynamics.signedSquare p
+            (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+            (LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) a) =
+          t * t ∧
+        LocalStar.Rootless.ResponseDynamics.signedSquare p
+            (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+            (LocalStar.Rootless.p3ea_writeH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second)) d) =
+          -(t * t)
+'CNNA.Res17Time.spin_delay' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.hidden_delay (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (hr : r ≠ 𝟘) (ht : u * t = 𝟙) (m : TreeN) :
+  have j := m.succ.succ.succ.succ;
+  have x := CNNA.LoadedContact.pulse p c r u t j;
+  have y := CNNA.LoadedContact.pulse p c r u t j.succ;
+  (∀ (n : TreeN),
+      LocalStar.Rootless.omegaHaarCompletion_energy p (CNNA.Radiative.orbit p c b x n) =
+        LocalStar.Rootless.omegaHaarCompletion_energy p (CNNA.Radiative.orbit p c b y n)) ∧
+    (∀ (n : TreeN),
+        n.PathLE m →
+          LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+                (CNNA.Radiative.orbit p c b x n) =
+              { a := 𝟘, x1 := 𝟘, x2 := 𝟘, x3 := 𝟘 } ∧
+            LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+                (CNNA.Radiative.orbit p c b y n) =
+              { a := 𝟘, x1 := 𝟘, x2 := 𝟘, x3 := 𝟘 }) ∧
+      (LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+              (CNNA.Radiative.orbit p c b x m.succ)).x3 =
+          t ∧
+        (LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+                (CNNA.Radiative.orbit p c b y m.succ)).x3 =
+            𝟘 ∧
+          LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+                (CNNA.Radiative.orbit p c b x j.succ.succ) =
+              𝟘 ∧
+            LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+                  (CNNA.Radiative.orbit p c b y j.succ.succ) =
+                r ∧
+              LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+                  (CNNA.Radiative.orbit p c b x j.succ.succ) ≠
+                LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+                  (CNNA.Radiative.orbit p c b y j.succ.succ)
+'CNNA.Res17Time.hidden_delay' depends on axioms: [propext, Quot.sound]
+CNNA.Res17Time.no_prefix_decoder (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (hr : r ≠ 𝟘) (ht : u * t = 𝟙) (m : TreeN) :
+  have j := m.succ.succ.succ.succ;
+  ¬∃ f,
+      ∀ (d : TreeN),
+        have x := CNNA.LoadedContact.pulse p c r u t d;
+        (f (LocalStar.Rootless.omegaHaarCompletion_energy p x) fun n x_1 =>
+            LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+              (CNNA.Radiative.orbit p c b x n)) =
+          LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (CNNA.Radiative.orbit p c b x j.succ.succ)
+'CNNA.Res17Time.no_prefix_decoder' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.prefix_congr (f g : TreeN → TreeR QStar) (n : TreeN) (h : ∀ (k : TreeN), k.PathLT n → f k = g k) :
+  CNNA.FramePredict.sumBefore f n = CNNA.FramePredict.sumBefore g n
+'CNNA.FramePredict.prefix_congr' depends on axioms: [Quot.sound]
+CNNA.FramePredict.at_start (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r u t : TreeR QStar)
+  (d : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.LoadedContact.pulse p c r u t d) =
+    r
+'CNNA.FramePredict.at_start' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.first_quiet (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (d : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) TreeN.zero.succ) =
+    r
+'CNNA.FramePredict.first_quiet' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.charge_step (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d k : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k.succ.succ) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k.succ) +
+      -(r *
+          (u *
+            CNNA.ClosedReturn.slot p c.toPorts
+              (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k.succ)))
+'CNNA.FramePredict.charge_step' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.cumulative_charge (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n.succ) =
+    r *
+      (𝟙 +
+        -(u *
+            CNNA.FramePredict.sumBefore
+              (fun k =>
+                CNNA.ClosedReturn.slot p c.toPorts
+                  (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k.succ))
+              n))
+'CNNA.FramePredict.cumulative_charge' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.observed_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m k : TreeN) (hk : k.PathLE m.succ.succ.succ) :
+  CNNA.FramePredict.observed m
+      (fun n x_1 =>
+        LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+          (CNNA.Radiative.orbit p c b x n))
+      k =
+    CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x k.succ)
+'CNNA.FramePredict.observed_exact' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.exact_horizon (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d m n : TreeN) (hn : n.PathLE m.succ.succ.succ.succ.succ) :
+  CNNA.FramePredict.decoder r u m
+      (fun k x =>
+        LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+          (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k))
+      n =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n)
+'CNNA.FramePredict.exact_horizon' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.predictor_exists (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (m n : TreeN) (hn : n.PathLE m.succ.succ.succ.succ.succ) :
+  ∃ f,
+    ∀ (d : TreeN),
+      (f fun k x =>
+          LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+            (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) k)) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+          (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n)
+'CNNA.FramePredict.predictor_exists' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.charge_before (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (d n : TreeN) (hn : n.PathLE d.succ) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+    r
+'CNNA.FramePredict.charge_before' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.charge_binary (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+      r ∨
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+      𝟘
+'CNNA.FramePredict.charge_binary' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.squared_floor (r z e : TreeR QStar) (hx : z * z ≤ e) (hy : (z + -r) * (z + -r) ≤ e) :
+  r * r ≤ (𝟙 + 𝟙 + (𝟙 + 𝟙)) * e
+'CNNA.FramePredict.squared_floor' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.first_ambiguous_floor (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t e : TreeR QStar) (hr : r ≠ 𝟘) (ht : u * t = 𝟙) (m : TreeN)
+  (f : TreeR QStar → CNNA.FramePredict.History m → TreeR QStar)
+  (he :
+    ∀ (d : TreeN),
+      have x := CNNA.LoadedContact.pulse p c r u t d;
+      have z :=
+        (f (LocalStar.Rootless.omegaHaarCompletion_energy p x) fun k x_1 =>
+            LocalStar.Rootless.p3ea_readH p (LocalStar.Rootless.hArmFrame p (CNNA.ClockInlet.inlet c.g.second))
+              (CNNA.Radiative.orbit p c b x k)) +
+          -LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+              (CNNA.Radiative.orbit p c b x m.succ.succ.succ.succ.succ.succ);
+      z * z ≤ e) :
+  r * r ≤ (𝟙 + 𝟙 + (𝟙 + 𝟙)) * e
+'CNNA.FramePredict.first_ambiguous_floor' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.midpoint_twice (r : TreeR QStar) :
+  CNNA.FramePredict.midpointRead r + CNNA.FramePredict.midpointRead r = r
+'CNNA.FramePredict.midpoint_twice' depends on axioms: [Quot.sound]
+CNNA.FramePredict.midpoint_squared (r : TreeR QStar) :
+  (𝟙 + 𝟙 + (𝟙 + 𝟙)) * (CNNA.FramePredict.midpointRead r * CNNA.FramePredict.midpointRead r) = r * r
+'CNNA.FramePredict.midpoint_squared' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.midpoint_error (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d n : TreeN) :
+  have z :=
+    CNNA.FramePredict.midpointRead r +
+      -LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+          (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n);
+  (𝟙 + 𝟙 + (𝟙 + 𝟙)) * (z * z) = r * r
+'CNNA.FramePredict.midpoint_error' depends on axioms: [propext, Quot.sound]
