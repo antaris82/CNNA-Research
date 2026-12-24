@@ -1,6 +1,6 @@
 # Nachtrag zu CL-313 · Störungsfestigkeit des auslaufenden Ports
 
-**Geltung.** Das Ergebnis gilt für den zusätzlichen Schritt `CNNA.Radiative.step` aus dem lokalen Stand `6ed281c1`. Es ist ein getrennter unversiegelter Lean-Nachtrag von ChatGPT. Die vier Module werden bei der [gemeinsamen Reproduktion](../README.md) neben den 36 Modulen der ursprünglichen Studie neu gebaut. Das [Gesamtprotokoll](REPLAY_GESAMT.txt) enthält den Kernel-Replay und die Axiomprüfung.
+**Geltung.** Das Ergebnis gilt für den zusätzlichen Schritt `CNNA.Radiative.step`. Die vier Module gehören zur unversiegelten Studie CL-313 von ChatGPT. Das [Gesamtprotokoll](REPLAY_GESAMT.txt) dokumentiert den historischen Aufbau auf `d944735b`. Für die aktuelle Baufolge gilt die [überarbeitete Zuordnung](../README.md).
 
 ## Aussage
 
@@ -25,6 +25,10 @@ E(v)\ge\frac{2Q\tau}{C_b(M)}.
 $$
 
 Hier bezeichnet $\tau$ die vorgegebene Energiedifferenz, keine Zeit. Die äquivalente strikte Kleinheitsimplikation mit existierendem positivem Radius ist konstruktiv als `uniform_quiet` bewiesen. Man kann den Radius für feste $b,M,\tau$ gemeinsam für alle $r,u$ wählen. Bei festem $R$ ergibt sich eine solche lokale Energieschranke schon aus $E(R+v)\le 2E(R)+2E(v)$. Diese letzte Standardabschätzung ist eine erläuternde Folgerung. Die Lean-Aussage führt $M$ ausdrücklich als Voraussetzung.
+
+## Verhältnis zur zweiten Herleitung
+
+[Review 17](../Review17/README.md) verwendet für denselben linken Vorfaktor $2Q$ die größere Endkonstante $B=2C_b(M)+4Q+Q^2$. Da $Q>0$ gilt $B>2C_b(M)$. Bei $E(v)=0$ verschwinden beide rechten Seiten. Für $E(v)>0$ ist die hier bewiesene Schranke strenger. Ausschlaggebend ist die gemeinsame Kontrolle von Anfangsenergie und Zulauf in `joint_input_bound`. Eine optimale Konstante wird damit nicht beansprucht.
 
 ## Wie die Schranke entsteht
 

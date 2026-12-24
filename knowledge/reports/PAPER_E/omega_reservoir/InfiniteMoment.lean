@@ -29,26 +29,6 @@ local notation "g" => inlet c.g.second
 local notation "W" => ffLateralIn p c.g.second
 local notation "Q" => levelSum p g
 
-theorem monotone {n m : TreeN} (h : n ≤ₚ m) : Q n y ≤ Q m y := by
-    obtain ⟨r,rfl⟩ := TreeN.exists_of_le h
-    clear h
-    induction r with
-    | nil =>
-        change Q n y ≤ Q (n+o) y
-        rw [TreeN.add_zero]
-        exact TreeR.le_refl _
-    | cons h j ih =>
-        cases h
-        have hn : 𝟘 ≤ C (n+j) := TreeR.ofQ_le_ofQ (natCast_nonneg _)
-        have hq : 𝟘 ≤ occupation p g (n+j) y := omegaReal_square_nonneg _
-        have aux := TreeR.mul_le_mul_of_nonneg_left hn hq
-        rw [mul_zero] at aux
-        have hh := TreeR.add_le_add ih aux
-        rw [add_zero] at hh
-        change Q n y ≤ Q (n+s j) y
-        rw [TreeN.add_succ,level_step]
-        exact hh
-
 theorem before (d n : TreeN) (f : TreeN → F) (m : TreeN) (hm : m ≤ₚ d) :
     Q m (train p c d f n) = 𝟘 := by
     induction m with

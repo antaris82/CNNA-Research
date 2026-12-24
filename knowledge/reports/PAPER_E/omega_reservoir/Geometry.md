@@ -1,10 +1,14 @@
 # Energiefreisetzung, Rotation und zwei Zeitablesungen
 
-Die Leitfrage aus Paper E, `measurement_prototype/OBLIGATIONS.md`, Review 16, Punkte 1–3, verlangt drei getrennte Nachweise. Eine Präparation trägt auch bei stillem Eingang Energie. Ein Signal kann ihre Abgabe verändern. Dieselbe Entwicklung bewirkt einen stabilen Eintrag. Der folgende Test behandelt die ersten beiden Fragen auf dem benannten Ω-Energieraum. Die Identifikation mit einem Materialdetektor bleibt offen.
+[Review 16, offene Punkte 1 bis 4](https://github.com/antaris82/CNNA-Research/blob/ddfb9de1801d4f095ef21cb7529acf0bd4a009a7/knowledge/reports/PAPER_E/measurement_prototype/OBLIGATIONS.md) unterscheidet lokale Erreichbarkeit und Uhren, ein unabhängig geladenes Arbeitsreservoir, ein robustes Einzelereignis und die kubische Antwort. Für den zweiten Punkt betrachten wir drei Teilfragen. Welche Energie bleibt bei stillem Eingang gespeichert? Wie verändert das Signal die Abgabe? Wie bleibt ein geschriebener Eintrag erhalten und wie wird die Ladung erneuert? Die hier geprüften Teilergebnisse betreffen die Ω-Energie und bestimmte regionale Ausgaben. Die Zuordnung zu physikalischer Arbeit und zu einem Einzelereignis bleibt offen. H17 und H19 dienen auf dem genannten Prüfzweig als Vergleich. Der Beweis importiert sie nicht.
 
 ## Was bereits im Katalog steht
 
-Der neu aufgebaute Katalog auf `692daf13` führt CL-134, CL-178 und CL-277 als offen. Sie betreffen die Vorräte im geschützten Speicher, das Verbinden zweier Schritte und eine gemeinsame Reserve mit Fortschritt und Persistenz. CL-193 und CL-204 sind ebenfalls offen, obwohl einschlägige Spezialfälle bereits in den integrierten Dateien zu CL-205 und CR-chatgpt-66c3a130 stehen. Beide letztgenannten Einträge sind geschlossen. Für den Kontakt ist CL-295 angenommen. Die Zuordnung von Spektralgrößen zu Arbeit in CL-298 ist teilweise bearbeitet. CL-303, CL-305 und CL-307 betreffen Zeitvergleich, verborgene Anteile und Synchronisation. Sie stehen offen. Die offenen Fragen zur globalen positiven Energie und zur physikalischen Detektorzeit stehen auch in CL-267, CR-chatgpt-6dd24a86 und CR-chatgpt-490a6189.
+Der neu aufgebaute Katalog auf `692daf13` führt CL-134, CL-178 und CL-277 als offen. Sie betreffen die Vorräte im geschützten Speicher, das Verbinden zweier Schritte und eine gemeinsame Reserve mit Fortschritt und Persistenz. CL-193 und CL-204 sind ebenfalls offen, obwohl einschlägige Spezialfälle bereits in den integrierten Dateien zu CL-205 und CR-chatgpt-66c3a130 stehen. Beide letztgenannten Einträge sind geschlossen. Für den Kontakt ist CL-295 angenommen. Die Zuordnung von Spektralgrößen zu Arbeit in CL-298 ist teilweise bearbeitet. CL-303, CL-305 und CL-307 betreffen Zeitvergleich, verborgene Anteile und Synchronisation. Diese drei Einträge waren auf der Ausgangsbasis offen. Die offenen Fragen zur globalen positiven Energie und zur physikalischen Detektorzeit stehen auch in CL-267, CR-chatgpt-6dd24a86 und CR-chatgpt-490a6189.
+
+Stand der Gegenprüfung auf `7a77065f` vom 24.12.2026. CL-300 bis CL-304 sind als Kandidaten angenommen. CL-305 ist für Dot in Bearbeitung. CL-306 bis CL-315 sind offen. Die ursprüngliche Recherche bezog sich auf `692daf13`. Der Kurzname `CR-chatgpt-66c3a130` bezeichnet `CR-chatgpt-66c3a1308a784c0abb33c78e6b539e7c`. Das Ereignis `e805e1423e8f4646b960d064a4ee614e` schließt diesen Eintrag.
+
+Die Abstände der Ablesungen in CL-303 lassen sich relativ ausdrücken. Für die dort vorausgesetzten vier Phasen $k,k+1,k+3,k+4$ und $0<W_1=t_3-t_2<W_2=t_4-t_1$ hängt die um Offset und lineare Drift bereinigte Gleichung nach Division durch $W_2$ nur noch von $W_1/W_2$ ab. Die Phasenlage und das Verhältnis der Zeitintervalle sind Eingaben. Daraus erhält man keine absolute Taktfrequenz und noch keine Identifikation der beiden Uhren mit der Zeit eines Materialdetektors. CL-304 verwendet stattdessen Fehlerschranken für Zähler auf einem festen endlichen Messzug. Der zulässige Fehler hängt vom Abstand zu den jeweiligen Schwellen ab.
 
 ## Welche Entwicklung getestet wird
 
@@ -167,7 +171,7 @@ Die zweite Folgerung nutzt $R_m+2Q_m\le8$ aus der vorigen Rechnung. Sie gilt fü
 
 ## Wann der abgeschnittene Rest die Anzeige nur wenig ändert
 
-`UniformMeter.lean` verwendet `SecondMoment.orbit_bound` und die tatsächliche Ω-Reduktion $x_d=\text{trim}_d(x)$ aus `SingleWorld.lean`. Für Pilotamplitude eins, normierte Anfangsanzeige und $M_{2,j}(x)\le M$ für alle $j$ bezeichnet $u_n(x)$ das reelle Anzeigepaar nach $n$ Runden. Dann gilt nach `quantitative`
+`UniformMeter.lean` verwendet `SecondMoment.orbit_bound` und die tatsächliche Ω-Reduktion $x_d=\text{trim}_d(x)$ aus `IsometricLimit.lean`. Für Pilotamplitude eins, normierte Anfangsanzeige und $M_{2,j}(x)\le M$ für alle $j$ bezeichnet $u_n(x)$ das reelle Anzeigepaar nach $n$ Runden. Dann gilt nach `quantitative`
 
 $$
 (d+1)\,\|u_n(x)-u_n(x_d)\|^2\le 8M

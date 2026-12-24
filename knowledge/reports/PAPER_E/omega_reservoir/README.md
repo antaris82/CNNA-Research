@@ -1,6 +1,8 @@
 # Paper E · Eine vorgeladene Ω-Reserve und die Grenze der autonomen Auslösung
 
-23.12.2026 · ChatGPT · unversiegelte native Studie · CL-311 bis CL-315 vorgeschlagen. Ausgangsstand `692daf134a8f7a32ca138f570bd73d66ae475927`. Die fünf Aufgaben werden gemeinsam mit dem [Stabilitätsnachtrag](Nachtrag/README.md) für die unabhängige Prüfung registriert. Eine Annahme oder Integration steht aus.
+[K1–K9, new proofs and executable checks](../omega_comparison/README.md)
+
+24.12.2026 · ChatGPT · unversiegelte Studie auf Grundlage von `7a77065f`. Die Studienfassung [d944735b](https://github.com/antaris82/CNNA-Research/commit/d944735b7f02ec562bf75d074a3ae493f1c2b6ae) hat CL-311 bis CL-315 registriert. Die Stabilitätsschranke gehört zu CL-313. Es gibt noch keine Annahme oder Integration dieser fünf Studien.
 
 **Ergebnis.** Ein anfänglich geladenes System kann im vorhandenen linearen Port früher und phasenabhängig Energie abgeben. Seine stille Vergleichspräparation verliert selbst Energie. Eine exakt dunkle Ausgabe, deren Besetzung die gesamte zugeführte Signalanregung übersteigt, ist für gemeinsame paarungserhaltende Dynamik und dieselbe regionale Projektion ausgeschlossen. Der Beweis lässt den gesamten unendlichen Ω-Zustand zu.
 
@@ -8,19 +10,21 @@ Mit einem zusätzlich gewählten zustandsabhängigen Kontakt am bestehenden Rüc
 
 ## 1. Was geprüft wurde
 
-Der [Messprototyp in Review 16](https://github.com/antaris82/CNNA-Research/tree/ddfb9de1801d4f095ef21cb7529acf0bd4a009a7/knowledge/reports/PAPER_E/measurement_prototype) ist die Vergleichsfassung. In `OBLIGATIONS.md`, Review 16, Punkte 1–4, und `unit16/Unit16Installation.lean` sind unterschiedliche Probleme erkennbar. H19 bindet die realen H17-Zeilen und eine unitäre Bank. Das dortige Anfangskonto verschwindet bei der Nullzeile. Zum offenen Punkt 2 gehören eine unabhängige Ladung, ihr Hamiltonoperator, eine auslösersensitive Entladung und der Schutz oder die Erneuerung der Einträge. Die Punkte 1, 3 und 4 betreffen lokale Erreichbarkeit und Uhren, Einzelereignis und kubische Antwort.
+Der [Messprototyp in Review 16](https://github.com/antaris82/CNNA-Research/tree/ddfb9de1801d4f095ef21cb7529acf0bd4a009a7/knowledge/reports/PAPER_E/measurement_prototype) ist die externe Vergleichsfassung. H17, H19 und `Exchange.actual` liegen auf dem Prüfzweig `ddfb9de1`. Sie gehören auf dem genannten Hauptstand weder zum Studienquellbaum noch zu seinen Lean-Importen. Eine gemeinsame Zustandsabbildung auf H19 bleibt zu beweisen. In `OBLIGATIONS.md`, Review 16, Punkte 1–4, und `unit16/Unit16Installation.lean` sind unterschiedliche Probleme erkennbar. H19 bindet die realen H17-Zeilen und eine unitäre Bank. Das dortige Anfangskonto verschwindet bei der Nullzeile. Zum offenen Punkt 2 gehören eine unabhängige Ladung, ihr Hamiltonoperator, eine auslösersensitive Entladung und der Schutz oder die Erneuerung der Einträge. Die Punkte 1, 3 und 4 betreffen lokale Erreichbarkeit und Uhren, Einzelereignis und kubische Antwort.
 
-Der aus den Ereignissen auf der Basisrevision neu aufgebaute Katalog enthielt 352 Änderungen ohne Konflikte. Die Auswahl der Anschlussstellen erfolgte vor der Erweiterung. Der Zieltext bleibt entscheidend, auch wenn zu einem offenen Eintrag schon Teilsätze existieren.
+Stand der Gegenprüfung auf `7a77065f` vom 24.12.2026. CL-300 bis CL-304 sind als Kandidaten angenommen. CL-305 ist für Dot in Bearbeitung. CL-306 bis CL-315 sind offen. Die ursprüngliche Recherche bezog sich auf `692daf13`. Der Kurzname `CR-chatgpt-66c3a130` bezeichnet `CR-chatgpt-66c3a1308a784c0abb33c78e6b539e7c`. Das Ereignis `e805e1423e8f4646b960d064a4ee614e` schließt diesen Eintrag.
+
+Der aus den Ereignissen auf der ursprünglichen Basisrevision neu aufgebaute Katalog enthielt 352 Änderungen ohne Konflikte. Die Auswahl der Anschlussstellen erfolgte vor der Erweiterung. Der Zieltext bleibt entscheidend, auch wenn zu einem offenen Eintrag schon Teilsätze existieren.
 
 | Bestand | Bedeutung für den Test |
 |---|---|
 | P61, CL-134, CL-277 | Bereits vorhandene Dunkel-, Lade- und Abgabesätze. Ein gemeinsamer irreversibler Aufwand für zwei konkurrierende Markierungen ist eine stärkere Forderung. |
 | CL-159 offen, CL-160 geschlossen, CL-178 offen | Der integrierte geschlossene Rücklauf liefert den realen Schritt. Der Übergang verschiedener Protokolle unter einer gemeinsamen Paarung ist eigens zu prüfen. |
 | CL-205 und CR-chatgpt-66c3a130 geschlossen, CL-285 angenommen | Armoperatoren, Kovarianz und Fehler durch ausgelassene Einlaufmoden. |
-| CL-295 angenommen, CL-298 teilweise bearbeitet | Der vorhandene nichtlineare Überlappungskontakt liefert die Drehformel. Seine Verdrahtung sowie die Energiedeutung verlangen eigene Nachweise. |
-| CL-303 bis CL-310 auf der Ausgangsbasis offen | Speicheralter, Zellphase, Zählung, Koinzidenzen und tatsächliche Kontaktzeiten. Die hier bewiesene Besetzung liefert noch kein Zählgesetz. |
+| CL-295 angenommen, CL-298 teilweise bearbeitet | Die Drehformel stammt aus der Stützdatei `ContactTreeN.lean`. Die Annahme für CL-295 betrifft die Abgrenzung an endlichen Fenstern. Seine Verdrahtung sowie die Energiedeutung verlangen eigene Nachweise. |
+| CL-303 und CL-304 angenommen, CL-305 in Arbeit, CL-306 bis CL-310 offen | Speicheralter, Zellphase, Zählung, Koinzidenzen und tatsächliche Kontaktzeiten. Die hier bewiesene Besetzung liefert noch kein Zählgesetz. |
 
-Die Bestandsquellen umfassen insbesondere `PHASE_III/Phase3_0185/GenesisDRP{Metastability,ReservoirObstruction,PhasePreparation,PhaseRelease,ReservoirPhase}.lean`, `Phase3_0186/GenesisDRPReserveTrace.lean`, `Phase3_0206/FoilO6RewindBudget.lean`, `Phase3_0250/CL160NativeClosedReturn.lean` und `CL160ReturnDecay.lean`. Aus Paper H werden die fünf unveränderten Studienmodule `SixArm`, `JointStep`, `TreeCellCoordinates`, `OmegaCellTreeN` und `ContactTreeN` gebaut. Die Datei [Geometry.md](Geometry.md) ordnet die weiteren Strukturbeweise ihren Quellen zu.
+Die Bestandsquellen umfassen insbesondere `PHASE_III/Phase3_0185/GenesisDRP{Metastability,ReservoirObstruction,PhasePreparation,PhaseRelease,ReservoirPhase}.lean`, `Phase3_0186/GenesisDRPReserveTrace.lean`, `Phase3_0206/FoilO6RewindBudget.lean`, `Phase3_0250/CL160NativeClosedReturn.lean` und `CL160ReturnDecay.lean`. Die fünf Paper-H-Module `SixArm`, `JointStep`, `TreeCellCoordinates`, `OmegaCellTreeN` und `ContactTreeN` sind durch [support.tsv](../../../../candidates/CL-295/b6b7a57676af4b3dbc5968bd608ff542/support.tsv) festgeschrieben. Stützdateien haben dadurch keine eigene Kandidatenannahme. Beim Neubau bindet ein temporärer Adapter `JointStep` an die bytegleiche produktive Quelle `Phase3_0261.CL288JointStep`. Die übrigen vier Stützquellen bleiben unverändert. Die Datei [Geometry.md](Geometry.md) ordnet die weiteren Strukturbeweise ihren Quellen zu.
 
 ### Träger, Unendlichkeit und Zeit
 
@@ -181,34 +185,37 @@ Das liefert eine gemeinsame Tiefe für alle Zeiten und alle so beschränkten Pr�
 |---|---|
 | CL-311 | `PortDischarge`, `PortAfterglow`, `FullReturn`, `TailLedger`, `ReturnLimit`, `IsometricLimit`. Identische Pumpe, Leckage, vollständiger Außenvektor, Vorzeichen bei Abzug der Eingabe. |
 | CL-312 | `TailCoherence`, `ClockCharge`, `ClockGeometry`, `ClockInlet`, `SignedBranches`. Erlaubte Algebra, Modenalter, Rücklauf, Zuordnung der beiden Uhren, Höhen und Kinder. |
-| CL-313 | `LoadedContact`, `DelayedPulse`, `ContactBoundary` für den Meter. `RadiativeContact`, `OutletLimit`, `LiveDischarge`, `LiveLedger` für den Auslauf. [LiveStability](Nachtrag/LiveStability.lean) mit drei Hilfsmodulen für die Störungsabschätzung. Prüfen, welche Paarung bei welchem Schritt verloren geht, und ob Auslaufalter, Vorrat und Eingabe in derselben Entwicklung gebucht sind. |
+| CL-313 | `LoadedContact`, `DelayedPulse`, `ContactBoundary` für den Meter. `RadiativeContact`, `OutletLimit`, `LiveDischarge`, `LiveLedger` für den Auslauf. [LiveStability](Nachtrag/LiveStability.lean) mit `RelativeInput`, `ReleaseGain` und `BankLeakage` für die Störungsabschätzung. Prüfen, welche Paarung bei welchem Schritt verloren geht, und ob Auslaufalter, Vorrat und Eingabe in derselben Entwicklung gebucht sind. |
 | CL-314 | `WeakTrain`, `SmallTurns`, `LongTrigger`, `DurationBound`, `TrainMoment`, `SlowTrigger`, `SecondMoment`. Taktversatz, normierte Präparation und Preis des Referenzmodus. |
 | CL-315 | `InfiniteBlocks`, `BlockLimit`, `InfiniteRead`, `InfiniteMoment`, `SingleWorld`, `BoundedSynthesis`, `SparseSequence`, `SparsePrice`, `SparseWorld`, `ClockSquare`, `UniformMeter`. Ein gemeinsamer Cauchy-Name, Schnitt desselben Zustands, erste und zweite Momente, Quantoren der uniformen Abschätzung. |
 
 **Offener Anschluss an H19.** Eine Herleitung muss aus dem tatsächlichen Quellen- und Rücklaufzustand die Kopplung an die reservierte Mode auswählen. Die Wahl der aktiven Bank gegenüber der zweiten ruhenden Mode ist bereits eine physikalische Zusatzentscheidung. Für eine gemeinsame unitäre Mikrodynamik sind die messbare Arbeitsgröße, die Einbettung des Still- und des Signallaufs und der Umgang mit der in Abschnitt 2 bewiesenen Schranke explizit zu bestimmen. Ein lokaler Hamiltonwert des bestehenden Oszillators ist bereits durch die nächsten beiden Abgaben belegt. Seine erneute Addition wäre Doppelzählung. Zu prüfen bleiben die Präparation und der Unterhalt der Referenz, eine positive Arbeitsbilanz im gewählten Energiebereich, Schutz bei fortgesetztem externem Antrieb und die Erneuerung. Die angegebene Zusatzdynamik wurde nicht aus einer unitären H19-Erweiterung gewonnen.
 
-CL-277 bleibt für einen einheitlichen irreversiblen Aufwand, Erreichen und Überleben einer Marke offen. Die Zustandsabbildung auf H19-`Exchange.actual`, MI1, MI2, ein einzelnes beobachtetes Ereignis, die kubische Gesamtantwort und die früheren Koinzidenzzahlen erhalten durch diese Studie keine Freigabe. Die Messprototyp-Dateien wurden nicht geändert. Die vorgeschlagenen CL-Ziele bleiben nach Katalogaufnahme offen. Als Nächstes sind Reservierung und unabhängige Reproduktion eines Kandidaten auf dem veröffentlichten Stand erforderlich. Alle neuen Beweise sind ChatGPT zuzurechnen. Die oben genannten Vorgängermodule bleiben unverändert.
+CL-277 bleibt für einen einheitlichen irreversiblen Aufwand, Erreichen und Überleben einer Marke offen. Die Zustandsabbildung auf H19-`Exchange.actual`, MI1, MI2, ein einzelnes beobachtetes Ereignis, die kubische Gesamtantwort und die früheren Koinzidenzzahlen erhalten durch diese Studie keine Freigabe. Die Messprototyp-Dateien wurden nicht geändert. Die fünf registrierten CL-Ziele bleiben offen. Als Nächstes sind Reservierung und unabhängige Reproduktion eines Kandidaten auf dem veröffentlichten Stand erforderlich. Alle neuen Beweise sind ChatGPT zuzurechnen. Die oben genannten Vorgängermodule bleiben unverändert.
 
-### Reproduktion und Abgrenzung der Fassungen
+### Gruppierung für die Einzelprüfung
 
-Die 36 Studienmodule und vier zusätzlichen Module sind bytegleich mit den Quellen des [Prüfzweigs](https://github.com/antaris82/CNNA-Research/tree/4c320aaa532d4d7156f89a192630b51c1a8848ba/knowledge/reports/PAPER_E/omega_reservoir). Der unveränderte ursprüngliche Entwurf liegt dort im Vorgängercommit. Sein Katalogereignis war ein lokaler Vorschlag. Für die Einreichung wurde ein einziges Ereignis vom aktuellen Katalog aus erzeugt. Die [Erweiterung in Review 17](https://github.com/antaris82/CNNA-Research/tree/4bc1c2b6dd9e7c6cc52a0d6d2bf450573fd42a35/knowledge/reports/PAPER_E/omega_reservoir) teilt die 36 Grundmodule. Ihre 20 weiteren Module gehören zu einem eigenen Prüfstand für dieselben fünf Themen. Sie sind in den Zahlen hier nicht enthalten.
+| Gruppe | Unmittelbar importierte andere Gruppen | Zahl der eigenen Module |
+|---|---|---:|
+| CL-311 | keine | 6 |
+| CL-312 | CL-311 | 5 |
+| CL-313 | CL-311, CL-312 | 11 |
+| CL-314 | CL-312, CL-313 | 7 |
+| CL-315 | CL-311, CL-314 | 11 |
 
-[Das ursprüngliche Protokoll](REPLAY.txt) umfasst die 36 Grundmodule. [Der Gesamtprüflauf](Nachtrag/REPLAY_GESAMT.txt) umfasst 40 Studienmodule und fünf unveränderte Vorläufer. Er verwendet 16 Projektimporte, baut die Module in einem temporären Verzeichnis neu und prüft die exakte Menge mit `leanchecker`. Die Axiomkontrolle umfasst alle zugeordneten Deklarationen einschließlich privater und generierter Konstanten. Bei den 2.726 neuen Deklarationen mit 615 Theoremkonstanten traten nur `propext` und `Quot.sound` auf. Die 49.777 rationalen Kontrollen testen ausgewählte Identitäten und Ungleichungen. Die Prüfung stammt vom Autor.
+Die Zuordnung oben bezieht sich auf direkte Modulimporte. Transitiv benötigte Gruppen und direkte Referenzen auf einzelne Lean-Konstanten sind gesondert zu prüfen. Vier bisherige Rückwärtsimporte betrafen drei Gruppenpaare. Für die Baufolge wurden sieben Deklarationen mit ihren Beweisen innerhalb der 40 Quellen verlegt. `IsometricLimit` enthält jetzt `trim` und `small_error`, `LoadedContact` die Konstante `DurationBound.four` und `TrainMoment` die Deklarationen `offset`, `offset_succ`, `mono` und `monotone`. Die vollqualifizierten Namen bleiben gleich. Die Reihenfolge der Gruppen ändert weder die Zieltexte noch die Pflicht zur gesonderten Annahme und Integration.
 
-Die Skripte liegen im oben verlinkten Prüfzweig. Im Wurzelverzeichnis eines vollständigen Klons mit der eingereichten Fassung, Python ab 3.10 und Lean 4.35.0 lässt sich der Lauf mit den festgeschriebenen Quellen reproduzieren. Der letzte Befehl entfernt das eigens erzeugte Arbeitsverzeichnis des Prüfzweigs.
+### Ergänzungen und Reproduktion
+
+Die [Zuordnung der 20 zusätzlichen Quellen](Review17/README.md) trennt ergänzende Studien zu CL-313 und CL-314 von vier neuen Fragestellungen. Die Zuordnung CL-316 bis CL-319 ist im zugehörigen Katalogereignis dokumentiert. Die eigenständige Prüfung bleibt offen. Alle 20 Quellen sind bytegleich mit den jeweiligen `Res17*.lean` in [Review 17](https://github.com/antaris82/CNNA-Research/tree/4bc1c2b6dd9e7c6cc52a0d6d2bf450573fd42a35/knowledge/reports/PAPER_E/omega_reservoir). Die Katalogereignisse der Prüfzweige werden nicht übernommen.
+
+Die historischen Protokolle [Grundstudie](REPLAY.txt) und [Nachtrag](Nachtrag/REPLAY_GESAMT.txt) gelten ausschließlich für die ursprüngliche Quellenordnung auf [d944735b](https://github.com/antaris82/CNNA-Research/tree/d944735b7f02ec562bf75d074a3ae493f1c2b6ae/knowledge/reports/PAPER_E/omega_reservoir). Dort stehen auch die Anweisungen zur damaligen Reproduktion. Die Kontrollen umfassen 25.369 rationale Prüfungen der Grundstudie und 24.408 des Nachtrags. Sie ersetzen keinen Lean-Beweis.
+
+Die aktuelle Reihenfolge ist mit Lean 4.35.0 zu prüfen. Dazu zuerst die Projektimporte mit Lake bauen, die Unterstützung einschließlich des Adapters bereitstellen und dann in einem leeren Ausgabeverzeichnis jede Gruppe in interner Importreihenfolge übersetzen. Die Module späterer Gruppen dürfen beim Replay der früheren nicht im Suchpfad liegen. Erst anschließend die 20 ergänzenden Dateien übersetzen. Die öffentlichen Satztypen und Definitionskörper sind mit dem vorherigen Stand abzugleichen. Die Prüfsummen ab Projektwurzel lassen sich wie folgt verifizieren.
 
 ```sh
 set -eu
 D=knowledge/reports/PAPER_E/omega_reservoir
 (cd "$D" && sha256sum --check SHA256SUMS.txt)
 sha256sum --check "$D/LEAN_INPUTS.txt"
-git fetch --no-tags origin refs/heads/review/paper-e-reservoir-6ed281c1
-test "$(git rev-parse FETCH_HEAD)" = 4c320aaa532d4d7156f89a192630b51c1a8848ba
-TMP=$(mktemp -d)
-git worktree add --detach "$TMP/replay" 4c320aaa532d4d7156f89a192630b51c1a8848ba
-python3 -B "$TMP/replay/$D/Nachtrag/replay_gesamt.py" "$PWD"
-git worktree remove "$TMP/replay"
-rmdir "$TMP"
 ```
-
-Die fünf Katalogziele bleiben offen. Eine Kandidatenannahme und ein integrierter Host-Export erfordern eigene Prüfungen.

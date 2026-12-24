@@ -19,8 +19,6 @@ local notation "E" => omegaHaarCompletion_energy
 local notation "I" => (natR (K := QStar))
 local infix:50 " ≤ₚ " => TreeN.PathLE
 
-def four : F := (𝟙+𝟙)+(𝟙+𝟙)
-
 def gap (z w : C) : C := (z.1 + -w.1,z.2 + -w.2)
 
 private def plus (z w : C) : C := (z.1+w.1,z.2+w.2)

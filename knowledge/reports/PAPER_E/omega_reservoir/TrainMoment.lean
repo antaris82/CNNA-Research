@@ -186,3 +186,65 @@ theorem spread (l m : TreeN) (hm : twoPow (s l) ≤ₚ m) :
     exact ⟨norm_bound p c o _,lower p c o l,h⟩
 
 end CNNA.TrainMoment
+
+namespace CNNA.InfiniteBlocks
+
+local notation "o" => TreeN.zero
+local notation "s" => TreeN.succ
+local infix:50 " ≤ₚ " => TreeN.PathLE
+
+def offset : TreeN → TreeN
+    | [] => o
+    | _ :: k => offset k + twoPow k
+
+theorem offset_succ (k : TreeN) : offset (s k) = offset k + twoPow k := rfl
+
+theorem mono {i j : TreeN} (h : i ≤ₚ j) : offset i ≤ₚ offset j := by
+    obtain ⟨m,rfl⟩ := TreeN.exists_of_le h
+    clear h
+    induction m with
+    | nil =>
+        change offset i ≤ₚ offset (i+o)
+        rw [TreeN.add_zero]
+        exact TreeN.le_refl _
+    | cons h m ih =>
+        cases h
+        change offset i ≤ₚ offset (i+s m)
+        rw [TreeN.add_succ,offset_succ]
+        exact TreeN.le_trans ih (TreeN.le_add _ _)
+
+end CNNA.InfiniteBlocks
+
+namespace CNNA.InfiniteMoment
+
+local notation "o" => TreeN.zero
+local notation "s" => TreeN.succ
+local notation "N" => OmegaNode o
+local notation "V" => OmegaHaarNamedEnergyCompletion
+local notation "C" => ffO6LadderCount
+local infix:50 " ≤ₚ " => TreeN.PathLE
+variable (p : N) (c : Site) (y : V p)
+local notation "g" => inlet c.g.second
+local notation "Q" => levelSum p g
+
+theorem monotone {n m : TreeN} (h : n ≤ₚ m) : Q n y ≤ Q m y := by
+    obtain ⟨r,rfl⟩ := TreeN.exists_of_le h
+    clear h
+    induction r with
+    | nil =>
+        change Q n y ≤ Q (n+o) y
+        rw [TreeN.add_zero]
+        exact TreeR.le_refl _
+    | cons h j ih =>
+        cases h
+        have hn : 𝟘 ≤ C (n+j) := TreeR.ofQ_le_ofQ (natCast_nonneg _)
+        have hq : 𝟘 ≤ occupation p g (n+j) y := omegaReal_square_nonneg _
+        have aux := TreeR.mul_le_mul_of_nonneg_left hn hq
+        rw [mul_zero] at aux
+        have hh := TreeR.add_le_add ih aux
+        rw [add_zero] at hh
+        change Q n y ≤ Q (n+s j) y
+        rw [TreeN.add_succ,level_step]
+        exact hh
+
+end CNNA.InfiniteMoment

@@ -187,3 +187,11 @@ theorem history (x : V p) (n : TreeN) :
     rw [orbit_succ,read,control,pilot_orbit,arrival]
 
 end CNNA.LoadedContact
+
+namespace CNNA.DurationBound
+
+local notation "F" => TreeR QStar
+
+def four : F := (𝟙+𝟙)+(𝟙+𝟙)
+
+end CNNA.DurationBound

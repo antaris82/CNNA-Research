@@ -1,8 +1,45 @@
-import SparseWorld
+import FullReturn
+import SixArm
 
 open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
 open CNNA.SixArm (Site)
 open CNNA.ClosedReturn
+
+namespace CNNA.InfiniteBlocks
+
+local notation "N" => OmegaNode TreeN.zero
+local notation "V" => OmegaHaarNamedEnergyCompletion
+local notation "B" => omegaHaarCompletion_pair
+local notation "P" => omegaHaarCompletion_reminimize
+local notation "E" => omegaHaarCompletion_energy
+local notation "D" => omegaHaarCompletion_difference
+local infix:50 " ≤ₚ " => TreeN.PathLE
+variable (p : N) (c : Site)
+local notation "Q" => FullReturn.inletCut c.toPorts
+
+def trim (x : V p) (l : TreeN) := omegaHaarCompletion_residual p (Q l) x
+local notation "Y" => trim p c
+
+theorem small_error (x : V p) (a : TreeN) :
+    ∃ m, ∀ l, m ≤ₚ l → E p (D p x (Y x l)) ≤ ofQ (eps (K := QStar) a) := by
+    obtain ⟨m,hm⟩ := ff_tail_uniform_sector p x a
+    refine ⟨m,fun l hl => ?_⟩
+    have hh : D p x (Y x l) = P p (Q l) x := by
+        apply omegaHaarCompletion_pair_ext p
+        intro z
+        have h₀ := omegaHaarCompletion_residual_decompose p (Q l) x
+        have he : B p z (P p (Q l) x) + B p z (Y x l) = B p z x := by
+            rw [← omegaHaarCompletion_pair_add_right]
+            exact congrArg (B p z) h₀
+        rw [omegaHaarCompletion_pair_difference_right,← he,add_assoc,add_neg_cancel,add_zero]
+    rw [hh]
+    apply hm
+    unfold FullReturn.inletCut FFLateralSite.node
+    rw [ff_tail_arm_depth]
+    exact TreeN.lt_of_le_of_lt hl (TreeN.lt_of_lt_of_le (TreeN.lt_succ_self l) (TreeN.le_add _ _))
+
+end CNNA.InfiniteBlocks
+
 open CNNA.InfiniteBlocks (small_error trim)
 
 namespace CNNA.IsometricLimit

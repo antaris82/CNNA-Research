@@ -1,4 +1,4 @@
-import InfiniteMoment
+import TrainMoment
 
 open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
 open CNNA.ClockInlet (inlet)
