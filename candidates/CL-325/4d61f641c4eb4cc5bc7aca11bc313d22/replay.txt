@@ -3,3 +3,9 @@ for m in D3Deadline D3FinitePause D3FiniteReturn D3NearEven D3QuantitativeReturn
 leanchecker --verbose D3Deadline D3FinitePause D3FiniteReturn D3NearEven D3QuantitativeReturn D3ActualPauseBand
 Copy AxiomAudit.lean.txt and Endpoints.lean.txt to disposable .lean file names and lean -j1 -DwarningAsError=true each. Enumerate all module-local constants (including generated/private constants) in the full environment; no unapproved axiom.
 python3 controls.py
+
+Final extension: after the original six builds:
+for m in D3IntegerGrid D3ConjugateFloor D3LinearPause D3ExactNearEven; do lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean" || exit; done
+leanchecker --verbose D3IntegerGrid D3ConjugateFloor D3LinearPause D3ExactNearEven
+python3 grid_controls.py
+Use the final audit and endpoint probes, importing D3ExactNearEven. All ten tested modules are enumerated. The inherited CL-324 support remains source-pinned rather than copied.

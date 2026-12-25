@@ -51,6 +51,72 @@ CNNA.PaperEWaiting.ActualPauseBand.finite_exceptions : ∀ (j : Child (LocalStar
                     CNNA.PaperEWaiting.FinitePause.ActualStart k v → 𝟙 ≤ CNNA.PaperECompletion.amplifier A q * v) →
         ∃ m₀, m.PathLE m₀ ∧ CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m₀
 'CNNA.PaperEWaiting.ActualPauseBand.finite_exceptions' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.conj : CNNA.PaperFNativeBinary.Quad → CNNA.PaperFNativeBinary.Quad
+'CNNA.PaperEWaiting.ConjugateFloor.conj' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.normQ : CNNA.PaperFNativeBinary.Quad → QStar
+'CNNA.PaperEWaiting.ConjugateFloor.normQ' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.norm_nonzero : ∀ (a : CNNA.PaperFNativeBinary.Quad),
+  𝟘 < CNNA.PaperFNativeBinary.eval a → CNNA.PaperEWaiting.ConjugateFloor.normQ a ≠ 𝟘
+'CNNA.PaperEWaiting.ConjugateFloor.norm_nonzero' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ConjugateFloor.norm_grid : ∀ {D : TreeN} {a : CNNA.PaperFNativeBinary.Quad},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D a.fst →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D a.snd →
+      CNNA.PaperEWaiting.IntegerGrid.Grid (D * D) (CNNA.PaperEWaiting.ConjugateFloor.normQ a)
+'CNNA.PaperEWaiting.ConjugateFloor.norm_grid' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.integer_gap : ∀ (z : TreeZ), z ≠ 𝟘 → 𝟙 ≤ TreeQ.ofZ z ∨ TreeQ.ofZ z ≤ -𝟙
+'CNNA.PaperEWaiting.ConjugateFloor.integer_gap' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.ConjugateFloor.norm_integer_floor : ∀ {D : TreeN} {a : CNNA.PaperFNativeBinary.Quad},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D a.fst →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D a.snd →
+      𝟘 < CNNA.PaperFNativeBinary.eval a →
+        TreeN.zero.PathLT D →
+          𝟙 ≤
+              TreeR.natR D * TreeR.natR D *
+                (CNNA.PaperFNativeBinary.eval a *
+                  CNNA.PaperFNativeBinary.eval (CNNA.PaperEWaiting.ConjugateFloor.conj a)) ∨
+            TreeR.natR D * TreeR.natR D *
+                (CNNA.PaperFNativeBinary.eval a *
+                  CNNA.PaperFNativeBinary.eval (CNNA.PaperEWaiting.ConjugateFloor.conj a)) ≤
+              -𝟙
+'CNNA.PaperEWaiting.ConjugateFloor.norm_integer_floor' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ConjugateFloor.positive_grid_floor : ∀ {D : TreeN} {a : CNNA.PaperFNativeBinary.Quad},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D a.fst →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D a.snd →
+      𝟘 < CNNA.PaperFNativeBinary.eval a →
+        TreeN.zero.PathLT D →
+          ∀ {B : TreeR QStar},
+            CNNA.PaperEPrototype.ReturnStep.Tiny
+                (CNNA.PaperFNativeBinary.eval (CNNA.PaperEWaiting.ConjugateFloor.conj a)) B →
+              𝟙 ≤ B * (TreeR.natR D * TreeR.natR D) * CNNA.PaperFNativeBinary.eval a
+'CNNA.PaperEWaiting.ConjugateFloor.positive_grid_floor' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.input_conj : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (i e : Bool)
+  (k : TreeN), CNNA.PaperEWaiting.ConjugateFloor.conj (CNNA.PaperELimit.input i e k) = CNNA.PaperELimit.input (!i) e k
+'CNNA.PaperEWaiting.ConjugateFloor.input_conj' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.dose_difference : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (i e : Bool)
+  (k : TreeN),
+  CNNA.PaperEPrototype.ReturnStep.Tiny
+    (CNNA.PaperFNativeBinary.eval (CNNA.PaperELimit.input (!i) e k) +
+      -CNNA.PaperFNativeBinary.eval (CNNA.PaperELimit.input i e k))
+    (𝟙 + 𝟙 + (𝟙 + 𝟙))
+'CNNA.PaperEWaiting.ConjugateFloor.dose_difference' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.actual_conj_bound : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (i e : Bool) (k : TreeN),
+  CNNA.PaperEPrototype.ReturnStep.Tiny
+    (CNNA.PaperFNativeBinary.eval
+      (CNNA.PaperEWaiting.ConjugateFloor.conj (CNNA.PaperEWaiting.ActualCode.excessQ i e k)))
+    (𝟙 + 𝟙 + (𝟙 + 𝟙) + 𝟙)
+'CNNA.PaperEWaiting.ConjugateFloor.actual_conj_bound' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ConjugateFloor.actual_exponential_floor : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  ∃ D,
+    TreeN.one.PathLT D ∧
+      ∀ (k : TreeN) (v : TreeR QStar),
+        CNNA.PaperEWaiting.FinitePause.ActualStart k v →
+          𝟙 ≤
+            (𝟙 + 𝟙 + (𝟙 + 𝟙) + 𝟙) *
+                (TreeR.natR (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ) *
+                  TreeR.natR (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ)) *
+              v
+'CNNA.PaperEWaiting.ConjugateFloor.actual_exponential_floor' depends on axioms: [propext, Quot.sound]
 CNNA.PaperEWaiting.Schedule.lamp_later : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
   (g : LocalStar.Rootless.FFLateralSite) {κ : TreeR QStar} {x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p},
   CNNA.PaperERegeneration.Live p g x →
@@ -106,6 +172,65 @@ CNNA.PaperEWaiting.Schedule.logarithmic_band : ∀ (p : LocalStar.Rootless.Omega
                                                 (CNNA.PaperEWaiting.Schedule.CompleteBy p g start κ G H) j →
                                               n.PathLT j ∧ j.PathLE (c * n.succ).succ
 'CNNA.PaperEWaiting.Schedule.logarithmic_band' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.near_even_interval : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  ∃ C₀ m,
+    𝟘 < C₀ ∧
+      𝟘 < m ∧
+        ∀ (t : TreeN) (d E : TreeR QStar),
+          𝟘 < d →
+            C₀ * d < E →
+              E + (C₀ * d + C₀ * d) ≤ m →
+                CNNA.PaperEPrototype.ReturnStep.Tiny
+                    (CNNA.PaperEWaiting.ActualIntervals.phaseX (t + t).succ +
+                      -CNNA.PaperEWaiting.ActualIntervals.phaseX TreeN.one)
+                    d →
+                  CNNA.PaperEPrototype.ReturnStep.Tiny
+                      (CNNA.PaperEWaiting.ActualIntervals.phaseY (t + t).succ +
+                        CNNA.PaperEWaiting.ActualIntervals.phaseY TreeN.one)
+                      d →
+                    CNNA.PaperEWaiting.Schedule.NearEven (t + t).succ t.succ E
+'CNNA.PaperEWaiting.ExactNearEven.near_even_interval' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.quantitative_integer_near_even : ∀
+  (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  ∃ B n₀,
+    TreeN.zero.PathLT B ∧
+      TreeN.zero.PathLT n₀ ∧
+        ∀ (n : TreeN),
+          n₀.PathLE n →
+            ∃ r,
+              𝟘 < r ∧
+                TreeR.natR n * r = 𝟙 ∧
+                  ¬¬∃ t,
+                        (t + t).succ.PathLT (n + n) ∧
+                          CNNA.PaperEWaiting.Schedule.NearEven (t + t).succ t.succ (TreeR.natR B * r)
+'CNNA.PaperEWaiting.ExactNearEven.quantitative_integer_near_even' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.ScaledArm : TreeN → TreeN → TreeN → Bool → Prop
+'CNNA.PaperEWaiting.ExactNearEven.ScaledArm' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.ScaledNear : TreeN → TreeN → TreeN → Prop
+'CNNA.PaperEWaiting.ExactNearEven.ScaledNear' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.scaled_near_iff : ∀ (n B t : TreeN) {r : TreeR QStar},
+  𝟘 < r →
+    TreeN.zero.PathLT n →
+      TreeR.natR n * r = 𝟙 →
+        (CNNA.PaperEWaiting.ExactNearEven.ScaledNear n B t ↔
+          CNNA.PaperEWaiting.Schedule.NearEven (t + t).succ t.succ (TreeR.natR B * r))
+'CNNA.PaperEWaiting.ExactNearEven.scaled_near_iff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.dec_scaled_near : (n B t : TreeN) →
+  Decidable (CNNA.PaperEWaiting.ExactNearEven.ScaledNear n B t)
+'CNNA.PaperEWaiting.ExactNearEven.dec_scaled_near' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ExactNearEven.exact_near_even : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  ∃ B n₀,
+    TreeN.zero.PathLT B ∧
+      TreeN.zero.PathLT n₀ ∧
+        ∀ (n : TreeN),
+          n₀.PathLE n →
+            ∃ r,
+              𝟘 < r ∧
+                TreeR.natR n * r = 𝟙 ∧
+                  ∃ t,
+                    (t + t).succ.PathLT (n + n) ∧
+                      CNNA.PaperEWaiting.Schedule.NearEven (t + t).succ t.succ (TreeR.natR B * r)
+'CNNA.PaperEWaiting.ExactNearEven.exact_near_even' depends on axioms: [propext, Quot.sound]
 CNNA.PaperEWaiting.FinitePause.ActualStart : TreeN → TreeR QStar → Prop
 'CNNA.PaperEWaiting.FinitePause.ActualStart' depends on axioms: [propext, Quot.sound]
 CNNA.PaperEWaiting.FinitePause.actual_legal : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (k : TreeN)
@@ -220,6 +345,160 @@ CNNA.PaperEWaiting.FiniteReturn.near_return : ∀ (n : TreeN),
             t.PathLE n ∧
               (TreeR.natR n * CNNA.PaperELag.D (t + t) ≤ 𝟙 + 𝟙 ∨ TreeR.natR n * (𝟙 + -CNNA.PaperELag.D (t + t)) ≤ 𝟙 + 𝟙)
 'CNNA.PaperEWaiting.FiniteReturn.near_return' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.Grid : TreeN → QStar → Prop
+'CNNA.PaperEWaiting.IntegerGrid.Grid' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.grid_zero : ∀ (D : TreeN), CNNA.PaperEWaiting.IntegerGrid.Grid D 𝟘
+'CNNA.PaperEWaiting.IntegerGrid.grid_zero' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.grid_int : ∀ (D : TreeN) (z : TreeZ), CNNA.PaperEWaiting.IntegerGrid.Grid D (TreeQ.ofZ z)
+'CNNA.PaperEWaiting.IntegerGrid.grid_int' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.grid_nat : ∀ (D n : TreeN), CNNA.PaperEWaiting.IntegerGrid.Grid D (TField.natCast n)
+'CNNA.PaperEWaiting.IntegerGrid.grid_nat' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.grid_one : ∀ (D : TreeN), CNNA.PaperEWaiting.IntegerGrid.Grid D 𝟙
+'CNNA.PaperEWaiting.IntegerGrid.grid_one' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.IntegerGrid.grid_add : ∀ {D : TreeN} {x y : QStar},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D x →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D y → CNNA.PaperEWaiting.IntegerGrid.Grid D (x + y)
+'CNNA.PaperEWaiting.IntegerGrid.grid_add' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.IntegerGrid.grid_neg : ∀ {D : TreeN} {x : QStar},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D x → CNNA.PaperEWaiting.IntegerGrid.Grid D (-x)
+'CNNA.PaperEWaiting.IntegerGrid.grid_neg' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.IntegerGrid.grid_mul : ∀ {D E : TreeN} {x y : QStar},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D x →
+    CNNA.PaperEWaiting.IntegerGrid.Grid E y → CNNA.PaperEWaiting.IntegerGrid.Grid (D * E) (x * y)
+'CNNA.PaperEWaiting.IntegerGrid.grid_mul' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.IntegerGrid.grid_pad : ∀ {D : TreeN} {x : QStar},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D x → ∀ (E : TreeN), CNNA.PaperEWaiting.IntegerGrid.Grid (E * D) x
+'CNNA.PaperEWaiting.IntegerGrid.grid_pad' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.IntegerGrid.grid_times_nat : ∀ {D : TreeN} {x : QStar},
+  CNNA.PaperEWaiting.IntegerGrid.Grid D x → ∀ (n : TreeN), CNNA.PaperEWaiting.IntegerGrid.Grid D (TField.natCast n * x)
+'CNNA.PaperEWaiting.IntegerGrid.grid_times_nat' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.grid_sign : ∀ (D : TreeN) (i : Bool) (q : QStar),
+  CNNA.PaperEWaiting.IntegerGrid.Grid D q →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D (CNNA.PaperEWaiting.DoseProfile.sign i q)
+'CNNA.PaperEWaiting.IntegerGrid.grid_sign' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.rational_grid : ∀ (x : QStar),
+  ∃ D, TreeN.zero.PathLT D ∧ CNNA.PaperEWaiting.IntegerGrid.Grid D x
+'CNNA.PaperEWaiting.IntegerGrid.rational_grid' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.list_grid : ∀ (xs : List QStar),
+  ∃ D, TreeN.zero.PathLT D ∧ ∀ (x : QStar), x ∈ xs → CNNA.PaperEWaiting.IntegerGrid.Grid D x
+'CNNA.PaperEWaiting.IntegerGrid.list_grid' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.denomPow : TreeN → TreeN → TreeN
+'CNNA.PaperEWaiting.IntegerGrid.denomPow' does not depend on any axioms
+@CNNA.PaperEWaiting.IntegerGrid.denomPow_pos : ∀ {D : TreeN},
+  TreeN.zero.PathLT D → ∀ (k : TreeN), TreeN.zero.PathLT (CNNA.PaperEWaiting.IntegerGrid.denomPow D k)
+'CNNA.PaperEWaiting.IntegerGrid.denomPow_pos' does not depend on any axioms
+CNNA.PaperEWaiting.IntegerGrid.denomPow_eval : ∀ (D k : TreeN),
+  TreeR.natR (CNNA.PaperEWaiting.IntegerGrid.denomPow D k) = CNNA.PaperECompletion.amplifier (TreeR.natR D) k
+'CNNA.PaperEWaiting.IntegerGrid.denomPow_eval' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.orbit_grid : ∀ (D : TreeN),
+  CNNA.PaperEWaiting.IntegerGrid.Grid D CNNA.PaperFNativeBinary.phaseC →
+    CNNA.PaperEWaiting.IntegerGrid.Grid D CNNA.PaperFNativeBinary.quarterQ →
+      CNNA.PaperEWaiting.IntegerGrid.Grid D (CNNA.PaperFNativeBinary.quarterQ * LocalStar.Rootless.r162SevenQ) →
+        ∀ (k : TreeN),
+          CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D k)
+              (CNNA.PaperFNativeBinary.phaseOrbit k).fst ∧
+            CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D k)
+              (CNNA.PaperFNativeBinary.phaseOrbit k).snd
+'CNNA.PaperEWaiting.IntegerGrid.orbit_grid' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.CoeffGrid : TreeN → Prop
+'CNNA.PaperEWaiting.IntegerGrid.CoeffGrid' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.common_coeff_grid : ∃ D, TreeN.one.PathLT D ∧ CNNA.PaperEWaiting.IntegerGrid.CoeffGrid D
+'CNNA.PaperEWaiting.IntegerGrid.common_coeff_grid' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.actual_input_grid : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (D : TreeN),
+  CNNA.PaperEWaiting.IntegerGrid.CoeffGrid D →
+    ∀ (i e : Bool) (k : TreeN),
+      CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ)
+          (CNNA.PaperELimit.input i e k).fst ∧
+        CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ)
+          (CNNA.PaperELimit.input i e k).snd
+'CNNA.PaperEWaiting.IntegerGrid.actual_input_grid' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.eval_injective : ∀ (a b : CNNA.PaperFNativeBinary.Quad),
+  CNNA.PaperFNativeBinary.eval a = CNNA.PaperFNativeBinary.eval b → a = b
+'CNNA.PaperEWaiting.IntegerGrid.eval_injective' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.book_eq : ∀ (i e : Bool) (k : TreeN),
+  (CNNA.PaperELimit.book i e k).snd =
+    ((CNNA.PaperELimit.input i e k).fst + -TField.natCast (CNNA.PaperELimit.book i e k).fst,
+      (CNNA.PaperELimit.input i e k).snd)
+'CNNA.PaperEWaiting.IntegerGrid.book_eq' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.IntegerGrid.actual_excess_grid : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (D : TreeN),
+  CNNA.PaperEWaiting.IntegerGrid.CoeffGrid D →
+    ∀ (i e : Bool) (k : TreeN),
+      CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ)
+          (CNNA.PaperEWaiting.ActualCode.excessQ i e k).fst ∧
+        CNNA.PaperEWaiting.IntegerGrid.Grid (CNNA.PaperEWaiting.IntegerGrid.denomPow D (k + k).succ)
+          (CNNA.PaperEWaiting.ActualCode.excessQ i e k).snd
+'CNNA.PaperEWaiting.IntegerGrid.actual_excess_grid' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.linear_common_pause : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) {K G : TreeR QStar},
+  𝟙 < K →
+    𝟙 ≤ G →
+      ∃ c,
+        TreeN.zero.PathLT c ∧
+          ∀ (n : TreeN),
+            CNNA.PaperEWaiting.Schedule.CompleteBy p g CNNA.PaperEWaiting.FinitePause.ActualStart K G n
+              (c + (c * (n + n).succ + c * (n + n).succ)).succ
+'CNNA.PaperEWaiting.LinearPause.linear_common_pause' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.linear_least_pause : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (K G : CNNA.PaperFNativeBinary.Quad),
+  𝟙 < CNNA.PaperFNativeBinary.eval K →
+    𝟙 ≤ CNNA.PaperFNativeBinary.eval G →
+      ∃ c,
+        TreeN.zero.PathLT c ∧
+          ∀ (n d : TreeN),
+            CNNA.PaperEWaiting.Schedule.Least
+                (CNNA.PaperEWaiting.Schedule.CompleteBy p g CNNA.PaperEWaiting.FinitePause.ActualStart
+                  (CNNA.PaperFNativeBinary.eval K) (CNNA.PaperFNativeBinary.eval G) n)
+                d →
+              d.PathLE (c + (c * (n + n).succ + c * (n + n).succ)).succ
+'CNNA.PaperEWaiting.LinearPause.linear_least_pause' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.DyadicUpper : LocalStar.Rootless.OmegaNode TreeN.zero →
+  LocalStar.Rootless.FFLateralSite → TreeR QStar → TreeR QStar → Prop
+'CNNA.PaperEWaiting.LinearPause.DyadicUpper' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.upper_of_separation : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) {K G A : TreeR QStar},
+  𝟙 < K →
+    𝟙 ≤ G →
+      𝟙 < A →
+        ∀ {m : TreeN},
+          CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m →
+            CNNA.PaperEWaiting.LinearPause.DyadicUpper p g K G
+'CNNA.PaperEWaiting.LinearPause.upper_of_separation' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.separation_of_upper : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) {K G : TreeR QStar},
+  𝟙 < K →
+    𝟙 ≤ G →
+      CNNA.PaperEWaiting.LinearPause.DyadicUpper p g K G →
+        ∃ A, 𝟙 < A ∧ ∃ m, CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m
+'CNNA.PaperEWaiting.LinearPause.separation_of_upper' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.upper_iff_separation : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) {K G : TreeR QStar},
+  𝟙 < K →
+    𝟙 ≤ G →
+      (CNNA.PaperEWaiting.LinearPause.DyadicUpper p g K G ↔
+        ∃ A, 𝟙 < A ∧ ∃ m, CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m)
+'CNNA.PaperEWaiting.LinearPause.upper_iff_separation' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.PolynomialFloor : Prop
+'CNNA.PaperEWaiting.LinearPause.PolynomialFloor' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.polynomial_of_separation : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  {A : TreeR QStar},
+  𝟙 < A →
+    ∀ {m : TreeN},
+      CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m →
+        CNNA.PaperEWaiting.LinearPause.PolynomialFloor
+'CNNA.PaperEWaiting.LinearPause.polynomial_of_separation' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.separation_of_polynomial : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  CNNA.PaperEWaiting.LinearPause.PolynomialFloor →
+    ∃ A, 𝟙 < A ∧ ∃ m, CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m
+'CNNA.PaperEWaiting.LinearPause.separation_of_polynomial' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.polynomial_iff_separation : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)),
+  CNNA.PaperEWaiting.LinearPause.PolynomialFloor ↔
+    ∃ A, 𝟙 < A ∧ ∃ m, CNNA.PaperEWaiting.Schedule.Separation CNNA.PaperEWaiting.FinitePause.ActualStart A m
+'CNNA.PaperEWaiting.LinearPause.polynomial_iff_separation' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearPause.upper_iff_polynomial_floor : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) {K G : TreeR QStar},
+  𝟙 < K → 𝟙 ≤ G → (CNNA.PaperEWaiting.LinearPause.DyadicUpper p g K G ↔ CNNA.PaperEWaiting.LinearPause.PolynomialFloor)
+'CNNA.PaperEWaiting.LinearPause.upper_iff_polynomial_floor' depends on axioms: [propext, Quot.sound]
 CNNA.PaperEWaiting.NearEvenReturn.phase_zero : CNNA.PaperEWaiting.ActualIntervals.phaseX TreeN.zero = 𝟙 ∧
   CNNA.PaperEWaiting.ActualIntervals.phaseY TreeN.zero = 𝟘
 'CNNA.PaperEWaiting.NearEvenReturn.phase_zero' depends on axioms: [Quot.sound]
