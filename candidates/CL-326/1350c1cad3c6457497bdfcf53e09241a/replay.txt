@@ -1,0 +1,28 @@
+Exact claim base c4d2d951e80adddb3e4a5bbb3e435ec13bb1043e; replay main 3c2bc9ec32a36b62164d07fce1dc75ee4bca0c9b (tree 217a823cb85cedfe5f9987ad765e119976f730c2). Lean 4.35.0. Use clean checkout ROOT at replay main, candidate C, empty T. Verify support.tsv SHA256/path rows and stock-audit-pins.tsv against base and replay. Verify all manifests from support-manifest.json and all their file hashes. Verify transitive-pins-*.tsv at claim and replay (reproduction regenerates identical pin rows). Existing accepted CL-295/311/312/313/314/315/320 support retains its exact bytes. No production source changed.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+leanchecker --verbose $(cut -f1 "$C/build-order.tsv") || exit 1
+cp "$C/AxiomAudit.lean.txt" "$T/AxiomAudit.lean"
+cp "$C/DependencyAudit.lean.txt" "$T/DependencyAudit.lean"
+cp "$C/Endpoints.lean.txt" "$T/Endpoints.lean"
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean > axioms_all.tsv || exit 1
+lean -j1 -DwarningAsError=true DependencyAudit.lean > dependencies.log || exit 1
+lean -j1 -DwarningAsError=true Endpoints.lean > axioms.log || exit 1
+cd "$ROOT"
+python3 "$C/pin_production.py" "$C"
+python3 -B "$C/controls.py"
+Actual run: direct stock targets initially built 1,185 jobs; an additional independent targeted lake build of CR91d2748cIsometricTurns completed 1,264 jobs. Both logs are retained losslessly in numbered text shards; concatenate each series in lexicographic order and verify stock-log-sha256.txt; both exit 0. First 29 modules were built in an empty replay-olean directory, then the final finite-marking module was built there with warnings as errors; the full 30-module kernel replay, all-constant axiom audit and endpoint probe were then executed on the final closure. No candidate production module imports Lean or any meta-program; audit modules are separate temporary probes and stored as .lean.txt. Rational controls are comparison evidence only.
