@@ -1,0 +1,94 @@
+LocalStar.PLie.lieGen_PFam_strict :
+  (∀ (X : LocalStar.Op LocalStar.four), LocalStar.LieGen LocalStar.PLie.PFam X → LocalStar.LieGen LocalStar.RespFam X) ∧
+    LocalStar.LieGen LocalStar.RespFam (LocalStar.respR (LocalStar.single LocalStar.q1)) ∧
+      LocalStar.respR (LocalStar.single LocalStar.q1) LocalStar.LV.center LocalStar.LV.center = 𝟙 ∧
+        ¬LocalStar.LieGen LocalStar.PLie.PFam (LocalStar.respR (LocalStar.single LocalStar.q1))
+'LocalStar.PLie.lieGen_PFam_strict' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_iff {c : UnitChild} {bp : TreeN} (X : LocalStar.Op (c :: bp)) :
+  LocalStar.LieGen LocalStar.PLieG.PFamG X ↔ LocalStar.PLie.PCarrier X
+'LocalStar.PLieG.lieGen_PFamG_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_gl {c : UnitChild} {bp : TreeN} :
+  (∀ (X Y : LocalStar.Op (c :: bp)),
+      LocalStar.LieGen LocalStar.PLieG.PFamG X →
+        LocalStar.LieGen LocalStar.PLieG.PFamG Y →
+          LocalStar.PLieG.glMap (LocalStar.comm X Y) =
+            LocalStar.FullLie.commC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+    (∀ (X Y : LocalStar.Op (c :: bp)),
+        LocalStar.LieGen LocalStar.PLieG.PFamG X →
+          LocalStar.LieGen LocalStar.PLieG.PFamG Y →
+            LocalStar.PLieG.glMap (LocalStar.opMul X Y) =
+              LocalStar.FullLie.mulC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+      (∀ (X Y : LocalStar.Op (c :: bp)),
+          LocalStar.PLieG.glMap (LocalStar.opAdd X Y) =
+            LocalStar.FullLie.addC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+        (∀ (a : QStar) (X : LocalStar.Op (c :: bp)),
+            LocalStar.PLieG.glMap (LocalStar.opSmul a X) = LocalStar.FullLie.smulC a (LocalStar.PLieG.glMap X)) ∧
+          (∀ (A : LocalStar.COp bp),
+              LocalStar.LieGen LocalStar.PLieG.PFamG (LocalStar.PLieG.glInv A) ∧
+                LocalStar.PLieG.glMap (LocalStar.PLieG.glInv A) = A) ∧
+            ∀ (X : LocalStar.Op (c :: bp)),
+              LocalStar.LieGen LocalStar.PLieG.PFamG X → LocalStar.PLieG.glInv (LocalStar.PLieG.glMap X) = X
+'LocalStar.PLieG.lieGen_PFamG_gl' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_mul {b : TreeN} (X Y : LocalStar.Op b) :
+  LocalStar.PLieG.compressG (LocalStar.opMul X Y) =
+    LocalStar.opAdd (LocalStar.opMul (LocalStar.PLieG.compressG X) (LocalStar.PLieG.compressG Y))
+      (LocalStar.PLieG.mixedG X Y)
+'LocalStar.PLieG.compressG_mul' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_comm_rank_two {b : TreeN} {X Y : LocalStar.Op b} (hX : LocalStar.RowZero X)
+  (hY : LocalStar.RowZero Y) :
+  LocalStar.PLieG.compressG (LocalStar.comm X Y) =
+    LocalStar.opAdd (LocalStar.comm (LocalStar.PLieG.compressG X) (LocalStar.PLieG.compressG Y))
+      (LocalStar.opSub
+        (LocalStar.PLieG.outerOp (fun u => LocalStar.opMul (LocalStar.PLieG.pFull b) X u LocalStar.LV.center)
+          (LocalStar.PLieG.vecMul (LocalStar.PLieG.vecMul (LocalStar.PLieG.rhoVec b) Y) (LocalStar.PLieG.pFull b)))
+        (LocalStar.PLieG.outerOp (fun u => LocalStar.opMul (LocalStar.PLieG.pFull b) Y u LocalStar.LV.center)
+          (LocalStar.PLieG.vecMul (LocalStar.PLieG.vecMul (LocalStar.PLieG.rhoVec b) X) (LocalStar.PLieG.pFull b))))
+'LocalStar.PLieG.compressG_comm_rank_two' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_kernel_not_ideal {b : TreeN} (c : Child b) (hb : b ≠ TreeN.one) :
+  LocalStar.FullLie.DoubleZero (LocalStar.PLieG.witnessX c) ∧
+    LocalStar.FullLie.DoubleZero (LocalStar.PLieG.witnessY c) ∧
+      LocalStar.PLieG.compressG (LocalStar.PLieG.witnessX c) = LocalStar.opZero ∧
+        LocalStar.PLieG.compressG (LocalStar.PLieG.witnessY c) = LocalStar.opZero ∧
+          LocalStar.PLieG.compressG (LocalStar.comm (LocalStar.PLieG.witnessX c) (LocalStar.PLieG.witnessY c))
+              (LocalStar.LV.leaf c) (LocalStar.LV.leaf c) ≠
+            𝟘
+'LocalStar.PLieG.compressG_kernel_not_ideal' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_four (X : LocalStar.Op LocalStar.four) :
+  LocalStar.PLieG.compressG X = LocalStar.PLie.compressFullToP X
+'LocalStar.PLieG.compressG_four' depends on axioms: [Quot.sound]
+LocalStar.HistLie.histSpan_commL {S U : LocalStar.Zorn.LinT} (hS : LocalStar.HistLie.HistSpan S)
+  (hU : LocalStar.HistLie.HistSpan U) : LocalStar.HistLie.HistSpan (LocalStar.Zorn.commL S U)
+'LocalStar.HistLie.histSpan_commL' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histT_bracket_quat (i j k l : Child LocalStar.four) :
+  LocalStar.Zorn.commL (LocalStar.HistLie.histT i j) (LocalStar.HistLie.histT k l) =
+    LocalStar.Quat.adQ 𝟙
+      (LocalStar.Zorn.smulT LocalStar.Quat.h2
+        (LocalStar.Quat.qbr 𝟙 (𝟘, LocalStar.HistLie.hvec i j) (𝟘, LocalStar.HistLie.hvec k l)).snd)
+'LocalStar.HistLie.histT_bracket_quat' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histT_unscaled_ne :
+  LocalStar.Quat.adQ 𝟙
+      (LocalStar.Quat.qbr 𝟙 (𝟘, LocalStar.HistLie.hvec LocalStar.q1 LocalStar.q2)
+          (𝟘, LocalStar.HistLie.hvec LocalStar.q1 LocalStar.q3)).snd ≠
+    LocalStar.Zorn.commL (LocalStar.HistLie.histT LocalStar.q1 LocalStar.q2)
+      (LocalStar.HistLie.histT LocalStar.q1 LocalStar.q3)
+'LocalStar.HistLie.histT_unscaled_ne' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histDer_injective {S U : LocalStar.Zorn.LinT} {hS : LocalStar.Zorn.SkewT S}
+  {hU : LocalStar.Zorn.SkewT U} (h : LocalStar.HistLie.histDer S hS = LocalStar.HistLie.histDer U hU) : S = U
+'LocalStar.HistLie.histDer_injective' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histDer_bracket {S U : LocalStar.Zorn.LinT} (hS : LocalStar.Zorn.SkewT S)
+  (hU : LocalStar.Zorn.SkewT U) :
+  (LocalStar.HistLie.histDer S hS).bracket (LocalStar.HistLie.histDer U hU) =
+    LocalStar.HistLie.histDer (LocalStar.Zorn.commL S U) ⋯
+'LocalStar.HistLie.histDer_bracket' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histImage_iff (P : LocalStar.Zorn.DerParam) :
+  LocalStar.HistLie.HistImage P ↔ P.nu = LocalStar.Zorn.zeroT ∧ P.be = LocalStar.Zorn.zeroD ∧ LocalStar.Zorn.SkewT P.S
+'LocalStar.HistLie.histImage_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.HistLie.histImage_not_ideal :
+  LocalStar.HistLie.HistImage (LocalStar.HistLie.histDer (LocalStar.HistLie.histT LocalStar.q1 LocalStar.q2) ⋯) ∧
+    ¬LocalStar.HistLie.HistImage
+        ((LocalStar.HistLie.histDer (LocalStar.HistLie.histT LocalStar.q1 LocalStar.q2) ⋯).bracket
+          LocalStar.HistLie.nuWit)
+'LocalStar.HistLie.histImage_not_ideal' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23aj20_lieGen_iff_skewGauge (X : LocalStar.Op LocalStar.four) :
+  LocalStar.LieGen LocalStar.PLie.b23aj20LongFam X ↔ LocalStar.PLie.b23aj2SkewGauge X
+'LocalStar.PLie.b23aj20_lieGen_iff_skewGauge' depends on axioms: [propext, Quot.sound]

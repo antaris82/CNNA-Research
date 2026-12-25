@@ -1,0 +1,22 @@
+# CL-336 · Lie algebra / Lie-Algebra — source audit
+
+## Statement and scope
+Owner-directed editorial task, claim 11d1a6c5ea11488c8a8db4a530b32346 on base 3f9621822b46b8a5621b75389e8d4be9214b336a, examined canonical source aadfe8c1ad53c6831590e3aa0acb22dbdf682d0d. Lean 4.35.0. CL-336.md is the source-bound keyword block including A–H and D1/D2. Distinguish generated root-retained, P-only, actual corner defect, longitudinal, transverse and mixed, positive/marked/unary/signed/split/degenerate actions and actual O6 Lie/CCR core. No new proof or physics claim. Standalone A–D unavailable; current plan/interface and exact catalogue descriptions used.
+
+## Reuse and dependencies
+94 native signature and source rows (actual #check, #print axioms), source hashes, historical/export fingerprints and exact catalogue anchors; selected actual type/value paths and reverse references. Source documents/status, comparison source-read evidence and search inventory separately pinned. P83 has actual gl_b via Gram transport; general P84 gl_(b−1) for inhabited arity is proved in ResponsePLieGeneral.lean 673–727 and independently integrated (f5bb520f, ba76b156), contradicting outdated header at lines 28–29. P137 actual compression kernel not Lie ideal. P85/P97/CL85 and CL334/335 distinct types of generated carriers; P38 actual generation conditions, P68 awaiting reassessment. Native CL205GO6Core contains actual supported Arm CCR, adjoints, vacuum and unboundedness although CL184 remains open: propose existing-task reassessment, no duplicate proof. No candidate scope/registry changes.
+
+## Derivation and countercheck
+Dot authored editorial audit, registered proofs and historical reports retain original authors. No unsealed proof contribution incorporated. Exact matrix-unit and compression witness calculation independently checked for arity 2–11 (analytic-control.txt); actual O6 Z/X/J identities and scaled brackets, zero represented limit at r=0, not a nonzero global Heisenberg representation. Distinguish finite two-dimensional scalar bracket impossibility from the stable weighted-window supported Arm theorem. Retain exact factor half for quaternion and Clifford, stage unit not ambient, split apartness versus equality branch, actual G770 negation branch. CL334 independent review correction retained for E: eta convention common, no proved actual instrument R175 frame identification.
+
+## Primary sources
+Original CNNA source declarations and actual manuscript/catalogue texts pinned in endpoint, document and status TSVs. Classical CL85 comparison declarations in comparison.tsv, exact prior integration status; CL40 comparison cited from CL335. No fresh Mathlib replay or external literature confirmation; Inönü–Wigner terminology only. No claim of novelty, paper approval or identification with classical physical spacetime.
+
+## Implementation and build evidence
+No new Lean module; no_lean_change. Cold 16-root build 1256 jobs PASS after local environment reset and exact source recovery; final 44-root targeted build 1274 jobs PASS. 94 live signatures and allowed-axiom checks, 85 both propext/Quot.sound, 8 Quot.sound, 1 propext. Selected five-root kernel replay PASS. execution.log gives commands and scope, replay-probe.lean.txt is evidence text, actual split full output. Historical kernel graph 94765 constants, no claim of new full export. All source and document hashes checked; no new paper metadata or productive file edits.
+
+## Result and remaining obligations
+Editorial scope satisfied, candidate_ready for independent review only. CL69/P84 remainder closed; propose current-text header clarification through editor, not an edit of productive Lean. CL184 open despite native actual arm endpoints; recommend a revision-bound stock/duty reconciliation before another proof. Related CL185/201/206/207/209/210 and glossary CL337 onward retain statuses. No infer universal global Lie group, domain, dynamics, field or clock. CL334 candidate_verified, CL335 candidate_ready. Independent acceptance and integration remain separate.
+
+## Integration and paper placement
+Publish CL-336.md under knowledge/reports/PAPER_GLOSSARY/CL-336.md only after independent editorial acceptance/integration, with versioned evidence. C owns algebra and exact representations; A/D1 forms and carriers, B logical decisions, D2 supported dynamics, E/F local readouts and order, G/H comparisons and global/domain limits. Do not modify old paper releases or catalogue scope; apply correction proposals through editor/review gate. 
