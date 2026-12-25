@@ -1517,6 +1517,14 @@ import Phase3_0261.CL288FirstEventTreeN
 import Phase3_0261.CL288JointStep
 import Phase3_0261.CL288TerminalTail
 import Phase3_0261.CL288OmegaTerminalDecision
+import Phase3_0262.CR03c95fa5Preparation
+import Phase3_0262.CR03c95fa5BankExtraction
+import Phase3_0262.CR03c95fa5FiniteRead
+import Phase3_0262.CR03c95fa5OperationalRegister
+import Phase3_0262.CR03c95fa5NativeRegister
+import Phase3_0262.CR03c95fa5PreparedAnalyzer
+import Phase3_0262.CR03c95fa5PreparationChain
+import Phase3_0221.CL188WordPartition
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4442,7 +4450,15 @@ def exportProjectModules : Array Name := #[
   `Phase3_0261.CL288FirstEventTreeN,
   `Phase3_0261.CL288JointStep,
   `Phase3_0261.CL288TerminalTail,
-  `Phase3_0261.CL288OmegaTerminalDecision
+  `Phase3_0261.CL288OmegaTerminalDecision,
+  `Phase3_0262.CR03c95fa5Preparation,
+  `Phase3_0262.CR03c95fa5BankExtraction,
+  `Phase3_0262.CR03c95fa5FiniteRead,
+  `Phase3_0262.CR03c95fa5OperationalRegister,
+  `Phase3_0262.CR03c95fa5NativeRegister,
+  `Phase3_0262.CR03c95fa5PreparedAnalyzer,
+  `Phase3_0262.CR03c95fa5PreparationChain,
+  `Phase3_0221.CL188WordPartition
 ]
 
 def exportKindOf : ConstantInfo → String
