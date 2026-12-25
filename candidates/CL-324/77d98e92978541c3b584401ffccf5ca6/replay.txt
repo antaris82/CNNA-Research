@@ -11,8 +11,12 @@ export W C="$W/draft"
 (cd "$W/flat"; bash "$C/build_new.txt")
 (cd "$W/flat"; leanchecker --verbose D3ActualCode D3CodeBoundary D3PhaseArc D3Crossing D3DoseProfile D3Transverse D3ChordWidth D3CrossExist)
 (cd "$W/flat"; leanchecker --verbose D3ActualCrossBounds D3ActualCross D3CrossIncrement D3ContactCross D3ActualIntervals D3PhaseParameter D3LateLocal D3LateSector D3LatePositiveMean)
+(cd "$W/flat"; leanchecker --verbose D3EarlyProfile D3EarlyLocal D3AngleDefect D3AngleStrict D3EarlyInterior D3EarlyBox D3EarlySector D3TranslatedArc D3AllContactMean D3ArcIntervals D3AngleMetric D3NativeTurnMetric D3PhaseLipschitz D3AngularWidth)
 (cd "$W/flat"; leanchecker --verbose D3Cesaro D3Window D3Frequency D3Start D3Schedule D3LateHit H11Algebra)
 Copy AxiomAudit.lean.txt, DependencyAudit.lean.txt, Endpoints.lean.txt to temporary files with .lean extensions and run lean -j1 -DwarningAsError=true on each. These are disposable probes, not registered audit modules. All axioms-full.log rows are retained in ordered axioms-all-*.tsv.
 python3 "$W/draft/controls.py"
-(cd "$W/draft"; python3 late_controls.py)
-Checkpoint 2: 17 total new modules, original stock closure unchanged. No claim of unconditional native D.3 frequency. Retain active claim and continue actual arc partition and phase measure.
+(cd "$W/draft"; python3 late_controls.py; python3 angle_controls.py)
+Checkpoint 3: 31 total new modules, original stock closure unchanged. No claim of unconditional native D.3 frequency. Retain active claim and continue actual arc partition and phase measure.
+Checkpoint 4: build_new.txt contains all 41 native modules. To check latest complete native study closure:
+(cd "$W/flat"; sed -n 's/^for m in \(.*\); do$/\1/p' "$C/build_new.txt" | tr ' ' '\n' | xargs -n 8 leanchecker --verbose)
+(cd "$W/draft"; python3 cutoff_controls.py)
