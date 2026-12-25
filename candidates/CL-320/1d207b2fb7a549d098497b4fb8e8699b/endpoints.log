@@ -1,0 +1,339 @@
+CNNA.PairBudget.split : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a : LocalStar.Rootless.OmegaHaarAnchorIndex),
+  LocalStar.Rootless.omegaHaarCompletion_energy p x =
+    LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_residual p a x) +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (LocalStar.Rootless.omegaHaarCompletion_difference p x (LocalStar.Rootless.omegaHaarCompletion_residual p a x))
+'CNNA.PairBudget.split' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.separation : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y) =
+    LocalStar.Rootless.omegaHaarCompletion_energy p x + -LocalStar.Rootless.omegaHaarCompletion_pair p x y +
+      -(LocalStar.Rootless.omegaHaarCompletion_pair p x y + -LocalStar.Rootless.omegaHaarCompletion_energy p y)
+'CNNA.PairBudget.separation' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.actual_distances : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar),
+  u * t = 𝟙 →
+    ∀ (d n : TreeN),
+      have x := CNNA.LoadedContact.loaded p c r u;
+      have y := CNNA.LoadedContact.pulse p c r u t d;
+      have U := fun z => CNNA.Radiative.orbit p c b z (d.succ.succ + n);
+      LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y) =
+          t * t ∧
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+            (LocalStar.Rootless.omegaHaarCompletion_difference p (U x) (U y)) =
+          t * t + (r * r + r * r)
+'CNNA.PairBudget.actual_distances' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.budget : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a z : LocalStar.Rootless.OmegaHaarAnchorIndex)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) = LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.omegaHaarCompletion_residual p a
+            (LocalStar.Rootless.omegaHaarCompletion_difference p x y)) +
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.omegaHaarCompletion_difference p (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+            (LocalStar.Rootless.omegaHaarCompletion_residual p a
+              (LocalStar.Rootless.omegaHaarCompletion_difference p x y))) =
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.omegaHaarCompletion_difference p
+            (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x))
+            (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y))) +
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.omegaHaarCompletion_residual p z
+            (LocalStar.Rootless.omegaHaarCompletion_difference p (U x) (U y)))
+'CNNA.PairBudget.budget' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.cost : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar),
+  u * t = 𝟙 →
+    ∀ (d n : TreeN) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (l : TreeN)
+      (z : LocalStar.Rootless.OmegaHaarAnchorIndex)
+      (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) =
+            LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+              (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) =
+            LocalStar.Rootless.omegaHaarCompletion_energy p
+              (LocalStar.Rootless.omegaHaarCompletion_difference p (CNNA.LoadedContact.loaded p c r u)
+                (CNNA.LoadedContact.pulse p c r u t d)) →
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p
+                  (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x))
+                  (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y))) =
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p
+                  (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.loaded p c r u) (d.succ.succ + n))
+                  (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) (d.succ.succ + n))) →
+            LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p
+                  (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+                  (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l)) =
+              r * r + r * r +
+                LocalStar.Rootless.omegaHaarCompletion_energy p
+                  (LocalStar.Rootless.omegaHaarCompletion_residual p z
+                    (LocalStar.Rootless.omegaHaarCompletion_difference p (U x) (U y)))
+'CNNA.PairBudget.cost' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.fixed_pair : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (δ t : TreeR QStar),
+  𝟘 < δ →
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      ∃ m,
+        ∀ (l : TreeN),
+          m.PathLE l →
+            LocalStar.Rootless.omegaHaarCompletion_energy p
+                  (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+                t * t →
+              ∀
+                (U :
+                  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p →
+                    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                    LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) =
+                      LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+                  ∀ (z : LocalStar.Rootless.OmegaHaarAnchorIndex),
+                    LocalStar.Rootless.omegaHaarCompletion_energy p
+                        (LocalStar.Rootless.omegaHaarCompletion_difference p
+                          (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x))
+                          (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y))) <
+                      t * t + δ
+'CNNA.PairBudget.fixed_pair' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.dark_output : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (δ t : TreeR QStar),
+  𝟘 < δ →
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      ∃ m,
+        ∀ (l : TreeN),
+          m.PathLE l →
+            LocalStar.Rootless.omegaHaarCompletion_energy p
+                  (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+                t * t →
+              ∀
+                (U :
+                  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p →
+                    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                    LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) =
+                      LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+                  ∀ (z : LocalStar.Rootless.OmegaHaarAnchorIndex),
+                    LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y) =
+                        LocalStar.Rootless.omegaHaarCompletion_zero p →
+                      LocalStar.Rootless.omegaHaarCompletion_energy p
+                          (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x)) <
+                        t * t + δ
+'CNNA.PairBudget.dark_output' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.as_release : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN),
+  CNNA.Radiative.occupation p c x n =
+    LocalStar.Rootless.ClockCharge.release p c.g.second (LocalStar.Rootless.ffLateralLimit p c.g.second true x) n
+'CNNA.OutletBudget.as_release' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.bound : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN),
+  CNNA.Radiative.occupation p c x n ≤ LocalStar.Rootless.omegaHaarCompletion_energy p x
+'CNNA.OutletBudget.bound' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.nonnegative : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN), 𝟘 ≤ CNNA.Radiative.occupation p c x n
+'CNNA.OutletBudget.nonnegative' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.dark_difference : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN),
+  CNNA.Radiative.occupation p c y n = 𝟘 →
+    CNNA.Radiative.occupation p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) n =
+      CNNA.Radiative.occupation p c x n
+'CNNA.OutletBudget.dark_difference' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.observed : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (n : TreeN),
+  (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) = LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    CNNA.Radiative.occupation p c (U y) n = 𝟘 →
+      CNNA.Radiative.occupation p c (U x) n ≤
+        LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+'CNNA.OutletBudget.observed' depends on axioms: [propext, Quot.sound]
+CNNA.OutletBudget.limit_cost : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (j : TreeN → TreeN) (q : TreeR QStar),
+  (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    (∀ (n : TreeN), CNNA.Radiative.occupation p c (U n y) (j n) = 𝟘) →
+      TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) q →
+        q ≤ LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+'CNNA.OutletBudget.limit_cost' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.finite_band : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) (z : TreeR QStar),
+  z * CNNA.Radiative.occupation p c x n ≤
+    z * (𝟙 + z) * CNNA.Radiative.occupation p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) n +
+      (𝟙 + z) * CNNA.Radiative.occupation p c y n
+'CNNA.VanishingDark.finite_band' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.finite_comparison : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (n : TreeN),
+  (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) = LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    ∀ (z : TreeR QStar),
+      𝟘 < z →
+        z * CNNA.Radiative.occupation p c (U x) n ≤
+          z * (𝟙 + z) *
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p x y) +
+            (𝟙 + z) * CNNA.Radiative.occupation p c (U y) n
+'CNNA.VanishingDark.finite_comparison' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.tradeoff : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (j : TreeN → TreeN) (q η : TreeR QStar),
+  (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) q →
+      TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n y) (j n)) η →
+        ∀ (z : TreeR QStar),
+          𝟘 < z →
+            z * q ≤
+              z * (𝟙 + z) *
+                  LocalStar.Rootless.omegaHaarCompletion_energy p
+                    (LocalStar.Rootless.omegaHaarCompletion_difference p x y) +
+                (𝟙 + z) * η
+'CNNA.VanishingDark.tradeoff' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.limit_cost : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (j : TreeN → TreeN) (q : TreeR QStar),
+  (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n y) (j n)) 𝟘 →
+      TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) q →
+        q ≤ LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+'CNNA.VanishingDark.limit_cost' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.dark_floor : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (j : TreeN → TreeN) (z η : TreeR QStar),
+  (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    𝟘 < z →
+      TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n))
+          ((𝟙 + z) * (𝟙 + z) *
+            LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y)) →
+        TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n y) (j n)) η →
+          z * z *
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p x y) ≤
+            η
+'CNNA.VanishingDark.dark_floor' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.hidden_cost : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (j : TreeN → TreeN) (r t : TreeR QStar),
+  (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n y) (j n)) 𝟘 →
+      TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) (r * r + t * t) →
+        ∀ (l : TreeN),
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+                (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+              t * t →
+            r * r ≤
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p
+                  (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+                  (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l))
+'CNNA.VanishingDark.hidden_cost' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.fixed_tail : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (r t : TreeR QStar),
+  𝟘 < r * r →
+    ∃ m,
+      ∀ (l : TreeN),
+        m.PathLE l →
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+                (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+              t * t →
+            ∀
+              (U :
+                TreeN →
+                  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p →
+                    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+              (j : TreeN → TreeN),
+              (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                  LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+                    LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+                TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n y) (j n)) 𝟘 →
+                  ¬TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) (r * r + t * t)
+'CNNA.VanishingDark.fixed_tail' depends on axioms: [propext, Quot.sound]
+CNNA.VanishingDark.no_reproduction : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar),
+  u * t = 𝟙 →
+    𝟘 < r * r →
+      ∀ (d : TreeN)
+        (U :
+          TreeN →
+            LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+        (j : TreeN → TreeN),
+        (∀ (n : TreeN) (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+            LocalStar.Rootless.omegaHaarCompletion_pair p (U n v) (U n w) =
+              LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+          TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n (CNNA.LoadedContact.loaded p c r u)) (j n)) 𝟘 →
+            have x := CNNA.LoadedContact.pulse p c r u t d;
+            TreeR.ConvergesTo
+                (fun n => CNNA.Radiative.occupation p c (CNNA.Radiative.orbit p c b x (d.succ.succ + n)) n.succ)
+                (r * r + t * t) ∧
+              ¬TreeR.ConvergesTo (fun n => CNNA.Radiative.occupation p c (U n x) (j n)) (r * r + t * t)
+'CNNA.VanishingDark.no_reproduction' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.robust_cost : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (r t e : TreeR QStar) (l : TreeN)
+  (z : LocalStar.Rootless.OmegaHaarAnchorIndex)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+  (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) = LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+    LocalStar.Rootless.omegaHaarCompletion_energy p
+          (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+        t * t →
+      t * t + (r * r + r * r) ≤
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+              (LocalStar.Rootless.omegaHaarCompletion_difference p
+                (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x))
+                (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y))) +
+            e →
+        r * r + r * r ≤
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+              (LocalStar.Rootless.omegaHaarCompletion_difference p
+                (LocalStar.Rootless.omegaHaarCompletion_difference p x y)
+                (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l)) +
+            e
+'CNNA.PairBudget.robust_cost' depends on axioms: [propext, Quot.sound]
+CNNA.PairBudget.robust_fixed : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (r t e δ : TreeR QStar),
+  𝟘 < δ →
+    e + δ ≤ r * r + r * r →
+      ∃ m,
+        ∀ (l : TreeN),
+          m.PathLE l →
+            LocalStar.Rootless.omegaHaarCompletion_energy p
+                  (CNNA.InfiniteBlocks.trim p c (LocalStar.Rootless.omegaHaarCompletion_difference p x y) l) ≤
+                t * t →
+              ∀
+                (U :
+                  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p →
+                    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                (∀ (v w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+                    LocalStar.Rootless.omegaHaarCompletion_pair p (U v) (U w) =
+                      LocalStar.Rootless.omegaHaarCompletion_pair p v w) →
+                  ∀ (z : LocalStar.Rootless.OmegaHaarAnchorIndex),
+                    LocalStar.Rootless.omegaHaarCompletion_energy p
+                          (LocalStar.Rootless.omegaHaarCompletion_difference p
+                            (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U x))
+                            (LocalStar.Rootless.omegaHaarCompletion_reminimize p z (U y))) +
+                        e <
+                      t * t + (r * r + r * r)
+'CNNA.PairBudget.robust_fixed' depends on axioms: [propext, Quot.sound]
