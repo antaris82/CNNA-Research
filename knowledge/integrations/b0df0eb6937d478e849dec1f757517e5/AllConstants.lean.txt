@@ -1,0 +1,24 @@
+import Lean
+import Phase3_0262.CR03c95fa5Preparation
+import Phase3_0262.CR03c95fa5BankExtraction
+import Phase3_0262.CR03c95fa5FiniteRead
+import Phase3_0262.CR03c95fa5OperationalRegister
+import Phase3_0262.CR03c95fa5NativeRegister
+import Phase3_0262.CR03c95fa5PreparedAnalyzer
+import Phase3_0262.CR03c95fa5PreparationChain
+import Phase3_0221.CL188WordPartition
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let targets : Array Name := #[`Phase3_0262.CR03c95fa5Preparation, `Phase3_0262.CR03c95fa5BankExtraction, `Phase3_0262.CR03c95fa5FiniteRead, `Phase3_0262.CR03c95fa5OperationalRegister, `Phase3_0262.CR03c95fa5NativeRegister, `Phase3_0262.CR03c95fa5PreparedAnalyzer, `Phase3_0262.CR03c95fa5PreparationChain, `Phase3_0221.CL188WordPartition]
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let m := env.header.moduleNames[idx.toNat]!
+      if targets.contains m then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        out := out.push s!"{m}\t{n}\t{ax.toList}"
+  for l in out.qsort (· < ·) do IO.println l
