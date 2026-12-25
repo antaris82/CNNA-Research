@@ -1,0 +1,19 @@
+import Lean
+import RingStress
+open Lean Elab Command
+set_option maxHeartbeats 0 in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let test := #[`CNNA.RingStress.wide_atoms, `CNNA.RingStress.wide_atoms_fast, `CNNA.RingStress.wide_products, `CNNA.RingStress.mixed_opaque, `CNNA.RingStress.suffix_repeated, `CNNA.RingStress.no_atoms_poly]
+  for n in test do
+    let some c := env.find? n | throwError "missing {n}"
+    let some v := c.value? (allowOpaque := true) | throwError "missing proof"
+    let u := v.getUsedConstants
+    let finish := u.contains `LocalStar.CNNA27.PathProof.finish
+    let fast := u.contains `LocalStar.CNNA27.PathProof.finishFast
+    unless finish != fast do throwError "unexpected proof path {n}"
+    if n == `CNNA.RingStress.wide_atoms || n == `CNNA.RingStress.wide_atoms_fast ||
+       n == `CNNA.RingStress.wide_products then
+      unless u.contains `LocalStar.CNNA27.PathProof.skip do
+        throwError "expected native TreeN index extension {n}"
+    IO.println s!"{n}\tfinish={finish}\tfinishFast={fast}\tused={u.toList}"

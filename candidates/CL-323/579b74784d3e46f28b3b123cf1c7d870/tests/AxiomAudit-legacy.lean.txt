@@ -1,0 +1,19 @@
+import Lean
+import NativeRingTactic
+open Lean Elab Command
+set_option maxHeartbeats 0 in
+#eval show CommandElabM Unit from do
+  let e ← getEnv
+  let mut count : Nat := 0
+  let mut choiceCount : Nat := 0
+  for i in [:e.header.moduleData.size] do
+    if e.header.moduleNames[i]! == `NativeRingTactic then
+      for ci in e.header.moduleData[i]!.constants do
+        let a ← Lean.collectAxioms ci.name
+        count := count+1
+        if a.contains `Classical.choice then choiceCount := choiceCount+1
+        unless a.toList.all (fun ax => ax == `propext || ax == `Quot.sound || ax == `Classical.choice) do
+          throwError "unexpected legacy dependency {ci.name} {a.toList}"
+        IO.println s!"{ci.name}\t{a.toList}"
+  unless choiceCount == 5 do throwError "expected exactly five legacy choice constants; found {choiceCount}"
+  IO.println s!"LEGACY {count} constants, {choiceCount} with Classical.choice (external comparison only)"
