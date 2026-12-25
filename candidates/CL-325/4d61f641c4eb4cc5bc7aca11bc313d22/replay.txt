@@ -1,0 +1,5 @@
+Use Lean 4.35.0 and exact CL-324 replay closure (published at 020b385e, candidate 77d98e92978541c3b584401ffccf5ca6). Verify its full MANIFEST.json, production pins and source hashes before building. Use the original R2 archived stock modules as bound by its deps.tsv and source pins, the exact sealed CL-324 src files per cl324-support.tsv, then the six proof modules here. Build in flat isolated source directory with LEAN_PATH including pinned compiled production dependencies and prior isolated study oleans, with warnings as errors. Preserve D3Deadline bytes as in source-pins.tsv.
+for m in D3Deadline D3FinitePause D3FiniteReturn D3NearEven D3QuantitativeReturn D3ActualPauseBand; do lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean" || exit; done
+leanchecker --verbose D3Deadline D3FinitePause D3FiniteReturn D3NearEven D3QuantitativeReturn D3ActualPauseBand
+Copy AxiomAudit.lean.txt and Endpoints.lean.txt to disposable .lean file names and lean -j1 -DwarningAsError=true each. Enumerate all module-local constants (including generated/private constants) in the full environment; no unapproved axiom.
+python3 controls.py
