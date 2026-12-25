@@ -1366,3 +1366,639 @@ CNNA.PaperEWaiting.WaitingBands.excess_cutoff : ∀ (p : LocalStar.Rootless.Omeg
         (CNNA.PaperEWaiting.ActualCode.excess i e) m k →
       𝟘 < CNNA.PaperEWaiting.ActualCode.excess i e k ∧ CNNA.PaperEWaiting.ActualCode.excess i e k ≤ μ)
 'CNNA.PaperEWaiting.WaitingBands.excess_cutoff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LevelBands.mark_level : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (i b e : Bool)
+  (n r : TreeN) (l : TreeR QStar),
+  TreeR.natR r = TreeR.natR n + l →
+    (CNNA.PaperEWaiting.LevelBands.pre i b e n < l ∧ l < CNNA.PaperEWaiting.LevelBands.post i b e n ↔
+      CNNA.PaperEWaiting.ActualIntervals.before i e (CNNA.PaperEWaiting.ActualIntervals.block b n) < TreeR.natR r ∧
+        TreeR.natR r <
+          CNNA.PaperFNativeBinary.eval (CNNA.PaperELimit.input i e (CNNA.PaperEWaiting.ActualIntervals.block b n)))
+'CNNA.PaperEWaiting.LevelBands.mark_level' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LevelBands.level_excess : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (i b e : Bool)
+  (n r : TreeN) (l : TreeR QStar),
+  TreeR.natR r = TreeR.natR n + l →
+    CNNA.PaperEWaiting.LevelBands.pre i b e n < l ∧ l < CNNA.PaperEWaiting.LevelBands.post i b e n →
+      𝟘 < CNNA.PaperEWaiting.ActualCode.excess i e (CNNA.PaperEWaiting.ActualIntervals.block b n) ∧
+        CNNA.PaperEWaiting.ActualCode.excess i e (CNNA.PaperEWaiting.ActualIntervals.block b n) =
+          CNNA.PaperEWaiting.LevelBands.post i b e n + -l
+'CNNA.PaperEWaiting.LevelBands.level_excess' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LevelBands.window_bands : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (K G : CNNA.PaperFNativeBinary.Quad) (m : TreeN) (hk : 𝟙 < CNNA.PaperFNativeBinary.eval K)
+  (hg : 𝟙 ≤ CNNA.PaperFNativeBinary.eval G) (i b e : Bool) (n : TreeN),
+  have μ := CNNA.PaperEWaiting.LampCutoffLimit.cutoff p g K G m hk hg;
+  have k := CNNA.PaperEWaiting.ActualIntervals.block b n;
+  (CNNA.PaperEWaiting.LevelBands.inner i b e n 𝟘 μ ∨ CNNA.PaperEWaiting.LevelBands.inner i b e n 𝟙 μ →
+      CNNA.PaperEWaiting.waiting p g (CNNA.PaperFNativeBinary.eval K) (CNNA.PaperFNativeBinary.eval G)
+        (CNNA.PaperEWaiting.ActualCode.excess i e) m k) ∧
+    (CNNA.PaperEWaiting.waiting p g (CNNA.PaperFNativeBinary.eval K) (CNNA.PaperFNativeBinary.eval G)
+        (CNNA.PaperEWaiting.ActualCode.excess i e) m k →
+      CNNA.PaperEWaiting.LevelBands.outer i b e n 𝟘 μ ∨ CNNA.PaperEWaiting.LevelBands.outer i b e n 𝟙 μ)
+'CNNA.PaperEWaiting.LevelBands.window_bands' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LevelBands.levels_disjoint : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (i b e : Bool)
+  (n : TreeN),
+  CNNA.PaperEWaiting.LevelBands.pre i b e n < 𝟘 ∧ 𝟘 < CNNA.PaperEWaiting.LevelBands.post i b e n →
+    CNNA.PaperEWaiting.LevelBands.pre i b e n < 𝟙 ∧ 𝟙 < CNNA.PaperEWaiting.LevelBands.post i b e n → False
+'CNNA.PaperEWaiting.LevelBands.levels_disjoint' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealAngleModulus.real_angle_modulus : ∀ (x y : TreeR QStar),
+  -𝟙 ≤ x ∧ x ≤ 𝟙 →
+    -𝟙 ≤ y ∧ y ≤ 𝟙 →
+      ∀ (k : TreeN),
+        x.RClose y (TOField.eps (CNNA.PaperEWaiting.RealAngleModulus.modulus k)) →
+          (CNNA.PaperEWaiting.RealAngle.normalizedAngle x).RClose (CNNA.PaperEWaiting.RealAngle.normalizedAngle y)
+            (TOField.eps k)
+'CNNA.PaperEWaiting.RealAngleModulus.real_angle_modulus' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealAngleModulus.real_angle_strict : ∀ (x y : TreeR QStar),
+  -𝟙 ≤ x ∧ x ≤ 𝟙 →
+    -𝟙 ≤ y ∧ y ≤ 𝟙 →
+      x < y → CNNA.PaperEWaiting.RealAngle.normalizedAngle y < CNNA.PaperEWaiting.RealAngle.normalizedAngle x
+'CNNA.PaperEWaiting.RealAngleModulus.real_angle_strict' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealAngleModulus.angle_strict_reflect : ∀ (x y : TreeR QStar),
+  -𝟙 ≤ x ∧ x ≤ 𝟙 →
+    -𝟙 ≤ y ∧ y ≤ 𝟙 →
+      CNNA.PaperEWaiting.RealAngle.normalizedAngle y < CNNA.PaperEWaiting.RealAngle.normalizedAngle x → x < y
+'CNNA.PaperEWaiting.RealAngleModulus.angle_strict_reflect' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealAngleModulus.angle_strict_iff : ∀ (x y : TreeR QStar),
+  -𝟙 ≤ x ∧ x ≤ 𝟙 →
+    -𝟙 ≤ y ∧ y ≤ 𝟙 →
+      (CNNA.PaperEWaiting.RealAngle.normalizedAngle y < CNNA.PaperEWaiting.RealAngle.normalizedAngle x ↔ x < y)
+'CNNA.PaperEWaiting.RealAngleModulus.angle_strict_iff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.pos_part_nonneg : ∀ (x : TreeR QStar), 𝟘 ≤ CNNA.PaperEWaiting.RealLattice.posPart x
+'CNNA.PaperEWaiting.RealLattice.pos_part_nonneg' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.le_pos_part : ∀ (x : TreeR QStar), x ≤ CNNA.PaperEWaiting.RealLattice.posPart x
+'CNNA.PaperEWaiting.RealLattice.le_pos_part' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.pos_part_of_nonneg : ∀ {x : TreeR QStar},
+  𝟘 ≤ x → CNNA.PaperEWaiting.RealLattice.posPart x = x
+'CNNA.PaperEWaiting.RealLattice.pos_part_of_nonneg' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.pos_part_of_nonpos : ∀ {x : TreeR QStar},
+  x ≤ 𝟘 → CNNA.PaperEWaiting.RealLattice.posPart x = 𝟘
+'CNNA.PaperEWaiting.RealLattice.pos_part_of_nonpos' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.RealLattice.max_right : ∀ (x y : TreeR QStar), y ≤ CNNA.PaperEWaiting.RealLattice.vmax x y
+'CNNA.PaperEWaiting.RealLattice.max_right' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.max_left : ∀ (x y : TreeR QStar), x ≤ CNNA.PaperEWaiting.RealLattice.vmax x y
+'CNNA.PaperEWaiting.RealLattice.max_left' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.max_of_le : ∀ {x y : TreeR QStar}, x ≤ y → CNNA.PaperEWaiting.RealLattice.vmax x y = y
+'CNNA.PaperEWaiting.RealLattice.max_of_le' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.max_of_ge : ∀ {x y : TreeR QStar}, y ≤ x → CNNA.PaperEWaiting.RealLattice.vmax x y = x
+'CNNA.PaperEWaiting.RealLattice.max_of_ge' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.max_le : ∀ {x y z : TreeR QStar},
+  x ≤ z → y ≤ z → CNNA.PaperEWaiting.RealLattice.vmax x y ≤ z
+'CNNA.PaperEWaiting.RealLattice.max_le' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.min_left : ∀ (x y : TreeR QStar), CNNA.PaperEWaiting.RealLattice.vmin x y ≤ x
+'CNNA.PaperEWaiting.RealLattice.min_left' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.min_right : ∀ (x y : TreeR QStar), CNNA.PaperEWaiting.RealLattice.vmin x y ≤ y
+'CNNA.PaperEWaiting.RealLattice.min_right' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.le_min : ∀ {x y z : TreeR QStar},
+  z ≤ x → z ≤ y → z ≤ CNNA.PaperEWaiting.RealLattice.vmin x y
+'CNNA.PaperEWaiting.RealLattice.le_min' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.min_of_le : ∀ {x y : TreeR QStar}, x ≤ y → CNNA.PaperEWaiting.RealLattice.vmin x y = x
+'CNNA.PaperEWaiting.RealLattice.min_of_le' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.min_of_ge : ∀ {x y : TreeR QStar}, y ≤ x → CNNA.PaperEWaiting.RealLattice.vmin x y = y
+'CNNA.PaperEWaiting.RealLattice.min_of_ge' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.max_lt_iff : ∀ {x y z : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.vmax x y < z ↔ x < z ∧ y < z
+'CNNA.PaperEWaiting.RealLattice.max_lt_iff' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.lt_min_iff : ∀ {x y z : TreeR QStar},
+  z < CNNA.PaperEWaiting.RealLattice.vmin x y ↔ z < x ∧ z < y
+'CNNA.PaperEWaiting.RealLattice.lt_min_iff' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.lt_max_cases : ∀ {x y z : TreeR QStar},
+  z < CNNA.PaperEWaiting.RealLattice.vmax x y → z < x ∨ z < y
+'CNNA.PaperEWaiting.RealLattice.lt_max_cases' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.min_lt_cases : ∀ {x y z : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.vmin x y < z → x < z ∨ y < z
+'CNNA.PaperEWaiting.RealLattice.min_lt_cases' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealLattice.clip_unit_range : ∀ (x : TreeR QStar),
+  𝟘 ≤ CNNA.PaperEWaiting.RealLattice.clipUnit x ∧ CNNA.PaperEWaiting.RealLattice.clipUnit x ≤ 𝟙
+'CNNA.PaperEWaiting.RealLattice.clip_unit_range' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.clip_unit_inside : ∀ {x : TreeR QStar},
+  𝟘 ≤ x → x ≤ 𝟙 → CNNA.PaperEWaiting.RealLattice.clipUnit x = x
+'CNNA.PaperEWaiting.RealLattice.clip_unit_inside' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_symm : ∀ {x y e : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near x y e → CNNA.PaperEWaiting.RealLattice.Near y x e
+'CNNA.PaperEWaiting.RealLattice.near_symm' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.RealLattice.near_self : ∀ (x e : TreeR QStar), 𝟘 ≤ e → CNNA.PaperEWaiting.RealLattice.Near x x e
+'CNNA.PaperEWaiting.RealLattice.near_self' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_weaken : ∀ {x y e d : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near x y e → e ≤ d → CNNA.PaperEWaiting.RealLattice.Near x y d
+'CNNA.PaperEWaiting.RealLattice.near_weaken' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_add : ∀ {a b c d e t : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e →
+    CNNA.PaperEWaiting.RealLattice.Near c d t → CNNA.PaperEWaiting.RealLattice.Near (a + c) (b + d) (e + t)
+'CNNA.PaperEWaiting.RealLattice.near_add' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_neg : ∀ {a b e : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e → CNNA.PaperEWaiting.RealLattice.Near (-a) (-b) e
+'CNNA.PaperEWaiting.RealLattice.near_neg' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_max : ∀ {a b c d e : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e →
+    CNNA.PaperEWaiting.RealLattice.Near c d e →
+      CNNA.PaperEWaiting.RealLattice.Near (CNNA.PaperEWaiting.RealLattice.vmax a c)
+        (CNNA.PaperEWaiting.RealLattice.vmax b d) e
+'CNNA.PaperEWaiting.RealLattice.near_max' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_min : ∀ {a b c d e : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e →
+    CNNA.PaperEWaiting.RealLattice.Near c d e →
+      CNNA.PaperEWaiting.RealLattice.Near (CNNA.PaperEWaiting.RealLattice.vmin a c)
+        (CNNA.PaperEWaiting.RealLattice.vmin b d) e
+'CNNA.PaperEWaiting.RealLattice.near_min' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_sub : ∀ {a b c d e t : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e →
+    CNNA.PaperEWaiting.RealLattice.Near c d t → CNNA.PaperEWaiting.RealLattice.Near (a + -c) (b + -d) (e + t)
+'CNNA.PaperEWaiting.RealLattice.near_sub' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.RealLattice.near_trans : ∀ {a b c e t : TreeR QStar},
+  CNNA.PaperEWaiting.RealLattice.Near a b e →
+    CNNA.PaperEWaiting.RealLattice.Near b c t → CNNA.PaperEWaiting.RealLattice.Near a c (e + t)
+'CNNA.PaperEWaiting.RealLattice.near_trans' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealPhaseCuts.actual_inside : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (k : TreeN),
+  CNNA.PaperEAngle.Inside (CNNA.PaperFNativeBinary.qconst (CNNA.PaperEWaiting.DoseProfile.C k))
+'CNNA.PaperEWaiting.RealPhaseCuts.actual_inside' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealPhaseCuts.cut_range : ∀ (v : TreeR QStar),
+  𝟘 ≤ CNNA.PaperEWaiting.RealPhaseCuts.cut v ∧ CNNA.PaperEWaiting.RealPhaseCuts.cut v ≤ LocalStar.Rootless.c109Half
+'CNNA.PaperEWaiting.RealPhaseCuts.cut_range' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealPhaseCuts.on_negative_half : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (k : TreeN),
+  ¬𝟘 < CNNA.PaperEWaiting.DoseProfile.Y k →
+    ∀ (v : TreeR QStar),
+      -𝟙 ≤ v ∧ v ≤ 𝟙 →
+        (CNNA.PaperELag.D k < CNNA.PaperEWaiting.RealPhaseCuts.cut v ↔
+            v < TreeR.ofQ (CNNA.PaperEWaiting.DoseProfile.C k)) ∧
+          (CNNA.PaperEWaiting.RealPhaseCuts.cut v < CNNA.PaperELag.D k ↔
+            TreeR.ofQ (CNNA.PaperEWaiting.DoseProfile.C k) < v)
+'CNNA.PaperEWaiting.RealPhaseCuts.on_negative_half' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.RealPhaseCuts.on_positive_half : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (k : TreeN),
+  𝟘 < CNNA.PaperEWaiting.DoseProfile.Y k →
+    ∀ (v : TreeR QStar),
+      -𝟙 ≤ v ∧ v ≤ 𝟙 →
+        (CNNA.PaperEWaiting.RealPhaseCuts.reflect v < CNNA.PaperELag.D k ↔
+            v < TreeR.ofQ (CNNA.PaperEWaiting.DoseProfile.C k)) ∧
+          (CNNA.PaperELag.D k < CNNA.PaperEWaiting.RealPhaseCuts.reflect v ↔
+            TreeR.ofQ (CNNA.PaperEWaiting.DoseProfile.C k) < v)
+'CNNA.PaperEWaiting.RealPhaseCuts.on_positive_half' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.square_identity : ∀ (a b d x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x = (a * x + -d) * (a * x + -d) + -(b * y * (b * y))
+'CNNA.PaperEWaiting.ProfileQuadratic.square_identity' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.upper_half_test : ∀ (a b d x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    𝟘 ≤ b * y → (a * x + b * y < d ↔ a * x < d ∧ 𝟘 < CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x)
+'CNNA.PaperEWaiting.ProfileQuadratic.upper_half_test' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.lower_half_test : ∀ (a b d x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    b * y ≤ 𝟘 → (d < a * x + b * y ↔ d < a * x ∧ 𝟘 < CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x)
+'CNNA.PaperEWaiting.ProfileQuadratic.lower_half_test' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.scaled_roots : ∀ (a b d x q B : TreeR QStar),
+  q * q = a * a + b * b + -(d * d) →
+    B * B = b * b →
+      have P := a * a + b * b;
+      have L := a * d + -(B * q);
+      have U := a * d + B * q;
+      P * CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x = (P * x + -L) * (P * x + -U)
+'CNNA.PaperEWaiting.ProfileQuadratic.scaled_roots' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.outside_iff : ∀ (P x L U : TreeR QStar),
+  L ≤ U → (𝟘 < (P * x + -L) * (P * x + -U) ↔ P * x < L ∨ U < P * x)
+'CNNA.PaperEWaiting.ProfileQuadratic.outside_iff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.positive_quadratic_outside : ∀ (a b d x q B : TreeR QStar),
+  𝟘 < a * a + b * b →
+    q * q = a * a + b * b + -(d * d) →
+      B * B = b * b →
+        𝟘 ≤ q →
+          𝟘 ≤ B →
+            have P := a * a + b * b;
+            𝟘 < CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x ↔
+              P * x < a * d + -(B * q) ∨ a * d + B * q < P * x
+'CNNA.PaperEWaiting.ProfileQuadratic.positive_quadratic_outside' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.inside_iff : ∀ (P x L U : TreeR QStar),
+  L ≤ U → ((P * x + -L) * (P * x + -U) < 𝟘 ↔ L < P * x ∧ P * x < U)
+'CNNA.PaperEWaiting.ProfileQuadratic.inside_iff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.negative_quadratic_inside : ∀ (a b d x q B : TreeR QStar),
+  𝟘 < a * a + b * b →
+    q * q = a * a + b * b + -(d * d) →
+      B * B = b * b →
+        𝟘 ≤ q →
+          𝟘 ≤ B →
+            have P := a * a + b * b;
+            CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x < 𝟘 ↔
+              a * d + -(B * q) < P * x ∧ P * x < a * d + B * q
+'CNNA.PaperEWaiting.ProfileQuadratic.negative_quadratic_inside' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.upper_half_above : ∀ (a b d x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    𝟘 ≤ b * y → (d < a * x + b * y ↔ d < a * x ∨ CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x < 𝟘)
+'CNNA.PaperEWaiting.ProfileQuadratic.upper_half_above' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.lower_half_below : ∀ (a b d x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    b * y ≤ 𝟘 → (a * x + b * y < d ↔ a * x < d ∨ CNNA.PaperEWaiting.ProfileQuadratic.discriminant a b d x < 𝟘)
+'CNNA.PaperEWaiting.ProfileQuadratic.lower_half_below' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileQuadratic.profile_cuts : ∀ (a b d x y q B : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    𝟘 < a * a + b * b →
+      q * q = a * a + b * b + -(d * d) →
+        B * B = b * b →
+          𝟘 ≤ q →
+            𝟘 ≤ B →
+              have P := a * a + b * b;
+              have L := a * d + -(B * q);
+              have U := a * d + B * q;
+              (𝟘 ≤ b * y →
+                  (a * x + b * y < d ↔ a * x < d ∧ (P * x < L ∨ U < P * x)) ∧
+                    (d < a * x + b * y ↔ d < a * x ∨ L < P * x ∧ P * x < U)) ∧
+                (b * y ≤ 𝟘 →
+                  (d < a * x + b * y ↔ d < a * x ∧ (P * x < L ∨ U < P * x)) ∧
+                    (a * x + b * y < d ↔ a * x < d ∨ L < P * x ∧ P * x < U))
+'CNNA.PaperEWaiting.ProfileQuadratic.profile_cuts' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_range : ∀ (c : CNNA.PaperEWaiting.StepCuts.StepCut), 𝟘 ≤ c.value ∧ c.value ≤ 𝟙
+'CNNA.PaperEWaiting.StepCuts.cut_range' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_mean : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut),
+  CNNA.PaperELag.Mean (CNNA.PaperEWaiting.StepCuts.StepCut.code j c) (𝟙 + -c.value)
+'CNNA.PaperEWaiting.StepCuts.cut_mean' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_spec : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟘 ∧ CNNA.PaperELag.phaseAt j n ≤ c.value ∨
+    CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟙 ∧ c.value ≤ CNNA.PaperELag.phaseAt j n
+'CNNA.PaperEWaiting.StepCuts.cut_spec' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_bit : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟘 ∨ CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟙
+'CNNA.PaperEWaiting.StepCuts.cut_bit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_zero : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  CNNA.PaperELag.phaseAt j n < c.value → CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟘
+'CNNA.PaperEWaiting.StepCuts.cut_zero' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_one : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  c.value < CNNA.PaperELag.phaseAt j n → CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟙
+'CNNA.PaperEWaiting.StepCuts.cut_one' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_zero_bound : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟘 → CNNA.PaperELag.phaseAt j n ≤ c.value
+'CNNA.PaperEWaiting.StepCuts.cut_zero_bound' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.cut_one_bound : ∀ (j : TreeN) (c : CNNA.PaperEWaiting.StepCuts.StepCut) (n : TreeN),
+  CNNA.PaperEWaiting.StepCuts.StepCut.code j c n = 𝟙 → c.value ≤ CNNA.PaperELag.phaseAt j n
+'CNNA.PaperEWaiting.StepCuts.cut_one_bound' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.interval_from_cuts : ∀ (j : TreeN) (L U : CNNA.PaperEWaiting.StepCuts.StepCut),
+  L.value < U.value →
+    have f := fun n => CNNA.PaperEWaiting.StepCuts.StepCut.code j L n + -CNNA.PaperEWaiting.StepCuts.StepCut.code j U n;
+    CNNA.PaperEWaiting.ArcIntervals.intervalCode j f L.value U.value ∧ CNNA.PaperELag.Mean f (U.value + -L.value)
+'CNNA.PaperEWaiting.StepCuts.interval_from_cuts' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.StepCuts.dense_cuts : ∀ {x y : TreeR QStar}, 𝟘 ≤ x → x < y → y ≤ 𝟙 → ∃ c, x < c.value ∧ c.value < y
+'CNNA.PaperEWaiting.StepCuts.dense_cuts' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.lower_cut : ∀ (x ε : TreeR QStar),
+  𝟘 ≤ x →
+    x ≤ 𝟙 → 𝟘 < ε → ∃ c, x + -ε < c.value ∧ (c.value < x ∨ c = CNNA.PaperEWaiting.StepCuts.StepCut.start) ∧ c.value ≤ x
+'CNNA.PaperEWaiting.StepCuts.lower_cut' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.StepCuts.upper_cut : ∀ (x ε : TreeR QStar),
+  𝟘 ≤ x →
+    x ≤ 𝟙 → 𝟘 < ε → ∃ c, c.value < x + ε ∧ (x < c.value ∨ c = CNNA.PaperEWaiting.StepCuts.StepCut.finish) ∧ x ≤ c.value
+'CNNA.PaperEWaiting.StepCuts.upper_cut' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.length_nonneg : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+  𝟘 ≤ I.length
+'CNNA.PaperEWaiting.ClosedIntervalMean.length_nonneg' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.length_ordered : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+  I.lower ≤ I.upper → I.length = I.upper + -I.lower
+'CNNA.PaperEWaiting.ClosedIntervalMean.length_ordered' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.length_extend : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+  I.length = CNNA.PaperEWaiting.RealLattice.vmax I.lower I.upper + -I.lower
+'CNNA.PaperEWaiting.ClosedIntervalMean.length_extend' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.empty_code : ∀ (j : TreeN),
+  CNNA.PaperEWaiting.ClosedIntervalMean.Interval.empty.code j fun x => 𝟘
+'CNNA.PaperEWaiting.ClosedIntervalMean.empty_code' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.empty_len : CNNA.PaperEWaiting.ClosedIntervalMean.Interval.empty.length = 𝟘
+'CNNA.PaperEWaiting.ClosedIntervalMean.empty_len' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.bracket : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (j : TreeN)
+  (δ : TreeR QStar), 𝟘 < δ → ∃ a, I.length ≤ a.lower.length + δ ∧ a.upper.length ≤ I.length + δ
+'CNNA.PaperEWaiting.ClosedIntervalMean.bracket' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.arbitrary_interval_mean : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (j : TreeN) (f : TreeN → TreeR QStar), I.code j f → CNNA.PaperELag.Mean f I.length
+'CNNA.PaperEWaiting.ClosedIntervalMean.arbitrary_interval_mean' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.normalized_ordered : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+  I.normalized.lower ≤ I.normalized.upper
+'CNNA.PaperEWaiting.ClosedIntervalMean.normalized_ordered' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.normalized_interior : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar), I.normalized.interior x ↔ I.interior x
+'CNNA.PaperEWaiting.ClosedIntervalMean.normalized_interior' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.normalized_closure : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar), I.closure x → I.normalized.closure x
+'CNNA.PaperEWaiting.ClosedIntervalMean.normalized_closure' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.normalized_length : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+  I.normalized.length = I.length
+'CNNA.PaperEWaiting.ClosedIntervalMean.normalized_length' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ClosedIntervalMean.bracket_near : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (j : TreeN)
+  (δ : TreeR QStar),
+  𝟘 < δ →
+    I.lower ≤ I.upper →
+      ∃ a,
+        CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear a.lower I δ ∧
+          CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear a.upper I δ
+'CNNA.PaperEWaiting.ClosedIntervalMean.bracket_near' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.inter_interior : ∀ (I J : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar),
+  (CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.inter I J).interior x ↔ I.interior x ∧ J.interior x
+'CNNA.PaperEWaiting.FiniteIntervalUnion.inter_interior' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.inter_closure : ∀ (I J : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar), (CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.inter I J).closure x ↔ I.closure x ∧ J.closure x
+'CNNA.PaperEWaiting.FiniteIntervalUnion.inter_closure' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.FiniteIntervalUnion.product_code : ∀ {j : TreeN}
+  (I J : CNNA.PaperEWaiting.FiniteIntervalUnion.Coded j),
+  (CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.inter I.interval J.interval).code j fun n => I.f n * J.f n
+'CNNA.PaperEWaiting.FiniteIntervalUnion.product_code' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_zero_right : ∀ (a : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteIntervalUnion.joinVal a 𝟘 = a
+'CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_zero_right' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_zero_left : ∀ (b : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteIntervalUnion.joinVal 𝟘 b = b
+'CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_zero_left' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_one_left : ∀ (b : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteIntervalUnion.joinVal 𝟙 b = 𝟙
+'CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_one_left' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_one_right : ∀ (a : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteIntervalUnion.joinVal a 𝟙 = 𝟙
+'CNNA.PaperEWaiting.FiniteIntervalUnion.join_val_one_right' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.FiniteIntervalUnion.union_bit : ∀ {j : TreeN}
+  (l : List (CNNA.PaperEWaiting.FiniteIntervalUnion.Coded j)) (n : TreeN),
+  CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode l n = 𝟘 ∨ CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode l n = 𝟙
+'CNNA.PaperEWaiting.FiniteIntervalUnion.union_bit' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.FiniteIntervalUnion.union_code_mean_aux : ∀ {j : TreeN}
+  (l : List (CNNA.PaperEWaiting.FiniteIntervalUnion.Coded j)) (B : CNNA.PaperEWaiting.FiniteIntervalUnion.Coded j),
+  CNNA.PaperELag.Mean (fun n => B.f n * CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode l n)
+    (CNNA.PaperEWaiting.FiniteIntervalUnion.unionLength
+      (List.map CNNA.PaperEWaiting.FiniteIntervalUnion.Coded.interval l) B.interval)
+'CNNA.PaperEWaiting.FiniteIntervalUnion.union_code_mean_aux' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.FiniteIntervalUnion.union_code_mean : ∀ {j : TreeN}
+  (l : List (CNNA.PaperEWaiting.FiniteIntervalUnion.Coded j)),
+  CNNA.PaperELag.Mean (CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode l)
+    (CNNA.PaperEWaiting.FiniteIntervalUnion.unionLength
+      (List.map CNNA.PaperEWaiting.FiniteIntervalUnion.Coded.interval l)
+      CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.unit)
+'CNNA.PaperEWaiting.FiniteIntervalUnion.union_code_mean' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.interval_near_self : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (ε : TreeR QStar), 𝟘 ≤ ε → CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear I I ε
+'CNNA.PaperEWaiting.FiniteUnionBounds.interval_near_self' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.FiniteUnionBounds.interval_near_symm : ∀ {I J : CNNA.PaperEWaiting.ClosedIntervalMean.Interval}
+  {e : TreeR QStar},
+  CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear I J e → CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear J I e
+'CNNA.PaperEWaiting.FiniteUnionBounds.interval_near_symm' depends on axioms: [Quot.sound]
+@CNNA.PaperEWaiting.FiniteUnionBounds.inter_near : ∀ {I J A B : CNNA.PaperEWaiting.ClosedIntervalMean.Interval}
+  {e : TreeR QStar},
+  CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear I J e →
+    CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear A B e →
+      CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear (CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.inter I A)
+        (CNNA.PaperEWaiting.FiniteIntervalUnion.Interval.inter J B) e
+'CNNA.PaperEWaiting.FiniteUnionBounds.inter_near' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.FiniteUnionBounds.length_near : ∀ {I J : CNNA.PaperEWaiting.ClosedIntervalMean.Interval}
+  {e : TreeR QStar},
+  CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear I J e →
+    𝟘 ≤ e → CNNA.PaperEWaiting.RealLattice.Near I.length J.length (e + e)
+'CNNA.PaperEWaiting.FiniteUnionBounds.length_near' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.err_mono : ∀ (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  {e d : TreeR QStar},
+  e ≤ d → CNNA.PaperEWaiting.FiniteUnionBounds.err l e ≤ CNNA.PaperEWaiting.FiniteUnionBounds.err l d
+'CNNA.PaperEWaiting.FiniteUnionBounds.err_mono' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.FiniteUnionBounds.union_near : ∀ {e : TreeR QStar}
+  {l m : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval},
+  CNNA.PaperEWaiting.FiniteUnionBounds.ListsNear e l m →
+    𝟘 ≤ e →
+      ∀ (I J : CNNA.PaperEWaiting.ClosedIntervalMean.Interval),
+        CNNA.PaperEWaiting.ClosedIntervalMean.IntervalNear I J e →
+          CNNA.PaperEWaiting.RealLattice.Near (CNNA.PaperEWaiting.FiniteIntervalUnion.unionLength l I)
+            (CNNA.PaperEWaiting.FiniteIntervalUnion.unionLength m J) (CNNA.PaperEWaiting.FiniteUnionBounds.err l e)
+'CNNA.PaperEWaiting.FiniteUnionBounds.union_near' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.small_err : ∀ (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (δ : TreeR QStar), 𝟘 < δ → ∃ e, 𝟘 < e ∧ CNNA.PaperEWaiting.FiniteUnionBounds.err l e ≤ δ
+'CNNA.PaperEWaiting.FiniteUnionBounds.small_err' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.union_bracket : ∀ (j : TreeN)
+  (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (e : TreeR QStar),
+  𝟘 < e →
+    ∃ lo hi,
+      CNNA.PaperEWaiting.FiniteUnionBounds.ListsNear e
+          (List.map CNNA.PaperEWaiting.ClosedIntervalMean.Interval.normalized l)
+          (List.map CNNA.PaperEWaiting.FiniteIntervalUnion.Coded.interval lo) ∧
+        CNNA.PaperEWaiting.FiniteUnionBounds.ListsNear e
+            (List.map CNNA.PaperEWaiting.ClosedIntervalMean.Interval.normalized l)
+            (List.map CNNA.PaperEWaiting.FiniteIntervalUnion.Coded.interval hi) ∧
+          (∀ (n : TreeN),
+              CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode lo n = 𝟙 →
+                CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l (CNNA.PaperELag.phaseAt j n)) ∧
+            ∀ (n : TreeN),
+              CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l (CNNA.PaperELag.phaseAt j n) →
+                CNNA.PaperEWaiting.FiniteIntervalUnion.unionCode hi n = 𝟙
+'CNNA.PaperEWaiting.FiniteUnionBounds.union_bracket' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.arbitrary_union_mean_nn : ∀ (j : TreeN)
+  (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (f : TreeN → TreeR QStar),
+  (∀ (n : TreeN),
+      (f n = 𝟘 ∨ f n = 𝟙) ∧
+        (f n = 𝟙 → ¬¬CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l (CNNA.PaperELag.phaseAt j n)) ∧
+          (CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l (CNNA.PaperELag.phaseAt j n) → f n = 𝟙)) →
+    CNNA.PaperELag.Mean f (CNNA.PaperEWaiting.FiniteUnionBounds.unionMeasure l)
+'CNNA.PaperEWaiting.FiniteUnionBounds.arbitrary_union_mean_nn' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.FiniteUnionBounds.arbitrary_union_mean : ∀ (j : TreeN)
+  (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (f : TreeN → TreeR QStar),
+  (∀ (n : TreeN),
+      (f n = 𝟘 ∨ f n = 𝟙) ∧
+        (f n = 𝟙 → CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l (CNNA.PaperELag.phaseAt j n)) ∧
+          (CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l (CNNA.PaperELag.phaseAt j n) → f n = 𝟙)) →
+    CNNA.PaperELag.Mean f (CNNA.PaperEWaiting.FiniteUnionBounds.unionMeasure l)
+'CNNA.PaperEWaiting.FiniteUnionBounds.arbitrary_union_mean' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.clip_range : ∀ (v : TreeR QStar),
+  -𝟙 ≤ CNNA.PaperEWaiting.CosineBands.clip v ∧ CNNA.PaperEWaiting.CosineBands.clip v ≤ 𝟙
+'CNNA.PaperEWaiting.CosineBands.clip_range' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.CosineBands.clip_low_strict : ∀ {x v : TreeR QStar},
+  -𝟙 ≤ x → x < CNNA.PaperEWaiting.CosineBands.clip v → x < v
+'CNNA.PaperEWaiting.CosineBands.clip_low_strict' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.CosineBands.clip_high_strict : ∀ {x v : TreeR QStar},
+  x ≤ 𝟙 → CNNA.PaperEWaiting.CosineBands.clip v < x → v < x
+'CNNA.PaperEWaiting.CosineBands.clip_high_strict' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.CosineBands.clip_low_weak : ∀ {x v : TreeR QStar},
+  x ≤ 𝟙 → x ≤ v → x ≤ CNNA.PaperEWaiting.CosineBands.clip v
+'CNNA.PaperEWaiting.CosineBands.clip_low_weak' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.CosineBands.clip_high_weak : ∀ {x v : TreeR QStar},
+  -𝟙 ≤ x → v ≤ x → CNNA.PaperEWaiting.CosineBands.clip v ≤ x
+'CNNA.PaperEWaiting.CosineBands.clip_high_weak' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.left_sign : ∀ (k : TreeN),
+  CNNA.PaperELag.D k < LocalStar.Rootless.c109Half → ¬𝟘 < CNNA.PaperEWaiting.DoseProfile.Y k
+'CNNA.PaperEWaiting.CosineBands.left_sign' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.right_sign : ∀ (k : TreeN),
+  LocalStar.Rootless.c109Half < CNNA.PaperELag.D k → 𝟘 < CNNA.PaperEWaiting.DoseProfile.Y k
+'CNNA.PaperEWaiting.CosineBands.right_sign' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.low_inner : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (p : Bool)
+  (v : TreeR QStar) (k : TreeN),
+  (CNNA.PaperEWaiting.CosineBands.low p v).interior (CNNA.PaperELag.D k) →
+    CNNA.PaperEWaiting.ActualIntervals.phaseX k < v ∧ CNNA.PaperEWaiting.CosineBands.onHalf p k
+'CNNA.PaperEWaiting.CosineBands.low_inner' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.high_inner : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (p : Bool)
+  (v : TreeR QStar) (k : TreeN),
+  CNNA.PaperEWaiting.CosineBands.onHalf p k →
+    (CNNA.PaperEWaiting.CosineBands.high p v).interior (CNNA.PaperELag.D k) →
+      v < CNNA.PaperEWaiting.ActualIntervals.phaseX k
+'CNNA.PaperEWaiting.CosineBands.high_inner' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.high_sign : ∀ (p : Bool) (v : TreeR QStar) (k : TreeN),
+  (CNNA.PaperEWaiting.CosineBands.high p v).interior (CNNA.PaperELag.D k) → CNNA.PaperEWaiting.CosineBands.onHalf p k
+'CNNA.PaperEWaiting.CosineBands.high_sign' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.low_outer : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (p : Bool)
+  (v : TreeR QStar) (k : TreeN),
+  CNNA.PaperEWaiting.CosineBands.onHalf p k →
+    CNNA.PaperEWaiting.ActualIntervals.phaseX k ≤ v →
+      (CNNA.PaperEWaiting.CosineBands.low p v).closure (CNNA.PaperELag.D k)
+'CNNA.PaperEWaiting.CosineBands.low_outer' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.CosineBands.high_outer : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (p : Bool)
+  (v : TreeR QStar) (k : TreeN),
+  CNNA.PaperEWaiting.CosineBands.onHalf p k →
+    v ≤ CNNA.PaperEWaiting.ActualIntervals.phaseX k →
+      (CNNA.PaperEWaiting.CosineBands.high p v).closure (CNNA.PaperELag.D k)
+'CNNA.PaperEWaiting.CosineBands.high_outer' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearBands.mul_order : ∀ (a x y : TreeR QStar), 𝟘 < a → (a * x < a * y ↔ x < y)
+'CNNA.PaperEWaiting.LinearBands.mul_order' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.LinearBands.linear_pair : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero)) (b : Bool)
+  (a d : TreeR QStar), a.RApart 𝟘 → Nonempty (CNNA.PaperEWaiting.LinearBands.LinearPair b a d)
+'CNNA.PaperEWaiting.LinearBands.linear_pair' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileRadius.radius_square : ∀ (a b : TreeR QStar),
+  𝟘 < a * a + b * b →
+    𝟘 < CNNA.PaperEWaiting.ProfileRadius.radius a b ∧
+      CNNA.PaperEWaiting.ProfileRadius.radius a b * CNNA.PaperEWaiting.ProfileRadius.radius a b = a * a + b * b
+'CNNA.PaperEWaiting.ProfileRadius.radius_square' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileRadius.square_bounded : ∀ (x R : TreeR QStar), -R ≤ x ∧ x ≤ R → x * x ≤ R * R
+'CNNA.PaperEWaiting.ProfileRadius.square_bounded' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileRadius.signal_bounded : ∀ (a b x y : TreeR QStar),
+  x * x + y * y = 𝟙 →
+    𝟘 < a * a + b * b →
+      -CNNA.PaperEWaiting.ProfileRadius.radius a b ≤ a * x + b * y ∧
+        a * x + b * y ≤ CNNA.PaperEWaiting.ProfileRadius.radius a b
+'CNNA.PaperEWaiting.ProfileRadius.signal_bounded' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ProfileRadius.radius_clamp_range : ∀ (R d : TreeR QStar),
+  𝟘 ≤ R → -R ≤ CNNA.PaperEWaiting.ProfileRadius.clipRadius R d ∧ CNNA.PaperEWaiting.ProfileRadius.clipRadius R d ≤ R
+'CNNA.PaperEWaiting.ProfileRadius.radius_clamp_range' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ProfileRadius.radius_low_inner : ∀ {R d x : TreeR QStar},
+  -R ≤ x → x < CNNA.PaperEWaiting.ProfileRadius.clipRadius R d → x < d
+'CNNA.PaperEWaiting.ProfileRadius.radius_low_inner' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ProfileRadius.radius_high_inner : ∀ {R d x : TreeR QStar},
+  x ≤ R → CNNA.PaperEWaiting.ProfileRadius.clipRadius R d < x → d < x
+'CNNA.PaperEWaiting.ProfileRadius.radius_high_inner' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ProfileRadius.radius_low_outer : ∀ {R d x : TreeR QStar},
+  x ≤ R → x ≤ d → x ≤ CNNA.PaperEWaiting.ProfileRadius.clipRadius R d
+'CNNA.PaperEWaiting.ProfileRadius.radius_low_outer' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.ProfileRadius.radius_high_outer : ∀ {R d x : TreeR QStar},
+  -R ≤ x → d ≤ x → CNNA.PaperEWaiting.ProfileRadius.clipRadius R d ≤ x
+'CNNA.PaperEWaiting.ProfileRadius.radius_high_outer' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.append_interior : ∀ (l m : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior (l ++ m) x ↔
+    CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l x ∨ CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior m x
+'CNNA.PaperEWaiting.BandAlgebra.append_interior' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.append_closure : ∀ (l m : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure (l ++ m) x ↔
+    CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l x ∨ CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure m x
+'CNNA.PaperEWaiting.BandAlgebra.append_closure' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.interlist_interior : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior (CNNA.PaperEWaiting.BandAlgebra.interList I l) x ↔
+    I.interior x ∧ CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l x
+'CNNA.PaperEWaiting.BandAlgebra.interlist_interior' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.interlist_closure : ∀ (I : CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (l : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval) (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure (CNNA.PaperEWaiting.BandAlgebra.interList I l) x ↔
+    I.closure x ∧ CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l x
+'CNNA.PaperEWaiting.BandAlgebra.interlist_closure' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.cross_interior : ∀ (l m : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior (CNNA.PaperEWaiting.BandAlgebra.crossList l m) x ↔
+    CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior l x ∧ CNNA.PaperEWaiting.FiniteUnionBounds.anyInterior m x
+'CNNA.PaperEWaiting.BandAlgebra.cross_interior' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.BandAlgebra.cross_closure : ∀ (l m : List CNNA.PaperEWaiting.ClosedIntervalMean.Interval)
+  (x : TreeR QStar),
+  CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure (CNNA.PaperEWaiting.BandAlgebra.crossList l m) x ↔
+    CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure l x ∧ CNNA.PaperEWaiting.FiniteUnionBounds.anyClosure m x
+'CNNA.PaperEWaiting.BandAlgebra.cross_closure' depends on axioms: [propext, Quot.sound]
+@CNNA.PaperEWaiting.BandAlgebra.nn_and : ∀ {P Q : Prop}, ¬¬P → ¬¬Q → ¬¬(P ∧ Q)
+'CNNA.PaperEWaiting.BandAlgebra.nn_and' does not depend on any axioms
+@CNNA.PaperEWaiting.BandAlgebra.nn_map : ∀ {P Q : Prop}, ¬¬P → (P → Q) → ¬¬Q
+'CNNA.PaperEWaiting.BandAlgebra.nn_map' does not depend on any axioms
+@CNNA.PaperEWaiting.BandAlgebra.nn_bind : ∀ {P Q : Prop}, ¬¬P → (P → ¬¬Q) → ¬¬Q
+'CNNA.PaperEWaiting.BandAlgebra.nn_bind' does not depend on any axioms
+@CNNA.PaperEWaiting.BandAlgebra.nn_not_and : ∀ {P Q : Prop}, ¬(P ∧ Q) → ¬¬(¬P ∨ ¬Q)
+'CNNA.PaperEWaiting.BandAlgebra.nn_not_and' does not depend on any axioms
+CNNA.PaperEWaiting.ProfileBands.profile_pair : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (half side : Bool) (a b d : TreeR QStar),
+  a.RApart 𝟘 →
+    𝟘 < a * a + b * b →
+      (∀ (k : TreeN),
+          CNNA.PaperEWaiting.CosineBands.onHalf half k →
+            if side = true then 𝟘 ≤ b * CNNA.PaperEWaiting.ActualIntervals.phaseY k
+            else b * CNNA.PaperEWaiting.ActualIntervals.phaseY k ≤ 𝟘) →
+        Nonempty (CNNA.PaperEWaiting.ProfileBands.ProfilePair half a b d)
+'CNNA.PaperEWaiting.ProfileBands.profile_pair' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualProfileBands.coefficient_apart : ∀ (i : Bool), (CNNA.PaperEWaiting.Transverse.cA i).RApart 𝟘
+'CNNA.PaperEWaiting.ActualProfileBands.coefficient_apart' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualProfileBands.coefficient_norm_positive : ∀ (i : Bool) (f : QStar),
+  𝟘 <
+    CNNA.PaperEWaiting.Transverse.cA i * CNNA.PaperEWaiting.Transverse.cA i +
+      CNNA.PaperEWaiting.Transverse.cB i f * CNNA.PaperEWaiting.Transverse.cB i f
+'CNNA.PaperEWaiting.ActualProfileBands.coefficient_norm_positive' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualProfileBands.actual_signal_pair : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (i half : Bool) (f : QStar) (d : TreeR QStar),
+  Nonempty
+    (CNNA.PaperEWaiting.ProfileBands.ProfilePair half (CNNA.PaperEWaiting.Transverse.cA i)
+      (CNNA.PaperEWaiting.Transverse.cB i f) d)
+'CNNA.PaperEWaiting.ActualProfileBands.actual_signal_pair' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualProfileBands.actual_dose_pair : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (i p half : Bool) (f : QStar) (d : TreeR QStar),
+  Nonempty (CNNA.PaperEWaiting.ActualProfileBands.DosePair i p half f d)
+'CNNA.PaperEWaiting.ActualProfileBands.actual_dose_pair' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.level_band : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (i b e half : Bool) (l μ : TreeR QStar),
+  Nonempty
+    (CNNA.PaperEWaiting.BandAlgebra.Band half (CNNA.PaperEWaiting.ActualWaitingMean.OpenLevel i b e l μ)
+      (CNNA.PaperEWaiting.ActualWaitingMean.ClosedLevel i b e l μ))
+'CNNA.PaperEWaiting.ActualWaitingMean.level_band' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.window_band : ∀ (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (i b e half : Bool) (μ : TreeR QStar),
+  Nonempty
+    (CNNA.PaperEWaiting.BandAlgebra.Band half (CNNA.PaperEWaiting.ActualWaitingMean.OpenWindow i b e μ)
+      (CNNA.PaperEWaiting.ActualWaitingMean.ClosedWindow i b e μ))
+'CNNA.PaperEWaiting.ActualWaitingMean.window_band' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.open_to_inner : ∀ (i b e : Bool) (l μ : TreeR QStar) (n : TreeN),
+  CNNA.PaperEWaiting.ActualWaitingMean.OpenLevel i b e l μ (CNNA.PaperEWaiting.ActualIntervals.block b n) →
+    CNNA.PaperEWaiting.LevelBands.inner i b e n l μ
+'CNNA.PaperEWaiting.ActualWaitingMean.open_to_inner' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.outer_to_closed : ∀ (i b e : Bool) (l μ : TreeR QStar) (n : TreeN),
+  CNNA.PaperEWaiting.LevelBands.outer i b e n l μ →
+    CNNA.PaperEWaiting.ActualWaitingMean.ClosedLevel i b e l μ (CNNA.PaperEWaiting.ActualIntervals.block b n)
+'CNNA.PaperEWaiting.ActualWaitingMean.outer_to_closed' depends on axioms: [Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.phase_block : ∀ (b : Bool) (n : TreeN),
+  CNNA.PaperELag.phaseAt (CNNA.PaperEWaiting.ActualWaitingMean.base b) n =
+    CNNA.PaperELag.D (CNNA.PaperEWaiting.ActualIntervals.block b n)
+'CNNA.PaperEWaiting.ActualWaitingMean.phase_block' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_parity : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (K G : CNNA.PaperFNativeBinary.Quad) (m : TreeN),
+  𝟙 < CNNA.PaperFNativeBinary.eval K →
+    𝟙 ≤ CNNA.PaperFNativeBinary.eval G →
+      ∀ (i b e : Bool),
+        ∃ a,
+          CNNA.PaperELag.Mean
+            (fun n => CNNA.PaperEWaiting.ActualCode.waitCode K G i e m (CNNA.PaperEWaiting.ActualIntervals.block b n)) a
+'CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_parity' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_full : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (K G : CNNA.PaperFNativeBinary.Quad) (m : TreeN),
+  𝟙 < CNNA.PaperFNativeBinary.eval K →
+    𝟙 ≤ CNNA.PaperFNativeBinary.eval G →
+      ∀ (i e : Bool), ∃ a, CNNA.PaperELag.Mean (CNNA.PaperEWaiting.ActualCode.waitCode K G i e m) a
+'CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_full' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_contact : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (K G : CNNA.PaperFNativeBinary.Quad) (m : TreeN),
+  𝟙 < CNNA.PaperFNativeBinary.eval K →
+    𝟙 ≤ CNNA.PaperFNativeBinary.eval G →
+      ∀ (i e : Bool),
+        ∃ a,
+          𝟘 < a ∧
+            CNNA.PaperELag.Mean
+              (fun n =>
+                CNNA.PaperEWaiting.ActualCode.waitCode K G i e m (CNNA.PaperEWaiting.AllContactMean.streamIndex i e n))
+              a
+'CNNA.PaperEWaiting.ActualWaitingMean.wait_mean_contact' depends on axioms: [propext, Quot.sound]
+CNNA.PaperEWaiting.ActualWaitingMean.contact_frequency : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (j : Child (LocalStar.Rootless.r248Arity TreeN.zero))
+  (K G : CNNA.PaperFNativeBinary.Quad) (m : TreeN),
+  𝟙 < CNNA.PaperFNativeBinary.eval K →
+    𝟙 ≤ CNNA.PaperFNativeBinary.eval G →
+      ∀ (i e : Bool),
+        ∃ a,
+          𝟘 < a ∧
+            TreeR.ConvergesTo
+              (CNNA.PaperELag.average fun n =>
+                CNNA.PaperEWaiting.ActualCode.waitCode K G i e m (CNNA.PaperEWaiting.AllContactMean.streamIndex i e n))
+              a
+'CNNA.PaperEWaiting.ActualWaitingMean.contact_frequency' depends on axioms: [propext, Quot.sound]
