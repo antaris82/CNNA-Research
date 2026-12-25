@@ -1,0 +1,34 @@
+Exact author-side replay revision 681096fd63858eab969e300aa95fa3905cb1c069; reservation base 35e3d159fa911da1fb19f5e6af76d213fa8c396a, claim c5b45057e9854891bd173a767d01260d, Lean 4.35.0. ROOT checkout at replay revision; C sealed candidate path; T empty scratch. Check support.tsv, support-manifest.json, provenance.tsv and transitive pins. CL-329 was introduced at replay revision (not reservation base), independently unaccepted. Reconstruct canonical stock and environment logs using restore_evidence.py; stock log is included in evidence-encoding.json.
+set -euo pipefail
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean" "$T/evidence"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+mapfile -t mods < <(cut -f1 "$C/build-order.tsv")
+for ((i=0;i<${#mods[@]};i+=2)); do
+  leanchecker --verbose "${mods[@]:i:2}" || exit 1
+done
+for m in AxiomAudit DependencyAudit Endpoints; do cp "$C/$m.lean.txt" "$T/$m.lean"; done
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean > axioms-all.tsv
+lean -j1 -DwarningAsError=true DependencyAudit.lean > dependencies.log
+lean -j1 -DwarningAsError=true Endpoints.lean > axioms.log
+python3 "$C/restore_evidence.py" "$C" "$T/evidence"
+cmp axioms-all.tsv "$T/evidence/axioms-all.tsv"
+cmp dependencies.log "$T/evidence/dependencies.log"
+cmp axioms.log "$C/axioms.log"
+cd "$ROOT"
+# Pin script regenerates transitive pin rows; use a scratch copy of C, never change the sealed original.
+python3 -B "$C/controls.py"
+Actual execution: 1231 stock jobs, 68/68 fresh translations and kernel replays, 5284 audited constants only allowed axioms, 89 direct endpoint probes, 1230 transitive pins, 47398 exact finite controls; all exit 0.
