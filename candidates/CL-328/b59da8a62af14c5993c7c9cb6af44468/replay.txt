@@ -1,0 +1,33 @@
+Exact initial reservation 3c0f62ab86c36c35dcb5bab89406c2e5ffe83dd4 (claim b59da8a62af14c5993c7c9cb6af44468), exact author-side replay main d0140863165403239374c851431a5cad20917fe7; Lean 4.35.0. ROOT is checkout at replay revision; C is this sealed candidate path (materialized separately if needed); T empty scratch. Verify all support.tsv SHA256/path rows and support-manifest.json digests at claim/replay, every file in those manifests, and each provenance.tsv SHA. For the original stock log concatenate the three numbered base64 pieces, decode, decompress and compare stock-build-sha256.txt. For the large exact kernel environment logs use restore_evidence.py with empty output directory (verifies SHA256 and length before writing). No binary or cache is required.
+cd "$ROOT"
+lake build $(sed 's/^/+/' "$C/stock-modules.txt")
+mkdir -p "$T/flat" "$T/olean" "$T/evidence"
+while IFS=$'\t' read -r m f kind; do
+  case "$kind" in
+    "new Dot source") cp "$C/src/$m.lean" "$T/flat/$m.lean";;
+    *) cp "$ROOT/$f" "$T/flat/$m.lean";;
+  esac
+done < "$C/build-order.tsv"
+python3 "$C/source_scan.py" "$T/flat"
+export LEAN_PATH="$T/olean:$ROOT/.lake/build/lib/lean"
+cd "$T/flat"
+while IFS=$'\t' read -r m f kind; do
+  lean -j1 -DwarningAsError=true -o "$T/olean/$m.olean" "$m.lean" || exit 1
+done < "$C/build-order.tsv"
+mapfile -t mods < <(cut -f1 "$C/build-order.tsv")
+for ((i=0;i<${#mods[@]};i+=2)); do
+  leanchecker --verbose "${mods[@]:i:2}" || exit 1
+done
+for m in AxiomAudit DependencyAudit Endpoints; do cp "$C/$m.lean.txt" "$T/$m.lean"; done
+cd "$T"
+lean -j1 -DwarningAsError=true AxiomAudit.lean > axioms-all.tsv
+lean -j1 -DwarningAsError=true DependencyAudit.lean > dependencies.log
+lean -j1 -DwarningAsError=true Endpoints.lean > axioms.log
+python3 "$C/restore_evidence.py" "$C" "$T/evidence"
+cmp axioms-all.tsv "$T/evidence/axioms-all.tsv"
+cmp dependencies.log "$T/evidence/dependencies.log"
+cmp axioms.log "$C/axioms.log"
+cd "$ROOT"
+# Pin script regenerates transitive pin rows; use a scratch copy of C, never change the sealed original.
+python3 -B "$C/controls.py"
+Actual execution: pinned stock targets 1,223 Lake jobs, 42 exact support and 8 new modules freshly translated, 50/50 kernel replays in pairs, all axiom and direct endpoints rechecked. Initial Core induction kernel timeout was fixed by separate opaque core_zero and core_step lemmas and explicit TreeN.induction, no mathematical or axiom weakening. Original source declarations all unchanged. Rational controls are finite routing checks and are not physical experiments.
