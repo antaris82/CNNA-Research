@@ -1,0 +1,88 @@
+CNNA.PaperETemporal.ClockRatio.ordered_widths : ∀ (ζ i w : TreeR QStar),
+  𝟘 < w → 𝟘 < ζ → ζ < 𝟙 → i = ζ * w → 𝟘 < i ∧ i < w
+'CNNA.PaperETemporal.ClockRatio.ordered_widths' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.normalize_iff : ∀ (ζ i w a x y r : TreeR QStar),
+  𝟘 < w → i = ζ * w → (x + -(ζ * y) = (𝟙 + -(a * ζ)) * r ↔ w * x + -(i * y) = (w + -(a * i)) * r)
+'CNNA.PaperETemporal.ClockRatio.normalize_iff' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.change_time : ∀ (t₁ t₂ t₃ t₄ ζ c s : TreeR QStar),
+  𝟘 < s →
+    𝟘 < t₄ + -t₁ →
+      have T := fun t => c + s * t;
+      𝟘 < T t₄ + -T t₁ ∧ (T t₃ + -T t₂ = ζ * (T t₄ + -T t₁) ↔ t₃ + -t₂ = ζ * (t₄ + -t₁))
+'CNNA.PaperETemporal.ClockRatio.change_time' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.residual_error : ∀ (ζ ζ' x₁ x₂ x₃ x₄ : TreeR QStar),
+  CNNA.PaperETemporal.ClockRatio.residual ζ' x₁ x₂ x₃ x₄ + -CNNA.PaperETemporal.ClockRatio.residual ζ x₁ x₂ x₃ x₄ =
+    (ζ + -ζ') * (x₄ + -x₁)
+'CNNA.PaperETemporal.ClockRatio.residual_error' depends on axioms: [Quot.sound]
+CNNA.PaperETemporal.ClockRatio.coefficient_margin : ∀ (ζ : TreeR QStar),
+  ζ < 𝟙 → 𝟙 + -TreeR.ofQ CNNA.PaperFNativeBinary.quarterQ < 𝟙 + -(TreeR.ofQ CNNA.PaperFNativeBinary.quarterQ * ζ)
+'CNNA.PaperETemporal.ClockRatio.coefficient_margin' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.coefficient_pos : ∀ (ζ : TreeR QStar),
+  𝟘 < ζ → ζ < 𝟙 → 𝟘 < 𝟙 + -(TreeR.ofQ CNNA.PaperFNativeBinary.quarterQ * ζ)
+'CNNA.PaperETemporal.ClockRatio.coefficient_pos' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.normalized_unique : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k n m j : TreeN)
+  (ζ b d t₁ t₂ t₃ t₄ q : TreeR QStar),
+  𝟘 < ζ →
+    ζ < 𝟙 →
+      𝟘 < t₄ + -t₁ →
+        t₃ + -t₂ = ζ * (t₄ + -t₁) →
+          (CNNA.PaperETemporal.ClockRatio.sample p k n m ζ b d t₁ t₂ t₃ t₄ =
+              CNNA.PaperETemporal.ClockRatio.response ζ q ↔
+            q = CNNA.PaperETemporal.clockRead p (k + TreeN.one + TreeN.one) j)
+'CNNA.PaperETemporal.ClockRatio.normalized_unique' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.sample_invariant : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k n m : TreeN)
+  (ζ b d t₁ t₂ t₃ t₄ c s b' d' : TreeR QStar),
+  𝟘 < ζ →
+    ζ < 𝟙 →
+      𝟘 < t₄ + -t₁ →
+        t₃ + -t₂ = ζ * (t₄ + -t₁) →
+          𝟘 < s →
+            CNNA.PaperETemporal.ClockRatio.sample p k n m ζ b' d' (c + s * t₁) (c + s * t₂) (c + s * t₃) (c + s * t₄) =
+              CNNA.PaperETemporal.ClockRatio.sample p k n m ζ b d t₁ t₂ t₃ t₄
+'CNNA.PaperETemporal.ClockRatio.sample_invariant' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.lagFactor_ne : CNNA.PaperETemporal.ClockRatio.lagFactor ≠ 𝟘
+'CNNA.PaperETemporal.ClockRatio.lagFactor_ne' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.outer_measured : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k n m j : TreeN)
+  (b d t₁ t₄ : TreeR QStar),
+  CNNA.PaperETemporal.contrast p (k + TreeN.one + TreeN.one + TreeN.one + TreeN.one) m + b + d * t₄ +
+      -(CNNA.PaperETemporal.contrast p k n + b + d * t₁) =
+    TreeR.ofQ CNNA.PaperFNativeBinary.quarterQ *
+        (CNNA.PaperETemporal.ClockRatio.lagFactor * -CNNA.PaperETemporal.clockRead p (k + TreeN.one + TreeN.one) j) +
+      d * (t₄ + -t₁)
+'CNNA.PaperETemporal.ClockRatio.outer_measured' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.recalibration_residual : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (k n m j : TreeN) (ζ ζ' b d t₁ t₂ t₃ t₄ : TreeR QStar),
+  𝟘 < ζ →
+    ζ < 𝟙 →
+      𝟘 < t₄ + -t₁ →
+        t₃ + -t₂ = ζ * (t₄ + -t₁) →
+          CNNA.PaperETemporal.ClockRatio.sample p k n m ζ' b d t₁ t₂ t₃ t₄ +
+              -CNNA.PaperETemporal.ClockRatio.response ζ'
+                  (CNNA.PaperETemporal.clockRead p (k + TreeN.one + TreeN.one) j) =
+            (ζ + -ζ') * (d * (t₄ + -t₁))
+'CNNA.PaperETemporal.ClockRatio.recalibration_residual' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.fitted_bias : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k n m j : TreeN)
+  (ζ ζ' b d t₁ t₂ t₃ t₄ q : TreeR QStar),
+  𝟘 < ζ →
+    ζ < 𝟙 →
+      𝟘 < t₄ + -t₁ →
+        t₃ + -t₂ = ζ * (t₄ + -t₁) →
+          CNNA.PaperETemporal.ClockRatio.sample p k n m ζ' b d t₁ t₂ t₃ t₄ =
+              CNNA.PaperETemporal.ClockRatio.response ζ' q →
+            (𝟙 + -(TreeR.ofQ CNNA.PaperFNativeBinary.quarterQ * ζ')) *
+                (CNNA.PaperETemporal.ClockRatio.lagFactor *
+                  (CNNA.PaperETemporal.clockRead p (k + TreeN.one + TreeN.one) j + -q)) =
+              (ζ + -ζ') * (d * (t₄ + -t₁))
+'CNNA.PaperETemporal.ClockRatio.fitted_bias' depends on axioms: [propext, Quot.sound]
+CNNA.PaperETemporal.ClockRatio.drift_free_recalibration : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (k n m j : TreeN) (ζ ζ' b t₁ t₂ t₃ t₄ q : TreeR QStar),
+  𝟘 < ζ →
+    ζ < 𝟙 →
+      𝟘 < t₄ + -t₁ →
+        t₃ + -t₂ = ζ * (t₄ + -t₁) →
+          𝟘 < ζ' →
+            ζ' < 𝟙 →
+              (CNNA.PaperETemporal.ClockRatio.sample p k n m ζ' b 𝟘 t₁ t₂ t₃ t₄ =
+                  CNNA.PaperETemporal.ClockRatio.response ζ' q ↔
+                q = CNNA.PaperETemporal.clockRead p (k + TreeN.one + TreeN.one) j)
+'CNNA.PaperETemporal.ClockRatio.drift_free_recalibration' depends on axioms: [propext, Quot.sound]
