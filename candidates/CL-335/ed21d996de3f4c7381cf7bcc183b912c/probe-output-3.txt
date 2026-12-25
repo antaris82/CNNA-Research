@@ -1,0 +1,74 @@
+LocalStar.Cliff.fwdS_pure {a : LocalStar.Cliff.HW} (ha : LocalStar.Cliff.PureW a) :
+  LocalStar.Cliff.fwdS a = LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.evS a).bv
+'LocalStar.Cliff.fwdS_pure' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.biv_pure (B : LocalStar.Cliff.Biv QStar) :
+  LocalStar.Cliff.PureW (LocalStar.Cliff.invS { sc := 𝟘, bv := B, tp := 𝟘 }) ∧
+    LocalStar.Cliff.fwdS (LocalStar.Cliff.invS { sc := 𝟘, bv := B, tp := 𝟘 }) = LocalStar.Cliff.bivC 𝟘 B
+'LocalStar.Cliff.biv_pure' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.pure_bracket {a b : LocalStar.Cliff.HW} (ha : LocalStar.Cliff.PureW a) (hb : LocalStar.Cliff.PureW b) :
+  LocalStar.Cliff.lsComm (LocalStar.Cliff.fwdS a) (LocalStar.Cliff.fwdS b) =
+    LocalStar.Cliff.LS.add
+      (LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.bbrS (LocalStar.Cliff.evS a).bv (LocalStar.Cliff.evS b).bv))
+      (LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.bbrS (LocalStar.Cliff.evS a).bv (LocalStar.Cliff.evS b).bv))
+'LocalStar.Cliff.pure_bracket' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.lsComm_biv (B C : LocalStar.Cliff.Biv QStar) :
+  LocalStar.Cliff.lsComm (LocalStar.Cliff.bivC 𝟘 B) (LocalStar.Cliff.bivC 𝟘 C) =
+    LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.addB (LocalStar.Cliff.bbrS B C) (LocalStar.Cliff.bbrS B C))
+'LocalStar.Cliff.lsComm_biv' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.biv_comm {K : Type} [CRing K] (d1 d2 d3 d4 : K) (B C : LocalStar.Cliff.Biv K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).add
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.bivC 𝟘 B) (LocalStar.Cliff.bivC 𝟘 C))
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).neg
+        ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.bivC 𝟘 C) (LocalStar.Cliff.bivC 𝟘 B))) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).add (LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.bbrG d1 d2 d3 d4 B C))
+      (LocalStar.Cliff.bivC 𝟘 (LocalStar.Cliff.bbrG d1 d2 d3 d4 B C))
+'LocalStar.Cliff.biv_comm' depends on axioms: [propext]
+LocalStar.Cliff.biv_vec_comm {K : Type} [CRing K] (d1 d2 d3 d4 : K) (B : LocalStar.Cliff.Biv K)
+  (y : LocalStar.Cliff.V4 K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).add
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.bivC 𝟘 B) (LocalStar.Cliff.vecV 𝟘 y))
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).neg
+        ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.vecV 𝟘 y) (LocalStar.Cliff.bivC 𝟘 B))) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).add (LocalStar.Cliff.vecV 𝟘 (LocalStar.Cliff.actG d1 d2 d3 d4 B y))
+      (LocalStar.Cliff.vecV 𝟘 (LocalStar.Cliff.actG d1 d2 d3 d4 B y))
+'LocalStar.Cliff.biv_vec_comm' depends on axioms: [propext]
+LocalStar.Cliff.actG_bbr {K : Type} [CRing K] (d1 d2 d3 d4 : K) (B C : LocalStar.Cliff.Biv K)
+  (y : LocalStar.Cliff.V4 K) :
+  LocalStar.Cliff.actG d1 d2 d3 d4 (LocalStar.Cliff.bbrG d1 d2 d3 d4 B C) y =
+    LocalStar.Cliff.addV4 (LocalStar.Cliff.actG d1 d2 d3 d4 B (LocalStar.Cliff.actG d1 d2 d3 d4 C y))
+      (LocalStar.Cliff.negV4 (LocalStar.Cliff.actG d1 d2 d3 d4 C (LocalStar.Cliff.actG d1 d2 d3 d4 B y)))
+'LocalStar.Cliff.actG_bbr' depends on axioms: [propext]
+LocalStar.Cliff.actL_bijective (d1 d2 d3 d4 : QStar) (h1 : d1 ≠ 𝟘) (h2 : d2 ≠ 𝟘) (h3 : d3 ≠ 𝟘) (h4 : d4 ≠ 𝟘) :
+  (∀ (B : LocalStar.Cliff.Biv QStar), LocalStar.Cliff.SkewV d1 d2 d3 d4 (LocalStar.Cliff.actL d1 d2 d3 d4 B)) ∧
+    (∀ (B C : LocalStar.Cliff.Biv QStar),
+        LocalStar.Cliff.actL d1 d2 d3 d4 B = LocalStar.Cliff.actL d1 d2 d3 d4 C → B = C) ∧
+      ∀ (N : LocalStar.Cliff.LinV), LocalStar.Cliff.SkewV d1 d2 d3 d4 N → ∃ B, LocalStar.Cliff.actL d1 d2 d3 d4 B = N
+'LocalStar.Cliff.actL_bijective' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.phi_actS (B : LocalStar.Cliff.Biv QStar) (a : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.phi (LocalStar.Cliff.actS B a) =
+    LocalStar.Cliff.LS.mul (LocalStar.Cliff.LS.scal LocalStar.Quat.h2)
+      (LocalStar.Cliff.LS.add (LocalStar.Cliff.LS.mul (LocalStar.Cliff.bivC 𝟘 B) (LocalStar.Cliff.phi a))
+        (LocalStar.Cliff.LS.neg (LocalStar.Cliff.LS.mul (LocalStar.Cliff.phi a) (LocalStar.Cliff.bivC 𝟘 B))))
+'LocalStar.Cliff.phi_actS' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.actS_skew (B : LocalStar.Cliff.Biv QStar) (a b : Child LocalStar.four → QStar) :
+  LocalStar.Shell.gramQuad (LocalStar.Cliff.actS B a) b = -LocalStar.Shell.gramQuad a (LocalStar.Cliff.actS B b)
+'LocalStar.Cliff.actS_skew' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.actS_injective {B C : LocalStar.Cliff.Biv QStar}
+  (h : ∀ (a : Child LocalStar.four → QStar), LocalStar.Cliff.actS B a = LocalStar.Cliff.actS C a) : B = C
+'LocalStar.Cliff.actS_injective' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.actS_surjective {N : LocalStar.Cliff.LinS} (hN : LocalStar.Cliff.SkewS N)
+  (a : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.actS
+      (LocalStar.Cliff.bivOf LocalStar.Cliff.dS1 LocalStar.Cliff.dS3 LocalStar.Cliff.dS4 (LocalStar.Cliff.toFrame N))
+      a =
+    N.fn a
+'LocalStar.Cliff.actS_surjective' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.actS_bbr (B C : LocalStar.Cliff.Biv QStar) (a : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.actS (LocalStar.Cliff.bbrS B C) a =
+    LocalStar.Cliff.subS (LocalStar.Cliff.actS B (LocalStar.Cliff.actS C a))
+      (LocalStar.Cliff.actS C (LocalStar.Cliff.actS B a))
+'LocalStar.Cliff.actS_bbr' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.upow_five : LocalStar.Cliff.upow LocalStar.Cliff.n5 = LocalStar.Cliff.LS.scal (-𝟙)
+'LocalStar.Cliff.upow_five' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.upow_ten : LocalStar.Cliff.upow LocalStar.Cliff.n10 = LocalStar.Cliff.LS.one
+'LocalStar.Cliff.upow_ten' depends on axioms: [propext, Quot.sound]

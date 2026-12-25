@@ -1,0 +1,75 @@
+LocalStar.Cliff.cmul_assoc {K : Type} [CRing K] (d1 d2 d3 d4 : K) (x y z : LocalStar.Cliff.C4 K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).mul ((LocalStar.Cliff.clK d1 d2 d3 d4).mul x y) z =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).mul x ((LocalStar.Cliff.clK d1 d2 d3 d4).mul y z)
+'LocalStar.Cliff.cmul_assoc' depends on axioms: [propext]
+LocalStar.Cliff.one_cmul {K : Type} [CRing K] (d1 d2 d3 d4 : K) (x : LocalStar.Cliff.C4 K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.clK d1 d2 d3 d4).one x = x
+'LocalStar.Cliff.one_cmul' depends on axioms: [propext]
+LocalStar.Cliff.hat_cmul {K : Type} [CRing K] (d1 d2 d3 d4 : K) (x y : LocalStar.Cliff.C4 K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).hat ((LocalStar.Cliff.clK d1 d2 d3 d4).mul x y) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).mul ((LocalStar.Cliff.clK d1 d2 d3 d4).hat x)
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).hat y)
+'LocalStar.Cliff.hat_cmul' depends on axioms: [propext]
+LocalStar.Cliff.vec_sq {K : Type} [CRing K] (d1 d2 d3 d4 y1 y2 y3 y4 : K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.vecG 𝟘 y1 y2 y3 y4) (LocalStar.Cliff.vecG 𝟘 y1 y2 y3 y4) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).scal (LocalStar.Cliff.qd d1 d2 d3 d4 y1 y2 y3 y4 y1 y2 y3 y4)
+'LocalStar.Cliff.vec_sq' depends on axioms: [propext]
+LocalStar.Cliff.vec_polar {K : Type} [CRing K] (d1 d2 d3 d4 y1 y2 y3 y4 y1' y2' y3' y4' : K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).add
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.vecG 𝟘 y1 y2 y3 y4)
+        (LocalStar.Cliff.vecG 𝟘 y1' y2' y3' y4'))
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.vecG 𝟘 y1' y2' y3' y4')
+        (LocalStar.Cliff.vecG 𝟘 y1 y2 y3 y4)) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).scal ((𝟙 + 𝟙) * LocalStar.Cliff.qd d1 d2 d3 d4 y1 y2 y3 y4 y1' y2' y3' y4')
+'LocalStar.Cliff.vec_polar' depends on axioms: [propext]
+LocalStar.Cliff.top_eq {K : Type} [CRing K] (d1 d2 d3 d4 : K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).mul
+      ((LocalStar.Cliff.clK d1 d2 d3 d4).mul
+        ((LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.gen1 𝟘 𝟙) (LocalStar.Cliff.gen2 𝟘 𝟙))
+        (LocalStar.Cliff.gen3 𝟘 𝟙))
+      (LocalStar.Cliff.gen4 𝟘 𝟙) =
+    LocalStar.Cliff.topG 𝟘 𝟙
+'LocalStar.Cliff.top_eq' depends on axioms: [propext]
+LocalStar.Cliff.top_sq {K : Type} [CRing K] (d1 d2 d3 d4 c : K) :
+  (LocalStar.Cliff.clK d1 d2 d3 d4).mul (LocalStar.Cliff.topG 𝟘 c) (LocalStar.Cliff.topG 𝟘 c) =
+    (LocalStar.Cliff.clK d1 d2 d3 d4).scal (c * c * (d1 * d2 * d3 * d4))
+'LocalStar.Cliff.top_sq' depends on axioms: [propext]
+LocalStar.Shell.gramQuad_measured {b : TreeN} (v : Word (Child b)) (c : Child b) (a a' : Child b → QStar) :
+  LocalStar.Shell.gramQuad a a' =
+    FinSum.sumC b fun d =>
+      a d *
+        FinSum.sumC b fun e =>
+          LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none)
+              (LocalStar.Shell.shellAddr v c (Option.some d)) (LocalStar.Shell.shellAddr v c (Option.some e)) *
+            a' e
+'LocalStar.Shell.gramQuad_measured' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.gramQuad_eq {b : TreeN} (a a' : Child b → QStar) :
+  LocalStar.Shell.gramQuad a a' = (FinSum.sumC b fun d => a d * a' d) + FinSum.sumC b a * FinSum.sumC b a'
+'LocalStar.Shell.gramQuad_eq' depends on axioms: [Quot.sound]
+LocalStar.Cliff.phi_sq (a : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.LS.mul (LocalStar.Cliff.phi a) (LocalStar.Cliff.phi a) =
+    LocalStar.Cliff.LS.scal (LocalStar.Shell.gramQuad a a)
+'LocalStar.Cliff.phi_sq' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.phi_polar (a b : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.LS.add (LocalStar.Cliff.LS.mul (LocalStar.Cliff.phi a) (LocalStar.Cliff.phi b))
+      (LocalStar.Cliff.LS.mul (LocalStar.Cliff.phi b) (LocalStar.Cliff.phi a)) =
+    LocalStar.Cliff.LS.scal ((𝟙 + 𝟙) * LocalStar.Shell.gramQuad a b)
+'LocalStar.Cliff.phi_polar' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.wedge_top :
+  (LocalStar.Cliff.LS.mul
+              (LocalStar.Cliff.LS.mul (LocalStar.Cliff.LS.mul LocalStar.Cliff.eB1 LocalStar.Cliff.eB2)
+                LocalStar.Cliff.eB3)
+              LocalStar.Cliff.eB4).snd.snd.snd.snd =
+    LocalStar.Cliff.omegaS.snd.snd.snd.snd
+'LocalStar.Cliff.wedge_top' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.omega_sq :
+  LocalStar.Cliff.LS.mul LocalStar.Cliff.omegaS LocalStar.Cliff.omegaS =
+    LocalStar.Cliff.LS.scal (LocalStar.Cliff.fiveG 𝟙)
+'LocalStar.Cliff.omega_sq' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.omega_comm_even (x : LocalStar.Cliff.C4 QStar) (hx : LocalStar.Cliff.LS.hat x = x) :
+  LocalStar.Cliff.LS.mul LocalStar.Cliff.omegaS x = LocalStar.Cliff.LS.mul x LocalStar.Cliff.omegaS
+'LocalStar.Cliff.omega_comm_even' depends on axioms: [propext, Quot.sound]
+LocalStar.Cliff.omega_not_central :
+  LocalStar.Cliff.LS.mul LocalStar.Cliff.omegaS LocalStar.Cliff.eB1 ≠
+    LocalStar.Cliff.LS.mul LocalStar.Cliff.eB1 LocalStar.Cliff.omegaS
+'LocalStar.Cliff.omega_not_central' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,29 @@
+# CL-335 · Clifford algebra / Clifford-Algebra — source audit
+
+## Statement and scope
+
+Owner-directed editorial task, claim ed21d996de3f4c7381cf7bcc183b912c, reservation base 5ca0a7cc857738acddc6b56100881a1c617774f3, examined canonical source 3f9621822b46b8a5621b75389e8d4be9214b336a, Lean 4.35.0. CL-335.md is an independently reviewable glossary block, mapping the measured positive shell, signed Lorentz concrete model, grades, exact even classification, local actual birth Response, marked Ω actions, finite lifts and the independently integrated classical bridge. A–H including D1/D2 crosswalk with actual available text and catalogue. Standalone A–D manuscripts were not located; current plan/interfaces and historical passages are explicitly distinguished. No new mathematics or physics assertion is submitted.
+
+## Reuse and dependencies
+
+CL-335.md gives exact carrier/coordinate maps, prerequisites, scope and correction proposals. 117 native endpoint type/signature rows include source SHA-256, full live types, native historical/export graph fingerprints, catalogue links; directed kernel path and reverse-dependency TSV, comparison source statement TSV and document/status pins. The combined search covers native, comparison, candidate and report sources; universality-hits.tsv keeps the actual native disclaimer plus comparison hits. The local 22F actual-coordinate result has been proved; the historical N03 conditional reduction should link to the subsequent terminal proof b22_actual_response_biv. This is not the missing B13-to-R175 actual-history intertwiner from CL-334. The CL-40 restricted Mathlib comparison is already independently verified/integrated and closed. P38 released, P39 review-confirmed awaiting reassessment. Keep B13 and positive shell volumes, G599 marked plane and proposed global J distinct. P85/P97 exact release scopes, not broad Clifford claims.
+
+## Derivation and countercheck
+
+Dot authored this editorial submission. The original registered proofs and manuscript sources retain their original authors/evidence; no unsealed proof draft is adopted or changed. The actual source, not a second-hand proof description, was checked. Twisted-pair construction and parity, four positive Gram coefficients, even-center Hamilton map, half-bracket, B13 volume and actual singleton action, marked spectral/response plane, form pencil, finite signed lifts and left/right comparison are tracked separately. Exact rational coordinate checks (729 triples) cross-check the actual algebraic expressions in analytic-control.txt, with top factors, E half-angle square, and finite cyclic comparison section. Positive-shell top has square +5, B13 Lorentz top square -5; the normalized tops have different squares after scalar extension, not a native full-Ω complex identification. Finite shell +u and -u have identical conjugation and opposite fifth powers; R54 split finite quotient does not contradict Q8 nonsplitting. These are scope controls, not new kernel results or physical spin selection.
+
+## Primary sources
+
+Primary evidence is current CNNA Lean and pinned description/manuscript sources in endpoints-*.tsv, source-documents.tsv, comparison.tsv. The frozen Foundation reference is used only through the specified interface. Historical LIT15/LIT17 and original classical comparison bibliography are reported as such, not independently reread external papers. Mathlib universal and even-Clifford isomorphism source statements and actual CL40 bridge are recorded with precise path/range/hash; prior CL40 integration verification and receipt are source-bound, not fresh comparison replay. No novelty or priority claim.
+
+## Implementation and build evidence
+
+No implementation/registry change (no_lean_change). Actual 38-root targeted Lake build exit 0, 1088 jobs; existing cache reused where current. 117 fully qualified #check/#print axioms pairs exit 0 with warningAsError; 92 both permitted axioms, 9 Quot.sound, 13 propext only, 3 no axioms; no disallowed. Selected five-root leanchecker exit 0. See execution.log, roots.txt, toolchain.log, replay-probe.lean.txt and exact probe-output parts; evidence text rather than Lean module. Historical/export graph 94765 constants (baseline + additive deltas), exact directed paths and source file hashes. Comparison source read, not newly rebuilt. No paper-scope updates or release assertions.
+
+## Result and remaining obligations
+
+Editorial scope satisfied, candidate_ready requested for independent review, not closure. Exact positive shell even classification is already proved, local 22F bridge already established, marked finite action exists, restricted classical bridge CL40 already integrated. A native universal property, entire Ω associative action, generalized physical spin/clock, global Lorentz/translation/field action are not established by those claims; retain existing CL-204/206/207/209, CR-d885a546 and later glossary CL-336/337/344/351–355/357/358/367/368 as appropriate. No duplicate CL or proof duty created. Review and source-check correction proposals including historical N03 and C2.12 do not change frozen historical records. P39 paper reassessment remains separate.
+
+## Integration and paper placement
+
+After independent acceptance, publish CL-335.md under knowledge/reports/PAPER_GLOSSARY/CL-335.md with versioned companion evidence and exact revision bindings. C introduces algebra, A/D1 supply forms and carriers, B controls scalar/completion assumptions, D2 uses actual evolution and supported domains, E/F consume exact local comparisons and sign/phase reads, G/H compare external field/group frameworks and extension limits. No direct paper text mutation or production import change; apply editorial correction proposals only through editor/review gate. Record independent verification and exact integrated source; paper release remains a separate decision.
