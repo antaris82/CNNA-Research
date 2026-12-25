@@ -1,0 +1,146 @@
+LocalStar.Rootless.r177MarkedLeftLorentz_classification (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c d : TreeN)
+  (cs ds es : List TreeN) (hc : ListOps.NodupL cs) (hd : ListOps.NodupL ds) (he : ListOps.NodupL es)
+  (hv : ListOps.InL c cs) (hm : ListOps.InL d ds) (hb : TreeN.zero.PathLT (LocalStar.countL cs))
+  (hmid : TreeN.zero.PathLT (LocalStar.countL ds)) (hlast : TreeN.zero.PathLT (LocalStar.countL es))
+  (hmore : TreeN.one.PathLT (LocalStar.countL ds)) :
+  have w := LocalStar.Rootless.omegaStep TreeN.zero v c;
+  have P := LocalStar.Rootless.r164MarkedShellProjector p v cs;
+  have S := LocalStar.Rootless.r165ProjectorReflection p P;
+  have A := LocalStar.Rootless.r165ShellMode p v c cs;
+  have B := LocalStar.Rootless.r164MarkedShellProjector p w ds (LocalStar.Rootless.r163EdgeUnit p (v, c));
+  have C := LocalStar.Rootless.r165ShellMode p w d ds;
+  have X := LocalStar.Rootless.r168Residual p A B (𝟙 + -LocalStar.Rootless.r164MarkedShellReciprocal cs);
+  have Y :=
+    LocalStar.Rootless.r168Residual p
+      (LocalStar.Rootless.r164MarkedShellProjector p (LocalStar.Rootless.omegaStep TreeN.zero w d) es
+        (LocalStar.Rootless.r163EdgeUnit p (w, d)))
+      C (𝟙 + -LocalStar.Rootless.r164MarkedShellReciprocal es);
+  ∃ r s t G j k l n u v',
+    have L := LocalStar.Rootless.r177SignBiv LocalStar.Rootless.r177LorentzSigns LocalStar.Rootless.r175E12;
+    have M :=
+      LocalStar.Rootless.r177SignBiv LocalStar.Rootless.r177LorentzSigns
+        (LocalStar.Rootless.r175Wedge { y1 := u * j, y2 := -(v' * j), y3 := l, y4 := 𝟘 }
+          { y1 := v' * k, y2 := u * k, y3 := 𝟘, y4 := n });
+    (∀ (U : LocalStar.Rootless.R174Vector p),
+        LocalStar.Rootless.r177SignedAction p G LocalStar.Rootless.r177LorentzSigns L U =
+          S
+            (LocalStar.Rootless.r175SimpleAction p (LocalStar.Rootless.omegaHaarCompletion_scale p r B)
+              (LocalStar.Rootless.omegaHaarCompletion_scale p s X) U)) ∧
+      (∀ (U : LocalStar.Rootless.R174Vector p),
+          LocalStar.Rootless.r177SignedAction p G LocalStar.Rootless.r177LorentzSigns M U =
+            S
+              (LocalStar.Rootless.r175SimpleAction p (LocalStar.Rootless.omegaHaarCompletion_scale p r C)
+                (LocalStar.Rootless.omegaHaarCompletion_neg p (LocalStar.Rootless.omegaHaarCompletion_scale p t Y))
+                U)) ∧
+        ∀ (T : LocalStar.Rootless.r175Biv), LocalStar.Rootless.r177Generated LocalStar.Rootless.r177LorentzSigns L M T
+'LocalStar.Rootless.r177MarkedLeftLorentz_classification' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ea_increment_signed_pair (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b)
+  (x y : LocalStar.Rootless.R175Coordinates) :
+  LocalStar.Rootless.r176TwistedPair o
+      (LocalStar.Rootless.r165ProjectorReflection o (LocalStar.Rootless.p3dProjector o b (c :: ρ) TreeN.one))
+      (LocalStar.Rootless.r175Embed o (LocalStar.Rootless.p3fFrame4 o b c ρ) x)
+      (LocalStar.Rootless.r175Embed o (LocalStar.Rootless.p3fFrame4 o b c ρ) y) =
+    x.y1 * y.y1 + -(x.y2 * y.y2) + (-(x.y3 * y.y3) + -(x.y4 * y.y4))
+'LocalStar.Rootless.p3ea_increment_signed_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.h_lie_energy_skew_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : LocalStar.Rootless.R175Frame p) (L : LocalStar.Rootless.r175Biv) :
+  LocalStar.Rootless.OmegaHaarSkewOperator p
+      (LocalStar.Rootless.r177SignedAction p F LocalStar.Rootless.r177LorentzSigns L) ↔
+    L.b12 = 𝟘 ∧ L.b13 = 𝟘 ∧ L.b14 = 𝟘
+'LocalStar.Rootless.h_lie_energy_skew_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.h_lie_commutant_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : LocalStar.Rootless.R175Frame p) (T : LocalStar.Rootless.R165Endo p) (ht : LocalStar.Rootless.HLieLinear p T)
+  (L M : LocalStar.Rootless.r175Biv)
+  (hg :
+    ∀ (Y : LocalStar.Rootless.r175Biv), LocalStar.Rootless.r177Generated LocalStar.Rootless.r177LorentzSigns L M Y) :
+  LocalStar.Rootless.HLieCommutes p F T L ∧ LocalStar.Rootless.HLieCommutes p F T M ↔
+    ∃ k,
+      (∀ (x : LocalStar.Rootless.R175Coordinates),
+          T (LocalStar.Rootless.r175Embed p F x) =
+            LocalStar.Rootless.omegaHaarCompletion_scale p k (LocalStar.Rootless.r175Embed p F x)) ∧
+        ∀ (u : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r175Coords p F (T u) = LocalStar.Cliff.smulV4 k (LocalStar.Rootless.r175Coords p F u)
+'LocalStar.Rootless.h_lie_commutant_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.h_lie_skew_commutant (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : LocalStar.Rootless.R175Frame p) (T : LocalStar.Rootless.R165Endo p)
+  (ht : LocalStar.Rootless.OmegaHaarSkewOperator p T) (L M : LocalStar.Rootless.r175Biv)
+  (hg : ∀ (Y : LocalStar.Rootless.r175Biv), LocalStar.Rootless.r177Generated LocalStar.Rootless.r177LorentzSigns L M Y)
+  (hl : LocalStar.Rootless.HLieCommutes p F T L) (hm : LocalStar.Rootless.HLieCommutes p F T M) :
+  (∀ (x : LocalStar.Rootless.R175Coordinates),
+      T (LocalStar.Rootless.r175Embed p F x) = LocalStar.Rootless.omegaHaarCompletion_zero p) ∧
+    ∀ (u : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.r175Coords p F (T u) = { y1 := 𝟘, y2 := 𝟘, y3 := 𝟘, y4 := 𝟘 }
+'LocalStar.Rootless.h_lie_skew_commutant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.h_lie_clock_compression (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : LocalStar.Rootless.R175Frame p) (site : LocalStar.Rootless.FFLateralSite) (hs : site.arity = TreeN.zero)
+  (Y M : LocalStar.Rootless.r175Biv)
+  (hg : ∀ (T : LocalStar.Rootless.r175Biv), LocalStar.Rootless.r177Generated LocalStar.Rootless.r177LorentzSigns Y M T)
+  (h :
+    ∀ (n : TreeN),
+      ∃ l,
+        n.PathLE l ∧
+          LocalStar.Rootless.HLieCommutes p F
+              (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p site l)) Y ∧
+            LocalStar.Rootless.HLieCommutes p F
+              (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.clockCut p site l)) M)
+  (a : LocalStar.Rootless.R181ResponseAlgebra p) (x : LocalStar.Rootless.R175Coordinates) :
+  LocalStar.Rootless.r175Coords p F
+      (LocalStar.Rootless.r181AlgebraRep p (LocalStar.Rootless.PaperG.Dynamics.globalClock p site hs a)
+        (LocalStar.Rootless.r175Embed p F x)) =
+    { y1 := 𝟘, y2 := 𝟘, y3 := 𝟘, y4 := 𝟘 }
+'LocalStar.Rootless.h_lie_clock_compression' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.h_arm_boost_not_invariant (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (site : LocalStar.Rootless.FFLateralSite) (hs : site.arity = TreeN.zero) :
+  LocalStar.Rootless.PaperG.Dynamics.globalClock p site hs (LocalStar.Rootless.hArmBoost p site) ≠
+    LocalStar.Rootless.r181AlgebraZero p
+'LocalStar.Rootless.h_arm_boost_not_invariant' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.cnna_centered_height_sq_exact :
+  LocalStar.PLie.b13mGram LocalStar.PLie.cnnaCenteredHeight LocalStar.PLie.cnnaCenteredHeight =
+    LocalStar.PLie.b12gFour * TField.inv (LocalStar.PLie.b12gFour + 𝟙)
+'LocalStar.PLie.cnna_centered_height_sq_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.cnna_centered_height_timelike :
+  𝟘 < LocalStar.PLie.b13mGram LocalStar.PLie.cnnaCenteredHeight LocalStar.PLie.cnnaCenteredHeight
+'LocalStar.PLie.cnna_centered_height_timelike' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnna_height_local_star_edge (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (i : Child LocalStar.four) :
+  LocalStar.Rootless.omegaHeight TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero v i.idx) =
+      LocalStar.Rootless.omegaHeight TreeN.zero v + TreeZ.oneZ ∧
+    LocalStar.PLie.cnnaCenteredHeight (LocalStar.LV.leaf i) + -LocalStar.PLie.cnnaCenteredHeight LocalStar.LV.center = 𝟙
+'LocalStar.Rootless.cnna_height_local_star_edge' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnna_height_response_null_forward (x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (h : LocalStar.Rootless.omegaDownSteps x y = TreeN.zero) :
+  have H := LocalStar.Rootless.omegaHeight TreeN.zero y + -LocalStar.Rootless.omegaHeight TreeN.zero x;
+  have R := TreeZ.ofN (LocalStar.Rootless.omegaComputedDistance x y);
+  H * H + -(R * R) = 𝟘
+'LocalStar.Rootless.cnna_height_response_null_forward' depends on axioms: [propext]
+LocalStar.Rootless.r237_height_response_square_defect (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  have H := LocalStar.Rootless.omegaHeight TreeN.zero y + -LocalStar.Rootless.omegaHeight TreeN.zero x;
+  have R := TreeZ.ofN (LocalStar.Rootless.omegaComputedDistance x y);
+  have D := TreeZ.ofN (LocalStar.Rootless.omegaDownSteps x y);
+  have U := TreeZ.ofN (LocalStar.Rootless.omegaUpSteps x y);
+  H * H + -(R * R) = -(D * U + D * U + (D * U + D * U))
+'LocalStar.Rootless.r237_height_response_square_defect' depends on axioms: [propext]
+LocalStar.Rootless.ff_sky_signed_null (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (i : Child (LocalStar.Rootless.r248Arity k)) (ρ : LocalStar.Rootless.R248Word k) (a b c d : TreeR QStar) :
+  LocalStar.Rootless.r176TwistedPair p
+      (LocalStar.Rootless.r165ProjectorReflection p (LocalStar.Rootless.p3dProjector p k (i :: ρ) TreeN.one))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic a b c d))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic a b c d)) =
+    𝟘
+'LocalStar.Rootless.ff_sky_signed_null' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ed_actual_action_kernel (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b)
+  (q r : ResponseSpinFixture.LiftedUnit) :
+  (∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o),
+      LocalStar.Rootless.p3ebVisibleAct o b (c :: ρ) (ResponseSpinFixture.visible q) x =
+        LocalStar.Rootless.p3ebVisibleAct o b (c :: ρ) (ResponseSpinFixture.visible r) x) ↔
+    ResponseSpinFixture.visible q = ResponseSpinFixture.visible r
+'LocalStar.Rootless.p3ed_actual_action_kernel' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseCone.future_iff (a b : LocalStar.Rootless.ResponseCone.Event) :
+  LocalStar.Rootless.ResponseCone.future a b ↔
+    (LocalStar.Rootless.ResponseCone.coords a).y1 ≤ (LocalStar.Rootless.ResponseCone.coords b).y1 ∧
+      𝟘 ≤ LocalStar.Rootless.ResponseCone.square a b
+'LocalStar.Rootless.ResponseCone.future_iff' depends on axioms: [propext, Quot.sound]
