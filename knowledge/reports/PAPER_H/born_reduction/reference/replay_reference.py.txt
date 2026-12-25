@@ -1,0 +1,77 @@
+from pathlib import Path
+import tempfile, hashlib, subprocess, os, re, sys
+
+root=Path(__file__).resolve().parent
+repo=Path(sys.argv[1]).resolve()
+source=repo/'knowledge/reports/PAPER_H/born_reduction'
+prev=source.parent/'single_omega'
+base="2048603936cb67904ed6f7fb9f7056318a4c0d58"
+cache=[str(Path(s).resolve()) for s in sys.argv[2:]] or [str(repo/'.lake/build/lib/lean')]
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def check(test,msg):
+    if not test:
+        raise SystemExit(msg)
+
+def invoke(*cmd, cwd=None):
+    v=subprocess.run(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    if v.returncode:
+        print(v.stdout)
+        raise SystemExit(v.returncode)
+    return v.stdout.strip()
+
+def make(d,m,src):
+    p=d/(m+'.lean')
+    p.write_bytes(src)
+    res=invoke("lean","-j2","-DwarningAsError=true","-o",m+".olean",p.name,cwd=d)
+    check(not res,res)
+    print("ok",m,digest(p),flush=True)
+
+print(invoke("lean","--version"),flush=True)
+check("version 4.35.0," in invoke("lean","--version"),"Lean version")
+check(invoke("git","rev-parse","HEAD",cwd=repo)==base,"use the named proof revision")
+check(not invoke("git","diff","HEAD","--name-only",cwd=repo),"checkout differs")
+s=source/"checks/replay.log"
+check(digest(s)=="d15a4504e34da868a0b0f9d29ff63fdd50a7dc1095ea1fb524deeac35740c334","source list")
+tables=[prev/"checks/replay.log",s]
+ordered=[l.split()[-1] for l in s.read_text().splitlines() if l.startswith('Lean OK ')]
+check(len(ordered)==len(set(ordered))==79,"imports")
+mods={}
+for line in (prev/"checks/dependencies.tsv").read_text().splitlines():
+    m,path,h,_=line.split("\t")
+    p=repo/path
+    check(digest(p)==h,path)
+    if path.startswith("knowledge/"):
+        mods[m]=p
+for log in tables:
+    for l in log.read_text().splitlines():
+        if " theorems " in l and l.split()[0] in ordered and l.split()[0] not in mods:
+            f=log.parents[1]/(l.split()[0]+".lean")
+            check(digest(f)==l.split()[-1],str(f))
+            mods[f.stem]=f
+check(set(ordered)==set(mods),"import set")
+check(mods["JointStep"].read_bytes()==(repo/"PHASE_III/Phase3_0261/CL288JointStep.lean").read_bytes(),"JointStep")
+src=(root/"ReferenceAudit.lean").read_text()
+check(not re.search(r"\b(sorry|sorryAx|admit|axiom|unsafe|partial|noncomputable|native_decide|Classical|classical|Mathlib|Nat|Int|Rat|Float|Fin|simpa)\b|\bsimp\b(?! only)",src),"source")
+names=["CNNA.ReferenceAudit."+m for m in re.findall(r"^(?:theorem|def) ([A-Za-z0-9_]+)",src,re.M)]
+check(len(names)==len(set(names)) and "CNNA.ReferenceAudit.sharp" in names,"names")
+with tempfile.TemporaryDirectory() as tmp:
+    d=Path(tmp)
+    os.environ["LEAN_PATH"]=os.pathsep.join([tmp]+cache)
+    os.environ["LEAN_NUM_THREADS"]="2"
+    for m in ordered:
+        make(d,m,b"import Phase3_0261.CL288JointStep\n" if m=="JointStep" else mods[m].read_bytes())
+    make(d,"ReferenceAudit",src.encode())
+    print(invoke("leanchecker","-v",*ordered,"ReferenceAudit",cwd=d),flush=True)
+    (d/'Endpoints.lean').write_text("import ReferenceAudit\n"+''.join("#print axioms "+n+"\n" for n in names))
+    lines=invoke("lean","-j2","-DwarningAsError=true","Endpoints.lean",cwd=d).splitlines()
+    out=[]
+    for line in lines:
+        print(line)
+        o=re.fullmatch(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])",line)
+        check(o and (not o[2] or set(o[2].split(', '))<={'propext','Quot.sound'}),line)
+        out.append(o[1])
+    check(sorted(out)==sorted(names),"coverage")
+    print("PASS ReferenceAudit",len(names),"declarations",flush=True)
