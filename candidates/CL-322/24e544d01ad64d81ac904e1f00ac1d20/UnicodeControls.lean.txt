@@ -1,0 +1,19 @@
+import NativeDecimal
+open NativeDecimal
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+#eval show IO Unit from do
+  let mut scalarCount := 0
+  for n in [:0x110000] do
+    if n < 0xD800 || 0xDFFF < n then
+      let c := Char.ofNat n
+      if c.toNat != n then throw (IO.userError "scalar mapping failed")
+      let digit := 48 ≤ n && n ≤ 57
+      let one := if digit then some (n - 48) else none
+      let interior := if digit then some (102 + 10 * (n - 48)) else if n == 95 then some 12 else none
+      unless decimalUtf8? (String.ofList [c]) == one do
+        throw (IO.userError s!"single scalar mismatch: {n}")
+      unless decimalUtf8? (String.ofList ['1', c, '2']) == interior do
+        throw (IO.userError s!"interior scalar mismatch: {n}")
+      scalarCount := scalarCount + 1
+  IO.println s!"PASS {scalarCount} Unicode scalar values; {2*scalarCount} exact independent parser checks (single and interior)"

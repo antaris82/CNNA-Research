@@ -1,0 +1,16 @@
+import Lean
+import CompareDecimal
+open Lean Elab Command
+set_option maxHeartbeats 0 in
+#eval show CommandElabM Unit from do
+  let e ← getEnv
+  for i in [:e.header.moduleData.size] do
+    if e.header.moduleNames[i]! == `CompareDecimal then
+      for ci in e.header.moduleData[i]!.constants do
+        let a ← Lean.collectAxioms ci.name
+        unless a.toList.all (fun ax => ax == `propext || ax == `Quot.sound || ax == `Classical.choice) do
+          throwError "unexpected reference axiom {ci.name} {a.toList}"
+        IO.println s!"{ci.name}\t{a.toList}"
+#print axioms NativeDecimal.decimalUtf8_eq
+#print axioms NativeDecimal.demo_eq
+#print axioms NativeDecimal.gain_eq

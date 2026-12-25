@@ -1,0 +1,42 @@
+MODULE NativeDecimal
+NativeDecimal.decimalUtf8? : String → Option Nat
+'NativeDecimal.decimalUtf8?' does not depend on any axioms
+NativeDecimal.decimalBytes : List UInt8 → Nat → Bool → Option Nat
+'NativeDecimal.decimalBytes' does not depend on any axioms
+MODULE DriverArguments
+NativeDecimal.demoBlocks : List String → Nat
+'NativeDecimal.demoBlocks' depends on axioms: [propext]
+NativeDecimal.gainPair : List String → Option (Nat × Nat)
+'NativeDecimal.gainPair' depends on axioms: [propext]
+MODULE DecimalSpec
+NativeDecimal.non_ascii : ∀ (c : Char) (n : Nat) (bs : List UInt8) (prev : Bool),
+  ¬c.toNat ≤ 127 → NativeDecimal.decimalBytes (String.utf8EncodeChar c ++ bs) n prev = none
+'NativeDecimal.non_ascii' depends on axioms: [propext, Quot.sound]
+NativeDecimal.encoded_step : ∀ (c : Char) (bs : List UInt8) (n : Nat) (prev : Bool),
+  NativeDecimal.decimalBytes (String.utf8EncodeChar c ++ bs) n prev =
+    if c = '_' then if prev = true then NativeDecimal.decimalBytes bs n false else none
+    else if c.isDigit = true then NativeDecimal.decimalBytes bs (NativeDecimal.accumulate n c) true else none
+'NativeDecimal.encoded_step' depends on axioms: [propext, Quot.sound]
+NativeDecimal.bytes_spec : ∀ (cs : List Char) (n : Nat) (prev : Bool),
+  NativeDecimal.decimalBytes (List.flatMap String.utf8EncodeChar cs) n prev = NativeDecimal.spec cs n prev
+'NativeDecimal.bytes_spec' depends on axioms: [propext, Quot.sound]
+NativeDecimal.ofList_spec : ∀ (cs : List Char),
+  NativeDecimal.decimalUtf8? (String.ofList cs) = NativeDecimal.spec cs 0 false
+'NativeDecimal.ofList_spec' depends on axioms: [propext, Quot.sound]
+NativeDecimal.native_spec : ∀ (s : String),
+  ∃ cs, s = String.ofList cs ∧ NativeDecimal.decimalUtf8? s = NativeDecimal.spec cs 0 false
+'NativeDecimal.native_spec' depends on axioms: [propext, Quot.sound]
+NativeDecimal.demo_spec : ∀ (args : List (List Char)),
+  NativeDecimal.demoBlocks (List.map String.ofList args) =
+    NativeDecimal.blocksWith (fun cs => NativeDecimal.spec cs 0 false) args
+'NativeDecimal.demo_spec' depends on axioms: [propext, Quot.sound]
+NativeDecimal.gain_spec : ∀ (args : List (List Char)),
+  NativeDecimal.gainPair (List.map String.ofList args) =
+    NativeDecimal.pairWith (fun cs => NativeDecimal.spec cs 0 false) args
+'NativeDecimal.gain_spec' depends on axioms: [propext, Quot.sound]
+MODULE Demo
+main : List String → IO Unit
+'main' depends on axioms: [propext]
+MODULE Gain
+main : List String → IO Unit
+'main' depends on axioms: [propext]
