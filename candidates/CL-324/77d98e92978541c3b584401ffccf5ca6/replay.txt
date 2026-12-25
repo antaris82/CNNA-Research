@@ -1,0 +1,16 @@
+UNSEALED CL-324 research checkpoint. Use full Git checkout at b4bcf299692f1274d2afe8a09019aea3557d29d6. Claim bound to 6e637766d431192270b5e96e78f8267e70931b4a. Lean 4.35.0. R2 edition 4cdf6e3f827d80365bea7019fc6ecbe928d6efa5. Exact Review-e43c4db4.zip SHA256 eaab13c0a61f13888201f3b088aed5cab1a9c1db72258dd77b74f8317476a54b. Exact Predecessors.zip SHA256 4906700b4b4ae6c58aeb49ef7bb07b6f9fc6b9becb10b589ba088e015a40be4a.
+This checkpoint's prepare.py and build_stock.py use /tmp/dot-cl324-work; edit a disposable copy to select another absolute directory if needed. Use a working copy of checkpoint under W/draft and W/flat, W/olean, W/archive; do not change canonical sources.
+git show 4cdf6e3f:knowledge/reports/PAPER_E/two_channel_prototype/archive/Review-e43c4db4.zip > "$W/archive/Review-e43c4db4.zip"
+git show 4cdf6e3f:knowledge/reports/PAPER_E/two_channel_prototype/archive/Predecessors.zip > "$W/archive/Predecessors.zip"
+python3 "$W/draft/prepare.py"  # source hash pins and exact archived dependency order
+lake build $(sed 's/^/+/' "$W/draft/stock-modules.txt")
+export LEAN_PATH="$W/olean:$PWD/.lake/build/lib/lean"
+python3 "$W/draft/build_stock.py"  # 2 jobs, fresh 227 study objects
+cp "$W/draft/src/"*.lean "$W/flat/"
+export W C="$W/draft"
+(cd "$W/flat"; bash "$C/build_new.txt")
+(cd "$W/flat"; leanchecker --verbose D3ActualCode D3CodeBoundary D3PhaseArc D3Crossing D3DoseProfile D3Transverse D3ChordWidth D3CrossExist)
+(cd "$W/flat"; leanchecker --verbose D3Cesaro D3Window D3Frequency D3Start D3Schedule D3LateHit H11Algebra)
+Copy AxiomAudit.lean.txt, DependencyAudit.lean.txt, Endpoints.lean.txt to temporary files with .lean extensions and run lean -j1 -DwarningAsError=true on each. These are disposable probes, not registered audit modules. All axioms-full.log rows are retained in ordered axioms-all-*.tsv.
+python3 "$W/draft/controls.py"
+No claim of unconditional native D.3 frequency. Retain active claim and continue actual arc partition and phase measure.

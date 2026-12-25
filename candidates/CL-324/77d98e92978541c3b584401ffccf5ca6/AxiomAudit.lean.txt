@@ -1,0 +1,23 @@
+import Lean
+import D3CodeBoundary
+import D3CrossExist
+import D3PhaseArc
+open Lean Elab Command
+set_option maxHeartbeats 0 in
+#eval show CommandElabM Unit from do
+  let e ← getEnv
+  let mods := #[`JointStep, `ModeClock, `RelativeClock, `Elastic, `SeedInvariant, `BornBridge, `ExistingComplex, `PhaseBalance, `TimeCorrelation, `SeedGap, `PortBridge, `RegisterHistory, `TraceCriterion, `NormalizedReadout, `DetectorBoundary, `IntensityHistory, `PairReadout, `FullLedger, `ConcreteRun, `WriteWeights, `WriteCounter, `Realization, `PacketClock, `PacketTime, `PhaseRead, `TwoScales, `ElasticPort, `PhaseSeparation, `SeedLock, `CausalSubstep, `ContactMargin, `WarmStart, `PortWindows, `ParityHit, `Trajectory, `SixArm, `SixArmBridge, `TwoPulse, `OmegaTransfer, `SixArmInput, `SixArmReadout, `ExteriorChoice, `MomentGap, `FixedLimit, `OmegaConsequences, `SixArmBudget, `RealProtectedDecision, `SixArmDecision, `FiniteGain, `DarkCost, `DarkPath, `DarkLimit, `StreamSynthesis, `DarkFeedback, `FixedOmega, `ReadBudget, `ReducedScores, `TruncatedScores, `AdjacentBeat, `AdjacentOmega, `ReducedDecision, `EnclosingCut, `DarkTerminal, `FixedDark, `FixedBoth, `JointReduction, `BornCompression, `BornLimit, `BornEffect, `BornAction, `BornTail, `BornEscape, `EarlyInlet, `DiagonalInlet, `BornReadout, `BornNest, `BornStrong, `BornTerminal, `BornApprox, `BornWindow, `AtomTests, `NativeEuler, `BornFamily, `BornBoth, `HiddenFeed, `ActualBorn, `TargetInlet, `BornDistance, `BornConclusion, `BornRefinement, `BornClock, `BornWeak, `BornProbe, `ProbeFinite, `ProbeCut, `ProbeDark, `ProbeWindow, `Preload, `Primitive, `SyncOmega, `FiniteLimit, `BlankLogic, `TailCounts, `Carry, `IntrinsicCounter, `LocalGate, `RunningMeter, `Stability, `Band, `Latency, `Detector, `Orientation, `NullPair, `SyncRegister, `Prototype, `ContactLimit, `RateRecovery, `Readout, `GateLedger, `Contacts, `LagFloor, `Instrument, `Calibration, `TinyBounds, `BoxStep, `ReturnStep, `LagMeans, `LagCesaro, `D3Cesaro, `RegrowthBound, `WindowGate, `WindowRelease, `WindowSpan, `DotPartialLamp, `TrackingScalar, `RegrowthCell, `RegrowthEnd, `RegrowthLatency, `H12Latency, `D3Window, `D3Frequency, `ActiveTape, `RegrowthTape, `TreeCellCoordinates, `OmegaCellTreeN, `CellLayerLimit, `CellNamedLayer, `CellLayerInverse, `CellAutonomousStep, `CellGlobalOrbit, `FrontArrival, `FrontDistance, `BallisticRanging, `CellLinear, `DetectorPairTap, `CoupledTrace, `ScreenTransport, `ScreenSeries, `ScreenRegister, `ScreenCone, `SpaceMetric, `Fold, `Routes, `Ambiguity, `TrainBridge, `TrainBalance, `TrainClock, `CausalRead, `TrainAddress, `TrainModes, `TrainReader, `Gate, `TrainTail, `FrontTrain, `FrontShift, `WriterRoute, `LagDensity, `LagArc, `LagCosine, `LagSigns, `SeedBounds, `SeparateCells, `Drift, `Stereo, `LagCuts, `LagPulses, `LagCarry, `CosAngle, `LagOrient, `LagAdd, `LagPhase, `LagWindows, `LagMasks, `LagCoding, `LagDip, `LagSectors, `LagLengths, `LagExperiment, `CosUnique, `LagLimits, `ScreenLag, `ScreenMeter, `LagFrame, `TrainLag, `OpticalMeter, `CoupledWriter, `UniformGain, `ActiveBlocks, `CoupledLedger, `FiniteBench, `RegrowthBench, `H12Slots, `DotFractionTape, `DotFixedGain, `DotUnitGain, `DotTrainBounds, `DotTrainGain, `DriveWindow, `TrackingCell, `H12Floor, `ServiceGuard, `ServiceState, `ServiceHold, `D3Start, `H11Algebra, `D3Schedule, `D3LateHit, `D3ActualCode, `D3ChordWidth, `D3CodeBoundary, `D3CrossExist, `D3Crossing, `D3DoseProfile, `D3PhaseArc, `D3Transverse]
+  let mut seen : Array Name := #[]
+  let mut rows : Array String := #[]
+  for i in [:e.header.moduleData.size] do
+    let m := e.header.moduleNames[i]!
+    if mods.contains m then
+      seen := seen.push m
+      for ci in e.header.moduleData[i]!.constants do
+        let a ← Lean.collectAxioms ci.name
+        unless a.toList.all (fun ax => ax == `propext || ax == `Quot.sound) do
+          throwError "disallowed axiom {ci.name} {a.toList}"
+        rows := rows.push s!"{m}\t{ci.name}\t{a.toList}"
+  for m in mods do
+    unless seen.contains m do throwError "missing module {m}"
+  for l in rows.qsort (· < ·) do IO.println l
