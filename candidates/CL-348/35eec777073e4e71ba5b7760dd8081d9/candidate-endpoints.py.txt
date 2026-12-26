@@ -1,0 +1,41 @@
+import csv,sqlite3,hashlib,re,json,subprocess
+from pathlib import Path
+w=Path('/tmp/dot-cl348-work');d=w/'candidate';c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+ids=[313,319,320,324,325,326,327,328,329,330,331,332,333]
+pattern=re.compile(r'exchange|release|discharge|silence|energy|debit|gain|budget|balance|conserv|ledger|work|swap|reserve|donor|pilot|weight|margin|recharge|remainder|orthogonal|pair|norm|inlet|outlet|prefix|tail|counter|witness|nonnegative|incompat|funded|switch',re.I)
+rows=[]
+for i in ids:
+ cl=f'CL-{i}';status,p,digest,receipt,latest=c.execute('select status,candidate_dir,candidate_digest,integration_receipt,latest from _review_changes where id=?',(cl,)).fetchone()
+ assert p and digest
+ p=Path(p);m=json.loads((p/'MANIFEST.json').read_text()); assert m['change_id']==cl
+ ax=p/'axioms.log'; assert sha(ax)==m['files']['axioms.log']
+ log=ax.read_text()
+ allax={a:(' '.join(b.split()) if b else '[]') for a,b in re.findall(r"(?m)^'([^']+)' (?:depends on axioms:\s*(\[[^\]]*\])|does not depend on any axioms)",log)}
+ tabax={(mod,a):val for mod,a,val in re.findall(r'(?m)^([^\t\n]+)\t([^\t\n]+)\t(\[[^\]]*\])$',log)}
+ count=0
+ for f in sorted((p/'src').glob('*.lean')):
+  s=f.read_text()
+  assert sha(f)==m['files'][str(f.relative_to(p))]
+  for mm in re.finditer(r'(?m)^theorem ([\w.\']+)',s):
+   name=mm[1]
+   if not pattern.search(name) and i not in [313,319,320,332]:continue
+   localax={a:v for (mod,a),v in tabax.items() if mod.split('.')[-1]==f.stem} or allax
+   matches=[a for a in localax if a.endswith('.'+name) or a==name]
+   if len(matches)!=1:continue
+   a=matches[0];axval=localax[a]
+   assert set(re.findall(r'[A-Za-z][\w.]*',axval))<={'propext','Quot.sound'},(a,axval)
+   # Namespace path must be actually present; archived FQN from named axiom probe.
+   if a.split('.')[-1]!=name:continue
+   block=s[mm.start():]; nextdecl=re.search(r'(?m)^(?:theorem |def |abbrev |private |structure |inductive |namespace |end\b|section\b|set_option\b|local notation\b)',block[mm.end()-mm.start():]); end=(mm.end()-mm.start()+nextdecl.start()) if nextdecl else len(block)
+   block=block[:end].rstrip(); delim=block.find(':= by')
+   if delim<0:delim=block.find(':=') 
+   decl=' '.join((block[:delim] if delim>=0 else block).split())
+   endline=s[:mm.start()+len(block)].count('\n')+1
+   rows.append([cl,status,latest,digest,str(p/'MANIFEST.json'),sha(p/'MANIFEST.json'),m['base_commit'],str(f),sha(f),s[:mm.start()].count('\n')+1,endline,a,decl,str(ax),sha(ax),axval,receipt or '', 'SEALED_CANDIDATE_NOT_PRODUCTION; archived named axiom probe'])
+   count+=1
+ print(cl,status,count)
+ assert count>0 or i in [324,325]
+with (d/'sealed-candidate-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['CL','canonical_status','latest_event','digest','manifest','manifest_sha256','reservation_base','source','source_sha256','line','declaration_end','FQN','source_header_not_elaborated','archived_log','log_sha256','archived_axioms','integration_receipt','layer']);wr.writerows(rows)
+print('Exact archived candidate rows',len(rows))

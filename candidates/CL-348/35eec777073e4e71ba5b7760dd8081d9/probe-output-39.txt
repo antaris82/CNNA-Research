@@ -1,0 +1,77 @@
+LocalStar.Rootless.ffDRPFuelCell (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f j : TreeN) (a t : TreeR QStar) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.ffDRPFuelCell' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffDRPFuelDrive : TreeR QStar
+'LocalStar.Rootless.ffDRPFuelDrive' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPFuelDrop : TreeR QStar
+'LocalStar.Rootless.ffDRPFuelDrop' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPFuelOutput (g : LocalStar.Rootless.FFLateralSite) : LocalStar.Rootless.OmegaHaarAnchorIndex
+'LocalStar.Rootless.ffDRPFuelOutput' does not depend on any axioms
+LocalStar.Rootless.ffDRPFuelPhase : TreeR QStar
+'LocalStar.Rootless.ffDRPFuelPhase' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPFuelReserve (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : TreeR QStar
+'LocalStar.Rootless.ffDRPFuelReserve' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffDRPFuelVisible (g : LocalStar.Rootless.FFLateralSite) : LocalStar.Rootless.OmegaHaarAnchorIndex
+'LocalStar.Rootless.ffDRPFuelVisible' does not depend on any axioms
+LocalStar.Rootless.ff_drp_binary_ternary_actual_reserve_depletes (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) :
+  have x :=
+    LocalStar.Rootless.ffDRPFuelCell p g TreeN.zero.succ TreeN.zero LocalStar.Rootless.ffDRPFuelDrive
+      (-LocalStar.Rootless.ffDRPFuelPhase);
+  𝟘 <
+    LocalStar.Rootless.ffDRPFuelReserve p g x +
+      -LocalStar.Rootless.ffDRPFuelReserve p g (LocalStar.Rootless.ffRecordMixedStep p g TreeN.zero.succ x)
+'LocalStar.Rootless.ff_drp_binary_ternary_actual_reserve_depletes' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_binary_ternary_actual_reserve_drop (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) :
+  have x :=
+    LocalStar.Rootless.ffDRPFuelCell p g TreeN.zero.succ TreeN.zero LocalStar.Rootless.ffDRPFuelDrive
+      (-LocalStar.Rootless.ffDRPFuelPhase);
+  LocalStar.Rootless.ffDRPFuelReserve p g x +
+      -LocalStar.Rootless.ffDRPFuelReserve p g (LocalStar.Rootless.ffRecordMixedStep p g TreeN.zero.succ x) =
+    TreeR.ofQ (LocalStar.Rootless.drpFuelCountQ✝ LocalStar.Rootless.drpFuelCount21✝ * TOField.eps TreeN.zero.succ) *
+        TreeR.ofQ (LocalStar.Rootless.drpFuelCountQ✝ LocalStar.Rootless.drpFuelCount21✝ * TOField.eps TreeN.zero.succ) +
+      -(LocalStar.Rootless.ffDRPFuelDrive * LocalStar.Rootless.ffDRPFuelDrive)
+'LocalStar.Rootless.ff_drp_binary_ternary_actual_reserve_drop' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_binary_ternary_fuel_emits_by_phase (g : LocalStar.Rootless.FFLateralSite)
+  (h : g.arity = TreeN.zero) :
+  LocalStar.Rootless.ffDRPEmit g TreeN.zero.succ LocalStar.Rootless.ffDRPFuelDrive LocalStar.Rootless.ffDRPFuelPhase =
+      𝟘 ∧
+    LocalStar.Rootless.ffDRPEmit g TreeN.zero.succ LocalStar.Rootless.ffDRPFuelDrive
+        (-LocalStar.Rootless.ffDRPFuelPhase) =
+      TreeR.ofQ (-(LocalStar.Rootless.drpFuelCountQ✝ LocalStar.Rootless.drpFuelCount21✝ * TOField.eps TreeN.zero.succ))
+'LocalStar.Rootless.ff_drp_binary_ternary_fuel_emits_by_phase' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fuel_after_port (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) :
+  LocalStar.Rootless.ffRecordMixedStep p g f (LocalStar.Rootless.ffDRPFuelCell p g f TreeN.zero a t) =
+    LocalStar.Rootless.ffDRPFuelCell p g f TreeN.zero.succ (LocalStar.Rootless.ffDRPEmit g f a t)
+      (LocalStar.Rootless.ffDRPNext g f a t)
+'LocalStar.Rootless.ff_drp_fuel_after_port' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fuel_inlet_dark (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a t : TreeR QStar) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffBufferRead g.node g.arity g.inlet)
+      (LocalStar.Rootless.ffDRPFuelCell p g f TreeN.zero a t) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ff_drp_fuel_inlet_dark' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fuel_output_initial_dark (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPFuelOutput g)
+      (LocalStar.Rootless.ffDRPFuelCell p g f TreeN.zero a t) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ff_drp_fuel_output_initial_dark' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fuel_output_matches_visible (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) :
+  have y := LocalStar.Rootless.ffRecordMixedStep p g f (LocalStar.Rootless.ffDRPFuelCell p g f TreeN.zero a t);
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPFuelOutput g) y =
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPFuelVisible g) y
+'LocalStar.Rootless.ff_drp_fuel_output_matches_visible' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fuel_phase_equal_preparation (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f j : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) :
+  have x := LocalStar.Rootless.ffDRPFuelCell p g f j a t;
+  have y := LocalStar.Rootless.ffDRPFuelCell p g f j a (-t);
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPFuelVisible g) x =
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPFuelVisible g) y ∧
+    LocalStar.Rootless.ffDRPFuelReserve p g x = LocalStar.Rootless.ffDRPFuelReserve p g y ∧
+      LocalStar.Rootless.omegaHaarCompletion_energy p x = LocalStar.Rootless.omegaHaarCompletion_energy p y
+'LocalStar.Rootless.ff_drp_fuel_phase_equal_preparation' depends on axioms: [propext, Quot.sound]

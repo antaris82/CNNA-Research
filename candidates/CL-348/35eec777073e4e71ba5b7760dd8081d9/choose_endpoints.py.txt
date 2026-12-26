@@ -1,0 +1,32 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl348-work');d=w/'candidate'
+ids=[f'P{i:02}' for i in [29,30,74,75,*range(95,109),117,*range(142,151),162,*range(165,176)]]
+sec={id:'2' for id in ids}
+for n in [29,30,95,96,99,100,101,102,104,108,117,150,165,166,168,174,175]:sec[f'P{n:02}']='2,3'
+for n in [74,75,97,98,103,105,106,107,162,167,169,170,171,172,173]:sec[f'P{n:02}']='3,4'
+for n in range(142,150):sec[f'P{n:02}']='4,5'
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes,(id,a)
+  if a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'FinEnergy','EnergyScope','GreenEnergy','G246FiniteEnergyKernelPositivity','G549HaarCompletionEnergyAlgebra','G550HaarCompletionBilinearEnergy','G389EnergyDynamicsNonuniqueness','G301CertifiedEnergyExchange','G449FiniteHaarEnergyOperator','G478HaarRealLiftExactEnergy','G430RadialEnergyAccounting','G0j52UniformEnergyEnvelope','G330UnconstrainedEnergyNoGo','FoilLayeredEnergy','FoilSiblingChartEnergy','FoilO6EnergyGaps','FoilO6MirroredEnergy','FoilO6EnergyTransportBoundary','FoilO6EnergyPhaseBlindness','FoilO6WeightedWindow','FoilO6TaperedWindow','GenesisReadyEnergy','GenesisDRPReservoirObstruction','GenesisDRPReservoirPhase','GenesisExteriorSelfEnergy','ResolutionEnergy','WindowEnergy','CL110Flux','CL104Outlet','EnergyHistoryLag','CL217EqualEnergy','CRbb48f6c0EmissionBalance','CR270e0dabChannelFlux','CriticalShellMoment','CylinderJumpForm','CylinderImplicitOrder','Reduction'}
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names:
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

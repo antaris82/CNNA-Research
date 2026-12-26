@@ -1,0 +1,73 @@
+LocalStar.Rootless.ff_o6_seam_quadrature_signed (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t : TreeR QStar) :
+  have a :=
+    LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffLateralLimit p g Bool.false) TreeN.zero.succ
+      (LocalStar.Rootless.ffO6SeamPacket p g t);
+  LocalStar.Rootless.omegaHaarCompletion_pair p a
+      (LocalStar.Rootless.ffO6Quadrature p g (fun x => 𝟙) TreeN.zero.succ a) =
+    t + t
+'LocalStar.Rootless.ff_o6_seam_quadrature_signed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl35CylinderMultiplier (q : TreeN) (ρ : TreeN → QStar) (n : TreeN) :
+  LocalStar.Rootless.OmegaCylinderLevelData q n → LocalStar.Rootless.OmegaCylinderLevelData q n
+'LocalStar.Rootless.cl35CylinderMultiplier' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35CylinderRemainder (q : TreeN) (ρ : TreeN → QStar) (n : TreeN) :
+  LocalStar.Rootless.OmegaCylinderLevelData q n → LocalStar.Rootless.OmegaCylinderLevelData q n
+'LocalStar.Rootless.cl35CylinderRemainder' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35ImplicitCylinder (q : TreeN) (t : QStar) (n : TreeN) :
+  LocalStar.Rootless.OmegaCylinderLevelData q n → LocalStar.Rootless.OmegaCylinderLevelData q n
+'LocalStar.Rootless.cl35ImplicitCylinder' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_completed_on_cylinders (q n : TreeN) (t : QStar) (ht : 𝟘 ≤ t) (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (f : LocalStar.Rootless.OmegaCylinderLevelData q n) :
+  LocalStar.Rootless.r186ImplicitStep t ht hq hp
+      (LocalStar.Energy.embed (LocalStar.Rootless.omegaHaarWeightedForm q hq)
+        (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f })) =
+    LocalStar.Energy.embed (LocalStar.Rootless.omegaHaarWeightedForm q hq)
+      (LocalStar.Rootless.omegaCylinderCodePot hq
+        { depth := n, data := LocalStar.Rootless.cl35ImplicitCylinder q t n f })
+'LocalStar.Rootless.cl35_completed_on_cylinders' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl35_cylinder_mixture (q : TreeN) (ρ : TreeN → QStar) (n : TreeN)
+  (f : LocalStar.Rootless.OmegaCylinderLevelData q n) :
+  LocalStar.Rootless.cl35CylinderMultiplier q ρ n f = fun w =>
+    ρ n * f w + LocalStar.Rootless.cl35CylinderRemainder q ρ n f w
+'LocalStar.Rootless.cl35_cylinder_mixture' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl35_cylinder_multiplier_carrier (q : TreeN) (hq : 𝟘 < TField.natCast q) (ρ : TreeN → QStar)
+  (n : TreeN) (f : LocalStar.Rootless.OmegaCylinderLevelData q n) :
+  (LocalStar.Rootless.omegaCylinderCodePot hq
+        { depth := n, data := LocalStar.Rootless.cl35CylinderMultiplier q ρ n f }).Eqv
+    (LocalStar.Rootless.omegaHaarLevelMultiplier ρ
+      (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f }))
+'LocalStar.Rootless.cl35_cylinder_multiplier_carrier' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_cylinder_multiplier_refines (q n : TreeN) (hq : 𝟘 < TField.natCast q) (ρ : TreeN → QStar)
+  (f : LocalStar.Rootless.OmegaCylinderLevelData q n) :
+  LocalStar.Rootless.cl35CylinderMultiplier q ρ n.succ (LocalStar.Rootless.omegaCylinderLevelLift q n f) =
+    LocalStar.Rootless.omegaCylinderLevelLift q n (LocalStar.Rootless.cl35CylinderMultiplier q ρ n f)
+'LocalStar.Rootless.cl35_cylinder_multiplier_refines' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_implicit_carrier (q n : TreeN) (t : QStar) (hq : 𝟘 < TField.natCast q)
+  (f : LocalStar.Rootless.OmegaCylinderLevelData q n) :
+  (LocalStar.Rootless.omegaCylinderCodePot hq
+        { depth := n, data := LocalStar.Rootless.cl35ImplicitCylinder q t n f }).Eqv
+    (LocalStar.Rootless.omegaHaarLevelMultiplier (LocalStar.Rootless.r186ImplicitFactor t q)
+      (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f }))
+'LocalStar.Rootless.cl35_implicit_carrier' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_implicit_cylinder_const (q : TreeN) (hq : 𝟘 < TField.natCast q) (ρ : TreeN → QStar) (n : TreeN)
+  (a : QStar) : (LocalStar.Rootless.cl35CylinderMultiplier q ρ n fun x => a) = fun x => ρ [] * a
+'LocalStar.Rootless.cl35_implicit_cylinder_const' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_implicit_factor_decreases (t : QStar) (q : TreeN) (ht : 𝟘 ≤ t) (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (n : TreeN) :
+  LocalStar.Rootless.r186ImplicitFactor t q n.succ ≤ LocalStar.Rootless.r186ImplicitFactor t q n
+'LocalStar.Rootless.cl35_implicit_factor_decreases' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_implicit_nonnegative (q n : TreeN) (t : QStar) (ht : 𝟘 ≤ t) (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (f : LocalStar.Rootless.OmegaCylinderLevelData q n)
+  (hf : ∀ (w : LocalStar.Rootless.OmegaCylinderLevel q n), 𝟘 ≤ f w) (w : LocalStar.Rootless.OmegaCylinderLevel q n) :
+  𝟘 ≤ LocalStar.Rootless.cl35ImplicitCylinder q t n f w
+'LocalStar.Rootless.cl35_implicit_nonnegative' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl35_implicit_preserves_constants (q n : TreeN) (t : QStar) (hq : 𝟘 < TField.natCast q) (a : QStar) :
+  (LocalStar.Rootless.cl35ImplicitCylinder q t n fun x => a) = fun x => a
+'LocalStar.Rootless.cl35_implicit_preserves_constants' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35_remainder_nonneg (q : TreeN) (hq : 𝟘 < TField.natCast q) (ρ : TreeN → QStar)
+  (hm : ∀ (n : TreeN), ρ n.succ ≤ ρ n) (n : TreeN) (f : LocalStar.Rootless.OmegaCylinderLevelData q n)
+  (hf : ∀ (w : LocalStar.Rootless.OmegaCylinderLevel q n), 𝟘 ≤ f w) (w : LocalStar.Rootless.OmegaCylinderLevel q n) :
+  𝟘 ≤ LocalStar.Rootless.cl35CylinderRemainder q ρ n f w
+'LocalStar.Rootless.cl35_remainder_nonneg' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl35JumpForm (q n : TreeN) (F G : Word (Child q) → QStar) : QStar
+'LocalStar.Rootless.cl35JumpForm' depends on axioms: [Quot.sound]

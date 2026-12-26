@@ -1,0 +1,36 @@
+import csv,hashlib,json,re
+from pathlib import Path
+d=Path('/tmp/dot-cl348-work/candidate')
+groups=[
+('CL-33','c06a852c8db84513925532460d9951cb','CNNAComparison.FixedRayCapacity',['test_one','cost_tends_zero','inf_zero_of_tests','no_bounded_point_read']),
+('CL-66','bc370835ab1f4e8f9117824cddb5859a','CNNAComparison.SpectralEntropy',['coreDepthEntropy_invariant','projection_loss_entropy_countercheck','off_diagonal_square_mass','tail_mass_no_uniform_log_bound','entropy_tail_bound','finite_tail_square_loss','binary_actual_rate','binary_shell_weight_actual','binary_native_weight_action','binary_images_orthonormal','binary_native_second_moment','binary_entropy_tail']),
+('CL-76','fbe1a26f021b45ff8649352e07babb90','CNNAComparison.AdaptiveOptimum',['balanced_optimal','split_optimum','conditional_hs_optimal','green_gain_max']),
+('CL-84','43878daddc4740f5ae69b397535fc9a8','CNNAComparison.InverseHaar',['weighted_square_hasSum','weighted_trace_not_summable','multiplier_compact','cutoff_mass_energy']),
+('CL-85','68d3f207fd83458ead71629730dd174f','CNNAComparison.SkewGauge5',['nativeSo4_comm','stage_unit_not_ambient']),
+('CL-86','9a234129bfb14c6cb05479a8611f76e4','CNNAComparison.OmegaPair',['finiteDefect_sum','finiteDefect_rank','ambient_defect_sum','ambient_defect_rank','ambient_translates_orthonormal','embed_pair','shift_isometry']),
+('CL-87','204402775e494565ad753adf46d0447f','CNNAComparison.ShellZeta',['real_shell_fraction_is_kappa','actual_shell_fraction_hurwitz','actual_shell_fraction_basel','actual_shell_fraction_interval']),
+('CR-dot-1ec095f6936849de88ffe0fa991a4a85','e1bae9600c2f4ca0866ba1129dc4bd3a','CNNAComparison.InverseHaar',['p96_actual_orthonormal','p96_actual_basis_dense','p96_actual_inverse_eigen','p96_energy_graph_closed','p96_energy_domain_iff','p96_native_completed_inverse_embed','p96_energy_dense_domain'])
+]
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,ns,names in groups:
+  rpath=f'knowledge/integrations/{id}.json';r=json.load(open(rpath));ev=r['evidence'];lp=next(p for p in ev if p.endswith(('04_axiom_dump.log','04_endpoint_axioms.log')));assert sha(lp)==ev[lp]
+  log=Path(lp).read_text()
+  for n in names:
+   fqn=ns+'.'+n
+   matches=[]
+   for p,h in ev.items():
+    if not p.endswith('.lean') or not p.startswith('CONTINUUM_RESEARCH/'):continue
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev) '+re.escape(n)+r'(?![\w\'])',s)
+    if m:matches.append((p,h,s,m))
+   assert len(matches)==1,(fqn,len(matches))
+   p,h,s,m=matches[0];assert sha(p)==h
+   module=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+   a=re.search(r'(?m)^AXIOMS\t'+re.escape(fqn)+r'\t'+re.escape(module)+r'\t(?:false\t)?(\[[^\]]*\])',log)
+   if not a:a=re.search(r"(?m)^'"+re.escape(fqn)+r"' depends on axioms:\s*(\[[^\]]*\])",log)
+   assert a,(fqn,lp)
+   ax=' '.join(a[1].split());assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+   line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:6]
+   wr.writerow([cl,fqn,module,p,line,h,rpath,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('comparison source/log exact',sum(len(g[-1]) for g in groups))
