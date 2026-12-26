@@ -1,0 +1,71 @@
+LocalStar.GlobalOp.shiftComb_comp {b : TreeN} (l m : List (Word (Child b))) (a c : Word (Child b) → QStar) :
+  ((LocalStar.GlobalOp.shiftComb l a).comp (LocalStar.GlobalOp.shiftComb m c)).Eqv
+    (LocalStar.GlobalOp.GEnd.gsum l fun u =>
+      LocalStar.GlobalOp.GEnd.gsum m fun v =>
+        LocalStar.GlobalOp.GEnd.smul (a u * c v) (LocalStar.GlobalOp.shiftWord (ListOps.appL u v)))
+'LocalStar.GlobalOp.shiftComb_comp' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shift_comm_iff {b : TreeN} :
+  (∀ (u v : Word (Child b)),
+      ((LocalStar.GlobalOp.shiftWord u).comp (LocalStar.GlobalOp.shiftWord v)).Eqv
+        ((LocalStar.GlobalOp.shiftWord v).comp (LocalStar.GlobalOp.shiftWord u))) ↔
+    ∀ (c d : Child b), c = d
+'LocalStar.GlobalOp.shift_comm_iff' depends on axioms: [Quot.sound]
+LocalStar.SComplex.bdist_mix_common {b : TreeN} (p u v : LocalStar.SComplex.BaryPt b) (t : QStar) (h0 : 𝟘 ≤ t)
+  (h1 : t ≤ 𝟙) :
+  LocalStar.SComplex.bdist (LocalStar.SComplex.mixPt p u t h0 h1) (LocalStar.SComplex.mixPt p v t h0 h1) =
+    t * LocalStar.SComplex.bdist u v
+'LocalStar.SComplex.bdist_mix_common' depends on axioms: [Quot.sound]
+LocalStar.SComplex.completedDist_flowL1 {b : TreeN} (x y : LocalStar.SComplex.BaryComplete b) :
+  LocalStar.SComplex.FlowL1Distance (LocalStar.SComplex.coordC x) (LocalStar.SComplex.coordC y)
+    (LocalStar.SComplex.completedDist x y)
+'LocalStar.SComplex.completedDist_flowL1' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.ratFlowPoint_mod_indep {b : TreeN} (F : LocalStar.SComplex.RatFlow b) {μ ν : TreeN → TreeN}
+  (hμ : LocalStar.SComplex.RatTailMod F μ) (hν : LocalStar.SComplex.RatTailMod F ν) :
+  LocalStar.SComplex.ratFlowPoint F μ hμ = LocalStar.SComplex.ratFlowPoint F ν hν
+'LocalStar.SComplex.ratFlowPoint_mod_indep' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.trunc_converges {b : TreeN} (F : LocalStar.SComplex.RatFlow b) {μ : TreeN → TreeN}
+  (h : LocalStar.SComplex.RatTailMod F μ) {k n : TreeN} (hn : (μ k).PathLE n) :
+  LocalStar.SComplex.completedDist
+      (LocalStar.SComplex.embedBary (LocalStar.SComplex.BaryPtE.mk (LocalStar.SComplex.truncPt F n)))
+      (LocalStar.SComplex.ratFlowPoint F μ h) ≤
+    TreeR.ofQ (TOField.eps k)
+'LocalStar.SComplex.trunc_converges' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.TrackedFlowQ.mem_range_iff {b : TreeN} (x : LocalStar.SComplex.BaryComplete b) :
+  (∃ q, q.toPoint = x) ↔
+    Nonempty (LocalStar.SComplex.RealFlowRep (LocalStar.SComplex.flowOfC x)) ∧
+      ∃ μ, LocalStar.SComplex.RealTailMod (LocalStar.SComplex.coordC x) μ
+'LocalStar.SComplex.TrackedFlowQ.mem_range_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.TrackedFlowQ.toPoint_surjective_iff {b : TreeN} :
+  Function.Surjective LocalStar.SComplex.TrackedFlowQ.toPoint ↔ LocalStar.SComplex.TrackedFlowData b
+'LocalStar.SComplex.TrackedFlowQ.toPoint_surjective_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.baryDecode_surj {b : TreeN} (x : LocalStar.SComplex.BaryPtE b) :
+  ∃ n, LocalStar.SComplex.baryDecode b n = x
+'LocalStar.SComplex.baryDecode_surj' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.adv_trackedFlowData (b : TreeN) : LocalStar.SComplex.TrackedFlowData b
+'LocalStar.SComplex.adv_trackedFlowData' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.adv_baryChoice_iff_choiceNN {b : TreeN} (c : Child b) :
+  LocalStar.SComplex.BaryChoice b ↔ TreeR.ChoiceNN
+'LocalStar.SComplex.adv_baryChoice_iff_choiceNN' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.weakE_strictly_finer {b : TreeN} (c : Child b) :
+  (∀ (U : LocalStar.SComplex.BaryPtE b → Prop),
+      (LocalStar.SComplex.baryTopologyE b).IsOpen U → (LocalStar.SComplex.weakTopologyE b).IsOpen U) ∧
+    ∃ U, (LocalStar.SComplex.weakTopologyE b).IsOpen U ∧ ¬(LocalStar.SComplex.baryTopologyE b).IsOpen U
+'LocalStar.SComplex.weakE_strictly_finer' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.separated_family_in_ball {b : TreeN} (c : Child b) (p : LocalStar.SComplex.BaryPt b) (k : TreeN) :
+  ∃ j,
+    (∀ (n : TreeN), LocalStar.SComplex.bdist p (LocalStar.SComplex.perturbPt p c j n) < TOField.eps k) ∧
+      (∀ (n m : TreeN),
+          n.PathLT m →
+            TOField.eps (j + TreeN.zero.succ.succ) ≤
+              LocalStar.SComplex.bdist (LocalStar.SComplex.perturbPt p c j n) (LocalStar.SComplex.perturbPt p c j m)) ∧
+        ∀ (n m : TreeN), n.PathLT m → ¬(LocalStar.SComplex.perturbPt p c j n).Eqv (LocalStar.SComplex.perturbPt p c j m)
+'LocalStar.SComplex.separated_family_in_ball' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.cballE_not_totallyBounded {b : TreeN} (c : Child b) (p : LocalStar.SComplex.BaryPtE b) (k : TreeN) :
+  ¬LocalStar.SComplex.TotallyBoundedC (LocalStar.SComplex.CBall (LocalStar.SComplex.embedBary p) k)
+'LocalStar.SComplex.cballE_not_totallyBounded' depends on axioms: [propext, Quot.sound]
+RayAutomorphism.TreeAut.alphabet_permutation_realizes_wordHom {α : Type} (σ τ : α → α) (hτσ : ∀ (a : α), τ (σ a) = a)
+  (hστ : ∀ (a : α), σ (τ a) = a) :
+  ∃ T,
+    LocalStar.WordAlg.IsHom (LocalStar.WordAlg.wordMonoid α) (LocalStar.WordAlg.wordMonoid α) T.toFun ∧
+      ∀ (w : Word α), T.toFun w = ListOps.mapL σ w
+'RayAutomorphism.TreeAut.alphabet_permutation_realizes_wordHom' does not depend on any axioms
