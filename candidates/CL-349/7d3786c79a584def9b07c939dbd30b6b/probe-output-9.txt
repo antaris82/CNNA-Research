@@ -1,0 +1,106 @@
+LocalStar.Rootless.p3sh_unadmitted_disjoint (u : LocalStar.Rootless.OmegaNode TreeN.zero) (b f c : TreeN)
+  (hc : ¬c.PathLT (LocalStar.Rootless.r248Arity b)) :
+  LocalStar.Rootless.R251EdgeDisjoint { root := u, b := b }
+    { root := LocalStar.Rootless.omegaStep TreeN.zero u c, b := f }
+'LocalStar.Rootless.p3sh_unadmitted_disjoint' depends on axioms: [propext]
+LocalStar.Rootless.OmegaFamilyCrossZeroOn {α : Type} (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (U : α → LocalStar.Rootless.OmegaNode TreeN.zero → QStar) : List α → Prop
+'LocalStar.Rootless.OmegaFamilyCrossZeroOn' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaFamilyJointCofinal {α : Type} (U : α → LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (L : List α) : Prop
+'LocalStar.Rootless.OmegaFamilyJointCofinal' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaHaarSeparatedFamily {α : Type} {q : TreeN} (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : α → Word (Child q)) : List α → Prop
+'LocalStar.Rootless.OmegaHaarSeparatedFamily' does not depend on any axioms
+LocalStar.Rootless.OmegaHaarWordsSeparated (root : LocalStar.Rootless.OmegaNode TreeN.zero) {q : TreeN}
+  (u v : Word (Child q)) : Prop
+'LocalStar.Rootless.OmegaHaarWordsSeparated' does not depend on any axioms
+LocalStar.Rootless.omegaFamilyCrossZeroOn_extend {α : Type} (U : α → LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (L : List α) (C F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hC : ListOps.NodupL C)
+  (hF : ListOps.NodupL F)
+  (hsub : ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e C → ListOps.InL e F)
+  (hz :
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      ListOps.InL e F →
+        ¬ListOps.InL e C → ∀ (a : α), ListOps.InL a L → LocalStar.Rootless.omegaEdgeDrop TreeN.zero (U a) e = 𝟘)
+  (h : LocalStar.Rootless.OmegaFamilyCrossZeroOn C U L) : LocalStar.Rootless.OmegaFamilyCrossZeroOn F U L
+'LocalStar.Rootless.omegaFamilyCrossZeroOn_extend' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFamilyJointCofinal_energy_exact {α : Type}
+  (U : α → LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : α → QStar) (L : List α)
+  (h : LocalStar.Rootless.OmegaFamilyJointCofinal U L)
+  (hE : ∀ (a : α), ListOps.InL a L → LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (U a) (E a)) :
+  LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (fun x => LocalStar.sumL L fun a => U a x)
+    (LocalStar.sumL L E)
+'LocalStar.Rootless.omegaFamilyJointCofinal_energy_exact' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarFamily_common_cut_cover {α : Type} (b : TreeN)
+  (root : LocalStar.Rootless.OmegaNode TreeN.zero) (w : α → Word (Child b.succ)) (A : α → TreeN → QStar) (z : TreeZ)
+  (label : TreeN) (hl : label ≠ TreeN.zero) (L : List α) (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  ∃ N,
+    (∀ (a : α), ListOps.InL a L → (w a).depth.PathLE N) ∧
+      ∀ (a : α),
+        ListOps.InL a L →
+          ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+            ListOps.InL e F →
+              LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+                    (LocalStar.Rootless.omegaShiftedHaarMode b
+                      (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root (w a)) (A a))
+                    e ≠
+                  𝟘 →
+                ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ N)
+'LocalStar.Rootless.omegaHaarFamily_common_cut_cover' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFamily_common_cut_cross_zero {α : Type} (b : TreeN)
+  (root : LocalStar.Rootless.OmegaNode TreeN.zero) (w : α → Word (Child b.succ)) (A : α → TreeN → QStar) (z : TreeZ)
+  (label : TreeN) (hl : label ≠ TreeN.zero) (L : List α) (N : TreeN)
+  (hsep : LocalStar.Rootless.OmegaHaarSeparatedFamily root w L) (hN : ∀ (a : α), ListOps.InL a L → (w a).depth.PathLE N)
+  (hbal : ∀ (a : α), ListOps.InL a L → (FinSum.sumC b.succ fun c => A a c.idx) = 𝟘) :
+  LocalStar.Rootless.OmegaFamilyCrossZeroOn (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ N)
+    (fun a =>
+      LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root (w a)) (A a))
+    L
+'LocalStar.Rootless.omegaHaarFamily_common_cut_cross_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFamily_energy_exact {α : Type} (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : α → Word (Child b.succ.succ)) (A : α → TreeN → QStar) (z : TreeZ) (label : TreeN) (hl : label ≠ TreeN.zero)
+  (L : List α) (hsep : LocalStar.Rootless.OmegaHaarSeparatedFamily root w L)
+  (hbal : ∀ (a : α), ListOps.InL a L → (FinSum.sumC b.succ.succ fun c => A a c.idx) = 𝟘) :
+  LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero
+    (fun x =>
+      LocalStar.sumL L fun a =>
+        LocalStar.Rootless.omegaShiftedHaarMode b.succ (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root (w a))
+          (A a) x)
+    (LocalStar.sumL L fun a =>
+      LocalStar.Rootless.omegaBalancedAmplitudeNorm b.succ (A a) *
+        (𝟙 + -TField.inv (LocalStar.Rootless.omegaNoteArity b.succ)))
+'LocalStar.Rootless.omegaHaarFamily_energy_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFamily_joint_cofinal {α : Type} (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : α → Word (Child b.succ)) (A : α → TreeN → QStar) (z : TreeZ) (label : TreeN) (hl : label ≠ TreeN.zero)
+  (L : List α) (hsep : LocalStar.Rootless.OmegaHaarSeparatedFamily root w L)
+  (hbal : ∀ (a : α), ListOps.InL a L → (FinSum.sumC b.succ fun c => A a c.idx) = 𝟘) :
+  LocalStar.Rootless.OmegaFamilyJointCofinal
+    (fun a =>
+      LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root (w a)) (A a))
+    L
+'LocalStar.Rootless.omegaHaarFamily_joint_cofinal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaShiftedHaarMode_separated_common_cross_zero (b : TreeN)
+  (root : LocalStar.Rootless.OmegaNode TreeN.zero) (u v : Word (Child b.succ)) (A B : TreeN → QStar) (z : TreeZ)
+  (label : TreeN) (hl : label ≠ TreeN.zero) (N : TreeN) (hu : u.depth.PathLE N) (hv : v.depth.PathLE N)
+  (hA : (FinSum.sumC b.succ fun c => A c.idx) = 𝟘) (hB : (FinSum.sumC b.succ fun c => B c.idx) = 𝟘)
+  (hsep : LocalStar.Rootless.OmegaHaarWordsSeparated root u v) :
+  LocalStar.Rootless.omegaFiniteCrossEnergy TreeN.zero (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ N)
+      (LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A)
+      (LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root v) B) =
+    𝟘
+'LocalStar.Rootless.omegaShiftedHaarMode_separated_common_cross_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarBlockCode {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar) :
+  LocalStar.Rootless.OmegaFiniteCylinderCode q
+'LocalStar.Rootless.omegaHaarBlockCode' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockCode_at_oldWord {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar) (k : TreeN)
+  (w : Word (Child q)) (h : w.depth = k + u.depth.succ) :
+  LocalStar.Rootless.omegaFiniteCylinderAt (LocalStar.Rootless.omegaHaarBlockCode u A) k w =
+    LocalStar.Rootless.omegaHaarBlockValue u A (LocalStar.Rootless.omegaCylinderOldWord k w)
+'LocalStar.Rootless.omegaHaarBlockCode_at_oldWord' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockCode_pair_same {q : TreeN} (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (A B : TreeN → QStar) :
+  LocalStar.Rootless.omegaFiniteCylinderPair (LocalStar.Rootless.omegaHaarBlockCode u A)
+      (LocalStar.Rootless.omegaHaarBlockCode u B) =
+    LocalStar.Rootless.omegaSectorCylinderWeight q u.depth.succ * FinSum.sumC q fun c => A c.idx * B c.idx
+'LocalStar.Rootless.omegaHaarBlockCode_pair_same' depends on axioms: [Quot.sound]

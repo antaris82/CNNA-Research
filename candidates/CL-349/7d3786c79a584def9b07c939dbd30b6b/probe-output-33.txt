@@ -1,0 +1,68 @@
+LocalStar.Rootless.p3co_trace_one_level (b n : TreeN) :
+  LocalStar.Rootless.p3coTraceOneLevel b n =
+    LocalStar.Rootless.r181HaarMultiplicity b n * TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ n)
+'LocalStar.Rootless.p3co_trace_one_level' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3co_trace_one_partial (b N : TreeN) :
+  LocalStar.Rootless.p3coTraceOne b N = LocalStar.Rootless.r181ZetaOnePartial b N
+'LocalStar.Rootless.p3co_trace_one_partial' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3co_trace_two_closed (b N : TreeN) (hb : TreeN.zero.PathLT b) :
+  TField.natCast b * (TField.natCast b * LocalStar.Rootless.p3coTraceTwo b N) =
+    TField.natCast b.succ * (𝟙 + -LocalStar.Rootless.omegaSectorCylinderWeight b.succ N)
+'LocalStar.Rootless.p3co_trace_two_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3co_trace_two_level (b n : TreeN) :
+  LocalStar.Rootless.p3coTraceTwoLevel b n =
+    LocalStar.Rootless.r181HaarMultiplicity b n *
+      (TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ n) *
+        TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ n))
+'LocalStar.Rootless.p3co_trace_two_level' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3co_trace_two_partial (b N : TreeN) :
+  LocalStar.Rootless.p3coTraceTwo b N = LocalStar.Rootless.r181ZetaTwoPartial b N
+'LocalStar.Rootless.p3co_trace_two_partial' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cpModeExpansion (b : TreeN) (L : List (Word (Child b.succ)))
+  (a : Word (Child b.succ) → Child b → QStar) (w : Word (Child b.succ)) : QStar
+'LocalStar.Rootless.p3cpModeExpansion' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cp_balanced_mode_expansion (b : TreeN) (p : LocalStar.Energy.FinPot b.succ.succ)
+  (hp : LocalStar.Rootless.OmegaHaarFiniteBalanced p) (h0 : p.fn [] = 𝟘) (w : Word (Child b.succ.succ)) :
+  LocalStar.Rootless.p3cpModeExpansion b.succ (LocalStar.Rootless.omegaHaarCoefficientList b.succ.succ p)
+      (fun u j => p.fn (Child.shift UnitChild.only j :: u)) w =
+    p.fn w
+'LocalStar.Rootless.p3cp_balanced_mode_expansion' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_block_coordinates (b : TreeN) (a : Child b.succ → QStar) (ha : FinSum.sumC b.succ a = 𝟘)
+  (c : Child b.succ) :
+  a c = FinSum.sumC b fun j => a (Child.shift UnitChild.only j) * LocalStar.Rootless.p3coContrastAmplitude b j c.idx
+'LocalStar.Rootless.p3cp_block_coordinates' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cp_block_mode_expansion (b : TreeN) (u : Word (Child b.succ)) (A : TreeN → QStar)
+  (ha : (FinSum.sumC b.succ fun c => A c.idx) = 𝟘) (w : Word (Child b.succ)) :
+  LocalStar.Rootless.omegaHaarBlockValue u A w =
+    FinSum.sumC b fun j => A (Child.shift UnitChild.only j).idx * (LocalStar.Rootless.p3coContrastMode b u j).fn w
+'LocalStar.Rootless.p3cp_block_mode_expansion' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_contrast_energy_exact (b : TreeN) (u : Word (Child b.succ)) (j : Child b) :
+  LocalStar.Rootless.omegaHaarFiniteEnergyPair (LocalStar.Rootless.p3coContrastMode b u j)
+      (LocalStar.Rootless.p3coContrastMode b u j) =
+    LocalStar.Rootless.omegaHaarEnergyRate b.succ u.depth *
+      LocalStar.Rootless.omegaHaarWeightedPair (LocalStar.Rootless.p3coContrastMode b u j)
+        (LocalStar.Rootless.p3coContrastMode b u j)
+'LocalStar.Rootless.p3cp_contrast_energy_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_contrast_nonzero_energy (b : TreeN) (u : Word (Child b.succ)) (j : Child b) :
+  LocalStar.Rootless.omegaHaarWeightedPair (LocalStar.Rootless.p3coContrastMode b u j)
+      (LocalStar.Rootless.p3coContrastMode b u j) ≠
+    𝟘
+'LocalStar.Rootless.p3cp_contrast_nonzero_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_contrast_value (b : TreeN) (u : Word (Child b.succ)) (j : Child b) (w : Word (Child b.succ)) :
+  (LocalStar.Rootless.p3coContrastMode b u j).fn w =
+    LocalStar.Rootless.omegaHaarBlockValue u (LocalStar.Rootless.p3coContrastAmplitude b j) w
+'LocalStar.Rootless.p3cp_contrast_value' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_mode_expansion_read (b : TreeN) (L : List (Word (Child b.succ))) (hL : ListOps.NodupL L)
+  (a : Word (Child b.succ) → Child b → QStar) (u : Word (Child b.succ)) (hu : ListOps.InL u L) (k : Child b) :
+  LocalStar.Rootless.p3cpModeExpansion b L a (Child.shift UnitChild.only k :: u) = a u k
+'LocalStar.Rootless.p3cp_mode_expansion_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3crHaarBlockInverseMatrix (b : TreeN) (u : Word (Child b.succ)) : LocalStar.COp b
+'LocalStar.Rootless.p3crHaarBlockInverseMatrix' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cr_haar_level_coordinate_trace (b n : TreeN) (U V : Word (Child b.succ) → LocalStar.COp b)
+  (h : ∀ (u : Word (Child b.succ)), LocalStar.FullLie.mulC (V u) (U u) = LocalStar.FullLie.idC) :
+  (LocalStar.Rootless.omegaWordLevelSum b.succ n fun u =>
+      LocalStar.Rootless.p3cqChildTrace
+        (LocalStar.FullLie.mulC (LocalStar.FullLie.mulC (U u) (LocalStar.Rootless.p3crHaarBlockInverseMatrix b u))
+          (V u))) =
+    LocalStar.Rootless.p3coTraceOneLevel b n
+'LocalStar.Rootless.p3cr_haar_level_coordinate_trace' depends on axioms: [Quot.sound]

@@ -1,0 +1,74 @@
+LocalStar.Rootless.c101_cert_bound (d : QStar) (hd : 𝟘 < d) :
+  ∃ n,
+    ∀ (p : TreeN → Bool),
+      TreeR.ofQ d ≤ LocalStar.Rootless.c101Gap (TreeR.markovReal QStar p) →
+        (TreeQ.findFirst p n).PathLE n ∧
+          p (TreeQ.findFirst p n) = Bool.true ∧
+            LocalStar.Rootless.c101Gap (TreeR.markovReal QStar p) = TreeR.ofQ (TOField.eps (TreeQ.findFirst p n))
+'LocalStar.Rootless.c101_cert_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_delayed_positive (n : TreeN) :
+  have p := LocalStar.Rootless.ffLogicSingleHit n.succ;
+  (∀ (i : TreeN), i.PathLE n → TreeR.markovSeq p i = 𝟘) ∧
+    ¬LocalStar.Rootless.c101RankOne (TreeR.markovReal QStar p) ∧
+      LocalStar.Rootless.c101Gap (TreeR.markovReal QStar p) = TreeR.ofQ (TOField.eps n.succ)
+'LocalStar.Rootless.c101_delayed_positive' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_first_hit_value (p : TreeN → Bool) (n : TreeN) (h : p (TreeQ.findFirst p n) = Bool.true) :
+  TreeR.markovReal QStar p = TreeR.ofQ (TOField.eps (TreeQ.findFirst p n))
+'LocalStar.Rootless.c101_first_hit_value' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c101_foil_cert_at (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (stream : TreeN → Bool) (d : QStar) (n : TreeN)
+  (hn : TOField.eps n.succ * TOField.eps n.succ < d)
+  (h : TreeR.ofQ d ≤ LocalStar.Rootless.ffFoilEnergyTap p b c TreeN.zero (TreeR.markovReal QStar stream) 𝟘) :
+  have j := TreeQ.findFirst stream n;
+  j.PathLE n ∧
+    stream j = Bool.true ∧
+      LocalStar.Rootless.ffFoilEnergyTap p b c TreeN.zero (TreeR.markovReal QStar stream) 𝟘 =
+        TreeR.ofQ (TOField.eps j * TOField.eps j)
+'LocalStar.Rootless.c101_foil_cert_at' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_foil_tap_calibration (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (stream : TreeN → Bool) :
+  have y := LocalStar.Rootless.ffFoilEnergyTap p b c TreeN.zero (TreeR.markovReal QStar stream) 𝟘;
+  y = TreeR.markovReal QStar stream * TreeR.markovReal QStar stream ∧
+    (LocalStar.Rootless.c101RankOne y ↔ LocalStar.Rootless.c101RankOne (TreeR.markovReal QStar stream)) ∧
+      (𝟘 < LocalStar.Rootless.c101Gap y ↔ 𝟘 < LocalStar.Rootless.c101Gap (TreeR.markovReal QStar stream))
+'LocalStar.Rootless.c101_foil_tap_calibration' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_gap_eq (x : TreeR QStar) : LocalStar.Rootless.c101Gap x = x
+'LocalStar.Rootless.c101_gap_eq' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c101_gap_lpo :
+  (∀ (p : TreeN → Bool),
+      LocalStar.Rootless.c101Tie (TreeR.markovReal QStar p) ∨
+        𝟘 < LocalStar.Rootless.c101Gap (TreeR.markovReal QStar p)) ↔
+    TreeR.LPO
+'LocalStar.Rootless.c101_gap_lpo' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_gap_wlpo :
+  (∀ (p : TreeN → Bool),
+      LocalStar.Rootless.c101Tie (TreeR.markovReal QStar p) ∨ ¬LocalStar.Rootless.c101Tie (TreeR.markovReal QStar p)) ↔
+    TreeR.WLPO
+'LocalStar.Rootless.c101_gap_wlpo' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_markov_unit (p : TreeN → Bool) : 𝟘 ≤ TreeR.markovReal QStar p ∧ TreeR.markovReal QStar p ≤ 𝟙
+'LocalStar.Rootless.c101_markov_unit' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c101_no_finite_prefix_gap (n : TreeN) (read : (TreeN → QStar) → Bool)
+  (hpref : ∀ (a : TreeN → QStar), (∀ (i : TreeN), i.PathLE n → a i = 𝟘) → read a = read fun x => 𝟘)
+  (h :
+    ∀ (p : TreeN → Bool),
+      read (TreeR.markovSeq p) = Bool.true ↔ 𝟘 < LocalStar.Rootless.c101Gap (TreeR.markovReal QStar p)) :
+  False
+'LocalStar.Rootless.c101_no_finite_prefix_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_no_finite_prefix_rank (n : TreeN) (read : (TreeN → QStar) → Bool)
+  (hpref : ∀ (a : TreeN → QStar), (∀ (i : TreeN), i.PathLE n → a i = 𝟘) → read a = read fun x => 𝟘)
+  (h :
+    ∀ (p : TreeN → Bool),
+      read (TreeR.markovSeq p) = Bool.true ↔ LocalStar.Rootless.c101RankOne (TreeR.markovReal QStar p)) :
+  False
+'LocalStar.Rootless.c101_no_finite_prefix_rank' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_no_hit_tail_upper (p : TreeN → Bool) (n : TreeN) (h : p (TreeQ.findFirst p n) = Bool.false) :
+  TreeR.markovReal QStar p ≤ TreeR.ofQ (TOField.eps n.succ)
+'LocalStar.Rootless.c101_no_hit_tail_upper' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c101_positive_iff (p : TreeN → Bool) : 𝟘 < TreeR.markovReal QStar p ↔ ∃ k, p k = Bool.true
+'LocalStar.Rootless.c101_positive_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c101_rank_iff (x : TreeR QStar) : LocalStar.Rootless.c101RankOne x ↔ x = 𝟘
+'LocalStar.Rootless.c101_rank_iff' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c101_rank_lpo :
+  (∀ (p : TreeN → Bool), LocalStar.Rootless.c101RankOne (TreeR.markovReal QStar p) ∨ 𝟘 < TreeR.markovReal QStar p) ↔
+    TreeR.LPO
+'LocalStar.Rootless.c101_rank_lpo' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,53 @@
+from fractions import Fraction as Q
+# Native count and finite sum identities evaluated exactly. Classical limit is NOT proved by finite controls.
+cases=0
+for q in range(2,13):
+ b=q-1
+ for N in range(30):
+  ms=[b*q**n for n in range(N)]
+  assert sum(ms)==q**N-1
+  assert sum(Q(m,m) for m in ms)==N
+  z=sum((Q(1,m) for m in ms),Q(0))
+  assert b*b*z==q*(1-Q(1,q**N))
+  for r in [Q(0),Q(1,q*q),Q(1,2*q),Q(1,q),Q(2,q)]:
+   a=q*r;ZN=sum((b*q**n*r**n for n in range(N)),Q(0))
+   assert (1-a)*ZN==b*(1-a**N)
+   if a<1:
+    c=(1-a)/b
+    assert 1-c*ZN==a**N
+   else: assert ZN>=b*N
+   cases+=1
+ # exact count ratio bounds, sampled rational just below next jump and at rate.
+ for n in range(20):
+  rate=b*q**n;next_rate=b*q**(n+1);count=q**(n+1)-1;aug=1+count
+  for x in [Q(rate),Q(rate+next_rate,2),Q(next_rate)-Q(1,2)]:
+   assert x<b*aug<=q*x
+   assert Q(count,x)==count/x
+   cases+=1
+# Native inverse-Haar N=4 q=2 finite sample
+assert sum(Q(1,2**n) for n in range(4))==Q(15,8)
+# Exact finite Hurwitz-square remainder bracket and separation from rate zeta.
+for b in range(10):
+ for n in range(30):
+  S=sum((Q(1,(b+i+3)**2) for i in range(n)),Q(0));R=Q(1,2*(b+n+2))
+  # bound consistency and monotonicity of lower/upper approximants
+  S1=S+Q(1,(b+n+3)**2);R1=Q(1,2*(b+n+3))
+  assert S+R<=S1+R1 and S1+2*R1<=S+2*R
+  assert S+R<=S+2*R
+  cases+=1
+print('PASS',cases,'exact rational count/inverse and thermal identities, interval and Hurwitz bracket cases; no infinite-limit proof asserted.')
+# Exact normalized finite O6 taper controls on listed modes; independent arithmetic, not a fresh theorem.
+o6=0
+for m in range(1,129):
+ L=lambda j:Q(1)+Q(2*j*(m-j),m)
+ assert L(0)==L(m)==1
+ assert L(1)-L(0)==2*(1-Q(1,m))
+ assert L(m)-L(m-1)==-2*(1-Q(1,m))
+ assert 1+2*m-L(m)==2*m
+ for j in range(1,m):
+  assert L(j)>1 and L(j)==L(m-j)
+  assert 1+2*j-L(j)==Q(2*j*j,m)
+  assert j*(m-j)-(m-1)==(j-1)*(m-j-1)>=0
+  o6+=1
+assert [Q(1)+Q(2*j*(4-j),4) for j in range(5)]==[1,Q(5,2),3,Q(5,2),1]
+print('PASS 128 O6 window sizes,',o6,'interior index pairs, exact fixed-vs-moving discrepancy, m=4 levels 1,5/2,3,5/2,1.')
