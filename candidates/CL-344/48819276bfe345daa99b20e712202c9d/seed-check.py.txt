@@ -1,0 +1,34 @@
+import csv,hashlib,sqlite3
+from pathlib import Path
+p=Path('/tmp/dot-cl344-revision2/candidate')
+old=Path('candidates/CL-344/638fbda2dc3848c0ade424e880c7e672')
+def read(folder):
+ out={}
+ for f in folder.glob('endpoints-*.tsv'):
+  for i,r in enumerate(csv.DictReader(f.open(),delimiter='\t'),2):
+   assert r['FQN'] not in out
+   out[r['FQN']]=(f.name,i,r)
+ return out
+a,b=read(old),read(p)
+assert len(a)==344 and len(b)==373 and a.keys()<=b.keys()
+for n,(_,_,r) in a.items():
+ q=b[n][2]
+ for k in ('path','sha256','type_hash','value_hash','closure_hash','live_axioms'):
+  assert q[k]==r[k],(n,k,q[k],r[k])
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+expected=set(c.execute("SELECT record_id,anchor_id FROM record_anchor_links WHERE record_id IN ('P42','P43','P44','P76','P77','P120')"))
+f=p/'seed-anchors.tsv'
+rows=list(csv.DictReader(f.open(),delimiter='\t'));assert len(rows)==len(expected)==74
+assert {(r['record'],r['anchor']) for r in rows}==expected
+assert sum(r['previously_pinned']=='no' for r in rows)==22
+text=(p/'CL-344.md').read_text()
+for r in rows:
+ n=r['FQN'];f0,i,q=b[n]
+ assert n==r['anchor'] and r['pinned']=='yes'
+ assert n in text, n
+ if r['previously_pinned']=='no': assert n.split('.')[-1] in text.split('## 8.')[0],n
+ r.update(endpoint_file=f0,endpoint_row=i,layer='NATIVE',source=q['path'],line=q['start'],source_sha256=q['sha256'],closure_sha256=q['closure_hash'],live_axioms=q['live_axioms'])
+with f.open('w') as h:
+ wr=csv.DictWriter(h,fieldnames=list(rows[0]),delimiter='\t',lineterminator='\n');wr.writeheader();wr.writerows(rows)
+assert {'Word','ListOps.appL'}<=b.keys()
+print('PASS 344 old exact source/type/value/closure/axioms, 373 total; 74 exact seed pairs; 22 corrected; 7 supplemental definitions/bridge.')

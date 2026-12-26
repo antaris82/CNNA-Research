@@ -1,0 +1,50 @@
+from fractions import Fraction as F
+from itertools import product, permutations
+from collections import Counter
+from math import gcd
+checks=Counter()
+for b in (0,1,2,3):
+    words=[w for n in range(5) for w in product(range(b),repeat=n)]
+    for x,y in product(words,repeat=2):
+        assert len(x+y)==len(x)+len(y)
+        if b<=1: assert (len(x)==len(y))==(x==y)
+        checks['word/depth']+=1
+# Unary triples all three lengths pairwise different; exclude 0 and -1 exactly.
+for t in permutations(range(16),3):
+    a,b,c=t
+    if b<=c: continue
+    q=F(a-b,b-c)
+    assert q not in (0,-1)
+    checks['unary exclusion']+=1
+for n,d in product(range(-7,8),range(1,8)):
+    if n in (0,-d): continue
+    # choose p2 high enough, p3=p2-d, p1=p2+n
+    p2=max(d,-n);p3=p2-d;p1=p2+n
+    assert min(p1,p2,p3)>=0 and len({p1,p2,p3})==3 and F(p1-p2,p2-p3)==F(n,d)
+    checks['unary realization']+=1
+# Two-letter witnesses for zero and minus one.
+a,b= (0,), (1,)
+z=(a,b,());m=(b,(0,0),a)
+for t,q in [(z,F(0)),((b,a,()),F(0)),(m,F(-1))]:
+    assert len(set(t))==3 and len(t[1])>len(t[2])
+    assert F(len(t[0])-len(t[1]),len(t[1])-len(t[2]))==q
+    checks['two-letter witnesses']+=1
+for n,d,k in product(range(-12,13),range(1,13),range(1,6)):
+    f=F(n,d);g=F(k*n,k*d)
+    assert f==g and gcd(abs(f.numerator),f.denominator)==1
+    assert all(n*D%d or D>=f.denominator for D in range(1,d+1))
+    checks['normal forms']+=1
+for a,d,b,e in product(range(-4,5),range(1,6),range(-4,5),range(1,6)):
+    assert (F(a,d)==F(b,e))==(a*e==b*d)
+    assert F(a,d)+F(b,e)==F(a*e+b*d,d*e)
+    assert F(a,d)*F(b,e)==F(a*b,d*e)
+    checks['fraction operations']+=1
+# Newton sqrt5 finite exact certificate, no claim of irrationality from samples.
+x=F(5,2)
+for n in range(9):
+    defect=x-F(5)/x
+    y=x-defect/2
+    assert x>0 and y>0 and y<=x and y*y-(defect/2)**2==5 and y*y>=5
+    assert 0<=defect<=F(1,2**n)
+    x=y;checks['sqrt5 Newton']+=1
+print(dict(checks));print('TOTAL',sum(checks.values()))
