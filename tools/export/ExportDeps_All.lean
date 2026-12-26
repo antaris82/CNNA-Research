@@ -1583,6 +1583,56 @@ import Phase3_0264.RelativeInput
 import Phase3_0264.ReleaseGain
 import Phase3_0264.ArrivalTiming
 import Phase3_0264.LiveStability
+import Phase3_0265.SmallTurns
+import Phase3_0265.WeakTrain
+import Phase3_0265.DurationBound
+import Phase3_0265.LongTrigger
+import Phase3_0265.TrainMoment
+import Phase3_0265.InfiniteBlocks
+import Phase3_0265.SecondMoment
+import Phase3_0265.SlowTrigger
+import Phase3_0265.TwoPulseOptimum
+import Phase3_0265.BlockLimit
+import Phase3_0265.InfiniteMoment
+import Phase3_0265.Res17Loss
+import Phase3_0265.Res17Prefix
+import Phase3_0265.InfiniteRead
+import Phase3_0265.Res17Damping
+import Phase3_0265.Res17Shield
+import Phase3_0265.BoundedSynthesis
+import Phase3_0265.Res17Uniform
+import Phase3_0265.SingleWorld
+import Phase3_0265.Res17Neighbourhood
+import Phase3_0265.Res17Tail
+import Phase3_0265.SparsePrice
+import Phase3_0265.SparseSequence
+import Phase3_0265.UniformMeter
+import Phase3_0265.ClockSquare
+import Phase3_0265.OutletStability
+import Phase3_0265.Res17Clock
+import Phase3_0265.SparseWorld
+import Phase3_0265.Res17Infinite
+import Phase3_0265.Res17Retention
+import Phase3_0265.Res17Sensitivity
+import Phase3_0265.RecordRetention
+import Phase3_0265.FixedRadiativeRecord
+import Phase3_0265.MovingRecordLimits
+import Phase3_0265.SiblingCapture
+import Phase3_0265.SiblingSilence
+import Phase3_0265.SiblingTransport
+import Phase3_0265.SiblingInverse
+import Phase3_0265.SiblingRunCore
+import Phase3_0265.SiblingRun
+import Phase3_0265.DonorReload
+import Phase3_0265.DonorTransport
+import Phase3_0265.TwoCycle
+import Phase3_0265.CycleMargins
+import Phase3_0265.DonorLedger
+import Phase3_0265.ReloadPrefix
+import Phase3_0265.PreparationBudget
+import Phase3_0265.CycleControls
+import Phase3_0265.TwoInletPreparation
+import Phase3_0265.PreludeFunding
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4574,7 +4624,57 @@ def exportProjectModules : Array Name := #[
   `Phase3_0264.RelativeInput,
   `Phase3_0264.ReleaseGain,
   `Phase3_0264.ArrivalTiming,
-  `Phase3_0264.LiveStability
+  `Phase3_0264.LiveStability,
+  `Phase3_0265.SmallTurns,
+  `Phase3_0265.WeakTrain,
+  `Phase3_0265.DurationBound,
+  `Phase3_0265.LongTrigger,
+  `Phase3_0265.TrainMoment,
+  `Phase3_0265.InfiniteBlocks,
+  `Phase3_0265.SecondMoment,
+  `Phase3_0265.SlowTrigger,
+  `Phase3_0265.TwoPulseOptimum,
+  `Phase3_0265.BlockLimit,
+  `Phase3_0265.InfiniteMoment,
+  `Phase3_0265.Res17Loss,
+  `Phase3_0265.Res17Prefix,
+  `Phase3_0265.InfiniteRead,
+  `Phase3_0265.Res17Damping,
+  `Phase3_0265.Res17Shield,
+  `Phase3_0265.BoundedSynthesis,
+  `Phase3_0265.Res17Uniform,
+  `Phase3_0265.SingleWorld,
+  `Phase3_0265.Res17Neighbourhood,
+  `Phase3_0265.Res17Tail,
+  `Phase3_0265.SparsePrice,
+  `Phase3_0265.SparseSequence,
+  `Phase3_0265.UniformMeter,
+  `Phase3_0265.ClockSquare,
+  `Phase3_0265.OutletStability,
+  `Phase3_0265.Res17Clock,
+  `Phase3_0265.SparseWorld,
+  `Phase3_0265.Res17Infinite,
+  `Phase3_0265.Res17Retention,
+  `Phase3_0265.Res17Sensitivity,
+  `Phase3_0265.RecordRetention,
+  `Phase3_0265.FixedRadiativeRecord,
+  `Phase3_0265.MovingRecordLimits,
+  `Phase3_0265.SiblingCapture,
+  `Phase3_0265.SiblingSilence,
+  `Phase3_0265.SiblingTransport,
+  `Phase3_0265.SiblingInverse,
+  `Phase3_0265.SiblingRunCore,
+  `Phase3_0265.SiblingRun,
+  `Phase3_0265.DonorReload,
+  `Phase3_0265.DonorTransport,
+  `Phase3_0265.TwoCycle,
+  `Phase3_0265.CycleMargins,
+  `Phase3_0265.DonorLedger,
+  `Phase3_0265.ReloadPrefix,
+  `Phase3_0265.PreparationBudget,
+  `Phase3_0265.CycleControls,
+  `Phase3_0265.TwoInletPreparation,
+  `Phase3_0265.PreludeFunding
 ]
 
 def exportKindOf : ConstantInfo → String
