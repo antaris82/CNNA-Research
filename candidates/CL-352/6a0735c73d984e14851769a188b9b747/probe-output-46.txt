@@ -1,0 +1,95 @@
+CNNA.LoopDelay.interferometer (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (t : TreeR QStar) (weak : Bool) (q z : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (hz : LocalStar.Rootless.r173RotationUnit z) (d : Bool) (n : TreeN) :
+  have x := CNNA.LoopDelay.input p c z d n;
+  have y := CNNA.LoopDelay.arm p c q z d n;
+  have w := CNNA.PhasePackets.step p c b t weak y;
+  CNNA.HelicityTest.lifted p c b t weak q x y ∧
+    CNNA.PhasePackets.mass p (CNNA.LoopDelay.bright p x w) + CNNA.PhasePackets.mass p (CNNA.LoopDelay.dark p x w) =
+        CNNA.PhasePackets.mass p x ∧
+      CNNA.LoopDelay.signal p c b t weak q z d n =
+        TreeR.natR n * ((LocalStar.Rootless.r173RotationMul (CNNA.PortHolonomy.orient d q) z).fst * (𝟙 + 𝟙))
+'CNNA.LoopDelay.interferometer' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.marked_readout (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (t : TreeR QStar) (weak : Bool)
+  (ht : (𝟙 + LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) * t = 𝟙)
+  (v : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN) (m : LocalStar.Rootless.r173Marking k) :
+  ∃ L D H G q u hq hu,
+    LocalStar.Rootless.r170OrthonormalFrame p L D ∧
+      (∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r171FrameMember p L D x ↔ LocalStar.Rootless.r173MarkingMember p v k m x) ∧
+        LocalStar.Rootless.r173Holonomy p v k m H ∧
+          LocalStar.Rootless.r173Holonomy p v k m G ∧
+            CNNA.LoopScreenBridge.Matches p L D H q hq ∧
+              CNNA.LoopScreenBridge.Matches p L D G u hu ∧
+                (∀ (f : Bool),
+                    CNNA.PortHolonomy.Transfer p c b t weak L D H f (CNNA.PortHolonomy.orient f q) ∧
+                      CNNA.PortHolonomy.Transfer p c b t weak L D G f (CNNA.PortHolonomy.orient f u)) ∧
+                  ∀ (z : LocalStar.Rootless.r173RotationCoord),
+                    LocalStar.Rootless.r173RotationUnit z →
+                      z.snd ≠ 𝟘 →
+                        ∀ (n : TreeN),
+                          CNNA.LoopDelay.readings p c b t weak q u z Bool.false n.succ ≠
+                            CNNA.LoopDelay.readings p c b t weak q u z Bool.true n.succ
+'CNNA.LoopDelay.marked_readout' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.mirrored (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (q z : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (hz : LocalStar.Rootless.r173RotationUnit z) (d : Bool) (n : TreeN) :
+  CNNA.LoopDelay.signal p c b t weak (LocalStar.Rootless.r173RotationInv q) z d n =
+      CNNA.LoopDelay.signal p c b t weak q z (!d) n ∧
+    CNNA.LoopDelay.signal p c b t weak q (LocalStar.Rootless.r173RotationInv z) d n =
+      CNNA.LoopDelay.signal p c b t weak q z (!d) n
+'CNNA.LoopDelay.mirrored' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.phase_times (q z : LocalStar.Rootless.r173RotationCoord) (v : CNNA.LoopCharacters.Plane) (n : TreeN) :
+  CNNA.PhasePackets.phase z (CNNA.LoopCharacters.times q v) n =
+    CNNA.LoopCharacters.times q (CNNA.PhasePackets.phase z v n)
+'CNNA.LoopDelay.phase_times' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.readings (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (q u z : LocalStar.Rootless.r173RotationCoord) (d : Bool) (n : TreeN) :
+  TreeR QStar × TreeR QStar
+'CNNA.LoopDelay.readings' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.rotate_packet (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (q z : LocalStar.Rootless.r173RotationCoord) (v : CNNA.LoopCharacters.Plane) (j n : TreeN) :
+  CNNA.PhasePackets.mulC p q (CNNA.PhasePackets.packet p c z v j n) =
+    CNNA.PhasePackets.packet p c z (CNNA.LoopCharacters.times q v) j n
+'CNNA.LoopDelay.rotate_packet' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.same_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (q z : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (hz : LocalStar.Rootless.r173RotationUnit z) (n : TreeN) :
+  CNNA.LoopDelay.signal p c b t weak q z Bool.false n.succ = CNNA.LoopDelay.signal p c b t weak q z Bool.true n.succ ↔
+    q.snd * z.snd = 𝟘
+'CNNA.LoopDelay.same_iff' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.signal (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (q z : LocalStar.Rootless.r173RotationCoord) (d : Bool) (n : TreeN) : TreeR QStar
+'CNNA.LoopDelay.signal' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.split (p : LocalStar.Rootless.OmegaNode TreeN.zero) (x y : CNNA.PhasePackets.Space p)
+  (e : CNNA.PhasePackets.mass p x = CNNA.PhasePackets.mass p y) :
+  CNNA.PhasePackets.mass p (CNNA.LoopDelay.bright p x y) + CNNA.PhasePackets.mass p (CNNA.LoopDelay.dark p x y) =
+      CNNA.PhasePackets.mass p x ∧
+    CNNA.LoopDelay.contrast p x y = CNNA.LoopDelay.cov p x y
+'CNNA.LoopDelay.split' depends on axioms: [propext, Quot.sound]
+CNNA.LoopDelay.vanishes (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z : LocalStar.Rootless.r173RotationCoord) (v u : CNNA.LoopCharacters.Plane) (j n : TreeN) :
+  CNNA.LoopDelay.cov p (CNNA.PhasePackets.put p c j u) (CNNA.PhasePackets.packet p c z v j.succ n) = 𝟘
+'CNNA.LoopDelay.vanishes' depends on axioms: [propext, Quot.sound]
+CNNA.MixedAnchors.Approx (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : Prop
+'CNNA.MixedAnchors.Approx' depends on axioms: [propext, Quot.sound]
+CNNA.MixedAnchors.Block (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allow : LocalStar.Rootless.OmegaHaarAnchorIndex → Prop) :
+  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → Prop
+'CNNA.MixedAnchors.Block' depends on axioms: [propext, Quot.sound]
+CNNA.MixedAnchors.approx_flow (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  {x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p} (h : CNNA.MixedAnchors.Approx p b x y) :
+  CNNA.MixedAnchors.flow p b (LocalStar.Rootless.omegaHaarCompletion_difference p y x)
+'CNNA.MixedAnchors.approx_flow' depends on axioms: [propext, Quot.sound]
+CNNA.MixedAnchors.approx_loop (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (v : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN) (m : LocalStar.Rootless.r173Marking k)
+  (H : LocalStar.Rootless.R165Endo p) (hH : LocalStar.Rootless.r173Holonomy p v k m H)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : LocalStar.Rootless.r173MarkingMember p v k m x) :
+  CNNA.MixedAnchors.Approx p b x (H x) ↔ H x = x
+'CNNA.MixedAnchors.approx_loop' depends on axioms: [propext, Quot.sound]
+CNNA.MixedAnchors.approx_rigid (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  {x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p} (h : CNNA.MixedAnchors.Approx p b x y)
+  (hd : CNNA.MovingSupport.FiniteChange p x y) : y = x
+'CNNA.MixedAnchors.approx_rigid' depends on axioms: [propext, Quot.sound]

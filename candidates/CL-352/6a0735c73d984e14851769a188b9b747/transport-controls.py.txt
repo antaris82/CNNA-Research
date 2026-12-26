@@ -1,0 +1,49 @@
+from fractions import Fraction as F
+from itertools import product
+n=0
+def check(x):
+ global n
+ assert x
+ n+=1
+def mul(z,w):return (z[0]*w[0]-z[1]*w[1],z[0]*w[1]+z[1]*w[0])
+def bar(z):return z[0],-z[1]
+def dot(z,w):return sum(x*y for x,y in zip(z,w))
+def norm(z):return dot(z,z)
+def cayley(t):return ((1-t*t)/(1+t*t),2*t/(1+t*t))
+def sub(z,w):return tuple(x-y for x,y in zip(z,w))
+unit=[cayley(F(k,3)) for k in range(-18,19)]
+# Exact coordinate cocycle and reflected channel action on complex pair.
+for q,r in product(unit,repeat=2):
+ for w in [(F(1),F(0)),(F(0),F(1)),(F(3,5),F(4,5))]:
+  check(mul(q,mul(r,w))==mul(mul(q,r),w))
+  check(bar(mul(q,w))==mul(bar(q),bar(w)))
+  check(norm(mul(q,w))==norm(w))
+  check(mul(bar(q),mul(q,w))==w)
+ for z in [(F(1),F(0)),(F(0),F(1)),(F(3,5),F(4,5))]:
+  u,v=mul(q,z),mul(bar(q),z)
+  check(u[0]-v[0]==-2*q[1]*z[1])
+  check((u[0]==v[0])==(q[1]*z[1]==0))
+# Rational Cayley discrepancy at specified roots; exact scaled norm, equality iff same parameter.
+rates=[F(k,5) for k in range(-10,11)]
+for u,v in product(rates,repeat=2):
+ c,d=cayley(u),cayley(v)
+ check(norm(sub(c,d))*(1+u*u)*(1+v*v)==4*(u-v)**2)
+ check((c==d)==(u==v))
+ for x in [(F(1),F(0)),(F(3),F(-2)),(F(0),F(0))]:
+  check(norm(sub(mul(c,x),mul(d,x)))*(1+u*u)*(1+v*v)==4*(u-v)**2*norm(x))
+# Same marked rotation, different reference half-turn, exact signed and squared probes.
+for q in unit:
+ if q==(F(1),F(0)):continue
+ c,s=q;t=(c,s,1,0);w=(c,s,-1,0);u=(1,0,1,0)
+ check(norm(t)==norm(w)==norm(u)==2)
+ p=(1,0,-1,0);v=(0,1,-1,0)
+ check(dot(t,p)==c-1 and dot(w,p)==c+1)
+ check((dot(t,p)**2,dot(t,v)**2)!=(dot(w,p)**2,dot(w,v)**2))
+# Exact chart overlap: (1,0) next slot longitudinal in current chart,
+# transverse at successor; conflicting second read 0 versus 1.
+check((1,0)!=(0,1))
+# Best scalar approximation to unit quarter turn has squared error ≥1 on both unit axes.
+for a in rates:
+ check(norm(sub((a,0),(0,1)))>=1)
+check(norm(sub((0,0),(0,1)))==1)
+print('PASS',n,'finite exact rational controls, not proofs of primitive execution or continuum connection')

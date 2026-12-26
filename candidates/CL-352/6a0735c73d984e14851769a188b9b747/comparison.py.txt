@@ -1,0 +1,46 @@
+import csv,json,hashlib,sqlite3,re
+from pathlib import Path
+w=Path('/tmp/dot-cl352-work');d=w/'candidate'
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+hist=sorted({r['anchor'] for r in csv.DictReader((d/'seed-anchors.tsv').open(),delimiter='\t') if r['anchor'].startswith('comparison:')})
+with (d/'comparison-historical.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['anchor','module','path','line','source_sha256','statement','catalogue_status','layer','obligation'])
+ for a in hist:
+  r=c.execute('select * from anchors where anchor_id=?',(a,)).fetchone();assert r['layer']=='comparison' and sha(r['path'])==r['source_sha256']
+  l=Path(r['path']).read_text().splitlines();assert l[int(r['line'])-1].lstrip().startswith(('theorem','def','noncomputable','lemma','abbrev'))
+  assert ' '.join(r['statement'].split()) in ' '.join(' '.join(l[int(r['line'])-1:int(r['line'])+18]).split()),a
+  wr.writerow([a,r['module'],r['path'],r['line'],r['source_sha256'],' '.join(r['statement'].split()),r['kernel_status'],'COMPARISON historical source header; no fresh replay','CL-10 open'])
+print('historical comparison anchors',len(hist))
+groups=[
+('CL-37','5d823bc9f35d4b77b282f6793216e9d1','weight_length chart_pair chart_orientation chart_surj path_phase transfer_based actual_rectangle fixed_base_density actual_rectangle_quantitative phase_operator_distance marking_extension fresh_extension turn_lower turn_positive rectangle_phase circle_closure_of_small_turns'),
+('CL-39','3ab7a935d9544b1c86d84ce981d1ef16','holonomy_chart_pair holonomy_chart_injective holonomy_phase_moves holonomy_native_active_coordinates holonomy_marked_relative_contrast holonomy_phase_normSq holonomy_transport_commutes_J holonomy_transport_fixed_reference holonomy_balanced_pair_formula holonomy_relative_contrast holonomy_relative_contrast_pos holonomy_reference_edges holonomy_reference_orthogonal holonomy_marked_frame_with_actual_reference'),
+('CL-40','581a8cba23634f82935da90498281d3c','actual_left actual_bivector actual_spatial_bivector actual_signature actual_signature_basis marked_lift_mul marked_spin_unit marked_conjugation actual_visible bi_hodge liftQ_mul liftQ_star liftQ_twisted actual_rotation marked_proper_lorentz marked_fixed_axis'),
+('CL-41','658321d3daf34df58ad934b994226c83','coOverlap orbit_transition orbit_liftable orbit_neutral overlap_open overlap_covers concrete_neutral concrete_global bad_is_visible_coboundary fixed_bad_still_not_liftable spatial_read_write actual_transition_comparison consecutive_overlap'),
+('CL-58','60f39f09b1884627890c7d6deee1fb9c','actualChart_positive actualChart_signed actualChart_reflection actual_preserver_iff_positive_commutes actual_stabilizer_blocks actual_crossMarkSwap_obstruction actual_signedAxialBoost_countercheck actual_future_proper_iff both_forms_iff_block future_proper_iff rebase_preserver_iff rebase_chart_and_mixed_complex tip_no_pairing_preserving_intertwiner'),
+('CL-86','9a234129bfb14c6cb05479a8611f76e4','finiteDefect_sum finiteDefect_rank ambient_defect_sum ambient_defect_rank ambient_translates_orthonormal embed_pair shift_isometry shift_adjoint ambient_translated_head_ranges_orthogonal')]
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,names in groups:
+  rp=f'knowledge/integrations/{id}.json';r=json.load(open(rp));ev=r['evidence'];lp=next(p for p in ev if p.endswith(('04_axiom_dump.log','04_endpoint_axioms.log')));assert sha(lp)==ev[lp]
+  log={}
+  for l in Path(lp).read_text().splitlines():
+   if l.startswith('AXIOMS\t'):
+    z=l.split('\t');log[z[1],z[2]]=z[-1]
+  for n in names.split():
+   found=[]
+   for p,h in ev.items():
+    if not p.startswith('CONTINUUM_RESEARCH/') or not p.endswith('.lean'):continue
+    mod=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev|lemma) '+re.escape(n)+r"(?![\w'])",s)
+    if not m:continue
+    matches=[(a,b) for (a,mo),b in log.items() if mo==mod and a.endswith('.'+n)]
+    if not matches:continue
+    assert len(matches)==1,(n,mod,matches)
+    a,ax=matches[0];assert sha(p)==h
+    assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+    found.append((a,mod,p,s,m,h,ax))
+   assert len(found)==1,(cl,n,len(found))
+   a,mod,p,s,m,h,ax=found[0];line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:8]
+   wr.writerow([cl,a,mod,p,line,h,rp,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('archived receipt endpoint rows',sum(len(g[-1].split()) for g in groups))

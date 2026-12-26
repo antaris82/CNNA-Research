@@ -1,0 +1,109 @@
+CNNA.TurnMirrors.plus (a b x y c d z : TreeR QStar) :
+  z + -(x * c + y * d) + ((a * x + -(b * y)) * c + (b * x + a * y) * d) =
+    z + -((𝟙 + 𝟙) * x * c) + -(((𝟙 + a) * -x + b * y) * c + (b * -x + (𝟙 + -a) * y) * d)
+'CNNA.TurnMirrors.plus' depends on axioms: [propext, Quot.sound]
+CNNA.TurnMirrors.second (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a b k : TreeR QStar) (hz : a * a + b * b = 𝟙)
+  (hk : k * (𝟙 + a) = 𝟙) (w z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p w
+      (LocalStar.Rootless.ffOutletRankReflection p k (LocalStar.Rootless.r169Frame p u v (𝟙 + a) b) z) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p w z +
+      -(((𝟙 + a) * LocalStar.Rootless.omegaHaarCompletion_pair p u z +
+              b * LocalStar.Rootless.omegaHaarCompletion_pair p v z) *
+            LocalStar.Rootless.omegaHaarCompletion_pair p w u +
+          (b * LocalStar.Rootless.omegaHaarCompletion_pair p u z +
+              (𝟙 + -a) * LocalStar.Rootless.omegaHaarCompletion_pair p v z) *
+            LocalStar.Rootless.omegaHaarCompletion_pair p w v)
+'CNNA.TurnMirrors.second' depends on axioms: [propext, Quot.sound]
+CNNA.TurnMirrors.target (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (q : LocalStar.Rootless.r173RotationCoord)
+  (w z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p w (LocalStar.Rootless.r174AmbientRotation p u v q z) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p w z +
+        -(LocalStar.Rootless.omegaHaarCompletion_pair p u z * LocalStar.Rootless.omegaHaarCompletion_pair p w u +
+            LocalStar.Rootless.omegaHaarCompletion_pair p v z * LocalStar.Rootless.omegaHaarCompletion_pair p w v) +
+      ((q.fst * LocalStar.Rootless.omegaHaarCompletion_pair p u z +
+            -(q.snd * LocalStar.Rootless.omegaHaarCompletion_pair p v z)) *
+          LocalStar.Rootless.omegaHaarCompletion_pair p w u +
+        (q.snd * LocalStar.Rootless.omegaHaarCompletion_pair p u z +
+            q.fst * LocalStar.Rootless.omegaHaarCompletion_pair p v z) *
+          LocalStar.Rootless.omegaHaarCompletion_pair p w v)
+'CNNA.TurnMirrors.target' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.before_mul (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z w : LocalStar.Rootless.r173RotationCoord) (v u : CNNA.LoopCharacters.Plane) (i j n : TreeN) (h : i.PathLT j) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PhasePackets.put p c i u).fst
+        (CNNA.PhasePackets.mulC p w (CNNA.PhasePackets.packet p c z v j n)).fst =
+      𝟘 ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PhasePackets.put p c i u).snd
+        (CNNA.PhasePackets.mulC p w (CNNA.PhasePackets.packet p c z v j n)).snd =
+      𝟘
+'CNNA.TurnPackets.before_mul' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.before_sub (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z w : LocalStar.Rootless.r173RotationCoord) (v u : CNNA.LoopCharacters.Plane) (j m n : TreeN) :
+  have x :=
+    CNNA.PhasePackets.sub p (CNNA.PhasePackets.packet p c z v j.succ m)
+      (CNNA.PhasePackets.mulC p w (CNNA.PhasePackets.packet p c z v j.succ n));
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PhasePackets.put p c j u).fst x.fst = 𝟘 ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PhasePackets.put p c j u).snd x.snd = 𝟘
+'CNNA.TurnPackets.before_sub' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.commute (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (ht : (𝟙 + LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) * t = 𝟙)
+  (q : LocalStar.Rootless.r173RotationCoord) (hq : LocalStar.Rootless.r173RotationUnit q)
+  (z : LocalStar.Rootless.r173RotationCoord) (d : Bool) (n : TreeN) :
+  have x := CNNA.PhasePackets.packet p c z (CNNA.PhasePackets.circular d) TreeN.zero n.succ;
+  CNNA.TurnPackets.twinTurn p c b t weak q n.succ x = CNNA.PhasePackets.mulC p (CNNA.PortHolonomy.orient d q) x ∧
+    CNNA.TurnPackets.twinTurn p c b t weak q n.succ (CNNA.PhasePackets.step p c b t weak x) =
+      CNNA.PhasePackets.step p c b t weak (CNNA.TurnPackets.twinTurn p c b t weak q n.succ x)
+'CNNA.TurnPackets.commute' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.convergence (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (t : TreeR QStar) (weak : Bool) (z : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z) (w : LocalStar.Rootless.r173RotationCoord) (d : Bool) (j : TreeN) :
+  TreeR.ConvergesTo (CNNA.TurnPackets.relative p c b t weak z w d j)
+    (LocalStar.Rootless.r173RotationNorm (CNNA.TurnPackets.delta z w))
+'CNNA.TurnPackets.convergence' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.decay : TreeR.ConvergesTo CNNA.TurnPackets.reciprocal 𝟘
+'CNNA.TurnPackets.decay' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.delta (z w : LocalStar.Rootless.r173RotationCoord) : LocalStar.Rootless.r173RotationCoord
+'CNNA.TurnPackets.delta' depends on axioms: [Quot.sound]
+CNNA.TurnPackets.directed (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (ht : (𝟙 + LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) * t = 𝟙)
+  (z : LocalStar.Rootless.r173RotationCoord) (hz : LocalStar.Rootless.r173RotationUnit z) (hne : z.snd ≠ 𝟘) :
+  (∀ (axis : Bool),
+      ∃ u,
+        𝟘 < u ∧
+          CNNA.TimeDensity.Density p c b t weak axis z u ∧
+            CNNA.TimeDensity.Density p c b t weak axis (LocalStar.Rootless.r173RotationInv z) u) ∧
+    ∀ (d : Bool) (j : TreeN),
+      TreeR.ConvergesTo (CNNA.TurnPackets.relative p c b t weak z z d j) 𝟘 ∧
+        ¬TreeR.ConvergesTo (CNNA.TurnPackets.relative p c b t weak z (LocalStar.Rootless.r173RotationInv z) d j) 𝟘
+'CNNA.TurnPackets.directed' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.error (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (t : TreeR QStar) (weak : Bool) (z : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z) (w : LocalStar.Rootless.r173RotationCoord)
+  (v : CNNA.LoopCharacters.Plane) (j n : TreeN) :
+  have x := CNNA.PhasePackets.packet p c z v j n.succ;
+  CNNA.PhasePackets.mass p
+      (CNNA.PhasePackets.sub p (CNNA.PhasePackets.step p c b t weak x) (CNNA.PhasePackets.mulC p w x)) =
+    LocalStar.Rootless.r173RotationNorm w * CNNA.PhasePackets.size v +
+      (CNNA.PhasePackets.size v +
+        TreeR.natR n * (LocalStar.Rootless.r173RotationNorm (CNNA.TurnPackets.delta z w) * CNNA.PhasePackets.size v))
+'CNNA.TurnPackets.error' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.hermitian (p : LocalStar.Rootless.OmegaNode TreeN.zero) (x y : CNNA.PhasePackets.Space p) :
+  LocalStar.Rootless.r173RotationCoord
+'CNNA.TurnPackets.hermitian' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.invert (n : TreeN) : CNNA.TurnPackets.reciprocal n * TreeR.natR n.succ = 𝟙
+'CNNA.TurnPackets.invert' depends on axioms: [Quot.sound]
+CNNA.TurnPackets.normalize (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z : LocalStar.Rootless.r173RotationCoord) (hz : LocalStar.Rootless.r173RotationUnit z) (d : Bool) (j n : TreeN) :
+  CNNA.TurnPackets.reciprocal n *
+      (TreeR.ofQ LocalStar.Rootless.omegaHalfQ *
+        CNNA.PhasePackets.mass p
+          ((fun z d j n => CNNA.PhasePackets.packet p c z (CNNA.PhasePackets.circular d) j n.succ) z d j n)) =
+    𝟙
+'CNNA.TurnPackets.normalize' depends on axioms: [propext, Quot.sound]
+CNNA.TurnPackets.orthogonal (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z w : LocalStar.Rootless.r173RotationCoord) (i j m n : TreeN) :
+  CNNA.TurnPackets.hermitian p (CNNA.PhasePackets.packet p c z (CNNA.PhasePackets.circular Bool.false) i m)
+      (CNNA.PhasePackets.packet p c w (CNNA.PhasePackets.circular Bool.true) j n) =
+    (𝟘, 𝟘)
+'CNNA.TurnPackets.orthogonal' depends on axioms: [propext, Quot.sound]

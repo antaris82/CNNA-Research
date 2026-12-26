@@ -1,0 +1,34 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl352-work');d=w/'candidate'
+ids=[f'P{i:02}' for i in [*range(34,41),69,103,107,*range(176,180)]]
+sec={id:'2' for id in ids}
+for n in [34,35,176]:sec[f'P{n:02}']='2,3'
+for n in [36,37,177]:sec[f'P{n:02}']='3,4'
+for n in [38,39,40,178,179]:sec[f'P{n:02}']='3,5'
+for n in [69,103,107]:sec[f'P{n:02}']='4,6'
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'CL41Native','B04MarkedHolonomy','G610HaarAdjacentPlaneTransport','G613HaarRationalTransportLaws','G614MarkedShellConformalTransport','G615HaarPolarFrameTransport','G617HaarMarkingTransport','G623HaarNonunaryHolonomyWitness','G626HaarIntersectionFixedTransport','G627HaarMarkedIntersectionTransport','G656HaarMarkedHolonomyFrame','G657HaarHolonomyLieOperatorConnection','G689HaarHolonomyEndpoint','G730HaarWordRotationObstruction','G731HaarRotationIntertwining','LineHolonomy','GeneratedTriangle','ShiftHolonomy','SpinChartTransport','SpinFaithfulness','AmbientChartTransport','PairChartTransport','DefectTransport','CarrierTransport','ShellWaveTransport','WaveTransportGap','TransportDefect','TransportWitness','GenesisFoilAdjacentTransport','CR270e0dabMobileFrame','CR270e0dabNullScreen','CRbb48f6c0EndpointTransport','CRbb48f6c0LoopScreenBridge','CR53d36368ContactSupport','CR53d36368PortHolonomy','CR20b40093LoopDelay','CR20b40093MixedAnchors','CR91d2748cSkewBarrier','CR91d2748cStrongTurns','CR91d2748cTurnDomain','CR91d2748cIsometricTurns','CR91d2748cCoherentTurns','CR91d2748cResponseTurns','CR91d2748cTurnMirrors','CR91d2748cFiniteTurns','CR91d2748cTurnPackets'}
+stems.update(p.stem for p in Path('Interfaces/LocalGlobalBridge/Rootless_Global').glob('G6*.lean') if 630<=int(p.stem[1:4])<=643)
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names:
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

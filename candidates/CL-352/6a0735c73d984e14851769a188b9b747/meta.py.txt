@@ -1,0 +1,65 @@
+import pathlib,sqlite3,hashlib,subprocess,re,json,gzip,base64,collections,csv
+W=pathlib.Path('/tmp/dot-cl352-work');D=W/'candidate'
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+def sha(s): return hashlib.sha256(s).hexdigest()
+paths={
+'PAPER_PLAN.md':'A–H scope',
+'knowledge/reports/PAPER_INTERFACES.md':'source-linked scope and paper ownership',
+'knowledge/reports/PAPER_SHARED_ANCHORS.tsv':'historical shared anchors',
+'knowledge/reports/PAPER_GLOSSARY/README.md':'owner scope',
+'knowledge/reports/ROTATION_REVIEW.md':'historical analytic comparisons',
+'knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md':'R2 carrier/apparatus, H6 orientation and transport',
+'knowledge/reports/PAPER_E/two_channel_prototype/EVIDENCE.md':'R2 scope',
+'knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md':'phase, counting history and paper ownership',
+'knowledge/reports/PAPER_G/README.md':'named carrier/comparison',
+'knowledge/reports/PAPER_G/dynamics/types/README.md':'comparison closure scope',
+'knowledge/reports/PAPER_H/README.md':'physical time/space',
+'knowledge/reports/PAPER_H/rectangle/README.md':'CL206 historical unsealed draft scope',
+'knowledge/reports/PAPER_H/rectangle/HRectangleDraft.lean':'unsealed historical source; no new replay',
+'knowledge/reports/PAPER_H/joint/README.md':'historical archived targeted verification',
+'knowledge/reports/PAPER_H/joint/result.json':'historical joint axiom census',
+'knowledge/reports/PAPER_H/joint/sources.tsv':'historical source manifest',
+'knowledge/reports/PAPER_H/transport/README.md':'signed edge reads and clock limits',
+'knowledge/reports/PAPER_H/transport/MIX.md':'controlled rotations',
+'knowledge/reports/PAPER_H/ORIGINS.md':'conditional spin-closure hypothesis',
+'knowledge/catalogue_events/chatgpt/0a241bfaf3b74db5ab5780a6c5018e99.json':'original glossary task seed list',
+'knowledge/events/dot/6a0735c73d984e14851769a188b9b747.json':'canonical reservation',
+'knowledge/events/chatgpt/6c86f1012317460f8a03fea0d65b010c.json':'open primitive execution followup',
+'knowledge/events/claude/ff0141ad537c4063ab910ec6b31b4a1e.json':'administrative closure CR20b40093',
+'candidates/CL-351/c2206bf27ff24b06818fe2b567445cb6/CL-351.md':'prior source audit candidate_ready'
+}
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+ids=['CL-10','CL-37','CL-38','CL-39','CL-40','CL-41','CL-58','CL-86','CL-107','CL-206','CL-208','CL-209','CL-241','CL-242','CL-334','CL-335','CL-336','CL-337','CL-343','CL-350','CL-351','CL-352','CL-353','CL-355','CL-367','CR-chatgpt-270e0dabaf3343189b965a90434166f6','CR-chatgpt-bb48f6c0df6341458ceeb12d5ab2407f','CR-chatgpt-53d36368f966446db1fdb3458fa06c92','CR-chatgpt-20b40093dcff4705ad7fac080905bf1d','CR-chatgpt-91d2748ca89c4cd79d6655c6abd244db','CR-chatgpt-03c95fa560124b98bd1ca98438c00f83','CR-chatgpt-6c86f1012317460f8a03fea0d65b010c','CR-chatgpt-50c1749054de40d8bb9c4ed97f60a4ae']
+recids=[f'P{i:02}' for i in [*range(34,41),69,103,107,*range(176,180)]]
+for r in csv.DictReader((D/'comparison-endpoints.tsv').open(),delimiter='\t'):
+ paths[r['receipt']]='published comparison receipt; not paper release'
+ paths[r['archived_axiom_log']]='archived comparison evidence; not fresh replay'
+for cl in ids:
+ row=c.execute('select candidate_dir,integration_receipt from _review_changes where id=?',(cl,)).fetchone()
+ if row and row[0]: paths[str(pathlib.Path(row[0])/'REPORT.md')]='candidate historical report'
+ if row and row[1]: paths[row[1]]='published integration receipt; not paper release'
+with (D/'source-documents.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['revision','path','sha256','lines','scope'])
+ for p,s in paths.items():
+  data=pathlib.Path(p).read_bytes();wr.writerow([B,p,sha(data),len(data.splitlines()),s])
+with (D/'catalogue.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['ID','status','paper/status','revision/latest','description'])
+ for id in ids:
+  row=c.execute('select id,status,latest,description from _review_changes where id=?',(id,)).fetchone();assert row,id
+  wr.writerow([row[0],row[1],'obligation, not release',row[2],row[3]])
+ for id in recids:
+  r=c.execute('select id,status,text from records where id=?',(id,)).fetchone();assert r,id
+  s=c.execute("select release_status,revision,paper_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone();assert s,id
+  wr.writerow([r[0],r[1],s[0]+' / '+s[2],s[1],r[2]])
+pattern=r'holonom|transport|cocycle|chart|atlas|gauge|connection|curvature|parallel|rebas|relocat|adjoint|inverse|orientation|phase|rotation|overlap|relative|contact|mirror|word|screen|loop|intertwine|defect|lift'
+reg=re.compile(pattern,re.I);counts=collections.defaultdict(lambda:[0,0]);hits=[]
+for p in subprocess.check_output(['git','ls-files','-z','*.lean','*.md']).decode().split('\0'):
+ if not p:continue
+ typ='candidate' if p.startswith('candidates/') else 'report/audit' if p.startswith('knowledge/') else 'comparison' if p.startswith('CONTINUUM_RESEARCH/') else 'native/source'
+ counts[typ][0]+=1
+ try:t=pathlib.Path(p).read_text()
+ except UnicodeDecodeError:continue
+ if reg.search(t):counts[typ][1]+=1;hits.append(f'{typ}\t{p}\n')
+data=''.join(hits).encode();enc=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+for i in range(0,len(enc),22000):(D/f'search-paths-{i//22000+1}.gz.b64.txt').write_text(enc[i:i+22000]+'\n')
+(D/'search-summary.json').write_text(json.dumps(dict(revision=B,counts_total_hit=counts,pattern=pattern,inventory_sha256=sha(data),decode='concatenate numbered base64 files; decode and gunzip',scope='keyword inventory only; semantic trace uses selected exact source declarations'),indent=2)+'\n')

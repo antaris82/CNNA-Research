@@ -1,0 +1,94 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl352-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+paths=subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines()
+byname=defaultdict(list)
+for p in paths:
+ if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')):byname[Path(p).stem].append(p)
+rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+def locate(n,mod):
+ for p in byname[mod.split('.')[-1]]:
+  s=Path(p).read_text()
+  m=re.search(r'(?m)^(?:theorem|def|abbrev|structure|inductive) '+r'(?:[\w.]+\.)?'+re.escape(n.split('.')[-1])+r"(?![\w'])",s)
+  if m:
+   lines=s.splitlines();i=s[:m.start()].count('\n')
+   j=next((k for k in range(i+1,len(lines)) if re.match(r'^(?:theorem |def |abbrev |private |structure |inductive |namespace |end\b|/--|/-!|#print|section\b|variable\b|set_option\b|local notation\b)',lines[k])),len(lines))
+   while j>i and not lines[j-1].strip():j-=1
+   decl='\n'.join(lines[i:j]); idx=decl.find(':= by')
+   if idx<0:idx=decl.find(':=')
+   return p,i+1,j,' '.join((decl[:idx] if idx>=0 else decl).split())
+ raise ValueError((n,mod))
+missing=[n for n in names if n not in g.nodes]
+if missing:
+ print('missing:',missing)
+ for n in missing:print(n,[x for x in g.nodes if x.endswith('.'+n.split('.')[-1])][:10])
+ sys.exit(1)
+for i in range(0,len(names),15):
+ with (out/f'endpoints-{i//15+1}.tsv').open('w') as f:
+  wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['FQN','module','path','start','declaration_end','revision','sha256','kind','source_signature','type_hash','value_hash','closure_hash','catalogue_status','records'])
+  for n in names[i:i+15]:
+   mod,kind,internal,lp,th,vh,td,vd=g.nodes[n]
+   p,b,e,sig=locate(n,mod)
+   assert subprocess.check_output(['git','show',rev+':'+p])==Path(p).read_bytes()
+   a=c.execute('select kernel_status from anchors where anchor_id=?',(n,)).fetchone()
+   rec=c.execute('select record_id from record_anchor_links where anchor_id=?',(n,)).fetchall()
+   wr.writerow([n,mod,p,b,e,rev,hashlib.sha256(Path(p).read_bytes()).hexdigest(),kind,sig,th,vh,g.digest(n),a[0] if a else 'kernel export; not a canonical anchor',','.join(r[0] for r in rec)])
+modules=sorted({g.nodes[n][0] for n in names})
+(w/'roots.txt').write_text('\n'.join(modules)+'\n')
+(w/'Probe.lean').write_text(''.join(f'import {m}\n' for m in modules)+'\nset_option pp.fullNames true\n'+''.join(f'#check {n}\n#print axioms {n}\n' for n in names))
+pairs=[
+('r173Holonomy_orientation','r173MarkingPath_orientation'),
+('r174FrameTransfer_rotation_conjugate','r174FrameTransfer_rotation_intertwines'),
+('r174Holonomy_positiveFrame_rotation','r173Holonomy_pair'),
+('r181MarkedRectangle_endpointObstruction','r172MarkedRectangle_oriented_nonflat'),
+('p3ed_moving_chart_identity','p3ed_transport_embed'),
+('r188Complex_intertwine','r188TipComplex_no_intertwiner'),
+('limit_loop','contact_loop'),
+('acts_sharp','acts_lower'),
+('uniform_cauchy','dense'),
+('all_loops','transfer'),
+('p3bl_line_loop_energy','p3bl_bargmann_norm')]
+# Include only endpoints in selected list.
+pairs=[(a,b) for a,b in pairs if any(n.endswith('.'+a) for n in names) and any(n.endswith('.'+b) for n in names)]
+
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  a,b=fqn(a),fqn(b);p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])
+with (out/'direct-reuse.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['upstream','downstream','edge','downstream_module']);nn=set(names)
+ counts=defaultdict(int)
+ for x,v in g.nodes.items():
+  if v[2]=='true':continue
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in sorted(nn.intersection(ds)):
+    counts[y]+=1
+    if counts[y]<=4:wr.writerow([y,x,k,v[0]])
+ with (out/'direct-reuse-counts.tsv').open('w') as d:
+  d.write('FQN\tdirect_edges\tlisted_sample\n')
+  for n in names:d.write(f'{n}\t{counts[n]}\t{min(counts[n],4)}\n')
+print('native endpoint count',len(names),'modules',len(modules),'kernel graph nodes',len(g.nodes))

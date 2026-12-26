@@ -1,0 +1,98 @@
+CNNA.LoopScreenBridge.decode_encode (D : CNNA.NullScreen.Lorentz) (z : CNNA.LoopCharacters.Plane) :
+  CNNA.LoopScreenBridge.decode D (CNNA.LoopScreenBridge.encode D z) = z
+'CNNA.LoopScreenBridge.decode_encode' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.encode (D : CNNA.NullScreen.Lorentz) (z : CNNA.LoopCharacters.Plane) :
+  CNNA.LoopScreenBridge.Sheets D
+'CNNA.LoopScreenBridge.encode' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.encode_decode (D : CNNA.NullScreen.Lorentz) (x : CNNA.LoopScreenBridge.Sheets D) :
+  CNNA.LoopScreenBridge.encode D (CNNA.LoopScreenBridge.decode D x) = x
+'CNNA.LoopScreenBridge.encode_decode' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.every_direction (k : LocalStar.Rootless.R175Coordinates) (hk : CNNA.NullScreen.metric k k = 𝟘)
+  (ht : 𝟘 < k.y1) :
+  ∃ D,
+    D.run CNNA.NullScreen.ray = k ∧
+      (∀ (x : CNNA.LoopScreenBridge.Sheets D), CNNA.LoopScreenBridge.modes D (CNNA.LoopScreenBridge.circular D x) = x) ∧
+        ∀ (w : CNNA.LoopCharacters.Plane), CNNA.LoopScreenBridge.circular D (CNNA.LoopScreenBridge.modes D w) = w
+'CNNA.LoopScreenBridge.every_direction' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.frame_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (A B : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hf : LocalStar.Rootless.r170OrthonormalFrame p A B)
+  (D : CNNA.NullScreen.Lorentz) (z w : CNNA.LoopCharacters.Plane) :
+  have x := CNNA.LoopCharacters.act p A B z;
+  have y := CNNA.LoopCharacters.act p A B w;
+  have a := CNNA.LoopScreenBridge.compare p A B D x;
+  have b := CNNA.LoopScreenBridge.compare p A B D y;
+  CNNA.NullScreen.pair (D.run CNNA.NullScreen.ray) a.fst b.fst =
+      LocalStar.Rootless.omegaHaarCompletion_pair p x.fst y.fst ∧
+    CNNA.NullScreen.pair (D.run CNNA.NullScreen.ray) a.snd b.snd =
+      LocalStar.Rootless.omegaHaarCompletion_pair p x.snd y.snd
+'CNNA.LoopScreenBridge.frame_pair' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.implements_match (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (A B : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hf : LocalStar.Rootless.r170OrthonormalFrame p A B)
+  (H : LocalStar.Rootless.R165Endo p) (q : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (e : CNNA.LoopCharacters.Implements p A B H q) :
+  CNNA.LoopScreenBridge.Matches p A B H q hq
+'CNNA.LoopScreenBridge.implements_match' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.marked_inverse (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (A B : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hf : LocalStar.Rootless.r170OrthonormalFrame p A B)
+  (D : CNNA.NullScreen.Lorentz) (x : CNNA.LoopScreenBridge.Sheets D) :
+  CNNA.LoopScreenBridge.compare p A B D (CNNA.LoopCharacters.act p A B (CNNA.LoopScreenBridge.decode D x)) = x
+'CNNA.LoopScreenBridge.marked_inverse' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.marked_screen (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c) :
+  ∃ A B,
+    LocalStar.Rootless.r170OrthonormalFrame p A B ∧
+      (∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r171FrameMember p A B x ↔ LocalStar.Rootless.r173MarkingMember p v c M x) ∧
+        ∀ (H : LocalStar.Rootless.R165Endo p),
+          LocalStar.Rootless.r173Holonomy p v c M H →
+            ∃ q hq, CNNA.LoopCharacters.Implements p A B H q ∧ CNNA.LoopScreenBridge.Matches p A B H q hq
+'CNNA.LoopScreenBridge.marked_screen' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.marked_separation (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c) :
+  ∃ A B H G q r hq hr,
+    LocalStar.Rootless.r170OrthonormalFrame p A B ∧
+      (∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r171FrameMember p A B x ↔ LocalStar.Rootless.r173MarkingMember p v c M x) ∧
+        LocalStar.Rootless.r173Holonomy p v c M H ∧
+          LocalStar.Rootless.r173Holonomy p v c M G ∧
+            CNNA.LoopScreenBridge.Matches p A B H q hq ∧
+              CNNA.LoopScreenBridge.Matches p A B G r hr ∧
+                (q, r) ≠ (LocalStar.Rootless.r173RotationInv q, LocalStar.Rootless.r173RotationInv r)
+'CNNA.LoopScreenBridge.marked_separation' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.modes (D : CNNA.NullScreen.Lorentz) (w : CNNA.LoopCharacters.Plane) :
+  CNNA.LoopScreenBridge.Sheets D
+'CNNA.LoopScreenBridge.modes' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.modes_circular (D : CNNA.NullScreen.Lorentz) (x : CNNA.LoopScreenBridge.Sheets D) :
+  CNNA.LoopScreenBridge.modes D (CNNA.LoopScreenBridge.circular D x) = x
+'CNNA.LoopScreenBridge.modes_circular' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.oriented_channels (L D E : CNNA.NullScreen.Lorentz)
+  (h : L.run (D.run CNNA.NullScreen.ray) = E.run CNNA.NullScreen.ray)
+  (hd : CNNA.NullScreen.screenDet (CNNA.NullScreen.frameChange L D E) = 𝟙) (x : CNNA.LoopScreenBridge.Sheets D) :
+  CNNA.LoopScreenBridge.circular E (CNNA.LoopScreenBridge.transfer L D E h x) =
+    CNNA.LoopCharacters.diagonal (CNNA.NullScreen.column (CNNA.NullScreen.frameChange L D E))
+      (CNNA.LoopScreenBridge.circular D x)
+'CNNA.LoopScreenBridge.oriented_channels' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.oriented_cocycle (L R D E F : CNNA.NullScreen.Lorentz)
+  (hl : L.run (E.run CNNA.NullScreen.ray) = F.run CNNA.NullScreen.ray)
+  (hr : R.run (D.run CNNA.NullScreen.ray) = E.run CNNA.NullScreen.ray)
+  (dl : CNNA.NullScreen.screenDet (CNNA.NullScreen.frameChange L E F) = 𝟙)
+  (dr : CNNA.NullScreen.screenDet (CNNA.NullScreen.frameChange R D E) = 𝟙) (x : CNNA.LoopScreenBridge.Sheets D) :
+  CNNA.LoopScreenBridge.circular F
+      (CNNA.LoopScreenBridge.transfer L E F hl (CNNA.LoopScreenBridge.transfer R D E hr x)) =
+    CNNA.LoopCharacters.diagonal (CNNA.NullScreen.column (CNNA.NullScreen.frameChange (L.comp R) D F))
+      (CNNA.LoopScreenBridge.circular D x)
+'CNNA.LoopScreenBridge.oriented_cocycle' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.oriented_transfer (L D E : CNNA.NullScreen.Lorentz)
+  (h : L.run (D.run CNNA.NullScreen.ray) = E.run CNNA.NullScreen.ray)
+  (hd : CNNA.NullScreen.screenDet (CNNA.NullScreen.frameChange L D E) = 𝟙) (z : CNNA.LoopCharacters.Plane) :
+  CNNA.LoopScreenBridge.transfer L D E h (CNNA.LoopScreenBridge.encode D z) =
+    CNNA.LoopScreenBridge.encode E
+      (CNNA.LoopCharacters.rotate (CNNA.NullScreen.column (CNNA.NullScreen.frameChange L D E)) z)
+'CNNA.LoopScreenBridge.oriented_transfer' depends on axioms: [propext, Quot.sound]
+CNNA.LoopScreenBridge.plane_inverse (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (A B : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hf : LocalStar.Rootless.r170OrthonormalFrame p A B)
+  (D : CNNA.NullScreen.Lorentz)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p × LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hr : LocalStar.Rootless.r171FrameMember p A B x.fst) (hi : LocalStar.Rootless.r171FrameMember p A B x.snd) :
+  CNNA.LoopCharacters.act p A B (CNNA.LoopScreenBridge.decode D (CNNA.LoopScreenBridge.compare p A B D x)) = x
+'CNNA.LoopScreenBridge.plane_inverse' depends on axioms: [propext, Quot.sound]
