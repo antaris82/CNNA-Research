@@ -1525,6 +1525,27 @@ import Phase3_0262.CR03c95fa5NativeRegister
 import Phase3_0262.CR03c95fa5PreparedAnalyzer
 import Phase3_0262.CR03c95fa5PreparationChain
 import Phase3_0221.CL188WordPartition
+import Phase3_0263.FixedEdgeReturn
+import Phase3_0263.NativePhaseMetric
+import Phase3_0263.FixedEdgeMatrix
+import Phase3_0263.NativePhaseLinear
+import Phase3_0263.FixedEdgeEntryLimit
+import Phase3_0263.NativePhaseCayley
+import Phase3_0263.FixedEdgePhase
+import Phase3_0263.NativePhaseCompare
+import Phase3_0263.FixedEdgePhaseLimit
+import Phase3_0263.NativePhaseLimit
+import Phase3_0263.FixedCarrierWeakExtension
+import Phase3_0263.FixedEdgeOffRow
+import Phase3_0263.NativePhaseTransfer
+import Phase3_0263.FixedCarrierOperatorWeak
+import Phase3_0263.FixedCarrierClock
+import Phase3_0263.FixedCarrierClockLimit
+import Phase3_0263.FixedCarrierChordScale
+import Phase3_0263.FixedPhaseRotor
+import Phase3_0263.NativeChord
+import Phase3_0263.FixedChordLimit
+import Phase3_0263.FixedChordWeak
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4458,7 +4479,28 @@ def exportProjectModules : Array Name := #[
   `Phase3_0262.CR03c95fa5NativeRegister,
   `Phase3_0262.CR03c95fa5PreparedAnalyzer,
   `Phase3_0262.CR03c95fa5PreparationChain,
-  `Phase3_0221.CL188WordPartition
+  `Phase3_0221.CL188WordPartition,
+  `Phase3_0263.FixedEdgeReturn,
+  `Phase3_0263.NativePhaseMetric,
+  `Phase3_0263.FixedEdgeMatrix,
+  `Phase3_0263.NativePhaseLinear,
+  `Phase3_0263.FixedEdgeEntryLimit,
+  `Phase3_0263.NativePhaseCayley,
+  `Phase3_0263.FixedEdgePhase,
+  `Phase3_0263.NativePhaseCompare,
+  `Phase3_0263.FixedEdgePhaseLimit,
+  `Phase3_0263.NativePhaseLimit,
+  `Phase3_0263.FixedCarrierWeakExtension,
+  `Phase3_0263.FixedEdgeOffRow,
+  `Phase3_0263.NativePhaseTransfer,
+  `Phase3_0263.FixedCarrierOperatorWeak,
+  `Phase3_0263.FixedCarrierClock,
+  `Phase3_0263.FixedCarrierClockLimit,
+  `Phase3_0263.FixedCarrierChordScale,
+  `Phase3_0263.FixedPhaseRotor,
+  `Phase3_0263.NativeChord,
+  `Phase3_0263.FixedChordLimit,
+  `Phase3_0263.FixedChordWeak
 ]
 
 def exportKindOf : ConstantInfo → String
