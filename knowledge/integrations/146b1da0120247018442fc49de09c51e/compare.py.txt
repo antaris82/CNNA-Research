@@ -1,0 +1,57 @@
+# Claude: own comparison of the four scoped exports + dry run of the repository checker over the chained batches.
+import subprocess,gzip,json,hashlib,re,sys,shutil,tempfile,csv
+from pathlib import Path
+sys.dont_write_bytecode=True
+W=Path('/home/claude/host178'); C=Path('/home/claude/coord-20261226T1617')  # disposable clone, HEAD = batch 4 commit
+base='bd5ad685058480d34504ec05d016200093a56145'
+S=['4e429ee9f14ddb015116e933fddf3e785041a1c6','ae48f9a105b4b329eb9cdb6f362a14122f802227','46ff0c66c212d55cebba73b8a905f80ad51e5d0f','f3561cea5d39c96b0eaade3a90b4a29c61cf1cd0']
+sha=lambda b:hashlib.sha256(b).hexdigest()
+blob=lambda c,p:subprocess.check_output(['git','-C',str(C),'show',f'{c}:{p}'])
+def rows(t):
+    r=[l.split('\t') for l in t.splitlines() if l.startswith('C\t')]; d={x[1]:x for x in r}; assert len(d)==len(r) and all(len(x)==12 for x in r); return d
+old=rows(gzip.decompress(blob(base,'knowledge/host0206/environment.tsv.gz')).decode())
+for p in subprocess.check_output(['git','-C',str(C),'ls-tree','-r','--name-only',base,'knowledge/integrations/'],text=True).split():
+    if p.endswith('/environment_added.tsv'):
+        n=rows(blob(base,p).decode()); assert not(n.keys()&old.keys()); old.update(n)
+canon=len(old); deps_old=set().union(*[set(r[10].split()+r[11].split()) for r in old.values()])
+src=json.load(open(W/'pkg/cl-followup-handoff-bd5ad685/SOURCE_COMMITS.json'))['batches']
+allok=True; outs=[]
+for i,c in enumerate(S,1):
+    O=W/f'host-evidence-batch-{i}-{c[:8]}'; raw=(O/'environment.tsv').read_text(); E=rows(raw); mods={l.split('\t')[1] for l in raw.splitlines() if l.startswith('M\t')}
+    prep=json.load(open(O/'scoped/PREPARATION.json')); sel=prep['selected_modules']; new=set(src[i-1]['order']); retm=set(sel)-new
+    fresh={n:r for n,r in E.items() if r[3] in new}; ret={n:r for n,r in E.items() if r[3] in retm}; exp={n:r for n,r in old.items() if r[3] in retm}
+    ac=[l.split('\t') for l in (O/'all_constants.log').read_text().splitlines() if l[:3] in('ok\t','BAD')]
+    ex={l.split()[0]:int(l.split()[1]) for l in open(O/'exits.txt')}
+    pub={x[2] for x in ac if x[3:5]==['theorem','public'] and not x[2].startswith('_private')}
+    probe=(O/'endpoint_probe.log').read_text(); np=len(re.findall(r"^'.*' (?:depends on axioms|does not depend)",probe,re.M))
+    kern=(O/'kernel.log').read_text()
+    res=dict(batch=i,source_commit=c,new_modules=len(new),retained_modules=len(retm),fresh=len(fresh),retained=len(ret),scoped_total=len(E),
+      modules_exact=mods==set(sel) and new<=mods and {r[3] for r in fresh.values()}==new, retained_equal=ret==exp and bool(exp),collisions=sorted(fresh.keys()&old.keys()),
+      old_to_new=sum(bool(set(r[10].split()+r[11].split())&fresh.keys()) for r in old.values()),audit_total=len(ac),audit_only=sorted({x[2] for x in ac}-set(fresh)),export_only=sorted(set(fresh)-{x[2] for x in ac}),
+      bad_axioms=sum(x[0]!='ok' for x in ac),public_theorems=len(pub),probe_lines=np,theorem_constants=sum(x[3]=='theorem' for x in ac),exits_all_zero=all(v==0 for v in ex.values()),
+      warnings=len(re.findall('warning',(O/'targeted_build.log').read_text(),re.I)),clean=prep['worktree_clean'] and prep['source_commit']==c,environment_sha256=sha(raw.encode()))
+    ok=all([res['modules_exact'],res['retained_equal'],not res['collisions'],res['old_to_new']==0,not res['export_only'],res['bad_axioms']==0,res['exits_all_zero'],res['warnings']==0,res['clean'],np==len(pub)]); res['pass']=ok; allok&=ok
+    print(json.dumps({k:(v[:4] if isinstance(v,list) else v) for k,v in res.items()}),'audit_only',len(res['audit_only']))
+    (O/'environment_added.tsv').write_text(raw.splitlines()[0]+'\n'+''.join('\t'.join(fresh[n])+'\n' for n in sorted(fresh)))
+    json.dump(res,open(O/'comparison.json','w'),indent=2)
+    com=(O/'commands.txt').read_text().splitlines()
+    run=dict(schema=1,source_commit=c,source_tree=blob_tree if (blob_tree:=subprocess.check_output(['git','-C',str(C),'rev-parse',c+'^{tree}'],text=True).strip()) else None,build_exit=ex['targeted_build.log'],endpoint_exit=ex['endpoint_probe.log'],export_exit=ex['environment.tsv'],leanchecker_exit=ex['kernel.log'],all_constants_exit=ex['all_constants.log'],decl_meta_exit=ex['decl_meta.log'],commands=com,
+      toolchain='Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)',executed_by='claude (host run as a technical service; not integrator, no migration, delta or receipt authored)',
+      arguments='Absolute paths are those of the executing host. Own runner run_batch.sh.',observed_scope=f'{len(sel)} selected modules, all canonical imports retained; {len(fresh)} new and {len(ret)} retained constants; no default/full build, lake check or full export.')
+    json.dump(run,open(O/'RUN.json','w'),indent=2)
+    for n in('PREPARATION.json','EnvironmentScoped.lean'): shutil.copy(O/'scoped'/n,O/n)
+    old.update(fresh); outs.append((O,fresh))
+print('canonical rows before',canon,'after',len(old),'ALL',allok)
+if not allok: sys.exit('comparison failed')
+# checker dry run
+sys.path.insert(0,str(C/'knowledge')); import config_migrations as cm
+bj=json.loads((C/'knowledge/BASELINE.json').read_text()); h=cm.active_hashes(C,bj); print('canonical chain through',sorted((C/'knowledge/config_migrations').glob('*.json'))[-1].name,'valid')
+orig=cm.prior_rows; extra={}
+def prior(root,commit,tree):
+    o=orig(root,commit,tree); cm.add_rows(o,{n:tuple(r) for n,r in extra.items()}); return o
+cm.prior_rows=prior; a=base
+for (O,fresh),c,i in zip(outs,S,range(1,5)):
+    d=C/'knowledge/integrations'/f'{i:032x}'; d.mkdir(exist_ok=True); shutil.copy(O/'environment_added.tsv',d/'environment_added.tsv')
+    _,add=cm.check_shape(*[cm.blob(C,x,f).decode() for f in(cm.LAKE,cm.EXPORTER) for x in(a,c)])
+    ev=dict(schema=1,before_commit=a,host_commit=c,modules=add,old_hashes={p:h[p] for p in(cm.LAKE,cm.EXPORTER)},new_hashes={p:cm.sha(cm.blob(C,c,p)) for p in(cm.LAKE,cm.EXPORTER)},baseline_sha256=cm.digest(C/'knowledge/BASELINE.json'),evidence={n:cm.digest(O/n) for n in cm.FILES})
+    x=cm.check_tree(C,ev,h,bj); r=cm.validate_evidence(C,O,ev,*x); print('checker batch',i,'accepted: retained',r['retained_rows'],'new',r['new_rows']); h.update(ev['new_hashes']); extra.update(fresh); a=c
