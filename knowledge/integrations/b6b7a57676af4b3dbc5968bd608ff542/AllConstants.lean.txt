@@ -1,0 +1,53 @@
+import Lean
+import Phase3_0264.ClockCharge
+import Phase3_0264.FullReturn
+import Phase3_0264.PortDischarge
+import Phase3_0264.SignedBranches
+import Phase3_0264.SixArm
+import Phase3_0264.TailLedger
+import Phase3_0264.ClockGeometry
+import Phase3_0264.IsometricLimit
+import Phase3_0264.PortAfterglow
+import Phase3_0264.ReturnLimit
+import Phase3_0264.TailCoherence
+import Phase3_0264.TreeCellCoordinates
+import Phase3_0264.ClockInlet
+import Phase3_0264.OmegaCellTreeN
+import Phase3_0264.OutletLimit
+import Phase3_0264.PairedRelease
+import Phase3_0264.PhaseReturnRead
+import Phase3_0264.ContactTreeN
+import Phase3_0264.LoadedContact
+import Phase3_0264.TagTransport
+import Phase3_0264.DelayedPulse
+import Phase3_0264.TagDependence
+import Phase3_0264.ContactBoundary
+import Phase3_0264.TagSeparation
+import Phase3_0264.RadiativeContact
+import Phase3_0264.TagWindows
+import Phase3_0264.ContactSelection
+import Phase3_0264.LiveDischarge
+import Phase3_0264.LiveLedger
+import Phase3_0264.PulseCost
+import Phase3_0264.TagFiniteAgreement
+import Phase3_0264.BankLeakage
+import Phase3_0264.PreparedMarkers
+import Phase3_0264.RelativeInput
+import Phase3_0264.ReleaseGain
+import Phase3_0264.ArrivalTiming
+import Phase3_0264.LiveStability
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  let new : Array Name := #[`Phase3_0264.ClockCharge,`Phase3_0264.FullReturn,`Phase3_0264.PortDischarge,`Phase3_0264.SignedBranches,`Phase3_0264.SixArm,`Phase3_0264.TailLedger,`Phase3_0264.ClockGeometry,`Phase3_0264.IsometricLimit,`Phase3_0264.PortAfterglow,`Phase3_0264.ReturnLimit,`Phase3_0264.TailCoherence,`Phase3_0264.TreeCellCoordinates,`Phase3_0264.ClockInlet,`Phase3_0264.OmegaCellTreeN,`Phase3_0264.OutletLimit,`Phase3_0264.PairedRelease,`Phase3_0264.PhaseReturnRead,`Phase3_0264.ContactTreeN,`Phase3_0264.LoadedContact,`Phase3_0264.TagTransport,`Phase3_0264.DelayedPulse,`Phase3_0264.TagDependence,`Phase3_0264.ContactBoundary,`Phase3_0264.TagSeparation,`Phase3_0264.RadiativeContact,`Phase3_0264.TagWindows,`Phase3_0264.ContactSelection,`Phase3_0264.LiveDischarge,`Phase3_0264.LiveLedger,`Phase3_0264.PulseCost,`Phase3_0264.TagFiniteAgreement,`Phase3_0264.BankLeakage,`Phase3_0264.PreparedMarkers,`Phase3_0264.RelativeInput,`Phase3_0264.ReleaseGain,`Phase3_0264.ArrivalTiming,`Phase3_0264.LiveStability]
+  for (n, ci) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let md := env.header.moduleNames[idx.toNat]!
+      if new.contains md then
+        let ax ← Lean.collectAxioms n
+        let k := if ci matches .thmInfo _ then "theorem" else "other"
+        let i := if n.isInternalDetail then "internal" else "public"
+        let ok := if ax.all (fun a => a == `propext || a == `Quot.sound) then "ok" else "BAD"
+        out := out.push s!"{ok}\t{md}\t{n}\t{k}\t{i}\t{ax.toList}"
+  for l in out.qsort (· < ·) do IO.println l
