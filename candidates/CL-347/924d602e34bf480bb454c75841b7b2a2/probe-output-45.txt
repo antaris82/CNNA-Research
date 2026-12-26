@@ -1,0 +1,77 @@
+LocalStar.Rootless.JoinedSchur.energy (L R : LocalStar.Rootless.JoinedSchur.Side) (x y : QStar) : QStar
+'LocalStar.Rootless.JoinedSchur.energy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.excess (L R : LocalStar.Rootless.JoinedSchur.Side) (a b : QStar)
+  (h : LocalStar.Rootless.JoinedSchur.balance L R a b) (x y : QStar) :
+  LocalStar.Rootless.JoinedSchur.energy L R x y =
+    LocalStar.Rootless.JoinedSchur.energy L R a b +
+      (LocalStar.Rootless.JoinedSchur.size L * LocalStar.Rootless.JoinedSchur.sq (x + -a) +
+          LocalStar.Rootless.JoinedSchur.size R * LocalStar.Rootless.JoinedSchur.sq (y + -b) +
+        LocalStar.Rootless.JoinedSchur.sq (x + -a + -(y + -b)))
+'LocalStar.Rootless.JoinedSchur.excess' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.fixed (L R : LocalStar.Rootless.JoinedSchur.Side) :
+  LocalStar.Rootless.JoinedSchur.update L (LocalStar.Rootless.JoinedSchur.right L R) =
+      LocalStar.Rootless.JoinedSchur.left L R ∧
+    LocalStar.Rootless.JoinedSchur.update R (LocalStar.Rootless.JoinedSchur.left L R) =
+      LocalStar.Rootless.JoinedSchur.right L R
+'LocalStar.Rootless.JoinedSchur.fixed' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.flux (L : LocalStar.Rootless.JoinedSchur.Side) (x : QStar) :
+  LocalStar.Rootless.JoinedSchur.sideFlux L x =
+    LocalStar.Rootless.JoinedSchur.size L * (x + -LocalStar.Rootless.JoinedSchur.mean L)
+'LocalStar.Rootless.JoinedSchur.flux' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.gain (L R : LocalStar.Rootless.JoinedSchur.Side) : QStar
+'LocalStar.Rootless.JoinedSchur.gain' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.gain_bounds (L R : LocalStar.Rootless.JoinedSchur.Side) :
+  𝟘 < LocalStar.Rootless.JoinedSchur.gain L R ∧ LocalStar.Rootless.JoinedSchur.gain L R < 𝟙
+'LocalStar.Rootless.JoinedSchur.gain_bounds' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.independent_iff (L R : LocalStar.Rootless.JoinedSchur.Side) :
+  LocalStar.Rootless.JoinedSchur.balance L R (LocalStar.Rootless.JoinedSchur.mean L)
+      (LocalStar.Rootless.JoinedSchur.mean R) ↔
+    LocalStar.Rootless.JoinedSchur.mean L = LocalStar.Rootless.JoinedSchur.mean R
+'LocalStar.Rootless.JoinedSchur.independent_iff' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.independent_minimal_iff (L R : LocalStar.Rootless.JoinedSchur.Side) :
+  LocalStar.Rootless.JoinedSchur.energy L R (LocalStar.Rootless.JoinedSchur.mean L)
+        (LocalStar.Rootless.JoinedSchur.mean R) ≤
+      LocalStar.Rootless.JoinedSchur.energy L R (LocalStar.Rootless.JoinedSchur.left L R)
+        (LocalStar.Rootless.JoinedSchur.right L R) ↔
+    LocalStar.Rootless.JoinedSchur.mean L = LocalStar.Rootless.JoinedSchur.mean R
+'LocalStar.Rootless.JoinedSchur.independent_minimal_iff' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.left (L R : LocalStar.Rootless.JoinedSchur.Side) : QStar
+'LocalStar.Rootless.JoinedSchur.left' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.link (L R : LocalStar.Rootless.JoinedSchur.Side) :
+  LocalStar.Rootless.JoinedSchur.left L R + -LocalStar.Rootless.JoinedSchur.right L R =
+    LocalStar.Rootless.JoinedSchur.current L R
+'LocalStar.Rootless.JoinedSchur.link' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.mean (L : LocalStar.Rootless.JoinedSchur.Side) : QStar
+'LocalStar.Rootless.JoinedSchur.mean' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.minimal (L R : LocalStar.Rootless.JoinedSchur.Side) (a b : QStar)
+  (h : LocalStar.Rootless.JoinedSchur.balance L R a b) (x y : QStar) :
+  LocalStar.Rootless.JoinedSchur.energy L R a b ≤ LocalStar.Rootless.JoinedSchur.energy L R x y
+'LocalStar.Rootless.JoinedSchur.minimal' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.no_unit_return (L R : LocalStar.Rootless.JoinedSchur.Side) (x : QStar)
+  (hx : LocalStar.Rootless.JoinedSchur.update L (LocalStar.Rootless.JoinedSchur.update R x) = x) :
+  x = LocalStar.Rootless.JoinedSchur.left L R
+'LocalStar.Rootless.JoinedSchur.no_unit_return' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.primitive (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) (cs ds : List TreeN)
+  (hc : ∃ i, ListOps.InL i cs) (hd : ∃ j, ListOps.InL j ds) (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaMarkedStarEnergy v (c :: cs) U +
+      LocalStar.Rootless.omegaMarkedStarEnergy (LocalStar.Rootless.omegaStep TreeN.zero v c) ds U =
+    LocalStar.Rootless.JoinedSchur.energy (LocalStar.Rootless.JoinedSchur.trace v cs hc U)
+      (LocalStar.Rootless.JoinedSchur.trace (LocalStar.Rootless.omegaStep TreeN.zero v c) ds hd U) (U v)
+      (U (LocalStar.Rootless.omegaStep TreeN.zero v c))
+'LocalStar.Rootless.JoinedSchur.primitive' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchur.primitive_excess (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (cs ds : List TreeN) (hc : ∃ i, ListOps.InL i cs) (hd : ∃ j, ListOps.InL j ds)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  have q := LocalStar.Rootless.omegaStep TreeN.zero p c;
+  have A := LocalStar.Rootless.JoinedSchur.trace p cs hc U;
+  have B := LocalStar.Rootless.JoinedSchur.trace q ds hd U;
+  have dx := U p + -LocalStar.Rootless.JoinedSchur.left A B;
+  have dy := U q + -LocalStar.Rootless.JoinedSchur.right A B;
+  LocalStar.Rootless.omegaMarkedStarEnergy p (c :: cs) U + LocalStar.Rootless.omegaMarkedStarEnergy q ds U =
+    LocalStar.Rootless.JoinedSchur.variance A + LocalStar.Rootless.JoinedSchur.variance B +
+        LocalStar.Rootless.JoinedSchur.current A B *
+          (LocalStar.Rootless.JoinedSchur.mean A + -LocalStar.Rootless.JoinedSchur.mean B) +
+      (LocalStar.Rootless.JoinedSchur.size A * LocalStar.Rootless.JoinedSchur.sq dx +
+          LocalStar.Rootless.JoinedSchur.size B * LocalStar.Rootless.JoinedSchur.sq dy +
+        LocalStar.Rootless.JoinedSchur.sq (dx + -dy))
+'LocalStar.Rootless.JoinedSchur.primitive_excess' depends on axioms: [Quot.sound]

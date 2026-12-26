@@ -1,0 +1,45 @@
+LocalStar.FTree.ind_or {A B : Bool} (h : ¬(A = Bool.true ∧ B = Bool.true)) :
+  LocalStar.ind (A || B) = LocalStar.ind A + LocalStar.ind B
+'LocalStar.FTree.ind_or' depends on axioms: [Quot.sound]
+LocalStar.FTree.nodup_walk_exists {b : TreeN} (T : LocalStar.FTree b) {p q : Word (Child b)}
+  (hp : ListOps.InL p T.verts) (hq : ListOps.InL q T.verts) :
+  ∃ es, p.Walk q es ∧ ListOps.NodupL es ∧ ∀ (e : Word.Edge (Child b)), ListOps.InL e es → ListOps.InL e T.edges
+'LocalStar.FTree.nodup_walk_exists' does not depend on any axioms
+LocalStar.FTree.nodup_walk_sep {b : TreeN} {p q : Word (Child b)} {es : List (Word.Edge (Child b))} (h : p.Walk q es)
+  (hnd : ListOps.NodupL es) {e : Word.Edge (Child b)} (he : ListOps.InL e es) : LocalStar.FTree.sepB p q e = Bool.true
+'LocalStar.FTree.nodup_walk_sep' does not depend on any axioms
+LocalStar.FTree.phi {b : TreeN} (T : LocalStar.FTree b) (p x : Word (Child b)) : QStar
+'LocalStar.FTree.phi' depends on axioms: [Quot.sound]
+LocalStar.FTree.sep {b : TreeN} (x : Word (Child b)) (e : Word.Edge (Child b)) : QStar
+'LocalStar.FTree.sep' depends on axioms: [Quot.sound]
+LocalStar.FTree.sepB {b : TreeN} (p q : Word (Child b)) (e : Word.Edge (Child b)) : Bool
+'LocalStar.FTree.sepB' does not depend on any axioms
+LocalStar.FTree.sepB_of_xor {b : TreeN} {p q : Word (Child b)} {e : Word.Edge (Child b)}
+  (h : e.child.IsDesc p ↔ ¬e.child.IsDesc q) : LocalStar.FTree.sepB p q e = Bool.true
+'LocalStar.FTree.sepB_of_xor' does not depend on any axioms
+LocalStar.FTree.sep_anchor {b : TreeN} (T : LocalStar.FTree b) {e : Word.Edge (Child b)} (he : ListOps.InL e T.edges) :
+  LocalStar.FTree.sep T.anchor e = 𝟘
+'LocalStar.FTree.sep_anchor' depends on axioms: [Quot.sound]
+LocalStar.FTree.sep_cons {b : TreeN} (s : Child b) (p : Word (Child b)) (e : Word.Edge (Child b)) :
+  LocalStar.FTree.sep (s :: p) e = LocalStar.ind (Decidable.decide (s :: p = e.child)) + LocalStar.FTree.sep p e
+'LocalStar.FTree.sep_cons' depends on axioms: [Quot.sound]
+LocalStar.FTree.seriesR {b : TreeN} (T : LocalStar.FTree b) (p q : Word (Child b)) : QStar
+'LocalStar.FTree.seriesR' depends on axioms: [Quot.sound]
+LocalStar.FTree.seriesR_eq_count {b : TreeN} (T : LocalStar.FTree b) (p q : Word (Child b)) :
+  T.seriesR p q = LocalStar.sumL T.edges fun e => LocalStar.ind (LocalStar.FTree.sepB p q e)
+'LocalStar.FTree.seriesR_eq_count' depends on axioms: [Quot.sound]
+LocalStar.FTree.sq_diff (a c : QStar) : a * a + -(c * a) + -(a * c + -(c * c)) = (a + -c) * (a + -c)
+'LocalStar.FTree.sq_diff' depends on axioms: [Quot.sound]
+LocalStar.FTree.walk_crosses_sep {b : TreeN} {p q : Word (Child b)} {es : List (Word.Edge (Child b))} (h : p.Walk q es)
+  {e : Word.Edge (Child b)} (hs : LocalStar.FTree.sepB p q e = Bool.true) : ListOps.InL e es
+'LocalStar.FTree.walk_crosses_sep' does not depend on any axioms
+LocalStar.FTree.walk_nodup_sub {b : TreeN} {u w : Word (Child b)} {es : List (Word.Edge (Child b))} (h : u.Walk w es) :
+  ∃ fs, u.Walk w fs ∧ ListOps.NodupL fs ∧ ∀ (e : Word.Edge (Child b)), ListOps.InL e fs → ListOps.InL e es
+'LocalStar.FTree.walk_nodup_sub' does not depend on any axioms
+LocalStar.FTree.walk_split {b : TreeN} {u w : Word (Child b)} {es : List (Word.Edge (Child b))} (h : u.Walk w es)
+  (e : Word.Edge (Child b)) (he : ListOps.InL e es) :
+  ∃ es1 es2 y y',
+    u.Walk y es1 ∧
+      ¬ListOps.InL e es1 ∧
+        (y = e.parent ∧ y' = e.child ∨ y = e.child ∧ y' = e.parent) ∧ y'.Walk w es2 ∧ es = ListOps.appL es1 (e :: es2)
+'LocalStar.FTree.walk_split' does not depend on any axioms

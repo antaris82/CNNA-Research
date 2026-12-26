@@ -1,0 +1,69 @@
+LocalStar.Rootless.p3co_spectral_tail_sharp (b N : TreeN) (a : QStar) :
+  (LocalStar.Rootless.omegaHaarEnergyRate b.succ N * LocalStar.sumL [TreeN.zero] fun x => a) =
+    LocalStar.sumL [TreeN.zero] fun k => LocalStar.Rootless.omegaHaarEnergyRate b.succ (N + k) * a
+'LocalStar.Rootless.p3co_spectral_tail_sharp' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cr_haar_block_inverse_entry (b : TreeN) (u : Word (Child b.succ)) (i j : Child b) :
+  LocalStar.Rootless.p3crHaarBlockInverseMatrix b u i j =
+    TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ u.depth) * FinSum.delta i 𝟙 j
+'LocalStar.Rootless.p3cr_haar_block_inverse_entry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cr_haar_block_inverse_trace (b : TreeN) (u : Word (Child b.succ)) :
+  LocalStar.Rootless.p3cqChildTrace (LocalStar.Rootless.p3crHaarBlockInverseMatrix b u) =
+    TField.natCast b * TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ u.depth)
+'LocalStar.Rootless.p3cr_haar_block_inverse_trace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_haar_ball_trace (b N : TreeN) :
+  LocalStar.Rootless.p3csHaarTrace b (LocalStar.Ground.ballL b.succ N) (LocalStar.Rootless.p3csHaarInverseMatrix b) =
+    LocalStar.Rootless.p3coTraceOne b N.succ
+'LocalStar.Rootless.p3cs_haar_ball_trace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_haar_ball_trace_count (b N : TreeN) (hb : TreeN.zero.PathLT b) :
+  LocalStar.Rootless.p3csHaarTrace b (LocalStar.Ground.ballL b.succ N) (LocalStar.Rootless.p3csHaarInverseMatrix b) =
+    TField.natCast N.succ
+'LocalStar.Rootless.p3cs_haar_ball_trace_count' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_haar_full_similarity (b : TreeN) (L : List (Word (Child b.succ))) (hL : ListOps.NodupL L)
+  (A U V : LocalStar.Rootless.p3csHaarMatrix b)
+  (h :
+    ∀ (u : Word (Child b.succ)),
+      ListOps.InL u L →
+        ∀ (v : Word (Child b.succ)),
+          ListOps.InL v L →
+            ∀ (i j : Child b),
+              LocalStar.Rootless.p3csHaarMul b L V U (u, i) (v, j) = LocalStar.Rootless.p3csHaarId b (u, i) (v, j)) :
+  LocalStar.Rootless.p3csHaarTrace b L (LocalStar.Rootless.p3csHaarMul b L (LocalStar.Rootless.p3csHaarMul b L U A) V) =
+    LocalStar.Rootless.p3csHaarTrace b L A
+'LocalStar.Rootless.p3cs_haar_full_similarity' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cs_haar_inverse_actual_action (b : TreeN) (p : LocalStar.Energy.FinPot b.succ)
+  (u : Word (Child b.succ)) (hu : ListOps.InL u (LocalStar.Rootless.omegaHaarCoefficientList b.succ p)) (i : Child b) :
+  (LocalStar.sumL (LocalStar.Rootless.p3csHaarIndexList b (LocalStar.Rootless.omegaHaarCoefficientList b.succ p))
+      fun j => LocalStar.Rootless.p3csHaarInverseMatrix b (u, i) j * p.fn (Child.shift UnitChild.only j.snd :: j.fst)) =
+    (LocalStar.Rootless.p3coInverseSpectralPot p).fn (Child.shift UnitChild.only i :: u)
+'LocalStar.Rootless.p3cs_haar_inverse_actual_action' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_haar_inverse_matrix_entry (b : TreeN) (u v : Word (Child b.succ)) (i j : Child b) :
+  LocalStar.Rootless.p3csHaarInverseMatrix b (u, i) (v, j) =
+    LocalStar.pt u v * (TField.inv (LocalStar.Rootless.omegaHaarEnergyRate b.succ u.depth) * FinSum.delta i 𝟙 j)
+'LocalStar.Rootless.p3cs_haar_inverse_matrix_entry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r181HaarMultiplicity_rate (b n : TreeN) :
+  LocalStar.Rootless.r181HaarMultiplicity b n = LocalStar.Rootless.omegaHaarEnergyRate b.succ n
+'LocalStar.Rootless.r181HaarMultiplicity_rate' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r181ZetaTwoPartial_closed (b N : TreeN) (hb : TreeN.zero.PathLT b) :
+  TField.natCast b * (TField.natCast b * LocalStar.Rootless.r181ZetaTwoPartial b N) =
+    TField.natCast b.succ * (𝟙 + -LocalStar.Rootless.omegaSectorCylinderWeight b.succ N)
+'LocalStar.Rootless.r181ZetaTwoPartial_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23ae_actual_triplet_general (A B : Child LocalStar.four → Bool) (n old : Child LocalStar.four)
+  (hB : ∀ (i : Child LocalStar.four), B i = (A i || LocalStar.single n i)) (hn : A n = Bool.false)
+  (hOld : A old = Bool.true) (hCard : LocalStar.card LocalStar.four B = LocalStar.card LocalStar.four A + 𝟙)
+  (hAB : ∀ (i : Child LocalStar.four), A i = Bool.true → B i = Bool.true)
+  (hBirth : (fun i => B i && !A i) = LocalStar.single n) : LocalStar.PLie.b23aeActualTripletGoal A B n
+'LocalStar.PLie.b23ae_actual_triplet_general' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23ae_actual_triplet_stage12 :
+  LocalStar.PLie.b23aeActualTripletGoal LocalStar.PLie.b15Stage1 LocalStar.PLie.b15Stage2 LocalStar.q2
+'LocalStar.PLie.b23ae_actual_triplet_stage12' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23ae_actual_triplet_stage23 :
+  LocalStar.PLie.b23aeActualTripletGoal LocalStar.PLie.b15Stage2 LocalStar.PLie.b15Stage3 LocalStar.q3
+'LocalStar.PLie.b23ae_actual_triplet_stage23' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23ae_actual_triplet_stage34 :
+  LocalStar.PLie.b23aeActualTripletGoal LocalStar.PLie.b15Stage3 LocalStar.PLie.b15Stage4 LocalStar.q4
+'LocalStar.PLie.b23ae_actual_triplet_stage34' depends on axioms: [propext, Quot.sound]
+LocalStar.PLie.b23ag_Q_outer (B : Child LocalStar.four → Bool) (n : Child LocalStar.four) (hBn : B n = Bool.true) :
+  LocalStar.PLie.b23aaStageQCandidate B =
+    LocalStar.opSmul (TField.inv (LocalStar.card LocalStar.four B + 𝟙) * TField.inv (LocalStar.card LocalStar.four B))
+      (LocalStar.PLie.outer (LocalStar.sigR B) (LocalStar.sigR B))
+'LocalStar.PLie.b23ag_Q_outer' depends on axioms: [propext, Quot.sound]

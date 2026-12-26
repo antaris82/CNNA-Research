@@ -1,0 +1,110 @@
+LocalStar.Rootless.c34_shell_sum_closed (q : TreeN) (hq : 𝟙 < TField.natCast q) (N : TreeN) :
+  LocalStar.Rootless.c34ShellSum q N =
+    TField.natCast N * ((TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) * TField.inv (TField.natCast q + 𝟙)) +
+      TField.natCast q * (TField.natCast q + -𝟙) * TField.inv ((TField.natCast q + 𝟙) * (TField.natCast q + 𝟙)) *
+        (𝟙 + -(LocalStar.Rootless.omegaSectorCylinderWeight q N * LocalStar.Rootless.omegaSectorCylinderWeight q N))
+'LocalStar.Rootless.c34_shell_sum_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_shell_sum_exact (q : TreeN) (hq : 𝟙 < TField.natCast q) (N : TreeN) :
+  (TField.natCast q + 𝟙) * ((TField.natCast q + 𝟙) * (TField.natCast q * LocalStar.Rootless.c34ShellSum q N)) +
+      TField.natCast q * TField.natCast q *
+        ((TField.natCast q + -𝟙) *
+          (LocalStar.Rootless.omegaSectorCylinderWeight q N * LocalStar.Rootless.omegaSectorCylinderWeight q N)) =
+    TField.natCast N *
+        ((TField.natCast q + 𝟙) * ((TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) * TField.natCast q)) +
+      TField.natCast q * TField.natCast q * (TField.natCast q + -𝟙)
+'LocalStar.Rootless.c34_shell_sum_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_weighted_threshold (q : TreeN) (hq : 𝟙 < TField.natCast q) {r : QStar} (hr0 : 𝟘 ≤ r) :
+  (∃ B, ∀ (N : TreeN), LocalStar.Rootless.c34WeightedSum q r N ≤ B) ↔ r < 𝟙
+'LocalStar.Rootless.c34_weighted_threshold' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_full_edge_denominator (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (r : QStar)
+  (hB : ListOps.NodupL B) (hp : ListOps.InL e.fst B) (hc : ListOps.InL (LocalStar.Rootless.gf113Far e) B) :
+  𝟙 +
+      (r + -𝟙) *
+        LocalStar.Rootless.gf113Dot B (LocalStar.Rootless.gf113Chi a e) (LocalStar.Rootless.gf113EdgeLoad a e) =
+    r
+'LocalStar.Rootless.gf113_full_edge_denominator' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_denominator_positive (r z : QStar) (hr : 𝟘 < r) (hz : 𝟘 ≤ z) (hz1 : z ≤ 𝟙) :
+  𝟘 < 𝟙 + (r + -𝟙) * z
+'LocalStar.Rootless.gf113_denominator_positive' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_inverse_solution (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) (B : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (u v f : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hu :
+    ∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL x B →
+        LocalStar.Rootless.gf113Act (LocalStar.Rootless.omegaGreenUnitColumn a) B u x =
+          LocalStar.Rootless.gf113Chi a e x)
+  (hv :
+    ∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL x B → LocalStar.Rootless.gf113Act (LocalStar.Rootless.omegaGreenUnitColumn a) B v x = f x)
+  (hn : 𝟙 + (r + -𝟙) * LocalStar.Rootless.gf113Dot B (LocalStar.Rootless.gf113Chi a e) u ≠ 𝟘) :
+  have k :=
+    TField.inv (𝟙 + (r + -𝟙) * LocalStar.Rootless.gf113Dot B (LocalStar.Rootless.gf113Chi a e) u) *
+      ((r + -𝟙) * LocalStar.Rootless.gf113Dot B (LocalStar.Rootless.gf113Chi a e) v);
+  ∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero),
+    ListOps.InL x B →
+      LocalStar.Rootless.gf113Act (LocalStar.Rootless.gf113WeightedGreen a e r) B (fun y => v y + -(k * u y)) x = f x
+'LocalStar.Rootless.gf113_inverse_solution' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_terminal_denominator (r z : QStar) (hr : 𝟘 < r) (h : 𝟘 ≤ z + -(z * z)) : 𝟘 < 𝟙 + (r + -𝟙) * z
+'LocalStar.Rootless.gf113_terminal_denominator' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_full_terminal_matrix_denominator (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (r : QStar)
+  (ha : ListOps.InL a B) (hB : ListOps.NodupL B) (hp : ListOps.InL e.fst B)
+  (hc : ListOps.InL (LocalStar.Rootless.gf113Far e) B) :
+  𝟙 +
+      (r + -𝟙) *
+        LocalStar.Rootless.gf113Dot B (LocalStar.Rootless.gf113Chi a e)
+          (LocalStar.Rootless.gf113BaselineSolve a B ha (LocalStar.Rootless.gf113Chi a e)) =
+    r
+'LocalStar.Rootless.gf113_full_terminal_matrix_denominator' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_weighted_dtn_left_inverse (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) (hr : 𝟘 < r)
+  (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL a B) (hB : ListOps.NodupL B)
+  (x t : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x B) (ht : ListOps.InL t B) (hxa : a ≠ x) :
+  (LocalStar.sumL B fun v =>
+      LocalStar.Rootless.gf113WeightedDtN a e r B ha x v * LocalStar.Rootless.gf113WeightedGreen a e r v t) =
+    LocalStar.pt t x
+'LocalStar.Rootless.gf113_weighted_dtn_left_inverse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_weighted_dtn_right_inverse (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) (hr : 𝟘 < r)
+  (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL a B) (hB : ListOps.NodupL B)
+  (x t : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x B) (ht : ListOps.InL t B) (hta : a ≠ t) :
+  (LocalStar.sumL B fun v =>
+      LocalStar.Rootless.gf113WeightedGreen a e r x v * LocalStar.Rootless.gf113WeightedDtN a e r B ha v t) =
+    LocalStar.pt t x
+'LocalStar.Rootless.gf113_weighted_dtn_right_inverse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_weighted_dtn_symmetric (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) (B : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (ha : ListOps.InL a B) (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x B) (hy : ListOps.InL y B) :
+  LocalStar.Rootless.gf113WeightedDtN a e r B ha x y = LocalStar.Rootless.gf113WeightedDtN a e r B ha y x
+'LocalStar.Rootless.gf113_weighted_dtn_symmetric' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_distance_anchor_free (a a' x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) :
+  LocalStar.Rootless.gf113Distance a e r x y = LocalStar.Rootless.gf113Distance a' e r x y
+'LocalStar.Rootless.gf113_distance_anchor_free' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_distance_cut (a x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) :
+  LocalStar.Rootless.gf113Distance a e r x y =
+    TField.natCast (LocalStar.Rootless.omegaComputedDistance x y) +
+      (r + -𝟙) * LocalStar.Rootless.gf113Mismatch (LocalStar.Rootless.gf113Bit e x) (LocalStar.Rootless.gf113Bit e y)
+'LocalStar.Rootless.gf113_distance_cut' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_mismatch_anchor (a x y : Bool) :
+  (LocalStar.Rootless.gf113Mismatch a x + -LocalStar.Rootless.gf113Mismatch a y) *
+      (LocalStar.Rootless.gf113Mismatch a x + -LocalStar.Rootless.gf113Mismatch a y) =
+    LocalStar.Rootless.gf113Mismatch x y
+'LocalStar.Rootless.gf113_mismatch_anchor' depends on axioms: [Quot.sound]
+LocalStar.Rootless.sharp_actual_resistance_table :
+  LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.A LocalStar.Rootless.A01.B =
+      LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n50✝ ∧
+    LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.A LocalStar.Rootless.A01.C =
+        LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n93✝ ∧
+      LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.A LocalStar.Rootless.A01.D =
+          LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n93✝ ∧
+        LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.B LocalStar.Rootless.A01.C =
+            LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n63✝ ∧
+          LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.B LocalStar.Rootless.A01.D =
+              LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n63✝ ∧
+            LocalStar.Rootless.A01.resistance LocalStar.Rootless.A01.C LocalStar.Rootless.A01.D =
+              LocalStar.Rootless.sharpScale * LocalStar.Rootless.q✝ LocalStar.Rootless.n122✝
+'LocalStar.Rootless.sharp_actual_resistance_table' depends on axioms: [propext, Quot.sound]

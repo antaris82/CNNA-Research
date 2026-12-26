@@ -1,0 +1,91 @@
+LocalStar.Rootless.omegaManyRegion_energy (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (U : LocalStar.Rootless.OmegaNode axis → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis U (LocalStar.Rootless.omegaManyRegionEdges axis ps) =
+    LocalStar.sumL ps fun p => LocalStar.Rootless.omegaEnergyOn axis U p.fst
+'LocalStar.Rootless.omegaManyRegion_energy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaFiniteDtNEntry (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (A : QStar) : Prop
+'LocalStar.Rootless.OmegaFiniteDtNEntry' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaFiniteTerminalFlux (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (x : LocalStar.Rootless.OmegaNode TreeN.zero) (A : QStar) : Prop
+'LocalStar.Rootless.OmegaFiniteTerminalFlux' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_chart {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (x y : Word (Child b)) (hx : ListOps.InL x C.terminals.list) (A : QStar)
+  (hA :
+    LocalStar.Rootless.OmegaFiniteDtNEntry vs (LocalStar.Rootless.omegaChartVertex C x)
+      (LocalStar.Rootless.omegaChartVertex C y) A) :
+  A = LocalStar.Rootless.omegaChartResponse C x y
+'LocalStar.Rootless.omegaFiniteDtNEntry_chart' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_chart_exists {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (x y : Word (Child b)) (hx : ListOps.InL x C.terminals.list) :
+  LocalStar.Rootless.OmegaFiniteDtNEntry vs (LocalStar.Rootless.omegaChartVertex C x)
+    (LocalStar.Rootless.omegaChartVertex C y) (LocalStar.Rootless.omegaChartResponse C x y)
+'LocalStar.Rootless.omegaFiniteDtNEntry_chart_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_chart_independent {b d : TreeN} {hb : TreeN.zero.PathLT b}
+  {hd : TreeN.zero.PathLT d} (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (D : LocalStar.Rootless.OmegaFiniteResponseChart d (LocalStar.Rootless.zeroAxis hd))
+  (hcoverC :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (hcoverD :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w D.terminals.list ∧ LocalStar.Rootless.omegaChartVertex D w = v)
+  (x y : Word (Child b)) (u w : Word (Child d)) (hx : ListOps.InL x C.terminals.list)
+  (hu : ListOps.InL u D.terminals.list)
+  (hxu : LocalStar.Rootless.omegaChartVertex C x = LocalStar.Rootless.omegaChartVertex D u)
+  (hyw : LocalStar.Rootless.omegaChartVertex C y = LocalStar.Rootless.omegaChartVertex D w) :
+  LocalStar.Rootless.omegaChartResponse C x y = LocalStar.Rootless.omegaChartResponse D u w
+'LocalStar.Rootless.omegaFiniteDtNEntry_chart_independent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_exists (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ A, LocalStar.Rootless.OmegaFiniteDtNEntry vs x y A
+'LocalStar.Rootless.omegaFiniteDtNEntry_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_nonneg_diagonal (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (x : LocalStar.Rootless.OmegaNode TreeN.zero) (A : QStar)
+  (hA : LocalStar.Rootless.OmegaFiniteDtNEntry vs x x A) : 𝟘 ≤ A
+'LocalStar.Rootless.omegaFiniteDtNEntry_nonneg_diagonal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_symm (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (A : QStar)
+  (hA : LocalStar.Rootless.OmegaFiniteDtNEntry vs x y A) : LocalStar.Rootless.OmegaFiniteDtNEntry vs y x A
+'LocalStar.Rootless.omegaFiniteDtNEntry_symm' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_unique (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (A B : QStar) (hA : LocalStar.Rootless.OmegaFiniteDtNEntry vs x y A)
+  (hB : LocalStar.Rootless.OmegaFiniteDtNEntry vs x y B) : A = B
+'LocalStar.Rootless.omegaFiniteDtNEntry_unique' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminalFlux_add (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (g h : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) (A B : QStar) (hA : LocalStar.Rootless.OmegaFiniteTerminalFlux vs g x A)
+  (hB : LocalStar.Rootless.OmegaFiniteTerminalFlux vs h x B) :
+  LocalStar.Rootless.OmegaFiniteTerminalFlux vs (fun v => g v + h v) x (A + B)
+'LocalStar.Rootless.omegaFiniteTerminalFlux_add' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminalFlux_exists (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) : ∃ A, LocalStar.Rootless.OmegaFiniteTerminalFlux vs g x A
+'LocalStar.Rootless.omegaFiniteTerminalFlux_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminalFlux_point (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (A : QStar) :
+  LocalStar.Rootless.OmegaFiniteTerminalFlux vs (LocalStar.Rootless.omegaTerminalPoint x) y A ↔
+    LocalStar.Rootless.OmegaFiniteDtNEntry vs x y A
+'LocalStar.Rootless.omegaFiniteTerminalFlux_point' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminalFlux_scale (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) (A a : QStar)
+  (hA : LocalStar.Rootless.OmegaFiniteTerminalFlux vs g x A) :
+  LocalStar.Rootless.OmegaFiniteTerminalFlux vs (LocalStar.Rootless.omegaScale TreeN.zero a g) x (a * A)
+'LocalStar.Rootless.omegaFiniteTerminalFlux_scale' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminalFlux_unique (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (x : LocalStar.Rootless.OmegaNode TreeN.zero) (A B : QStar)
+  (hA : LocalStar.Rootless.OmegaFiniteTerminalFlux vs g x A)
+  (hB : LocalStar.Rootless.OmegaFiniteTerminalFlux vs g x B) : A = B
+'LocalStar.Rootless.omegaFiniteTerminalFlux_unique' depends on axioms: [Quot.sound]

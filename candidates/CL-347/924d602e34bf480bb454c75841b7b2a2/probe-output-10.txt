@@ -1,0 +1,71 @@
+LocalStar.Wired.wiredR_measured {b : TreeN} (hb : TreeN.zero.PathLT b) {n : TreeN} {U : Word (Child b) → QStar}
+  (hU : LocalStar.Wired.IsExperiment n 𝟙 U) : U Word.root = LocalStar.Wired.wiredR b n
+'LocalStar.Wired.wiredR_measured' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_one_unbounded (M : QStar) : ∃ n, M < LocalStar.Wired.wiredR TreeN.one n
+'LocalStar.Wired.wiredR_one_unbounded' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_succ {b : TreeN} (hb : TreeN.zero.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredR b n.succ = (𝟙 + LocalStar.Wired.wiredR b n) * LocalStar.Wired.binv b
+'LocalStar.Wired.wiredR_succ' depends on axioms: [Quot.sound]
+LocalStar.Wired.wired_ne_unshorted {b : TreeN} (hb : TreeN.one.PathLT b) (r : RayFinite b) :
+  ∃ n,
+    ∀ (U : Word (Child b) → QStar),
+      LocalStar.Wired.IsPathExperiment r n 𝟙 U → ∀ (m : TreeN), LocalStar.Wired.wiredR b m < U Word.root
+'LocalStar.Wired.wired_ne_unshorted' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cp_green_split_actual (q n : TreeN) (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (hu : u.depth = n) (i j : Child q) :
+  LocalStar.Rootless.r182GreenDensity q hq n.succ (i :: u) (j :: u) =
+    LocalStar.Rootless.r182GreenDensity q hq n u u + LocalStar.Rootless.p3cpGreenSplitIncrement q i j
+'LocalStar.Rootless.p3cp_green_split_actual' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cp_green_split_row_zero (q : TreeN) (i : Child q) :
+  FinSum.sumC q (LocalStar.Rootless.p3cpGreenSplitIncrement q i) = 𝟘
+'LocalStar.Rootless.p3cp_green_split_row_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cq_green_split_block_square (q n : TreeN) (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (hu : u.depth = n) :
+  (FinSum.sumC q fun i =>
+      FinSum.sumC q fun j =>
+        (LocalStar.Rootless.r182GreenDensity q hq n.succ (i :: u) (j :: u) +
+            -LocalStar.Rootless.r182GreenDensity q hq n u u) *
+          (LocalStar.Rootless.r182GreenDensity q hq n.succ (i :: u) (j :: u) +
+            -LocalStar.Rootless.r182GreenDensity q hq n u u)) =
+    TField.natCast q * (TField.natCast q * (TField.natCast q + -𝟙))
+'LocalStar.Rootless.p3cq_green_split_block_square' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cq_green_split_off (q n : TreeN) (hq : 𝟘 < TField.natCast q) (u v : Word (Child q))
+  (hu : u.depth = n) (hne : u ≠ v) (i j : Child q) :
+  LocalStar.Rootless.r182GreenDensity q hq n.succ (i :: u) (j :: v) = LocalStar.Rootless.r182GreenDensity q hq n u v
+'LocalStar.Rootless.p3cq_green_split_off' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cr_adaptive_green_balance {q : TreeN} (hq : 𝟘 < TField.natCast q) {w : Word (Child q)}
+  (T : LocalStar.Rootless.OmegaCylinderDatum q w) :
+  LocalStar.Rootless.p3crAdaptiveGreenGain hq T + TField.natCast q * LocalStar.Rootless.p3crAdaptiveCollision T =
+    TField.natCast q * LocalStar.Rootless.p3crCellSquare w
+'LocalStar.Rootless.p3cr_adaptive_green_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cr_green_block_mass_balance (q : TreeN) (hq : 𝟘 < TField.natCast q) (w : Word (Child q)) :
+  (LocalStar.Rootless.p3crGreenBlockSquare q hq w +
+      TField.natCast q * FinSum.sumC q fun c => LocalStar.Rootless.p3crCellSquare (c :: w)) =
+    TField.natCast q * LocalStar.Rootless.p3crCellSquare w
+'LocalStar.Rootless.p3cr_green_block_mass_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_green_coarse_orthogonal (q n : TreeN) (hq : 𝟘 < TField.natCast q) (u v : Word (Child q))
+  (hu : u.depth = n) (f : Child q → QStar) (m : QStar) :
+  (m * FinSum.sumC q fun i => FinSum.sumC q fun j => f i * LocalStar.Rootless.p3csGreenIncrement q n hq u v i j) = 𝟘
+'LocalStar.Rootless.p3cs_green_coarse_orthogonal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_green_information_balance {q : TreeN} (hq : 𝟘 < TField.natCast q) {w : Word (Child q)}
+  (T : LocalStar.Rootless.OmegaCylinderDatum q w) :
+  LocalStar.Rootless.p3crAdaptiveGreenGain hq T =
+    TField.natCast q * LocalStar.Rootless.p3cvAdaptiveQuadraticInformation T
+'LocalStar.Rootless.p3cv_green_information_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_green_root_information {q : TreeN} (hq : 𝟘 < TField.natCast q)
+  (T : LocalStar.Rootless.OmegaCylinderDatum q []) :
+  LocalStar.Rootless.p3crAdaptiveGreenGain hq T = TField.natCast q * (𝟙 + -LocalStar.Rootless.p3crAdaptiveCollision T)
+'LocalStar.Rootless.p3cv_green_root_information' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r182GreenDensity_step (q n : TreeN) (hq : 𝟘 < TField.natCast q) (c d : Child q)
+  (a b : Word (Child q)) (ha : a.depth = n) :
+  LocalStar.Rootless.r182GreenDensity q hq n.succ (c :: a) (d :: b) =
+    LocalStar.Rootless.r182GreenDensity q hq n a b +
+      LocalStar.Rootless.omegaSectorCylinderWeight q n *
+        ((if c :: a = d :: b then LocalStar.Rootless.omegaWordLevelCount q n.succ else 𝟘) +
+          -if a = b then LocalStar.Rootless.omegaWordLevelCount q n else 𝟘)
+'LocalStar.Rootless.r182GreenDensity_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3co_spectral_tail_bound (b N : TreeN) (hb : TreeN.zero.PathLT b) (L : List TreeN)
+  (a : TreeN → QStar) (ha : ∀ (k : TreeN), ListOps.InL k L → 𝟘 ≤ a k) :
+  LocalStar.Rootless.omegaHaarEnergyRate b.succ N * LocalStar.sumL L a ≤
+    LocalStar.sumL L fun k => LocalStar.Rootless.omegaHaarEnergyRate b.succ (N + k) * a k
+'LocalStar.Rootless.p3co_spectral_tail_bound' depends on axioms: [Quot.sound]

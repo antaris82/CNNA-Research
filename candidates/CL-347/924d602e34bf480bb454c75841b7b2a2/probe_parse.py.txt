@@ -1,0 +1,34 @@
+import pathlib,re,csv,collections,hashlib
+W=pathlib.Path('/tmp/dot-cl347-work'); D=W/'candidate'
+raw=(W/'probe-final.log').read_text()
+pat=re.compile(r"^'(.+?)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*?$",re.M)
+rows={}; start=0; blocks=[]
+for m in pat.finditer(raw):
+ fqn=m[1]; sig=raw[start:m.start()].strip()
+ assert sig.startswith(fqn), (fqn,sig[:100])
+ ax=', '.join(x.strip() for x in (m[2] or '').split(',') if x.strip())
+ assert set(ax.split(', ') if ax else [])<= {'propext','Quot.sound'}, (fqn,ax)
+ assert fqn not in rows
+ rows[fqn]=(' '.join(sig.split()),ax)
+ blocks.append(raw[start:m.end()]+'\n')
+ start=m.end()+1
+assert not raw[start:].strip()
+assert len(rows)==len((W/'endpoints.txt').read_text().splitlines())
+print(collections.Counter(a for s,a in rows.values()))
+seen=set()
+for p in sorted(D.glob('endpoints-*.tsv')):
+ with p.open() as f: r=csv.DictReader(f,delimiter='\t'); data=list(r); header=r.fieldnames
+ header=[x if x!='source_signature' else 'elaborated_Lean_signature' for x in header]+['live_axioms']
+ with p.open('w') as f:
+  w=csv.DictWriter(f,delimiter='\t',fieldnames=header,lineterminator='\n'); w.writeheader()
+  for d in data:
+   q=d['FQN']; assert q not in seen; seen.add(q)
+   assert hashlib.sha256(pathlib.Path(d['path']).read_bytes()).hexdigest()==d['sha256']
+   del d['source_signature']; d['elaborated_Lean_signature'],d['live_axioms']=rows[q]; w.writerow(d)
+assert seen==set(rows)
+# exact split output retaining original bytes
+start=0; ends=[m.end()+1 for m in pat.finditer(raw)]
+for i in range(0,len(ends),15):
+ end=ends[min(i+14,len(ends)-1)]
+ (D/f'probe-output-{i//15+1}.txt').write_text(raw[start:end]); start=end
+assert ''.join(p.read_text() for p in sorted(D.glob('probe-output-*.txt'),key=lambda p:int(p.stem.split('-')[-1])))==raw

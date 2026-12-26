@@ -1,0 +1,46 @@
+LocalStar.harmExt_bdry {b : TreeN} {B : LocalStar.LV b → Bool} {x : LocalStar.LV b} (f : LocalStar.LV b → QStar)
+  (h : B x = Bool.true) : LocalStar.harmExt B f x = f x
+'LocalStar.harmExt_bdry' depends on axioms: [Quot.sound]
+LocalStar.harmExt_center {b : TreeN} (B : LocalStar.LV b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.harmExt B f LocalStar.LV.center = LocalStar.centerVal B f
+'LocalStar.harmExt_center' depends on axioms: [Quot.sound]
+LocalStar.harmExt_energy_min {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  (f U : LocalStar.LV b → QStar) (hUB : ∀ (x : LocalStar.LV b), B x = Bool.true → U x = f x) :
+  LocalStar.energy (LocalStar.harmExt B f) ≤ LocalStar.energy U
+'LocalStar.harmExt_energy_min' depends on axioms: [Quot.sound]
+LocalStar.harmExt_full {b : TreeN} {B : LocalStar.LV b → Bool} (hB : ∀ (x : LocalStar.LV b), B x = Bool.true)
+  (f : LocalStar.LV b → QStar) : LocalStar.harmExt B f = f
+'LocalStar.harmExt_full' depends on axioms: [Quot.sound]
+LocalStar.harmExt_int {b : TreeN} {B : LocalStar.LV b → Bool} {x : LocalStar.LV b} (f : LocalStar.LV b → QStar)
+  (h : B x = Bool.false) : LocalStar.harmExt B f x = LocalStar.centerVal B f
+'LocalStar.harmExt_int' depends on axioms: [Quot.sound]
+LocalStar.harmExt_spec {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  (f : LocalStar.LV b → QStar) : LocalStar.IsHarmonicExt B f (LocalStar.harmExt B f)
+'LocalStar.harmExt_spec' depends on axioms: [Quot.sound]
+LocalStar.harmExt_unique {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  {f U : LocalStar.LV b → QStar} (hU : LocalStar.IsHarmonicExt B f U) : U = LocalStar.harmExt B f
+'LocalStar.harmExt_unique' depends on axioms: [Quot.sound]
+LocalStar.leafSel {b : TreeN} (B : LocalStar.LV b → Bool) : Child b → Bool
+'LocalStar.leafSel' does not depend on any axioms
+LocalStar.leafSel_nonempty {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  (hc : B LocalStar.LV.center = Bool.false) : ∃ i, LocalStar.leafSel B i = Bool.true
+'LocalStar.leafSel_nonempty' does not depend on any axioms
+LocalStar.nf {b : TreeN} (B : LocalStar.LV b → Bool) : LocalStar.Op b
+'LocalStar.nf' depends on axioms: [Quot.sound]
+LocalStar.nf_eliminated {b : TreeN} {B : LocalStar.LV b → Bool} (h : B LocalStar.LV.center = Bool.false) :
+  LocalStar.nf B = LocalStar.respP (LocalStar.leafSel B)
+'LocalStar.nf_eliminated' depends on axioms: [Quot.sound]
+LocalStar.nf_retained {b : TreeN} {B : LocalStar.LV b → Bool} (h : B LocalStar.LV.center = Bool.true) :
+  LocalStar.nf B = LocalStar.respR (LocalStar.leafSel B)
+'LocalStar.nf_retained' depends on axioms: [Quot.sound]
+LocalStar.volt_harmExt {b : TreeN} (B : LocalStar.LV b → Bool) (f : LocalStar.LV b → QStar) (i : Child b) :
+  LocalStar.volt (LocalStar.harmExt B f) i =
+    LocalStar.ind (LocalStar.leafSel B i) * (f (LocalStar.LV.leaf i) + -LocalStar.centerVal B f)
+'LocalStar.volt_harmExt' depends on axioms: [Quot.sound]
+LocalStar.volt_of_harmonic {b : TreeN} {B : LocalStar.LV b → Bool} {f U : LocalStar.LV b → QStar}
+  (hU : LocalStar.IsHarmonicExt B f U) (i : Child b) :
+  LocalStar.volt U i = LocalStar.ind (LocalStar.leafSel B i) * (f (LocalStar.LV.leaf i) + -U LocalStar.LV.center)
+'LocalStar.volt_of_harmonic' depends on axioms: [Quot.sound]
+LocalStar.act_sub {b : TreeN} (X : LocalStar.Op b) (f g : LocalStar.LV b → QStar) (u : LocalStar.LV b) :
+  LocalStar.act X (fun x => f x + -g x) u = LocalStar.act X f u + -LocalStar.act X g u
+'LocalStar.act_sub' depends on axioms: [Quot.sound]

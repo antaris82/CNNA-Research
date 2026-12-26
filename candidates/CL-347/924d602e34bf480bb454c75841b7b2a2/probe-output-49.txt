@@ -1,0 +1,75 @@
+LocalStar.Rootless.SchurConflict.schedule_iff (L R : LocalStar.Rootless.JoinedSchur.Side)
+  (h : LocalStar.Rootless.JoinedSchur.mean L ≠ LocalStar.Rootless.JoinedSchur.mean R) (a : TreeN → Bool) :
+  (∀ (j : TreeN), LocalStar.Rootless.SchurConflict.greedy L R (a j) (LocalStar.Rootless.SchurConflict.path L R a j)) ↔
+    LocalStar.Rootless.SchurConflict.greedy L R (a TreeN.zero)
+        (LocalStar.Rootless.JoinedSchur.mean L, LocalStar.Rootless.JoinedSchur.mean R) ∧
+      ∀ (j : TreeN), a j.succ = !a j
+'LocalStar.Rootless.SchurConflict.schedule_iff' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.side_optimal (L : LocalStar.Rootless.JoinedSchur.Side) (x : QStar) :
+  LocalStar.Rootless.JoinedSchur.sideEnergy L (LocalStar.Rootless.JoinedSchur.mean L) =
+      LocalStar.Rootless.JoinedSchur.variance L ∧
+    LocalStar.Rootless.JoinedSchur.sideEnergy L (LocalStar.Rootless.JoinedSchur.mean L) ≤
+      LocalStar.Rootless.JoinedSchur.sideEnergy L x
+'LocalStar.Rootless.SchurConflict.side_optimal' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.single (x : QStar) : LocalStar.Rootless.JoinedSchur.Side
+'LocalStar.Rootless.SchurConflict.single' does not depend on any axioms
+LocalStar.Rootless.SchurConflict.smaller_first (L R : LocalStar.Rootless.JoinedSchur.Side)
+  (h : LocalStar.Rootless.JoinedSchur.mean L ≠ LocalStar.Rootless.JoinedSchur.mean R)
+  (hs : LocalStar.Rootless.JoinedSchur.size L < LocalStar.Rootless.JoinedSchur.size R) :
+  LocalStar.Rootless.SchurConflict.drop R (LocalStar.Rootless.JoinedSchur.mean R)
+      (LocalStar.Rootless.JoinedSchur.mean L) <
+    LocalStar.Rootless.SchurConflict.drop L (LocalStar.Rootless.JoinedSchur.mean L)
+      (LocalStar.Rootless.JoinedSchur.mean R)
+'LocalStar.Rootless.SchurConflict.smaller_first' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.swap (L R : LocalStar.Rootless.JoinedSchur.Side) (x y : QStar) :
+  LocalStar.Rootless.JoinedSchur.energy L R x y = LocalStar.Rootless.JoinedSchur.energy R L y x
+'LocalStar.Rootless.SchurConflict.swap' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.tie (L R : LocalStar.Rootless.JoinedSchur.Side)
+  (h : LocalStar.Rootless.JoinedSchur.size L = LocalStar.Rootless.JoinedSchur.size R) :
+  LocalStar.Rootless.SchurConflict.drop L (LocalStar.Rootless.JoinedSchur.mean L)
+      (LocalStar.Rootless.JoinedSchur.mean R) =
+    LocalStar.Rootless.SchurConflict.drop R (LocalStar.Rootless.JoinedSchur.mean R)
+      (LocalStar.Rootless.JoinedSchur.mean L)
+'LocalStar.Rootless.SchurConflict.tie' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.tie_example :
+  have A := LocalStar.Rootless.SchurConflict.single 𝟘;
+  have B := LocalStar.Rootless.SchurConflict.single 𝟙;
+  𝟘 < LocalStar.Rootless.SchurConflict.gap A B ∧
+    𝟘 <
+        LocalStar.Rootless.SchurConflict.drop A (LocalStar.Rootless.JoinedSchur.mean A)
+          (LocalStar.Rootless.JoinedSchur.mean B) ∧
+      LocalStar.Rootless.SchurConflict.drop A (LocalStar.Rootless.JoinedSchur.mean A)
+          (LocalStar.Rootless.JoinedSchur.mean B) =
+        LocalStar.Rootless.SchurConflict.drop B (LocalStar.Rootless.JoinedSchur.mean B)
+          (LocalStar.Rootless.JoinedSchur.mean A)
+'LocalStar.Rootless.SchurConflict.tie_example' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.unbalanced (L R : LocalStar.Rootless.JoinedSchur.Side) (x y : QStar)
+  (h : LocalStar.Rootless.SchurConflict.Away L R x y) : ¬LocalStar.Rootless.JoinedSchur.balance L R x y
+'LocalStar.Rootless.SchurConflict.unbalanced' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.update_balance (L : LocalStar.Rootless.JoinedSchur.Side) (y : QStar) :
+  LocalStar.Rootless.JoinedSchur.sideFlux L (LocalStar.Rootless.JoinedSchur.update L y) =
+    -(LocalStar.Rootless.JoinedSchur.update L y + -y)
+'LocalStar.Rootless.SchurConflict.update_balance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.update_mean (L : LocalStar.Rootless.JoinedSchur.Side) :
+  LocalStar.Rootless.JoinedSchur.update L (LocalStar.Rootless.JoinedSchur.mean L) =
+    LocalStar.Rootless.JoinedSchur.mean L
+'LocalStar.Rootless.SchurConflict.update_mean' depends on axioms: [Quot.sound]
+LocalStar.Rootless.SchurConflict.weight_pos (L : LocalStar.Rootless.JoinedSchur.Side) :
+  𝟘 < 𝟙 + LocalStar.Rootless.JoinedSchur.size L
+'LocalStar.Rootless.SchurConflict.weight_pos' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaGreenDipoleQuadratic_anchor_independent (a p x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenDipoleQuadratic a x y = LocalStar.Rootless.omegaGreenDipoleQuadratic p x y
+'LocalStar.Rootless.omegaGreenDipoleQuadratic_anchor_independent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenDipoleQuadratic_distance_reconstruction
+  (a p x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenDipoleQuadratic a x y = TField.natCast (LocalStar.Rootless.omegaComputedDistance x y) ∧
+    LocalStar.Rootless.omegaGreenDipoleQuadratic p x y = TField.natCast (LocalStar.Rootless.omegaComputedDistance x y)
+'LocalStar.Rootless.omegaGreenDipoleQuadratic_distance_reconstruction' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenDipoleQuadratic_eq_distance (a x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenDipoleQuadratic a x y = TField.natCast (LocalStar.Rootless.omegaComputedDistance x y)
+'LocalStar.Rootless.omegaGreenDipoleQuadratic_eq_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenBalancedPairing_anchor_independent (a b : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (xs ys : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (q r : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hq : LocalStar.sumL xs q = 𝟘) (hr : LocalStar.sumL ys r = 𝟘) :
+  LocalStar.Rootless.omegaGreenBalancedPairing a xs ys q r = LocalStar.Rootless.omegaGreenBalancedPairing b xs ys q r
+'LocalStar.Rootless.omegaGreenBalancedPairing_anchor_independent' depends on axioms: [propext, Quot.sound]

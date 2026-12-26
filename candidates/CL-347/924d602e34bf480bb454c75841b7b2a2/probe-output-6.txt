@@ -1,0 +1,144 @@
+LocalStar.Rootless.omegaHaarTrackedGraph_uniform_cut_budget {q : TreeN} (hq : 𝟘 < TField.natCast q)
+  (x y : LocalStar.Rootless.OmegaHaarCompletion q hq) (h : LocalStar.Rootless.OmegaHaarTrackedOperatorGraph hq x y) :
+  ∃ M,
+    ∀ (H : TreeN) (p : LocalStar.Energy.FinPot q),
+      LocalStar.Rootless.OmegaHaarFiniteBalanced p →
+        LocalStar.Rootless.omegaHaarDepthCut hq H x =
+            LocalStar.Energy.embed (LocalStar.Rootless.omegaHaarWeightedForm q hq) p →
+          (LocalStar.Rootless.omegaHaarWeightedForm q hq).sq (LocalStar.Rootless.omegaHaarSpectralPot p) ≤ M
+'LocalStar.Rootless.omegaHaarTrackedGraph_uniform_cut_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarTrackedResolvent_form_equation {q : TreeN} (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (t : LocalStar.Rootless.OmegaHaarCompletion q hq)
+  (ht : LocalStar.Rootless.OmegaHaarTrackedBoundary q hq t) :
+  ∃ a,
+    LocalStar.Rootless.omegaHaarFormEmbed hq hp a = LocalStar.Rootless.omegaHaarResolvent hq hp t ∧
+      ∀ (b : LocalStar.Energy.Comp (LocalStar.Rootless.omegaHaarFormNorm q hq hp)),
+        LocalStar.Energy.cpair a b = LocalStar.Energy.cpair t (LocalStar.Rootless.omegaHaarFormEmbed hq hp b)
+'LocalStar.Rootless.omegaHaarTrackedResolvent_form_equation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarUnboundedCut_excludes_graph {q : TreeN} (hq : 𝟘 < TField.natCast q)
+  (x : LocalStar.Rootless.OmegaHaarCompletion q hq)
+  (h :
+    ∀ (M : QStar),
+      ∃ H p,
+        LocalStar.Rootless.OmegaHaarFiniteBalanced p ∧
+          LocalStar.Rootless.omegaHaarDepthCut hq H x =
+              LocalStar.Energy.embed (LocalStar.Rootless.omegaHaarWeightedForm q hq) p ∧
+            M < (LocalStar.Rootless.omegaHaarWeightedForm q hq).sq (LocalStar.Rootless.omegaHaarSpectralPot p)) :
+  ¬∃ y, LocalStar.Rootless.OmegaHaarTrackedOperatorGraph hq x y
+'LocalStar.Rootless.omegaHaarUnboundedCut_excludes_graph' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealSectorDirichlet_exact (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast b.succ) (hp : 𝟘 < TField.natCast b.succ + -𝟙)
+  (U V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (E : TreeR QStar)
+  (hE :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn U F ≤ E)
+  (hc :
+    TreeR.ConvergesTo
+      (fun n => LocalStar.Rootless.omegaRealEnergyOn U (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ n))
+      E)
+  (hK :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      LocalStar.Rootless.omegaRealSelectedNodeKirchhoff U v (LocalStar.Rootless.omegaSelectedChildIndices b))
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root b.succ V) (M : TreeR QStar)
+  (hM : TreeR.IsLUB (LocalStar.Rootless.OmegaRealSampleEnergySet V) M) :
+  TreeR.IsLUB (LocalStar.Rootless.OmegaRealSampleEnergySet fun v => U v + V v) (E + M)
+'LocalStar.Rootless.omegaRealSectorDirichlet_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealSectorDirichlet_lower (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast b.succ) (hp : 𝟘 < TField.natCast b.succ + -𝟙)
+  (U V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (E : TreeR QStar)
+  (hE :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn U F ≤ E)
+  (hc :
+    TreeR.ConvergesTo
+      (fun n => LocalStar.Rootless.omegaRealEnergyOn U (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ n))
+      E)
+  (hK :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      LocalStar.Rootless.omegaRealSelectedNodeKirchhoff U v (LocalStar.Rootless.omegaSelectedChildIndices b))
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root b.succ V) (M : TreeR QStar)
+  (hM :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn (fun v => U v + V v) F ≤ M)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hF : ListOps.NodupL F) :
+  E + LocalStar.Rootless.omegaRealEnergyOn V F ≤ M
+'LocalStar.Rootless.omegaRealSectorDirichlet_lower' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealSectorDirichlet_unique (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast b.succ) (hp : 𝟘 < TField.natCast b.succ + -𝟙)
+  (U V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (E : TreeR QStar)
+  (hE :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn U F ≤ E)
+  (hc :
+    TreeR.ConvergesTo
+      (fun n => LocalStar.Rootless.omegaRealEnergyOn U (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ n))
+      E)
+  (hK :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      LocalStar.Rootless.omegaRealSelectedNodeKirchhoff U v (LocalStar.Rootless.omegaSelectedChildIndices b))
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root b.succ V)
+  (hM :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn (fun v => U v + V v) F ≤ E)
+  (v : LocalStar.Rootless.OmegaNode TreeN.zero) : V v = 𝟘
+'LocalStar.Rootless.omegaRealSectorDirichlet_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealSectorDirichlet_upper (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast b.succ) (hp : 𝟘 < TField.natCast b.succ + -𝟙)
+  (U V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (E : TreeR QStar)
+  (hE :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn U F ≤ E)
+  (hc :
+    TreeR.ConvergesTo
+      (fun n => LocalStar.Rootless.omegaRealEnergyOn U (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ n))
+      E)
+  (hK :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      LocalStar.Rootless.omegaRealSelectedNodeKirchhoff U v (LocalStar.Rootless.omegaSelectedChildIndices b))
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root b.succ V) (M : TreeR QStar)
+  (hM :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn V F ≤ M)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hF : ListOps.NodupL F) :
+  LocalStar.Rootless.omegaRealEnergyOn (fun v => U v + V v) F ≤ E + M
+'LocalStar.Rootless.omegaRealSectorDirichlet_upper' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r165DensityMatrix_closed (q n : TreeN) (hq : 𝟘 < TField.natCast q) (a b : Word (Child q))
+  (ha : a.depth = n) (hb : b.depth = n) (hne : a ≠ b) :
+  (TField.natCast q + 𝟙) * LocalStar.Rootless.r165DensityMatrix q hq n a b =
+    -((TField.natCast q + -𝟙) *
+        (TField.natCast q *
+            (LocalStar.Rootless.omegaWordLevelCount q (LocalStar.Rootless.r165CommonPrefixDepth a b) *
+              LocalStar.Rootless.omegaWordLevelCount q (LocalStar.Rootless.r165CommonPrefixDepth a b)) +
+          𝟙))
+'LocalStar.Rootless.r165DensityMatrix_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r185FiniteHaarRate_depth (q k d : TreeN) (hq : 𝟘 < TField.natCast q) (hd : TreeN.zero.PathLT d) :
+  (𝟙 + -LocalStar.Rootless.omegaSectorCylinderWeight q d) * LocalStar.Rootless.r185FiniteHaarRate q k d =
+    LocalStar.Rootless.omegaHaarEnergyRate q k
+'LocalStar.Rootless.r185FiniteHaarRate_depth' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r186JumpKernel_symm {q : TreeN} (a b : Word (Child q)) :
+  LocalStar.Rootless.r186JumpKernel a b = LocalStar.Rootless.r186JumpKernel b a
+'LocalStar.Rootless.r186JumpKernel_symm' depends on axioms: [Quot.sound]
+LocalStar.FullLie.PhiZ_mul {b : TreeN} {X Y : LocalStar.Op b} (hX : LocalStar.FullLie.DoubleZero X)
+  (hY : LocalStar.FullLie.DoubleZero Y) :
+  LocalStar.FullLie.PhiZ (LocalStar.opMul X Y) =
+    LocalStar.FullLie.mulC (LocalStar.FullLie.PhiZ X) (LocalStar.FullLie.PhiZ Y)
+'LocalStar.FullLie.PhiZ_mul' depends on axioms: [Quot.sound]
+LocalStar.FullLie.comp_not_hom {b : TreeN} {i j : Child b} (h : i ≠ j) :
+  (∀ (k l : Child b),
+      LocalStar.FullLie.commC (LocalStar.comp (LocalStar.FullLie.rI i)) (LocalStar.comp (LocalStar.FullLie.rI j)) k l =
+        𝟘) ∧
+    LocalStar.comp (LocalStar.comm (LocalStar.FullLie.rI i) (LocalStar.FullLie.rI j)) i j ≠ 𝟘 ∧
+      LocalStar.comp (LocalStar.comm (LocalStar.FullLie.rI i) (LocalStar.FullLie.rI j)) =
+        LocalStar.FullLie.starComm (LocalStar.comp (LocalStar.FullLie.rI i)) (LocalStar.comp (LocalStar.FullLie.rI j))
+'LocalStar.FullLie.comp_not_hom' depends on axioms: [propext, Quot.sound]
+LocalStar.FullLie.comp_opMul_star {b : TreeN} {X Y : LocalStar.Op b} (hX : LocalStar.FullLie.DoubleZero X)
+  (hY : LocalStar.FullLie.DoubleZero Y) :
+  LocalStar.comp (LocalStar.opMul X Y) = LocalStar.FullLie.starC (LocalStar.comp X) (LocalStar.comp Y)
+'LocalStar.FullLie.comp_opMul_star' depends on axioms: [Quot.sound]
+LocalStar.FullLie.comp_uDZ {b : TreeN} : LocalStar.comp (LocalStar.FullLie.uDZ b) = LocalStar.FullLie.gInv b
+'LocalStar.FullLie.comp_uDZ' depends on axioms: [Quot.sound]
+LocalStar.FullLie.coord_bijection {b : TreeN} :
+  (∀ (a : LocalStar.COp b),
+      LocalStar.FullLie.DoubleZero (LocalStar.FullLie.ecomb a) ∧ LocalStar.comp (LocalStar.FullLie.ecomb a) = a) ∧
+    ∀ (X : LocalStar.Op b), LocalStar.FullLie.DoubleZero X → LocalStar.FullLie.ecomb (LocalStar.comp X) = X
+'LocalStar.FullLie.coord_bijection' depends on axioms: [propext, Quot.sound]

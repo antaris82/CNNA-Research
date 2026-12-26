@@ -1,0 +1,89 @@
+LocalStar.Rootless.omegaManyRegionEdges_nodup (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (h : LocalStar.Rootless.OmegaManyRegionEdgeDisjoint axis ps) :
+  ListOps.NodupL (LocalStar.Rootless.omegaManyRegionEdges axis ps)
+'LocalStar.Rootless.omegaManyRegionEdges_nodup' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionEndpoints (axis : TreeN) :
+  List (LocalStar.Rootless.OmegaFiniteRegion axis) → List (LocalStar.Rootless.OmegaNode axis)
+'LocalStar.Rootless.omegaManyRegionEndpoints' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionEndpoints_member (axis : TreeN)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (p : LocalStar.Rootless.OmegaFiniteRegion axis)
+  (hp : ListOps.InL p ps) (x : LocalStar.Rootless.OmegaNode axis)
+  (hx : ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis p.fst)) :
+  ListOps.InL x (LocalStar.Rootless.omegaManyRegionEndpoints axis ps)
+'LocalStar.Rootless.omegaManyRegionEndpoints_member' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionGlue (axis : TreeN) :
+  List (LocalStar.Rootless.OmegaFiniteRegion axis) →
+    (LocalStar.Rootless.OmegaNode axis → QStar) → LocalStar.Rootless.OmegaNode axis → QStar
+'LocalStar.Rootless.omegaManyRegionGlue' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionGlue_cross (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (base T : LocalStar.Rootless.OmegaNode axis → QStar) (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps) :
+  LocalStar.Rootless.omegaFiniteCrossEnergy axis (LocalStar.Rootless.omegaManyRegionEdges axis ps)
+      (LocalStar.Rootless.omegaManyRegionGlue axis ps base) T =
+    LocalStar.sumL ps fun p => LocalStar.Rootless.omegaFiniteCrossEnergy axis p.fst p.snd T
+'LocalStar.Rootless.omegaManyRegionGlue_cross' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionGlue_endpoint (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (base : LocalStar.Rootless.OmegaNode axis → QStar) (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps)
+  (p : LocalStar.Rootless.OmegaFiniteRegion axis) (hp : ListOps.InL p ps) (x : LocalStar.Rootless.OmegaNode axis)
+  (hx : ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis p.fst)) :
+  LocalStar.Rootless.omegaManyRegionGlue axis ps base x = p.snd x
+'LocalStar.Rootless.omegaManyRegionGlue_endpoint' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionGlue_energyBound (axis : TreeN)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (base : LocalStar.Rootless.OmegaNode axis → QStar)
+  (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps)
+  (disjoint : LocalStar.Rootless.OmegaManyRegionEdgeDisjoint axis ps) (E : QStar)
+  (hbound : LocalStar.Rootless.omegaEnergyBound axis (LocalStar.Rootless.omegaManyRegionGlue axis ps base) E) :
+  (LocalStar.sumL ps fun p => LocalStar.Rootless.omegaEnergyOn axis p.snd p.fst) ≤ E
+'LocalStar.Rootless.omegaManyRegionGlue_energyBound' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionGlue_least_iff_balance (axis : TreeN)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (base : LocalStar.Rootless.OmegaNode axis → QStar)
+  (B : LocalStar.Rootless.OmegaNode axis → Prop) (g : LocalStar.Rootless.OmegaNode axis → QStar)
+  (hbase : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → base x = g x)
+  (hps :
+    ∀ (p : LocalStar.Rootless.OmegaFiniteRegion axis),
+      ListOps.InL p ps → ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → p.snd x = g x)
+  (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps) :
+  LocalStar.Rootless.omegaFiniteDirichletLeast axis (LocalStar.Rootless.omegaManyRegionEdges axis ps) B g
+      (LocalStar.Rootless.omegaManyRegionGlue axis ps base) ↔
+    ∀ (T : LocalStar.Rootless.OmegaNode axis → QStar),
+      (∀ (x : LocalStar.Rootless.OmegaNode axis), B x → T x = 𝟘) →
+        (LocalStar.sumL ps fun p => LocalStar.Rootless.omegaFiniteCrossEnergy axis p.fst p.snd T) = 𝟘
+'LocalStar.Rootless.omegaManyRegionGlue_least_iff_balance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionGlue_trace (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (base : LocalStar.Rootless.OmegaNode axis → QStar) (B : LocalStar.Rootless.OmegaNode axis → Prop)
+  (g : LocalStar.Rootless.OmegaNode axis → QStar)
+  (hbase : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → base x = g x)
+  (hps :
+    ∀ (p : LocalStar.Rootless.OmegaFiniteRegion axis),
+      ListOps.InL p ps → ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → p.snd x = g x)
+  (x : LocalStar.Rootless.OmegaNode axis) : B x → LocalStar.Rootless.omegaManyRegionGlue axis ps base x = g x
+'LocalStar.Rootless.omegaManyRegionGlue_trace' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionInterfaceB (axis : TreeN) :
+  List (LocalStar.Rootless.OmegaFiniteRegion axis) → LocalStar.Rootless.OmegaNode axis → Bool
+'LocalStar.Rootless.omegaManyRegionInterfaceB' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionInterfaceTest (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (T : LocalStar.Rootless.OmegaNode axis → QStar) (x : LocalStar.Rootless.OmegaNode axis) : QStar
+'LocalStar.Rootless.omegaManyRegionInterfaceTest' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionInterface_cons_iff (axis : TreeN) (p : LocalStar.Rootless.OmegaFiniteRegion axis)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (x : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.omegaManyRegionInterfaceB axis (p :: ps) x = Bool.true ↔
+    ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis p.fst) ∧
+        ListOps.InL x (LocalStar.Rootless.omegaManyRegionEndpoints axis ps) ∨
+      LocalStar.Rootless.omegaManyRegionInterfaceB axis ps x = Bool.true
+'LocalStar.Rootless.omegaManyRegionInterface_cons_iff' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionInterface_head_tail (axis : TreeN) (p : LocalStar.Rootless.OmegaFiniteRegion axis)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (q : LocalStar.Rootless.OmegaFiniteRegion axis)
+  (hq : ListOps.InL q ps) (x : LocalStar.Rootless.OmegaNode axis)
+  (hp : ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis p.fst))
+  (hqx : ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis q.fst)) :
+  LocalStar.Rootless.omegaManyRegionInterfaceB axis (p :: ps) x = Bool.true
+'LocalStar.Rootless.omegaManyRegionInterface_head_tail' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegionInterface_tail (axis : TreeN) (p : LocalStar.Rootless.OmegaFiniteRegion axis)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (x : LocalStar.Rootless.OmegaNode axis)
+  (h : LocalStar.Rootless.omegaManyRegionInterfaceB axis ps x = Bool.true) :
+  LocalStar.Rootless.omegaManyRegionInterfaceB axis (p :: ps) x = Bool.true
+'LocalStar.Rootless.omegaManyRegionInterface_tail' does not depend on any axioms
+LocalStar.Rootless.omegaManyRegion_cross (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (U T : LocalStar.Rootless.OmegaNode axis → QStar) :
+  LocalStar.Rootless.omegaFiniteCrossEnergy axis (LocalStar.Rootless.omegaManyRegionEdges axis ps) U T =
+    LocalStar.sumL ps fun p => LocalStar.Rootless.omegaFiniteCrossEnergy axis p.fst U T
+'LocalStar.Rootless.omegaManyRegion_cross' depends on axioms: [Quot.sound]

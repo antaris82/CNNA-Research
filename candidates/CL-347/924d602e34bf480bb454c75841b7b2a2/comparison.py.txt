@@ -1,0 +1,37 @@
+import csv,hashlib,json,re
+from pathlib import Path
+d=Path('/tmp/dot-cl347-work/candidate')
+groups=[
+('CL-29','4d77472615674a8f8eaaf5318248e589','CNNAComparison.CL29',['ratio_bounds','ratio_liminf','ratio_limsup','no_weyl_coefficient']),
+('CL-32','1cf515f93d4547e887741c8083d8e4eb','CNNAComparison.PrimitiveFourPoint',['primitive_four','four_limit','a01_values','a01_separation']),
+('CL-33','c06a852c8db84513925532460d9951cb','CNNAComparison.FixedRayCapacity',['test_one','cost_tends_zero','inf_zero_of_tests','no_bounded_point_read','compatible_ray']),
+('CL-36','f199aac10b254d3bb495abcad57cce35','CL36Sector',['nativeCylinderL2_exact_pair','native_detail_energy_actual','formGraph_closed','formGraph_domain_normal_contraction','generatorGraph_associated_iff','sectorHeat_semigroup','sectorHeat_strong_continuous','sectorHeat_positive','generatorGraph_is_heat_derivative','binarySectorWitness_not_generator']),
+('CL-75','b76c9f7dfe8f453e8203d3852ec28d11','CNNAComparison.DynamicSchurBridge',['dynamic_defect','defect_nonneg','defect_kernel','harmonic_tangency','scalar_native_pivot','static_same','dynamic_visible','pendant_defect','harmonic_block_tangency']),
+('CL-76','fbe1a26f021b45ff8649352e07babb90','CNNAComparison.AdaptiveOptimum',['balanced_optimal','split_optimum','conditional_hs_optimal','budget_band_optimum','green_gain_max']),
+('CL-84','43878daddc4740f5ae69b397535fc9a8','CNNAComparison.InverseHaar',['weighted_square_hasSum','weighted_trace_not_summable','multiplier_compact','cutoff_mass_energy','weighted_trace_level']),
+('CL-85','68d3f207fd83458ead71629730dd174f','CNNAComparison.SkewGauge5',['nativeSo4_comm','stage_unit_not_ambient','generated_real_gauge','real_span_longitudinal']),
+('CR-dot-1ec095f6936849de88ffe0fa991a4a85','e1bae9600c2f4ca0866ba1129dc4bd3a','CNNAComparison.InverseHaar',['p96_actual_orthonormal','p96_actual_basis_dense','p96_actual_inverse_eigen','p96_actual_energy_eigen','p96_energy_graph_closed','p96_energy_domain_iff','p96_graph_core','p96_native_completed_inverse_embed','p96_energy_dense_domain','p96_inverse_basis_squares'])
+]
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,ns,names in groups:
+  rpath=f'knowledge/integrations/{id}.json';r=json.load(open(rpath));ev=r['evidence'];lp=next(p for p in ev if p.endswith(('04_axiom_dump.log','04_endpoint_axioms.log')));assert sha(lp)==ev[lp]
+  log=Path(lp).read_text()
+  for n in names:
+   fqn=ns+'.'+n
+   matches=[]
+   for p,h in ev.items():
+    if not p.endswith('.lean') or not p.startswith('CONTINUUM_RESEARCH/'):continue
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev) '+re.escape(n)+r'(?![\w\'])',s)
+    if m:matches.append((p,h,s,m))
+   assert len(matches)==1,(fqn,len(matches))
+   p,h,s,m=matches[0];assert sha(p)==h
+   module=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+   a=re.search(r'(?m)^AXIOMS\t'+re.escape(fqn)+r'\t'+re.escape(module)+r'\t(?:false\t)?(\[[^\]]*\])',log)
+   if not a:a=re.search(r"(?m)^'"+re.escape(fqn)+r"' depends on axioms:\s*(\[[^\]]*\])",log)
+   assert a,(fqn,lp)
+   ax=' '.join(a[1].split());assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+   line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:6]
+   wr.writerow([cl,fqn,module,p,line,h,rpath,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('comparison source/log exact',sum(len(g[-1]) for g in groups))

@@ -1,0 +1,54 @@
+LocalStar.drop_of_solution {b : TreeN} {J U : LocalStar.LV b → QStar}
+  (hU : ∀ (x : LocalStar.LV b), LocalStar.lap U x = J x) (p q : LocalStar.LV b) :
+  U p + -U q = LocalStar.groundedSolve J p + -LocalStar.groundedSolve J q
+'LocalStar.drop_of_solution' depends on axioms: [Quot.sound]
+LocalStar.dtn_const {b : TreeN} (B : LocalStar.LV b → Bool) (a : QStar) (u : LocalStar.LV b) :
+  LocalStar.dtn B (fun x => a) u = 𝟘
+'LocalStar.dtn_const' depends on axioms: [Quot.sound]
+LocalStar.dtn_grounded_injective {b : TreeN} {B : LocalStar.LV b → Bool} {g : LocalStar.LV b} (hg : B g = Bool.true)
+  (f f' : LocalStar.LV b → QStar)
+  (h : ∀ (x : LocalStar.LV b), B x = Bool.true → LocalStar.dtn B f x = LocalStar.dtn B f' x) (h0 : f g = f' g)
+  (x : LocalStar.LV b) : B x = Bool.true → f x = f' x
+'LocalStar.dtn_grounded_injective' depends on axioms: [Quot.sound]
+LocalStar.ind_add_ind_not (p : Bool) : (LocalStar.ind p + LocalStar.ind !p) = 𝟙
+'LocalStar.ind_add_ind_not' depends on axioms: [Quot.sound]
+LocalStar.inj_int {b : TreeN} {p q x : LocalStar.LV b} {B : LocalStar.LV b → Bool} (hp : B p = Bool.true)
+  (hq : B q = Bool.true) (hx : B x = Bool.false) : LocalStar.inj p q x = 𝟘
+'LocalStar.inj_int' depends on axioms: [Quot.sound]
+LocalStar.interior_leaf_block {b : TreeN} (i j : Child b) :
+  LocalStar.lapMat (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) = FinSum.delta j 𝟙 i
+'LocalStar.interior_leaf_block' depends on axioms: [Quot.sound]
+LocalStar.natCast_eq_card_add {b : TreeN} (A : Child b → Bool) :
+  TField.natCast b = LocalStar.card b A + FinSum.sumC b fun i => LocalStar.ind !A i
+'LocalStar.natCast_eq_card_add' depends on axioms: [Quot.sound]
+LocalStar.pivotElim {b : TreeN} (M : LocalStar.Op b) (x : LocalStar.LV b) : LocalStar.Op b
+'LocalStar.pivotElim' depends on axioms: [Quot.sound]
+LocalStar.pivotElim_respR {b : TreeN} (A : Child b → Bool) (i j : Child b) :
+  LocalStar.pivotElim (LocalStar.respR A) LocalStar.LV.center (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) =
+    LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+'LocalStar.pivotElim_respR' depends on axioms: [Quot.sound]
+LocalStar.resistance_preserved {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  {p q : LocalStar.LV b} (hp : B p = Bool.true) (hq : B q = Bool.true) :
+  (∃ f, ∀ (x : LocalStar.LV b), B x = Bool.true → LocalStar.dtn B f x = LocalStar.inj p q x) ∧
+    ∀ (f : LocalStar.LV b → QStar),
+      (∀ (x : LocalStar.LV b), B x = Bool.true → LocalStar.dtn B f x = LocalStar.inj p q x) →
+        f p + -f q = LocalStar.resistance p q
+'LocalStar.resistance_preserved' depends on axioms: [Quot.sound]
+LocalStar.respR_pivot_ne_zero {b : TreeN} {A : Child b → Bool} {i : Child b} (hi : A i = Bool.true) :
+  LocalStar.respR A LocalStar.LV.center LocalStar.LV.center ≠ 𝟘
+'LocalStar.respR_pivot_ne_zero' depends on axioms: [Quot.sound]
+LocalStar.schurLeaves {b : TreeN} (B : LocalStar.LV b → Bool) : LocalStar.Op b
+'LocalStar.schurLeaves' depends on axioms: [Quot.sound]
+LocalStar.schurLeaves_eq_respR {b : TreeN} {B : LocalStar.LV b → Bool} {u w : LocalStar.LV b} (hu : B u = Bool.true)
+  (hw : B w = Bool.true) : LocalStar.schurLeaves B u w = LocalStar.respR (LocalStar.leafSel B) u w
+'LocalStar.schurLeaves_eq_respR' depends on axioms: [Quot.sound]
+LocalStar.stepwise_eq_direct {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  (hc : B LocalStar.LV.center = Bool.false) {i j : Child b} (hi : B (LocalStar.LV.leaf i) = Bool.true)
+  (hj : B (LocalStar.LV.leaf j) = Bool.true) :
+  LocalStar.schurLeaves (LocalStar.withCenter B) LocalStar.LV.center LocalStar.LV.center ≠ 𝟘 ∧
+    LocalStar.pivotElim (LocalStar.schurLeaves (LocalStar.withCenter B)) LocalStar.LV.center (LocalStar.LV.leaf i)
+        (LocalStar.LV.leaf j) =
+      LocalStar.dtnMat B (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+'LocalStar.stepwise_eq_direct' depends on axioms: [Quot.sound]
+LocalStar.withCenter {b : TreeN} (B : LocalStar.LV b → Bool) : LocalStar.LV b → Bool
+'LocalStar.withCenter' does not depend on any axioms

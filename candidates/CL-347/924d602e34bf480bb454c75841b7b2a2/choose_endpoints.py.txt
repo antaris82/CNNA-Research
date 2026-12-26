@@ -1,0 +1,39 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl347-work');d=w/'candidate'
+ids=[f'P{i:02}' for i in [4,5,7,*range(26,34),83,84,*range(92,100),117,150,152,153,*range(165,176)]]
+sec={id:'2' for id in ids}
+for n in [7,26,27,28,92,150,152,153,174]:sec[f'P{n:02}']='3'
+for n in [4,5,29,30,31,32,33,94,95,96,99,166,168,175]:sec[f'P{n:02}']='4'
+for n in [83,84,97,98,167,169,170,171,172,173]:sec[f'P{n:02}']='5'
+for n in [93,165,117]:sec[f'P{n:02}']='2,6'
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes,(id,a)
+  if a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'DtN','Schur','TreeSchur','TreeResistance','TreeSchur','G156InterfaceGluing','G173ExecutableFiniteDtN','G174ConstructiveQuotientDtN','G175AnchorFreeDtNAndDualEmbedding','G195GeneralAnchoredGreenInverse','G196DeduplicatedGreenQuotientInverse','G202ManyRegionGluing','G0j19IntrinsicDtNEntries','G0j20IntrinsicDtNMatrixAction','G0j22IntrinsicSchurRefinement','G0j23IntrinsicSchurChain','G0j24ExteriorEnergyVisibility','G0j60SchurChainCompletionIdentification','G734GreenOverlapAndDtNInverse','G741LabelledDtNReconstruction','DtNPerturbation','TripodIsospectral','A01FiniteWitness','Reduction','CL104TwoTick','DynamicSchur','CL224JoinedSchur','CL238SchurConflict','G350SectorDtNLimitOperator','G451HaarBlockDtNBridge','G490RealSectorGreenIdentity','G700HaarPointCapacity'}
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names:
+   names.append(n)
+supp={'G227GreenDipoleAnchorInvariance','G231BalancedGreenBilinear','ResponsePLieGeneral','CriticalShellMoment','CylinderJumpForm','CylinderImplicitOrder','CL104Outlet','CRf579Sharp','CL113FullEdge','CL113Inverse','CL113Matrix','CL113Metric'}
+pattern=re.compile(r'anchor|balanced|gauge|kernel_not_ideal|rank_two|comm_witness|compressG_comm$|lieGen_PFamG|phiR_psiE|psiE_phiR|glMap|c34_shell_sum|c34_weighted_threshold|c34_integer_alpha|c34_moment_lower|c34_moment_upper|cl35_jump_energy|cl35_normal_contraction|cl35_implicit_nonnegative|cl35_implicit_preserves_constants|cl35_completed_on_cylinders|cl104_no_return|cl104_incoming_counterexample|cl104_step_not_commute_cut|sharp_attainment|sharp_radius_exact|sharp_actual_resistance_table|inverse|denom|metric|distance')
+for p in (Path(x) for x in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not x.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/')) and Path(x).stem in supp):
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names and pattern.search(n.split('.')[-1]):names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

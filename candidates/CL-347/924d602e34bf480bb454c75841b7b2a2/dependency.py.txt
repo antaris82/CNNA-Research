@@ -1,0 +1,55 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl347-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+pairs=[
+('dtnMat_center_retained','harmExt_spec'),
+('stepwise_eq_direct','pivotElim_respR'),
+('schur_order_independent','schur_eq_dtn'),
+('r197DtN_agreement_iff_terminal_distances','r197DtN_agreement_green'),
+('r197DtN_common_labelled_hull','r197DtN_agreement_common_counts'),
+('r197DtN_agreement_iff_terminal_distances','omegaGreen_recovers_terminal_distance'),
+('omegaManyRegionGlue_least_iff_interface_balance','omegaManyRegionGlue_least_iff_balance'),
+('omegaManyRegionGlue_energyBound','omegaManyRegionGlue_energy'),
+('omegaFiniteFreeResponse_exterior_cost_zero','omegaFiniteFreeResponse_exterior_zero'),
+('omegaFiniteDtNEntry_three_stage_exists','omegaFiniteDtNEntry_three_stage_any_chart'),
+('omegaChartResponse_three_stage_order_independent','omegaChartResponse_three_stage_any'),
+('omegaChain_genericLimit_eq_pathIntegral','omegaChain_genericLimit_eq_trackedLimit'),
+('omegaChain_genericLimit_eq_trackedLimit','omegaChain_primitiveTailMod_generalEnergyCauchy'),
+('lieGen_PFamG_gl','lieGen_PFamG_iff'),
+('cl104_incoming_counterexample','dtnMat_center_eliminated'),
+('cl104_return_witness','cl104_final_read_contrast'),
+('cl104_return_witness','p3_observation_memory'),
+('sharp_attainment','sharp_radius_exact'),
+('c34_weighted_threshold','c34_weighted_unbounded'),
+('cl35_implicit_nonnegative','cl35_cylinder_mixture')
+]
+# Include only endpoints in selected list.
+pairs=[(a,b) for a,b in pairs if any(n.endswith('.'+a) for n in names) and any(n.endswith('.'+b) for n in names)]
+
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  a,b=fqn(a),fqn(b);p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])

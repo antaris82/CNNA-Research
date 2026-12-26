@@ -1,0 +1,91 @@
+LocalStar.Rootless.omegaGreenBalancedPairing_distance (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (xs ys : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (q r : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hq : LocalStar.sumL xs q = 𝟘) (hr : LocalStar.sumL ys r = 𝟘) :
+  LocalStar.Rootless.omegaGreenBalancedPairing a xs ys q r =
+    -(TField.inv (𝟙 + 𝟙) * LocalStar.Rootless.omegaDistanceBalancedPairing xs ys q r)
+'LocalStar.Rootless.omegaGreenBalancedPairing_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenBalancedPairing_symmetric (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (xs ys : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (q r : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaGreenBalancedPairing a xs ys q r = LocalStar.Rootless.omegaGreenBalancedPairing a ys xs r q
+'LocalStar.Rootless.omegaGreenBalancedPairing_symmetric' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenUnitColumn_symmetric_unconditional (a x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenUnitColumn a x y = LocalStar.Rootless.omegaGreenUnitColumn a y x
+'LocalStar.Rootless.omegaGreenUnitColumn_symmetric_unconditional' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreenWeightedPotential_anchor_zero (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (xs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (q : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hne : ∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL x xs → a ≠ x) :
+  LocalStar.Rootless.omegaGreenWeightedPotential a xs q a = 𝟘
+'LocalStar.Rootless.omegaGreenWeightedPotential_anchor_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreen_inner_balanced (a x : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ys : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (r : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hr : LocalStar.sumL ys r = 𝟘) :
+  (LocalStar.sumL ys fun y => r y * LocalStar.Rootless.omegaGreenUnitColumn a x y) =
+    TField.inv (𝟙 + 𝟙) *
+      ((LocalStar.sumL ys fun y => r y * TField.natCast (LocalStar.Rootless.omegaComputedDistance a y)) +
+        -LocalStar.sumL ys fun y => r y * TField.natCast (LocalStar.Rootless.omegaComputedDistance x y))
+'LocalStar.Rootless.omegaGreen_inner_balanced' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_comm {b : TreeN} (X Y : LocalStar.Op b) :
+  LocalStar.PLieG.compressG (LocalStar.comm X Y) =
+    LocalStar.opAdd (LocalStar.comm (LocalStar.PLieG.compressG X) (LocalStar.PLieG.compressG Y))
+      (LocalStar.opSub (LocalStar.PLieG.mixedG X Y) (LocalStar.PLieG.mixedG Y X))
+'LocalStar.PLieG.compressG_comm' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_comm_rank_two {b : TreeN} {X Y : LocalStar.Op b} (hX : LocalStar.RowZero X)
+  (hY : LocalStar.RowZero Y) :
+  LocalStar.PLieG.compressG (LocalStar.comm X Y) =
+    LocalStar.opAdd (LocalStar.comm (LocalStar.PLieG.compressG X) (LocalStar.PLieG.compressG Y))
+      (LocalStar.opSub
+        (LocalStar.PLieG.outerOp (fun u => LocalStar.opMul (LocalStar.PLieG.pFull b) X u LocalStar.LV.center)
+          (LocalStar.PLieG.vecMul (LocalStar.PLieG.vecMul (LocalStar.PLieG.rhoVec b) Y) (LocalStar.PLieG.pFull b)))
+        (LocalStar.PLieG.outerOp (fun u => LocalStar.opMul (LocalStar.PLieG.pFull b) Y u LocalStar.LV.center)
+          (LocalStar.PLieG.vecMul (LocalStar.PLieG.vecMul (LocalStar.PLieG.rhoVec b) X) (LocalStar.PLieG.pFull b))))
+'LocalStar.PLieG.compressG_comm_rank_two' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.compressG_comm_witness {b : TreeN} (c : Child b) :
+  LocalStar.PLieG.compressG (LocalStar.comm (LocalStar.PLieG.witnessX c) (LocalStar.PLieG.witnessY c)) =
+    LocalStar.PLieG.outerOp (LocalStar.PLieG.aVec c) fun w =>
+      (LocalStar.sumV b fun x => LocalStar.PLieG.rVec b x * LocalStar.PLieG.rVec b x) * LocalStar.PLieG.aVec c w
+'LocalStar.PLieG.compressG_comm_witness' depends on axioms: [Quot.sound]
+LocalStar.PLieG.compressG_kernel_not_ideal {b : TreeN} (c : Child b) (hb : b ≠ TreeN.one) :
+  LocalStar.FullLie.DoubleZero (LocalStar.PLieG.witnessX c) ∧
+    LocalStar.FullLie.DoubleZero (LocalStar.PLieG.witnessY c) ∧
+      LocalStar.PLieG.compressG (LocalStar.PLieG.witnessX c) = LocalStar.opZero ∧
+        LocalStar.PLieG.compressG (LocalStar.PLieG.witnessY c) = LocalStar.opZero ∧
+          LocalStar.PLieG.compressG (LocalStar.comm (LocalStar.PLieG.witnessX c) (LocalStar.PLieG.witnessY c))
+              (LocalStar.LV.leaf c) (LocalStar.LV.leaf c) ≠
+            𝟘
+'LocalStar.PLieG.compressG_kernel_not_ideal' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.glMap {c : UnitChild} {bp : TreeN} (X : LocalStar.Op (c :: bp)) : LocalStar.COp bp
+'LocalStar.PLieG.glMap' depends on axioms: [Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_four (X : LocalStar.Op LocalStar.four) :
+  LocalStar.LieGen LocalStar.PLieG.PFamG X ↔ LocalStar.LieGen LocalStar.PLie.PFam X
+'LocalStar.PLieG.lieGen_PFamG_four' depends on axioms: [Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_gl {c : UnitChild} {bp : TreeN} :
+  (∀ (X Y : LocalStar.Op (c :: bp)),
+      LocalStar.LieGen LocalStar.PLieG.PFamG X →
+        LocalStar.LieGen LocalStar.PLieG.PFamG Y →
+          LocalStar.PLieG.glMap (LocalStar.comm X Y) =
+            LocalStar.FullLie.commC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+    (∀ (X Y : LocalStar.Op (c :: bp)),
+        LocalStar.LieGen LocalStar.PLieG.PFamG X →
+          LocalStar.LieGen LocalStar.PLieG.PFamG Y →
+            LocalStar.PLieG.glMap (LocalStar.opMul X Y) =
+              LocalStar.FullLie.mulC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+      (∀ (X Y : LocalStar.Op (c :: bp)),
+          LocalStar.PLieG.glMap (LocalStar.opAdd X Y) =
+            LocalStar.FullLie.addC (LocalStar.PLieG.glMap X) (LocalStar.PLieG.glMap Y)) ∧
+        (∀ (a : QStar) (X : LocalStar.Op (c :: bp)),
+            LocalStar.PLieG.glMap (LocalStar.opSmul a X) = LocalStar.FullLie.smulC a (LocalStar.PLieG.glMap X)) ∧
+          (∀ (A : LocalStar.COp bp),
+              LocalStar.LieGen LocalStar.PLieG.PFamG (LocalStar.PLieG.glInv A) ∧
+                LocalStar.PLieG.glMap (LocalStar.PLieG.glInv A) = A) ∧
+            ∀ (X : LocalStar.Op (c :: bp)),
+              LocalStar.LieGen LocalStar.PLieG.PFamG X → LocalStar.PLieG.glInv (LocalStar.PLieG.glMap X) = X
+'LocalStar.PLieG.lieGen_PFamG_gl' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_iff {c : UnitChild} {bp : TreeN} (X : LocalStar.Op (c :: bp)) :
+  LocalStar.LieGen LocalStar.PLieG.PFamG X ↔ LocalStar.PLie.PCarrier X
+'LocalStar.PLieG.lieGen_PFamG_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.PLieG.lieGen_PFamG_pCarrier {b : TreeN} {X : LocalStar.Op b} (h : LocalStar.LieGen LocalStar.PLieG.PFamG X) :
+  LocalStar.PLie.PCarrier X
+'LocalStar.PLieG.lieGen_PFamG_pCarrier' depends on axioms: [Quot.sound]
+LocalStar.PLieG.phiR_psiE {c : UnitChild} {bp : TreeN} (Z : LocalStar.Op bp) :
+  LocalStar.PLieG.phiR (LocalStar.PLieG.psiE Z) = Z
+'LocalStar.PLieG.phiR_psiE' depends on axioms: [Quot.sound]

@@ -1,0 +1,86 @@
+LocalStar.Rootless.omegaFiniteFreeResponse_exterior_cost_zero {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he :
+    ¬ListOps.InL e
+        (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) (LocalStar.FTree.hull C.terminals).edges)) :
+  LocalStar.Rootless.omegaEdgeCost TreeN.zero U e = 𝟘
+'LocalStar.Rootless.omegaFiniteFreeResponse_exterior_cost_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_exterior_gap {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (g U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E M : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (hTraceV : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → V v = g v)
+  (hBoundV : LocalStar.Rootless.omegaEnergyBound TreeN.zero V M)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he :
+    ¬ListOps.InL e
+        (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) (LocalStar.FTree.hull C.terminals).edges)) :
+  LocalStar.Rootless.omegaEdgeCost TreeN.zero V e + E ≤ M
+'LocalStar.Rootless.omegaFiniteFreeResponse_exterior_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_exterior_zero {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he :
+    ¬ListOps.InL e
+        (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) (LocalStar.FTree.hull C.terminals).edges)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero U e = 𝟘
+'LocalStar.Rootless.omegaFiniteFreeResponse_exterior_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.cnnaDynamicPivotDefect (k d r z : QStar) (hd : d ≠ 𝟘) :
+  k + (r * z + r * z) + d * z * z + -(k + -(r * (TField.inv d * r))) =
+    d * ((z + TField.inv d * r) * (z + TField.inv d * r))
+'LocalStar.cnnaDynamicPivotDefect' depends on axioms: [propext, Quot.sound]
+LocalStar.cnnaStarDynamicDefectNumerator (m s b : QStar) : (m + -(s * b)) * (m + s * b) + s * s * b * b = m * m
+'LocalStar.cnnaStarDynamicDefectNumerator' depends on axioms: [propext, Quot.sound]
+LocalStar.Wired.Rinf_sub_wiredR {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  LocalStar.Wired.Rinf b + -LocalStar.Wired.wiredR b n =
+    LocalStar.Wired.pw (LocalStar.Wired.binv b) n * LocalStar.Wired.Rinf b
+'LocalStar.Wired.Rinf_sub_wiredR' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  LocalStar.Wired.MatConvergesTo (fun n p q => TreeR.ofQ (LocalStar.Wired.dtnMat b n p q)) fun p q =>
+    TreeR.ofQ (LocalStar.Wired.dtnInf b p q)
+'LocalStar.Wired.dtnMat_converges' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_eq {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (p q : LocalStar.Wired.Port) :
+  LocalStar.Wired.dtnMat b m p q = LocalStar.Wired.twoPort (LocalStar.Wired.wiredG b m) p q
+'LocalStar.Wired.dtnMat_eq' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_limit_unique {b : TreeN} (hb : TreeN.one.PathLT b)
+  {L : LocalStar.Wired.Port → LocalStar.Wired.Port → TreeRStar}
+  (h : LocalStar.Wired.MatConvergesTo (fun n p q => TreeR.ofQ (LocalStar.Wired.dtnMat b n p q)) L) :
+  L = fun p q => TreeR.ofQ (LocalStar.Wired.dtnInf b p q)
+'LocalStar.Wired.dtnMat_limit_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Wired.dtn_kernel {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (x : LocalStar.Wired.Port → QStar) :
+  (LocalStar.Wired.psum fun p => x p * LocalStar.Wired.dtn b m x p) = 𝟘 ↔
+    x LocalStar.Wired.Port.root = x LocalStar.Wired.Port.wired
+'LocalStar.Wired.dtn_kernel' depends on axioms: [Quot.sound]
+LocalStar.Wired.ray_series_unbounded {α : Type} (r : Ray α) (M : QStar) :
+  ∃ n, ∀ (U : Word α → QStar), LocalStar.Wired.IsPathExperiment r n 𝟙 U → M < U Word.root
+'LocalStar.Wired.ray_series_unbounded' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Wired.wiredG b n)) (TreeR.ofQ (LocalStar.Wired.Ginf b))
+'LocalStar.Wired.wiredG_converges' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_tail_bounds {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  𝟘 ≤ LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ∧
+    LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ≤ LocalStar.Wired.pw (LocalStar.Wired.binv b) n
+'LocalStar.Wired.wiredG_tail_bounds' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_closed {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredR b n = (𝟙 + -LocalStar.Wired.pw (LocalStar.Wired.binv b) n) * LocalStar.Wired.Rinf b
+'LocalStar.Wired.wiredR_closed' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Wired.wiredR b n)) (TreeR.ofQ (LocalStar.Wired.Rinf b))
+'LocalStar.Wired.wiredR_converges' depends on axioms: [Quot.sound]

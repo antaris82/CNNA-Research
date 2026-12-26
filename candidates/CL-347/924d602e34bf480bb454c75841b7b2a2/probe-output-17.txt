@@ -1,0 +1,108 @@
+LocalStar.Rootless.gf113_distance_update (a x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) :
+  LocalStar.Rootless.gf113Distance a e r x y =
+    TField.natCast (LocalStar.Rootless.omegaComputedDistance x y) +
+      (r + -𝟙) *
+        ((LocalStar.Rootless.gf113Chi a e x + -LocalStar.Rootless.gf113Chi a e y) *
+          (LocalStar.Rootless.gf113Chi a e x + -LocalStar.Rootless.gf113Chi a e y))
+'LocalStar.Rootless.gf113_distance_update' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_rank_one (a x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) :
+  LocalStar.Rootless.gf113WeightedGreen a e r x y =
+    LocalStar.Rootless.omegaGreenUnitColumn a x y +
+      (r + -𝟙) * (LocalStar.Rootless.gf113Chi a e x * LocalStar.Rootless.gf113Chi a e y)
+'LocalStar.Rootless.gf113_rank_one' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.gf113_weighted_four_point (o a b c d : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (r : QStar) (hr : 𝟘 < r) :
+  have dist := LocalStar.Rootless.gf113Distance o e r;
+  have A := dist a b + dist c d;
+  have B := dist a c + dist b d;
+  have C := dist a d + dist b c;
+  A ≤ B ∧ B = C ∨ B ≤ A ∧ A = C ∨ C ≤ A ∧ A = B
+'LocalStar.Rootless.gf113_weighted_four_point' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnna113_split_restriction (g : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (s t : LocalStar.Rootless.OmegaHaarAnchorIndex) (hst : LocalStar.Rootless.r185AnchorDisjoint s t)
+  (a b : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (ha : LocalStar.Rootless.omegaHaarCompletion_reminimize g s a = a)
+  (hb : LocalStar.Rootless.omegaHaarCompletion_reminimize g t b = b) (k : TreeR QStar) :
+  LocalStar.Rootless.cnna113RegionalRestriction g
+      (fun q => LocalStar.Rootless.r185ConeRegion s q ∨ LocalStar.Rootless.r185ConeRegion t q)
+      (LocalStar.Rootless.cnna113CoherentRead g a b k) =
+    LocalStar.Rootless.cnna113RegionalRestriction g
+      (fun q => LocalStar.Rootless.r185ConeRegion s q ∨ LocalStar.Rootless.r185ConeRegion t q)
+      (LocalStar.Rootless.cnna113MixtureRead g a b k)
+'LocalStar.Rootless.cnna113_split_restriction' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_zero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (A : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h :
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      (∀ (n : TreeN), ¬ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero a.root a.b.succ.succ n)) ∨
+        ∀ (n : TreeN), ¬ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero d.root d.b.succ.succ n)) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p a (LocalStar.Rootless.omegaHaarCompletion_reminimize p d A) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cx_eta_at_fixed (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) (w : LocalStar.Rootless.R248Word a.b) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p a (LocalStar.Rootless.p3cxEtaAt p a w) =
+    LocalStar.Rootless.p3cxEtaAt p a w
+'LocalStar.Rootless.p3cx_eta_at_fixed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cx_eta_at_root_unit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) (c : Child (LocalStar.Rootless.r248Arity a.b)) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.p3cxEtaAt p a [c])
+      (LocalStar.Rootless.p3cxEtaAt p a [c]) =
+    𝟙
+'LocalStar.Rootless.p3cx_eta_at_root_unit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3sh_dark_to_visible (p u : LocalStar.Rootless.OmegaNode TreeN.zero) (b f c : TreeN)
+  (hbf : b.PathLE f) (hc : ¬c.PathLT (LocalStar.Rootless.r248Arity b))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx : LocalStar.Rootless.omegaHaarCompletion_reminimize p { root := u, b := b } x = x) :
+  have y := LocalStar.Rootless.p3slCreate p u f c x;
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p { root := u, b := b } y =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    LocalStar.Rootless.p3slRetrieve p u f c y = x ∧
+      LocalStar.Rootless.omegaHaarCompletion_energy p y = LocalStar.Rootless.omegaHaarCompletion_energy p x
+'LocalStar.Rootless.p3sh_dark_to_visible' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3sh_unadmitted_disjoint (u : LocalStar.Rootless.OmegaNode TreeN.zero) (b f c : TreeN)
+  (hc : ¬c.PathLT (LocalStar.Rootless.r248Arity b)) :
+  LocalStar.Rootless.R251EdgeDisjoint { root := u, b := b }
+    { root := LocalStar.Rootless.omegaStep TreeN.zero u c, b := f }
+'LocalStar.Rootless.p3sh_unadmitted_disjoint' depends on axioms: [propext]
+LocalStar.Rootless.cnnaTrace_commutator_support (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  (∀ (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_commutator p a d X = LocalStar.Rootless.omegaHaarCompletion_zero p) ∨
+    (∃ D,
+        ∀ (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          ∃ x y, LocalStar.Rootless.omegaHaarCompletion_commutator p a d X = LocalStar.Rootless.r252Plane D x y) ∨
+      ∃ D,
+        ∀ (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          ∃ x y, LocalStar.Rootless.omegaHaarCompletion_commutator p d a X = LocalStar.Rootless.r252Plane D x y
+'LocalStar.Rootless.cnnaTrace_commutator_support' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r252_C_image {o : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {a d : LocalStar.Rootless.OmegaHaarAnchorIndex} (D : LocalStar.Rootless.R252RankData o a d)
+  (Y : LocalStar.Rootless.R174Vector o) :
+  (∃ X, LocalStar.Rootless.omegaHaarCompletion_commutator o a d X = Y) ↔ ∃ x y, Y = LocalStar.Rootless.r252Plane D x y
+'LocalStar.Rootless.r252_C_image' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r252_cross_rank_at (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (h : LocalStar.Rootless.R251Cross a d) :
+  Nonempty (LocalStar.Rootless.R252RankData p a d)
+'LocalStar.Rootless.r252_cross_rank_at' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r252_plane_injective {o : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {a d : LocalStar.Rootless.OmegaHaarAnchorIndex} (D : LocalStar.Rootless.R252RankData o a d) (x y s t : TreeR QStar)
+  (h : LocalStar.Rootless.r252Plane D x y = LocalStar.Rootless.r252Plane D s t) : x = s ∧ y = t
+'LocalStar.Rootless.r252_plane_injective' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cw_eta_parent_overlap (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (w : LocalStar.Rootless.R248Word b) :
+  LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.r249Eta o b (c :: d :: w))
+      (LocalStar.Rootless.r249Eta o b (d :: w)) ≠
+    𝟘
+'LocalStar.Rootless.p3cw_eta_parent_overlap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cw_eta_rank_actual (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (w : LocalStar.Rootless.R248Word b)
+  (R : LocalStar.Rootless.R174Vector o) :
+  LocalStar.Rootless.r181ResponseEval o (LocalStar.Rootless.p3kAncestorRankExpr o b c w) R =
+    LocalStar.Rootless.omegaHaarCompletion_scale o
+      (LocalStar.Rootless.r249CK b (c :: w) *
+        LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.r249Eta o b (c :: w)) R)
+      (LocalStar.Rootless.r249Eta o b (c :: w))
+'LocalStar.Rootless.p3cw_eta_rank_actual' depends on axioms: [propext, Quot.sound]

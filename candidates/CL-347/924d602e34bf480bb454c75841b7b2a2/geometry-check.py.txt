@@ -1,0 +1,35 @@
+from fractions import Fraction as F
+from itertools import combinations
+# A01FiniteWitness.lean vertices root,L,R,LL,LR,RL,RR and exact conductances.
+vertices=range(7)
+edges=[(0,1,9),(0,2,9),(1,3,8),(1,4,8),(2,5,8),(2,6,8)]
+long=[(0,3,2),(0,4,2),(0,5,2),(0,6,2)]
+def solve(A,b):
+ n=len(b);a=[list(row)+[v] for row,v in zip(A,b)]
+ for i in range(n):
+  k=next(k for k in range(i,n) if a[k][i]);a[i],a[k]=a[k],a[i];v=a[i][i];a[i]=[x/v for x in a[i]]
+  for k in range(n):
+   if k!=i:
+    c=a[k][i];a[k]=[x-c*y for x,y in zip(a[k],a[i])]
+ return [r[-1] for r in a]
+def table(pin,es):
+ L=[[F(0) for _ in vertices] for _ in vertices]
+ for x,y,w in es:
+  w=F(w,1024);L[x][x]+=w;L[y][y]+=w;L[x][y]-=w;L[y][x]-=w
+ kept=[v for v in vertices if v!=pin];A=[[L[x][y] for y in kept] for x in kept];d={}
+ for x,y in combinations(vertices,2):
+  b=[F(int(z==x)-int(z==y)) for z in kept];s=solve(A,b);v={**dict(zip(kept,s)),pin:F(0)}
+  assert all(sum(L[i][j]*v[j] for j in vertices)==int(i==x)-int(i==y) for i in vertices)
+  d[x,y]=v[x]-v[y];assert d[x,y]>0
+ return d
+def quartet(d):
+ a,b,c,e=0,1,3,4
+ return [d[a,b]+d[c,e],d[a,c]+d[b,e],d[a,e]+d[b,c]]
+for es,expected in [(edges+long,[F(88064,305),F(79872,305),F(79872,305)]),(edges,[F(3328,9)]*3)]:
+ first=table(0,es)
+ for pin in range(1,7):
+  assert table(pin,es)==first
+ assert sorted(quartet(first))==sorted(expected),(quartet(first),expected)
+ print('edges',len(es),'7 pins x 21 pairs; all Kirchhoff residuals zero; quartet',list(map(str,quartet(first))))
+ print('table',[(i,j,str(r)) for (i,j),r in first.items()])
+print('PASS: 294 exact pair solves, 2058 vertex balance checks, 252 gauge-equivalence checks; finite comparison only.')
