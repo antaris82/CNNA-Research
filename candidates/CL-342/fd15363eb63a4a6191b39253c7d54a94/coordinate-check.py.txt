@@ -1,0 +1,46 @@
+from fractions import Fraction as F
+from random import Random
+r=Random(342)
+checks=0
+def check(x):
+    global checks
+    assert x
+    checks+=1
+def rank(a):
+    a=[list(map(F,row)) for row in a]
+    h=0
+    for j in range(len(a[0])):
+        p=next((i for i in range(h,len(a)) if a[i][j]),None)
+        if p is None: continue
+        a[h],a[p]=a[p],a[h]
+        z=a[h][j]; a[h]=[v/z for v in a[h]]
+        for i in range(len(a)):
+            if i!=h:
+                z=a[i][j]; a[i]=[u-z*v for u,v in zip(a[i],a[h])]
+        h+=1
+    return h
+for b in range(1,10):
+    for k in range(b+1):
+        R=[[F(0) for _ in range(b+1)] for _ in range(b+1)]
+        P=[[F(0) for _ in range(b+1)] for _ in range(b+1)]
+        for i in range(1,k+1):
+            R[0][0]+=1; R[0][i]-=1; R[i][0]-=1; R[i][i]+=1
+            for j in range(1,k+1): P[i][j]=F(i==j)-F(1,k)
+        check(rank(R)==k); check(rank(P)==max(0,k-1))
+    for m in range(b+1,b+9):
+        for _ in range(25):
+            x=[F(r.randrange(-10,11),r.randrange(1,6)) for _ in range(b)]
+            s=sum(x); I=x+[F(0)]*(m-b)
+            Pm=[sum(I)/m]*m; IPb=[s/b]*b+[F(0)]*(m-b)
+            defect=sum((u-v)**2 for u,v in zip(Pm,IPb))
+            check(defect==s*s*(F(1,b)-F(1,m)))
+            check(defect<= (1-F(b,m))*sum(t*t for t in x))
+        check(b*(F(1,b)-F(1,m))==1-F(b,m))
+for q in range(2,10):
+    for N in range(1,15):
+        rates=[(q-1)*q**n for n in range(N)]
+        check(sum(rates)==q**N-1)
+        check(sum(F(v,v) for v in rates)==N)
+        check(sum(F(v,v*v) for v in rates)==F(q,(q-1)**2)*(1-F(1,q**N)))
+        check((q-1)*(1+sum(rates))==(q-1)*q**N)
+print(checks,"exact rational finite rank, padding and spectral-count predicates PASS; no topological or spacetime dimension result")
