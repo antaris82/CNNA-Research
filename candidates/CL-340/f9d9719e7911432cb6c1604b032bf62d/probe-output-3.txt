@@ -1,0 +1,88 @@
+LocalStar.Rootless.omegaFiniteDtNMatrixAction_exists_unique (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x vs) :
+  ∃ A,
+    LocalStar.Rootless.OmegaFiniteDtNMatrixAction vs g x A ∧
+      ∀ (B : QStar), LocalStar.Rootless.OmegaFiniteDtNMatrixAction vs g x B → B = A
+'LocalStar.Rootless.omegaFiniteDtNMatrixAction_exists_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNMatrixAction_row_independent (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (x : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (K L : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hK :
+    ∀ (y : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL y vs → LocalStar.Rootless.OmegaFiniteDtNEntry vs x y (K y))
+  (hL :
+    ∀ (y : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL y vs → LocalStar.Rootless.OmegaFiniteDtNEntry vs x y (L y)) :
+  (LocalStar.sumL (LocalStar.FTree.dedupL vs) fun y => K y * g y) =
+    LocalStar.sumL (LocalStar.FTree.dedupL vs) fun y => L y * g y
+'LocalStar.Rootless.omegaFiniteDtNMatrixAction_row_independent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+  (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F) :
+  E = F ↔ ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v ws → h v = U v
+'LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → g v = h v) (E F G : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F)
+  (hG : LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (fun v => V v + -U v) G) : F = E + G
+'LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_nested_exact_gap (C : LocalStar.Rootless.OmegaFreeTerminalChain) {n m : TreeN}
+  (hnm : n.PathLE m) :
+  ∃ G,
+    LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (fun v => C.potential m v + -C.potential n v) G ∧
+      C.energy m = C.energy n + G
+'LocalStar.Rootless.omegaChain_nested_exact_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_primitiveTailMod_iff_scalarTailMod (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) :
+  LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ ↔ LocalStar.Rootless.OmegaChainScalarTailMod C μ
+'LocalStar.Rootless.omegaChain_primitiveTailMod_iff_scalarTailMod' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_energyCauchy_iff_isModulus (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ ↔ TOField.IsModulus C.energy μ
+'LocalStar.Rootless.omegaChain_energyCauchy_iff_isModulus' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_energy_real_limit_of_mod (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) :
+  ∃ L, TreeR.ConvergesTo (fun n => TreeR.ofQ (C.energy n)) L
+'LocalStar.Rootless.omegaChain_energy_real_limit_of_mod' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChainLimitGradient_converges (C : LocalStar.Rootless.OmegaFreeTerminalChain) (μ : TreeN → TreeN)
+  (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Rootless.omegaEdgeDrop TreeN.zero (C.potential n) e))
+    (LocalStar.Rootless.omegaChainLimitGradient C μ hμ e)
+'LocalStar.Rootless.omegaChainLimitGradient_converges' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChainLimitGradient_independent_modulus (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ ν : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  (hν : LocalStar.Rootless.OmegaChainPrimitiveTailMod C ν) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  LocalStar.Rootless.omegaChainLimitGradient C μ hμ e = LocalStar.Rootless.omegaChainLimitGradient C ν hν e
+'LocalStar.Rootless.omegaChainLimitGradient_independent_modulus' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  {u v : LocalStar.Rootless.OmegaNode TreeN.zero} (p q : LocalStar.Rootless.OmegaDataWalk TreeN.zero u v) :
+  LocalStar.Rootless.omegaDataWalkGradientIntegral C μ hμ p = LocalStar.Rootless.omegaDataWalkGradientIntegral C μ hμ q
+'LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaLimitPotentialValue_exists_unique (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  (anchor v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ x,
+    LocalStar.Rootless.OmegaLimitPotentialValue C μ hμ anchor v x ∧
+      ∀ (y : TreeR QStar), LocalStar.Rootless.OmegaLimitPotentialValue C μ hμ anchor v y → y = x
+'LocalStar.Rootless.omegaLimitPotentialValue_exists_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_strongPrimitiveLimitMod (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) :
+  LocalStar.Rootless.OmegaChainStrongPrimitiveLimitMod C μ hμ
+'LocalStar.Rootless.omegaChain_strongPrimitiveLimitMod' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_exactLimitGradientEnergy_exists (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) :
+  ∃ L, TreeR.ConvergesTo (fun n => TreeR.ofQ (C.energy n)) L ∧ LocalStar.Rootless.OmegaExactLimitGradientEnergy C μ hμ L
+'LocalStar.Rootless.omegaChain_exactLimitGradientEnergy_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChain_exactLimitGradientEnergy_unique (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) (L M : TreeR QStar)
+  (hL : LocalStar.Rootless.OmegaExactLimitGradientEnergy C μ hμ L)
+  (hM : LocalStar.Rootless.OmegaExactLimitGradientEnergy C μ hμ M) : L = M
+'LocalStar.Rootless.omegaChain_exactLimitGradientEnergy_unique' depends on axioms: [propext, Quot.sound]

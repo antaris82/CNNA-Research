@@ -1,0 +1,77 @@
+LocalStar.Rootless.omegaChainLimitPotential_edge (C : LocalStar.Rootless.OmegaFreeTerminalChain) (μ : TreeN → TreeN)
+  (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ) (anchor v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : TreeN) :
+  LocalStar.Rootless.omegaChainLimitPotential C μ hμ anchor v +
+      -LocalStar.Rootless.omegaChainLimitPotential C μ hμ anchor (LocalStar.Rootless.omegaStep TreeN.zero v c) =
+    LocalStar.Rootless.omegaChainLimitGradient C μ hμ (v, c)
+'LocalStar.Rootless.omegaChainLimitPotential_edge' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChainLimitPotential_change_anchor (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  (a b v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaChainLimitPotential C μ hμ a v + LocalStar.Rootless.omegaChainLimitPotential C μ hμ b a =
+    LocalStar.Rootless.omegaChainLimitPotential C μ hμ b v
+'LocalStar.Rootless.omegaChainLimitPotential_change_anchor' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaPinnedRealEnergyCarrier (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) : Type
+'LocalStar.Rootless.OmegaPinnedRealEnergyCarrier' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaGeneralLimitPinned_realEnergyOn (U : TreeN → LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaGeneralEnergyCauchy U μ) (N : TreeN) (hN : (μ TreeN.zero).PathLE N)
+  (hU : LocalStar.Rootless.omegaBoundedEnergy TreeN.zero (U N)) (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  LocalStar.Rootless.omegaRealEnergyOn (LocalStar.Rootless.omegaGeneralLimitPinned U μ hμ N hN hU anchor).potential F =
+    LocalStar.Rootless.omegaGeneralLimitEnergyOn U μ hμ F
+'LocalStar.Rootless.omegaGeneralLimitPinned_realEnergyOn' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaTrackedRationalStages_cauchy (T : LocalStar.Rootless.OmegaTrackedRationalEnergyData)
+  (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaPinnedRealEnergyCauchy (LocalStar.Rootless.omegaTrackedRationalStage T anchor) T.modulus
+'LocalStar.Rootless.omegaTrackedRationalStages_cauchy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaTrackedRationalLimit_strongEnergy (T : LocalStar.Rootless.OmegaTrackedRationalEnergyData)
+  (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) (k n : TreeN) (hn : (T.modulus k).PathLE n)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hF : ListOps.NodupL F) :
+  LocalStar.Rootless.omegaRealEnergyOn (LocalStar.Rootless.omegaTrackedRationalLimitDifference T anchor n) F ≤
+    TreeR.ofQ (TOField.eps k)
+'LocalStar.Rootless.omegaTrackedRationalLimit_strongEnergy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPinnedRealRebase_bijective (a b : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  (Function.Injective fun A => LocalStar.Rootless.omegaPinnedRealRebase A b) ∧
+    Function.Surjective fun A => LocalStar.Rootless.omegaPinnedRealRebase A b
+'LocalStar.Rootless.omegaPinnedRealRebase_bijective' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaPinnedRealRebase_energyOn {a : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (A : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier a) (b : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  LocalStar.Rootless.omegaRealEnergyOn (LocalStar.Rootless.omegaPinnedRealRebase A b).potential F =
+    LocalStar.Rootless.omegaRealEnergyOn A.potential F
+'LocalStar.Rootless.omegaPinnedRealRebase_energyOn' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaPinnedRealRebase_comp {a : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (A : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier a) (b c : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaPinnedRealRebase (LocalStar.Rootless.omegaPinnedRealRebase A b) c =
+    LocalStar.Rootless.omegaPinnedRealRebase A c
+'LocalStar.Rootless.omegaPinnedRealRebase_comp' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaPinnedRealGradient_injective (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  Function.Injective fun A e => LocalStar.Rootless.omegaRealEdgeDrop A.potential e
+'LocalStar.Rootless.omegaPinnedRealGradient_injective' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaPinnedRealEdgewiseLimit_unique {anchor : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (V : TreeN → LocalStar.Rootless.OmegaPinnedRealEnergyCarrier anchor)
+  (A B : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier anchor)
+  (hA : LocalStar.Rootless.OmegaPinnedRealEdgewiseConverges V A)
+  (hB : LocalStar.Rootless.OmegaPinnedRealEdgewiseConverges V B) : A = B
+'LocalStar.Rootless.omegaPinnedRealEdgewiseLimit_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealZeroEnergy_iff_constant (V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaRealZeroEnergy V ↔ ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), V v = V anchor
+'LocalStar.Rootless.omegaRealZeroEnergy_iff_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPinnedReal_zeroEnergy_iff_zero {anchor : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (A : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier anchor) :
+  LocalStar.Rootless.OmegaRealZeroEnergy A.potential ↔ A = LocalStar.Rootless.omegaPinnedRealZero anchor
+'LocalStar.Rootless.omegaPinnedReal_zeroEnergy_iff_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPinnedRealStrongLimit_unique {anchor : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (V : TreeN → LocalStar.Rootless.OmegaPinnedRealEnergyCarrier anchor)
+  (A B : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier anchor)
+  (hA : LocalStar.Rootless.OmegaPinnedRealStrongConverges V A)
+  (hB : LocalStar.Rootless.OmegaPinnedRealStrongConverges V B) : A = B
+'LocalStar.Rootless.omegaPinnedRealStrongLimit_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPinnedRealStrongConverges_rebase {a : LocalStar.Rootless.OmegaNode TreeN.zero}
+  (V : TreeN → LocalStar.Rootless.OmegaPinnedRealEnergyCarrier a)
+  (L : LocalStar.Rootless.OmegaPinnedRealEnergyCarrier a) (h : LocalStar.Rootless.OmegaPinnedRealStrongConverges V L)
+  (b : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaPinnedRealStrongConverges (fun n => LocalStar.Rootless.omegaPinnedRealRebase (V n) b)
+    (LocalStar.Rootless.omegaPinnedRealRebase L b)
+'LocalStar.Rootless.omegaPinnedRealStrongConverges_rebase' depends on axioms: [Quot.sound]
