@@ -1,0 +1,32 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl354-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+pairs=[('LocalStar.Zorn.zmulSZ_normIso_standard_iff', 'LocalStar.Zorn.zmulSZ_composition_iff'), ('LocalStar.Zorn.zmulSZ_normIso_standard_iff', 'LocalStar.Zorn.zmulSZ_iso_standard'), ('LocalStar.Zorn.adv_no_additive_multiplicative', 'LocalStar.Zorn.adv_assoc_sq'), ('LocalStar.Zorn.adv_assoc_sq', 'LocalStar.Zorn.assoc_witness'), ('LocalStar.Zorn.schurZ_not_descends', 'LocalStar.Zorn.schurZ_not_kerIdeal'), ('LocalStar.Zorn.schurZ_not_descends', 'LocalStar.Zorn.descends_iff'), ('LocalStar.Zorn.schurZ_not_kerIdeal', 'LocalStar.Zorn.schurZ_X1_ne'), ('LocalStar.Zorn.schurZ_X1_ne', 'LocalStar.Zorn.schurZ_eLX1'), ('LocalStar.Zorn.schurZ_LT', 'LocalStar.Zorn.respP_all_T'), ('LocalStar.Zorn.interface_ambiguity', 'LocalStar.Zorn.prodH_eq_iff'), ('LocalStar.Zorn.interface_ambiguity', 'LocalStar.Zorn.hist_swap_last'), ('LocalStar.Zorn.prodH_iso', 'LocalStar.Zorn.zmulSZ_iso_standard'), ('LocalStar.PLie.b20_canonical_zorn_norm', 'LocalStar.PLie.b20_canonical_zorn_product'), ('LocalStar.PLie.b21_zorn_minus_norm', 'LocalStar.PLie.b21_zorn_sign'), ('LocalStar.Rootless.omegaChosenFourChart_historicalZornGate', 'LocalStar.Zorn.hist_blockZ_not_derivation'), ('LocalStar.Rootless.omegaChosenFourChart_historicalZornGate', 'LocalStar.Zorn.hist_ttT_derivation'), ('LocalStar.Rootless.omegaActiveHistory_not_DtN_histJ_factor', 'LocalStar.Rootless.omegaActiveHistory_DtN_order'), ('LocalStar.PLie.r40PCarrier_zornDerivation', 'LocalStar.Zorn.derivZ_lie_hom'), ('LocalStar.PLie.r40PCarrier_zornDerivation', 'LocalStar.PLie.linT_iso'), ('LocalStar.HistLie.histT_bracket_quat', 'LocalStar.Quat.adQ_half_bracket'), ('LocalStar.Zorn.linearDerivation_unique', 'LocalStar.Zorn.linearDerivation_complete'), ('LocalStar.Zorn.linDer_classification', 'LocalStar.Zorn.linearDerivation_complete'), ('LocalStar.Zorn.DerParam.der_bracket', 'LocalStar.Zorn.comm_derivNu_derivBe'), ('LocalStar.Zorn.derParam_simple', 'LocalStar.Zorn.isolate_mem'), ('LocalStar.Zorn.derParam_simple', 'LocalStar.Zorn.ideal_all_of_root'), ('LocalStar.Zorn.generation_all', 'LocalStar.Zorn.generation_positive'), ('LocalStar.Zorn.generation_all', 'LocalStar.Zorn.generation_negative'), ('LocalStar.Zorn.p3ep_undouble_norm', 'LocalStar.Zorn.p3ep_double_norm'), ('LocalStar.Zorn.p3ep_undouble_mul', 'LocalStar.Zorn.p3ep_double_mul')]
+pairs=[(a,b) for a,b in pairs if a in names and b in names]
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])

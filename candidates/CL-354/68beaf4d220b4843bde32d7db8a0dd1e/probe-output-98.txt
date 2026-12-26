@@ -1,0 +1,68 @@
+LocalStar.Origin.schurZ_product_not_factors :
+  ¬∀ (p q : LocalStar.Zorn.Z4 × LocalStar.Zorn.Z4),
+      (LocalStar.Zorn.schurZ p.fst, LocalStar.Zorn.schurZ p.snd) =
+          (LocalStar.Zorn.schurZ q.fst, LocalStar.Zorn.schurZ q.snd) →
+        LocalStar.Zorn.schurZ (LocalStar.Zorn.zmul p.fst p.snd) =
+          LocalStar.Zorn.schurZ (LocalStar.Zorn.zmul q.fst q.snd)
+'LocalStar.Origin.schurZ_product_not_factors' depends on axioms: [propext, Quot.sound]
+LocalStar.Origin.zorn_assoc_collision {A : Type} (mulA : A → A → A)
+  (hA : ∀ (a b c : A), mulA (mulA a b) c = mulA a (mulA b c)) (F : LocalStar.Zorn.Z4 → A)
+  (hF : ∀ (x y : LocalStar.Zorn.Z4), F (LocalStar.Zorn.zmul x y) = mulA (F x) (F y)) :
+  ∃ x y z,
+    LocalStar.Zorn.zmul (LocalStar.Zorn.zmul x y) z ≠ LocalStar.Zorn.zmul x (LocalStar.Zorn.zmul y z) ∧
+      F (LocalStar.Zorn.zmul (LocalStar.Zorn.zmul x y) z) = F (LocalStar.Zorn.zmul x (LocalStar.Zorn.zmul y z))
+'LocalStar.Origin.zorn_assoc_collision' depends on axioms: [propext, Quot.sound]
+LocalStar.Origin.zorn_associativity_needed :
+  (∀ (x y : LocalStar.Zorn.Z4),
+      (fun z => z) (LocalStar.Zorn.zmul x y) = LocalStar.Zorn.zmul ((fun z => z) x) ((fun z => z) y)) ∧
+    (∀ (x y : LocalStar.Zorn.Z4), (fun z => z) x = (fun z => z) y → x = y) ∧
+      ¬∀ (x y z : LocalStar.Zorn.Z4),
+          LocalStar.Zorn.zmul (LocalStar.Zorn.zmul x y) z = LocalStar.Zorn.zmul x (LocalStar.Zorn.zmul y z)
+'LocalStar.Origin.zorn_associativity_needed' depends on axioms: [propext, Quot.sound]
+LocalStar.Origin.zorn_injectivity_needed :
+  (∀ (a b c : Unit), (fun x x_1 => ()) ((fun x x_1 => ()) a b) c = (fun x x_1 => ()) a ((fun x x_1 => ()) b c)) ∧
+    ∀ (x y : LocalStar.Zorn.Z4),
+      (fun x => ()) (LocalStar.Zorn.zmul x y) = (fun x x_1 => ()) ((fun x => ()) x) ((fun x => ()) y)
+'LocalStar.Origin.zorn_injectivity_needed' depends on axioms: [propext, Quot.sound]
+LocalStar.Origin.zorn_no_faithful_assoc {A : Type} (mulA : A → A → A)
+  (hA : ∀ (a b c : A), mulA (mulA a b) c = mulA a (mulA b c)) (F : LocalStar.Zorn.Z4 → A)
+  (hF : ∀ (x y : LocalStar.Zorn.Z4), F (LocalStar.Zorn.zmul x y) = mulA (F x) (F y)) :
+  ¬∀ (x y : LocalStar.Zorn.Z4), F x = F y → x = y
+'LocalStar.Origin.zorn_no_faithful_assoc' depends on axioms: [propext, Quot.sound]
+LocalStar.Origin.zorn_no_faithful_op_rep (b : TreeN) (F : LocalStar.Zorn.Z4 → LocalStar.Op b)
+  (hF : ∀ (x y : LocalStar.Zorn.Z4), F (LocalStar.Zorn.zmul x y) = LocalStar.opMul (F x) (F y)) :
+  ¬∀ (x y : LocalStar.Zorn.Z4), F x = F y → x = y
+'LocalStar.Origin.zorn_no_faithful_op_rep' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.Z4_mk_eq {a a' d d' : QStar} {x x' : LocalStar.Zorn.TT} {α α' : LocalStar.Zorn.TD} (ha : a = a')
+  (hx : x = x') (hl : α = α') (hd : d = d') :
+  { a := a, x := x, al := α, d := d } = { a := a', x := x', al := α', d := d' }
+'LocalStar.Zorn.Z4_mk_eq' depends on axioms: [Quot.sound]
+LocalStar.Zorn.actZ (σ : LocalStar.CPerm LocalStar.four) (z : LocalStar.Zorn.Z4) : LocalStar.Zorn.Z4
+'LocalStar.Zorn.actZ' depends on axioms: [Quot.sound]
+LocalStar.Zorn.actZ_even_aut (σ : LocalStar.CPerm LocalStar.four) (h : LocalStar.Zorn.evenP σ = Bool.true)
+  (z w : LocalStar.Zorn.Z4) :
+  LocalStar.Zorn.actZ σ (LocalStar.Zorn.zmul z w) =
+    LocalStar.Zorn.zmul (LocalStar.Zorn.actZ σ z) (LocalStar.Zorn.actZ σ w)
+'LocalStar.Zorn.actZ_even_aut' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.actZ_inv (σ : LocalStar.CPerm LocalStar.four) (z : LocalStar.Zorn.Z4) :
+  LocalStar.Zorn.actZ σ.inv (LocalStar.Zorn.actZ σ z) = z
+'LocalStar.Zorn.actZ_inv' depends on axioms: [Quot.sound]
+LocalStar.Zorn.actZ_inv' (σ : LocalStar.CPerm LocalStar.four) (z : LocalStar.Zorn.Z4) :
+  LocalStar.Zorn.actZ σ (LocalStar.Zorn.actZ σ.inv z) = z
+'LocalStar.Zorn.actZ_inv'' depends on axioms: [Quot.sound]
+LocalStar.Zorn.actZ_norm (σ : LocalStar.CPerm LocalStar.four) (z : LocalStar.Zorn.Z4) :
+  LocalStar.Zorn.normZ (LocalStar.Zorn.actZ σ z) = LocalStar.Zorn.normZ z
+'LocalStar.Zorn.actZ_norm' depends on axioms: [Quot.sound]
+LocalStar.Zorn.actZ_odd_not_aut (σ : LocalStar.CPerm LocalStar.four) (h : LocalStar.Zorn.evenP σ = Bool.false) :
+  ¬∀ (z w : LocalStar.Zorn.Z4),
+      LocalStar.Zorn.actZ σ (LocalStar.Zorn.zmul z w) =
+        LocalStar.Zorn.zmul (LocalStar.Zorn.actZ σ z) (LocalStar.Zorn.actZ σ w)
+'LocalStar.Zorn.actZ_odd_not_aut' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.actZ_odd_opp (σ : LocalStar.CPerm LocalStar.four) (h : LocalStar.Zorn.evenP σ = Bool.false)
+  (z w : LocalStar.Zorn.Z4) :
+  LocalStar.Zorn.actZ σ (LocalStar.Zorn.zmul z w) =
+    LocalStar.Zorn.zmulOpp (LocalStar.Zorn.actZ σ z) (LocalStar.Zorn.actZ σ w)
+'LocalStar.Zorn.actZ_odd_opp' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.actZ_one (σ : LocalStar.CPerm LocalStar.four) :
+  LocalStar.Zorn.actZ σ LocalStar.Zorn.oneZ = LocalStar.Zorn.oneZ
+'LocalStar.Zorn.actZ_one' depends on axioms: [Quot.sound]

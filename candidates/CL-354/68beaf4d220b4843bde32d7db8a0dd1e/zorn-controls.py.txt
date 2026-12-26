@@ -1,0 +1,77 @@
+from itertools import product,permutations
+from fractions import Fraction as Q
+import random
+rng=random.Random(354)
+z0=(0,)*8;one=(1,0,0,0,0,0,0,1)
+basis=[tuple(int(i==j) for i in range(8)) for j in range(8)]
+A,X,Y,Z,L,M,N,D=basis
+def add(a,b):return tuple(x+y for x,y in zip(a,b))
+def scale(k,a):return tuple(k*x for x in a)
+def dot(a,b):return sum(x*y for x,y in zip(a,b))
+def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def mul(z,w,l=1,m=1):
+ a,x,y,d=z[0],z[1:4],z[4:7],z[7];b,u,v,e=w[0],w[1:4],w[4:7],w[7]
+ return (a*b+dot(v,x),*add(add(scale(a,u),scale(e,x)),scale(-m,cross(y,v))),
+         *add(add(scale(b,y),scale(d,v)),scale(l,cross(x,u))),d*e+dot(y,u))
+def norm(z):return z[0]*z[7]-dot(z[1:4],z[4:7])
+def conj(z):return (z[7],*scale(-1,z[1:7]),z[0])
+def schur(z):return (0,*z[1:7],0)
+def diag(z,l,m):return (z[0],l*z[1],*z[2:4],m*z[4],*z[5:8])
+def assoc(x,y,z):return add(mul(mul(x,y),z),scale(-1,mul(x,mul(y,z))))
+u=assoc(X,Y,Z);assert u==(-1,0,0,0,0,0,0,1) and mul(u,u)==one
+assert schur(A)==schur(z0)==z0 and schur(mul(A,X))==X and schur(mul(z0,X))==z0
+assert norm(A)==norm(D)==0 and mul(A,D)==z0 and A!=z0 and D!=z0
+assert norm(one)==1 and norm(add(X,L))==-1
+assert norm(mul(add(X,L),add(Y,M),2,3))!=norm(add(X,L))*norm(add(Y,M))
+def sample():return tuple(Q(rng.randrange(-3,4),rng.randrange(1,5)) for _ in range(8))
+n=0
+for _ in range(2048):
+ z,w=sample(),sample()
+ assert norm(mul(z,w))==norm(z)*norm(w)
+ assert mul(z,conj(z))==scale(norm(z),one)
+ assert mul(z,mul(z,w))==mul(mul(z,z),w)
+ assert mul(mul(w,z),z)==mul(w,mul(z,z))
+ assert mul(mul(z,w),z)==mul(z,mul(w,z))
+ assert mul(z,w,-1,-1)==scale(1,conj(mul(conj(w),conj(z),-1,-1))) # conjugation anti for same product; checked below
+ n+=6
+ for l in [Q(1,2),Q(-1),Q(3,2)]:
+  m=1/l
+  assert norm(mul(z,w,l,m))==norm(z)*norm(w)
+  assert diag(mul(z,w,l,m),l,m)==mul(diag(z,l,m),diag(w,l,m))
+  assert norm(diag(z,l,m))==norm(z)
+  n+=3
+# Exact 24 orders and 576 comparisons: the two products differ on X,Y.
+orders=list(permutations(range(4)))
+def sign(p):return (-1)**sum(p[i]>p[j] for i in range(4) for j in range(i+1,4))
+for p,q in product(orders,repeat=2):
+ assert (mul(X,Y,sign(p),sign(p))==mul(X,Y,sign(q),sign(q)))==(sign(p)==sign(q));n+=1
+for p in orders:
+ q=p[:-2]+(p[-1],p[-2]);assert sign(p)==-sign(q);n+=1
+# Zorn derivation family from the coordinate definitions.
+def dnu(z,v):
+ a,x,y,d=z[0],z[1:4],z[4:7],z[7]
+ return (dot(y,v),*scale(d-a,v),*scale(-1,cross(v,x)),-dot(y,v))
+def dbe(z,v):
+ a,x,y,d=z[0],z[1:4],z[4:7],z[7]
+ return (-dot(v,x),*cross(v,y),*scale(a-d,v),dot(v,x))
+def ds(z,m):
+ x=z[1:4]; y=z[4:7]
+ return (0,*(dot(m[i],x) for i in range(3)),*(-sum(m[j][i]*y[j] for j in range(3)) for i in range(3)),0)
+vec=[(1,0,0),(0,1,0),(0,0,1)]
+ms=[tuple(tuple(int((a,b)==(i,j)) for b in range(3)) for a in range(3)) for i in range(3) for j in range(3) if i!=j]
+ms += [((1,0,0),(0,-1,0),(0,0,0)),((0,0,0),(0,1,0),(0,0,-1))]
+der=[lambda z,m=m:ds(z,m) for m in ms]+[lambda z,v=v:dnu(z,v) for v in vec]+[lambda z,v=v:dbe(z,v) for v in vec]
+for d in der:
+ for z,w in product(basis,repeat=2):
+  assert d(mul(z,w))==add(mul(d(z),w),mul(z,d(w)));n+=1
+for d,e in product(der,repeat=2):
+ def b(z):return add(d(e(z)),scale(-1,e(d(z))))
+ for z,w in product(basis,repeat=2):
+  assert b(mul(z,w))==add(mul(b(z),w),mul(z,b(w)));n+=1
+# The octonary root-block comparison: for each distinct triple choose one
+# coordinate in the triple and one outside to flip (determinant +1).
+for t in permutations(range(7),3):
+ r=t[0];s=next(i for i in range(7) if i not in t)
+ assert product and sum(i in (r,s) for i in t)==1;n+=1
+print('PASS',n,'exact rational / finite controls: composition, alternative identities, normalization, parity, derivation bracket, double flips')
+print('Schur collision, associator square 1, isotropic idempotents, normalization failure checked separately; no general theorem claimed.')

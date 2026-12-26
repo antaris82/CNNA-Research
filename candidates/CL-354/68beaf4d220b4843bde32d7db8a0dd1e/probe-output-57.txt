@@ -1,0 +1,71 @@
+LocalStar.Zorn.lcR : List (LocalStar.PolyId.PE × LocalStar.Zorn.Eqn) → LocalStar.PolyId.PE
+'LocalStar.Zorn.lcR' does not depend on any axioms
+LocalStar.Zorn.lc_eval {K : Type} [CRing K] (ρ : TreeN → K)
+  (hv : ∀ (e : LocalStar.Zorn.Eqn), LocalStar.PolyId.PE.eval ρ e.lhs = LocalStar.PolyId.PE.eval ρ e.rhs)
+  (es : List (LocalStar.PolyId.PE × LocalStar.Zorn.Eqn)) :
+  LocalStar.PolyId.PE.eval ρ (LocalStar.Zorn.lcL es) = LocalStar.PolyId.PE.eval ρ (LocalStar.Zorn.lcR es)
+'LocalStar.Zorn.lc_eval' does not depend on any axioms
+LocalStar.Zorn.lc_sound {K : Type} [CRing K] (ρ : TreeN → K)
+  (hv : ∀ (e : LocalStar.Zorn.Eqn), LocalStar.PolyId.PE.eval ρ e.lhs = LocalStar.PolyId.PE.eval ρ e.rhs)
+  {t f : LocalStar.PolyId.PE} (es : List (LocalStar.PolyId.PE × LocalStar.Zorn.Eqn))
+  (h : LocalStar.PolyId.polyCheck (t + LocalStar.Zorn.lcR es) (f + LocalStar.Zorn.lcL es) = Bool.true) :
+  LocalStar.PolyId.PE.eval ρ t = LocalStar.PolyId.PE.eval ρ f
+'LocalStar.Zorn.lc_sound' depends on axioms: [propext]
+LocalStar.Zorn.leibG {D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4} (hD : LocalStar.Zorn.LinearDerivation D)
+  (p q : LocalStar.Zorn.Z8 QStar) :
+  LocalStar.Zorn.lin8G (LocalStar.Zorn.zmulG p q) (LocalStar.Zorn.colsOf D) =
+    LocalStar.Zorn.addG (LocalStar.Zorn.zmulG (LocalStar.Zorn.lin8G p (LocalStar.Zorn.colsOf D)) q)
+      (LocalStar.Zorn.zmulG p (LocalStar.Zorn.lin8G q (LocalStar.Zorn.colsOf D)))
+'LocalStar.Zorn.leibG' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.linDer_classification :
+  (∀ (D : LocalStar.Zorn.LinDer), LocalStar.Zorn.toLinDer (LocalStar.Zorn.paramsOf D) = D) ∧
+    (∀ (P : LocalStar.Zorn.DerParam), LocalStar.Zorn.paramsOf (LocalStar.Zorn.toLinDer P) = P) ∧
+      (∀ (P Q : LocalStar.Zorn.DerParam),
+          LocalStar.Zorn.toLinDer (P.add Q) = (LocalStar.Zorn.toLinDer P).add (LocalStar.Zorn.toLinDer Q)) ∧
+        (∀ (c : QStar) (P : LocalStar.Zorn.DerParam),
+            LocalStar.Zorn.toLinDer (LocalStar.Zorn.DerParam.smul c P) =
+              LocalStar.Zorn.LinDer.smul c (LocalStar.Zorn.toLinDer P)) ∧
+          (∀ (P Q : LocalStar.Zorn.DerParam),
+              LocalStar.Zorn.toLinDer (P.bracket Q) = (LocalStar.Zorn.toLinDer P).bracket (LocalStar.Zorn.toLinDer Q)) ∧
+            (∀ (c : LocalStar.Zorn.C14), LocalStar.Zorn.toC14 (LocalStar.Zorn.ofC14 c) = c) ∧
+              ∀ (P : LocalStar.Zorn.DerParam), LocalStar.Zorn.ofC14 (LocalStar.Zorn.toC14 P) = P
+'LocalStar.Zorn.linDer_classification' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.linOfMat (M : LocalStar.Zorn.M3 QStar) : LocalStar.Zorn.LinT
+'LocalStar.Zorn.linOfMat' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.linearDerivation_complete (D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4)
+  (hD : LocalStar.Zorn.LinearDerivation D) : ∃ S ν β, LocalStar.Zorn.TraceZero S ∧ D = LocalStar.Zorn.derivFam S ν β
+'LocalStar.Zorn.linearDerivation_complete' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.linearDerivation_existsUnique (D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4)
+  (hD : LocalStar.Zorn.LinearDerivation D) : ∃ P, D = P.der ∧ ∀ (Q : LocalStar.Zorn.DerParam), D = Q.der → Q = P
+'LocalStar.Zorn.linearDerivation_existsUnique' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.linearDerivation_unique {D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4} {S S' : LocalStar.Zorn.LinT}
+  {ν ν' : LocalStar.Zorn.TT} {β β' : LocalStar.Zorn.TD} (h : D = LocalStar.Zorn.derivFam S ν β)
+  (h' : D = LocalStar.Zorn.derivFam S' ν' β') : S = S' ∧ ν = ν' ∧ β = β'
+'LocalStar.Zorn.linearDerivation_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.map_lin8 {D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4} (hD : LocalStar.Zorn.LinearDerivation D)
+  (c : LocalStar.Zorn.Z8 QStar) (B : LocalStar.Zorn.Z8 LocalStar.Zorn.Z4) :
+  D (LocalStar.Zorn.lin8 c B) =
+    LocalStar.Zorn.lin8 c
+      { a := D B.a, x1 := D B.x1, x2 := D B.x2, x3 := D B.x3, l1 := D B.l1, l2 := D B.l2, l3 := D B.l3, d := D B.d }
+'LocalStar.Zorn.map_lin8' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.matOf {K : Type} (A : LocalStar.Zorn.Z8 (LocalStar.Zorn.Z8 K)) : LocalStar.Zorn.M3 K
+'LocalStar.Zorn.matOf' does not depend on any axioms
+LocalStar.Zorn.matOfC14 (c : LocalStar.Zorn.C14) : LocalStar.Zorn.M3 QStar
+'LocalStar.Zorn.matOfC14' depends on axioms: [Quot.sound]
+LocalStar.Zorn.mat_bracket (P Q : LocalStar.Zorn.DerParam) :
+  LocalStar.Zorn.mat (P.bracket Q).S =
+    LocalStar.Zorn.brMG 𝟘 𝟙 (LocalStar.Zorn.mat P.S) (LocalStar.Zorn.mat Q.S) (LocalStar.Zorn.cx P.nu LocalStar.t3a)
+      (LocalStar.Zorn.cx P.nu LocalStar.t3b) (LocalStar.Zorn.cx P.nu LocalStar.t3c)
+      (LocalStar.Zorn.cl P.be LocalStar.t3a) (LocalStar.Zorn.cl P.be LocalStar.t3b)
+      (LocalStar.Zorn.cl P.be LocalStar.t3c) (LocalStar.Zorn.cx Q.nu LocalStar.t3a)
+      (LocalStar.Zorn.cx Q.nu LocalStar.t3b) (LocalStar.Zorn.cx Q.nu LocalStar.t3c)
+      (LocalStar.Zorn.cl Q.be LocalStar.t3a) (LocalStar.Zorn.cl Q.be LocalStar.t3b)
+      (LocalStar.Zorn.cl Q.be LocalStar.t3c)
+'LocalStar.Zorn.mat_bracket' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.mat_linOfMat (M : LocalStar.Zorn.M3 QStar) : LocalStar.Zorn.mat (LocalStar.Zorn.linOfMat M) = M
+'LocalStar.Zorn.mat_linOfMat' depends on axioms: [propext, Quot.sound]
+LocalStar.Zorn.mat_sOfDer (D : LocalStar.Zorn.Z4 → LocalStar.Zorn.Z4)
+  (hadd : ∀ (z w : LocalStar.Zorn.Z4), D (LocalStar.Zorn.addZ z w) = LocalStar.Zorn.addZ (D z) (D w))
+  (hsm : ∀ (c : QStar) (z : LocalStar.Zorn.Z4), D (LocalStar.Zorn.smulZ c z) = LocalStar.Zorn.smulZ c (D z)) :
+  LocalStar.Zorn.mat (LocalStar.Zorn.sOfDer D hadd hsm) = LocalStar.Zorn.matOf (LocalStar.Zorn.colsOf D)
+'LocalStar.Zorn.mat_sOfDer' depends on axioms: [propext, Quot.sound]

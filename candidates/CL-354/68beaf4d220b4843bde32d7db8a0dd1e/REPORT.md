@@ -1,0 +1,33 @@
+## Statement and scope
+
+CL-354 source audit: Octonion / Zorn, actual four-child split Z4 and coordinate normalizations, history selection versus static data, actual Response-derived skew/Lie representations, 14-coordinate derivation algebra and G2-type structure, independent non-descent and associative-target obstructions. Audit base a5aab3881b8f7d2d5b2980d3ddd7bb006fb8fa2e, claim 68beaf4d220b4843bde32d7db8a0dd1e (base c6df5097). No new Lean or physical theory, no paper edit.
+
+## Reuse and dependencies
+
+32 exact mandatory native links P85/P97, 44 additional P24/P66/P83/P137 native links, all 76 distinct. Five profiles released, P66 awaiting reassessment. 2072 native endpoints, 53 source roots, kernel graph 99079, exact live signature/axiom/source/type/value/closure and reverse-use ledger. 25 verified kernel paths plus four explicitly absent. 11 separate archived comparison endpoints CL56 closed, four sealed CL318 accepted-not-integrated endpoints plus exact manifest/source/archived log pins. Separate current catalogue and historical record text hashes.
+
+## Derivation and countercheck
+
+Eight-coordinate Z4 over QStar on selected four-child L+TT+TD+L*, explicit dual evaluation, cross products, basis and split norm ad−α(x) nondegenerate/isotropic/indefinite. Norm multiplicative, alternative not associative, eL·eLs=0. λμ=1 iff norm composition, explicit invertible norm-preserving diagonal map and necessity even for multiplicative norm-preserving map without additivity/unit. Raw odd relabel exchanges product, adjusted theta acts as specified aut. Q8/quaternion copy distinct from full coupled split double, CL26 exact inverse; Double(1,1) nonzero diag(2,0), zero norm; different componentwise pair of Zorn sum norm fails 2 vs4. Signed Zorn plus/minus Lorentz quadratic embeddings not full product embedding; qJ²=-I on full Z4, does not preserve T.
+
+**C/D1 decisive witness**: specified E=schurZ agrees on primary leaf block with actual reduced Response. E(eL)=E(0)=0 yet first transverse coordinate E(eL·X1)=1, E(0·X1)=0. No induced product of retained images even if allowed nonassociative. Scope is specified extension, not every reduction. Separately associator u of X1,X2,X3 equals (-1,0,0,1) with u²=1; every additive multiplicative map into the stated associative ring must be zero, without unital hypothesis. Derivation representation (commutator of linear maps) not element multiplication.
+
+Complete history parity determines product and orientation fibres, two specified orders same final response/network but different multiplication; other labelled centre admits equal and unequal product. G204 exact equal final DtN, response, energy cannot recover differing histJ under stated common data. Specified histories not ontic choice. G143 chosen four-label chart transverse historical block derives, naive full block does not; G769 P-carrier maps faithfully under bracket, derivation exactly trace-free. P85 half imaginary commutator, actual skew image not ideal; P97 six longitudinal basis/closure separate mixed obstruction; full/P-only Response Lie & compression rank two P83/P137 distinct. All linear Zorn derivations uniquely tracezero 8+3+3, Lie-compatible, explicit root 12+2 Cartan decomposition, matrix ((2,-1),(-3,2)), Chevalley/Serre and generation_all, simplicity. Native concrete split G2-type algebra, not Ω automorphism group. Closed CL56 comparison on actual positive real octonary seven-dimensional root block: no nonzero invariant alternating three-form for all closure/words/mirrors; not same as four-child eight-coordinate split Zorn. P66 historical open statement stale only for scoped comparison. CL318 candidate accepted (not integrated) frame energy norm of quaternion copy equals two specified graph readings, full energy adds omitted component; signed exterior correction, prepared pulse left-lift/Zorn delay distinct from E H6 full-angle conjugation. Native stock CL353 R237/R234 and actual binary port separate. No physical reservoir or spin/time inference.
+
+## Primary sources
+
+Actual source/canonical catalogue, PAPER_PLAN / PAPER_INTERFACES; exact H6 quaternion copy of Paper E R2, F phase readout, G domain/unit, H conditional spin-closure. Historical C2.7/C2.32 plus N04/N05/N13/N15 text hashes. Actual CL318 manifest and axiom log, CL26/56 closed receipts. Previous glossary blocks crosslinked. Standalone final A-D manuscripts unavailable, no fabricated locators or manuscript change.
+
+## Implementation and build evidence
+
+Lean 4.35.0 target build success 1052 jobs (existing cache), fresh warning-as-error native probe 2072: 534 no axioms, 608 Quot.sound only, 828 both, 102 propext only. 53/53 named module-local leanchecker replays exit zero. Exact seed/source/kernel/closure pins. 44,970 independent rational/finite controls including norm/alternative, normalized scalar isomorphisms, parity pairs, derivation basis & bracket, determinant+1 double-flips; explicit Schur collision, associator square, zero divisors. Not new general proofs. Scope-bound 11 archived CL56 comparison rows and four archived accepted CL318 rows; no fresh Mathlib or candidate replay. No native source/config changes.
+
+## Result and remaining obligations
+
+Candidate_ready/no_lean_change. All three levels separated: specified local split product and norm, actual linear Response/Lie action, physical global dynamics and selection. No duplicate duty on already proven local G2 Lie structure or comparison CL56, no assertion of global G2 group, intrinsic orientation, physical clock, spin-statistics or detector action. P66 awaits paper reassessment and CL318 acceptance does not equal integration. CL355/363/367 follow on own scopes; independent review, integration and release separate.
+
+## Integration and paper placement
+
+After independent review place CL-354.md at knowledge/reports/PAPER_GLOSSARY/CL-354.md with exact source-bound corrections. C owns full algebra and obstructions, D1 cites specified Schur witness and G204 order loss, A selected charts, B finite history, D2 derivations versus dynamics, E H6 associative copy, F signed reads, G operator representation distinction, H actual octonary comparison/accepted inlet branch. CL355 next serial claim if free; no work before canonical publication.
+
+Publication-base rebind: 1f9adedbe499afe1b2efb25e5bd44f8cd25049f6. Three independently authored Claude regular verification events for CL350/351/352; no production Lean, kernel export/integration, config, or workflow changes. Exact source/audit base remains a5aab388; all mandatory and additional seed links and release statuses rechecked before seal. Current published claim unchanged; events pin in source-documents.tsv. Earlier author validation not relabelled as a new replay.
