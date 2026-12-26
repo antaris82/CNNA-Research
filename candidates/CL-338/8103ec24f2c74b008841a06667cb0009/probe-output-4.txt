@@ -1,0 +1,71 @@
+LocalStar.PresentedOn.liftOn_unique {α M : Type} {N : LocalStar.WordAlg.MonoidData M}
+  (G : LocalStar.PresentedOn.PolyGensOn M N α) (f : LocalStar.PresentedOn α → M)
+  (hz : f LocalStar.PresentedOn.zeroOn = G.zero) (h1 : f LocalStar.PresentedOn.oneOn = N.unit)
+  (hm : ∀ (x y : LocalStar.PresentedOn α), f (x.mulOn y) = N.op (f x) (f y))
+  (hs : ∀ (x : α), f (LocalStar.PresentedOn.fwdOn x) = G.s x)
+  (hr : ∀ (x : α), f (LocalStar.PresentedOn.bwdOn x) = G.r x) (x : LocalStar.PresentedOn α) :
+  f x = LocalStar.PresentedOn.liftOn G x
+'LocalStar.PresentedOn.liftOn_unique' depends on axioms: [Quot.sound]
+LocalStar.PresentedOn.history_noninjective {α : Type} (x : α) :
+  (LocalStar.RawTermOn.bwd x).mul (LocalStar.RawTermOn.fwd x) ≠ LocalStar.RawTermOn.one ∧
+    LocalStar.PresentedOn.mk ((LocalStar.RawTermOn.bwd x).mul (LocalStar.RawTermOn.fwd x)) =
+      LocalStar.PresentedOn.mk LocalStar.RawTermOn.one
+'LocalStar.PresentedOn.history_noninjective' depends on axioms: [Quot.sound]
+LocalStar.PresentedOn.bracketing_collapse {α : Type} (t u v : LocalStar.RawTermOn α) :
+  (t.mul u).mul v ≠ t.mul (u.mul v) ∧
+    LocalStar.PresentedOn.mk ((t.mul u).mul v) = LocalStar.PresentedOn.mk (t.mul (u.mul v))
+'LocalStar.PresentedOn.bracketing_collapse' depends on axioms: [Quot.sound]
+LocalStar.PresentedOn.fwdWordQ_injective {α : Type} {u u' : Word α}
+  (h : LocalStar.PresentedOn.fwdWordQ u = LocalStar.PresentedOn.fwdWordQ u') : u = u'
+'LocalStar.PresentedOn.fwdWordQ_injective' depends on axioms: [propext, Quot.sound]
+LocalStar.PresentedOn.word_problem_on {α : Type} [DecidableEq α] (t u : LocalStar.RawTermOn α) :
+  t.PresentedRelOn u ↔ LocalStar.PresentedOn.normalizeOn t = LocalStar.PresentedOn.normalizeOn u
+'LocalStar.PresentedOn.word_problem_on' depends on axioms: [propext, Quot.sound]
+LocalStar.PresentedOn.completeness_on {α : Type} [DecidableEq α] (t u : LocalStar.RawTermOn α) :
+  t.PresentedRelOn u ↔ t.relEvalOn = u.relEvalOn
+'LocalStar.PresentedOn.completeness_on' depends on axioms: [propext, Quot.sound]
+LocalStar.PresentedOn.fd_word_iso {α : Type} [DecidableEq α] :
+  (∀ (u : Word α), LocalStar.PresentedOn.fdWord (LocalStar.PresentedOn.wordFD u) = u) ∧
+    (∀ (x : LocalStar.PresentedOn.FDOn α), LocalStar.PresentedOn.wordFD (LocalStar.PresentedOn.fdWord x) = x) ∧
+      LocalStar.PresentedOn.wordFD [] = LocalStar.PresentedOn.oneFDOn ∧
+        ∀ (u v : Word α),
+          LocalStar.PresentedOn.wordFD (ListOps.appL u v) =
+            LocalStar.PresentedOn.mulFDOn (LocalStar.PresentedOn.wordFD u) (LocalStar.PresentedOn.wordFD v)
+'LocalStar.PresentedOn.fd_word_iso' depends on axioms: [propext, Quot.sound]
+LocalStar.PresentedOn.fd_tree_iso {α : Type} [DecidableEq α] :
+  (∀ (u : Word α), LocalStar.PresentedOn.fdWord (LocalStar.PresentedOn.wordFD u) = u) ∧
+    (∀ (x : LocalStar.PresentedOn.FDOn α), LocalStar.PresentedOn.wordFD (LocalStar.PresentedOn.fdWord x) = x) ∧
+      (LocalStar.PresentedOn.wordFD []).val = LocalStar.PresentedOn.oneOn ∧
+        ∀ (u v : Word α),
+          u.IsParent v ↔
+            LocalStar.PresentedOn.ParentFDOn (LocalStar.PresentedOn.wordFD u) (LocalStar.PresentedOn.wordFD v)
+'LocalStar.PresentedOn.fd_tree_iso' depends on axioms: [propext, Quot.sound]
+LocalStar.PrefixPartial.PIso.fwd_invP {b b' : TreeN} (φ : LocalStar.PrefixPartial.PIso b b')
+  (p : LocalStar.PrefixPartial b) : φ.fwd p.invP = (φ.fwd p).invP
+'LocalStar.PrefixPartial.PIso.fwd_invP' depends on axioms: [Quot.sound]
+LocalStar.PrefixPartial.PIso.fwd_idem_iff {b b' : TreeN} (φ : LocalStar.PrefixPartial.PIso b b')
+  (p : LocalStar.PrefixPartial b) : (φ.fwd p).IsIdem ↔ p.IsIdem
+'LocalStar.PrefixPartial.PIso.fwd_idem_iff' does not depend on any axioms
+LocalStar.RootedRel.rdist_transport {α β : Type} {P : α → α → Prop} {Q : β → β → Prop} (f : α → β) (g : β → α)
+  (gf : ∀ (x : α), g (f x) = x) (fg : ∀ (y : β), f (g y) = y) (hf : ∀ (x y : α), P x y ↔ Q (f x) (f y)) (x y : α)
+  (n : TreeN) : LocalStar.RootedRel.RDist P x y n ↔ LocalStar.RootedRel.RDist Q (f x) (f y) n
+'LocalStar.RootedRel.rdist_transport' does not depend on any axioms
+LocalStar.PresentedPrefix.arity_zero_two_elements :
+  (∀ (x : LocalStar.PresentedPrefix TreeN.zero),
+      x = LocalStar.PresentedPrefix.zeroQ ∨ x = LocalStar.PresentedPrefix.oneQ) ∧
+    LocalStar.PresentedPrefix.oneQ ≠ LocalStar.PresentedPrefix.zeroQ
+'LocalStar.PresentedPrefix.arity_zero_two_elements' depends on axioms: [Quot.sound]
+LocalStar.PresentedPrefix.unary_mulQ_ne_zero {x y : LocalStar.PresentedPrefix TreeN.one}
+  (hx : x ≠ LocalStar.PresentedPrefix.zeroQ) (hy : y ≠ LocalStar.PresentedPrefix.zeroQ) :
+  x.mulQ y ≠ LocalStar.PresentedPrefix.zeroQ
+'LocalStar.PresentedPrefix.unary_mulQ_ne_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.PresentedPrefix.fwd_bwd_asymmetry {b : TreeN} (c : Child b) :
+  (LocalStar.PresentedPrefix.bwdQ c).mulQ (LocalStar.PresentedPrefix.fwdQ c) = LocalStar.PresentedPrefix.oneQ ∧
+    (LocalStar.PresentedPrefix.fwdQ c).mulQ (LocalStar.PresentedPrefix.bwdQ c) ≠ LocalStar.PresentedPrefix.oneQ ∧
+      (LocalStar.PresentedPrefix.fwdQ c).mulQ (LocalStar.PresentedPrefix.bwdQ c) ≠ LocalStar.PresentedPrefix.zeroQ
+'LocalStar.PresentedPrefix.fwd_bwd_asymmetry' depends on axioms: [Quot.sound]
+LocalStar.PresentedPrefix.history_collapse {b : TreeN} (c : Child b) :
+  (LocalStar.RawPrefixTerm.bwd c).mul (LocalStar.RawPrefixTerm.fwd c) ≠ LocalStar.RawPrefixTerm.one ∧
+    LocalStar.PresentedPrefix.mk ((LocalStar.RawPrefixTerm.bwd c).mul (LocalStar.RawPrefixTerm.fwd c)) =
+      LocalStar.PresentedPrefix.oneQ
+'LocalStar.PresentedPrefix.history_collapse' depends on axioms: [Quot.sound]

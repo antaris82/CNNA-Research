@@ -1,0 +1,66 @@
+RayAutomorphism.TreeAut.isHom_iff_alphabet_permutation {α : Type} (T : RayAutomorphism.TreeAut α) :
+  LocalStar.WordAlg.IsHom (LocalStar.WordAlg.wordMonoid α) (LocalStar.WordAlg.wordMonoid α) T.toFun ↔
+    ∃ σ τ, (∀ (a : α), τ (σ a) = a) ∧ (∀ (a : α), σ (τ a) = a) ∧ ∀ (w : Word α), T.toFun w = ListOps.mapL σ w
+'RayAutomorphism.TreeAut.isHom_iff_alphabet_permutation' does not depend on any axioms
+RayAutomorphism.TreeAut.subtreeSwapAut_not_wordHom {α : Type} [DecidableEq α] (a b : α) (hab : a ≠ b) :
+  ¬LocalStar.WordAlg.IsHom (LocalStar.WordAlg.wordMonoid α) (LocalStar.WordAlg.wordMonoid α)
+      (RayAutomorphism.subtreeSwapAut a b).toFun
+'RayAutomorphism.TreeAut.subtreeSwapAut_not_wordHom' does not depend on any axioms
+LocalStar.GlobalOp.word_action_faithful {b : TreeN} :
+  (LocalStar.GlobalOp.shiftWord []).Eqv LocalStar.GlobalOp.GEnd.id ∧
+    (∀ (u v : Word (Child b)),
+        (LocalStar.GlobalOp.shiftWord (ListOps.appL u v)).Eqv
+          ((LocalStar.GlobalOp.shiftWord u).comp (LocalStar.GlobalOp.shiftWord v))) ∧
+      ∀ (u v : Word (Child b)), (LocalStar.GlobalOp.shiftWord u).Eqv (LocalStar.GlobalOp.shiftWord v) → u = v
+'LocalStar.GlobalOp.word_action_faithful' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shift_comm_iff {b : TreeN} :
+  (∀ (u v : Word (Child b)),
+      ((LocalStar.GlobalOp.shiftWord u).comp (LocalStar.GlobalOp.shiftWord v)).Eqv
+        ((LocalStar.GlobalOp.shiftWord v).comp (LocalStar.GlobalOp.shiftWord u))) ↔
+    ∀ (c d : Child b), c = d
+'LocalStar.GlobalOp.shift_comm_iff' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shiftComb_indep {b : TreeN} {l : List (Word (Child b))} (hl : ListOps.NodupL l)
+  {a : Word (Child b) → QStar} (h : (LocalStar.GlobalOp.shiftComb l a).Eqv LocalStar.GlobalOp.GEnd.zero)
+  (u : Word (Child b)) : ListOps.InL u l → a u = 𝟘
+'LocalStar.GlobalOp.shiftComb_indep' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shiftComb_comp {b : TreeN} (l m : List (Word (Child b))) (a c : Word (Child b) → QStar) :
+  ((LocalStar.GlobalOp.shiftComb l a).comp (LocalStar.GlobalOp.shiftComb m c)).Eqv
+    (LocalStar.GlobalOp.GEnd.gsum l fun u =>
+      LocalStar.GlobalOp.GEnd.gsum m fun v =>
+        LocalStar.GlobalOp.GEnd.smul (a u * c v) (LocalStar.GlobalOp.shiftWord (ListOps.appL u v)))
+'LocalStar.GlobalOp.shiftComb_comp' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.prefProj_idem {b : TreeN} (u : Word (Child b)) :
+  ((LocalStar.GlobalOp.prefProj u).comp (LocalStar.GlobalOp.prefProj u)).Eqv (LocalStar.GlobalOp.prefProj u)
+'LocalStar.GlobalOp.prefProj_idem' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.prefProj_orth {b : TreeN} {u v : Word (Child b)}
+  (h : ∀ (y z : Word (Child b)), ListOps.appL u y ≠ ListOps.appL v z) :
+  ((LocalStar.GlobalOp.prefProj u).comp (LocalStar.GlobalOp.prefProj v)).Eqv LocalStar.GlobalOp.GEnd.zero
+'LocalStar.GlobalOp.prefProj_orth' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.backWord_ent_transpose {b : TreeN} (u x w : Word (Child b)) :
+  (LocalStar.GlobalOp.backWord u).ent x w = (LocalStar.GlobalOp.shiftWord u).ent w x
+'LocalStar.GlobalOp.backWord_ent_transpose' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.adU_shift_not_shift {b : TreeN} (c : Child b) :
+  ¬∃ u, (LocalStar.GlobalOp.adU c (LocalStar.GlobalOp.shiftGen c)).Eqv (LocalStar.GlobalOp.shiftWord u)
+'LocalStar.GlobalOp.adU_shift_not_shift' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.pwb_mul_incomp {b : TreeN} (u y : Word (Child b)) {v x : Word (Child b)}
+  (h : ∀ (s t : Word (Child b)), ListOps.appL v s ≠ ListOps.appL x t) :
+  ((LocalStar.GlobalOp.pwb u v).comp (LocalStar.GlobalOp.pwb x y)).Eqv LocalStar.GlobalOp.GEnd.zero
+'LocalStar.GlobalOp.pwb_mul_incomp' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.matUnit_pwb {b : TreeN} (u v : Word (Child b)) :
+  (LocalStar.GlobalOp.matUnit u v).Eqv
+    ((LocalStar.GlobalOp.pwb u []).comp (LocalStar.GlobalOp.rootProj.comp (LocalStar.GlobalOp.pwb [] v)))
+'LocalStar.GlobalOp.matUnit_pwb' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r187WordPull_push (axis c : TreeN) (f : LocalStar.Rootless.OmegaNode axis → TreeZ)
+  (x : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.r187WordPull axis c (LocalStar.Rootless.r187WordPush axis c f) x = f x
+'LocalStar.Rootless.r187WordPull_push' depends on axioms: [propext]
+LocalStar.Rootless.r187WordPull_push_distinct (axis c d : TreeN) (f : LocalStar.Rootless.OmegaNode axis → TreeZ)
+  (x : LocalStar.Rootless.OmegaNode axis) (h : c ≠ d) :
+  LocalStar.Rootless.r187WordPull axis c (LocalStar.Rootless.r187WordPush axis d f) x = TreeZ.zeroZ
+'LocalStar.Rootless.r187WordPull_push_distinct' depends on axioms: [propext]
+LocalStar.Rootless.r187WordPush_pull_incoming (axis : TreeN) (f : LocalStar.Rootless.OmegaNode axis → TreeZ)
+  (x : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.r187WordPush axis (LocalStar.Rootless.omegaIncoming axis x)
+      (LocalStar.Rootless.r187WordPull axis (LocalStar.Rootless.omegaIncoming axis x) f) x =
+    f x
+'LocalStar.Rootless.r187WordPush_pull_incoming' depends on axioms: [propext]

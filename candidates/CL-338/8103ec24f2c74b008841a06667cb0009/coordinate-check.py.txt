@@ -1,0 +1,46 @@
+from fractions import Fraction as F
+import random
+def dot(x,y):return sum(a*b for a,b in zip(x,y))
+def cross(x,y):return tuple(x[(i+1)%3]*y[(i+2)%3]-x[(i+2)%3]*y[(i+1)%3] for i in range(3))
+def qmul(q,r,s=F(1)):
+ a,x=q[0],q[1:];b,y=r[0],r[1:];c=cross(x,y)
+ return (a*b-dot(x,y),*(a*y[i]+b*x[i]+s*c[i] for i in range(3)))
+def add(q,r):return tuple(x+y for x,y in zip(q,r))
+def sub(q,r):return tuple(x-y for x,y in zip(q,r))
+def conj(q):return (q[0],*(-x for x in q[1:]))
+def qn(q):return dot(q,q)
+def zmul(z,w,l=F(1),m=F(1)):
+ a,x,u,d=z[0],z[1:4],z[4:7],z[7];b,y,v,e=w[0],w[1:4],w[4:7],w[7]
+ c,c2=cross(u,v),cross(x,y)
+ return (a*b+dot(v,x),*(a*y[i]+e*x[i]-m*c[i] for i in range(3)),*(b*u[i]+d*v[i]+l*c2[i] for i in range(3)),d*e+dot(u,y))
+def zn(z):return z[0]*z[7]-dot(z[1:4],z[4:7])
+def diag(z,l,m):return (z[0],l*z[1],z[2],z[3],m*z[4],z[5],z[6],z[7])
+def double(h,k):return (h[0]+k[0],*(-h[i]+k[i] for i in range(1,4)),*(h[i]+k[i] for i in range(1,4)),h[0]-k[0])
+def undouble(z):return ((F(z[0]+z[7],2),*(F(z[i+3]-z[i],2) for i in range(1,4))),(F(z[0]-z[7],2),*(F(z[i+3]+z[i],2) for i in range(1,4))))
+i=(0,1,0,0);j=(0,0,1,0);s=F(-1,2)
+assert qmul(qmul(i,j,s),j,s)==(0,F(-1,4),0,0)
+assert qmul(i,qmul(j,j,s),s)==(0,-1,0,0)
+X=[(0,*[int(a==b) for b in range(3)],0,0,0,0) for a in range(3)]
+A=sub(zmul(zmul(X[0],X[1]),X[2]),zmul(X[0],zmul(X[1],X[2])))
+assert A==(-1,0,0,0,0,0,0,1) and zmul(A,A)==(1,0,0,0,0,0,0,1)
+e=(1,0,0,0,0,0,0,0);f=(0,0,0,0,0,0,0,1);assert zmul(e,f)==(0,)*8
+r=random.Random(338)
+def tup(n):return tuple(F(r.randrange(-4,5),r.randrange(1,5)) for _ in range(n))
+n=0
+for _ in range(250):
+ h,k,u,v=[tup(4) for i in range(4)]
+ z,w=double(h,k),double(u,v)
+ assert undouble(z)==(h,k)
+ assert double(*undouble(w))==w
+ assert zn(z)==qn(h)-qn(k)
+ assert zmul(z,w)==double(add(qmul(h,u),qmul(conj(v),k)),add(qmul(v,h),qmul(k,conj(u))))
+ for l in [F(1),F(-1),F(2),F(-3,2)]:
+  m=1/l
+  assert zn(zmul(z,w,l,m))==zn(z)*zn(w)
+  assert diag(zmul(z,w,l,m),l,m)==zmul(diag(z,l,m),diag(w,l,m))
+  n+=2
+ n+=4
+print('Independent exact rational coordinate checks:',n,'including 250 doubled-product and norm/inverse pairs and 1000 scale transport/norm pairs.')
+print('Naive quaternion associator coordinates:',qmul(qmul(i,j,s),j,s),qmul(i,qmul(j,j,s),s))
+print('Actual Zorn associator:',A,'square:',zmul(A,A),'nonzero diagonal factors multiply to zero.')
+print('Controls of stated coordinate products, not new Lean proof or unconstrained classification.')

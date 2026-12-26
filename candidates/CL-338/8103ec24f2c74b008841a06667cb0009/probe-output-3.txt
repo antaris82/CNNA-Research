@@ -1,0 +1,79 @@
+TreeR.eq_of_not_apart {K : Type} [TOField K] {x y : TreeR K} (h : ¬x.RApart y) : x = y
+'TreeR.eq_of_not_apart' depends on axioms: [propext, Quot.sound]
+TreeR.not_not_apart_of_ne {K : Type} [TOField K] {x y : TreeR K} (h : x ≠ y) : ¬¬x.RApart y
+'TreeR.not_not_apart_of_ne' depends on axioms: [propext, Quot.sound]
+TreeR.mul_rinv {K : Type} [TOField K] (x : TreeR K) (h : x.ApartW) : x * x.rinv h = 𝟙
+'TreeR.mul_rinv' depends on axioms: [Quot.sound]
+TreeR.rinv_indep {K : Type} [TOField K] (x : TreeR K) (h h' : x.ApartW) : x.rinv h = x.rinv h'
+'TreeR.rinv_indep' depends on axioms: [Quot.sound]
+TreeR.apart_of_mul_eq_one {K : Type} [TOField K] {x y : TreeR K} (h : x * y = 𝟙) : x.RApart 𝟘
+'TreeR.apart_of_mul_eq_one' depends on axioms: [propext, Quot.sound]
+ChildModule.smul_addV {K : Type} [TField K] {b : TreeN} (a : K) (x y : ChildModule.F K b) :
+  ChildModule.smul a (ChildModule.addV x y) = ChildModule.addV (ChildModule.smul a x) (ChildModule.smul a y)
+'ChildModule.smul_addV' depends on axioms: [Quot.sound]
+ChildModule.mul_smul {K : Type} [TField K] {b : TreeN} (a c : K) (x : ChildModule.F K b) :
+  ChildModule.smul (a * c) x = ChildModule.smul a (ChildModule.smul c x)
+'ChildModule.mul_smul' depends on axioms: [Quot.sound]
+ChildModule.inS_addV {K : Type} [TField K] {b : TreeN} {x y : ChildModule.F K b} (hx : ChildModule.InS x)
+  (hy : ChildModule.InS y) : ChildModule.InS (ChildModule.addV x y)
+'ChildModule.inS_addV' does not depend on any axioms
+ChildModule.dot_u_of_inS {K : Type} [TField K] {b : TreeN} {x : ChildModule.F K b} (hx : ChildModule.InS x) :
+  ChildModule.dot (ChildModule.u K b) x = 𝟘
+'ChildModule.dot_u_of_inS' does not depend on any axioms
+LocalStar.UnaryUniversal.unary_free_monoid {M : Type} (N : LocalStar.WordAlg.MonoidData M) (m : M) :
+  LocalStar.UnaryUniversal.treeNLift N m TreeN.zero = N.unit ∧
+    (∀ (p q : TreeN),
+        LocalStar.UnaryUniversal.treeNLift N m (p + q) =
+          N.op (LocalStar.UnaryUniversal.treeNLift N m p) (LocalStar.UnaryUniversal.treeNLift N m q)) ∧
+      LocalStar.UnaryUniversal.treeNLift N m TreeN.one = m ∧
+        ∀ (f : TreeN → M),
+          f TreeN.zero = N.unit →
+            (∀ (p q : TreeN), f (p + q) = N.op (f p) (f q)) →
+              f TreeN.one = m → ∀ (n : TreeN), f n = LocalStar.UnaryUniversal.treeNLift N m n
+'LocalStar.UnaryUniversal.unary_free_monoid' does not depend on any axioms
+LocalStar.UnaryUniversal.treeZ_group_completion {G : Type} {A : LocalStar.UnaryUniversal.CommGroupData G}
+  {f : TreeN → G} (h0 : f TreeN.zero = A.mon.unit) (hadd : ∀ (p q : TreeN), f (p + q) = A.mon.op (f p) (f q)) :
+  (∀ (x y : TreeZ),
+      LocalStar.UnaryUniversal.zLift A f (x + y) =
+        A.mon.op (LocalStar.UnaryUniversal.zLift A f x) (LocalStar.UnaryUniversal.zLift A f y)) ∧
+    (∀ (n : TreeN), LocalStar.UnaryUniversal.zLift A f (TreeZ.ofN n) = f n) ∧
+      (∀ (g : TreeZ → G),
+          (∀ (x y : TreeZ), g (x + y) = A.mon.op (g x) (g y)) →
+            (∀ (n : TreeN), g (TreeZ.ofN n) = f n) → ∀ (x : TreeZ), g x = LocalStar.UnaryUniversal.zLift A f x) ∧
+        (∀ (m n : TreeN), TreeZ.ofN (m + n) = TreeZ.ofN m + TreeZ.ofN n) ∧
+          ∀ (m n : TreeN), TreeZ.ofN m = TreeZ.ofN n → m = n
+'LocalStar.UnaryUniversal.treeZ_group_completion' does not depend on any axioms
+LocalStar.UnaryUniversal.wordEval_factors_pathSum_iff {α M : Type} (N : LocalStar.WordAlg.MonoidData M) (a₀ : α)
+  (f : Word α → M) (hf : LocalStar.WordAlg.IsHom (LocalStar.WordAlg.wordMonoid α) N f) :
+  LocalStar.Info.Factors Word.pathSum f ↔ ∀ (a : α), f [a] = f [a₀]
+'LocalStar.UnaryUniversal.wordEval_factors_pathSum_iff' does not depend on any axioms
+LocalStar.UnaryUniversal.wordEval_pathSum_factor_unique {α M : Type} (N : LocalStar.WordAlg.MonoidData M) (a₀ : α)
+  (f : Word α → M) (g : TreeN → M) (hg : LocalStar.WordAlg.IsHom LocalStar.WordPre.treeNMonoid N g)
+  (h : ∀ (w : Word α), f w = g w.pathSum) (n : TreeN) : g n = LocalStar.UnaryUniversal.treeNLift N (f [a₀]) n
+'LocalStar.UnaryUniversal.wordEval_pathSum_factor_unique' does not depend on any axioms
+LocalStar.UnaryPresented.fd_unary_iso :
+  (∀ (n : TreeN), LocalStar.UnaryPresented.fdToTreeN (LocalStar.UnaryPresented.treeNToFD n) = n) ∧
+    (∀ (x : LocalStar.PresentedOn.FDOn UnitChild),
+        LocalStar.UnaryPresented.treeNToFD (LocalStar.UnaryPresented.fdToTreeN x) = x) ∧
+      LocalStar.UnaryPresented.treeNToFD TreeN.zero = LocalStar.PresentedOn.oneFDOn ∧
+        (∀ (p q : TreeN),
+            LocalStar.UnaryPresented.treeNToFD (p + q) =
+              LocalStar.PresentedOn.mulFDOn (LocalStar.UnaryPresented.treeNToFD p)
+                (LocalStar.UnaryPresented.treeNToFD q)) ∧
+          LocalStar.UnaryPresented.treeNToFD TreeN.one = LocalStar.UnaryPresented.genFD
+'LocalStar.UnaryPresented.fd_unary_iso' depends on axioms: [propext, Quot.sound]
+LocalStar.UnaryPresented.fd_unary_free {M : Type} (N : LocalStar.WordAlg.MonoidData M) (m : M) :
+  LocalStar.UnaryUniversal.treeNLift N m (LocalStar.UnaryPresented.fdToTreeN LocalStar.PresentedOn.oneFDOn) = N.unit ∧
+    (∀ (x y : LocalStar.PresentedOn.FDOn UnitChild),
+        LocalStar.UnaryUniversal.treeNLift N m
+            (LocalStar.UnaryPresented.fdToTreeN (LocalStar.PresentedOn.mulFDOn x y)) =
+          N.op (LocalStar.UnaryUniversal.treeNLift N m (LocalStar.UnaryPresented.fdToTreeN x))
+            (LocalStar.UnaryUniversal.treeNLift N m (LocalStar.UnaryPresented.fdToTreeN y))) ∧
+      LocalStar.UnaryUniversal.treeNLift N m (LocalStar.UnaryPresented.fdToTreeN LocalStar.UnaryPresented.genFD) = m ∧
+        ∀ (f : LocalStar.PresentedOn.FDOn UnitChild → M),
+          f LocalStar.PresentedOn.oneFDOn = N.unit →
+            (∀ (x y : LocalStar.PresentedOn.FDOn UnitChild), f (LocalStar.PresentedOn.mulFDOn x y) = N.op (f x) (f y)) →
+              f LocalStar.UnaryPresented.genFD = m →
+                ∀ (x : LocalStar.PresentedOn.FDOn UnitChild),
+                  f x = LocalStar.UnaryUniversal.treeNLift N m (LocalStar.UnaryPresented.fdToTreeN x)
+'LocalStar.UnaryPresented.fd_unary_free' depends on axioms: [propext, Quot.sound]
