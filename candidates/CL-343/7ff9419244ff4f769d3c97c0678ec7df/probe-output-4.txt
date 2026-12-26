@@ -1,0 +1,93 @@
+LocalStar.Rootless.omega_child_edge_unique (axis : TreeN) {v w : LocalStar.Rootless.OmegaNode axis} {c d : TreeN}
+  (h : LocalStar.Rootless.omegaStep axis v c = LocalStar.Rootless.omegaStep axis w d) : v = w ∧ c = d
+'LocalStar.Rootless.omega_child_edge_unique' depends on axioms: [propext]
+LocalStar.Rootless.omega_primitive_edge_bridge (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN) :
+  ¬LocalStar.Rootless.OmegaAvoidReach axis v c v (LocalStar.Rootless.omegaStep axis v c)
+'LocalStar.Rootless.omega_primitive_edge_bridge' depends on axioms: [propext]
+LocalStar.Rootless.omega_no_primitive_cycle (axis : TreeN) : ¬LocalStar.Rootless.OmegaPrimitiveCycle axis
+'LocalStar.Rootless.omega_no_primitive_cycle' depends on axioms: [propext]
+LocalStar.Rootless.omega_vertex_union (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ b hb u, LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = v
+'LocalStar.Rootless.omega_vertex_union' does not depend on any axioms
+LocalStar.Rootless.omega_edge_union (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) :
+  ∃ b hb u d,
+    LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = v ∧
+      d.idx = c ∧
+        LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb)
+            (LocalStar.Rootless.step (LocalStar.Rootless.zeroAxis hb) u d) =
+          LocalStar.Rootless.omegaStep TreeN.zero v c
+'LocalStar.Rootless.omega_edge_union' depends on axioms: [propext]
+LocalStar.Rootless.omega_new_direction_not_finite {b : TreeN} (axis : Child b) (z : TreeZ)
+  (v : LocalStar.Rootless.Node b axis) :
+  LocalStar.Rootless.omegaNode axis v ≠ LocalStar.Rootless.omegaStep axis.idx (LocalStar.Rootless.OmegaNode.spine z) b
+'LocalStar.Rootless.omega_new_direction_not_finite' depends on axioms: [propext]
+LocalStar.Rootless.omega_finite_data_stage (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (cs : List TreeN) :
+  ∃ b hb,
+    (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL v vs → ∃ u, LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = v) ∧
+      ∀ (c : TreeN), ListOps.InL c cs → ∃ d, d.idx = c
+'LocalStar.Rootless.omega_finite_data_stage' does not depend on any axioms
+LocalStar.Rootless.omega_finite_subgraph_stage (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (edges : List (LocalStar.Rootless.OmegaNode TreeN.zero × TreeN)) :
+  ∃ b hb,
+    (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL v vs → ∃ u, LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = v) ∧
+      ∀ (e : LocalStar.Rootless.OmegaNode TreeN.zero × TreeN),
+        ListOps.InL e edges →
+          ∃ u d,
+            LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = e.fst ∧
+              d.idx = e.snd ∧
+                LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb)
+                    (LocalStar.Rootless.step (LocalStar.Rootless.zeroAxis hb) u d) =
+                  LocalStar.Rootless.omegaStep TreeN.zero e.fst e.snd
+'LocalStar.Rootless.omega_finite_subgraph_stage' does not depend on any axioms
+LocalStar.Rootless.omega_finite_common_ancestor (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) :
+  ∃ z,
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs → LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) v
+'LocalStar.Rootless.omega_finite_common_ancestor' does not depend on any axioms
+LocalStar.Rootless.omega_subgraph_common_ancestor (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (edges : List (LocalStar.Rootless.OmegaNode TreeN.zero × TreeN)) :
+  ∃ z,
+    (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL v vs → LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) v) ∧
+      ∀ (e : LocalStar.Rootless.OmegaNode TreeN.zero × TreeN),
+        ListOps.InL e edges →
+          LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) e.fst ∧
+            LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z)
+              (LocalStar.Rootless.omegaStep TreeN.zero e.fst e.snd)
+'LocalStar.Rootless.omega_subgraph_common_ancestor' does not depend on any axioms
+LocalStar.Rootless.omega_finite_anchored_stage (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (edges : List (LocalStar.Rootless.OmegaNode TreeN.zero × TreeN)) :
+  ∃ b hb z,
+    (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL v vs →
+          ∃ u,
+            LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = v ∧
+              LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) v) ∧
+      ∀ (e : LocalStar.Rootless.OmegaNode TreeN.zero × TreeN),
+        ListOps.InL e edges →
+          ∃ u d,
+            LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb) u = e.fst ∧
+              d.idx = e.snd ∧
+                LocalStar.Rootless.omegaNode (LocalStar.Rootless.zeroAxis hb)
+                      (LocalStar.Rootless.step (LocalStar.Rootless.zeroAxis hb) u d) =
+                    LocalStar.Rootless.omegaStep TreeN.zero e.fst e.snd ∧
+                  LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) e.fst ∧
+                    LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z)
+                      (LocalStar.Rootless.omegaStep TreeN.zero e.fst e.snd)
+'LocalStar.Rootless.omega_finite_anchored_stage' does not depend on any axioms
+LocalStar.Rootless.omegaTranslate_step (axis : TreeN) (t : TreeZ) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN) :
+  LocalStar.Rootless.omegaTranslate axis t (LocalStar.Rootless.omegaStep axis v c) =
+    LocalStar.Rootless.omegaStep axis (LocalStar.Rootless.omegaTranslate axis t v) c
+'LocalStar.Rootless.omegaTranslate_step' depends on axioms: [propext]
+LocalStar.Rootless.omegaTranslate_inverse (axis : TreeN) (t : TreeZ) (v : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.omegaTranslate axis (-t) (LocalStar.Rootless.omegaTranslate axis t v) = v
+'LocalStar.Rootless.omegaTranslate_inverse' does not depend on any axioms
+LocalStar.Rootless.omegaTranslate_bijective (axis : TreeN) (t : TreeZ) :
+  Function.Injective (LocalStar.Rootless.omegaTranslate axis t) ∧
+    Function.Surjective (LocalStar.Rootless.omegaTranslate axis t)
+'LocalStar.Rootless.omegaTranslate_bijective' does not depend on any axioms
+LocalStar.Rootless.omega_shared_past (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaSharedPast u v
+'LocalStar.Rootless.omega_shared_past' does not depend on any axioms

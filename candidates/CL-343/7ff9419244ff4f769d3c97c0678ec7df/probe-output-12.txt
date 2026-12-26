@@ -1,0 +1,81 @@
+LocalStar.SpaceAtlas.energy_needs_scalar {b : TreeN} {Q : LocalStar.Energy.PosForm b} {r : TreeN} (hE : Q.EvalBound r)
+  (v : LocalStar.Energy.FinPot b) {x0 : Word (Child b)} (hv : v.fn x0 = 𝟙)
+  (hs : ¬TreeR.UnrestrictedCompleteness QStar) :
+  ¬LocalStar.Energy.CompComplete Q ∧ ¬LocalStar.Energy.CompModFreeComplete Q
+'LocalStar.SpaceAtlas.energy_needs_scalar' depends on axioms: [propext, Quot.sound]
+LocalStar.SpaceAtlas.boundary_atlas {α : Type} [DecidableEq α] [TwoLetters α] :
+  (∀ (r : Ray α), ¬(Ray.prefixTopology α).IsolatedPoint r) ∧
+    (¬(Ray.prefixTopology α).Connected fun x => True) ∧
+      (∀ (c : (Ray.prefixTopology α).Chart Topology.pointTopology), (∃ x, c.U x) → False) ∧
+        (∀ (K : Type) [inst : TOField K],
+            (∀ (k : TreeN), (TreeR.realTopology K).Connected (𝟘.Ball k)) →
+              ∀ (c : (Ray.prefixTopology α).Chart (TreeR.realTopology K)), (∃ x, c.U x) → False) ∧
+          ∀ (enum : List α),
+            (∀ (a : α), ListOps.InL a enum) →
+              (((Ray.prefixTopology α).Compact fun x => True) ↔ RayUniform.FanPrinciple α)
+'LocalStar.SpaceAtlas.boundary_atlas' depends on axioms: [propext, Quot.sound]
+LocalStar.SpaceAtlas.omega_not_locally_compact (r : Ray TreeN) : ¬(Ray.prefixTopology TreeN).LocallyCompactAt r
+'LocalStar.SpaceAtlas.omega_not_locally_compact' does not depend on any axioms
+LocalStar.SpaceAtlas.unary_boundary_atlas :
+  (∀ (a : Ray (Child TreeN.zero)), False) ∧
+    (∃ r, ∀ (r' : Ray (Child TreeN.one)), r' = r) ∧
+      ((Ray.prefixTopology (Child TreeN.one)).Compact fun x => True) ∧
+        (∀ (r : Ray (Child TreeN.one)), (Ray.prefixTopology (Child TreeN.one)).IsolatedPoint r) ∧
+          ∀ (x : Ray (Child TreeN.one)), Ray.unaryChart.U x
+'LocalStar.SpaceAtlas.unary_boundary_atlas' depends on axioms: [Quot.sound]
+LocalStar.SComplex.realize_injective {b : TreeN} {p q : LocalStar.SComplex.BaryPt b}
+  (h : ∀ (e : Word (Child b)), LocalStar.SComplex.realize p e = LocalStar.SComplex.realize q e) : p.Eqv q
+'LocalStar.SComplex.realize_injective' depends on axioms: [Quot.sound]
+LocalStar.SComplex.realization_inter {b : TreeN} (S T : LocalStar.SComplex.SimplicialFace b)
+  (X : Word (Child b) → QStar) :
+  LocalStar.SComplex.Realization S X ∧ LocalStar.SComplex.Realization T X ↔
+    LocalStar.SComplex.Realization (LocalStar.SComplex.inter S T) X
+'LocalStar.SComplex.realization_inter' depends on axioms: [Quot.sound]
+LocalStar.SComplex.minFace_unique {b : TreeN} {p : LocalStar.SComplex.BaryPt b}
+  {M M' : LocalStar.SComplex.SimplicialFace b} (h : LocalStar.SComplex.IsMinFace p M)
+  (h' : LocalStar.SComplex.IsMinFace p M') : LocalStar.SComplex.FaceEq M M'
+'LocalStar.SComplex.minFace_unique' depends on axioms: [Quot.sound]
+LocalStar.SComplex.face_affine_dim {b : TreeN} (S : LocalStar.SComplex.SimplicialFace b) {o : Word (Child b)}
+  (ho : ListOps.InL o S.verts) :
+  (LocalStar.countL (LocalStar.SComplex.dropV o S)).succ = LocalStar.countL S.verts ∧
+    ListOps.NodupL (LocalStar.SComplex.dropV o S) ∧
+      (∀ (mu : Word (Child b) → QStar),
+          (∀ (e : Word (Child b)),
+              (LocalStar.sumL (LocalStar.SComplex.dropV o S) fun u => mu u * LocalStar.FTree.dcoord o u e) = 𝟘) →
+            ∀ (u : Word (Child b)), ListOps.InL u (LocalStar.SComplex.dropV o S) → mu u = 𝟘) ∧
+        ∀ (p : LocalStar.SComplex.BaryPt b),
+          LocalStar.SComplex.SuppOn p S →
+            ∀ (e : Word (Child b)),
+              LocalStar.SComplex.realize p e + -LocalStar.FTree.ecoord o e =
+                LocalStar.sumL (LocalStar.SComplex.dropV o S) fun u => p.coef.fn u * LocalStar.FTree.dcoord o u e
+'LocalStar.SComplex.face_affine_dim' depends on axioms: [Quot.sound]
+LocalStar.SComplex.no_dim_bound {b : TreeN} (c : Child b) :
+  ¬∃ N, ∀ (S : LocalStar.SComplex.SimplicialFace b), (LocalStar.countL S.verts).PathLE N
+'LocalStar.SComplex.no_dim_bound' does not depend on any axioms
+LocalStar.SComplex.no_maximal_face_of_pos {b : TreeN} (hb : TreeN.zero.PathLT b)
+  (S : LocalStar.SComplex.SimplicialFace b) : ¬LocalStar.SComplex.IsMaximal S
+'LocalStar.SComplex.no_maximal_face_of_pos' does not depend on any axioms
+LocalStar.SComplex.incidence_not_recover {b : TreeN} (c : Child b) :
+  have σ := LocalStar.SComplex.swapW [c] [c, c];
+  (∀ (x : Word (Child b)), σ (σ x) = x) ∧
+    (∀ (S T : LocalStar.SComplex.SimplicialFace b),
+        LocalStar.SComplex.FaceIncl (LocalStar.SComplex.mapFace σ S) (LocalStar.SComplex.mapFace σ T) ↔
+          LocalStar.SComplex.FaceIncl S T) ∧
+      σ [] = [] ∧
+        LocalStar.FTree.globalR [] [c] = 𝟙 ∧
+          LocalStar.FTree.globalR (σ []) (σ [c]) = 𝟙 + 𝟙 ∧
+            LocalStar.FTree.globalR (σ []) (σ [c]) ≠ LocalStar.FTree.globalR [] [c] ∧
+              Word.IsParent [] [c] ∧ ¬(σ []).IsParent (σ [c])
+'LocalStar.SComplex.incidence_not_recover' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.bdist_vertex {b : TreeN} (u v : Word (Child b)) :
+  LocalStar.SComplex.bdist (LocalStar.SComplex.vertexPt u) (LocalStar.SComplex.vertexPt v) = LocalStar.FTree.globalR u v
+'LocalStar.SComplex.bdist_vertex' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.bdist_triangle {b : TreeN} (p q r : LocalStar.SComplex.BaryPt b) :
+  LocalStar.SComplex.bdist p r ≤ LocalStar.SComplex.bdist p q + LocalStar.SComplex.bdist q r
+'LocalStar.SComplex.bdist_triangle' depends on axioms: [Quot.sound]
+LocalStar.SComplex.bdist_eq_zero_iff {b : TreeN} (p q : LocalStar.SComplex.BaryPt b) :
+  LocalStar.SComplex.bdist p q = 𝟘 ↔ p.Eqv q
+'LocalStar.SComplex.bdist_eq_zero_iff' depends on axioms: [Quot.sound]
+LocalStar.SComplex.mk_isometry {b : TreeN} :
+  MetricTop.Isometry (LocalStar.SComplex.baryDist b) (LocalStar.SComplex.baryDistE b) LocalStar.SComplex.BaryPtE.mk
+'LocalStar.SComplex.mk_isometry' depends on axioms: [Quot.sound]

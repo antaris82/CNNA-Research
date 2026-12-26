@@ -1,0 +1,88 @@
+LocalStar.Rootless.omegaConfluentPath_edges_nodup (u v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (p : LocalStar.Rootless.OmegaConfluentPath u v) :
+  ListOps.NodupL
+    (ListOps.appL (LocalStar.Rootless.omegaUpEdges u p.leftLength) (LocalStar.Rootless.omegaUpEdges v p.rightLength))
+'LocalStar.Rootless.omegaConfluentPath_edges_nodup' depends on axioms: [propext]
+LocalStar.Rootless.omegaComputedDistance_symmetric (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaComputedDistance v u = LocalStar.Rootless.omegaComputedDistance u v
+'LocalStar.Rootless.omegaComputedDistance_symmetric' depends on axioms: [propext]
+LocalStar.Rootless.omegaComputedDistance_translate (t : TreeZ) (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaComputedDistance (LocalStar.Rootless.omegaTranslate TreeN.zero t u)
+      (LocalStar.Rootless.omegaTranslate TreeN.zero t v) =
+    LocalStar.Rootless.omegaComputedDistance u v
+'LocalStar.Rootless.omegaComputedDistance_translate' depends on axioms: [propext]
+LocalStar.Rootless.omegaComputedTerminalHullEdges_mem_iff (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL anchor vs)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  ListOps.InL e (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs) ↔
+    ∃ u, ListOps.InL u vs ∧ ∃ v, ListOps.InL v vs ∧ LocalStar.Rootless.omegaEdgeSeparatesTerminals e.fst e.snd u v
+'LocalStar.Rootless.omegaComputedTerminalHullEdges_mem_iff' depends on axioms: [propext]
+LocalStar.Rootless.omegaComputedTerminalHullEdges_nodup (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) :
+  ListOps.NodupL (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs)
+'LocalStar.Rootless.omegaComputedTerminalHullEdges_nodup' depends on axioms: [propext]
+LocalStar.Rootless.omegaComputedTerminalHullEdges_mono (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsub : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ListOps.InL e (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs)) :
+  ListOps.InL e (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor ws)
+'LocalStar.Rootless.omegaComputedTerminalHullEdges_mono' depends on axioms: [propext]
+LocalStar.Rootless.omegaFreeResponse_computedHull_reconstruct (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (E : QStar) (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) :
+  U = LocalStar.Rootless.omegaFiniteCutTruncation anchor (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs) U
+'LocalStar.Rootless.omegaFreeResponse_computedHull_reconstruct' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaComputedHull_finiteMinimum_lifts (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (htrace : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → U v = g v)
+  (hmin :
+    ∀ (V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar),
+      (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → V v = g v) →
+        LocalStar.Rootless.omegaEnergyOn TreeN.zero U (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs) ≤
+          LocalStar.Rootless.omegaEnergyOn TreeN.zero V (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs)) :
+  LocalStar.Rootless.OmegaFiniteFreeResponse vs g
+    (LocalStar.Rootless.omegaFiniteCutTruncation anchor (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs) U)
+    (LocalStar.Rootless.omegaEnergyOn TreeN.zero U (LocalStar.Rootless.omegaComputedTerminalHullEdges anchor vs))
+'LocalStar.Rootless.omegaComputedHull_finiteMinimum_lifts' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r191Median_distance (a s t : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaComputedDistance a (LocalStar.Rootless.r191Median a s t) =
+    LocalStar.Rootless.r190CommonAnchorEdges a s t
+'LocalStar.Rootless.r191Median_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r191DtN_inverse_median_depth (a s t : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL a B) (hn : ListOps.NodupL B)
+  (G : LocalStar.Rootless.OmegaNode TreeN.zero → LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hrow : ∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL x B → G a x = 𝟘)
+  (hcol : ∀ (u : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL u B → G u a = 𝟘)
+  (hmat :
+    ∀ (u : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL u B →
+        u ≠ a →
+          ∀ (w : LocalStar.Rootless.OmegaNode TreeN.zero),
+            ListOps.InL w B →
+              w ≠ a →
+                (LocalStar.sumL B fun v => G u v * LocalStar.Rootless.omegaFiniteDtNMatrix a B ha v w) =
+                  LocalStar.Rootless.omegaTerminalImpulse u w)
+  (hs : ListOps.InL s B) (ht : ListOps.InL t B) :
+  G s t = TField.natCast (LocalStar.Rootless.omegaComputedDistance a (LocalStar.Rootless.r191Median a s t))
+'LocalStar.Rootless.r191DtN_inverse_median_depth' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r192PathPrefix_iff_count (a t x : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.r192PathPrefix a t x ↔
+    LocalStar.Rootless.r190CommonAnchorEdges a t x = LocalStar.Rootless.omegaComputedDistance a x
+'LocalStar.Rootless.r192PathPrefix_iff_count' depends on axioms: [propext]
+LocalStar.Rootless.r192Prefix_code_eq (a s t x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hx : LocalStar.Rootless.r192PathPrefix a s x) (hy : LocalStar.Rootless.r192PathPrefix a t y) :
+  x = y ↔
+    LocalStar.Rootless.omegaComputedDistance a x = LocalStar.Rootless.omegaComputedDistance a y ∧
+      (LocalStar.Rootless.omegaComputedDistance a x).PathLE (LocalStar.Rootless.r190CommonAnchorEdges a s t)
+'LocalStar.Rootless.r192Prefix_code_eq' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r193HullEval_injective (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) : Function.Injective (LocalStar.Rootless.r193HullEval a B)
+'LocalStar.Rootless.r193HullEval_injective' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r193HullEval_image (a : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (B : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (x : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  (∃ q, LocalStar.Rootless.r193HullEval a B q = x) ↔ LocalStar.Rootless.r193HullNode a B x
+'LocalStar.Rootless.r193HullEval_image' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r194PrimitiveAdjacent_iff_distance_one (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaPrimitiveAdjacent TreeN.zero x y ↔ LocalStar.Rootless.omegaComputedDistance x y = TreeN.one
+'LocalStar.Rootless.r194PrimitiveAdjacent_iff_distance_one' depends on axioms: [propext]

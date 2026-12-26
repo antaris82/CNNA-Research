@@ -1,0 +1,609 @@
+import BoundaryTopology.BinaryEncoding
+import BoundaryTopology.Cylinders
+import BoundaryTopology.ManifoldConditions
+import BoundaryTopology.PrefixTopology
+import BoundaryTopology.TopologicalObstructions
+import LocalStar.AlgebraicTreeDistance
+import LocalStar.BarycentricCompletion
+import LocalStar.BarycentricCompletionProperness
+import LocalStar.BarycentricFlowCauchy
+import LocalStar.BarycentricFlowFinite
+import LocalStar.BarycentricLocalObstructions
+import LocalStar.BarycentricMetric
+import LocalStar.BarycentricRealization
+import LocalStar.BarycentricTrackedFlowData
+import LocalStar.SpaceAtlasManifold
+import Phase3_0035.EndEncoding
+import Phase3_0148.GenesisResponseOrder
+import Phase3_0212.C68Optimal
+import Phase3_0212.C68Transport
+import Phase3_0212.ConstructiveCutEscape
+import Phase3_0212.CutRayDistance
+import Phase3_0212.CutRayEdges
+import Phase3_0212.RayLocalityDescent
+import Phase3_0212.TripodIsospectral
+import PrimitiveTree.FiniteWords
+import PrimitiveTree.RootEdges
+import Rootless_Ends.H0CommonPast
+import Rootless_Ends.H1ForwardRays
+import Rootless_Ends.H1bBackwardEnd
+import Rootless_Ends.H1cForwardSeparation
+import Rootless_Ends.H1dForwardEndQuotient
+import Rootless_Ends.H1e1BranchCutSeparation
+import Rootless_Ends.H1e2FiniteCutEscape
+import Rootless_Ends.H1e3ForwardCutEndSoundness
+import Rootless_Ends.H1e4bGlobalCompleteness
+import Rootless_Ends.H1e5aBackwardRaySimple
+import Rootless_Ends.H1e5bBackwardFiniteCutEscape
+import Rootless_Ends.H1e5cBackwardCutClass
+import Rootless_Ends.H1e5dBackwardForwardSeparation
+import Rootless_Ends.H1e6aUndirectedRayDirection
+import Rootless_Ends.H1e6bUndirectedRayTailRepresentation
+import Rootless_Ends.H1e7aUndirectedTailAdmissibility
+import Rootless_Ends.H1e7bAdmissibleCutEnds
+import Rootless_Ends.H1e7eDirectionalEndInjection
+import Rootless_F0_A0.PrimitiveOmegaCore
+import Rootless_Global.G0dPrimitiveTranslation
+import Rootless_Global.G0h2aSuffixTreeTransport
+import Rootless_Global.G0h2bSuffixDtNTransport
+import Rootless_Global.G0hSuffixResistanceTransport
+import Rootless_Global.G0j12IntrinsicFiniteTerminals
+import Rootless_Global.G0j1ArityInfinityGate
+import Rootless_Global.G0j22IntrinsicSchurRefinement
+import Rootless_Global.G0j25NestedExteriorBackreaction
+import Rootless_Global.G0j32GradientPathIntegration
+import Rootless_Global.G0kFiniteOmegaSlices
+import Rootless_Global.G0lFiniteSliceEdges
+import Rootless_Global.G0mFiniteSliceBoundary
+import Rootless_Global.G0oFiniteSliceStrictGrowth
+import Rootless_Global.G0qForwardConeClosure
+import Rootless_Global.G0tPrimitiveEdgeCut
+import Rootless_Global.G0vFiniteWalkCuts
+import Rootless_Global.G0wEdgeUniqueness
+import Rootless_Global.G13PrimitivePath
+import Rootless_Global.G197GreenDistanceDiagonal
+import Rootless_Global.G200GreenThreePoint
+import Rootless_Global.G212ObserverGreenMetric
+import Rootless_Global.G22SpineTranslationCovariance
+import Rootless_Global.G31ConfluentOrderedPath
+import Rootless_Global.G35ConfluentPathNoRepeat
+import Rootless_Global.G45ComputedConfluentGeodesic
+import Rootless_Global.G48ComputedDistanceCovariance
+import Rootless_Global.G50ComputedTerminalHull
+import Rootless_Global.G53PrimitiveFiniteHullVariationalEquivalence
+import Rootless_Global.G591HaarFiniteGradientRealization
+import Rootless_Global.G592HaarEdgeCoordinatePair
+import Rootless_Global.G593HaarFiniteEdgeProjection
+import Rootless_Global.G687HaarBoundaryUltrametric
+import Rootless_Global.G720HaarStateDistanceObstruction
+import Rootless_Global.G735GreenMedianReconstruction
+import Rootless_Global.G736GreenPathPrefix
+import Rootless_Global.G737GreenHullCodes
+import Rootless_Global.G738GreenHullMetric
+import Rootless_Global.G740LabelledHullRealization
+import Rootless_Global.G741LabelledDtNReconstruction
+import TreeAnalysis.RayEncodingSymmetry
+import TreeFoundation.ArityEmbeddings
+import TreeFoundation.AutomorphismCounterexample
+import TreeFoundation.ExtendedLevels
+import TreeFoundation.InfiniteRays
+import TreeFoundation.OmegaTree
+import TreeFoundation.RayAutomorphism
+
+set_option pp.fullNames true
+#check Word.root_no_parent
+#print axioms Word.root_no_parent
+#check Word.nonroot_has_parent
+#print axioms Word.nonroot_has_parent
+#check Word.parent_unique
+#print axioms Word.parent_unique
+#check Word.connected
+#print axioms Word.connected
+#check Word.no_cycle
+#print axioms Word.no_cycle
+#check Word.unbounded_depth
+#print axioms Word.unbounded_depth
+#check Word.children_eq
+#print axioms Word.children_eq
+#check Word.pathSum_eq_depth
+#print axioms Word.pathSum_eq_depth
+#check UnaryTree.count_realized
+#print axioms UnaryTree.count_realized
+#check UnaryTree.count_unique
+#print axioms UnaryTree.count_unique
+#check ArityEmbedding.wordOmega_injective
+#print axioms ArityEmbedding.wordOmega_injective
+#check ArityEmbedding.vertex_union
+#print axioms ArityEmbedding.vertex_union
+#check ArityEmbedding.edge_union
+#print axioms ArityEmbedding.edge_union
+#check OmegaTree.indexOfChild_childOfIndex
+#print axioms OmegaTree.indexOfChild_childOfIndex
+#check OmegaTree.childOfIndex_indexOfChild
+#print axioms OmegaTree.childOfIndex_indexOfChild
+#check OmegaTree.infinitely_many_children
+#print axioms OmegaTree.infinitely_many_children
+#check OmegaTree.child_outside
+#print axioms OmegaTree.child_outside
+#check Ray.prefixAt_isParent
+#print axioms Ray.prefixAt_isParent
+#check Ray.eq_of_prefixAt
+#print axioms Ray.eq_of_prefixAt
+#check Ray.depth_unbounded
+#print axioms Ray.depth_unbounded
+#check RayOmega.identityRay_not_finite
+#print axioms RayOmega.identityRay_not_finite
+#check RayOmega.union_proper
+#print axioms RayOmega.union_proper
+#check ExtLevel.vertex_lt_ray
+#print axioms ExtLevel.vertex_lt_ray
+#check ExtLevel.ray_levels_unbounded
+#print axioms ExtLevel.ray_levels_unbounded
+#check RayAutomorphism.wordAct_isParent
+#print axioms RayAutomorphism.wordAct_isParent
+#check RayAutomorphism.treeAut
+#print axioms RayAutomorphism.treeAut
+#check RayAutomorphism.prefixAt_rayAct
+#print axioms RayAutomorphism.prefixAt_rayAct
+#check finiteRay_homogeneous
+#print axioms finiteRay_homogeneous
+#check omegaRay_homogeneous
+#print axioms omegaRay_homogeneous
+#check RayAutomorphism.subtreeSwapAut_not_levelwise
+#print axioms RayAutomorphism.subtreeSwapAut_not_levelwise
+#check omega_levelwise_converse_false
+#print axioms omega_levelwise_converse_false
+#check RayAutomorphism.TreeAut.subtreeSwapAut_not_wordHom
+#print axioms RayAutomorphism.TreeAut.subtreeSwapAut_not_wordHom
+#check RayAutomorphism.TreeAut.isHom_iff_alphabet_permutation
+#print axioms RayAutomorphism.TreeAut.isHom_iff_alphabet_permutation
+#check LocalStar.Rootless.OmegaNode
+#print axioms LocalStar.Rootless.OmegaNode
+#check LocalStar.Rootless.omegaStep
+#print axioms LocalStar.Rootless.omegaStep
+#check LocalStar.Rootless.omegaParent
+#print axioms LocalStar.Rootless.omegaParent
+#check LocalStar.Rootless.omegaIncoming
+#print axioms LocalStar.Rootless.omegaIncoming
+#check LocalStar.Rootless.omegaHeight
+#print axioms LocalStar.Rootless.omegaHeight
+#check LocalStar.Rootless.omegaParent_step
+#print axioms LocalStar.Rootless.omegaParent_step
+#check LocalStar.Rootless.omegaIncoming_step
+#print axioms LocalStar.Rootless.omegaIncoming_step
+#check LocalStar.Rootless.omegaStep_parent
+#print axioms LocalStar.Rootless.omegaStep_parent
+#check LocalStar.Rootless.omegaHeight_step
+#print axioms LocalStar.Rootless.omegaHeight_step
+#check LocalStar.Rootless.omegaHeight_descend
+#print axioms LocalStar.Rootless.omegaHeight_descend
+#check LocalStar.Rootless.omega_no_forward_cycle
+#print axioms LocalStar.Rootless.omega_no_forward_cycle
+#check LocalStar.Rootless.omega_primitive_connected
+#print axioms LocalStar.Rootless.omega_primitive_connected
+#check LocalStar.Rootless.omega_child_edge_unique
+#print axioms LocalStar.Rootless.omega_child_edge_unique
+#check LocalStar.Rootless.omega_primitive_edge_bridge
+#print axioms LocalStar.Rootless.omega_primitive_edge_bridge
+#check LocalStar.Rootless.omega_no_primitive_cycle
+#print axioms LocalStar.Rootless.omega_no_primitive_cycle
+#check LocalStar.Rootless.omega_vertex_union
+#print axioms LocalStar.Rootless.omega_vertex_union
+#check LocalStar.Rootless.omega_edge_union
+#print axioms LocalStar.Rootless.omega_edge_union
+#check LocalStar.Rootless.omega_new_direction_not_finite
+#print axioms LocalStar.Rootless.omega_new_direction_not_finite
+#check LocalStar.Rootless.omega_finite_data_stage
+#print axioms LocalStar.Rootless.omega_finite_data_stage
+#check LocalStar.Rootless.omega_finite_subgraph_stage
+#print axioms LocalStar.Rootless.omega_finite_subgraph_stage
+#check LocalStar.Rootless.omega_finite_common_ancestor
+#print axioms LocalStar.Rootless.omega_finite_common_ancestor
+#check LocalStar.Rootless.omega_subgraph_common_ancestor
+#print axioms LocalStar.Rootless.omega_subgraph_common_ancestor
+#check LocalStar.Rootless.omega_finite_anchored_stage
+#print axioms LocalStar.Rootless.omega_finite_anchored_stage
+#check LocalStar.Rootless.omegaTranslate_step
+#print axioms LocalStar.Rootless.omegaTranslate_step
+#check LocalStar.Rootless.omegaTranslate_inverse
+#print axioms LocalStar.Rootless.omegaTranslate_inverse
+#check LocalStar.Rootless.omegaTranslate_bijective
+#print axioms LocalStar.Rootless.omegaTranslate_bijective
+#check LocalStar.Rootless.omega_shared_past
+#print axioms LocalStar.Rootless.omega_shared_past
+#check LocalStar.Rootless.omega_no_root_vertex
+#print axioms LocalStar.Rootless.omega_no_root_vertex
+#check LocalStar.Rootless.omega_children_label_injective
+#print axioms LocalStar.Rootless.omega_children_label_injective
+#check LocalStar.Rootless.omegaRayVertex_parent_succ
+#print axioms LocalStar.Rootless.omegaRayVertex_parent_succ
+#check LocalStar.Rootless.omegaRayVertex_labels_unique
+#print axioms LocalStar.Rootless.omegaRayVertex_labels_unique
+#check LocalStar.Rootless.omegaIdentityRay_not_finite
+#print axioms LocalStar.Rootless.omegaIdentityRay_not_finite
+#check LocalStar.Rootless.omegaParentIter_nonstationary
+#print axioms LocalStar.Rootless.omegaParentIter_nonstationary
+#check LocalStar.Rootless.omega_backward_chains_common_tail
+#print axioms LocalStar.Rootless.omega_backward_chains_common_tail
+#check LocalStar.Rootless.omega_distinct_child_cones
+#print axioms LocalStar.Rootless.omega_distinct_child_cones
+#check LocalStar.Rootless.omegaRayVertex_first_split_no_meet
+#print axioms LocalStar.Rootless.omegaRayVertex_first_split_no_meet
+#check LocalStar.Rootless.OmegaForwardEnd
+#print axioms LocalStar.Rootless.OmegaForwardEnd
+#check LocalStar.Rootless.omegaForwardEnd_eq_iff
+#print axioms LocalStar.Rootless.omegaForwardEnd_eq_iff
+#check LocalStar.Rootless.omegaForwardEnd_first_split_ne
+#print axioms LocalStar.Rootless.omegaForwardEnd_first_split_ne
+#check LocalStar.Rootless.omegaForwardEnd_shifted
+#print axioms LocalStar.Rootless.omegaForwardEnd_shifted
+#check LocalStar.Rootless.omegaFiniteCutReach_distinct_child_cones
+#print axioms LocalStar.Rootless.omegaFiniteCutReach_distinct_child_cones
+#check LocalStar.Rootless.omegaForwardRay_tail_avoids
+#print axioms LocalStar.Rootless.omegaForwardRay_tail_avoids
+#check LocalStar.Rootless.omegaForwardRay_tails_connected
+#print axioms LocalStar.Rootless.omegaForwardRay_tails_connected
+#check LocalStar.Rootless.omegaTailEq_implies_forwardCutEq
+#print axioms LocalStar.Rootless.omegaTailEq_implies_forwardCutEq
+#check LocalStar.Rootless.omegaForwardCutEq_iff_tailEq
+#print axioms LocalStar.Rootless.omegaForwardCutEq_iff_tailEq
+#check LocalStar.Rootless.omegaForwardEnd_eq_iff_cutEq
+#print axioms LocalStar.Rootless.omegaForwardEnd_eq_iff_cutEq
+#check LocalStar.Rootless.omegaParentIter_injective
+#print axioms LocalStar.Rootless.omegaParentIter_injective
+#check LocalStar.Rootless.omegaBackwardRay_tails_connected
+#print axioms LocalStar.Rootless.omegaBackwardRay_tails_connected
+#check LocalStar.Rootless.omega_backwardCutEq_all
+#print axioms LocalStar.Rootless.omega_backwardCutEq_all
+#check LocalStar.Rootless.omegaBackwardForwardCutEq_impossible
+#print axioms LocalStar.Rootless.omegaBackwardForwardCutEq_impossible
+#check LocalStar.Rootless.omegaUndirectedRay_forward_tail
+#print axioms LocalStar.Rootless.omegaUndirectedRay_forward_tail
+#check LocalStar.Rootless.omegaUndirectedRay_backward_of_no_forward
+#print axioms LocalStar.Rootless.omegaUndirectedRay_backward_of_no_forward
+#check LocalStar.Rootless.omegaUndirectedRay_forward_representation
+#print axioms LocalStar.Rootless.omegaUndirectedRay_forward_representation
+#check LocalStar.Rootless.omegaUndirectedRay_backward_vertices
+#print axioms LocalStar.Rootless.omegaUndirectedRay_backward_vertices
+#check LocalStar.Rootless.omegaUndirectedRay_admissible_not_not
+#print axioms LocalStar.Rootless.omegaUndirectedRay_admissible_not_not
+#check LocalStar.Rootless.omegaUndirectedRay_admissible_of_orientation
+#print axioms LocalStar.Rootless.omegaUndirectedRay_admissible_of_orientation
+#check LocalStar.Rootless.OmegaCertifiedRayEnd
+#print axioms LocalStar.Rootless.OmegaCertifiedRayEnd
+#check LocalStar.Rootless.omegaCertifiedRayEnd_eq_iff
+#print axioms LocalStar.Rootless.omegaCertifiedRayEnd_eq_iff
+#check LocalStar.Rootless.omegaCanonicalBackwardEnd_ne_forward
+#print axioms LocalStar.Rootless.omegaCanonicalBackwardEnd_ne_forward
+#check LocalStar.Rootless.omegaDirectionalEndIntoCertified_injective
+#print axioms LocalStar.Rootless.omegaDirectionalEndIntoCertified_injective
+#check LocalStar.Rootless.finiteSlice_vertex_cover
+#print axioms LocalStar.Rootless.finiteSlice_vertex_cover
+#check LocalStar.Rootless.finiteSlice_not_all
+#print axioms LocalStar.Rootless.finiteSlice_not_all
+#check LocalStar.Rootless.finiteSlice_induced_edges
+#print axioms LocalStar.Rootless.finiteSlice_induced_edges
+#check LocalStar.Rootless.finiteSlice_exterior_child_parent
+#print axioms LocalStar.Rootless.finiteSlice_exterior_child_parent
+#check LocalStar.Rootless.finiteSlice_succ_has_new_vertex
+#print axioms LocalStar.Rootless.finiteSlice_succ_has_new_vertex
+#check LocalStar.Rootless.finiteForwardReach_least_closed
+#print axioms LocalStar.Rootless.finiteForwardReach_least_closed
+#check LocalStar.Rootless.omegaConeDecidable
+#print axioms LocalStar.Rootless.omegaConeDecidable
+#check LocalStar.Rootless.omegaPrimitiveCutProject_idempotent
+#print axioms LocalStar.Rootless.omegaPrimitiveCutProject_idempotent
+#check LocalStar.Rootless.omegaPrimitiveCutPotential_finiteGradient
+#print axioms LocalStar.Rootless.omegaPrimitiveCutPotential_finiteGradient
+#check LocalStar.Rootless.omegaPrimitiveCutPotential_global_minimal
+#print axioms LocalStar.Rootless.omegaPrimitiveCutPotential_global_minimal
+#check LocalStar.Rootless.omega_finite_separating_edges
+#print axioms LocalStar.Rootless.omega_finite_separating_edges
+#check LocalStar.Rootless.omega_nodup_finite_terminal_separating_edges
+#print axioms LocalStar.Rootless.omega_nodup_finite_terminal_separating_edges
+#check LocalStar.Rootless.omegaFiniteFreeResponse_primitiveEdge_unique
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_primitiveEdge_unique
+#check LocalStar.Rootless.omegaPairSeparatingEdges_mem_iff
+#print axioms LocalStar.Rootless.omegaPairSeparatingEdges_mem_iff
+#check LocalStar.Rootless.omegaPairSeparatingEdges_nodup
+#print axioms LocalStar.Rootless.omegaPairSeparatingEdges_nodup
+#check LocalStar.Rootless.omega_exact_finite_pair_separating_edges
+#print axioms LocalStar.Rootless.omega_exact_finite_pair_separating_edges
+#check LocalStar.Rootless.omega_exact_finite_terminal_separating_edges
+#print axioms LocalStar.Rootless.omega_exact_finite_terminal_separating_edges
+#check LocalStar.Rootless.omegaGreenUnitColumn_diagonal_distance
+#print axioms LocalStar.Rootless.omegaGreenUnitColumn_diagonal_distance
+#check LocalStar.Rootless.omegaGreen_three_distance
+#print axioms LocalStar.Rootless.omegaGreen_three_distance
+#check LocalStar.Rootless.omegaGreen_recovers_terminal_distance
+#print axioms LocalStar.Rootless.omegaGreen_recovers_terminal_distance
+#check LocalStar.Rootless.omegaGreen_anchor_covariance_doubled
+#print axioms LocalStar.Rootless.omegaGreen_anchor_covariance_doubled
+#check LocalStar.Rootless.r197DtN_agreement_iff_terminal_distances
+#print axioms LocalStar.Rootless.r197DtN_agreement_iff_terminal_distances
+#check LocalStar.Rootless.r197DtN_common_labelled_hull
+#print axioms LocalStar.Rootless.r197DtN_common_labelled_hull
+#check LocalStar.Rootless.omegaEnergyBound_translatePullback
+#print axioms LocalStar.Rootless.omegaEnergyBound_translatePullback
+#check LocalStar.Rootless.omegaFiniteFreeResponse_translatePullback
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_translatePullback
+#check LocalStar.Rootless.omegaSuffix_globalR
+#print axioms LocalStar.Rootless.omegaSuffix_globalR
+#check LocalStar.Rootless.omegaSuffix_gramG
+#print axioms LocalStar.Rootless.omegaSuffix_gramG
+#check LocalStar.Rootless.omegaSuffix_termR
+#print axioms LocalStar.Rootless.omegaSuffix_termR
+#check LocalStar.Rootless.omegaSuffixFTree_edges_no_new
+#print axioms LocalStar.Rootless.omegaSuffixFTree_edges_no_new
+#check LocalStar.Rootless.omegaSuffixFTree_lapT
+#print axioms LocalStar.Rootless.omegaSuffixFTree_lapT
+#check LocalStar.Rootless.omegaSuffixFTree_dtnMat
+#print axioms LocalStar.Rootless.omegaSuffixFTree_dtnMat
+#check LocalStar.Rootless.omegaChartResponse_rebase
+#print axioms LocalStar.Rootless.omegaChartResponse_rebase
+#check LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_outflux
+#print axioms LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_outflux
+#check LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_gradient
+#print axioms LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_gradient
+#check LocalStar.Rootless.omegaAritySucc_commonSchur
+#print axioms LocalStar.Rootless.omegaAritySucc_commonSchur
+#check LocalStar.Rootless.omegaFiniteTerminals_chart_exists
+#print axioms LocalStar.Rootless.omegaFiniteTerminals_chart_exists
+#check LocalStar.Rootless.omegaFiniteFreeOptimal_exists_unique
+#print axioms LocalStar.Rootless.omegaFiniteFreeOptimal_exists_unique
+#check LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists
+#print axioms LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists
+#check LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+#print axioms LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+#check LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap
+#print axioms LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap
+#check LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent
+#print axioms LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent
+#check LocalStar.Rootless.omegaLimitPotentialValue_exists_unique
+#print axioms LocalStar.Rootless.omegaLimitPotentialValue_exists_unique
+#check LocalStar.Rootless.omegaLimitPotentialValue_edge
+#print axioms LocalStar.Rootless.omegaLimitPotentialValue_edge
+#check LocalStar.Rootless.r163FiniteGradient_completion_exists
+#print axioms LocalStar.Rootless.r163FiniteGradient_completion_exists
+#check LocalStar.Rootless.r163CutCompletion_signedDrop
+#print axioms LocalStar.Rootless.r163CutCompletion_signedDrop
+#check LocalStar.Rootless.r163EdgeUnit_pair_distinct
+#print axioms LocalStar.Rootless.r163EdgeUnit_pair_distinct
+#check LocalStar.Rootless.r164EdgeProjection_idem
+#print axioms LocalStar.Rootless.r164EdgeProjection_idem
+#check LocalStar.Rootless.r164EdgeProjection_selfAdjoint
+#print axioms LocalStar.Rootless.r164EdgeProjection_selfAdjoint
+#check LocalStar.Rootless.r181CylinderDistance_zero_iff
+#print axioms LocalStar.Rootless.r181CylinderDistance_zero_iff
+#check LocalStar.Rootless.r181CylinderDistance_strong_triangle
+#print axioms LocalStar.Rootless.r181CylinderDistance_strong_triangle
+#check Ray.eq_of_agree_all
+#print axioms Ray.eq_of_agree_all
+#check Ray.cyl_prefixAt_of_agree
+#print axioms Ray.cyl_prefixAt_of_agree
+#check Ray.cyl_open
+#print axioms Ray.cyl_open
+#check Ray.cyl_compl_open
+#print axioms Ray.cyl_compl_open
+#check Ray.isOpen_iff_cylinders
+#print axioms Ray.isOpen_iff_cylinders
+#check Ray.separate_of_diff
+#print axioms Ray.separate_of_diff
+#check Ray.coherentLimit_agree
+#print axioms Ray.coherentLimit_agree
+#check Ray.connected_subsingleton
+#print axioms Ray.connected_subsingleton
+#check Ray.boundary_disconnected
+#print axioms Ray.boundary_disconnected
+#check Ray.open_not_connected
+#print axioms Ray.open_not_connected
+#check Ray.cyl_not_compact
+#print axioms Ray.cyl_not_compact
+#check Ray.compact_cyl_of_sub
+#print axioms Ray.compact_cyl_of_sub
+#check Ray.not_locallyCompactAt
+#print axioms Ray.not_locallyCompactAt
+#check Ray.no_zero_dim_chart
+#print axioms Ray.no_zero_dim_chart
+#check Ray.no_chart_of_connectedPairs
+#print axioms Ray.no_chart_of_connectedPairs
+#check Ray.unary_zero_manifold
+#print axioms Ray.unary_zero_manifold
+#check no_chart_into_real
+#print axioms no_chart_into_real
+#check Ray.encode_not_injective
+#print axioms Ray.encode_not_injective
+#check Ray.ew_loc_ray_first_not_factor
+#print axioms Ray.ew_loc_ray_first_not_factor
+#check Ray.ew_loc_ray_cylinder_not_pullback
+#print axioms Ray.ew_loc_ray_cylinder_not_pullback
+#check Ray.ew_loc_ray_cylinders_disjoint_clopen
+#print axioms Ray.ew_loc_ray_cylinders_disjoint_clopen
+#check LocalStar.SpaceAtlas.energy_scalar_transfer
+#print axioms LocalStar.SpaceAtlas.energy_scalar_transfer
+#check LocalStar.SpaceAtlas.energy_needs_scalar
+#print axioms LocalStar.SpaceAtlas.energy_needs_scalar
+#check LocalStar.SpaceAtlas.boundary_atlas
+#print axioms LocalStar.SpaceAtlas.boundary_atlas
+#check LocalStar.SpaceAtlas.omega_not_locally_compact
+#print axioms LocalStar.SpaceAtlas.omega_not_locally_compact
+#check LocalStar.SpaceAtlas.unary_boundary_atlas
+#print axioms LocalStar.SpaceAtlas.unary_boundary_atlas
+#check LocalStar.SComplex.realize_injective
+#print axioms LocalStar.SComplex.realize_injective
+#check LocalStar.SComplex.realization_inter
+#print axioms LocalStar.SComplex.realization_inter
+#check LocalStar.SComplex.minFace_unique
+#print axioms LocalStar.SComplex.minFace_unique
+#check LocalStar.SComplex.face_affine_dim
+#print axioms LocalStar.SComplex.face_affine_dim
+#check LocalStar.SComplex.no_dim_bound
+#print axioms LocalStar.SComplex.no_dim_bound
+#check LocalStar.SComplex.no_maximal_face_of_pos
+#print axioms LocalStar.SComplex.no_maximal_face_of_pos
+#check LocalStar.SComplex.incidence_not_recover
+#print axioms LocalStar.SComplex.incidence_not_recover
+#check LocalStar.SComplex.bdist_vertex
+#print axioms LocalStar.SComplex.bdist_vertex
+#check LocalStar.SComplex.bdist_triangle
+#print axioms LocalStar.SComplex.bdist_triangle
+#check LocalStar.SComplex.bdist_eq_zero_iff
+#print axioms LocalStar.SComplex.bdist_eq_zero_iff
+#check LocalStar.SComplex.mk_isometry
+#print axioms LocalStar.SComplex.mk_isometry
+#check LocalStar.SComplex.facePt_isometry
+#print axioms LocalStar.SComplex.facePt_isometry
+#check LocalStar.SComplex.weak_strictly_finer
+#print axioms LocalStar.SComplex.weak_strictly_finer
+#check LocalStar.SComplex.local_unbounded_dim_chain
+#print axioms LocalStar.SComplex.local_unbounded_dim_chain
+#check LocalStar.SComplex.completedDist_triangle
+#print axioms LocalStar.SComplex.completedDist_triangle
+#check LocalStar.SComplex.completedDist_eq_zero_iff
+#print axioms LocalStar.SComplex.completedDist_eq_zero_iff
+#check LocalStar.SComplex.completedDist_embed
+#print axioms LocalStar.SComplex.completedDist_embed
+#check LocalStar.SComplex.embed_dense
+#print axioms LocalStar.SComplex.embed_dense
+#check LocalStar.SComplex.tower_limit_unique
+#print axioms LocalStar.SComplex.tower_limit_unique
+#check LocalStar.SComplex.complete_of_lifting
+#print axioms LocalStar.SComplex.complete_of_lifting
+#check LocalStar.SComplex.induced_open_iff
+#print axioms LocalStar.SComplex.induced_open_iff
+#check LocalStar.SComplex.embed_surjective_classification
+#print axioms LocalStar.SComplex.embed_surjective_classification
+#check LocalStar.SComplex.infPoint_no_finite_real
+#print axioms LocalStar.SComplex.infPoint_no_finite_real
+#check LocalStar.SComplex.infPoint_infinite_support
+#print axioms LocalStar.SComplex.infPoint_infinite_support
+#check LocalStar.SComplex.bdist_root_eq_firstMoment
+#print axioms LocalStar.SComplex.bdist_root_eq_firstMoment
+#check LocalStar.SComplex.realize_eq_subtree_mass
+#print axioms LocalStar.SComplex.realize_eq_subtree_mass
+#check LocalStar.SComplex.trunc_cauchy
+#print axioms LocalStar.SComplex.trunc_cauchy
+#check LocalStar.SComplex.coordC_injective
+#print axioms LocalStar.SComplex.coordC_injective
+#check LocalStar.SComplex.coordC_image_iff
+#print axioms LocalStar.SComplex.coordC_image_iff
+#check LocalStar.SComplex.realFlow_image_iff_tail_of_choiceNN
+#print axioms LocalStar.SComplex.realFlow_image_iff_tail_of_choiceNN
+#check LocalStar.SComplex.rayFlow_not_point
+#print axioms LocalStar.SComplex.rayFlow_not_point
+#check LocalStar.SComplex.isometric_characterization_of_choiceNN
+#print axioms LocalStar.SComplex.isometric_characterization_of_choiceNN
+#check LocalStar.SComplex.trackedApproxQ_isometric_bijection
+#print axioms LocalStar.SComplex.trackedApproxQ_isometric_bijection
+#check LocalStar.SComplex.completion_trace_ne_weak
+#print axioms LocalStar.SComplex.completion_trace_ne_weak
+#check LocalStar.SComplex.not_locallyCompact_completion
+#print axioms LocalStar.SComplex.not_locallyCompact_completion
+#check LocalStar.SComplex.not_locallyCompact_rational
+#print axioms LocalStar.SComplex.not_locallyCompact_rational
+#check LocalStar.SComplex.no_chart_completion
+#print axioms LocalStar.SComplex.no_chart_completion
+#check LocalStar.SComplex.no_chart_cover_completion
+#print axioms LocalStar.SComplex.no_chart_cover_completion
+#check LocalStar.Rootless.omegaConfluentPath_exists
+#print axioms LocalStar.Rootless.omegaConfluentPath_exists
+#check LocalStar.Rootless.omegaConfluentPath_meet_unique
+#print axioms LocalStar.Rootless.omegaConfluentPath_meet_unique
+#check LocalStar.Rootless.omegaConfluentDistance_unique
+#print axioms LocalStar.Rootless.omegaConfluentDistance_unique
+#check LocalStar.Rootless.omegaConfluentPath_edges_nodup
+#print axioms LocalStar.Rootless.omegaConfluentPath_edges_nodup
+#check LocalStar.Rootless.omegaComputedDistance_symmetric
+#print axioms LocalStar.Rootless.omegaComputedDistance_symmetric
+#check LocalStar.Rootless.omegaComputedDistance_translate
+#print axioms LocalStar.Rootless.omegaComputedDistance_translate
+#check LocalStar.Rootless.omegaComputedTerminalHullEdges_mem_iff
+#print axioms LocalStar.Rootless.omegaComputedTerminalHullEdges_mem_iff
+#check LocalStar.Rootless.omegaComputedTerminalHullEdges_nodup
+#print axioms LocalStar.Rootless.omegaComputedTerminalHullEdges_nodup
+#check LocalStar.Rootless.omegaComputedTerminalHullEdges_mono
+#print axioms LocalStar.Rootless.omegaComputedTerminalHullEdges_mono
+#check LocalStar.Rootless.omegaFreeResponse_computedHull_reconstruct
+#print axioms LocalStar.Rootless.omegaFreeResponse_computedHull_reconstruct
+#check LocalStar.Rootless.omegaComputedHull_finiteMinimum_lifts
+#print axioms LocalStar.Rootless.omegaComputedHull_finiteMinimum_lifts
+#check LocalStar.Rootless.r191Median_distance
+#print axioms LocalStar.Rootless.r191Median_distance
+#check LocalStar.Rootless.r191DtN_inverse_median_depth
+#print axioms LocalStar.Rootless.r191DtN_inverse_median_depth
+#check LocalStar.Rootless.r192PathPrefix_iff_count
+#print axioms LocalStar.Rootless.r192PathPrefix_iff_count
+#check LocalStar.Rootless.r192Prefix_code_eq
+#print axioms LocalStar.Rootless.r192Prefix_code_eq
+#check LocalStar.Rootless.r193HullEval_injective
+#print axioms LocalStar.Rootless.r193HullEval_injective
+#check LocalStar.Rootless.r193HullEval_image
+#print axioms LocalStar.Rootless.r193HullEval_image
+#check LocalStar.Rootless.r194PrimitiveAdjacent_iff_distance_one
+#print axioms LocalStar.Rootless.r194PrimitiveAdjacent_iff_distance_one
+#check LocalStar.Rootless.r194HullDistance_actual
+#print axioms LocalStar.Rootless.r194HullDistance_actual
+#check LocalStar.Rootless.r194HullEval_unique
+#print axioms LocalStar.Rootless.r194HullEval_unique
+#check LocalStar.Rootless.r196LabelRealizations_unique_isometry
+#print axioms LocalStar.Rootless.r196LabelRealizations_unique_isometry
+#check LocalStar.PrefixPartial.rdist_globalR
+#print axioms LocalStar.PrefixPartial.rdist_globalR
+#check LocalStar.PrefixPartial.rdist_triangle
+#print axioms LocalStar.PrefixPartial.rdist_triangle
+#check LocalStar.PrefixPartial.rdist_path_length
+#print axioms LocalStar.PrefixPartial.rdist_path_length
+#check LocalStar.PrefixPartial.e_literal_mismatch
+#print axioms LocalStar.PrefixPartial.e_literal_mismatch
+#check LocalStar.PrefixPartial.globalR_iso_invariant
+#print axioms LocalStar.PrefixPartial.globalR_iso_invariant
+#check LocalStar.Rootless.r186StateDistance_no_bound
+#print axioms LocalStar.Rootless.r186StateDistance_no_bound
+#check LocalStar.Rootless.r186BinaryProjector_metric_unbounded
+#print axioms LocalStar.Rootless.r186BinaryProjector_metric_unbounded
+#check LocalStar.Rootless.p3ai_binary_end_injective
+#print axioms LocalStar.Rootless.p3ai_binary_end_injective
+#check LocalStar.Rootless.p3ai_binary_end_not_all
+#print axioms LocalStar.Rootless.p3ai_binary_end_not_all
+#check LocalStar.Rootless.p3ai_operator_end_injective
+#print axioms LocalStar.Rootless.p3ai_operator_end_injective
+#check LocalStar.Rootless.p3ai_operator_end_not_all
+#print axioms LocalStar.Rootless.p3ai_operator_end_not_all
+#check Ray.r200Encode_same_iff_positive
+#print axioms Ray.r200Encode_same_iff_positive
+#check Ray.r200Encode_common_collision
+#print axioms Ray.r200Encode_common_collision
+#check LocalStar.Rootless.p3go_no_equivariant_point
+#print axioms LocalStar.Rootless.p3go_no_equivariant_point
+#check LocalStar.Rootless.omegaComputedDistance_certificateIndependent
+#print axioms LocalStar.Rootless.omegaComputedDistance_certificateIndependent
+#check LocalStar.Rootless.cutRayEscapeBound
+#print axioms LocalStar.Rootless.cutRayEscapeBound
+#check LocalStar.Rootless.cutRay_tail_avoids
+#print axioms LocalStar.Rootless.cutRay_tail_avoids
+#check LocalStar.Rootless.cutRay_tails_connected
+#print axioms LocalStar.Rootless.cutRay_tails_connected
+#check LocalStar.Rootless.omegaUndirectedRay_admissible_constructive_zero
+#print axioms LocalStar.Rootless.omegaUndirectedRay_admissible_constructive_zero
+#check LocalStar.Rootless.cutRay_index_le_distance
+#print axioms LocalStar.Rootless.cutRay_index_le_distance
+#check LocalStar.Rootless.cutRayEdge_injective
+#print axioms LocalStar.Rootless.cutRayEdge_injective
+#check LocalStar.SComplex.c68_cost_lower
+#print axioms LocalStar.SComplex.c68_cost_lower
+#check LocalStar.SComplex.c68_exact_of_no_counterflow
+#print axioms LocalStar.SComplex.c68_exact_of_no_counterflow
+#check LocalStar.SComplex.c68_optimal_exact
+#print axioms LocalStar.SComplex.c68_optimal_exact
+#check LocalStar.SComplex.c68_optimal_least
+#print axioms LocalStar.SComplex.c68_optimal_least
+#check LocalStar.Rootless.tripod_terminal_distances
+#print axioms LocalStar.Rootless.tripod_terminal_distances
+#check LocalStar.Rootless.tripodA_dtn_eigen
+#print axioms LocalStar.Rootless.tripodA_dtn_eigen
+#check LocalStar.Rootless.tripodB_dtn_eigen
+#print axioms LocalStar.Rootless.tripodB_dtn_eigen
+#check LocalStar.SComplex.advSec_spec
+#print axioms LocalStar.SComplex.advSec_spec
+#check LocalStar.SComplex.adv_toPoint_surjective
+#print axioms LocalStar.SComplex.adv_toPoint_surjective

@@ -1,0 +1,98 @@
+LocalStar.Rootless.omegaFiniteFreeResponse_primitiveEdge_unique (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : TreeN) (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse [v, LocalStar.Rootless.omegaStep TreeN.zero v c] g U E) :
+  U = LocalStar.Rootless.omegaPrimitiveCutPotential v c (g v) (g (LocalStar.Rootless.omegaStep TreeN.zero v c)) ∧
+    E =
+      (g v + -g (LocalStar.Rootless.omegaStep TreeN.zero v c)) *
+        (g v + -g (LocalStar.Rootless.omegaStep TreeN.zero v c))
+'LocalStar.Rootless.omegaFiniteFreeResponse_primitiveEdge_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPairSeparatingEdges_mem_iff (u v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  ListOps.InL e (LocalStar.Rootless.omegaPairSeparatingEdges u v F) ↔
+    ListOps.InL e F ∧ LocalStar.Rootless.omegaEdgeSeparatesTerminals e.fst e.snd u v
+'LocalStar.Rootless.omegaPairSeparatingEdges_mem_iff' does not depend on any axioms
+LocalStar.Rootless.omegaPairSeparatingEdges_nodup (u v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hF : ListOps.NodupL F) :
+  ListOps.NodupL (LocalStar.Rootless.omegaPairSeparatingEdges u v F)
+'LocalStar.Rootless.omegaPairSeparatingEdges_nodup' does not depend on any axioms
+LocalStar.Rootless.omega_exact_finite_pair_separating_edges (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ F,
+    ListOps.NodupL F ∧
+      ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+        ListOps.InL e F ↔ LocalStar.Rootless.omegaEdgeSeparatesTerminals e.fst e.snd u v
+'LocalStar.Rootless.omega_exact_finite_pair_separating_edges' depends on axioms: [propext]
+LocalStar.Rootless.omega_exact_finite_terminal_separating_edges (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL anchor vs) :
+  ∃ F,
+    ListOps.NodupL F ∧
+      ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+        ListOps.InL e F ↔
+          ∃ u, ListOps.InL u vs ∧ ∃ v, ListOps.InL v vs ∧ LocalStar.Rootless.omegaEdgeSeparatesTerminals e.fst e.snd u v
+'LocalStar.Rootless.omega_exact_finite_terminal_separating_edges' depends on axioms: [propext]
+LocalStar.Rootless.omegaGreenUnitColumn_diagonal_distance (anchor target : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (_hne : anchor ≠ target) :
+  LocalStar.Rootless.omegaGreenUnitColumn anchor target target =
+    TField.natCast (LocalStar.Rootless.omegaComputedDistance anchor target)
+'LocalStar.Rootless.omegaGreenUnitColumn_diagonal_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreen_three_distance (a i j : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenUnitColumn a i j =
+    TField.inv (𝟙 + 𝟙) *
+      (TField.natCast (LocalStar.Rootless.omegaComputedDistance a i) +
+          TField.natCast (LocalStar.Rootless.omegaComputedDistance a j) +
+        -TField.natCast (LocalStar.Rootless.omegaComputedDistance i j))
+'LocalStar.Rootless.omegaGreen_three_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreen_recovers_terminal_distance (a x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  TField.natCast (LocalStar.Rootless.omegaComputedDistance x y) =
+    LocalStar.Rootless.omegaGreenUnitColumn a x x + LocalStar.Rootless.omegaGreenUnitColumn a y y +
+      -(LocalStar.Rootless.omegaGreenUnitColumn a x y + LocalStar.Rootless.omegaGreenUnitColumn a x y)
+'LocalStar.Rootless.omegaGreen_recovers_terminal_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaGreen_anchor_covariance_doubled (a p x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenUnitColumn a x y + LocalStar.Rootless.omegaGreenUnitColumn a x y +
+      (TField.natCast (LocalStar.Rootless.omegaComputedDistance p x) +
+        TField.natCast (LocalStar.Rootless.omegaComputedDistance p y)) =
+    LocalStar.Rootless.omegaGreenUnitColumn p x y + LocalStar.Rootless.omegaGreenUnitColumn p x y +
+      (TField.natCast (LocalStar.Rootless.omegaComputedDistance a x) +
+        TField.natCast (LocalStar.Rootless.omegaComputedDistance a y))
+'LocalStar.Rootless.omegaGreen_anchor_covariance_doubled' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r197DtN_agreement_iff_terminal_distances {ι : Type} [DecidableEq ι] (a : ι) (L : List ι)
+  (ha : ListOps.InL a L) (hn : ListOps.NodupL L) (f g : ι → LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hf : Function.Injective f) (hg : Function.Injective g) :
+  (∀ (s t : ι),
+      ListOps.InL s L →
+        ListOps.InL t L → LocalStar.Rootless.r197LabelDtN a L ha f s t = LocalStar.Rootless.r197LabelDtN a L ha g s t) ↔
+    ∀ (s t : ι),
+      ListOps.InL s L →
+        ListOps.InL t L →
+          LocalStar.Rootless.omegaComputedDistance (f s) (f t) = LocalStar.Rootless.omegaComputedDistance (g s) (g t)
+'LocalStar.Rootless.r197DtN_agreement_iff_terminal_distances' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r197DtN_common_labelled_hull {ι : Type} [DecidableEq ι] (a : ι) (L : List ι) (ha : ListOps.InL a L)
+  (hn : ListOps.NodupL L) (f g : ι → LocalStar.Rootless.OmegaNode TreeN.zero) (hf : Function.Injective f)
+  (hg : Function.Injective g)
+  (hD :
+    ∀ (s t : ι),
+      ListOps.InL s L →
+        ListOps.InL t L → LocalStar.Rootless.r197LabelDtN a L ha f s t = LocalStar.Rootless.r197LabelDtN a L ha g s t) :
+  ∃ C,
+    (∀ (s t : { i // ListOps.InL i L }), C s t = LocalStar.Rootless.r190CommonAnchorEdges (f a) (f s.val) (f t.val)) ∧
+      ∀ (s t : { i // ListOps.InL i L }), C s t = LocalStar.Rootless.r190CommonAnchorEdges (g a) (g s.val) (g t.val)
+'LocalStar.Rootless.r197DtN_common_labelled_hull' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaEnergyBound_translatePullback (axis : TreeN) (t : TreeZ)
+  (U : LocalStar.Rootless.OmegaNode axis → QStar) (M : QStar) (hU : LocalStar.Rootless.omegaEnergyBound axis U M) :
+  LocalStar.Rootless.omegaEnergyBound axis (LocalStar.Rootless.omegaTranslatePullback axis t U) M
+'LocalStar.Rootless.omegaEnergyBound_translatePullback' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_translatePullback (t : TreeZ)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (E : QStar) (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) :
+  LocalStar.Rootless.OmegaFiniteFreeResponse (ListOps.mapL (LocalStar.Rootless.omegaTranslate TreeN.zero (-t)) vs)
+    (LocalStar.Rootless.omegaTranslatePullback TreeN.zero t g)
+    (LocalStar.Rootless.omegaTranslatePullback TreeN.zero t U) E
+'LocalStar.Rootless.omegaFiniteFreeResponse_translatePullback' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSuffix_globalR {b : TreeN} (p u v : Word (Child b)) :
+  LocalStar.FTree.globalR (LocalStar.Rootless.omegaSuffix p u) (LocalStar.Rootless.omegaSuffix p v) =
+    LocalStar.FTree.globalR u v
+'LocalStar.Rootless.omegaSuffix_globalR' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSuffix_gramG {b : TreeN} (p o u v : Word (Child b)) :
+  LocalStar.FTree.gramG (LocalStar.Rootless.omegaSuffix p o) (LocalStar.Rootless.omegaSuffix p u)
+      (LocalStar.Rootless.omegaSuffix p v) =
+    LocalStar.FTree.gramG o u v
+'LocalStar.Rootless.omegaSuffix_gramG' depends on axioms: [propext, Quot.sound]
