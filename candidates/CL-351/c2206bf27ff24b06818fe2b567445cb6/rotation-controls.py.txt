@@ -1,0 +1,55 @@
+from fractions import Fraction as F
+from itertools import product, permutations
+from math import isqrt
+n=0
+def check(x):
+ global n
+ assert x
+ n+=1
+def mul(z,w):return (z[0]*w[0]-z[1]*w[1],z[0]*w[1]+z[1]*w[0])
+def norm(z):return z[0]**2+z[1]**2
+def dot(z,w):return sum(x*y for x,y in zip(z,w))
+unit=[((1-F(k)**2)/(1+F(k)**2),2*F(k)/(1+F(k)**2)) for k in range(-10,11)]
+vec=list(product(range(-3,4),repeat=2))
+for z in unit:
+ for v in vec:
+  check(norm(mul(z,v))==norm(v))
+  check(mul((z[0],-z[1]),mul(z,v))==v)
+ for w in unit:
+  check(mul(z,w)==mul(w,z))
+  for v in vec:
+   check(norm(tuple(x-y for x,y in zip(mul(z,v),mul(w,v))))==norm(tuple(x-y for x,y in zip(z,w)))*norm(v))
+# Rank-one line mirrors on centered rational simplex; compare exact products and determinants on plane.
+for p in range(2,41):
+ v=[tuple(F(int(i==j))-F(1,p) for j in range(p)) for i in range(p)]
+ for i in range(p):
+  check(dot(v[i],v[i])==F(p-1,p))
+  for j in range(i):
+   t=dot(v[i],v[j])/dot(v[i],v[i]);check(t==F(-1,p-1))
+   tr=4*t*t-2
+   check((tr.denominator==1)==(p<=3))
+# exact resonant gain, finite grid only; actual iff in Lean.
+links=[]
+for q in range(2,101):
+ for m in range(q+1,151):
+  mu=F(m-q,q*(m-1));x=4*mu==1
+  check(x==((q,m) in [(2,3),(3,9)]))
+  if x:links.append((q,m))
+check(links==[(2,3),(3,9)])
+for g in [F(i,100) for i in range(-100,101)]:
+ check(max(abs(g+F(1,2)),abs(g-1))>=F(3,4))
+check(max(abs(F(1,4)+F(1,2)),abs(F(1,4)-1))==F(3,4))
+# torus defect-plane orthogonality identity and rational traces; not a density proof.
+for l in (F(1,27),F(1,9)):
+ c=1-2*l;g=l*(1-l);check(c*c+4*g==1);check((2*c).denominator>1)
+ # coefficient recurrence: x' = c*x-2g*y, y'=2*x+c*y, norm x²+g*y².
+ for x,y in vec:
+  u,v=c*x-2*g*y,2*x+c*y
+  check(u*u+g*v*v==x*x+g*y*y)
+# lag autocorrelation modulus of a rational-circle character stays 1.
+for z in unit:
+ w=(F(1),F(0))
+ for k in range(31):
+  check(norm(w)==1)
+  w=mul(z,w)
+print('PASS',n,'finite exact rational controls; no infinite theorem or clock selection inferred')

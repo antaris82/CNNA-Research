@@ -1,0 +1,47 @@
+import csv,json,hashlib,sqlite3,re
+from pathlib import Path
+w=Path('/tmp/dot-cl351-work');d=w/'candidate'
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+c=sqlite3.connect('knowledge/RESEARCH.sqlite');c.row_factory=sqlite3.Row
+hist=sorted({r['anchor'] for r in csv.DictReader((d/'seed-anchors.tsv').open(),delimiter='\t') if r['anchor'].startswith('comparison:')})
+with (d/'comparison-historical.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['anchor','module','path','line','source_sha256','statement','catalogue_status','layer','obligation'])
+ for a in hist:
+  r=c.execute('select * from anchors where anchor_id=?',(a,)).fetchone();assert r['layer']=='comparison' and sha(r['path'])==r['source_sha256']
+  l=Path(r['path']).read_text().splitlines();assert l[int(r['line'])-1].lstrip().startswith(('theorem','def','noncomputable','lemma','abbrev'))
+  assert ' '.join(r['statement'].split()) in ' '.join(' '.join(l[int(r['line'])-1:int(r['line'])+18]).split()),a
+  wr.writerow([a,r['module'],r['path'],r['line'],r['source_sha256'],' '.join(r['statement'].split()),r['kernel_status'],'COMPARISON historical source header; no fresh replay','CL-10 open'])
+print('historical comparison anchors',len(hist))
+groups=[
+('CL-37','5d823bc9f35d4b77b282f6793216e9d1','weight_length chart_pair chart_orientation chart_surj path_phase transfer_based actual_rectangle fixed_base_density actual_rectangle_quantitative phase_operator_distance marking_extension fresh_extension turn_lower turn_positive rectangle_phase circle_closure_of_small_turns'),
+('CL-40','581a8cba23634f82935da90498281d3c','actual_left actual_bivector actual_spatial_bivector actual_signature actual_signature_basis marked_lift_mul marked_spin_unit marked_conjugation actual_visible bi_hodge liftQ_mul liftQ_star liftQ_twisted actual_rotation marked_proper_lorentz marked_fixed_axis'),
+('CL-55','75eef7c10e3d49e7b5eccc09f5775389','native_primitive_strong_closure native_primitive_strongStar_closure native_primitive_closures_of_surjective_carrier native_primitive_closures_of_compatible_totality strong_closure_range_upper strongStar_closure_range_upper strongStar_limits_are_inverse actual_ternary_supported_so3 actual_ternary_supported_so3_approx compatible_response_not_finiteDimensional'),
+('CL-56','37eac0dc52eb472bb27186616daf6867','eta_pair eta_rank_one actual_pair_commutator actual_full_kernel actual_deleted_independent dense_small_overlap_powers pairWords_SO_iff_of_small_overlaps allWords_iff_of_small_overlaps gram_kernel_deleted gram_kernel_full wedge_expansion pair_trace_nonintegral arity_sign rootBlock_native_representation rootBlock_dimension rootBlock_classify_large rootBlock_large_norm_closure_sets rootBlock_binary rootBlock_ternary rootBlock_ternary_card rootBlock_octonary_no_invariant_form rootBlock_octonary_no_word_invariant_form rootBlock_octonary_no_mirror_invariant_form lineMirror_det'),
+('CL-57','4ed688b3197043bf9351a9c862617eab','exact_lambda exact_cross base_energy defect_energy within_plane_orthogonal word_ip word_written between_planes_orthogonal two_nondegenerate_planes actual_character_independence actual_character_means_zero multiplier_exact_false multiplier_exact_true finite_fourier_bound character_no_decay no_positive_root actual_torus_equidistribution actual_torus_orbit_dense actual_character_correlation actual_centered_character_not_mixing actual_torus_equidistribution_from'),
+('CL-58','60f39f09b1884627890c7d6deee1fb9c','actualChart_positive actualChart_signed actualChart_reflection actual_preserver_iff_positive_commutes actual_stabilizer_blocks actual_crossMarkSwap_obstruction actual_signedAxialBoost_countercheck actual_future_proper_iff both_forms_iff_block future_proper_iff rebase_preserver_iff rebase_chart_and_mixed_complex tip_no_pairing_preserving_intertwiner'),
+('CL-65','78e5f42b51564b8fa9195acaea7ffed0','native_continuant_sine eval_coeffs coeff_eq normalized resonance_angle exact_resonance finite_horizon endpoint_affine nonresonant_unique arbitrarily_small no_uniform_inverse_bound')]
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,names in groups:
+  rp=f'knowledge/integrations/{id}.json';r=json.load(open(rp));ev=r['evidence'];lp=next(p for p in ev if p.endswith('04_axiom_dump.log'));assert sha(lp)==ev[lp]
+  log={}
+  for l in Path(lp).read_text().splitlines():
+   if l.startswith('AXIOMS\t'):
+    z=l.split('\t');log[z[1],z[2]]=z[-1]
+  for n in names.split():
+   found=[]
+   for p,h in ev.items():
+    if not p.startswith('CONTINUUM_RESEARCH/') or not p.endswith('.lean'):continue
+    mod=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev|lemma) '+re.escape(n)+r"(?![\w'])",s)
+    if not m:continue
+    matches=[(a,b) for (a,mo),b in log.items() if mo==mod and a.endswith('.'+n)]
+    if not matches:continue
+    assert len(matches)==1,(n,mod,matches)
+    a,ax=matches[0];assert sha(p)==h
+    assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+    found.append((a,mod,p,s,m,h,ax))
+   assert len(found)==1,(cl,n,len(found))
+   a,mod,p,s,m,h,ax=found[0];line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:8]
+   wr.writerow([cl,a,mod,p,line,h,rp,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('archived receipt endpoint rows',sum(len(g[-1].split()) for g in groups))
