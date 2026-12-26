@@ -1,0 +1,36 @@
+import Lean
+import Phase3_0263.FixedEdgeReturn
+import Phase3_0263.NativePhaseMetric
+import Phase3_0263.FixedEdgeMatrix
+import Phase3_0263.NativePhaseLinear
+import Phase3_0263.FixedEdgeEntryLimit
+import Phase3_0263.NativePhaseCayley
+import Phase3_0263.FixedEdgePhase
+import Phase3_0263.NativePhaseCompare
+import Phase3_0263.FixedEdgePhaseLimit
+import Phase3_0263.NativePhaseLimit
+import Phase3_0263.FixedCarrierWeakExtension
+import Phase3_0263.FixedEdgeOffRow
+import Phase3_0263.NativePhaseTransfer
+import Phase3_0263.FixedCarrierOperatorWeak
+import Phase3_0263.FixedCarrierClock
+import Phase3_0263.FixedCarrierClockLimit
+import Phase3_0263.FixedCarrierChordScale
+import Phase3_0263.FixedPhaseRotor
+import Phase3_0263.NativeChord
+import Phase3_0263.FixedChordLimit
+import Phase3_0263.FixedChordWeak
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let md := env.header.moduleNames[idx.toNat]!
+      if (`Phase3_0263).isPrefixOf md then
+        let ax ← Lean.collectAxioms n
+        let k := if ci matches .thmInfo _ then "theorem" else "other"
+        let i := if n.isInternalDetail then "internal" else "public"
+        let ok := if ax.all (fun a => a == `propext || a == `Quot.sound) then "ok" else "BAD"
+        out := out.push s!"{ok}\t{md}\t{n}\t{k}\t{i}\t{ax.toList}"
+  for l in out.qsort (· < ·) do IO.println l
