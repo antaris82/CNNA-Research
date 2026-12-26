@@ -1,0 +1,62 @@
+LocalStar.Energy.vanishFrom_smul {b : TreeN} {f : Word (Child b) → QStar} {n : TreeN} (a : QStar)
+  (hf : LocalStar.Energy.VanishFrom f n) : LocalStar.Energy.VanishFrom (fun x => a * f x) n
+'LocalStar.Energy.vanishFrom_smul' depends on axioms: [Quot.sound]
+LocalStar.Energy.vanish_dep2_left {b : TreeN} (u v : LocalStar.Energy.FinPot b) :
+  LocalStar.Energy.VanishFrom u.fn (LocalStar.Energy.dep2 u v)
+'LocalStar.Energy.vanish_dep2_left' depends on axioms: [Quot.sound]
+LocalStar.Energy.vanish_dep2_right {b : TreeN} (u v : LocalStar.Energy.FinPot b) :
+  LocalStar.Energy.VanishFrom v.fn (LocalStar.Energy.dep2 u v)
+'LocalStar.Energy.vanish_dep2_right' depends on axioms: [Quot.sound]
+LocalStar.Energy.zext {b : TreeN} (n : TreeN) (U : Word (Child b) → QStar) : LocalStar.Energy.FinPot b
+'LocalStar.Energy.zext' depends on axioms: [Quot.sound]
+LocalStar.Energy.zext_on {b n : TreeN} {U : Word (Child b) → QStar} {x : Word (Child b)}
+  (hx : ListOps.InL x (LocalStar.Ground.Tfull b n).verts) : (LocalStar.Energy.zext n U).fn x = U x
+'LocalStar.Energy.zext_on' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.zext_vanish {b n : TreeN} {U : Word (Child b) → QStar}
+  (hU : ∀ (x : Word (Child b)), x.depth = n → U x = 𝟘) : LocalStar.Energy.VanishFrom (LocalStar.Energy.zext n U).fn n
+'LocalStar.Energy.zext_vanish' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.Egr {b : TreeN} (N k : TreeN) (B : LocalStar.Ground.Terminals b) (φ : Word (Child b) → QStar) : QStar
+'LocalStar.Green.Egr' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.Egr_energy {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (k : TreeN) (φ : Word (Child b) → QStar) :
+  (LocalStar.Ground.Tfull b (N + k.succ)).energyT (LocalStar.Green.Ugr N k B φ) = LocalStar.Green.Egr N k B φ ∧
+    LocalStar.Ground.QB B (LocalStar.Ground.Kgr (N + k.succ) B) (LocalStar.Green.wgr N k B φ) =
+      LocalStar.Green.Egr N k B φ
+'LocalStar.Green.Egr_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.Ugr {b : TreeN} (N k : TreeN) (B : LocalStar.Ground.Terminals b) (φ : Word (Child b) → QStar) :
+  Word (Child b) → QStar
+'LocalStar.Green.Ugr' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.Ugr_solution {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (k : TreeN) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) :
+  (∀ (x : Word (Child b)), x.depth = N + k.succ → LocalStar.Green.Ugr N k B φ.fn x = 𝟘) ∧
+    ∀ (x : Word (Child b)),
+      x.depth.PathLT (N + k.succ) →
+        (LocalStar.Ground.Tfull b (N + k.succ)).actT (LocalStar.Green.Ugr N k B φ.fn) x = φ.fn x
+'LocalStar.Green.Ugr_solution' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.admissible_succ {b : TreeN} {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (k : TreeN) : LocalStar.Ground.Admissible B (N + k.succ)
+'LocalStar.Green.admissible_succ' does not depend on any axioms
+LocalStar.Green.corePot {b : TreeN} (N : TreeN) (B : LocalStar.Ground.Terminals b) (φ : LocalStar.Green.Charge b)
+  (x : Word (Child b)) : QStar
+'LocalStar.Green.corePot' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.corePot_act {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) {x : Word (Child b)}
+  (hx : ListOps.InL x (LocalStar.Ground.Tfull b N).verts) :
+  LocalStar.Shunt.actS (LocalStar.Ground.Tfull b N) (LocalStar.Ground.levelShunt N (LocalStar.Wired.Ginf b))
+      (LocalStar.Green.corePot N B φ) x =
+    φ.fn x
+'LocalStar.Green.corePot_act' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.corePot_eq_Green {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) {x : Word (Child b)}
+  (hx : ListOps.InL x B.list) : LocalStar.Green.corePot N B φ x = LocalStar.Green.Green φ x
+'LocalStar.Green.corePot_eq_Green' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.core_energy {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) :
+  LocalStar.Shunt.energyS (LocalStar.Ground.Tfull b N) (LocalStar.Ground.levelShunt N (LocalStar.Wired.Ginf b))
+      (LocalStar.Green.corePot N B φ) =
+    LocalStar.Green.pairG φ φ
+'LocalStar.Green.core_energy' depends on axioms: [propext, Quot.sound]

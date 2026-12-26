@@ -1,0 +1,88 @@
+CNNA.EmissionBalance.firstEnergy (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : TreeR QStar
+'CNNA.EmissionBalance.firstEnergy' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.firstWins (v : TreeR QStar × TreeR QStar) : Prop
+'CNNA.EmissionBalance.firstWins' depends on axioms: [Quot.sound]
+CNNA.EmissionBalance.history (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d : TreeN → Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hc : CNNA.PaperFO6Concurrent.clean p c z) (he : CNNA.PaperFO6Concurrent.emptySlots p c z) (n : TreeN) :
+  have w := CNNA.EmissionBalance.orbit p c b d z n;
+  CNNA.PaperFO6Concurrent.clean p c w ∧
+    CNNA.PaperFO6Concurrent.emptySlots p c w ∧
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.cl104U p c.g.first c.k) w =
+        LocalStar.Rootless.cl104Pow (LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) n *
+          LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.cl104U p c.g.first c.k) z
+'CNNA.EmissionBalance.history' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.insensitive (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d e : TreeN → Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hc : CNNA.PaperFO6Concurrent.clean p c z) (he : CNNA.PaperFO6Concurrent.emptySlots p c z) (n : TreeN) :
+  CNNA.EmissionBalance.stock p c (CNNA.EmissionBalance.orbit p c b d z n) =
+      CNNA.EmissionBalance.stock p c (CNNA.EmissionBalance.orbit p c b e z n) ∧
+    CNNA.EmissionBalance.slot p c (CNNA.EmissionBalance.orbit p c b d z n.succ) TreeN.zero =
+        CNNA.EmissionBalance.slot p c (CNNA.EmissionBalance.orbit p c b e z n.succ) TreeN.zero ∧
+      CNNA.EmissionBalance.window n (CNNA.EmissionBalance.slot p c (CNNA.EmissionBalance.orbit p c b d z n)) =
+        CNNA.EmissionBalance.window n (CNNA.EmissionBalance.slot p c (CNNA.EmissionBalance.orbit p c b e z n))
+'CNNA.EmissionBalance.insensitive' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.one_component (b : TreeN) (x : TreeR QStar) :
+  LocalStar.Rootless.cl104Beta b * x * (LocalStar.Rootless.cl104Beta b * x) +
+      LocalStar.Rootless.cl104A b * x * (LocalStar.Rootless.cl104A b * x) =
+    x * x
+'CNNA.EmissionBalance.one_component' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.one_round (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d : Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (he : CNNA.PaperFO6Concurrent.emptySlots p c z) :
+  have w := CNNA.EmissionBalance.applyOrder p c b d z;
+  CNNA.EmissionBalance.slot p c w TreeN.zero + CNNA.EmissionBalance.stock p c w = CNNA.EmissionBalance.stock p c z
+'CNNA.EmissionBalance.one_round' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.orbit (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports) (b : TreeN)
+  (d : TreeN → Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'CNNA.EmissionBalance.orbit' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.power_stock (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d : TreeN → Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hc : CNNA.PaperFO6Concurrent.clean p c z) (he : CNNA.PaperFO6Concurrent.emptySlots p c z) (n : TreeN) :
+  CNNA.EmissionBalance.stock p c (CNNA.EmissionBalance.orbit p c b d z n) =
+    LocalStar.Rootless.cl104Pow (LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) n *
+        LocalStar.Rootless.cl104Pow (LocalStar.Rootless.cl104A b * LocalStar.Rootless.cl104A b) n *
+      CNNA.EmissionBalance.stock p c z
+'CNNA.EmissionBalance.power_stock' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.pulse (b : TreeN) (x : TreeR QStar) : TreeR QStar
+'CNNA.EmissionBalance.pulse' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.pulse_pos (b : TreeN) (x : TreeR QStar) (hx : 𝟘 < x * x) : 𝟘 < CNNA.EmissionBalance.pulse b x
+'CNNA.EmissionBalance.pulse_pos' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.q_visible (b : TreeN) (x : TreeR QStar) (hx : 𝟘 < x * x) :
+  𝟘 < LocalStar.Rootless.cl104Beta b * x * (LocalStar.Rootless.cl104Beta b * x)
+'CNNA.EmissionBalance.q_visible' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.recover (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d : TreeN → Bool) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hc : CNNA.PaperFO6Concurrent.clean p c z) (he : CNNA.PaperFO6Concurrent.emptySlots p c z)
+  (hz : 𝟘 < CNNA.EmissionBalance.stock p c z) (n j : TreeN) :
+  CNNA.EmissionBalance.firstWins
+      (CNNA.PairedRadiation.atOut p c (CNNA.EmissionBalance.orbit p c b d z (j + n.succ)) j) ↔
+    d n = Bool.false
+'CNNA.EmissionBalance.recover' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.resolved_gap (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (he : CNNA.PaperFO6Concurrent.emptySlots p c z) :
+  have x := LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.cl104U p c.g.first c.k) z;
+  CNNA.EmissionBalance.firstEnergy p c (CNNA.PaperFO6Concurrent.run p c b z) =
+    LocalStar.Rootless.cl104Beta b * (LocalStar.Rootless.cl104Beta b * x) *
+        (LocalStar.Rootless.cl104Beta b * (LocalStar.Rootless.cl104Beta b * x)) +
+      CNNA.EmissionBalance.firstEnergy p c (CNNA.PaperFO6Concurrent.run p (CNNA.PairedRadiation.swap c) b z)
+'CNNA.EmissionBalance.resolved_gap' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.resolved_strict (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (he : CNNA.PaperFO6Concurrent.emptySlots p c z)
+  (hz : 𝟘 < CNNA.EmissionBalance.stock p c z) :
+  CNNA.EmissionBalance.firstEnergy p c (CNNA.PaperFO6Concurrent.run p (CNNA.PairedRadiation.swap c) b z) <
+    CNNA.EmissionBalance.firstEnergy p c (CNNA.PaperFO6Concurrent.run p c b z)
+'CNNA.EmissionBalance.resolved_strict' depends on axioms: [propext, Quot.sound]
+CNNA.EmissionBalance.same_record (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.PaperFO6Concurrent.Ports)
+  (b : TreeN) (d e : TreeN → Bool) (z w : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hc : CNNA.PaperFO6Concurrent.clean p c z) (he : CNNA.PaperFO6Concurrent.emptySlots p c z)
+  (hz : 𝟘 < CNNA.EmissionBalance.stock p c z) (kc : CNNA.PaperFO6Concurrent.clean p c w)
+  (ke : CNNA.PaperFO6Concurrent.emptySlots p c w) (kw : 𝟘 < CNNA.EmissionBalance.stock p c w) (n j : TreeN)
+  (hm :
+    CNNA.PairedRadiation.atOut p c (CNNA.EmissionBalance.orbit p c b d z (j + n.succ)) j =
+      CNNA.PairedRadiation.atOut p c (CNNA.EmissionBalance.orbit p c b e w (j + n.succ)) j) :
+  d n = e n
+'CNNA.EmissionBalance.same_record' depends on axioms: [propext, Quot.sound]

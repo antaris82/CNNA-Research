@@ -1,0 +1,103 @@
+LocalStar.Green.ugr_cross_nested {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) {j k : TreeN} (hkj : k.PathLE j) :
+  LocalStar.Energy.ebil0 (LocalStar.Green.ugr N j B φ) (LocalStar.Green.ugr N k B φ) = LocalStar.Green.Egr N k B φ.fn
+'LocalStar.Green.ugr_cross_nested' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.ugr_pythagoras {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) {j k : TreeN} (hkj : k.PathLE j) :
+  LocalStar.Energy.energy0 ((LocalStar.Green.ugr N j B φ).sub (LocalStar.Green.ugr N k B φ)) =
+    LocalStar.Green.Egr N j B φ.fn + -LocalStar.Green.Egr N k B φ.fn
+'LocalStar.Green.ugr_pythagoras' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.ugr_terminal_rate {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) {x : Word (Child b)}
+  (hx : ListOps.InL x B.list) {m k : TreeN} (hk : (LocalStar.Ground.modulus N m).PathLE (N + k.succ)) :
+  TOField.abs ((LocalStar.Green.ugr N k B φ).fn x + -LocalStar.Green.Green φ x) ≤
+    TOField.eps m * LocalStar.Green.Krate B φ
+'LocalStar.Green.ugr_terminal_rate' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.weak_identity {b : TreeN} (hb : TreeN.one.PathLT b) (φ : LocalStar.Green.Charge b)
+  (v : LocalStar.Energy.FinPot b) :
+  LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ) (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+    TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)
+'LocalStar.Green.weak_identity' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.weak_unique {b : TreeN} (hb : TreeN.one.PathLT b) (φ : LocalStar.Green.Charge b)
+  (z : LocalStar.Energy.HE b)
+  (hz :
+    ∀ (v : LocalStar.Energy.FinPot b),
+      LocalStar.Energy.cpair z (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+        TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)) :
+  z = LocalStar.Green.uphi hb φ
+'LocalStar.Green.weak_unique' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.finiteOmega_harmonic_energy_dtn {b : TreeN} (axis : Child b) (T : LocalStar.FTree b)
+  (B : Word (Child b) → Bool) (hB : T.BNonempty B) (f : Word (Child b) → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx (LocalGlobalBridge.omegaFiniteVoltageExtension axis T (T.harm B f))
+      (LocalGlobalBridge.omegaFiniteTreeEdges axis T) =
+    LocalStar.sumL T.verts fun x => LocalStar.ind (B x) * (f x * T.dtn B f x)
+'LocalGlobalBridge.finiteOmega_harmonic_energy_dtn' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.finiteTreeVertexImage_in_forwardCone {b : TreeN} (axis : Child b) (T : LocalStar.FTree b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalGlobalBridge.finiteTreeVertexImage axis T v) :
+  LocalStar.Rootless.FiniteForwardReach axis v
+'LocalGlobalBridge.finiteTreeVertexImage_in_forwardCone' does not depend on any axioms
+LocalGlobalBridge.glueChain_finiteOmega_harmonic_energy_reassembly {b : TreeN} (axis : Child b)
+  {T S : LocalStar.FTree b} {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other) {B : Word (Child b) → Bool}
+  (hB : T.BNonempty B) (f : Word (Child b) → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx (LocalGlobalBridge.omegaFiniteVoltageExtension axis T (T.harm B f))
+      (LocalGlobalBridge.omegaFiniteTreeEdges axis T) =
+    LocalStar.Rootless.omegaEnergyOn axis.idx (LocalGlobalBridge.omegaFiniteVoltageExtension axis S (S.harm B f))
+      (LocalGlobalBridge.omegaFiniteTreeEdges axis S)
+'LocalGlobalBridge.glueChain_finiteOmega_harmonic_energy_reassembly' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.glueChain_image_owner_reassembly {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other) (A B : LocalStar.FTree b)
+  (hA : ListOps.InL A parts) (hB : ListOps.InL B other) (v w : LocalStar.Rootless.OmegaNode axis.idx)
+  (hEA : LocalGlobalBridge.finiteTreeEdgeImage axis A v w) (hEB : LocalGlobalBridge.finiteTreeEdgeImage axis B v w) :
+  A = B
+'LocalGlobalBridge.glueChain_image_owner_reassembly' depends on axioms: [propext]
+LocalGlobalBridge.glueChain_omega_energy_additive {b : TreeN} (axis : Child b) {T : LocalStar.FTree b}
+  {parts : List (LocalStar.FTree b)} (h : T.GlueChain parts) (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx U (LocalGlobalBridge.omegaFiniteTreeEdges axis T) =
+    LocalStar.sumL parts fun A =>
+      LocalStar.Rootless.omegaEnergyOn axis.idx U (LocalGlobalBridge.omegaFiniteTreeEdges axis A)
+'LocalGlobalBridge.glueChain_omega_energy_additive' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.glueChain_omega_energy_reassembly {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other)
+  (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx U (LocalGlobalBridge.omegaFiniteTreeEdges axis T) =
+    LocalStar.Rootless.omegaEnergyOn axis.idx U (LocalGlobalBridge.omegaFiniteTreeEdges axis S)
+'LocalGlobalBridge.glueChain_omega_energy_reassembly' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.glueChain_same_block_image_edges {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other)
+  (v w : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.finiteTreeEdgeImage axis T v w ↔ LocalGlobalBridge.finiteTreeEdgeImage axis S v w
+'LocalGlobalBridge.glueChain_same_block_image_edges' does not depend on any axioms
+LocalGlobalBridge.glueChain_same_block_image_vertices {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.finiteTreeVertexImage axis T v ↔ LocalGlobalBridge.finiteTreeVertexImage axis S v
+'LocalGlobalBridge.glueChain_same_block_image_vertices' does not depend on any axioms
+LocalStar.Rootless.omegaChartCommonFinite {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) :
+  ∃ E,
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt E v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v
+'LocalStar.Rootless.omegaChartCommonFinite' depends on axioms: [propext]
+LocalStar.Rootless.omegaChartCommonResponse_unique {b : TreeN} {axis : Child b}
+  (C D E F : LocalStar.Rootless.OmegaFiniteResponseChart b axis)
+  (hE :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt E v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (hF :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt F v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (x y x' y' : Word (Child b)) (hx : LocalStar.Rootless.omegaChartVertex E x = LocalStar.Rootless.omegaChartVertex F x')
+  (hy : LocalStar.Rootless.omegaChartVertex E y = LocalStar.Rootless.omegaChartVertex F y') :
+  LocalStar.Rootless.omegaChartResponse E x y = LocalStar.Rootless.omegaChartResponse F x' y'
+'LocalStar.Rootless.omegaChartCommonResponse_unique' depends on axioms: [propext, Quot.sound]

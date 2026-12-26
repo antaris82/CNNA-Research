@@ -1,0 +1,65 @@
+import pathlib,sqlite3,hashlib,subprocess,re,json,gzip,base64,collections,csv
+W=pathlib.Path('/tmp/dot-cl348-work');D=W/'candidate'
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+def sha(s): return hashlib.sha256(s).hexdigest()
+paths={
+'PAPER_PLAN.md':'A–H scope',
+'knowledge/reports/PAPER_INTERFACES.md':'source-linked scope and shared-anchor/home table',
+'knowledge/reports/PAPER_SHARED_ANCHORS.tsv':'historical exact shared anchors; not full current seed census',
+'knowledge/reports/PAPER_GLOSSARY/README.md':'owner scope',
+'knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md':'R2 actual ideal register and limits',
+'knowledge/reports/PAPER_E/two_channel_prototype/EVIDENCE.md':'R2 exact proof scope',
+'knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md':'phase, counting history and paper ownership',
+'knowledge/reports/PAPER_G/README.md':'named carrier/comparison',
+'knowledge/reports/PAPER_G/dynamics/types/README.md':'comparison closure scope',
+'knowledge/reports/PAPER_H/README.md':'physical time/space',
+'knowledge/reports/PAPER_H/LIMITS.md':'separate levels/limiting premises',
+'knowledge/reports/PAPER_H/LOGIC.md':'constructive decision assumptions',
+'knowledge/reports/PAPER_H/CUTS.md':'chosen observable limit not spacetime',
+'knowledge/reports/LOCALSTAR_REVIEW.md':'named energy completion and tail premises',
+'knowledge/catalogue_events/chatgpt/0a241bfaf3b74db5ab5780a6c5018e99.json':'original glossary task seed list',
+'knowledge/events/dot/35eec777073e4e71ba5b7760dd8081d9.json':'canonical reservation',
+'knowledge/reports/PAPER_E_ENERGY_WEIGHTED_CHANNELS.md':'E source chain and open obligations',
+'knowledge/reports/PAPER_H/selection/SCHUR.md':'joined static centres; conditional relaxation',
+'knowledge/reports/PAPER_H/frustration/SCHUR.md':'static incompatibility/conditional alternating order',
+'candidates/CL-347/924d602e34bf480bb454c75841b7b2a2/CL-347.md':'response glossary candidate_ready',
+'candidates/CL-346/8c9bee8245714021a3ae91f7b68da131/CL-346.md':'completion glossary candidate_verified',
+}
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+ids=['CL-33','CL-34','CL-35','CL-36','CL-66','CL-76','CL-84','CL-85','CL-86','CL-87','CL-104','CL-110','CL-112','CL-174','CL-277','CL-298','CL-309','CL-310','CL-311','CL-312','CL-313','CL-314','CL-315','CL-316','CL-317','CL-318','CL-319','CL-320','CL-324','CL-325','CL-326','CL-327','CL-328','CL-329','CL-330','CL-331','CL-332','CL-333','CL-334','CL-345','CL-346','CL-347','CL-348','CL-349','CL-357','CL-358','CL-359','CL-363','CL-366','CL-370','CR-dot-1ec095f6936849de88ffe0fa991a4a85']
+recids=[f'P{i:02}' for i in [29,30,74,75,*range(95,109),117,*range(142,151),162,*range(165,176)]]
+for r in csv.DictReader((D/'comparison-endpoints.tsv').open(),delimiter='\t'):
+ paths[r['receipt']]='published comparison receipt; not paper release'
+ paths[r['archived_axiom_log']]='archived comparison evidence; not fresh replay'
+for r in csv.DictReader((D/'sealed-candidate-endpoints.tsv').open(),delimiter='\t'):
+ paths[r['manifest']]='exact sealed candidate manifest; no production claim'
+ paths[r['archived_log']]='sealed candidate archived axioms; not fresh replay'
+for cl in ids:
+ row=c.execute('select candidate_dir,integration_receipt from _review_changes where id=?',(cl,)).fetchone()
+ if row and row[0]: paths[str(pathlib.Path(row[0])/'REPORT.md')]='candidate historical report'
+ if row and row[1]: paths[row[1]]='published integration receipt; not paper release'
+with (D/'source-documents.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['revision','path','sha256','lines','scope'])
+ for p,s in paths.items():
+  data=pathlib.Path(p).read_bytes();wr.writerow([B,p,sha(data),len(data.splitlines()),s])
+with (D/'catalogue.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['ID','status','paper/status','revision/latest','description'])
+ for id in ids:
+  row=c.execute('select id,status,latest,description from _review_changes where id=?',(id,)).fetchone();assert row,id
+  wr.writerow([row[0],row[1],'obligation, not release',row[2],row[3]])
+ for id in recids:
+  r=c.execute('select id,status,text from records where id=?',(id,)).fetchone();assert r,id
+  s=c.execute("select release_status,revision,paper_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone();assert s,id
+  wr.writerow([r[0],r[1],s[0]+' / '+s[2],s[1],r[2]])
+pattern=r'energy|energie|pairing|bilinear|flux|flow|fl(u|ü)ss|balanc|bilanz|norm|coerciv|hamilton|oscillat|work|arbeit|reserv|donor|charge|debit|gain|conserv|dissip|metastab|capacity|green|haar|spectral|tail|budget|projection|readout'
+reg=re.compile(pattern,re.I);counts=collections.defaultdict(lambda:[0,0]);hits=[]
+for p in subprocess.check_output(['git','ls-files','-z','*.lean','*.md']).decode().split('\0'):
+ if not p:continue
+ typ='candidate' if p.startswith('candidates/') else 'report/audit' if p.startswith('knowledge/') else 'comparison' if p.startswith('CONTINUUM_RESEARCH/') else 'native/source'
+ counts[typ][0]+=1
+ try:t=pathlib.Path(p).read_text()
+ except UnicodeDecodeError:continue
+ if reg.search(t):counts[typ][1]+=1;hits.append(f'{typ}\t{p}\n')
+data=''.join(hits).encode();enc=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+for i in range(0,len(enc),22000):(D/f'search-paths-{i//22000+1}.gz.b64.txt').write_text(enc[i:i+22000]+'\n')
+(D/'search-summary.json').write_text(json.dumps(dict(revision=B,counts_total_hit=counts,pattern=pattern,inventory_sha256=sha(data),decode='concatenate numbered base64 files; decode and gunzip',scope='keyword inventory only; semantic trace uses selected exact source declarations'),indent=2)+'\n')

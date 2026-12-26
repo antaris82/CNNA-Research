@@ -1,0 +1,36 @@
+from fractions import Fraction as Q
+from itertools import product
+# Rational controls of CL332 ledger equations, not a replay of full Omega orbit.
+# One marked 4-coordinate chart: reserve, local read arm (second graph coordinate),
+# pilot, donor. Full funded silent swap maps pure reserve L0 to pure donor L3.
+def total(x):return sum(v*v for v in x)
+def reserve(x):return x[0]**2+x[3]**2
+def graph(x):return x[0]**2+x[1]**2
+x=(Q(1),Q(0),Q(0),Q(0));y=(Q(0),Q(0),Q(0),Q(1))
+assert [total(x),total(y),reserve(x),reserve(y),graph(x),graph(y)]==[1,1,1,1,1,0]
+assert (total(y)-reserve(y))-(total(x)-reserve(x))==0
+print('CL332 pure full swap: E',total(x),total(y),'reserve+donor',reserve(x),reserve(y),'graph',graph(x),graph(y))
+# Isolated contact: a,b are charged mode and active bank, pilot fixed.
+# Rational Cayley turn, t is product of current reference and inlet.
+vals=[Q(n,d) for n in range(-3,4) for d in range(1,4)]
+vals=sorted(set(vals));cnt=0
+for a,b,t in product(vals,repeat=3):
+ c=(1-t*t)/(1+t*t);s=2*t/(1+t*t)
+ A=c*a-s*b;B=s*a+c*b
+ assert c*c+s*s==1
+ assert a*a+b*b==A*A+B*B
+ assert a*a-A*A==B*B-b*b
+ assert c*A+s*B==a and -s*A+c*B==b
+ if b==0:assert B*B==a*a*4*t*t/(1+t*t)**2
+ cnt+=1
+print('isolated contact exact conservation/debit=bank gain/inversion',cnt,'rational charts')
+# Pilot term nonuniqueness on fixed pilot, arbitrary other read change.
+cnt2=0
+for w in [v for v in vals if v>=0]:
+ for u,e,f in product(vals,[Q(0),Q(1),Q(2)],[Q(0),Q(1),Q(2)]):
+  assert (f+w*u*u)-(e+w*u*u)==f-e
+  assert e+w*u*u>=0
+  cnt2+=1
+assert [1+w for w in [Q(0),Q(1),Q(2)]]==[1,2,3]
+print('pilot invariant difference/nonnegativity',cnt2,'checks; distinct pure-pilot weights')
+print('PASS',cnt+cnt2,'rational cases plus full swap table; finite arithmetic only')
