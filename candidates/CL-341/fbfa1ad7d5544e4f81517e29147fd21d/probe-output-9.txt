@@ -1,0 +1,68 @@
+LocalStar.Wired.wiredR_one_unbounded (M : QStar) : ∃ n, M < LocalStar.Wired.wiredR TreeN.one n
+'LocalStar.Wired.wiredR_one_unbounded' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_sub {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b =
+    LocalStar.Wired.Ginf b * TField.inv (LocalStar.Wired.pw (TField.natCast b) n.succ + -𝟙)
+'LocalStar.Wired.wiredG_sub' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_tail_bounds {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  𝟘 ≤ LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ∧
+    LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ≤ LocalStar.Wired.pw (LocalStar.Wired.binv b) n
+'LocalStar.Wired.wiredG_tail_bounds' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_eq {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (p q : LocalStar.Wired.Port) :
+  LocalStar.Wired.dtnMat b m p q = LocalStar.Wired.twoPort (LocalStar.Wired.wiredG b m) p q
+'LocalStar.Wired.dtnMat_eq' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtn_quad {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (x : LocalStar.Wired.Port → QStar) :
+  (LocalStar.Wired.psum fun p => x p * LocalStar.Wired.dtn b m x p) =
+    LocalStar.Wired.wiredG b m *
+      ((x LocalStar.Wired.Port.root + -x LocalStar.Wired.Port.wired) *
+        (x LocalStar.Wired.Port.root + -x LocalStar.Wired.Port.wired))
+'LocalStar.Wired.dtn_quad' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtn_conservation {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (x : LocalStar.Wired.Port → QStar) :
+  LocalStar.Wired.psum (LocalStar.Wired.dtn b m x) = 𝟘
+'LocalStar.Wired.dtn_conservation' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaMarkedStarEnergy_append (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs ds : List TreeN)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaMarkedStarEnergy v (ListOps.appL cs ds) U =
+    LocalStar.Rootless.omegaMarkedStarEnergy v cs U + LocalStar.Rootless.omegaMarkedStarEnergy v ds U
+'LocalStar.Rootless.omegaMarkedStarEnergy_append' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaMarkedStarCross_symm (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (U W : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaFiniteCrossEnergy TreeN.zero (LocalStar.Rootless.omegaMarkedStarEdges v cs) U W =
+    LocalStar.Rootless.omegaFiniteCrossEnergy TreeN.zero (LocalStar.Rootless.omegaMarkedStarEdges v cs) W U
+'LocalStar.Rootless.omegaMarkedStarCross_symm' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r160MarkedExtension_noExterior (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ¬ListOps.InL e (LocalStar.Rootless.omegaMarkedStarEdges v cs)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (LocalStar.Rootless.r160MarkedExtension v cs g) e = 𝟘
+'LocalStar.Rootless.r160MarkedExtension_noExterior' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r160MarkedPinned_energy_eq (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hU :
+    ∀ (u : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL u (LocalStar.Rootless.r160MarkedTerminals v cs) → U u = g u) :
+  LocalStar.Rootless.omegaMarkedStarEnergy v cs U = LocalStar.Rootless.omegaMarkedStarEnergy v cs g
+'LocalStar.Rootless.r160MarkedPinned_energy_eq' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r160MarkedPinned_global (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hF : ListOps.NodupL (LocalStar.Rootless.omegaMarkedStarEdges v cs)) :
+  LocalStar.Rootless.OmegaFiniteFreeResponse (LocalStar.Rootless.r160MarkedTerminals v cs) g
+    (LocalStar.Rootless.r160MarkedExtension v cs g) (LocalStar.Rootless.omegaMarkedStarEnergy v cs g)
+'LocalStar.Rootless.r160MarkedPinned_global' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r161ParentChild_distance (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) :
+  LocalStar.Rootless.omegaComputedDistance (LocalStar.Rootless.omegaParent TreeN.zero v)
+      (LocalStar.Rootless.omegaStep TreeN.zero v c) =
+    TreeN.one.succ
+'LocalStar.Rootless.r161ParentChild_distance' depends on axioms: [propext]
+LocalStar.Rootless.r161Sibling_distance (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c d : TreeN) (hcd : c ≠ d) :
+  LocalStar.Rootless.omegaComputedDistance (LocalStar.Rootless.omegaStep TreeN.zero v c)
+      (LocalStar.Rootless.omegaStep TreeN.zero v d) =
+    TreeN.one.succ
+'LocalStar.Rootless.r161Sibling_distance' depends on axioms: [propext]
+LocalStar.Rootless.r161OmegaShellGram_eq_local {b : TreeN} (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a z : Child b → QStar) : LocalStar.Rootless.r161OmegaShellGram v a z = LocalStar.Shell.gramQuad a z
+'LocalStar.Rootless.r161OmegaShellGram_eq_local' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r161OmegaShell_clifford_square (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : Child LocalStar.four → QStar) :
+  LocalStar.Cliff.LS.mul (LocalStar.Cliff.phi a) (LocalStar.Cliff.phi a) =
+    LocalStar.Cliff.LS.scal (LocalStar.Rootless.r161OmegaShellGram v a a)
+'LocalStar.Rootless.r161OmegaShell_clifford_square' depends on axioms: [propext, Quot.sound]

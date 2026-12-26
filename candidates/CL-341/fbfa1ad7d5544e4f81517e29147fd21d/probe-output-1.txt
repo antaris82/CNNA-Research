@@ -1,0 +1,49 @@
+LocalStar.LV (b : TreeN) : Type
+'LocalStar.LV' does not depend on any axioms
+LocalStar.embed_injective {b : TreeN} (v : Word (Child b)) {x y : LocalStar.LV b}
+  (h : LocalStar.embed v x = LocalStar.embed v y) : x = y
+'LocalStar.embed_injective' does not depend on any axioms
+LocalStar.inStar_iff_embed {b : TreeN} (v u : Word (Child b)) : LocalStar.InStar v u ↔ ∃ x, LocalStar.embed v x = u
+'LocalStar.inStar_iff_embed' does not depend on any axioms
+LocalStar.incoming_not_starEdge {b : TreeN} (p : Word (Child b)) (d : Child b) :
+  ¬LocalStar.StarEdge (d :: p) (p.edgeTo d)
+'LocalStar.incoming_not_starEdge' does not depend on any axioms
+LocalStar.adjacent_overlap {b : TreeN} (v : Word (Child b)) (c : Child b) (u : Word (Child b)) :
+  LocalStar.InStar v u ∧ LocalStar.InStar (c :: v) u ↔ u = c :: v
+'LocalStar.adjacent_overlap' does not depend on any axioms
+LocalStar.adjacent_edges_disjoint {b : TreeN} (v : Word (Child b)) (c : Child b) (e : Word.Edge (Child b)) :
+  ¬(LocalStar.StarEdge v e ∧ LocalStar.StarEdge (c :: v) e)
+'LocalStar.adjacent_edges_disjoint' does not depend on any axioms
+LocalStar.unique_owner {b : TreeN} (e : Word.Edge (Child b)) :
+  LocalStar.StarEdge e.parent e ∧ ∀ (x : Word (Child b)), LocalStar.StarEdge x e → x = e.parent
+'LocalStar.unique_owner' does not depend on any axioms
+LocalStar.respR {b : TreeN} (A : Child b → Bool) : LocalStar.Op b
+'LocalStar.respR' depends on axioms: [Quot.sound]
+LocalStar.respR_outer {b : TreeN} (A : Child b → Bool) (u w : LocalStar.LV b) :
+  LocalStar.respR A u w = FinSum.sumC b fun i => LocalStar.ind (A i) * (LocalStar.incVec i u * LocalStar.incVec i w)
+'LocalStar.respR_outer' depends on axioms: [Quot.sound]
+LocalStar.act_respR_center {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.act (LocalStar.respR A) f LocalStar.LV.center =
+    -FinSum.sumC b fun j => LocalStar.ind (A j) * (f (LocalStar.LV.leaf j) + -f LocalStar.LV.center)
+'LocalStar.act_respR_center' depends on axioms: [Quot.sound]
+LocalStar.act_respR_leaf {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) (i : Child b) :
+  LocalStar.act (LocalStar.respR A) f (LocalStar.LV.leaf i) =
+    LocalStar.ind (A i) * (f (LocalStar.LV.leaf i) + -f LocalStar.LV.center)
+'LocalStar.act_respR_leaf' depends on axioms: [Quot.sound]
+LocalStar.quad_respR {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.pair f (LocalStar.act (LocalStar.respR A) f) =
+    FinSum.sumC b fun j =>
+      LocalStar.ind (A j) *
+        ((f (LocalStar.LV.leaf j) + -f LocalStar.LV.center) * (f (LocalStar.LV.leaf j) + -f LocalStar.LV.center))
+'LocalStar.quad_respR' depends on axioms: [Quot.sound]
+LocalStar.respR_kernel {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  (∀ (u : LocalStar.LV b), LocalStar.act (LocalStar.respR A) f u = 𝟘) ↔
+    ∀ (i : Child b), A i = Bool.true → f (LocalStar.LV.leaf i) = f LocalStar.LV.center
+'LocalStar.respR_kernel' depends on axioms: [Quot.sound]
+LocalStar.respR_range {b : TreeN} (A : Child b → Bool) (g : LocalStar.LV b → QStar) :
+  (∃ f, ∀ (u : LocalStar.LV b), LocalStar.act (LocalStar.respR A) f u = g u) ↔
+    (∀ (i : Child b), A i = Bool.false → g (LocalStar.LV.leaf i) = 𝟘) ∧ LocalStar.sumV b g = 𝟘
+'LocalStar.respR_range' depends on axioms: [Quot.sound]
+LocalStar.respR_empty {b : TreeN} (A : Child b → Bool) (hA : ∀ (i : Child b), A i = Bool.false) :
+  LocalStar.IsZeroOp (LocalStar.respR A)
+'LocalStar.respR_empty' depends on axioms: [Quot.sound]

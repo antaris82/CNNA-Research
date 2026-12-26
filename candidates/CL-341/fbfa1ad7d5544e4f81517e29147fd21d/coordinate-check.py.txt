@@ -1,0 +1,44 @@
+from fractions import Fraction as F
+from random import Random
+r = Random(341)
+checks = 0
+
+def check(ok):
+    global checks
+    assert ok
+    checks += 1
+
+for _ in range(500):
+    k = r.randrange(1,10)
+    a = [F(r.randrange(-12,13),r.randrange(1,7)) for j in range(k)]
+    m = F(r.randrange(-12,13),r.randrange(1,7))
+    mu = sum(a)/k
+    free = sum((x-mu)**2 for x in a)
+    pinned = sum((x-m)**2 for x in a)
+    check(pinned == free + k*(m-mu)**2)
+    check(sum(m-x for x in a) == k*(m-mu))
+    check(sum((x-mu) for x in a)==0)
+    A = sum(x-m for x in a)
+    for n in (0,1,2,3,7,20,50):
+        t = k+n
+        z = (sum(a)+n*m)/t
+        d = sum((x-z)**2 for x in a+[m]*n)
+        check(z-m == A/t)
+        check(pinned-d == A*A/t)
+        check(t*(z-m)**2 == A*A/t)
+        check(d <= pinned)
+    if k>=3:
+        # unit conductance selected leaves: P = I - 11^t/k.
+        # Removing a leaf by Schur is not raw restriction.
+        off=-F(1,k); diag=1+off
+        check(off-off*off/diag == -F(1,k-1))
+        check(off != -F(1,k-1))
+for b in range(2,9):
+    for N in range(1,12):
+        R = sum(F(1,b**i) for i in range(1,N+1))
+        G = 1/R
+        check(G == F(b**N*(b-1),b**N-1))
+        check(G-(b-1)==F(b-1,b**N-1))
+        check(0<=G-(b-1)<=F(1,b**(N-1)))
+        check(G/b==F(b**(N-1)*(b-1),b**N-1))
+print(checks, "exact rational predicates PASS; finite algebraic controls, not proofs of infinite convergence or physical dynamics")

@@ -1,0 +1,48 @@
+LocalStar.respP {b : TreeN} (A : Child b → Bool) : LocalStar.Op b
+'LocalStar.respP' depends on axioms: [Quot.sound]
+LocalStar.act_respP_center {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.act (LocalStar.respP A) f LocalStar.LV.center = 𝟘
+'LocalStar.act_respP_center' depends on axioms: [Quot.sound]
+LocalStar.act_respP_leaf {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) (i : Child b) :
+  LocalStar.act (LocalStar.respP A) f (LocalStar.LV.leaf i) =
+    LocalStar.ind (A i) * (f (LocalStar.LV.leaf i) + -LocalStar.meanA A f)
+'LocalStar.act_respP_leaf' depends on axioms: [Quot.sound]
+LocalStar.quad_respP {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.pair f (LocalStar.act (LocalStar.respP A) f) =
+    FinSum.sumC b fun i =>
+      LocalStar.ind (A i) *
+        ((f (LocalStar.LV.leaf i) + -LocalStar.meanA A f) * (f (LocalStar.LV.leaf i) + -LocalStar.meanA A f))
+'LocalStar.quad_respP' depends on axioms: [Quot.sound]
+LocalStar.respP_kernel {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  (∀ (u : LocalStar.LV b), LocalStar.act (LocalStar.respP A) f u = 𝟘) ↔
+    ∀ (i j : Child b), A i = Bool.true → A j = Bool.true → f (LocalStar.LV.leaf i) = f (LocalStar.LV.leaf j)
+'LocalStar.respP_kernel' depends on axioms: [Quot.sound]
+LocalStar.respP_offdiag {b : TreeN} (A : Child b → Bool) {i j : Child b} (hi : A i = Bool.true) (hj : A j = Bool.true)
+  (hij : i ≠ j) : LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) = -TField.inv (LocalStar.card b A)
+'LocalStar.respP_offdiag' depends on axioms: [Quot.sound]
+LocalStar.respP_diag {b : TreeN} (A : Child b → Bool) {i : Child b} (hi : A i = Bool.true) :
+  LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf i) = 𝟙 + -TField.inv (LocalStar.card b A)
+'LocalStar.respP_diag' depends on axioms: [Quot.sound]
+LocalStar.respP_singleton {b : TreeN} (A : Child b → Bool) (hA : LocalStar.cnt b A = TreeN.one) :
+  LocalStar.IsZeroOp (LocalStar.respP A)
+'LocalStar.respP_singleton' depends on axioms: [Quot.sound]
+LocalStar.lap_center {b : TreeN} (U : LocalStar.LV b → QStar) :
+  LocalStar.lap U LocalStar.LV.center = -FinSum.sumC b (LocalStar.volt U)
+'LocalStar.lap_center' depends on axioms: [Quot.sound]
+LocalStar.lap_leaf {b : TreeN} (U : LocalStar.LV b → QStar) (c : Child b) :
+  LocalStar.lap U (LocalStar.LV.leaf c) = LocalStar.volt U c
+'LocalStar.lap_leaf' depends on axioms: [Quot.sound]
+LocalStar.pair_lap_self {b : TreeN} (U : LocalStar.LV b → QStar) :
+  LocalStar.pair U (LocalStar.lap U) = LocalStar.energy U
+'LocalStar.pair_lap_self' depends on axioms: [Quot.sound]
+LocalStar.energy_eq_zero_iff {b : TreeN} (U : LocalStar.LV b → QStar) :
+  LocalStar.energy U = 𝟘 ↔ ∀ (c : Child b), U (LocalStar.LV.leaf c) = U LocalStar.LV.center
+'LocalStar.energy_eq_zero_iff' depends on axioms: [Quot.sound]
+LocalStar.grounded_energy_pos {b : TreeN} (U : LocalStar.LV b → QStar) (hg : U LocalStar.LV.center = 𝟘)
+  (hne : ∃ x, U x ≠ 𝟘) : 𝟘 < LocalStar.energy U
+'LocalStar.grounded_energy_pos' depends on axioms: [Quot.sound]
+LocalStar.ungauged_not_definite {b : TreeN} : (LocalStar.energy fun x => 𝟙) = 𝟘 ∧ (fun x => 𝟙) LocalStar.LV.center ≠ 𝟘
+'LocalStar.ungauged_not_definite' depends on axioms: [Quot.sound]
+LocalStar.dtnMat_eq_nf {b : TreeN} (B : LocalStar.LV b → Bool) (u w : LocalStar.LV b) :
+  LocalStar.dtnMat B u w = LocalStar.nf B u w
+'LocalStar.dtnMat_eq_nf' depends on axioms: [Quot.sound]

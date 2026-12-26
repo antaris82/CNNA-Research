@@ -1,0 +1,75 @@
+LocalStar.measured_R_leaf_center {b : TreeN} {A : Child b → Bool} {i : Child b} (hi : A i = Bool.true) :
+  LocalStar.MeasuredR (LocalStar.respR A) (LocalStar.LV.leaf i) LocalStar.LV.center 𝟙
+'LocalStar.measured_R_leaf_center' depends on axioms: [Quot.sound]
+LocalStar.measured_R_leaf_leaf {b : TreeN} {A : Child b → Bool} {i j : Child b} (hi : A i = Bool.true)
+  (hj : A j = Bool.true) (hij : i ≠ j) :
+  LocalStar.MeasuredR (LocalStar.respR A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙)
+'LocalStar.measured_R_leaf_leaf' depends on axioms: [Quot.sound]
+LocalStar.measured_P_leaf_leaf {b : TreeN} {A : Child b → Bool} {i j : Child b} (hi : A i = Bool.true)
+  (hj : A j = Bool.true) (hij : i ≠ j) :
+  LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙)
+'LocalStar.measured_P_leaf_leaf' depends on axioms: [Quot.sound]
+LocalStar.no_P_center_experiment {b : TreeN} (A : Child b → Bool) (i : Child b) (x : LocalStar.LV b → QStar) :
+  ¬LocalStar.SolvesExp (LocalStar.respP A) (LocalStar.LV.leaf i) LocalStar.LV.center x
+'LocalStar.no_P_center_experiment' depends on axioms: [Quot.sound]
+LocalStar.Shell.shell_gram_any_ref {b : TreeN} (v : Word (Child b)) (c : Child b) {r x y : Option (Child b)}
+  (hx : x ≠ r) (hy : y ≠ r) :
+  LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c r) (LocalStar.Shell.shellAddr v c x)
+      (LocalStar.Shell.shellAddr v c y) =
+    if x = y then 𝟙 + 𝟙 else 𝟙
+'LocalStar.Shell.shell_gram_any_ref' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_gram_det (v : Word (Child LocalStar.four)) (c : Child LocalStar.four) :
+  (LocalStar.Shell.detC4 fun d e =>
+      LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none) (LocalStar.Shell.shellAddr v c (Option.some d))
+        (LocalStar.Shell.shellAddr v c (Option.some e))) =
+    TField.natCast LocalStar.four.succ
+'LocalStar.Shell.shell_gram_det' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_gram_pos {b : TreeN} (v : Word (Child b)) (c : Child b) (a : Child b → QStar) {j0 : Child b}
+  (ha : a j0 ≠ 𝟘) :
+  𝟘 <
+    FinSum.sumC b fun d =>
+      a d *
+        FinSum.sumC b fun e =>
+          LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none)
+              (LocalStar.Shell.shellAddr v c (Option.some d)) (LocalStar.Shell.shellAddr v c (Option.some e)) *
+            a e
+'LocalStar.Shell.shell_gram_pos' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.no_isometry_star_to_shell {b : TreeN} (u v : Word (Child b)) (c c0 : Child b)
+  (f : Option (Child b) → Option (Child b)) :
+  ¬∀ (x y : Option (Child b)),
+      LocalStar.FTree.globalR (LocalStar.Shell.shellAddr v c (f x)) (LocalStar.Shell.shellAddr v c (f y)) =
+        LocalStar.FTree.globalR (LocalStar.Shell.starAddr u x) (LocalStar.Shell.starAddr u y)
+'LocalStar.Shell.no_isometry_star_to_shell' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_bdistE_ne {b : TreeN} (v : Word (Child b)) (c : Child b) {x y : Option (Child b)} (h : x ≠ y) :
+  LocalStar.SComplex.bdistE (LocalStar.Shell.shellPt v c x) (LocalStar.Shell.shellPt v c y) = 𝟙 + 𝟙
+'LocalStar.Shell.shell_bdistE_ne' depends on axioms: [propext, Quot.sound]
+LocalStar.gramDet_mandatory {b : TreeN} {i j : Child b} (hij : i ≠ j) :
+  LocalStar.gramDet (LocalStar.ind1 (LocalStar.pairSel i j)) (LocalStar.ind1 (LocalStar.single i)) = 𝟙
+'LocalStar.gramDet_mandatory' depends on axioms: [Quot.sound]
+LocalStar.mandatory_complex_plane {b : TreeN} {i j : Child b} (hij : i ≠ j) (x : LocalStar.CV b)
+  (hx : ∀ (l : Child b), l ≠ i → l ≠ j → x l = 𝟘) (l : Child b) :
+  LocalStar.cact
+      (LocalStar.comp (LocalStar.comm (LocalStar.respR (LocalStar.pairSel i j)) (LocalStar.respR (LocalStar.single i))))
+      (LocalStar.cact
+        (LocalStar.comp
+          (LocalStar.comm (LocalStar.respR (LocalStar.pairSel i j)) (LocalStar.respR (LocalStar.single i))))
+        x)
+      l =
+    -x l
+'LocalStar.mandatory_complex_plane' depends on axioms: [Quot.sound]
+LocalStar.no_complex_rowZero {b : TreeN} {C : LocalStar.Op b} (hr : LocalStar.RowZero C) :
+  ¬∀ (f : LocalStar.LV b → QStar) (x : LocalStar.LV b), LocalStar.act C (LocalStar.act C f) x = -f x
+'LocalStar.no_complex_rowZero' depends on axioms: [Quot.sound]
+LocalStar.no_complex_T2 (J : LocalStar.COp TreeN.two)
+  (hJ : ∀ (x : ChildModule.F QStar TreeN.two), ChildModule.InS x → ChildModule.InS (LocalStar.cact J x)) :
+  ¬∀ (x : ChildModule.F QStar TreeN.two),
+      ChildModule.InS x → ∀ (l : Child TreeN.two), LocalStar.cact J (LocalStar.cact J x) l = -x l
+'LocalStar.no_complex_T2' depends on axioms: [Quot.sound]
+LocalStar.no_canonical_complex {b : TreeN} (M : LocalStar.COp b) (i0 : Child b)
+  (heq : ∀ (i j l m : Child b), M (LocalStar.swapC i j l) (LocalStar.swapC i j m) = M l m) :
+  ¬∀ (x : LocalStar.CV b) (l : Child b), LocalStar.cact M (LocalStar.cact M x) l = -x l
+'LocalStar.no_canonical_complex' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaAdjacentStars_sharedEdge (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN) :
+  LocalStar.Rootless.omegaIncidentEdge axis v (v, c) ∧
+    LocalStar.Rootless.omegaIncidentEdge axis (LocalStar.Rootless.omegaStep axis v c) (v, c)
+'LocalStar.Rootless.omegaAdjacentStars_sharedEdge' does not depend on any axioms

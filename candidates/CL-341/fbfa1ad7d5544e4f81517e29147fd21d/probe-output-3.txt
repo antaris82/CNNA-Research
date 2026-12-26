@@ -1,0 +1,85 @@
+LocalStar.respR_zero_iff {b : TreeN} (A : Child b → Bool) :
+  LocalStar.IsZeroOp (LocalStar.respR A) ↔ ∀ (i : Child b), A i = Bool.false
+'LocalStar.respR_zero_iff' depends on axioms: [Quot.sound]
+LocalStar.respP_zero_iff {b : TreeN} {A : Child b → Bool} (hA : ∃ i, A i = Bool.true) :
+  LocalStar.IsZeroOp (LocalStar.respP A) ↔ LocalStar.cnt b A = TreeN.one
+'LocalStar.respP_zero_iff' depends on axioms: [Quot.sound]
+LocalStar.dtnMat_zero_iff {b : TreeN} {B : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B) :
+  LocalStar.IsZeroOp (LocalStar.dtnMat B) ↔ LocalStar.singletonB B = Bool.true
+'LocalStar.dtnMat_zero_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.dtnMat_eq_iff {b : TreeN} {B B' : LocalStar.LV b → Bool} (hB : LocalStar.BNonempty B)
+  (hB' : LocalStar.BNonempty B') :
+  LocalStar.OpEq B B' ↔ B = B' ∨ LocalStar.singletonB B = Bool.true ∧ LocalStar.singletonB B' = Bool.true
+'LocalStar.dtnMat_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.countL_subsetsC (b : TreeN) : LocalStar.countL (LocalStar.subsetsC b) = LocalStar.pow2 b
+'LocalStar.countL_subsetsC' does not depend on any axioms
+LocalStar.FTree.starTree {b : TreeN} (v : Word (Child b)) : LocalStar.FTree b
+'LocalStar.FTree.starTree' does not depend on any axioms
+LocalStar.FTree.lapT_starTree_embed {b : TreeN} (v : Word (Child b)) (u w : LocalStar.LV b) :
+  (LocalStar.FTree.starTree v).lapT (LocalStar.embed v u) (LocalStar.embed v w) = LocalStar.lapMat u w
+'LocalStar.FTree.lapT_starTree_embed' depends on axioms: [Quot.sound]
+LocalStar.FTree.starTree_center_elim {b : TreeN} (v : Word (Child b)) (hb : TreeN.zero.PathLT b) {i j : Child b}
+  (hij : i ≠ j) :
+  (LocalStar.FTree.starTree v).dtnMat (LocalStar.FTree.dropB v) (i :: v) (j :: v) = -TField.inv (TField.natCast b)
+'LocalStar.FTree.starTree_center_elim' depends on axioms: [Quot.sound]
+LocalStar.FTree.lapT_twoStar_assembly {b : TreeN} (v : Word (Child b)) (c : Child b) (x y : Word (Child b)) :
+  (LocalStar.FTree.twoStarTree v c).lapT x y =
+    (LocalStar.FTree.twoStarTree v c).starT v x y + (LocalStar.FTree.twoStarTree v c).starT (c :: v) x y
+'LocalStar.FTree.lapT_twoStar_assembly' depends on axioms: [Quot.sound]
+LocalStar.FTree.twoStar_shared_elim {b : TreeN} (v : Word (Child b)) (c : Child b) (x y : LocalStar.UV b) :
+  (LocalStar.FTree.twoStarTree v c).dtnMat (LocalStar.FTree.dropB (c :: v)) (LocalStar.uembed v c x)
+      (LocalStar.uembed v c y) =
+    LocalStar.K2 c x y
+'LocalStar.FTree.twoStar_shared_elim' depends on axioms: [propext, Quot.sound]
+LocalStar.FTree.twoStar_clique {b : TreeN} (v : Word (Child b)) (c : Child b) (x y : LocalStar.UV b)
+  (hx : LocalStar.IsNbr x) (hy : LocalStar.IsNbr y) (hxy : x ≠ y) :
+  (LocalStar.FTree.twoStarTree v c).dtnMat (LocalStar.FTree.dropB (c :: v)) (LocalStar.uembed v c x)
+      (LocalStar.uembed v c y) =
+    -TField.inv (TField.natCast b.succ)
+'LocalStar.FTree.twoStar_clique' depends on axioms: [propext, Quot.sound]
+LocalStar.pivotElim_respP {b : TreeN} {A : Child b → Bool} {l m : Child b} (hl : A l = Bool.true) (hm : A m = Bool.true)
+  (hml : m ≠ l) (u w : LocalStar.LV b) :
+  LocalStar.pivotElim (LocalStar.respP A) (LocalStar.LV.leaf l) u w = LocalStar.respP (LocalStar.removeSel A l) u w
+'LocalStar.pivotElim_respP' depends on axioms: [Quot.sound]
+LocalStar.restriction_ne_schur {b : TreeN} {A : Child b → Bool} {i j l : Child b} (hi : A i = Bool.true)
+  (hj : A j = Bool.true) (hl : A l = Bool.true) (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
+  LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) ≠
+    LocalStar.pivotElim (LocalStar.respP A) (LocalStar.LV.leaf l) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+'LocalStar.restriction_ne_schur' depends on axioms: [Quot.sound]
+LocalStar.isolated_star_simplex {b : TreeN} {A : Child b → Bool} {i0 : Child b} (h0 : A i0 = Bool.true) :
+  (∀ (i j : Child b),
+      A i = Bool.true →
+        A j = Bool.true →
+          i ≠ j → LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙)) ∧
+    (∀ (j l : Child b) (r1 r2 r3 : QStar),
+        A j = Bool.true →
+          A l = Bool.true →
+            j ≠ i0 →
+              l ≠ i0 →
+                j ≠ l →
+                  LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf i0) r1 →
+                    LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf l) (LocalStar.LV.leaf i0) r2 →
+                      LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf l) r3 →
+                        LocalStar.polar r1 r2 r3 = 𝟙) ∧
+      (∀ (j : Child b) (r1 r3 : QStar),
+          A j = Bool.true →
+            j ≠ i0 →
+              LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf i0) r1 →
+                LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf j) r3 →
+                  LocalStar.polar r1 r1 r3 = 𝟙 + 𝟙) ∧
+        ∀ (S : Child b → Bool) (a : Child b → QStar) (j0 : Child b),
+          S j0 = Bool.true →
+            a j0 ≠ 𝟘 →
+              𝟘 <
+                FinSum.sumC b fun j =>
+                  LocalStar.ind (S j) * a j *
+                    FinSum.sumC b fun l => (FinSum.delta j 𝟙 l + 𝟙) * (LocalStar.ind (S l) * a l)
+'LocalStar.isolated_star_simplex' depends on axioms: [Quot.sound]
+LocalStar.same_distances_different_operators {b : TreeN} {A : Child b → Bool} {i j l : Child b} (hi : A i = Bool.true)
+  (hj : A j = Bool.true) (hl : A l = Bool.true) (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
+  LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙) ∧
+    LocalStar.MeasuredR (LocalStar.respP (LocalStar.removeSel A l)) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+        (𝟙 + 𝟙) ∧
+      LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) ≠
+        LocalStar.respP (LocalStar.removeSel A l) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+'LocalStar.same_distances_different_operators' depends on axioms: [Quot.sound]

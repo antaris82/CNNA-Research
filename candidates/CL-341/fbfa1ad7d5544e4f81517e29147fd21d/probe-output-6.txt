@@ -1,0 +1,102 @@
+LocalStar.Rootless.omegaSiblingMeanPotential_finiteFlux (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaFiniteOutFlux TreeN.zero v (LocalStar.Rootless.omegaSiblingMeanPotential v cs g)
+'LocalStar.Rootless.omegaSiblingMeanPotential_finiteFlux' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingLeafAction_eq_primitiveCurrent (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (c : TreeN)
+  (hc : ListOps.InL c cs) :
+  LocalStar.Rootless.omegaSiblingLeafAction v cs g c =
+    -LocalStar.Rootless.omegaOutFlux TreeN.zero v (LocalStar.Rootless.omegaSiblingMeanPotential v cs g) c
+'LocalStar.Rootless.omegaSiblingLeafAction_eq_primitiveCurrent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingLeafAction_sum_zero (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.sumL cs (LocalStar.Rootless.omegaSiblingLeafAction v cs g) = 𝟘
+'LocalStar.Rootless.omegaSiblingLeafAction_sum_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSiblingLeafAction_idempotent (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (c : TreeN) :
+  LocalStar.Rootless.omegaFiniteLeafProjection cs (LocalStar.Rootless.omegaSiblingLeafAction v cs g) c =
+    LocalStar.Rootless.omegaSiblingLeafAction v cs g c
+'LocalStar.Rootless.omegaSiblingLeafAction_idempotent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSiblingLeafAction_kernel (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hzero : ∀ (c : TreeN), ListOps.InL c cs → LocalStar.Rootless.omegaSiblingLeafAction v cs g c = 𝟘) (c : TreeN) :
+  ListOps.InL c cs → g (LocalStar.Rootless.omegaStep TreeN.zero v c) = LocalStar.Rootless.omegaSiblingMean v cs g
+'LocalStar.Rootless.omegaSiblingLeafAction_kernel' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSiblingMeanEnergy_leafQuadratic (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaSiblingMeanEnergy v cs g =
+    LocalStar.sumL cs fun c =>
+      g (LocalStar.Rootless.omegaStep TreeN.zero v c) * LocalStar.Rootless.omegaSiblingLeafAction v cs g c
+'LocalStar.Rootless.omegaSiblingMeanEnergy_leafQuadratic' depends on axioms: [Quot.sound]
+LocalStar.LocalGlobalBridge.omegaFourChosenIndices_nodup (ι : Child LocalStar.four → TreeN)
+  (hinj : ∀ (i j : Child LocalStar.four), ι i = ι j → i = j) :
+  ListOps.NodupL (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι)
+'LocalStar.LocalGlobalBridge.omegaFourChosenIndices_nodup' does not depend on any axioms
+LocalStar.LocalGlobalBridge.omegaFourChosenEnergy_eq_PfullLeaf (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ι : Child LocalStar.four → TreeN) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaSiblingMeanEnergy v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι) g =
+    FinSum.sumC LocalStar.four fun i =>
+      g (LocalStar.Rootless.omegaStep TreeN.zero v (ι i)) *
+        FinSum.sumC LocalStar.four fun j =>
+          LocalStar.PLie.Pfull (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) *
+            g (LocalStar.Rootless.omegaStep TreeN.zero v (ι j))
+'LocalStar.LocalGlobalBridge.omegaFourChosenEnergy_eq_PfullLeaf' depends on axioms: [Quot.sound]
+LocalStar.LocalGlobalBridge.omegaFourChosen_globalResponse_unique (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ι : Child LocalStar.four → TreeN) (hinj : ∀ (i j : Child LocalStar.four), ι i = ι j → i = j)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU :
+    LocalStar.Rootless.OmegaFiniteFreeResponse
+      (LocalStar.Rootless.omegaSiblingTerminals v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι)) g U E) :
+  U = LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι) g ∧
+    E = LocalStar.Rootless.omegaSiblingMeanEnergy v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι) g
+'LocalStar.LocalGlobalBridge.omegaFourChosen_globalResponse_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_eq_intrinsicProjection
+  (v : LocalStar.Rootless.OmegaNode TreeN.zero) (ι : Child LocalStar.four → TreeN)
+  (hinj : ∀ (i j : Child LocalStar.four), ι i = ι j → i = j) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (i : Child LocalStar.four) :
+  (FinSum.sumC LocalStar.four fun j =>
+      LocalStar.PLie.Pfull (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) *
+        g (LocalStar.Rootless.omegaStep TreeN.zero v (ι j))) =
+    LocalStar.Rootless.omegaSiblingLeafAction v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι) g (ι i)
+'LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_eq_intrinsicProjection' depends on axioms: [propext,
+ Quot.sound]
+LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_Kirchhoff (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ι : Child LocalStar.four → TreeN) (hinj : ∀ (i j : Child LocalStar.four), ι i = ι j → i = j)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  (FinSum.sumC LocalStar.four fun i =>
+      FinSum.sumC LocalStar.four fun j =>
+        LocalStar.PLie.Pfull (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) *
+          g (LocalStar.Rootless.omegaStep TreeN.zero v (ι j))) =
+    𝟘
+'LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_Kirchhoff' depends on axioms: [propext, Quot.sound]
+LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_kernel_is_constant (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ι : Child LocalStar.four → TreeN) (hinj : ∀ (i j : Child LocalStar.four), ι i = ι j → i = j)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hker :
+    ∀ (i : Child LocalStar.four),
+      (FinSum.sumC LocalStar.four fun j =>
+          LocalStar.PLie.Pfull (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) *
+            g (LocalStar.Rootless.omegaStep TreeN.zero v (ι j))) =
+        𝟘)
+  (i : Child LocalStar.four) :
+  g (LocalStar.Rootless.omegaStep TreeN.zero v (ι i)) =
+    LocalStar.Rootless.omegaSiblingMean v (LocalStar.LocalGlobalBridge.omegaFourChosenIndices ι) g
+'LocalStar.LocalGlobalBridge.omegaFourChosen_PfullAction_kernel_is_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r57_global_dropB_inconsistent {b : TreeN} (hb : TreeN.zero.PathLT b) (v : Word (Child b))
+  (B : LocalStar.Ground.Terminals b)
+  (hterm : ∀ (w : Word (Child b)), ListOps.InL w B.list → ListOps.InL w (LocalStar.FTree.starTree v).verts)
+  (hselection : B.memB = LocalStar.FTree.dropB v) : False
+'LocalStar.Rootless.r57_global_dropB_inconsistent' does not depend on any axioms
+LocalStar.Rootless.r57_starLeaf_local_dropB {b : TreeN} (hb : TreeN.zero.PathLT b) (v w : Word (Child b)) :
+  ListOps.InL w (LocalStar.FTree.starTree v).verts →
+    (LocalStar.Rootless.r57StarLeafTerminals hb v).memB w = LocalStar.FTree.dropB v w
+'LocalStar.Rootless.r57_starLeaf_local_dropB' does not depend on any axioms
+LocalStar.Rootless.r57C_starOmega_G173_offdiag {b : TreeN} (hb : TreeN.zero.PathLT b) (v : Word (Child b))
+  (origin : TreeZ) (i j : Child b) (hij : i ≠ j) :
+  LocalStar.Rootless.omegaFiniteDtNMatrix
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (Child.first hb :: v))
+      (LocalStar.Rootless.r57ChartTerminalImages (LocalStar.Rootless.r57StarChart hb v origin)) ⋯
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (i :: v))
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (j :: v)) =
+    -TField.inv (TField.natCast b)
+'LocalStar.Rootless.r57C_starOmega_G173_offdiag' depends on axioms: [propext, Quot.sound]

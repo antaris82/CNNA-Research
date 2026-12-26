@@ -1,0 +1,87 @@
+LocalStar.Rootless.omegaAdjacentOutgoingStars_distinct (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis)
+  (c d : TreeN) : (v, c) ≠ (LocalStar.Rootless.omegaStep axis v c, d)
+'LocalStar.Rootless.omegaAdjacentOutgoingStars_distinct' does not depend on any axioms
+LocalStar.Rootless.omegaAdjacentStars_doubleCount (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN)
+  (U : LocalStar.Rootless.OmegaNode axis → QStar) (F G : List (LocalStar.Rootless.OmegaOrientedEdge axis)) :
+  LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: F) + LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: G) =
+    LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: ListOps.appL F G) +
+      LocalStar.Rootless.omegaEdgeCost axis U (v, c)
+'LocalStar.Rootless.omegaAdjacentStars_doubleCount' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_siblings (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c d : TreeN)
+  (hcd : c ≠ d) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  have a := g (LocalStar.Rootless.omegaStep TreeN.zero v c);
+  have b := g (LocalStar.Rootless.omegaStep TreeN.zero v d);
+  LocalStar.Rootless.OmegaFiniteFreeResponse
+    [LocalStar.Rootless.omegaStep TreeN.zero v c, LocalStar.Rootless.omegaStep TreeN.zero v d] g
+    (LocalStar.Rootless.omegaSiblingCutPotential v c d a (LocalStar.Rootless.omegaRationalMidpoint a b) b)
+    (TField.inv (𝟙 + 𝟙) * ((a + -b) * (a + -b)))
+'LocalStar.Rootless.omegaFiniteFreeResponse_siblings' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_siblings_exists (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c d : TreeN)
+  (hcd : c ≠ d) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  ∃ U E,
+    LocalStar.Rootless.OmegaFiniteFreeResponse
+      [LocalStar.Rootless.omegaStep TreeN.zero v c, LocalStar.Rootless.omegaStep TreeN.zero v d] g U E
+'LocalStar.Rootless.omegaFiniteFreeResponse_siblings_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingEdges_nodup (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN) :
+  ListOps.NodupL cs → ListOps.NodupL (LocalStar.Rootless.omegaSiblingEdges v cs)
+'LocalStar.Rootless.omegaSiblingEdges_nodup' does not depend on any axioms
+LocalStar.Rootless.omegaSiblingFinitePotential_noExterior (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (a : TreeN → QStar) (m : QStar) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ¬ListOps.InL e (LocalStar.Rootless.omegaSiblingEdges v cs)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) e = 𝟘
+'LocalStar.Rootless.omegaSiblingFinitePotential_noExterior' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingFinitePotential_energyBound (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (a : TreeN → QStar) (m : QStar) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m)
+    (LocalStar.sumL cs fun c => (m + -a c) * (m + -a c))
+'LocalStar.Rootless.omegaSiblingFinitePotential_energyBound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingEnergy_lower_bound (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (a : TreeN → QStar) (V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (M : QStar)
+  (hM : LocalStar.Rootless.omegaEnergyBound TreeN.zero V M)
+  (hTrace : ∀ (c : TreeN), ListOps.InL c cs → V (LocalStar.Rootless.omegaStep TreeN.zero v c) = a c) :
+  (LocalStar.sumL cs fun c => (V v + -a c) * (V v + -a c)) ≤ M
+'LocalStar.Rootless.omegaSiblingEnergy_lower_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingMeanPotential_terminal (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (w : LocalStar.Rootless.OmegaNode TreeN.zero) (hw : ListOps.InL w (LocalStar.Rootless.omegaSiblingTerminals v cs)) :
+  LocalStar.Rootless.omegaSiblingMeanPotential v cs g w = g w
+'LocalStar.Rootless.omegaSiblingMeanPotential_terminal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingMeanEnergy_minimal (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs) (g V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (M : QStar)
+  (hTrace :
+    ∀ (w : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL w (LocalStar.Rootless.omegaSiblingTerminals v cs) → V w = g w)
+  (hM : LocalStar.Rootless.omegaEnergyBound TreeN.zero V M) : LocalStar.Rootless.omegaSiblingMeanEnergy v cs g ≤ M
+'LocalStar.Rootless.omegaSiblingMeanEnergy_minimal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_exists (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  ∃ U E, LocalStar.Rootless.OmegaFiniteFreeResponse (LocalStar.Rootless.omegaSiblingTerminals v cs) g U E
+'LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_center_unique (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse (LocalStar.Rootless.omegaSiblingTerminals v cs) g U E) :
+  U v = LocalStar.Rootless.omegaSiblingMean v cs g
+'LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_center_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_exterior_drop (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse (LocalStar.Rootless.omegaSiblingTerminals v cs) g U E)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ¬ListOps.InL e (LocalStar.Rootless.omegaSiblingEdges v cs)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero U e = 𝟘
+'LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_exterior_drop' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_unique (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse (LocalStar.Rootless.omegaSiblingTerminals v cs) g U E) :
+  U = LocalStar.Rootless.omegaSiblingMeanPotential v cs g ∧ E = LocalStar.Rootless.omegaSiblingMeanEnergy v cs g
+'LocalStar.Rootless.omegaFiniteFreeResponse_finiteSiblings_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingMeanPotential_Kirchhoff (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  (LocalStar.sumL cs fun c =>
+      LocalStar.Rootless.omegaOutFlux TreeN.zero v (LocalStar.Rootless.omegaSiblingMeanPotential v cs g) c) =
+    𝟘
+'LocalStar.Rootless.omegaSiblingMeanPotential_Kirchhoff' depends on axioms: [propext, Quot.sound]

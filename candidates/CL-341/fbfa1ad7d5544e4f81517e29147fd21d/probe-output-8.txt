@@ -1,0 +1,107 @@
+LocalStar.Rootless.omegaStarFiniteTraces_converge_to_cofinite (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs) (a : TreeN → QStar) (m δ : QStar)
+  (hδ : 𝟘 < δ) :
+  ∃ N0,
+    ∀ (N : TreeN),
+      N0.PathLE N →
+        LocalStar.Rootless.OmegaFiniteFreeResponse
+            (LocalStar.Rootless.omegaSiblingTerminals v (LocalStar.Rootless.omegaStarObservedChildren cs N))
+            (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m)
+            (LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+              (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m))
+            (LocalStar.Rootless.omegaSiblingMeanEnergy v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+              (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m)) ∧
+          LocalStar.Rootless.omegaEnergyBound TreeN.zero
+            (fun x =>
+              LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+                  (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) x +
+                -LocalStar.Rootless.omegaSiblingFinitePotential v cs a m x)
+            δ
+'LocalStar.Rootless.omegaStarFiniteTraces_converge_to_cofinite' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaStarFiniteTraces_uniform_edge_drop (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs) (a : TreeN → QStar) (m δ : QStar)
+  (hδ : 𝟘 < δ) :
+  ∃ N0,
+    ∀ (N : TreeN),
+      N0.PathLE N →
+        ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+          LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+                (fun x =>
+                  LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+                      (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) x +
+                    -LocalStar.Rootless.omegaSiblingFinitePotential v cs a m x)
+                e *
+              LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+                (fun x =>
+                  LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+                      (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) x +
+                    -LocalStar.Rootless.omegaSiblingFinitePotential v cs a m x)
+                e ≤
+            δ
+'LocalStar.Rootless.omegaStarFiniteTraces_uniform_edge_drop' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaStarCommonCurrent_zero_iff (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (m : QStar) :
+  LocalStar.Rootless.omegaStarCommonCurrent v cs g m = 𝟘 ↔ m = LocalStar.Rootless.omegaSiblingMean v cs g
+'LocalStar.Rootless.omegaStarCommonCurrent_zero_iff' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaStarPowerBalance (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (m : QStar) :
+  (LocalStar.sumL cs fun c =>
+      (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c)) * (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c))) =
+    LocalStar.Rootless.omegaSiblingMeanEnergy v cs g +
+      LocalStar.Rootless.omegaStarCommonVoltage v cs g m * LocalStar.Rootless.omegaStarCommonCurrent v cs g m
+'LocalStar.Rootless.omegaStarPowerBalance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaStarCommonCurrent_sq_le (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (m : QStar) :
+  LocalStar.Rootless.omegaStarCommonCurrent v cs g m * LocalStar.Rootless.omegaStarCommonCurrent v cs g m ≤
+    TField.natCast (LocalStar.countL cs) *
+      LocalStar.sumL cs fun c =>
+        (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c)) * (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c))
+'LocalStar.Rootless.omegaStarCommonCurrent_sq_le' depends on axioms: [Quot.sound]
+LocalStar.Ground.grounded_energy_min {b : TreeN} (n : TreeN) (B : LocalStar.Ground.Terminals b)
+  (hN : LocalStar.Ground.Admissible B n) (f W : Word (Child b) → QStar)
+  (hWB : ∀ (x : Word (Child b)), ListOps.InL x B.list → W x = f x)
+  (hWL : ∀ (x : Word (Child b)), x.depth = n → W x = 𝟘) :
+  (LocalStar.Ground.Tfull b n).energyT
+      ((LocalStar.Ground.Tfull b n).harm (LocalStar.Ground.gP B.memB n) (LocalStar.Ground.gData B f)) ≤
+    (LocalStar.Ground.Tfull b n).energyT W
+'LocalStar.Ground.grounded_energy_min' depends on axioms: [propext, Quot.sound]
+LocalStar.Ground.Kgr_energy {b : TreeN} (n : TreeN) (B : LocalStar.Ground.Terminals b)
+  (hN : LocalStar.Ground.Admissible B n) (f : Word (Child b) → QStar) :
+  LocalStar.Ground.QB B (LocalStar.Ground.Kgr n B) f =
+    (LocalStar.Ground.Tfull b n).energyT
+      ((LocalStar.Ground.Tfull b n).harm (LocalStar.Ground.gP B.memB n) (LocalStar.Ground.gData B f))
+'LocalStar.Ground.Kgr_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Ground.Kgr_pos_def {b : TreeN} (hb : TreeN.zero.PathLT b) (n : TreeN) (B : LocalStar.Ground.Terminals b)
+  (hN : LocalStar.Ground.Admissible B n) {f : Word (Child b) → QStar} {x : Word (Child b)} (hx : ListOps.InL x B.list)
+  (hne : f x ≠ 𝟘) : 𝟘 < LocalStar.Ground.QB B (LocalStar.Ground.Kgr n B) f
+'LocalStar.Ground.Kgr_pos_def' depends on axioms: [propext, Quot.sound]
+LocalStar.Ground.Kfree_singleton {b : TreeN} (n : TreeN) (B : LocalStar.Ground.Terminals b) {p : Word (Child b)}
+  (hB : B.list = [p]) (hp : p.depth.PathLE n) (x y : Word (Child b)) : LocalStar.Ground.Kfree n B x y = 𝟘
+'LocalStar.Ground.Kfree_singleton' depends on axioms: [propext, Quot.sound]
+LocalStar.Ground.Klim_converges {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b}
+  {x y : Word (Child b)} (hx : ListOps.InL x B.list) (hy : ListOps.InL y B.list) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Ground.Kgr n B x y)) (TreeR.ofQ (LocalStar.Ground.Klim B x y))
+'LocalStar.Ground.Klim_converges' depends on axioms: [propext, Quot.sound]
+LocalStar.Ground.Klim_unique {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b}
+  {x y : Word (Child b)} (hx : ListOps.InL x B.list) (hy : ListOps.InL y B.list) {L : QStar}
+  (h :
+    ∀ (m : TreeN), ∃ M, ∀ (n : TreeN), M.PathLE n → TOField.abs (LocalStar.Ground.Kgr n B x y + -L) ≤ TOField.eps m) :
+  L = LocalStar.Ground.Klim B x y
+'LocalStar.Ground.Klim_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.GroundedResponseIdentities.test4_free_vs_grounded :
+  (∀ (n : TreeN), LocalStar.Ground.Kfree n (LocalStar.Ground.rootTerm LocalStar.four) [] [] = 𝟘) ∧
+    LocalStar.Ground.Klim (LocalStar.Ground.rootTerm LocalStar.four) [] [] ≠ 𝟘
+'LocalStar.GroundedResponseIdentities.test4_free_vs_grounded' depends on axioms: [propext, Quot.sound]
+LocalStar.GroundedResponseIdentities.test4_root_n2 :
+  LocalStar.Ground.Kgr TreeN.two (LocalStar.Ground.rootTerm LocalStar.four) [] [] *
+      TField.natCast LocalStar.WiredResistanceIdentities.five =
+    TField.natCast LocalStar.WiredResistanceIdentities.sixteen
+'LocalStar.GroundedResponseIdentities.test4_root_n2' depends on axioms: [propext, Quot.sound]
+LocalStar.GroundedResponseIdentities.test4_two_schur :
+  LocalStar.FTree.schurSeq (LocalStar.Ground.Klim (LocalStar.Ground.twoTerm LocalStar.GroundedResponseIdentities.c4))
+      [[LocalStar.GroundedResponseIdentities.c4]] [] [] =
+    TField.natCast LocalStar.three
+'LocalStar.GroundedResponseIdentities.test4_two_schur' depends on axioms: [propext, Quot.sound]
+LocalStar.Wired.wiredR_closed {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredR b n = (𝟙 + -LocalStar.Wired.pw (LocalStar.Wired.binv b) n) * LocalStar.Wired.Rinf b
+'LocalStar.Wired.wiredR_closed' depends on axioms: [Quot.sound]
