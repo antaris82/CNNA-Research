@@ -1,0 +1,63 @@
+LocalStar.Rootless.ffDRPRealInputSum : List (TreeR QStar) → TreeR QStar
+'LocalStar.Rootless.ffDRPRealInputSum' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_real_approx_at (xs : List (TreeR QStar)) (k : TreeN)
+  (hx : ∀ (x : TreeR QStar), x ∈ xs → 𝟘 ≤ x) :
+  ∃ qs, LocalStar.Rootless.FFDRPRealApprox xs qs (LocalStar.Rootless.ffDRPRealDyadicBudget k xs)
+'LocalStar.Rootless.ff_drp_real_approx_at' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_approx_nonneg {xs : List (TreeR QStar)} {qs : List QStar} {e : QStar}
+  (h : LocalStar.Rootless.FFDRPRealApprox xs qs e) (q : QStar) : q ∈ qs → 𝟘 ≤ q
+'LocalStar.Rootless.ff_drp_real_approx_nonneg' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_approx_sum {xs : List (TreeR QStar)} {qs : List QStar} {e : QStar}
+  (h : LocalStar.Rootless.FFDRPRealApprox xs qs e) :
+  (LocalStar.Rootless.ffDRPRealInputSum xs).RClose (TreeR.ofQ (LocalStar.Rootless.ffDRPCountInputSum qs)) e
+'LocalStar.Rootless.ff_drp_real_approx_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_count_boundary (k : TreeN) :
+  have q := 𝟙 + -TOField.eps k;
+  (TreeR.ofQ 𝟙).RClose (TreeR.ofQ q) (TOField.eps k) ∧
+    (TreeR.ofQ 𝟙).RClose (TreeR.ofQ 𝟙) (TOField.eps k) ∧
+      LocalStar.Rootless.ffDRPUnitCount q = (TreeN.zero, q) ∧ LocalStar.Rootless.ffDRPUnitCount 𝟙 = (TreeN.one, 𝟘)
+'LocalStar.Rootless.ff_drp_real_count_boundary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_count_boundary_train (k : TreeN) :
+  have q := 𝟙 + -TOField.eps k;
+  LocalStar.Rootless.FFDRPRealApprox [TreeR.ofQ 𝟙] [q] (TOField.eps k) ∧
+    LocalStar.Rootless.FFDRPRealApprox [TreeR.ofQ 𝟙] [𝟙] (TOField.eps k) ∧
+      (LocalStar.Rootless.ffDRPCountTrain 𝟘 [q]).fst = TreeN.zero ∧
+        (LocalStar.Rootless.ffDRPCountTrain 𝟘 [𝟙]).fst = TreeN.one
+'LocalStar.Rootless.ff_drp_real_count_boundary_train' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_count_error {xs : List (TreeR QStar)} {qs : List QStar} {e : QStar}
+  (h : LocalStar.Rootless.FFDRPRealApprox xs qs e) (r : QStar) (hr : 𝟘 ≤ r) (hr₁ : r < 𝟙) :
+  have n := (LocalStar.Rootless.ffDRPCountTrain r qs).fst;
+  LocalStar.Rootless.ffDRPRealInputSum xs < TreeR.ofQ (TField.natCast n) + TreeR.ofQ (𝟙 + e) ∧
+    TreeR.ofQ (TField.natCast n) < LocalStar.Rootless.ffDRPRealInputSum xs + TreeR.ofQ (𝟙 + e)
+'LocalStar.Rootless.ff_drp_real_count_error' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_count_safe_bin {xs : List (TreeR QStar)} {qs : List QStar} {e : QStar}
+  (h : LocalStar.Rootless.FFDRPRealApprox xs qs e) (r : QStar) (hr : 𝟘 ≤ r) (hr₁ : r < 𝟙) (m : TreeN)
+  (hl : TreeR.ofQ (TField.natCast m) + TreeR.ofQ e ≤ TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs)
+  (hu : TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs + TreeR.ofQ e < TreeR.ofQ (TField.natCast m + 𝟙)) :
+  (LocalStar.Rootless.ffDRPCountTrain r qs).fst = m
+'LocalStar.Rootless.ff_drp_real_count_safe_bin' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_real_count_same_bin {xs : List (TreeR QStar)} {qs ps : List QStar} {e f : QStar}
+  (hq : LocalStar.Rootless.FFDRPRealApprox xs qs e) (hp : LocalStar.Rootless.FFDRPRealApprox xs ps f) (r : QStar)
+  (hr : 𝟘 ≤ r) (hr₁ : r < 𝟙) (m : TreeN)
+  (hlq : TreeR.ofQ (TField.natCast m) + TreeR.ofQ e ≤ TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs)
+  (huq : TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs + TreeR.ofQ e < TreeR.ofQ (TField.natCast m + 𝟙))
+  (hlp : TreeR.ofQ (TField.natCast m) + TreeR.ofQ f ≤ TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs)
+  (hup : TreeR.ofQ r + LocalStar.Rootless.ffDRPRealInputSum xs + TreeR.ofQ f < TreeR.ofQ (TField.natCast m + 𝟙)) :
+  (LocalStar.Rootless.ffDRPCountTrain r qs).fst = (LocalStar.Rootless.ffDRPCountTrain r ps).fst
+'LocalStar.Rootless.ff_drp_real_count_same_bin' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.CommonReadout (z : TreeZ) (b : Bool) (p : TreeN → Bool)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)) : Prop
+'LocalStar.Rootless.RegionalLogic.CommonReadout' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.Hit (z : TreeZ) (b : Bool) (p : TreeN → Bool) : Prop
+'LocalStar.Rootless.RegionalLogic.Hit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.Quiet (z : TreeZ) (b : Bool) (p : TreeN → Bool) : Prop
+'LocalStar.Rootless.RegionalLogic.Quiet' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.Settles (z : TreeZ) (b : Bool) (p : TreeN → Bool) : Prop
+'LocalStar.Rootless.RegionalLogic.Settles' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.TightReadout (z : TreeZ) (b : Bool)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)) : Prop
+'LocalStar.Rootless.RegionalLogic.TightReadout' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.RegionalLogic.Visible (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z))
+  (t : TreeN) (a : Bool) (k : TreeN) : TreeR QStar
+'LocalStar.Rootless.RegionalLogic.Visible' depends on axioms: [propext, Quot.sound]

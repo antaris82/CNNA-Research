@@ -1,0 +1,70 @@
+LocalStar.Rootless.ff_drp_exact_unit_threshold {K : Type} [TOField K] {x : TreeR K} (hx : 𝟘 ≤ x) (h₁ : x ≤ 𝟙) :
+  (∃ n r, LocalStar.Rootless.ffDRPExactRealDrainSpec x n r) ↔ x < 𝟙 ∨ x = 𝟙
+'LocalStar.Rootless.ff_drp_exact_unit_threshold' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffDRPLogicalRecord (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (n : TreeN) (x : TreeR QStar) : TreeR QStar
+'LocalStar.Rootless.ffDRPLogicalRecord' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffLogicSingleHit (t i : TreeN) : Bool
+'LocalStar.Rootless.ffLogicSingleHit' does not depend on any axioms
+LocalStar.Rootless.ff_logic_delayed_exact (t : TreeN) :
+  TreeR.markovReal QStar (LocalStar.Rootless.ffLogicSingleHit t) = TreeR.ofQ (TOField.eps t)
+'LocalStar.Rootless.ff_logic_delayed_exact' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_logic_delayed_prefix (t i : TreeN) (hi : i.PathLT t) :
+  TreeR.markovSeq (LocalStar.Rootless.ffLogicSingleHit t) i = 𝟘
+'LocalStar.Rootless.ff_logic_delayed_prefix' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_logic_record_delayed_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (n t : TreeN) :
+  LocalStar.Rootless.ffDRPLogicalRecord p g n (TreeR.markovReal QStar (LocalStar.Rootless.ffLogicSingleHit t)) =
+    LocalStar.Rootless.ffDRPRecordGain g TreeN.one * TreeR.ofQ (TOField.eps t * TOField.eps t)
+'LocalStar.Rootless.ff_logic_record_delayed_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_logic_record_finite_prefix_obstruction (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (n b : TreeN) :
+  have t := b.succ;
+  (∀ (i : TreeN), i.PathLE b → TreeR.markovSeq (LocalStar.Rootless.ffLogicSingleHit t) i = 𝟘) ∧
+    𝟘 < LocalStar.Rootless.ffDRPLogicalRecord p g n (TreeR.markovReal QStar (LocalStar.Rootless.ffLogicSingleHit t)) ∧
+      LocalStar.Rootless.ffDRPLogicalRecord p g n 𝟘 = 𝟘
+'LocalStar.Rootless.ff_logic_record_finite_prefix_obstruction' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffSkyScalarDefect (x : TreeR QStar) : TreeR QStar
+'LocalStar.Rootless.ffSkyScalarDefect' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_sky_defect_positive_iff (x : TreeR QStar) :
+  𝟘 < LocalStar.Rootless.ffSkyScalarDefect x ↔ x.RApart 𝟘
+'LocalStar.Rootless.ff_sky_defect_positive_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_sky_defect_zero_iff (x : TreeR QStar) : LocalStar.Rootless.ffSkyScalarDefect x = 𝟘 ↔ x = 𝟘
+'LocalStar.Rootless.ff_sky_defect_zero_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_sky_frame_phase_invariant (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (i : Child (LocalStar.Rootless.r248Arity k)) (ρ : LocalStar.Rootless.R248Word k) (a b c d : TreeR QStar) :
+  have v :=
+    LocalStar.Rootless.r175Coords p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+      (LocalStar.Rootless.p3fFrame4Complex p k i ρ
+        (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ) { y1 := a, y2 := b, y3 := c, y4 := d }));
+  LocalStar.Rootless.ffSkyQuadratic v.y1 v.y2 v.y3 v.y4 = LocalStar.Rootless.ffSkyQuadratic a b c d
+'LocalStar.Rootless.ff_sky_frame_phase_invariant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_sky_polarization (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (i : Child (LocalStar.Rootless.r248Arity k)) (ρ : LocalStar.Rootless.R248Word k) (a b c d e f g h : TreeR QStar) :
+  LocalStar.Rootless.r176TwistedPair p
+      (LocalStar.Rootless.r165ProjectorReflection p (LocalStar.Rootless.p3dProjector p k (i :: ρ) TreeN.one))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic a b c d))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic e f g h)) =
+    (a * g + -(b * h) + -(c * e) + d * f) * (a * g + -(b * h) + -(c * e) + d * f) +
+        (a * h + b * g + -(c * f) + -(d * e)) * (a * h + b * g + -(c * f) + -(d * e)) +
+      ((a * g + -(b * h) + -(c * e) + d * f) * (a * g + -(b * h) + -(c * e) + d * f) +
+        (a * h + b * g + -(c * f) + -(d * e)) * (a * h + b * g + -(c * f) + -(d * e)))
+'LocalStar.Rootless.ff_sky_polarization' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_sky_quarter_phase (a b c d : TreeR QStar) :
+  LocalStar.Rootless.ffSkyQuadratic b (-a) d (-c) = LocalStar.Rootless.ffSkyQuadratic a b c d
+'LocalStar.Rootless.ff_sky_quarter_phase' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_sky_scalar_calibration (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (i : Child (LocalStar.Rootless.r248Arity k)) (ρ : LocalStar.Rootless.R248Word k) (x : TreeR QStar) :
+  LocalStar.Rootless.r176TwistedPair p
+      (LocalStar.Rootless.r165ProjectorReflection p (LocalStar.Rootless.p3dProjector p k (i :: ρ) TreeN.one))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic 𝟙 𝟘 𝟘 𝟘))
+      (LocalStar.Rootless.r175Embed p (LocalStar.Rootless.p3fFrame4 p k i ρ)
+        (LocalStar.Rootless.ffSkyQuadratic 𝟙 𝟘 x 𝟘)) =
+    LocalStar.Rootless.ffSkyScalarDefect x + LocalStar.Rootless.ffSkyScalarDefect x
+'LocalStar.Rootless.ff_sky_scalar_calibration' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42Exhaustion (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.CL42Real
+'LocalStar.Rootless.cl42Exhaustion' depends on axioms: [Quot.sound]

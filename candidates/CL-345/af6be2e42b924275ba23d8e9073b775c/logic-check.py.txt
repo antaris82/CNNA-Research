@@ -1,0 +1,55 @@
+from fractions import Fraction as F
+from itertools import product
+from collections import Counter
+checks=Counter()
+ep=lambda n:F(1,2**n)
+for n in range(12):
+ late=n+1
+ # Markov stream: a supplied rational prefix matches silence, limit differs
+ assert all((ep(late) if i>=late else 0)==0 for i in range(n+1))
+ for gain in [F(1,4),F(2,3),F(1),F(2)]:
+  assert gain*ep(late)**2>0
+  checks['delayed prefix/positive record']+=1
+ for d in [F(1,2**k) for k in range(1,10)]:
+  if ep(late)<d:
+   assert not ep(late)>=d
+   checks['spectral separated gap']+=1
+for n in range(1,9):
+ for p in product([False,True],repeat=n):
+  hit=next((i for i,b in enumerate(p) if b),None)
+  x=F(0) if hit is None else ep(hit)
+  for g in [F(1,2),F(1),F(3,2)]:
+   assert (g*x*x==0)==(hit is None)
+   assert (g*x*x>0)==(hit is not None)
+   assert 1-(1-x)==x
+   checks['finite stream record/gap']+=1
+  for k in range(1,6):
+   d=ep(k)
+   if x>=d: assert hit is not None and hit<=k
+   checks['separated first-hit bound']+=1
+# Constructive finite-window bound: finite test of monotone sequences, not a proof of
+# the unbounded principle. Extension constant past sample sequence.
+for increments in product([F(0),F(1,4),F(1,2)],repeat=6):
+ f=[F(0)]
+ for v in increments:f.append(f[-1]+v)
+ for k in range(1,4):
+  b=3;J=2**(k+1)*(b+1)
+  for stride in [1,2,3]:
+   def val(i):return f[min(i,len(f)-1)]
+   for j in range(J):
+    a=j*stride;c=(j+1)*stride
+    if val(c)<val(a)+ep(k):
+     assert all(val(v)<val(u)+ep(k) for u in range(a,c+1) for v in range(a,c+1))
+     break
+   else:raise AssertionError
+   checks['finite integer-budget window']+=1
+# finite count balance and exclusive-product distinction
+for i in range(25):
+ x=F(i,8)
+ count=x.numerator//x.denominator;r=x-count
+ assert 0<=r<1 and count+r==x
+ checks['rational drain']+=1
+for l,r in product([F(0),F(1,4),F(1)],repeat=2):
+ assert (l*r==0)==(not(l>0 and r>0))
+ checks['finite positive product']+=1
+print(dict(checks));print('TOTAL',sum(checks.values()))
