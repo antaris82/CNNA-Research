@@ -1,0 +1,105 @@
+LocalStar.Rootless.omegaSuffix_termR {b : TreeN} (B : LocalStar.Ground.Terminals b) (p : Word (Child b))
+  (u v : LocalStar.FTree.TermPt B) :
+  LocalStar.FTree.termR (LocalStar.Rootless.omegaSuffixTerminals B p) (LocalStar.Rootless.omegaSuffixTermPoint B p u)
+      (LocalStar.Rootless.omegaSuffixTermPoint B p v) =
+    LocalStar.FTree.termR B u v
+'LocalStar.Rootless.omegaSuffix_termR' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSuffixFTree_edges_no_new {b : TreeN} (p : Word (Child b)) (T : LocalStar.FTree b)
+  (e : Word.Edge (Child b)) (he : ListOps.InL e (LocalStar.Rootless.omegaSuffixFTree p T).edges) :
+  ∃ e₀, ListOps.InL e₀ T.edges ∧ LocalStar.Rootless.omegaSuffixEdge p e₀ = e
+'LocalStar.Rootless.omegaSuffixFTree_edges_no_new' does not depend on any axioms
+LocalStar.Rootless.omegaSuffixFTree_lapT {b : TreeN} (p : Word (Child b)) (T : LocalStar.FTree b)
+  (x y : Word (Child b)) :
+  (LocalStar.Rootless.omegaSuffixFTree p T).lapT (LocalStar.Rootless.omegaSuffix p x)
+      (LocalStar.Rootless.omegaSuffix p y) =
+    T.lapT x y
+'LocalStar.Rootless.omegaSuffixFTree_lapT' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSuffixFTree_dtnMat {b : TreeN} (p : Word (Child b)) (T : LocalStar.FTree b)
+  (B : LocalStar.Ground.Terminals b) (hterm : ∀ (u : Word (Child b)), ListOps.InL u B.list → ListOps.InL u T.verts)
+  (x y : Word (Child b)) :
+  (LocalStar.Rootless.omegaSuffixFTree p T).dtnMat (LocalStar.Rootless.omegaSuffixTerminals B p).memB
+      (LocalStar.Rootless.omegaSuffix p x) (LocalStar.Rootless.omegaSuffix p y) =
+    T.dtnMat B.memB x y
+'LocalStar.Rootless.omegaSuffixFTree_dtnMat' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartResponse_rebase {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (n : TreeN) (hOrigin : C.origin + TreeZ.ofN n = D.origin)
+  (hSupport :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt C v ↔ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (x y : Word (Child b)) :
+  LocalStar.Rootless.omegaChartResponse C (x ++ Word.rep axis n) (y ++ Word.rep axis n) =
+    LocalStar.Rootless.omegaChartResponse D x y
+'LocalStar.Rootless.omegaChartResponse_rebase' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_outflux (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) :
+  ¬∀ (U : LocalStar.Rootless.OmegaNode axis → QStar), LocalStar.Rootless.omegaFiniteOutFlux axis v U
+'LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_outflux' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_gradient (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) :
+  ¬∀ (U : LocalStar.Rootless.OmegaNode axis → QStar), LocalStar.Rootless.omegaFiniteGradient axis U
+'LocalStar.Rootless.omegaInfiniteDegree_no_total_finite_gradient' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaAritySucc_commonSchur {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) :
+  ∃ E,
+    (∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+        LocalStar.Rootless.omegaChartTerminalAt E v ↔
+          LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v) ∧
+      LocalStar.Rootless.OmegaSchurRefines (LocalStar.Rootless.omegaChartSucc C) E ∧
+        LocalStar.Rootless.OmegaSchurRefines (LocalStar.Rootless.omegaChartSucc D) E
+'LocalStar.Rootless.omegaAritySucc_commonSchur' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteTerminals_chart_exists (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) :
+  ∃ b hb C,
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v
+'LocalStar.Rootless.omegaFiniteTerminals_chart_exists' depends on axioms: [propext]
+LocalStar.Rootless.omegaFiniteFreeOptimal_exists_unique (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  ∃ U,
+    LocalStar.Rootless.OmegaFiniteFreeOptimal vs g U ∧
+      ∀ (V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar), LocalStar.Rootless.OmegaFiniteFreeOptimal vs g V → V = U
+'LocalStar.Rootless.omegaFiniteFreeOptimal_exists_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (x y : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x vs) (hy : ListOps.InL y vs) (A : QStar)
+  (hA : LocalStar.Rootless.OmegaFiniteDtNEntry vs x y A) :
+  ∃ b hb C D u v l,
+    (∀ (z : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL z ws ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = z) ∧
+      (∀ (z : LocalStar.Rootless.OmegaNode TreeN.zero),
+          ListOps.InL z vs ↔ ∃ w, ListOps.InL w D.terminals.list ∧ LocalStar.Rootless.omegaChartVertex D w = z) ∧
+        LocalStar.FTree.TermIncl D.terminals C.terminals ∧
+          LocalStar.FTree.RefSchedule C.terminals D.terminals l ∧
+            LocalStar.Rootless.omegaChartVertex C u = x ∧
+              LocalStar.Rootless.omegaChartVertex C v = y ∧
+                A = LocalStar.FTree.schurSeq (LocalStar.Rootless.omegaChartResponse C) l u v
+'LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+  (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F) :
+  E = F ↔ ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v ws → h v = U v
+'LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x ws) (hdiff : h x ≠ U x) :
+  ¬ListOps.InL x vs ∧ E ≤ F ∧ E ≠ F
+'LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  {u v : LocalStar.Rootless.OmegaNode TreeN.zero} (p q : LocalStar.Rootless.OmegaDataWalk TreeN.zero u v) :
+  LocalStar.Rootless.omegaDataWalkGradientIntegral C μ hμ p = LocalStar.Rootless.omegaDataWalkGradientIntegral C μ hμ q
+'LocalStar.Rootless.omegaDataWalkGradientIntegral_path_independent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaLimitPotentialValue_exists_unique (C : LocalStar.Rootless.OmegaFreeTerminalChain)
+  (μ : TreeN → TreeN) (hμ : LocalStar.Rootless.OmegaChainPrimitiveTailMod C μ)
+  (anchor v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ x,
+    LocalStar.Rootless.OmegaLimitPotentialValue C μ hμ anchor v x ∧
+      ∀ (y : TreeR QStar), LocalStar.Rootless.OmegaLimitPotentialValue C μ hμ anchor v y → y = x
+'LocalStar.Rootless.omegaLimitPotentialValue_exists_unique' depends on axioms: [propext, Quot.sound]

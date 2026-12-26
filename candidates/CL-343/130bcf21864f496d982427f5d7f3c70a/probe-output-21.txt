@@ -1,0 +1,71 @@
+LocalStar.Rootless.r164PrefixKernel_closed (q n : TreeN) :
+  (TField.natCast q + 𝟙) * LocalStar.Rootless.r164PrefixKernelMagnitude q n =
+    (TField.natCast q + -𝟙) *
+      (TField.natCast q * (LocalStar.Rootless.omegaWordLevelCount q n * LocalStar.Rootless.omegaWordLevelCount q n) + 𝟙)
+'LocalStar.Rootless.r164PrefixKernel_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r165DensityMatrix_offDiagonal (q n : TreeN) (hq : 𝟘 < TField.natCast q) (a b : Word (Child q))
+  (ha : a.depth = n) (hb : b.depth = n) (hne : a ≠ b) :
+  LocalStar.Rootless.r165DensityMatrix q hq n a b =
+    -LocalStar.Rootless.r164PrefixKernelMagnitude q (LocalStar.Rootless.r165CommonPrefixDepth a b)
+'LocalStar.Rootless.r165DensityMatrix_offDiagonal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r186JumpKernel_actual (q n : TreeN) (hq : 𝟘 < TField.natCast q) (a b : Word (Child q))
+  (ha : a.depth = n) (hb : b.depth = n) (hne : a ≠ b) :
+  LocalStar.Rootless.r186JumpKernel a b = -LocalStar.Rootless.r165DensityMatrix q hq n a b
+'LocalStar.Rootless.r186JumpKernel_actual' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r186JumpKernel_scaled {q : TreeN} (a b : Word (Child q)) (hne : a ≠ b) :
+  (TField.natCast q + 𝟙) * LocalStar.Rootless.r186JumpKernel a b =
+    (TField.natCast q + -𝟙) *
+      (TField.natCast q *
+          (LocalStar.Rootless.omegaWordLevelCount q (LocalStar.Rootless.r165CommonPrefixDepth a b) *
+            LocalStar.Rootless.omegaWordLevelCount q (LocalStar.Rootless.r165CommonPrefixDepth a b)) +
+        𝟙)
+'LocalStar.Rootless.r186JumpKernel_scaled' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r186JumpGrad_commutator {α : Type} (f g : α → QStar) (x y : α) :
+  LocalStar.Rootless.r186JumpGrad (fun z => f z * g z) x y + -(f x * LocalStar.Rootless.r186JumpGrad g x y) =
+    LocalStar.Rootless.r186JumpGrad f x y * g y
+'LocalStar.Rootless.r186JumpGrad_commutator' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r186JumpDiv_grad {α : Type} (L : List α) (W : α → α → QStar) (f : α → QStar) (x : α) :
+  LocalStar.Rootless.r186JumpDiv L W (LocalStar.Rootless.r186JumpGrad f) x =
+    LocalStar.sumL L fun y => W x y * ((𝟙 + 𝟙) * LocalStar.Rootless.r186JumpGrad f x y)
+'LocalStar.Rootless.r186JumpDiv_grad' depends on axioms: [Quot.sound]
+LocalStar.Rootless.r186CylinderGamma_constant (q n : TreeN) (c : QStar) (y : Word (Child q)) :
+  LocalStar.Rootless.r186CylinderGamma q n (fun x => c) y = 𝟘
+'LocalStar.Rootless.r186CylinderGamma_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r187CriticalKernel_weight_square (q k : TreeN) (hq : 𝟘 < TField.natCast q) :
+  (TField.natCast q + 𝟙) * LocalStar.Rootless.r164PrefixKernelMagnitude q k *
+      (LocalStar.Rootless.omegaSectorCylinderWeight q k * LocalStar.Rootless.omegaSectorCylinderWeight q k) =
+    (TField.natCast q + -𝟙) *
+      (TField.natCast q +
+        LocalStar.Rootless.omegaSectorCylinderWeight q k * LocalStar.Rootless.omegaSectorCylinderWeight q k)
+'LocalStar.Rootless.r187CriticalKernel_weight_square' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r187CriticalShell_scaled (q k : TreeN) (hq : 𝟘 < TField.natCast q) :
+  (TField.natCast q + 𝟙) * (TField.natCast q * LocalStar.Rootless.r187CriticalShellMoment q k) =
+    (TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) *
+      (TField.natCast q +
+        LocalStar.Rootless.omegaSectorCylinderWeight q k * LocalStar.Rootless.omegaSectorCylinderWeight q k)
+'LocalStar.Rootless.r187CriticalShell_scaled' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r187CriticalShell_sum_lower (q n : TreeN) (hq : 𝟘 < TField.natCast q) :
+  TField.natCast n * ((TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) * TField.natCast q) ≤
+    LocalStar.Rootless.r187CriticalShellScaledSum q n
+'LocalStar.Rootless.r187CriticalShell_sum_lower' depends on axioms: [propext, Quot.sound]
+WordOmega : Type
+'WordOmega' does not depend on any axioms
+LocalStar.Rootless.omega_descend_comp (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (w t : Word TreeN) :
+  LocalStar.Rootless.omegaDescend axis (LocalStar.Rootless.omegaDescend axis v w) t =
+    LocalStar.Rootless.omegaDescend axis v (t ++ w)
+'LocalStar.Rootless.omega_descend_comp' does not depend on any axioms
+LocalStar.GlobalOp.word_action_faithful {b : TreeN} :
+  (LocalStar.GlobalOp.shiftWord []).Eqv LocalStar.GlobalOp.GEnd.id ∧
+    (∀ (u v : Word (Child b)),
+        (LocalStar.GlobalOp.shiftWord (ListOps.appL u v)).Eqv
+          ((LocalStar.GlobalOp.shiftWord u).comp (LocalStar.GlobalOp.shiftWord v))) ∧
+      ∀ (u v : Word (Child b)), (LocalStar.GlobalOp.shiftWord u).Eqv (LocalStar.GlobalOp.shiftWord v) → u = v
+'LocalStar.GlobalOp.word_action_faithful' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shiftWord_appL {b : TreeN} (u v : Word (Child b)) :
+  (LocalStar.GlobalOp.shiftWord (ListOps.appL u v)).Eqv
+    ((LocalStar.GlobalOp.shiftWord u).comp (LocalStar.GlobalOp.shiftWord v))
+'LocalStar.GlobalOp.shiftWord_appL' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.shiftComb_indep {b : TreeN} {l : List (Word (Child b))} (hl : ListOps.NodupL l)
+  {a : Word (Child b) → QStar} (h : (LocalStar.GlobalOp.shiftComb l a).Eqv LocalStar.GlobalOp.GEnd.zero)
+  (u : Word (Child b)) : ListOps.InL u l → a u = 𝟘
+'LocalStar.GlobalOp.shiftComb_indep' depends on axioms: [Quot.sound]
