@@ -1673,6 +1673,57 @@ import Phase3_0266.EnergyConsequences
 import Phase3_0266.ExteriorEnergy
 import Phase3_0266.StabilityUniform
 import Phase3_0266.FiniteMirrorExecution
+import Phase3_0267.BornBridge
+import Phase3_0267.CausalRead
+import Phase3_0267.ExistingComplex
+import Phase3_0267.ModeClock
+import Phase3_0267.PortBridge
+import Phase3_0267.SeedInvariant
+import Phase3_0267.Transfer
+import Phase3_0267.PacketClock
+import Phase3_0267.PhaseBalance
+import Phase3_0267.RegisterHistory
+import Phase3_0267.RelativeClock
+import Phase3_0267.SeedGap
+import Phase3_0267.Writer
+import Phase3_0267.CausalTrace
+import Phase3_0267.Elastic
+import Phase3_0267.Range
+import Phase3_0267.SeedLock
+import Phase3_0267.TimeCorrelation
+import Phase3_0267.TraceCriterion
+import Phase3_0267.NoComplex
+import Phase3_0267.NormalizedReadout
+import Phase3_0267.TransferIsometry
+import Phase3_0267.DetectorBoundary
+import Phase3_0267.IntensityHistory
+import Phase3_0267.PairReadout
+import Phase3_0267.FullLedger
+import Phase3_0267.ConcreteRun
+import Phase3_0267.RegisterDuration
+import Phase3_0267.HiddenFeed
+import Phase3_0267.PacketTime
+import Phase3_0267.RunStages
+import Phase3_0267.WriteWeights
+import Phase3_0267.WriteCounter
+import Phase3_0267.CausalSubstep
+import Phase3_0267.Realization
+import Phase3_0267.ContactMargin
+import Phase3_0267.GateLedger
+import Phase3_0267.MiddleRead
+import Phase3_0267.PhaseRead
+import Phase3_0267.BlankLogic
+import Phase3_0267.FiniteLimit
+import Phase3_0267.LossRatio
+import Phase3_0267.TwoScales
+import Phase3_0267.ClockDrift
+import Phase3_0267.ElasticPort
+import Phase3_0267.RealMargin
+import Phase3_0267.WindowLossBridge
+import Phase3_0267.ClockRatio
+import Phase3_0267.OrbitReadRobust
+import Phase3_0267.WindowRiskBound
+import Phase3_0267.ClockRatioBias
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4754,7 +4805,58 @@ def exportProjectModules : Array Name := #[
   `Phase3_0266.EnergyConsequences,
   `Phase3_0266.ExteriorEnergy,
   `Phase3_0266.StabilityUniform,
-  `Phase3_0266.FiniteMirrorExecution
+  `Phase3_0266.FiniteMirrorExecution,
+  `Phase3_0267.BornBridge,
+  `Phase3_0267.CausalRead,
+  `Phase3_0267.ExistingComplex,
+  `Phase3_0267.ModeClock,
+  `Phase3_0267.PortBridge,
+  `Phase3_0267.SeedInvariant,
+  `Phase3_0267.Transfer,
+  `Phase3_0267.PacketClock,
+  `Phase3_0267.PhaseBalance,
+  `Phase3_0267.RegisterHistory,
+  `Phase3_0267.RelativeClock,
+  `Phase3_0267.SeedGap,
+  `Phase3_0267.Writer,
+  `Phase3_0267.CausalTrace,
+  `Phase3_0267.Elastic,
+  `Phase3_0267.Range,
+  `Phase3_0267.SeedLock,
+  `Phase3_0267.TimeCorrelation,
+  `Phase3_0267.TraceCriterion,
+  `Phase3_0267.NoComplex,
+  `Phase3_0267.NormalizedReadout,
+  `Phase3_0267.TransferIsometry,
+  `Phase3_0267.DetectorBoundary,
+  `Phase3_0267.IntensityHistory,
+  `Phase3_0267.PairReadout,
+  `Phase3_0267.FullLedger,
+  `Phase3_0267.ConcreteRun,
+  `Phase3_0267.RegisterDuration,
+  `Phase3_0267.HiddenFeed,
+  `Phase3_0267.PacketTime,
+  `Phase3_0267.RunStages,
+  `Phase3_0267.WriteWeights,
+  `Phase3_0267.WriteCounter,
+  `Phase3_0267.CausalSubstep,
+  `Phase3_0267.Realization,
+  `Phase3_0267.ContactMargin,
+  `Phase3_0267.GateLedger,
+  `Phase3_0267.MiddleRead,
+  `Phase3_0267.PhaseRead,
+  `Phase3_0267.BlankLogic,
+  `Phase3_0267.FiniteLimit,
+  `Phase3_0267.LossRatio,
+  `Phase3_0267.TwoScales,
+  `Phase3_0267.ClockDrift,
+  `Phase3_0267.ElasticPort,
+  `Phase3_0267.RealMargin,
+  `Phase3_0267.WindowLossBridge,
+  `Phase3_0267.ClockRatio,
+  `Phase3_0267.OrbitReadRobust,
+  `Phase3_0267.WindowRiskBound,
+  `Phase3_0267.ClockRatioBias
 ]
 
 def exportKindOf : ConstantInfo → String
