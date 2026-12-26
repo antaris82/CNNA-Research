@@ -1,0 +1,55 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl349-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+pairs=[
+('omegaHaarBlockEmbedded_orthogonal','omegaHaarBlockCode_pair_distinct'),
+('omegaHaarBlock_energy_rate','omegaHaarEnergyRate_weight'),
+('omegaHaarTrackedGraph_domain_iff_range','omegaHaarTrackedGraph_resolvent_eq'),
+('omegaBinaryHaarFormDomain_strict','omegaBinarySlowBoundaryWitness_not_form'),
+('omegaHaarUnion_not_dense','omegaHaarIncomingWitness_not_approx'),
+('r182Counting_interval','r182CountingTotal_rate'),
+('g_word_normalized_iff','g_word_normalized_remainder'),
+('g_word_two_step','g_word_normalized_remainder'),
+('c114_unit_tangent_norm','c114_ritz_unit'),
+('ff_o6_vac_fixed_mode_limit','ff_o6_vac_fixed_mode_error'),
+('ff_o6_vac_actual_mode_read_limit','ff_o6_vac_fixed_mode_limit'),
+('ff_o6_taper_two_edges_opposite_gaps','ff_o6_taper_gap_formula'),
+
+('r181ZetaTwoPartial_closed','r181ZetaTwoPartial_scaled'),
+('r181HaarCumulativeCount_closed','r181HaarMultiplicity_rate'),
+('r181ZetaOnePartial_count','r181HaarMultiplicity_rate'),
+('omegaBinaryHaarOperatorDomain_strict','omegaBinaryHaarFormWitness_not_operator'),
+('p3cv_core_depth_share_invariant','p3cv_core_depth_energy_invariant'),
+('p3ei_diagonal_energy_exhaustion','p3ehHost_diagonal_energy_split'),
+('p3cs_haar_inverse_actual_action','p3cr_haar_block_inverse_entry'),
+]
+# Include only endpoints in selected list.
+pairs=[(a,b) for a,b in pairs if any(n.endswith('.'+a) for n in names) and any(n.endswith('.'+b) for n in names)]
+
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  a,b=fqn(a),fqn(b);p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])

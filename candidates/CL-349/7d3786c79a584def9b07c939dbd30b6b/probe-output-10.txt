@@ -1,0 +1,93 @@
+LocalStar.Rootless.omegaHaarBlockPair_exact {q : TreeN} (u : Word (Child q)) (A B : TreeN → QStar) :
+  LocalStar.Rootless.omegaCylinderPair q u.depth.succ (LocalStar.Rootless.omegaHaarBlockValue u A)
+      (LocalStar.Rootless.omegaHaarBlockValue u B) =
+    LocalStar.Rootless.omegaSectorCylinderWeight q u.depth.succ * FinSum.sumC q fun c => A c.idx * B c.idx
+'LocalStar.Rootless.omegaHaarBlockPair_exact' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockValue {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar) : Word (Child q) → QStar
+'LocalStar.Rootless.omegaHaarBlockValue' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockValue_child {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar) (c : Child q) :
+  LocalStar.Rootless.omegaHaarBlockValue u A (c :: u) = A c.idx
+'LocalStar.Rootless.omegaHaarBlockValue_child' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockValue_mean_zero {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar)
+  (h : (FinSum.sumC q fun c => A c.idx) = 𝟘) :
+  LocalStar.Rootless.OmegaCylinderBalanced q (LocalStar.Rootless.omegaHaarBlockValue u A)
+'LocalStar.Rootless.omegaHaarBlockValue_mean_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarBlockValue_outside {q : TreeN} (u : Word (Child q)) (A : TreeN → QStar) (w : Word (Child q))
+  (h : ¬ListOps.InL w (ListOps.mapL (fun c => c :: u) (Child.enum q))) :
+  LocalStar.Rootless.omegaHaarBlockValue u A w = 𝟘
+'LocalStar.Rootless.omegaHaarBlockValue_outside' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarCylinder_split {α : Type} (k n : TreeN) (w : Word α) (h : w.depth = k + n) :
+  ∃ s t, s.depth = k ∧ t.depth = n ∧ w = ListOps.appL s t ∧ LocalStar.Rootless.omegaCylinderOldWord k w = t
+'LocalStar.Rootless.omegaHaarCylinder_split' does not depend on any axioms
+LocalStar.Rootless.omegaHaarSameDepth_overlap {q : TreeN} (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u v : Word (Child q)) (hdepth : u.depth = v.depth) (x : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hu : LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) x)
+  (hv : LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root v) x) :
+  u = v
+'LocalStar.Rootless.omegaHaarSameDepth_overlap' depends on axioms: [propext]
+LocalStar.Rootless.omegaHaarSuffix_same_depth {q : TreeN} (u v : Word (Child q)) (hdepth : u.depth = v.depth)
+  (h : ∃ t, u = ListOps.appL t v) : u = v
+'LocalStar.Rootless.omegaHaarSuffix_same_depth' does not depend on any axioms
+LocalStar.Rootless.omegaShiftedHaarMode_boundary_level (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u : Word (Child b.succ)) (A : TreeN → QStar) (k : TreeN) (w : Word (Child b.succ))
+  (hw : w.depth = k + u.depth.succ) :
+  LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A
+      (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root w) =
+    LocalStar.Rootless.omegaFiniteCylinderAt (LocalStar.Rootless.omegaHaarBlockCode u A) k w *
+      (𝟙 + -LocalStar.Rootless.omegaNoteDecay b k.succ)
+'LocalStar.Rootless.omegaShiftedHaarMode_boundary_level' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaCylinderCodePot_sq_difference_at {q : TreeN} (hq : 𝟘 < TField.natCast q)
+  (C D : LocalStar.Rootless.OmegaFiniteCylinderCode q) (k l : TreeN) (h : k + C.depth = l + D.depth) :
+  (LocalStar.Rootless.omegaHaarWeightedForm q hq).sq
+      ((LocalStar.Rootless.omegaCylinderCodePot hq C).sub (LocalStar.Rootless.omegaCylinderCodePot hq D)) =
+    LocalStar.Rootless.omegaCylinderPair q (k + C.depth)
+      (fun w => LocalStar.Rootless.omegaFiniteCylinderAt C k w + -LocalStar.Rootless.omegaFiniteCylinderAt D l w)
+      fun w => LocalStar.Rootless.omegaFiniteCylinderAt C k w + -LocalStar.Rootless.omegaFiniteCylinderAt D l w
+'LocalStar.Rootless.omegaCylinderCodePot_sq_difference_at' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaCylinderPair_scale (q n : TreeN) (a b : QStar) (f g : Word (Child q) → QStar) :
+  (LocalStar.Rootless.omegaCylinderPair q n (fun w => a * f w) fun w => b * g w) =
+    a * b * LocalStar.Rootless.omegaCylinderPair q n f g
+'LocalStar.Rootless.omegaCylinderPair_scale' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaShiftedHaarMode_boundary_error_sq (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u : Word (Child b.succ)) (A : TreeN → QStar) (k : TreeN) (hq : 𝟘 < TField.natCast b.succ) :
+  (LocalStar.Rootless.omegaHaarWeightedForm b.succ hq).sq
+      ((LocalStar.Rootless.omegaCylinderCodePot hq
+            (LocalStar.Rootless.omegaPotentialCylinderCode b.succ (k + u.depth.succ) TreeN.zero root
+              (LocalStar.Rootless.omegaShiftedHaarMode b (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u)
+                A))).sub
+        (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A))) =
+    LocalStar.Rootless.omegaNoteDecay b k.succ * LocalStar.Rootless.omegaNoteDecay b k.succ *
+      LocalStar.Rootless.omegaFiniteCylinderPair (LocalStar.Rootless.omegaHaarBlockCode u A)
+        (LocalStar.Rootless.omegaHaarBlockCode u A)
+'LocalStar.Rootless.omegaShiftedHaarMode_boundary_error_sq' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaShiftedHaarMode_trace_block (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u : Word (Child b.succ.succ)) (A : TreeN → QStar) (M : QStar)
+  (hM :
+    LocalStar.Rootless.omegaEnergyBound TreeN.zero
+      (LocalStar.Rootless.omegaShiftedHaarMode b.succ (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A) M)
+  (h0 : 𝟘 ≤ M) (hp : 𝟘 < TField.natCast b.succ.succ + -𝟙) :
+  LocalStar.Rootless.omegaPotentialCylinderTrace b TreeN.zero root
+      (LocalStar.Rootless.omegaShiftedHaarMode b.succ (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A) M
+      hM h0 hp =
+    LocalStar.Rootless.omegaFiniteCylinderEmbed b.succ.succ ⋯
+      (Quot.mk LocalStar.Rootless.OmegaFiniteCylinderEquiv (LocalStar.Rootless.omegaHaarBlockCode u A))
+'LocalStar.Rootless.omegaShiftedHaarMode_trace_block' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaShiftedHaarMode_trace_norm (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (u : Word (Child b.succ.succ)) (A : TreeN → QStar) (M : QStar)
+  (hM :
+    LocalStar.Rootless.omegaEnergyBound TreeN.zero
+      (LocalStar.Rootless.omegaShiftedHaarMode b.succ (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A) M)
+  (h0 : 𝟘 ≤ M) (hp : 𝟘 < TField.natCast b.succ.succ + -𝟙) :
+  LocalStar.Energy.cnorm2
+      (LocalStar.Rootless.omegaPotentialCylinderTrace b TreeN.zero root
+        (LocalStar.Rootless.omegaShiftedHaarMode b.succ (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root u) A)
+        M hM h0 hp) =
+    TreeR.ofQ
+      (LocalStar.Rootless.omegaSectorCylinderWeight b.succ.succ u.depth.succ *
+        LocalStar.Rootless.omegaBalancedAmplitudeNorm b.succ A)
+'LocalStar.Rootless.omegaShiftedHaarMode_trace_norm' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaCylinderLevelDetail_add (q n : TreeN)
+  (f g : LocalStar.Rootless.OmegaCylinderLevelData q n.succ) :
+  (LocalStar.Rootless.omegaCylinderLevelDetail q n fun w => f w + g w) = fun w =>
+    LocalStar.Rootless.omegaCylinderLevelDetail q n f w + LocalStar.Rootless.omegaCylinderLevelDetail q n g w
+'LocalStar.Rootless.omegaCylinderLevelDetail_add' depends on axioms: [Quot.sound]

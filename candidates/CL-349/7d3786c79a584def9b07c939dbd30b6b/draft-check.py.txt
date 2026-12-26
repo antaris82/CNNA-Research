@@ -1,0 +1,16 @@
+import re,csv,hashlib,sqlite3
+from pathlib import Path
+d=Path('/tmp/dot-cl349-work/candidate')
+p=Path('knowledge/reports/PAPER_G/thermal');log=p/'LEAN.log';src=p/'GWordTraceDraft.lean';s=src.read_text();raw=log.read_text();sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert re.search(r'(?m)^'+sha(src)+r'  GWordTraceDraft.lean$',raw)
+assert 'lean -j1 -o GWordTraceDraft.olean GWordTraceDraft.lean\nexit 0' in raw
+c=sqlite3.connect('knowledge/RESEARCH.sqlite');r=c.execute("select status,candidate_dir,integration_receipt from _review_changes where id='CL-189'").fetchone();assert r==('open',None,None),r
+rows=[]
+for m in re.finditer(r'(?m)^(theorem|def) ([\w.\']+)',s):
+ name='LocalStar.Rootless.'+m[2];a=re.search(r"(?m)^'"+re.escape(name)+r"' depends on axioms: (\[[^\]]*\])$",raw);assert a and a[1]=='[Quot.sound]'
+ end=s.find('\n\n',m.start());end=len(s) if end<0 else end
+ rows.append([name,m[1],str(src),sha(src),s[:m.start()].count('\n')+1,' '.join(s[m.start():end].split())[:500],str(log),sha(log),a[1],'UNSEALED_DRAFT; CL-189 open; archived isolated probe only'])
+assert len(rows)==13,len(rows)
+with (d/'draft-cl189-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['FQN','kind','source','sha256','line','source_excerpt_not_elaborated','archived_log','log_sha256','archived_axioms','layer']);wr.writerows(rows)
+print('13 exact trace draft endpoint rows; archived source hash/axioms verified; CL-189 open, no fresh replay.')

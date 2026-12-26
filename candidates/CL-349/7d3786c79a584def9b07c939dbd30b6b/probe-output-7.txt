@@ -1,0 +1,108 @@
+LocalStar.Rootless.CNNAWaveTransportContext.transport_intertwines_step (o : LocalStar.Rootless.CNNAWaveTransportContext)
+  (a b x y : LocalStar.Rootless.CNNAWaveTransportContext.R) :
+  have U := o.transport (o.source x y);
+  o.transport (o.sourceStep a b x y) =
+    LocalStar.Rootless.omegaHaarCompletion_add o.p (LocalStar.Rootless.omegaHaarCompletion_scale o.p a U)
+      (LocalStar.Rootless.omegaHaarCompletion_scale o.p b
+        (LocalStar.Rootless.r165ShellComplex o.p (LocalStar.Rootless.omegaStep TreeN.zero o.v o.c) o.d o.ds o.es U))
+'LocalStar.Rootless.CNNAWaveTransportContext.transport_intertwines_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.transport_pair (o : LocalStar.Rootless.CNNAWaveTransportContext)
+  (x y u v : LocalStar.Rootless.CNNAWaveTransportContext.R) :
+  LocalStar.Rootless.omegaHaarCompletion_pair o.p (o.transport (o.source x y)) (o.transport (o.source u v)) =
+    LocalStar.Rootless.omegaHaarCompletion_pair o.p (o.source x y) (o.source u v)
+'LocalStar.Rootless.CNNAWaveTransportContext.transport_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.transport_step_eq_iff (o : LocalStar.Rootless.CNNAWaveTransportContext)
+  (a b c d x y : LocalStar.Rootless.CNNAWaveTransportContext.R)
+  (hne : LocalStar.Rootless.omegaHaarCompletion_pair o.p (o.source x y) (o.source x y) ≠ 𝟘) :
+  o.transport (o.sourceStep a b x y) =
+      o.targetStep c d (LocalStar.Rootless.CNNAWaveTransportContext.tx x y)
+        (LocalStar.Rootless.CNNAWaveTransportContext.ty x y) ↔
+    a = c ∧ b = d
+'LocalStar.Rootless.CNNAWaveTransportContext.transport_step_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaWaveMode_in_chart (k r x p : QStar) :
+  have a := LocalStar.Rootless.cnnaCayleyCos (k * r * (k * r));
+  have b := LocalStar.Rootless.cnnaCayleySin (k * r);
+  have z := LocalStar.Rootless.cnnaWaveMode k (r * r) x p;
+  z.snd = a * p + -(b * (r * x)) ∧ r * z.fst = b * p + a * (r * x)
+'LocalStar.Rootless.cnnaWaveMode_in_chart' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_cayley_gap_closed (u v : QStar) :
+  have x := LocalStar.Rootless.cnnaCayleyCos (u * u) + -LocalStar.Rootless.cnnaCayleyCos (v * v);
+  have y := LocalStar.Rootless.cnnaCayleySin u + -LocalStar.Rootless.cnnaCayleySin v;
+  (𝟙 + u * u) * (𝟙 + v * v) * (x * x + y * y) = (𝟙 + 𝟙) * (𝟙 + 𝟙) * ((u + -v) * (u + -v))
+'LocalStar.Rootless.p3cs_cayley_gap_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarBlock_energyPair_sectorCurrent (b : TreeN) (hq : 𝟘 < TField.natCast b.succ.succ)
+  (u : Word (Child b.succ.succ)) (A : LocalStar.Rootless.OmegaFiniteSectorAmplitude b)
+  (p : LocalStar.Energy.FinPot b.succ.succ) (hA : (FinSum.sumC b.succ.succ fun c => A c) = 𝟘) :
+  LocalStar.Rootless.omegaHaarFiniteEnergyPair
+      (LocalStar.Rootless.omegaCylinderCodePot hq
+        (LocalStar.Rootless.omegaHaarBlockCode u (LocalStar.Rootless.omegaFiniteSectorAmplitudeExtend b A)))
+      p =
+    FinSum.sumC b.succ.succ fun c => A c * LocalStar.Rootless.omegaSectorDtNLimitOperator b (fun d => p.fn (d :: u)) c
+'LocalStar.Rootless.omegaHaarBlock_energyPair_sectorCurrent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarBlock_energyPair_sectorDtN_converges (b : TreeN) (hq : 𝟘 < TField.natCast b.succ.succ)
+  (u : Word (Child b.succ.succ)) (z : TreeZ) (label : TreeN) (hl : label ≠ TreeN.zero)
+  (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) (A : LocalStar.Rootless.OmegaFiniteSectorAmplitude b)
+  (p : LocalStar.Energy.FinPot b.succ.succ) (hA : (FinSum.sumC b.succ.succ fun c => A c) = 𝟘) :
+  TreeR.ConvergesTo
+    (fun n => LocalStar.Rootless.omegaFiniteSectorDtNForm b z label hl anchor n A fun c => p.fn (c :: u))
+    (TreeR.ofQ
+      (LocalStar.Rootless.omegaHaarFiniteEnergyPair
+        (LocalStar.Rootless.omegaCylinderCodePot hq
+          (LocalStar.Rootless.omegaHaarBlockCode u (LocalStar.Rootless.omegaFiniteSectorAmplitudeExtend b A)))
+        p))
+'LocalStar.Rootless.omegaHaarBlock_energyPair_sectorDtN_converges' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteEnergyPair_amplitude_test (b : TreeN) (p : LocalStar.Energy.FinPot b.succ.succ)
+  (hp : LocalStar.Rootless.OmegaHaarFiniteBalanced p) (hq : 𝟘 < TField.natCast b.succ.succ)
+  (u : Word (Child b.succ.succ)) :
+  LocalStar.Rootless.omegaHaarFiniteEnergyPair
+      (LocalStar.Rootless.omegaCylinderCodePot hq
+        (LocalStar.Rootless.omegaHaarBlockCode u (LocalStar.Rootless.omegaHaarCodeAmplitude b p u)))
+      p =
+    LocalStar.Rootless.omegaBalancedAmplitudeNorm b.succ (LocalStar.Rootless.omegaHaarCodeAmplitude b p u) *
+      (𝟙 + -TField.inv (LocalStar.Rootless.omegaNoteArity b.succ))
+'LocalStar.Rootless.omegaHaarFiniteEnergyPair_amplitude_test' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteEnergyPair_block_test {q : TreeN} (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (A : TreeN → QStar) (hA : (FinSum.sumC q fun c => A c.idx) = 𝟘) (p : LocalStar.Energy.FinPot q) :
+  LocalStar.Rootless.omegaHaarFiniteEnergyPair
+      (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A)) p =
+    LocalStar.Rootless.omegaHaarEnergyRate q u.depth *
+      LocalStar.Rootless.omegaHaarWeightedPair
+        (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A)) p
+'LocalStar.Rootless.omegaHaarFiniteEnergyPair_block_test' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteLift_add (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (p r : LocalStar.Energy.FinPot b.succ.succ) :
+  LocalStar.Rootless.omegaHaarFiniteLift b root (p.add r) = fun v =>
+    LocalStar.Rootless.omegaHaarFiniteLift b root p v + LocalStar.Rootless.omegaHaarFiniteLift b root r v
+'LocalStar.Rootless.omegaHaarFiniteLift_add' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteLift_congr (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  {p r : LocalStar.Energy.FinPot b.succ.succ} (h : p.Eqv r) :
+  LocalStar.Rootless.omegaHaarFiniteLift b root p = LocalStar.Rootless.omegaHaarFiniteLift b root r
+'LocalStar.Rootless.omegaHaarFiniteLift_congr' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteLift_energy_pair (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (p : LocalStar.Energy.FinPot b.succ.succ) (hp : LocalStar.Rootless.OmegaHaarFiniteBalanced p)
+  (hq : 𝟘 < TField.natCast b.succ.succ) (z : TreeZ) (label : TreeN) (hl : label ≠ TreeN.zero) :
+  LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (LocalStar.Rootless.omegaHaarFiniteLift b root p)
+    (LocalStar.Rootless.omegaHaarFiniteEnergyPair p p)
+'LocalStar.Rootless.omegaHaarFiniteLift_energy_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarFiniteLift_polarized_energy (b : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (p r : LocalStar.Energy.FinPot b.succ.succ) (hp : LocalStar.Rootless.OmegaHaarFiniteBalanced p)
+  (hr : LocalStar.Rootless.OmegaHaarFiniteBalanced r) (hq : 𝟘 < TField.natCast b.succ.succ) (z : TreeZ) (label : TreeN)
+  (hl : label ≠ TreeN.zero) :
+  LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero
+    (fun v => LocalStar.Rootless.omegaHaarFiniteLift b root p v + LocalStar.Rootless.omegaHaarFiniteLift b root r v)
+    (LocalStar.Rootless.omegaHaarFiniteEnergyPair p p + LocalStar.Rootless.omegaHaarFiniteEnergyPair p r +
+      (LocalStar.Rootless.omegaHaarFiniteEnergyPair p r + LocalStar.Rootless.omegaHaarFiniteEnergyPair r r))
+'LocalStar.Rootless.omegaHaarFiniteLift_polarized_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarSpectralPot_block {q : TreeN} (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (A : TreeN → QStar) (hA : (FinSum.sumC q fun c => A c.idx) = 𝟘) :
+  (LocalStar.Rootless.omegaHaarSpectralPot
+        (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A))).Eqv
+    (LocalStar.Energy.FinPot.smul (LocalStar.Rootless.omegaHaarEnergyRate q u.depth)
+      (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A)))
+'LocalStar.Rootless.omegaHaarSpectralPot_block' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarWeightedPair_block_test {q : TreeN} (hq : 𝟘 < TField.natCast q) (u : Word (Child q))
+  (A : TreeN → QStar) (hA : (FinSum.sumC q fun c => A c.idx) = 𝟘) (p : LocalStar.Energy.FinPot q) :
+  LocalStar.Rootless.omegaHaarWeightedPair
+      (LocalStar.Rootless.omegaCylinderCodePot hq (LocalStar.Rootless.omegaHaarBlockCode u A)) p =
+    LocalStar.Rootless.omegaSectorCylinderWeight q u.depth.succ * FinSum.sumC q fun c => A c.idx * p.fn (c :: u)
+'LocalStar.Rootless.omegaHaarWeightedPair_block_test' depends on axioms: [propext, Quot.sound]
