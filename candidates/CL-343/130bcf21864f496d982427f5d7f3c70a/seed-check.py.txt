@@ -1,0 +1,43 @@
+from fractions import Fraction as F
+from itertools import product,combinations
+from collections import Counter
+c=Counter()
+# A01 exact table, native freely chosen word comparator, common scale.
+words=[(0,)*38,(1,)*8,(1,1,0)+(1,)*56,(0,0,1)+(0,)*56]
+def edges(w):return {w[:i] for i in range(1,len(w)+1)}
+def d(a,b):return len(edges(a)^edges(b))
+actual=[50,93,93,63,63,122]; comparator=[d(a,b) for a,b in combinations(words,2)]
+assert comparator==[46,97,93,63,67,118]
+scale=F(512,305); errs=[abs(a-b)*scale for a,b in zip(actual,comparator)]
+assert errs==[4*scale,4*scale,0,0,4*scale,4*scale]
+S=[(actual[0]+actual[5])*scale,(actual[1]+actual[4])*scale,(actual[2]+actual[3])*scale]
+assert S==[F(88064,305),F(79872,305),F(79872,305)]
+assert (S[0]-max(S[1:]))/4==max(errs)==F(2048,305)
+assert comparator[0]+comparator[5]==164 and comparator[1]+comparator[4]==164
+c['A01 attained radius']=4
+# Four-point on finite primitive paths and weighted single-edge path.
+small=[w for n in range(3) for w in product(range(2),repeat=n)]
+for x,y,z,t in product(small,repeat=4):
+ sums=[d(x,y)+d(z,t),d(x,z)+d(y,t),d(x,t)+d(y,z)]
+ assert sorted(sums)[-2]==max(sums)
+ for r in (F(1,2),F(3)):
+  def wd(a,b):return F(d(a,b))+(r-1)*int(((0,) in edges(a))!=((0,) in edges(b)))
+  vals=[wd(x,y)+wd(z,t),wd(x,z)+wd(y,t),wd(x,t)+wd(y,z)]
+  assert sorted(vals)[-2]==max(vals)
+ c['unit + weighted four-point fixtures']+=3
+# cut product over terminal hull, arbitrary rational signed c and zero
+for a,b in product(small,repeat=2):
+ hull=edges(a)|edges(b)
+ for r in (F(0),F(1,3),F(-2),F(2)):
+  prod=F(1)
+  for e in hull:prod*=r if (e in edges(a))!=(e in edges(b)) else 1
+  assert prod==r**d(a,b)
+  c['cut product']+=1
+# Critical shell M_k from G727; sum formula CL34 and exact lower bound.
+for q,N in product(range(2,9),range(30)):
+ Ms=[F((q-1)**2,q*(q+1))*(q+F(1,q**(2*k))) for k in range(N)]
+ S=sum(Ms)
+ assert S==N*F((q-1)**2,q+1)+F(q*(q-1),(q+1)**2)*(1-F(1,q**(2*N)))
+ assert all((q+1)*m>=(q-1)**2 for m in Ms)
+ c['critical shell finite sum']+=1
+print(dict(c));print('TOTAL',sum(c.values()))

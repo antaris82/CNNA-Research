@@ -1,0 +1,106 @@
+LocalStar.Rootless.c31_inverse_difference {ι : Type} [DecidableEq ι] (R : List ι) (hR : ListOps.NodupL R)
+  (G D M Gh : ι → ι → QStar)
+  (hDG : ∀ (v t : ι), ListOps.InL v R → ListOps.InL t R → (LocalStar.sumL R fun w => D v w * G w t) = LocalStar.pt t v)
+  (hGM : ∀ (s w : ι), ListOps.InL s R → ListOps.InL w R → (LocalStar.sumL R fun v => Gh s v * M v w) = LocalStar.pt w s)
+  (s t : ι) (hs : ListOps.InL s R) (ht : ListOps.InL t R) :
+  Gh s t + -G s t = LocalStar.sumL R fun v => Gh s v * LocalStar.sumL R fun w => (D v w + -M v w) * G w t
+'LocalStar.Rootless.c31_inverse_difference' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c31_perturbation_half {ι : Type} [DecidableEq ι] (R : List ι) (hR : ListOps.NodupL R)
+  (G D M Gh : ι → ι → QStar) (Dd eps : QStar)
+  (hDG : ∀ (v t : ι), ListOps.InL v R → ListOps.InL t R → (LocalStar.sumL R fun w => D v w * G w t) = LocalStar.pt t v)
+  (hGM : ∀ (s w : ι), ListOps.InL s R → ListOps.InL w R → (LocalStar.sumL R fun v => Gh s v * M v w) = LocalStar.pt w s)
+  (hG0 : ∀ (w t : ι), ListOps.InL w R → ListOps.InL t R → 𝟘 ≤ G w t)
+  (hGD : ∀ (w t : ι), ListOps.InL w R → ListOps.InL t R → G w t ≤ Dd) (hD0 : 𝟘 ≤ Dd) (heps : 𝟘 ≤ eps)
+  (hE : ∀ (v w : ι), ListOps.InL v R → ListOps.InL w R → TOField.abs (D v w + -M v w) ≤ eps)
+  (hsmall : TField.natCast (LocalStar.countL R) * TField.natCast (LocalStar.countL R) * Dd * eps * (Dd + Dd + 𝟙) < 𝟙)
+  (s t : ι) : ListOps.InL s R → ListOps.InL t R → (𝟙 + 𝟙) * TOField.abs (Gh s t + -G s t) < 𝟙
+'LocalStar.Rootless.c31_perturbation_half' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c31_round_unique (x : QStar) (m n : TreeN) (hm : (𝟙 + 𝟙) * TOField.abs (x + -TField.natCast m) < 𝟙)
+  (hn : (𝟙 + 𝟙) * TOField.abs (x + -TField.natCast n) < 𝟙) : m = n
+'LocalStar.Rootless.c31_round_unique' depends on axioms: [Quot.sound]
+LocalStar.Rootless.c31_actual_noisy_recovery {ι : Type} [DecidableEq ι] (a : ι) (R : List ι) (haR : ¬ListOps.InL a R)
+  (hR : ListOps.NodupL R) (f : ι → LocalStar.Rootless.OmegaNode TreeN.zero) (hf : Function.Injective f) (Dd : TreeN)
+  (hd : ∀ (t : ι), ListOps.InL t R → (LocalStar.Rootless.omegaComputedDistance (f a) (f t)).PathLE Dd)
+  (M Gh : ι → ι → QStar) (eps : QStar) (heps : 𝟘 ≤ eps)
+  (hGM : ∀ (s w : ι), ListOps.InL s R → ListOps.InL w R → (LocalStar.sumL R fun v => Gh s v * M v w) = LocalStar.pt w s)
+  (hE :
+    ∀ (v w : ι),
+      ListOps.InL v R →
+        ListOps.InL w R → TOField.abs (LocalStar.Rootless.r197LabelDtN a (a :: R) ⋯ f v w + -M v w) ≤ eps)
+  (hsmall :
+    TField.natCast (LocalStar.countL R) * TField.natCast (LocalStar.countL R) * TField.natCast Dd * eps *
+        (TField.natCast Dd + TField.natCast Dd + 𝟙) <
+      𝟙)
+  (s t : ι) (hs : ListOps.InL s R) (ht : ListOps.InL t R) :
+  (𝟙 + 𝟙) * TOField.abs (Gh s t + -TField.natCast (LocalStar.Rootless.r190CommonAnchorEdges (f a) (f s) (f t))) < 𝟙 ∧
+    ∀ (m : TreeN),
+      (𝟙 + 𝟙) * TOField.abs (Gh s t + -TField.natCast m) < 𝟙 →
+        m = LocalStar.Rootless.r190CommonAnchorEdges (f a) (f s) (f t)
+'LocalStar.Rootless.c31_actual_noisy_recovery' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c31_actual_models_coincide {ι : Type} [DecidableEq ι] (a : ι) (R : List ι) (haR : ¬ListOps.InL a R)
+  (hR : ListOps.NodupL R) (f g : ι → LocalStar.Rootless.OmegaNode TreeN.zero) (hf : Function.Injective f)
+  (hg : Function.Injective g) (Dd : TreeN)
+  (hdf : ∀ (t : ι), ListOps.InL t R → (LocalStar.Rootless.omegaComputedDistance (f a) (f t)).PathLE Dd)
+  (hdg : ∀ (t : ι), ListOps.InL t R → (LocalStar.Rootless.omegaComputedDistance (g a) (g t)).PathLE Dd) (eta : QStar)
+  (hE :
+    ∀ (v w : ι),
+      ListOps.InL v R →
+        ListOps.InL w R →
+          TOField.abs
+              (LocalStar.Rootless.r197LabelDtN a (a :: R) ⋯ g v w +
+                -LocalStar.Rootless.r197LabelDtN a (a :: R) ⋯ f v w) ≤
+            eta)
+  (hsmall :
+    TField.natCast (LocalStar.countL R) * TField.natCast (LocalStar.countL R) *
+          (TField.natCast Dd * TField.natCast Dd) *
+        eta <
+      𝟙) :
+  (∀ (s t : ι),
+      ListOps.InL s R →
+        ListOps.InL t R →
+          LocalStar.Rootless.r190CommonAnchorEdges (f a) (f s) (f t) =
+            LocalStar.Rootless.r190CommonAnchorEdges (g a) (g s) (g t)) ∧
+    ∀ (s t : ι),
+      ListOps.InL s (a :: R) →
+        ListOps.InL t (a :: R) →
+          LocalStar.Rootless.r197LabelDtN a (a :: R) ⋯ f s t = LocalStar.Rootless.r197LabelDtN a (a :: R) ⋯ g s t
+'LocalStar.Rootless.c31_actual_models_coincide' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_moment_lower (q : TreeN) (hq : 𝟙 < TField.natCast q) (k : TreeN) :
+  (TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) ≤
+    (TField.natCast q + 𝟙) * LocalStar.Rootless.r187CriticalShellMoment q k
+'LocalStar.Rootless.c34_moment_lower' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_moment_upper (q : TreeN) (hq : 𝟙 < TField.natCast q) (k : TreeN) :
+  TField.natCast q * LocalStar.Rootless.r187CriticalShellMoment q k ≤ (TField.natCast q + -𝟙) * (TField.natCast q + -𝟙)
+'LocalStar.Rootless.c34_moment_upper' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_shell_sum_exact (q : TreeN) (hq : 𝟙 < TField.natCast q) (N : TreeN) :
+  (TField.natCast q + 𝟙) * ((TField.natCast q + 𝟙) * (TField.natCast q * LocalStar.Rootless.c34ShellSum q N)) +
+      TField.natCast q * TField.natCast q *
+        ((TField.natCast q + -𝟙) *
+          (LocalStar.Rootless.omegaSectorCylinderWeight q N * LocalStar.Rootless.omegaSectorCylinderWeight q N)) =
+    TField.natCast N *
+        ((TField.natCast q + 𝟙) * ((TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) * TField.natCast q)) +
+      TField.natCast q * TField.natCast q * (TField.natCast q + -𝟙)
+'LocalStar.Rootless.c34_shell_sum_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_shell_sum_closed (q : TreeN) (hq : 𝟙 < TField.natCast q) (N : TreeN) :
+  LocalStar.Rootless.c34ShellSum q N =
+    TField.natCast N * ((TField.natCast q + -𝟙) * (TField.natCast q + -𝟙) * TField.inv (TField.natCast q + 𝟙)) +
+      TField.natCast q * (TField.natCast q + -𝟙) * TField.inv ((TField.natCast q + 𝟙) * (TField.natCast q + 𝟙)) *
+        (𝟙 + -(LocalStar.Rootless.omegaSectorCylinderWeight q N * LocalStar.Rootless.omegaSectorCylinderWeight q N))
+'LocalStar.Rootless.c34_shell_sum_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_weighted_threshold (q : TreeN) (hq : 𝟙 < TField.natCast q) {r : QStar} (hr0 : 𝟘 ≤ r) :
+  (∃ B, ∀ (N : TreeN), LocalStar.Rootless.c34WeightedSum q r N ≤ B) ↔ r < 𝟙
+'LocalStar.Rootless.c34_weighted_threshold' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_integer_alpha_above (q : TreeN) (hq : 𝟙 < TField.natCast q) (m : TreeN) :
+  ∃ B, ∀ (N : TreeN), LocalStar.Rootless.c34WeightedSum q (LocalStar.Rootless.omegaSectorCylinderWeight q m.succ) N ≤ B
+'LocalStar.Rootless.c34_integer_alpha_above' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.c34_integer_alpha_below (q : TreeN) (hq : 𝟙 < TField.natCast q) (j : TreeN) (C : QStar) :
+  ∃ N, C < LocalStar.Rootless.c34WeightedSum q (LocalStar.Rootless.c34Pow (TField.natCast q) j) N
+'LocalStar.Rootless.c34_integer_alpha_below' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_child_degree (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) (z : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : LocalStar.Rootless.CL24AtHeight p z X) :
+  LocalStar.Rootless.CL24AtHeight p (z + TreeZ.oneZ) (LocalStar.Rootless.cl22Child p c X)
+'LocalStar.Rootless.cl24_child_degree' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_forward_degree (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t z : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : LocalStar.Rootless.CL24AtHeight p z X) :
+  LocalStar.Rootless.CL24AtHeight p (z + t) ((fun t => LocalStar.Rootless.p3selTransport t p) (-t) X)
+'LocalStar.Rootless.cl24_forward_degree' depends on axioms: [propext, Quot.sound]

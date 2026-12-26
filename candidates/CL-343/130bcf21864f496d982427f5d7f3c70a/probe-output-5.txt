@@ -1,0 +1,67 @@
+LocalStar.Rootless.omega_no_root_vertex (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) :
+  ∃ p, p ≠ v ∧ LocalStar.Rootless.omegaStep axis p (LocalStar.Rootless.omegaIncoming axis v) = v
+'LocalStar.Rootless.omega_no_root_vertex' depends on axioms: [propext]
+LocalStar.Rootless.omega_children_label_injective (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) {c d : TreeN}
+  (h : LocalStar.Rootless.omegaStep axis v c = LocalStar.Rootless.omegaStep axis v d) : c = d
+'LocalStar.Rootless.omega_children_label_injective' depends on axioms: [propext]
+LocalStar.Rootless.omegaRayVertex_parent_succ (axis : TreeN) (base : LocalStar.Rootless.OmegaNode axis) (r : RayOmega)
+  (n : TreeN) :
+  LocalStar.Rootless.omegaParent axis (LocalStar.Rootless.omegaRayVertex axis base r n.succ) =
+    LocalStar.Rootless.omegaRayVertex axis base r n
+'LocalStar.Rootless.omegaRayVertex_parent_succ' depends on axioms: [propext]
+LocalStar.Rootless.omegaRayVertex_labels_unique (axis : TreeN) (base : LocalStar.Rootless.OmegaNode axis)
+  (r s : RayOmega)
+  (h :
+    ∀ (n : TreeN), LocalStar.Rootless.omegaRayVertex axis base r n = LocalStar.Rootless.omegaRayVertex axis base s n) :
+  r = s
+'LocalStar.Rootless.omegaRayVertex_labels_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaIdentityRay_not_finite (axis : TreeN) (base : LocalStar.Rootless.OmegaNode axis) (b : TreeN)
+  (r : RayFinite b) :
+  ¬∀ (n : TreeN),
+      LocalStar.Rootless.omegaRayVertex axis base (RayOmega.ofFinite r) n =
+        LocalStar.Rootless.omegaRayVertex axis base RayOmega.identityRay n
+'LocalStar.Rootless.omegaIdentityRay_not_finite' depends on axioms: [propext]
+LocalStar.Rootless.omegaParentIter_nonstationary (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (n : TreeN) :
+  LocalStar.Rootless.omegaParentIter axis v n.succ ≠ LocalStar.Rootless.omegaParentIter axis v n
+'LocalStar.Rootless.omegaParentIter_nonstationary' depends on axioms: [propext]
+LocalStar.Rootless.omega_backward_chains_common_tail (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ m n,
+    ∀ (k : TreeN),
+      LocalStar.Rootless.omegaParentIter TreeN.zero (LocalStar.Rootless.omegaParentIter TreeN.zero u m) k =
+        LocalStar.Rootless.omegaParentIter TreeN.zero (LocalStar.Rootless.omegaParentIter TreeN.zero v n) k
+'LocalStar.Rootless.omega_backward_chains_common_tail' depends on axioms: [propext]
+LocalStar.Rootless.omega_distinct_child_cones (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c d : TreeN)
+  (hcd : c ≠ d) (x : LocalStar.Rootless.OmegaNode axis) :
+  ¬(LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis v c) x ∧
+      LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis v d) x)
+'LocalStar.Rootless.omega_distinct_child_cones' depends on axioms: [propext]
+LocalStar.Rootless.omegaRayVertex_first_split_no_meet (axis : TreeN) (base : LocalStar.Rootless.OmegaNode axis)
+  (r s : RayOmega) (h : r TreeN.zero ≠ s TreeN.zero) (m n : TreeN) :
+  LocalStar.Rootless.omegaRayVertex axis base r m.succ ≠ LocalStar.Rootless.omegaRayVertex axis base s n.succ
+'LocalStar.Rootless.omegaRayVertex_first_split_no_meet' depends on axioms: [propext]
+LocalStar.Rootless.OmegaForwardEnd (axis : TreeN) : Type
+'LocalStar.Rootless.OmegaForwardEnd' does not depend on any axioms
+LocalStar.Rootless.omegaForwardEnd_eq_iff {axis : TreeN} (x y : LocalStar.Rootless.OmegaForwardRay axis) :
+  LocalStar.Rootless.omegaForwardEndOf x = LocalStar.Rootless.omegaForwardEndOf y ↔ LocalStar.Rootless.OmegaTailEq x y
+'LocalStar.Rootless.omegaForwardEnd_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaForwardEnd_first_split_ne (axis : TreeN) (base : LocalStar.Rootless.OmegaNode axis)
+  (r s : RayOmega) (h : r TreeN.zero ≠ s TreeN.zero) :
+  LocalStar.Rootless.omegaForwardEndOf { origin := base, labels := r } ≠
+    LocalStar.Rootless.omegaForwardEndOf { origin := base, labels := s }
+'LocalStar.Rootless.omegaForwardEnd_first_split_ne' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaForwardEnd_shifted {axis : TreeN} (x : LocalStar.Rootless.OmegaForwardRay axis) (n : TreeN) :
+  LocalStar.Rootless.omegaForwardEndOf x =
+    LocalStar.Rootless.omegaForwardEndOf
+      { origin := LocalStar.Rootless.omegaForwardVertex x n, labels := LocalStar.Rootless.omegaShiftRay x.labels n }
+'LocalStar.Rootless.omegaForwardEnd_shifted' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteCutReach_distinct_child_cones (axis : TreeN) (cut : LocalStar.Rootless.OmegaNode axis)
+  (c d : TreeN) (hcd : c ≠ d) (removed : List (LocalStar.Rootless.OmegaNode axis)) (hcut : ListOps.InL cut removed)
+  {u v : LocalStar.Rootless.OmegaNode axis}
+  (hu : LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis cut c) u)
+  (hv : LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis cut d) v) :
+  ¬LocalStar.Rootless.OmegaFiniteCutReach axis removed u v
+'LocalStar.Rootless.omegaFiniteCutReach_distinct_child_cones' depends on axioms: [propext]
+LocalStar.Rootless.omegaForwardRay_tail_avoids {axis : TreeN} (x : LocalStar.Rootless.OmegaForwardRay axis)
+  (removed : List (LocalStar.Rootless.OmegaNode axis)) (k : TreeN) :
+  ¬ListOps.InL (LocalStar.Rootless.omegaForwardVertex x (LocalStar.Rootless.omegaFiniteCutBound x removed + k)) removed
+'LocalStar.Rootless.omegaForwardRay_tail_avoids' does not depend on any axioms

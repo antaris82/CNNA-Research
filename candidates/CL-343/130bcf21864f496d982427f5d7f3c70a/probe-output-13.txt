@@ -1,0 +1,62 @@
+LocalStar.SComplex.facePt_isometry {b : TreeN} (S : LocalStar.SComplex.SimplicialFace b) :
+  MetricTop.Isometry (LocalStar.SComplex.faceDistP S) (LocalStar.SComplex.baryDist b) fun p => p.val
+'LocalStar.SComplex.facePt_isometry' depends on axioms: [Quot.sound]
+LocalStar.SComplex.weak_strictly_finer {b : TreeN} (c : Child b) :
+  (∀ (U : LocalStar.SComplex.BaryPt b → Prop),
+      (LocalStar.SComplex.baryTopology b).IsOpen U → (LocalStar.SComplex.weakTopology b).IsOpen U) ∧
+    ∃ U, (LocalStar.SComplex.weakTopology b).IsOpen U ∧ ¬(LocalStar.SComplex.baryTopology b).IsOpen U
+'LocalStar.SComplex.weak_strictly_finer' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.local_unbounded_dim_chain {b : TreeN} (c : Child b) (u : Word (Child b)) (k n : TreeN) :
+  ∃ q T,
+    LocalStar.SComplex.bdist (LocalStar.SComplex.vertexPt u) q < TOField.eps k ∧
+      LocalStar.SComplex.RelInt q T ∧
+        LocalStar.SComplex.FaceIncl (LocalStar.SComplex.chainFace c n) T ∧
+          LocalStar.countL (LocalStar.SComplex.chainFace c n).verts = n.succ
+'LocalStar.SComplex.local_unbounded_dim_chain' depends on axioms: [Quot.sound]
+LocalStar.SComplex.completedDist_triangle {b : TreeN} (x y z : LocalStar.SComplex.BaryComplete b) :
+  LocalStar.SComplex.completedDist x z ≤ LocalStar.SComplex.completedDist x y + LocalStar.SComplex.completedDist y z
+'LocalStar.SComplex.completedDist_triangle' depends on axioms: [Quot.sound]
+LocalStar.SComplex.completedDist_eq_zero_iff {b : TreeN} (x y : LocalStar.SComplex.BaryComplete b) :
+  LocalStar.SComplex.completedDist x y = 𝟘 ↔ x = y
+'LocalStar.SComplex.completedDist_eq_zero_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.completedDist_embed {b : TreeN} (x y : LocalStar.SComplex.BaryPtE b) :
+  LocalStar.SComplex.completedDist (LocalStar.SComplex.embedBary x) (LocalStar.SComplex.embedBary y) =
+    TreeR.ofQ (LocalStar.SComplex.bdistE x y)
+'LocalStar.SComplex.completedDist_embed' depends on axioms: [Quot.sound]
+LocalStar.SComplex.embed_dense {b : TreeN} (x : LocalStar.SComplex.BaryComplete b) (k : TreeN) :
+  ∃ y, LocalStar.SComplex.completedDist (LocalStar.SComplex.embedBary y) x ≤ TreeR.ofQ (TOField.eps k)
+'LocalStar.SComplex.embed_dense' depends on axioms: [Quot.sound]
+LocalStar.SComplex.tower_limit_unique {b : TreeN} (T : LocalStar.SComplex.BaryTower b)
+  {L : LocalStar.SComplex.BaryComplete b}
+  (h : LocalStar.SComplex.CConverges (fun i => LocalStar.SComplex.BaryComplete.mk (T.rep i)) L) : L = T.limit
+'LocalStar.SComplex.tower_limit_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.complete_of_lifting {b : TreeN} (hL : LocalStar.SComplex.BaryLifting b)
+  (f : TreeN → LocalStar.SComplex.BaryComplete b) (ν : TreeN → TreeN) (hf : LocalStar.SComplex.CCauchyMod f ν) :
+  ∃ L, LocalStar.SComplex.CConverges f L
+'LocalStar.SComplex.complete_of_lifting' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.induced_open_iff {b : TreeN} (V : LocalStar.SComplex.BaryPtE b → Prop) :
+  (LocalStar.SComplex.baryTopologyE b).IsOpen V ↔
+    ∃ U,
+      (LocalStar.SComplex.completionTopology b).IsOpen U ∧
+        ∀ (x : LocalStar.SComplex.BaryPtE b), U (LocalStar.SComplex.embedBary x) ↔ V x
+'LocalStar.SComplex.induced_open_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.embed_surjective_classification (b : TreeN) :
+  (b = TreeN.zero ∧ ∀ (y : LocalStar.SComplex.BaryComplete b), ∃ x, LocalStar.SComplex.embedBary x = y) ∨
+    TreeN.zero.PathLT b ∧ ∃ y, ∀ (x : LocalStar.SComplex.BaryPtE b), LocalStar.SComplex.embedBary x ≠ y
+'LocalStar.SComplex.embed_surjective_classification' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.infPoint_no_finite_real {b : TreeN} (c : Child b) (q : LocalStar.SComplex.BaryPtR b) :
+  ¬∀ (e : Word (Child b)), LocalStar.SComplex.realizeR q e = LocalStar.SComplex.coordC (LocalStar.SComplex.infPoint c) e
+'LocalStar.SComplex.infPoint_no_finite_real' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.infPoint_infinite_support {b : TreeN} (c : Child b) :
+  (∀ (q : LocalStar.SComplex.BaryPtR b),
+      ¬∀ (e : Word (Child b)),
+          LocalStar.SComplex.realizeR q e = LocalStar.SComplex.coordC (LocalStar.SComplex.infPoint c) e) ∧
+    ∀ (x : LocalStar.SComplex.BaryPtE b), LocalStar.SComplex.embedBary x ≠ LocalStar.SComplex.infPoint c
+'LocalStar.SComplex.infPoint_infinite_support' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.bdist_root_eq_firstMoment {b : TreeN} (p : LocalStar.SComplex.BaryPt b) :
+  LocalStar.SComplex.bdist (LocalStar.SComplex.vertexPt []) p = LocalStar.SComplex.firstMoment p
+'LocalStar.SComplex.bdist_root_eq_firstMoment' depends on axioms: [propext, Quot.sound]
+LocalStar.SComplex.realize_eq_subtree_mass {b : TreeN} (p : LocalStar.SComplex.BaryPt b) (e : Word (Child b)) :
+  LocalStar.SComplex.realize p e =
+    LocalStar.SComplex.wsum p.coef.supp fun u => LocalStar.ind (LocalStar.SComplex.inSubtree e u) * p.coef.fn u
+'LocalStar.SComplex.realize_eq_subtree_mass' depends on axioms: [Quot.sound]
