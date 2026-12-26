@@ -1,0 +1,81 @@
+LocalStar.Rootless.cl42_ledger_succ (a : LocalStar.Rootless.CL42Real) (d : QStar) (j : TreeN) :
+  LocalStar.Rootless.cl42Ledger a d j.succ = LocalStar.Rootless.cl42Ledger a d j + TreeR.ofQ d
+'LocalStar.Rootless.cl42_ledger_succ' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl42_ledger_zero (a : LocalStar.Rootless.CL42Real) (d : QStar) :
+  LocalStar.Rootless.cl42Ledger a d TreeN.zero = a
+'LocalStar.Rootless.cl42_ledger_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl42_rational_budget (a M : QStar) (J k : TreeN)
+  (h : M < a + TOField.eps k.succ * TField.natCast J) :
+  TreeR.ofQ M < LocalStar.Rootless.cl42Ledger (TreeR.ofQ a) (TOField.eps k.succ) J
+'LocalStar.Rootless.cl42_rational_budget' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl42_supplied_not_le_gain (x y : LocalStar.Rootless.CL42Real) (k : TreeN)
+  (h : ¬y ≤ x + LocalStar.Rootless.cl42Precision k) : x + LocalStar.Rootless.cl42Precision k.succ < y
+'LocalStar.Rootless.cl42_supplied_not_le_gain' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42_window_covers_horizon (H : TreeN → TreeN) (s j : TreeN) :
+  (LocalStar.Rootless.cl42Window H s j).PathLE (LocalStar.Rootless.cl42Window H s j.succ) ∧
+    (H (LocalStar.Rootless.cl42Window H s j)).PathLE (LocalStar.Rootless.cl42Window H s j.succ)
+'LocalStar.Rootless.cl42_window_covers_horizon' does not depend on any axioms
+LocalStar.Rootless.cl42_window_low_or_gain (f : TreeN → LocalStar.Rootless.CL42Real) (H : TreeN → TreeN)
+  (s k J : TreeN) :
+  (∃ j,
+      j.PathLT J ∧
+        f (LocalStar.Rootless.cl42Window H s j.succ) <
+          f (LocalStar.Rootless.cl42Window H s j) + LocalStar.Rootless.cl42Precision k) ∨
+    LocalStar.Rootless.cl42Ledger (f s) (TOField.eps k.succ) J ≤ f (LocalStar.Rootless.cl42Window H s J)
+'LocalStar.Rootless.cl42_window_low_or_gain' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42_window_with_budget (f : TreeN → LocalStar.Rootless.CL42Real) (H : TreeN → TreeN) (s k J : TreeN)
+  (M : LocalStar.Rootless.CL42Real) (hb : ∀ (n : TreeN), f n ≤ M)
+  (hJ : M < LocalStar.Rootless.cl42Ledger (f s) (TOField.eps k.succ) J) :
+  ∃ j,
+    j.PathLT J ∧
+      f (LocalStar.Rootless.cl42Window H s j.succ) <
+        f (LocalStar.Rootless.cl42Window H s j) + LocalStar.Rootless.cl42Precision k
+'LocalStar.Rootless.cl42_window_with_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42Exhaustion (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.CL42Real
+'LocalStar.Rootless.cl42Exhaustion' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl42StableWindow (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (k a b : TreeN) : Prop
+'LocalStar.Rootless.cl42StableWindow' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cl42_bounded_energy_has_window (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (H : TreeN → TreeN) (s k : TreeN) (hU : LocalStar.Rootless.OmegaRealBoundedEnergy U) :
+  ∃ b j,
+    j.PathLT (LocalStar.Rootless.cl42IntegerBudget k b) ∧
+      (H (LocalStar.Rootless.cl42Window H s j)).PathLE (LocalStar.Rootless.cl42Window H s j.succ) ∧
+        LocalStar.Rootless.cl42StableWindow U k (LocalStar.Rootless.cl42Window H s j)
+          (LocalStar.Rootless.cl42Window H s j.succ)
+'LocalStar.Rootless.cl42_bounded_energy_has_window' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42_bounded_energy_no_counterprecision (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (hU : LocalStar.Rootless.OmegaRealBoundedEnergy U) : ¬LocalStar.Rootless.r34EnergyCounterprecision U
+'LocalStar.Rootless.cl42_bounded_energy_no_counterprecision' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42_energy_window_integer_budget (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (H : TreeN → TreeN) (s k b : TreeN)
+  (hb : ∀ (n : TreeN), LocalStar.Rootless.cl42Exhaustion U n ≤ LocalStar.Rootless.cl42Exhaustion U s + TreeR.natR b) :
+  ∃ j,
+    j.PathLT (LocalStar.Rootless.cl42IntegerBudget k b) ∧
+      (H (LocalStar.Rootless.cl42Window H s j)).PathLE (LocalStar.Rootless.cl42Window H s j.succ) ∧
+        LocalStar.Rootless.cl42StableWindow U k (LocalStar.Rootless.cl42Window H s j)
+          (LocalStar.Rootless.cl42Window H s j.succ)
+'LocalStar.Rootless.cl42_energy_window_integer_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl42_energy_window_with_budget (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (H : TreeN → TreeN) (s k J : TreeN) (M : LocalStar.Rootless.CL42Real)
+  (hb : ∀ (n : TreeN), LocalStar.Rootless.cl42Exhaustion U n ≤ M)
+  (hJ : M < LocalStar.Rootless.cl42Ledger (LocalStar.Rootless.cl42Exhaustion U s) (TOField.eps k.succ) J) :
+  ∃ j,
+    j.PathLT J ∧
+      (H (LocalStar.Rootless.cl42Window H s j)).PathLE (LocalStar.Rootless.cl42Window H s j.succ) ∧
+        LocalStar.Rootless.cl42StableWindow U k (LocalStar.Rootless.cl42Window H s j)
+          (LocalStar.Rootless.cl42Window H s j.succ)
+'LocalStar.Rootless.cl42_energy_window_with_budget' depends on axioms: [propext, Quot.sound]
+ChildModule.PaddingDefect.commutes_iff_sum_zero {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT b)
+  (h : b.PathLT m) (x : ChildModule.F K b) :
+  ChildModule.projL (ChildModule.PaddingDefect.padTo ⋯ x) = ChildModule.PaddingDefect.padTo ⋯ (ChildModule.projL x) ↔
+    ChildModule.InS x
+'ChildModule.PaddingDefect.commutes_iff_sum_zero' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.correction {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT m) (h : b.PathLE m)
+  (x : ChildModule.F K b) :
+  ∃ z,
+    OmegaModule.InSO (OmegaModule.pad z) ∧
+      ChildModule.dot (ChildModule.addV (ChildModule.PaddingDefect.padTo h x) (ChildModule.negV z))
+          (ChildModule.addV (ChildModule.PaddingDefect.padTo h x) (ChildModule.negV z)) =
+        ChildModule.coordSum x * ChildModule.coordSum x * TField.inv (TField.natCast m)
+'ChildModule.PaddingDefect.correction' depends on axioms: [Quot.sound]

@@ -1,0 +1,26 @@
+import csv,sqlite3,hashlib
+from pathlib import Path
+w=Path('/tmp/dot-cl346-work/candidate')
+idx={}
+for p in w.glob('endpoints-*.tsv'):
+ for i,r in enumerate(csv.DictReader(p.open(),delimiter='\t'),2):
+  assert r['FQN'] not in idx
+  assert hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['sha256']
+  idx[r['FQN']]=(p.name,i,r)
+assert len(idx)==551
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+ids=('P32','P43','P44','P45','P52','P71','P72','P96','P99','P119','P159','P160')
+expected=set(c.execute("select record_id,anchor_id from record_anchor_links where record_id in "+str(ids)))
+p=w/'seed-anchors.tsv';rs=list(csv.DictReader(p.open(),delimiter='\t'))
+assert len(rs)==len(expected)==122 and {(r['record'],r['anchor']) for r in rs}==expected
+assert len({r['anchor'] for r in rs})==114
+text=(w/'CL-346.md').read_text()
+for r in rs:
+ a=r['anchor'];f,i,q=idx[a]
+ assert a==r['FQN'] and r['pinned']=='yes' and a in text
+ s=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(r['record'],)).fetchone()[0]
+ assert r['release_status']==s
+ r.update(endpoint_file=f,endpoint_row=i,layer='NATIVE',source=q['path'],line=q['start'],source_sha256=q['sha256'],closure_sha256=q['closure_hash'],live_axioms=q['live_axioms'])
+with p.open('w') as f:
+ wr=csv.DictWriter(f,fieldnames=list(rs[0]),delimiter='\t',lineterminator='\n');wr.writeheader();wr.writerows(rs)
+print('PASS: 122 exact seed links, 114 distinct, twelve profiles (eight released, four awaiting reassessment); 551 native endpoints; all seed rows individually placed and pinned.')

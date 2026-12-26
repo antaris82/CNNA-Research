@@ -1,0 +1,90 @@
+OmegaModule.lincombO_inSO {K : Type} [TField K] (coef : OmegaModule.FO K) (B : TreeN) :
+  OmegaModule.InSO (OmegaModule.lincombO coef B)
+'OmegaModule.lincombO_inSO' does not depend on any axioms
+OmegaModule.padSucc_inS {K : Type} [TField K] {b : TreeN} {x : ChildModule.F K b} (hx : ChildModule.InS x) :
+  ChildModule.InS (OmegaModule.padSucc x)
+'OmegaModule.padSucc_inS' does not depend on any axioms
+OmegaModule.pad_padSucc {K : Type} [TField K] {b : TreeN} (x : ChildModule.F K b) :
+  OmegaModule.pad (OmegaModule.padSucc x) = OmegaModule.pad x
+'OmegaModule.pad_padSucc' depends on axioms: [Quot.sound]
+OmegaModule.sumUpTo_pad {K : Type} [TField K] {b : TreeN} (x : ChildModule.F K b) :
+  OmegaModule.sumUpTo (OmegaModule.pad x) b = ChildModule.coordSum x
+'OmegaModule.sumUpTo_pad' does not depend on any axioms
+OmegaModule.tvO_span {K : Type} [TField K] (f : OmegaModule.FO K) (hf : OmegaModule.InSO f) :
+  ∃ coef B, OmegaModule.BoundedSupp coef B ∧ f = OmegaModule.lincombO coef B
+'OmegaModule.tvO_span' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaWaveMode_energy (k rate x p : QStar) (h : 𝟙 + k * k * rate ≠ 𝟘) :
+  have z := LocalStar.Rootless.cnnaWaveMode k rate x p;
+  z.snd * z.snd + rate * (z.fst * z.fst) = p * p + rate * (x * x)
+'LocalStar.Rootless.cnnaWaveMode_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaWaveMode_symplectic (k rate x p y r : QStar) (h : 𝟙 + k * k * rate ≠ 𝟘) :
+  have u := LocalStar.Rootless.cnnaWaveMode k rate x p;
+  have v := LocalStar.Rootless.cnnaWaveMode k rate y r;
+  u.fst * v.snd + -(v.fst * u.snd) = x * r + -(y * p)
+'LocalStar.Rootless.cnnaWaveMode_symplectic' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cq_wave_doubling_factor (k r : QStar) (hk : 𝟙 + k * k * r ≠ 𝟘)
+  (hh : 𝟙 + (k + k) * (k + k) * r ≠ 𝟘) :
+  have a := LocalStar.Rootless.cnnaWaveA k r;
+  have b := LocalStar.Rootless.cnnaWaveB k r;
+  have x := LocalStar.Rootless.cnnaWaveA (k + k) r + -(a * a + -(r * (b * b)));
+  have y := LocalStar.Rootless.cnnaWaveB (k + k) r + -(a * b + a * b);
+  have t := (𝟙 + (k + k) * (k + k) * r) * ((𝟙 + k * k * r) * (𝟙 + k * k * r));
+  have s := k * k * r;
+  t * (x * x + r * (y * y)) = (𝟙 + 𝟙) * (𝟙 + 𝟙) * ((𝟙 + 𝟙) * (𝟙 + 𝟙)) * (s * s * s)
+'LocalStar.Rootless.p3cq_wave_doubling_factor' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_finite_wave_budget {α : Type} (I : List α) (weight rate : α → QStar) (keep : α → Bool)
+  (k l : QStar) (m n : TreeN) (z : α → QStar × QStar) (hf : ∀ (i : α), ListOps.InL i I → 𝟙 + l * l * rate i ≠ 𝟘) :
+  have fine := LocalStar.Rootless.p3ctFiniteWave l n rate z;
+  have coarse := LocalStar.Rootless.p3ctFiniteWave k m rate z;
+  (LocalStar.sumL I fun i =>
+      weight i *
+        LocalStar.Rootless.p3ctModeEnergy (rate i)
+          (LocalStar.Rootless.p3ctModeDifference (fine i) (LocalStar.Rootless.p3ctMaskedWave keep coarse i))) =
+    (LocalStar.sumL I fun i =>
+        if keep i = Bool.true then 𝟘 else weight i * LocalStar.Rootless.p3ctModeEnergy (rate i) (z i)) +
+      LocalStar.sumL I fun i =>
+        if keep i = Bool.true then
+          weight i *
+            LocalStar.Rootless.p3ctModeEnergy (rate i) (LocalStar.Rootless.p3ctModeDifference (fine i) (coarse i))
+        else 𝟘
+'LocalStar.Rootless.p3ct_finite_wave_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cu_core_iterate_energy (q : TreeN) (k : QStar) (n : TreeN) (u : LocalStar.Rootless.R186DiracCore q)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙) :
+  have v := LocalStar.Rootless.p3cuCoreIterate q k n u;
+  LocalStar.Rootless.r186DiracPair q v v = LocalStar.Rootless.r186DiracPair q u u
+'LocalStar.Rootless.p3cu_core_iterate_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_core_observation_factors (q : TreeN) (keep : TreeN → Bool) (k : QStar) (n : TreeN) :
+  LocalStar.Info.Factors (LocalStar.Rootless.p3cvCoreObservation keep) fun u =>
+    LocalStar.Rootless.p3cvCoreObservation keep (LocalStar.Rootless.p3cuCoreIterate q k n u)
+'LocalStar.Rootless.p3cv_core_observation_factors' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_core_product_energy_lower (q : TreeN) (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (u : LocalStar.Rootless.R186DiracCore q) :
+  LocalStar.Rootless.p3cuCoreAugmentedEnergy q u ≤ LocalStar.Rootless.p3cvCoreProductEnergy q hq hp u
+'LocalStar.Rootless.p3cv_core_product_energy_lower' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_core_product_energy_upper (q : TreeN) (hq : 𝟘 < TField.natCast q)
+  (hp : 𝟘 ≤ TField.natCast q + -𝟙) (hq1 : 𝟙 ≤ TField.natCast q) (hb1 : 𝟙 ≤ TField.natCast q + -𝟙)
+  (u : LocalStar.Rootless.R186DiracCore q) :
+  LocalStar.Rootless.p3cvCoreProductEnergy q hq hp u ≤
+    LocalStar.Rootless.p3cuCoreAugmentedEnergy q u + LocalStar.Rootless.p3cuCoreAugmentedEnergy q u
+'LocalStar.Rootless.p3cv_core_product_energy_upper' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cw_core_completed_read (q : TreeN) (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙)
+  (hq1 : 𝟙 ≤ TField.natCast q) (hb1 : 𝟙 ≤ TField.natCast q + -𝟙) (k : QStar) (n : TreeN)
+  (X : LocalStar.Energy.MC (LocalStar.Rootless.omegaHaarWeightedForm q hq))
+  (Y : LocalStar.Energy.MC (LocalStar.Rootless.omegaHaarFormNorm q hq hp)) :
+  LocalStar.Rootless.p3cwCoreCompletedIterate q hq hp hq1 hb1 k n (LocalStar.Energy.cls X) (LocalStar.Energy.cls Y) =
+    (LocalStar.Energy.cls (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X Y).fst,
+      LocalStar.Energy.cls (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X Y).snd)
+'LocalStar.Rootless.p3cw_core_completed_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cw_core_mc_resp (q : TreeN) (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙)
+  (hq1 : 𝟙 ≤ TField.natCast q) (hb1 : 𝟙 ≤ TField.natCast q + -𝟙) (k : QStar) (n : TreeN)
+  (X X' : LocalStar.Energy.MC (LocalStar.Rootless.omegaHaarWeightedForm q hq))
+  (Y Y' : LocalStar.Energy.MC (LocalStar.Rootless.omegaHaarFormNorm q hq hp))
+  (hx : LocalStar.Energy.MRel (LocalStar.Rootless.omegaHaarWeightedForm q hq) X X')
+  (hy : LocalStar.Energy.MRel (LocalStar.Rootless.omegaHaarFormNorm q hq hp) Y Y') :
+  LocalStar.Energy.MRel (LocalStar.Rootless.omegaHaarWeightedForm q hq)
+      (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X Y).fst
+      (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X' Y').fst ∧
+    LocalStar.Energy.MRel (LocalStar.Rootless.omegaHaarFormNorm q hq hp)
+      (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X Y).snd
+      (LocalStar.Rootless.p3cwCoreMC q hq hp hq1 hb1 k n X' Y').snd
+'LocalStar.Rootless.p3cw_core_mc_resp' depends on axioms: [propext, Quot.sound]

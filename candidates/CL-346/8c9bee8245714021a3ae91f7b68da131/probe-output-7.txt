@@ -1,0 +1,125 @@
+LocalStar.DeltaEnergyWitnesses.root_Egr {b : TreeN} (hb : TreeN.one.PathLT b) (k : TreeN) :
+  LocalStar.Green.Egr TreeN.zero.succ k (LocalStar.Ground.rootTerm b) (LocalStar.Green.Charge.unit []).fn =
+    LocalStar.Wired.wiredR b (TreeN.zero.succ + k.succ)
+'LocalStar.DeltaEnergyWitnesses.root_Egr' depends on axioms: [propext, Quot.sound]
+LocalStar.DeltaEnergyWitnesses.test2_distinction :
+  LocalStar.Energy.cnorm2
+        (LocalStar.Green.uphi LocalStar.WiredResistanceIdentities.h12 (LocalStar.Green.Charge.unit [])) =
+      TreeR.ofQ 𝟙 ∧
+    LocalStar.Green.Egr TreeN.zero.succ TreeN.zero (LocalStar.Ground.rootTerm TreeN.two)
+            (LocalStar.Green.Charge.unit []).fn *
+          TField.natCast LocalStar.four =
+        TField.natCast LocalStar.three ∧
+      TreeR.ofQ
+          (LocalStar.Green.Egr TreeN.zero.succ TreeN.zero (LocalStar.Ground.rootTerm TreeN.two)
+            (LocalStar.Green.Charge.unit []).fn) ≠
+        LocalStar.Energy.cnorm2
+          (LocalStar.Green.uphi LocalStar.WiredResistanceIdentities.h12 (LocalStar.Green.Charge.unit []))
+'LocalStar.DeltaEnergyWitnesses.test2_distinction' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.coercive_bounds {b : TreeN} (hb : TreeN.one.PathLT b) :
+  𝟘 < LocalStar.Energy.cLow b ∧
+    ∀ (u : LocalStar.Energy.FinPot b),
+      LocalStar.Energy.cLow b * LocalStar.Energy.pair0 u u ≤ LocalStar.Energy.energy0 u ∧
+        LocalStar.Energy.energy0 u ≤ LocalStar.Energy.cUp b * LocalStar.Energy.pair0 u u
+'LocalStar.Energy.coercive_bounds' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.energy0_pos_def_b1 {u : LocalStar.Energy.FinPot TreeN.one} (h : LocalStar.Energy.energy0 u = 𝟘)
+  (x : Word (Child TreeN.one)) : u.fn x = 𝟘
+'LocalStar.Energy.energy0_pos_def_b1' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.not_coercive_b1 :
+  ¬∃ c, 𝟘 < c ∧ ∀ (u : LocalStar.Energy.FinPot TreeN.one), c * LocalStar.Energy.pair0 u u ≤ LocalStar.Energy.energy0 u
+'LocalStar.Energy.not_coercive_b1' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.task06_A3 :
+  (∀ {b : TreeN},
+      TreeN.one.PathLT b →
+        𝟘 < LocalStar.Energy.cLow b ∧
+          ∀ (u : LocalStar.Energy.FinPot b),
+            LocalStar.Energy.cLow b * LocalStar.Energy.pair0 u u ≤ LocalStar.Energy.energy0 u ∧
+              LocalStar.Energy.energy0 u ≤ LocalStar.Energy.cUp b * LocalStar.Energy.pair0 u u) ∧
+    (∀ (u : LocalStar.Energy.FinPot TreeN.one),
+        LocalStar.Energy.energy0 u = 𝟘 → ∀ (x : Word (Child TreeN.one)), u.fn x = 𝟘) ∧
+      ¬∃ c,
+          𝟘 < c ∧ ∀ (u : LocalStar.Energy.FinPot TreeN.one), c * LocalStar.Energy.pair0 u u ≤ LocalStar.Energy.energy0 u
+'LocalStar.Energy.task06_A3' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.task06_closed :
+  (∀ (b : TreeN) (z : LocalStar.Energy.L2C b),
+      LocalStar.Energy.l2Energy z ≤ TreeR.ofQ (LocalStar.Energy.cUp b) * LocalStar.Energy.cnorm2 z) ∧
+    (∀ (b : TreeN) (x y : LocalStar.Energy.FD b), LocalStar.Energy.fdToL2 b x = LocalStar.Energy.fdToL2 b y → x = y) ∧
+      (∀ (b : TreeN) (z : LocalStar.Energy.L2C b), LocalStar.Energy.fdToL2 b (LocalStar.Energy.l2ToFD b z) = z) ∧
+        (∀ (b : TreeN) (x : LocalStar.Energy.FD b),
+            LocalStar.Energy.cnorm2 x =
+              LocalStar.Energy.cnorm2 (LocalStar.Energy.fdToL2 b x) +
+                LocalStar.Energy.l2Energy (LocalStar.Energy.fdToL2 b x)) ∧
+          ∀ {b : TreeN} (hb : TreeN.one.PathLT b) (z : LocalStar.Energy.L2C b),
+            TreeR.ofQ (LocalStar.Energy.cLow b) * LocalStar.Energy.cnorm2 z ≤ LocalStar.Energy.l2Energy z ∧
+              LocalStar.Energy.heToL2 hb (LocalStar.Energy.l2ToHE b z) = z
+'LocalStar.Energy.task06_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.task06_cross {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hs : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) :
+  (∀ (j k : TreeN),
+      k.PathLE j →
+        LocalStar.Energy.ebil0 (LocalStar.Green.ugr N j B φ) (LocalStar.Green.ugr N k B φ) =
+            LocalStar.Green.Egr N k B φ.fn ∧
+          LocalStar.Energy.energy0 ((LocalStar.Green.ugr N j B φ).sub (LocalStar.Green.ugr N k B φ)) =
+            LocalStar.Green.Egr N j B φ.fn + -LocalStar.Green.Egr N k B φ.fn) ∧
+    ∀ (p i j : TreeN),
+      (LocalStar.Green.gmod N B φ p).PathLE i →
+        (LocalStar.Green.gmod N B φ p).PathLE j →
+          LocalStar.Energy.energy0 ((LocalStar.Green.ugr N i B φ).sub (LocalStar.Green.ugr N j B φ)) ≤
+            TOField.eps p * TOField.eps p
+'LocalStar.Energy.task06_cross' depends on axioms: [propext, Quot.sound]
+LocalStar.Energy.task06_green {b : TreeN} (hb : TreeN.one.PathLT b) :
+  (∀ (φ ψ : LocalStar.Green.Charge b),
+      LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ) (LocalStar.Green.uphi hb ψ) =
+        TreeR.ofQ (LocalStar.Green.pairG φ ψ)) ∧
+    (∀ (φ : LocalStar.Green.Charge b) (x : Word (Child b)),
+        LocalStar.Energy.evalC ⋯ (LocalStar.Green.uphi hb φ) x = TreeR.ofQ (LocalStar.Green.Green φ x)) ∧
+      (∀ (φ : LocalStar.Green.Charge b) (v : LocalStar.Energy.FinPot b),
+          LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ)
+              (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+            TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)) ∧
+        ∀ (φ : LocalStar.Green.Charge b) (z : LocalStar.Energy.HE b),
+          (∀ (v : LocalStar.Energy.FinPot b),
+              LocalStar.Energy.cpair z (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+                TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)) →
+            z = LocalStar.Green.uphi hb φ
+'LocalStar.Energy.task06_green' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.completion_rep_eq {b : TreeN} (hb : TreeN.one.PathLT b) (φ ψ : LocalStar.Green.Charge b)
+  (h : ∀ (v : LocalStar.Energy.FinPot b), LocalStar.Green.srcPair φ v.fn = LocalStar.Green.srcPair ψ v.fn) :
+  LocalStar.Green.uphi hb φ = LocalStar.Green.uphi hb ψ
+'LocalStar.Green.completion_rep_eq' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.completion_source_duality {b : TreeN} (hb : TreeN.one.PathLT b) (φ : LocalStar.Green.Charge b) :
+  (∀ (v : LocalStar.Energy.FinPot b),
+      LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ) (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+        TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)) ∧
+    (∀ (z : LocalStar.Energy.HE b),
+        (∀ (v : LocalStar.Energy.FinPot b),
+            LocalStar.Energy.cpair z (LocalStar.Energy.embed (LocalStar.Energy.energyForm b) v) =
+              TreeR.ofQ (LocalStar.Green.srcPair φ v.fn)) →
+          z = LocalStar.Green.uphi hb φ) ∧
+      (∀ (ψ : LocalStar.Green.Charge b),
+          LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ) (LocalStar.Green.uphi hb ψ) =
+            TreeR.ofQ (LocalStar.Green.pairG φ ψ)) ∧
+        ∀ (x : Word (Child b)),
+          LocalStar.Energy.evalC ⋯ (LocalStar.Green.uphi hb φ) x = TreeR.ofQ (LocalStar.Green.Green φ x)
+'LocalStar.Green.completion_source_duality' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.cpair_uphi {b : TreeN} (hb : TreeN.one.PathLT b) (φ ψ : LocalStar.Green.Charge b) :
+  LocalStar.Energy.cpair (LocalStar.Green.uphi hb φ) (LocalStar.Green.uphi hb ψ) = TreeR.ofQ (LocalStar.Green.pairG φ ψ)
+'LocalStar.Green.cpair_uphi' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.evalC_uphi {b : TreeN} (hb : TreeN.one.PathLT b) (φ : LocalStar.Green.Charge b) (x : Word (Child b)) :
+  LocalStar.Energy.evalC ⋯ (LocalStar.Green.uphi hb φ) x = TreeR.ofQ (LocalStar.Green.Green φ x)
+'LocalStar.Green.evalC_uphi' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.uMC_rel {b : TreeN} (hb : TreeN.one.PathLT b) {B B' : LocalStar.Ground.Terminals b} {N N' : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (hN' : LocalStar.Ground.Admissible B' N') (φ : LocalStar.Green.Charge b)
+  (hs : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list)
+  (hs' : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B'.list) :
+  LocalStar.Energy.MRel (LocalStar.Energy.energyForm b) (LocalStar.Green.uMC hb hN φ hs)
+    (LocalStar.Green.uMC hb hN' φ hs')
+'LocalStar.Green.uMC_rel' depends on axioms: [propext, Quot.sound]
+LocalStar.Green.ugr_cauchy {b : TreeN} (hb : TreeN.one.PathLT b) {B : LocalStar.Ground.Terminals b} {N : TreeN}
+  (hN : LocalStar.Ground.Admissible B N) (φ : LocalStar.Green.Charge b)
+  (hsupp : ∀ (z : Word (Child b)), ListOps.InL z φ.supp → ListOps.InL z B.list) (p i j : TreeN)
+  (hi : (LocalStar.Green.gmod N B φ p).PathLE i) (hj : (LocalStar.Green.gmod N B φ p).PathLE j) :
+  LocalStar.Energy.energy0 ((LocalStar.Green.ugr N i B φ).sub (LocalStar.Green.ugr N j B φ)) ≤
+    TOField.eps p * TOField.eps p
+'LocalStar.Green.ugr_cauchy' depends on axioms: [propext, Quot.sound]

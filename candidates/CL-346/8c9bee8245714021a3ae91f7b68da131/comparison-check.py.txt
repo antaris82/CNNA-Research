@@ -1,0 +1,32 @@
+import csv,hashlib,json,re
+from pathlib import Path
+d=Path('/tmp/dot-cl346-work/candidate')
+groups=[
+('CL-47','e7605e57fc8e4f92bde98e7c3f9389d9','CNNAComparison.CL47',['prefix_bank_antipodes','prefix_every_decoder_has_unit_error','prefix_minimax','history_rank_bound']),
+('CL-64','2c026d541cf14341913ade1eb01aa002','CNNA.P72',['doubling_norm_sq','completed_dyadic','completed_strong','completed_intertwine','native_sharp','moment_certificate','phase_exp','flow_add']),
+('CL-84','43878daddc4740f5ae69b397535fc9a8','CNNAComparison.InverseHaar',['weighted_square_hasSum','weighted_trace_not_summable','multiplier_compact','cutoff_mass_energy','weighted_trace_level']),
+('CR-dot-1ec095f6936849de88ffe0fa991a4a85','e1bae9600c2f4ca0866ba1129dc4bd3a','CNNAComparison.InverseHaar',['p96_actual_orthonormal','p96_actual_basis_dense','p96_actual_inverse_eigen','p96_actual_energy_eigen','p96_energy_graph_closed','p96_energy_domain_iff','p96_graph_core','p96_native_completed_inverse_embed','p96_energy_dense_domain'])
+]
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,ns,names in groups:
+  rpath=f'knowledge/integrations/{id}.json';r=json.load(open(rpath));ev=r['evidence'];lp=next(p for p in ev if p.endswith(('04_axiom_dump.log','04_endpoint_axioms.log')));assert sha(lp)==ev[lp]
+  log=Path(lp).read_text()
+  for n in names:
+   fqn=ns+'.'+n
+   matches=[]
+   for p,h in ev.items():
+    if not p.endswith('.lean') or not p.startswith('CONTINUUM_RESEARCH/'):continue
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev) '+re.escape(n)+r'(?![\w\'])',s)
+    if m:matches.append((p,h,s,m))
+   assert len(matches)==1,(fqn,len(matches))
+   p,h,s,m=matches[0];assert sha(p)==h
+   module=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+   a=re.search(r'(?m)^AXIOMS\t'+re.escape(fqn)+r'\t'+re.escape(module)+r'\t(\[[^\]]*\])',log)
+   if not a:a=re.search(r"(?m)^'"+re.escape(fqn)+r"' depends on axioms:\s*(\[[^\]]*\])",log)
+   assert a,(fqn,lp)
+   ax=' '.join(a[1].split());assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+   line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:6]
+   wr.writerow([cl,fqn,module,p,line,h,rpath,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('comparison source/log exact',sum(len(g[-1]) for g in groups))
