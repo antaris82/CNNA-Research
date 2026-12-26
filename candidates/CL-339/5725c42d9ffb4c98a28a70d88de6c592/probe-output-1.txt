@@ -1,0 +1,81 @@
+LocalStar.Rootless.omegaConeDecidable (r v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  Decidable (LocalStar.Rootless.OmegaInCone TreeN.zero r v)
+'LocalStar.Rootless.omegaConeDecidable' does not depend on any axioms
+LocalStar.Rootless.omegaPrimitiveCutProject_idempotent (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (u : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaPrimitiveCutProject v c (LocalStar.Rootless.omegaPrimitiveCutProject v c u) =
+    LocalStar.Rootless.omegaPrimitiveCutProject v c u
+'LocalStar.Rootless.omegaPrimitiveCutProject_idempotent' does not depend on any axioms
+LocalStar.Rootless.omegaPrimitiveCutPotential_noExterior (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (a b : QStar) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (he : e ≠ (v, c)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (LocalStar.Rootless.omegaPrimitiveCutPotential v c a b) e = 𝟘
+'LocalStar.Rootless.omegaPrimitiveCutPotential_noExterior' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveCutPotential_global_minimal (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (a b : QStar) (V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (M : QStar) (hv : V v = a)
+  (hc : V (LocalStar.Rootless.omegaStep TreeN.zero v c) = b)
+  (hBound : LocalStar.Rootless.omegaEnergyBound TreeN.zero V M) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero (LocalStar.Rootless.omegaPrimitiveCutPotential v c a b)
+      ((a + -b) * (a + -b)) ∧
+    (a + -b) * (a + -b) ≤ M
+'LocalStar.Rootless.omegaPrimitiveCutPotential_global_minimal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omega_finite_separating_edges (u v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ F,
+    ∀ (cut : LocalStar.Rootless.OmegaNode TreeN.zero) (cutDir : TreeN),
+      ¬LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) u ∧
+            LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) v ∨
+          LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) u ∧
+            ¬LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) v →
+        ListOps.InL (cut, cutDir) F
+'LocalStar.Rootless.omega_finite_separating_edges' depends on axioms: [propext]
+LocalStar.Rootless.omega_nodup_finite_terminal_separating_edges (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) :
+  ∃ F,
+    ListOps.NodupL F ∧
+      ∀ (u : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL u vs →
+          ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+            ListOps.InL v vs →
+              ∀ (cut : LocalStar.Rootless.OmegaNode TreeN.zero) (cutDir : TreeN),
+                LocalStar.Rootless.omegaEdgeSeparatesTerminals cut cutDir u v → ListOps.InL (cut, cutDir) F
+'LocalStar.Rootless.omega_nodup_finite_terminal_separating_edges' depends on axioms: [propext]
+LocalStar.Rootless.omegaAdjacentStars_sharedEdge (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN) :
+  LocalStar.Rootless.omegaIncidentEdge axis v (v, c) ∧
+    LocalStar.Rootless.omegaIncidentEdge axis (LocalStar.Rootless.omegaStep axis v c) (v, c)
+'LocalStar.Rootless.omegaAdjacentStars_sharedEdge' does not depend on any axioms
+LocalStar.Rootless.omegaAdjacentOutgoingStars_distinct (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis)
+  (c d : TreeN) : (v, c) ≠ (LocalStar.Rootless.omegaStep axis v c, d)
+'LocalStar.Rootless.omegaAdjacentOutgoingStars_distinct' does not depend on any axioms
+LocalStar.Rootless.omegaAdjacentStars_doubleCount (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN)
+  (U : LocalStar.Rootless.OmegaNode axis → QStar) (F G : List (LocalStar.Rootless.OmegaOrientedEdge axis)) :
+  LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: F) + LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: G) =
+    LocalStar.Rootless.omegaEnergyOn axis U ((v, c) :: ListOps.appL F G) +
+      LocalStar.Rootless.omegaEdgeCost axis U (v, c)
+'LocalStar.Rootless.omegaAdjacentStars_doubleCount' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaAnyFiniteCutProfile_is_freeResponse (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : QStar) (L : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero × QStar)) :
+  ∃ vs E,
+    ListOps.InL anchor vs ∧
+      LocalStar.Rootless.OmegaFiniteFreeResponse vs (LocalStar.Rootless.omegaFiniteCutSum a L)
+        (LocalStar.Rootless.omegaFiniteCutSum a L) E
+'LocalStar.Rootless.omegaAnyFiniteCutProfile_is_freeResponse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteCutProfile_prescribedDrops (a : QStar)
+  (L : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero × QStar)) (hL : ListOps.NodupL (ListOps.mapL Prod.fst L))
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (d : QStar) (he : ListOps.InL (e, d) L) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (LocalStar.Rootless.omegaFiniteCutSum a L) e = -d
+'LocalStar.Rootless.omegaFiniteCutProfile_prescribedDrops' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteCutProfile_zeroElsewhere (a : QStar)
+  (L : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero × QStar))
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (he : ¬ListOps.InL e (ListOps.mapL Prod.fst L)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (LocalStar.Rootless.omegaFiniteCutSum a L) e = 𝟘
+'LocalStar.Rootless.omegaFiniteCutProfile_zeroElsewhere' depends on axioms: [propext, Quot.sound]
+LocalGlobalBridge.finiteForwardReach_iff_wordImage {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalStar.Rootless.FiniteForwardReach axis v ↔ ∃ w, LocalGlobalBridge.wordToOmega axis w = v
+'LocalGlobalBridge.finiteForwardReach_iff_wordImage' does not depend on any axioms
+LocalGlobalBridge.finiteForwardReach_unique_word {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v) :
+  ∃ w,
+    LocalGlobalBridge.wordToOmega axis w = v ∧ ∀ (t : Word (Child b)), LocalGlobalBridge.wordToOmega axis t = v → t = w
+'LocalGlobalBridge.finiteForwardReach_unique_word' depends on axioms: [propext]
+LocalGlobalBridge.wordToOmega_not_surjective {b : TreeN} (axis : Child b) :
+  ¬Function.Surjective (LocalGlobalBridge.wordToOmega axis)
+'LocalGlobalBridge.wordToOmega_not_surjective' depends on axioms: [propext]

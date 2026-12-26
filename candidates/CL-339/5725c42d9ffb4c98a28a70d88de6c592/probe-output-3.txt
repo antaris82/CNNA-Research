@@ -1,0 +1,144 @@
+LocalStar.Rootless.omegaFiniteFreeEnergy_nested_variational (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hE : LocalStar.Rootless.OmegaFiniteFreeEnergy vs g E) :
+  (∀ (h : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (F : QStar),
+      (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) →
+        LocalStar.Rootless.OmegaFiniteFreeEnergy ws h F → E ≤ F) ∧
+    ∃ h,
+      (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) ∧
+        LocalStar.Rootless.OmegaFiniteFreeEnergy ws h E
+'LocalStar.Rootless.omegaFiniteFreeEnergy_nested_variational' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_exterior_zero {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he :
+    ¬ListOps.InL e
+        (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) (LocalStar.FTree.hull C.terminals).edges)) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero U e = 𝟘
+'LocalStar.Rootless.omegaFiniteFreeResponse_exterior_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_exterior_gap {b : TreeN} {hb : TreeN.zero.PathLT b}
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (g U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E M : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (hTraceV : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → V v = g v)
+  (hBoundV : LocalStar.Rootless.omegaEnergyBound TreeN.zero V M)
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b (LocalStar.Rootless.zeroAxis hb))
+  (hcover :
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs ↔ ∃ w, ListOps.InL w C.terminals.list ∧ LocalStar.Rootless.omegaChartVertex C w = v)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he :
+    ¬ListOps.InL e
+        (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) (LocalStar.FTree.hull C.terminals).edges)) :
+  LocalStar.Rootless.omegaEdgeCost TreeN.zero V e + E ≤ M
+'LocalStar.Rootless.omegaFiniteFreeResponse_exterior_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+  (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E)
+  (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F) :
+  E = F ↔ ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v ws → h v = U v
+'LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedMismatch_outside (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (g h U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) (x : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hdiff : h x ≠ U x) : ¬ListOps.InL x vs
+'LocalStar.Rootless.omegaNestedPinnedMismatch_outside' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F)
+  (x : LocalStar.Rootless.OmegaNode TreeN.zero) (hx : ListOps.InL x ws) (hdiff : h x ≠ U x) :
+  ¬ListOps.InL x vs ∧ E ≤ F ∧ E ≠ F
+'LocalStar.Rootless.omegaNestedPinnedMismatch_energy_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hne : ∃ v, ListOps.InL v vs)
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h U V : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → g v = h v) (E F G : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) (hV : LocalStar.Rootless.OmegaFiniteFreeResponse ws h V F)
+  (hG : LocalStar.Rootless.OmegaExactPrimitiveEnergy TreeN.zero (fun v => V v + -U v) G) : F = E + G
+'LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r57_global_dropB_inconsistent {b : TreeN} (hb : TreeN.zero.PathLT b) (v : Word (Child b))
+  (B : LocalStar.Ground.Terminals b)
+  (hterm : ∀ (w : Word (Child b)), ListOps.InL w B.list → ListOps.InL w (LocalStar.FTree.starTree v).verts)
+  (hselection : B.memB = LocalStar.FTree.dropB v) : False
+'LocalStar.Rootless.r57_global_dropB_inconsistent' does not depend on any axioms
+LocalStar.Rootless.r57_starLeaf_local_dropB {b : TreeN} (hb : TreeN.zero.PathLT b) (v w : Word (Child b)) :
+  ListOps.InL w (LocalStar.FTree.starTree v).verts →
+    (LocalStar.Rootless.r57StarLeafTerminals hb v).memB w = LocalStar.FTree.dropB v w
+'LocalStar.Rootless.r57_starLeaf_local_dropB' does not depend on any axioms
+LocalStar.Rootless.r57C_starOmega_G173_offdiag {b : TreeN} (hb : TreeN.zero.PathLT b) (v : Word (Child b))
+  (origin : TreeZ) (i j : Child b) (hij : i ≠ j) :
+  LocalStar.Rootless.omegaFiniteDtNMatrix
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (Child.first hb :: v))
+      (LocalStar.Rootless.r57ChartTerminalImages (LocalStar.Rootless.r57StarChart hb v origin)) ⋯
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (i :: v))
+      (LocalStar.Rootless.omegaChartVertex (LocalStar.Rootless.r57StarChart hb v origin) (j :: v)) =
+    -TField.inv (TField.natCast b)
+'LocalStar.Rootless.r57C_starOmega_G173_offdiag' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cc_radial_nested_pair (p root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.p3bzRadialLimit p root b)
+      (LocalStar.Rootless.p3bzRadialLimit p root b.succ) =
+    TreeR.ofQ (TField.inv (LocalStar.Rootless.omegaNoteArity b.succ.succ))
+'LocalStar.Rootless.p3cc_radial_nested_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cc_radial_larger_not_smaller (p root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN) :
+  ¬LocalStar.Rootless.P3ccSectorClosure p root (LocalStar.Rootless.omegaSelectedChildIndices b.succ)
+      (LocalStar.Rootless.p3bzRadialLimit p root b.succ)
+'LocalStar.Rootless.p3cc_radial_larger_not_smaller' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cc_radial_sector_noncommuting (p root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (PA PB : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (ha :
+    PA
+        (LocalStar.Rootless.omegaHaarCompletion_scale p (-𝟙)
+          (LocalStar.Rootless.r163EdgeUnit p
+            (LocalStar.Rootless.omegaParent TreeN.zero root, LocalStar.Rootless.omegaIncoming TreeN.zero root))) =
+      LocalStar.Rootless.p3bzRadialLimit p root b)
+  (hb :
+    PB
+        (LocalStar.Rootless.omegaHaarCompletion_scale p (-𝟙)
+          (LocalStar.Rootless.r163EdgeUnit p
+            (LocalStar.Rootless.omegaParent TreeN.zero root, LocalStar.Rootless.omegaIncoming TreeN.zero root))) =
+      LocalStar.Rootless.p3bzRadialLimit p root b.succ)
+  (hra :
+    ∀ (Y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.P3ccSectorClosure p root (LocalStar.Rootless.omegaSelectedChildIndices b.succ) (PA Y))
+  (hrb :
+    ∀ (Y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.P3ccSectorClosure p root (LocalStar.Rootless.omegaSelectedChildIndices b.succ.succ) (PB Y))
+  (hsb :
+    ∀ (X Y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (PB X) Y = LocalStar.Rootless.omegaHaarCompletion_pair p X (PB Y)) :
+  PA
+      (PB
+        (LocalStar.Rootless.omegaHaarCompletion_scale p (-𝟙)
+          (LocalStar.Rootless.r163EdgeUnit p
+            (LocalStar.Rootless.omegaParent TreeN.zero root, LocalStar.Rootless.omegaIncoming TreeN.zero root)))) ≠
+    PB
+      (PA
+        (LocalStar.Rootless.omegaHaarCompletion_scale p (-𝟙)
+          (LocalStar.Rootless.r163EdgeUnit p
+            (LocalStar.Rootless.omegaParent TreeN.zero root, LocalStar.Rootless.omegaIncoming TreeN.zero root))))
+'LocalStar.Rootless.p3cc_radial_sector_noncommuting' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cg_closed_supported (p root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hX : LocalStar.Rootless.P3ccSectorClosure p root (LocalStar.Rootless.omegaSelectedChildIndices b.succ) X) :
+  LocalStar.Rootless.P3cgSupported p root b X
+'LocalStar.Rootless.p3cg_closed_supported' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cm_ambient_variation_idem (p root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.p3cmAmbientVariation p root b (LocalStar.Rootless.p3cmAmbientVariation p root b X) =
+    LocalStar.Rootless.p3cmAmbientVariation p root b X
+'LocalStar.Rootless.p3cm_ambient_variation_idem' depends on axioms: [propext, Quot.sound]

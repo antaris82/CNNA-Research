@@ -1,0 +1,122 @@
+LocalStar.Rootless.omegaChartVertex_injective {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) : Function.Injective (LocalStar.Rootless.omegaChartVertex C)
+'LocalStar.Rootless.omegaChartVertex_injective' depends on axioms: [propext]
+LocalStar.Rootless.omegaChartVertex_edge {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (w : Word (Child b)) (c : Child b) :
+  LocalStar.Rootless.omegaChartVertex C (c :: w) =
+    LocalStar.Rootless.omegaStep axis.idx (LocalStar.Rootless.omegaChartVertex C w) c.idx
+'LocalStar.Rootless.omegaChartVertex_edge' does not depend on any axioms
+LocalStar.Rootless.omegaChartResponse_trace {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b)
+  (hterm : ∀ (u : Word (Child b)), ListOps.InL u C.terminals.list → ListOps.InL u T.verts) (x y : Word (Child b)) :
+  T.dtnMat C.terminals.memB x y = LocalStar.Rootless.omegaChartResponse C x y
+'LocalStar.Rootless.omegaChartResponse_trace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartResponse_enum_independent {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis)
+  (h : ∀ (u : Word (Child b)), ListOps.InL u C.terminals.list ↔ ListOps.InL u D.terminals.list) (x y : Word (Child b)) :
+  LocalStar.Rootless.omegaChartResponse C x y = LocalStar.Rootless.omegaChartResponse D x y
+'LocalStar.Rootless.omegaChartResponse_enum_independent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartCommonFinite {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) :
+  ∃ E,
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt E v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v
+'LocalStar.Rootless.omegaChartCommonFinite' depends on axioms: [propext]
+LocalStar.Rootless.omegaChartCommonSchur {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) :
+  ∃ E,
+    (∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+        LocalStar.Rootless.omegaChartTerminalAt E v ↔
+          LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v) ∧
+      LocalStar.Rootless.OmegaSchurRefines C E ∧ LocalStar.Rootless.OmegaSchurRefines D E
+'LocalStar.Rootless.omegaChartCommonSchur' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartCommonResponse_unique {b : TreeN} {axis : Child b}
+  (C D E F : LocalStar.Rootless.OmegaFiniteResponseChart b axis)
+  (hE :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt E v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (hF :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt F v ↔
+        LocalStar.Rootless.omegaChartTerminalAt C v ∨ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (x y x' y' : Word (Child b)) (hx : LocalStar.Rootless.omegaChartVertex E x = LocalStar.Rootless.omegaChartVertex F x')
+  (hy : LocalStar.Rootless.omegaChartVertex E y = LocalStar.Rootless.omegaChartVertex F y') :
+  LocalStar.Rootless.omegaChartResponse E x y = LocalStar.Rootless.omegaChartResponse F x' y'
+'LocalStar.Rootless.omegaChartCommonResponse_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChart_shared_vertex_two_roles {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (w : Word (Child b)) (c d : Child b) :
+  LocalStar.Rootless.omegaChartVertex C (c :: w) =
+      LocalStar.Rootless.omegaStep axis.idx (LocalStar.Rootless.omegaChartVertex C w) c.idx ∧
+    LocalStar.Rootless.omegaChartVertex C (d :: c :: w) =
+      LocalStar.Rootless.omegaStep axis.idx (LocalStar.Rootless.omegaChartVertex C (c :: w)) d.idx
+'LocalStar.Rootless.omegaChart_shared_vertex_two_roles' does not depend on any axioms
+LocalStar.Rootless.omegaChartResponse_glue_schur {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) {T T₁ T₂ : LocalStar.FTree b} (G : T.GlueData T₁ T₂)
+  (hterm : ∀ (u : Word (Child b)), ListOps.InL u C.terminals.list → ListOps.InL u T.verts)
+  (hI : ∃ z, ListOps.InL z T₁.verts ∧ ListOps.InL z T₂.verts) {l : List (Word (Child b))} (hnd : ListOps.NodupL l)
+  (hl :
+    ∀ (z : Word (Child b)),
+      ListOps.InL z l ↔ ListOps.InL z T₁.verts ∧ ListOps.InL z T₂.verts ∧ C.terminals.memB z = Bool.false)
+  {l₁ l₂ l₀ : List (Word (Child b))} (h₁ : T₁.ValidSchedule (LocalStar.FTree.addL C.terminals.memB l) l₁)
+  (h₂ : T₂.ValidSchedule (LocalStar.FTree.addL C.terminals.memB l) l₂) (h₀ : T.ValidSchedule C.terminals.memB l₀)
+  (x y : Word (Child b)) :
+  LocalStar.FTree.schurSeq
+      (fun u w => LocalStar.FTree.schurSeq T₁.lapT l₁ u w + LocalStar.FTree.schurSeq T₂.lapT l₂ u w) l x y =
+    LocalStar.Rootless.omegaChartResponse C x y
+'LocalStar.Rootless.omegaChartResponse_glue_schur' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartResponse_glue_origin_independent {b : TreeN} {axis : Child b}
+  (C D : LocalStar.Rootless.OmegaFiniteResponseChart b axis) {T T₁ T₂ : LocalStar.FTree b} (G : T.GlueData T₁ T₂)
+  (hterm : ∀ (u : Word (Child b)), ListOps.InL u C.terminals.list → ListOps.InL u T.verts)
+  (hI : ∃ z, ListOps.InL z T₁.verts ∧ ListOps.InL z T₂.verts) {l : List (Word (Child b))} (hnd : ListOps.NodupL l)
+  (hl :
+    ∀ (z : Word (Child b)),
+      ListOps.InL z l ↔ ListOps.InL z T₁.verts ∧ ListOps.InL z T₂.verts ∧ C.terminals.memB z = Bool.false)
+  (hSupport :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalStar.Rootless.omegaChartTerminalAt C v ↔ LocalStar.Rootless.omegaChartTerminalAt D v)
+  (x y x' y' : Word (Child b)) (hx : LocalStar.Rootless.omegaChartVertex C x = LocalStar.Rootless.omegaChartVertex D x')
+  (hy : LocalStar.Rootless.omegaChartVertex C y = LocalStar.Rootless.omegaChartVertex D y') :
+  LocalStar.FTree.schurSeq
+      (fun u w =>
+        T₁.dtnMat (LocalStar.FTree.addL C.terminals.memB l) u w +
+          T₂.dtnMat (LocalStar.FTree.addL C.terminals.memB l) u w)
+      l x y =
+    LocalStar.Rootless.omegaChartResponse D x' y'
+'LocalStar.Rootless.omegaChartResponse_glue_origin_independent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaMarkedTree_overlap {b : TreeN} (T : LocalStar.FTree b) (p : Word (Child b) → Bool) :
+  T.OverlapData (LocalStar.Rootless.omegaMarkedTree T p) (LocalStar.Rootless.omegaMarkedTree T fun w => !p w)
+'LocalStar.Rootless.omegaMarkedTree_overlap' depends on axioms: [propext]
+LocalStar.Rootless.omegaMarkedTree_energy_corrected {b : TreeN} (T : LocalStar.FTree b) (p : Word (Child b) → Bool)
+  (U : Word (Child b) → QStar) :
+  (T.energyT U +
+      LocalStar.sumL
+        ((LocalStar.Rootless.omegaMarkedTree T p).sharedEdges (LocalStar.Rootless.omegaMarkedTree T fun w => !p w))
+        fun e => LocalStar.FTree.dE e U * LocalStar.FTree.dE e U) =
+    (LocalStar.Rootless.omegaMarkedTree T p).energyT U + (LocalStar.Rootless.omegaMarkedTree T fun w => !p w).energyT U
+'LocalStar.Rootless.omegaMarkedTree_energy_corrected' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartResponse_marked_overlap {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b)
+  (hterm : ∀ (u : Word (Child b)), ListOps.InL u C.terminals.list → ListOps.InL u T.verts) (p : Word (Child b) → Bool)
+  (x y : Word (Child b)) :
+  T.OverlapData (LocalStar.Rootless.omegaMarkedTree T p) (LocalStar.Rootless.omegaMarkedTree T fun w => !p w) ∧
+    T.dtnMat C.terminals.memB x y = LocalStar.Rootless.omegaChartResponse C x y ∧
+      (T.lapT x y +
+          LocalStar.sumL
+            ((LocalStar.Rootless.omegaMarkedTree T p).sharedEdges (LocalStar.Rootless.omegaMarkedTree T fun w => !p w))
+            fun e => LocalStar.conductance * (LocalStar.FTree.inc e x * LocalStar.FTree.inc e y)) =
+        (LocalStar.Rootless.omegaMarkedTree T p).lapT x y +
+          (LocalStar.Rootless.omegaMarkedTree T fun w => !p w).lapT x y
+'LocalStar.Rootless.omegaChartResponse_marked_overlap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeResponse_refines_trace (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (E : QStar)
+  (hU : LocalStar.Rootless.OmegaFiniteFreeResponse vs g U E) : LocalStar.Rootless.OmegaFiniteFreeResponse ws U U E
+'LocalStar.Rootless.omegaFiniteFreeResponse_refines_trace' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaFiniteFreeEnergy_nested_lower (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsubset : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g h : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hagree : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → h v = g v) (E F : QStar)
+  (hE : LocalStar.Rootless.OmegaFiniteFreeEnergy vs g E) (hF : LocalStar.Rootless.OmegaFiniteFreeEnergy ws h F) : E ≤ F
+'LocalStar.Rootless.omegaFiniteFreeEnergy_nested_lower' depends on axioms: [Quot.sound]
