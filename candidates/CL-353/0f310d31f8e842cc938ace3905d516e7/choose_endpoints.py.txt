@@ -1,0 +1,31 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl353-work');d=w/'candidate'
+ids=['P38','P39','P85','P97','P24']
+sec={'P38':'2,3','P39':'4,5','P85':'2,3','P97':'3','P24':'6'}
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'TransverseQuaternion','QuaternionLie','EvenCliffordClassification','QuaternionTransport','QuaternionReadout','QuaternionUniqueness','QuaternionVolume','QuaternionPath','QuaternionFixture','MarkedAlgebras','MarkedChart','SpinAction','SpinChartTransport','SpinFaithfulness','SpinHamilton','SpinWanderBridge','ZornQuaternion','G647HaarQuaternionLieBridge','G649HaarMarkedQuaternionChart','G648HaarAdjacentOrthogonalChart','G644HaarBivectorCoordinateBridge','G645HaarSimpleRotationBivectors','G646HaarBivectorLieGeneration','G650HaarLieAngleClassification','G652HaarMarkedLieClassification','G603MarkedShellSpinAction','G637HaarRotationCoordinates','G587ConstructiveSqrtSeven','G590HaarConcreteNormalizerBridge','R234_ResponseStepCore','R237_HalfStep','R237_SplitMotion','MetricComplexRoot','CL288NativeBinaryPhaseCounter','G598HaarHalfAnglePlane','CR53d36368PhasePackets','CR270e0dabNullScreen','CR20b40093RealAnalyzer'}
+stems.update({'FoilAffineChartDeterminant','R238_HalfGeometry','R239_HalfForm','HistLieImage','HistTransverse','ResponsePLieTransport','R229_SpectralProjectors'})
+stems.update({'GenesisDRPPhaseMeasure','GenesisDRPPhaseReadBoundary','R235_ResponseStepPowers'})
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names:
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

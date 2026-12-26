@@ -1,0 +1,29 @@
+## Statement and scope
+
+CL-353 Quaternion / Quaternionen, canonical audit base c6df5097224696da1455a9c3f375228fccbb7de2, claim 0f310d31f8e842cc938ace3905d516e7 (reservation base 376593e3). Editorial source audit of the actual four-child oriented Hamilton algebra, shell-even centre, marked chart actions, finite lifts, actual transport and instrument half-angle. No new Lean implementation or physical theorem.
+
+## Reuse and dependencies
+
+70 exact mandatory links in P38/P39/P85/P97 (53 distinct native and 17 historical comparison headers); 15 extra P24 native links, 68 distinct native; P38/P85/P97/P24 released, P39 awaiting paper reassessment. 1847 native endpoints, 62 source module roots, exact source/type/value/kernel closure hashes in 99,079-constant graph; live signatures and axioms. 26 exact kernel paths plus two explicitly absent paths, direct reverse-use samples/counts. 22 separately archived comparison endpoints in CL39/40 scoped completed receipts; 17 comparison source-header links, CL10 open. Native P24 CL26 closed.
+
+## Derivation and countercheck
+
+The normalized cross on the zero-sum subspace of four children has metric volume factor -2 relative to named volume; actual qmul orientation σ corresponds to H4 parameter -σ, with σ²=1. Positive norm vs trace signature (+---), and the unrelated affine matrix split determinant (2,2), are separated. Actual P85 two-birth history skew span, half imaginary quaternion bracket (unscaled fails) and faithful derivation embedding not an ideal; P97 exact longitudinal Lie carrier and mixed Lorentz obstruction. Concrete even shell algebra is Hamilton over QStar[ω], ω²=5, exact central embedding and inverse. G647 twice coordinate bivector action equals negative of the sum of specified left and right terms, centralizer and conditional generated classification distinct. Actual history transport identifies (s,t,v)=(1,1,-1) within calibrated diagonal family and transports +2 volume; cofinal optimum excludes specified nontrivial interpolation. Finite Q8 visible quotient V4 has no multiplicative section. Left action unital only on chart, distinguishes centre on written scalar unit; actual visible action kernel is precisely equal visible bits. Parity reverses order, moving chart intertwines left action.
+
+Correction to a potentially misleading reading of E H6: the finite eight-unit table is indeed not the half-angle u=(1+sqrt(7)i)/sqrt(8), but the native half-angle coefficients **already exist**. G587 positive sqrt7, R234 exact c=-3/4,s=sqrt7/4 on the named plane; R237 half-coordinate unit, product sqrt7/8, coordinate square and isometric twice-action equal actual Response full step. p3ea_complexH_mul preserves multiplication over same scalar, so existing identities together give the coordinate quaternion square; no new named Lean lemma claimed. Phase3_0198 ff_arc_native_port_step/orbit/unit link the very same full rotation to actual binary DRP read (a,-r234D*t) on stated site/input, not a quaternion bit at detector. H6 j,k conjugation formula checked exactly, sign ± invisible, finite table does not supply continuous angle. No physical half-tick, centre measurement, helicity, autonomous switching, global dynamics or continuous spin cover inferred. P24 embedding and full split doubling/inverse distinct; CL354 follow-up. CL10 remains open; classical CL40 receipt scoped/no new replay. Historical C2.12:296 three-star language clarified as four children and three transverse coordinates; exact historical record text pins. See CL-353.md for A–H/D1D2 and precise proposed H6 wording.
+
+## Primary sources
+
+Actual production Lean and canonical catalogue, PAPER_PLAN and PAPER_INTERFACES, historical paper record hashes; Paper E R2 §2.4 (2.2)/H.6; F endpoint ownership; G/H current descriptions. Prior glossary CL334/335/336/337/338/351/352 scopes crosslinked. A–D standalone final manuscripts unavailable; no invented locators, no manuscript edit. Historical and archived comparison pins are separate from live native sources.
+
+## Implementation and build evidence
+
+Lean 4.35.0 target build 1412 jobs success (existing cache; initial target build 1408 plus two actual DRP source modules). Fresh warning-as-error signatures/axiom probe 1847: 436 axiom-free, 444 Quot.sound only, 929 both, 38 propext only; no Classical.choice. All 62 module-local leanchecker replays exited zero. Exact source+kernel and mandatory seed checks; 28,353 independent exact finite arithmetic controls (multiquadratic ring, finite fixture group and centre, same half-angle and plane, orientation/norm), not proof of any infinite/physical conclusion. Archived comparison CL39/40 22 endpoints; no new host Mathlib replay. Raw logs reconstruct from split-evidence.json. No production Lean/config changes.
+
+## Result and remaining obligations
+
+Candidate_ready/no_lean_change; no duplicate duty for native half-coordinate or actual full port step. Need separate physical coupling if seeking centre-sensitive instrument, actual primitive contacts or natural clock; CL355, CL357, CL363 and CL367 scope; CR-chatgpt-6c86f1012317460f8a03fea0d65b010c open; CL267 intrinsic generator selection open. Independent semantic review, integration and paper release are distinct. All source-derived findings are scoped to named carriers and conditions.
+
+## Integration and paper placement
+
+After independent review place CL-353.md in knowledge/reports/PAPER_GLOSSARY/CL-353.md. C owns Hamilton and marked actions; A foundation, B exact constructive roots, D1 static frame, D2 existing native half plane and full rotation, E instrument comparison, F phase/record sign distinction, G domain and unit, H transport versus physical time. No governed data or direct manuscript edit. CL354 Octonion/Zorn is next serial claim if free; no work before canonical publication.

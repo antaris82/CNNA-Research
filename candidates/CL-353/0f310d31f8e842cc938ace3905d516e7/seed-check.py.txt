@@ -1,0 +1,42 @@
+import csv,sqlite3,hashlib,collections
+from pathlib import Path
+w=Path('/tmp/dot-cl353-work/candidate'); W=w.parent
+idx={}
+for p in w.glob('endpoints-*.tsv'):
+ for i,r in enumerate(csv.DictReader(p.open(),delimiter='\t'),2):
+  assert r['FQN'] not in idx
+  assert hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['sha256']
+  idx[r['FQN']]=(p.name,i,r)
+assert len(idx)==1847
+hist={}
+for i,r in enumerate(csv.DictReader((w/'comparison-historical.tsv').open(),delimiter='\t'),2):
+ assert hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['source_sha256']
+ hist[r['anchor']]=('comparison-historical.tsv',i,r)
+assert len(hist)==17
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+ids=('P38','P39','P85','P97','P24')
+expected=set(c.execute("select record_id,anchor_id from record_anchor_links where record_id in "+str(ids)))
+p=w/'seed-anchors.tsv';rs=list(csv.DictReader(p.open(),delimiter='\t'))
+assert len(rs)==len(expected)==85 and {(r['record'],r['anchor']) for r in rs}==expected
+assert len({r['anchor'] for r in rs if not r['anchor'].startswith('comparison:')})==68
+qpath=w/'CL-353.md'
+text=qpath.read_text().split('\n## 8. Mandatory')[0]
+text+='\n## 8. Mandatory and supplemental seed crosswalk (every exact record-anchor pair)\n\nNative rows point to exact elaborated and live axiom ledgers. Historical comparison rows point to the exact catalogue source-header and source-hash register: no native FQN, kernel closure, or live replay claim. Archived closed comparison endpoints are in the separate comparison-endpoints files. Catalogue release is not proof or manuscript approval.\n\n'
+for id in ids:
+ links=[r for r in rs if r['record']==id]
+ s=c.execute("select release_status,paper_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()
+ text+=f'### {id} — {s[0]} / {s[1]} (section {links[0]["section"]})\n\n'
+ for r in links:
+  a=r['anchor'];assert a==r['FQN'] and r['pinned']=='yes';assert r['release_status']==s[0]
+  if a in hist:
+   f,i,q=hist[a];r.update(endpoint_file=f,endpoint_row=i,layer='COMPARISON historical source header',source=q['path'],line=q['line'],source_sha256=q['source_sha256'],closure_sha256='not native',live_axioms='not live; CL-10 open')
+  else:
+   f,i,q=idx[a];r.update(endpoint_file=f,endpoint_row=i,layer='NATIVE',source=q['path'],line=q['start'],source_sha256=q['sha256'],closure_sha256=q['closure_hash'],live_axioms=q['live_axioms'])
+  text+=f'- `{a}` — {f}:{i}\n'
+ text+='\n'
+qpath.write_text(text)
+with p.open('w') as f:
+ wr=csv.DictWriter(f,fieldnames=list(rs[0]),delimiter='\t',lineterminator='\n');wr.writeheader();wr.writerows(rs)
+assert all(r['anchor'] in text for r in rs)
+print('PASS: 70 mandatory links (53 native / 17 historical comparison), 15 additional P24 native reverse-use links, 68 distinct native; five profiles; 1847 native endpoints; all linked and pinned.')
+print(collections.Counter(c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0] for id in ids))
