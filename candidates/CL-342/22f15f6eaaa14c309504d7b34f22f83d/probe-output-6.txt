@@ -1,0 +1,135 @@
+LocalStar.respP_eig_one_iff {b : TreeN} (A : Child b → Bool) (f : LocalStar.LV b → QStar) :
+  LocalStar.IsEigen (LocalStar.respP A) 𝟙 f ↔ LocalStar.InT A f
+'LocalStar.respP_eig_one_iff' depends on axioms: [Quot.sound]
+LocalStar.respP_kernel_full {b : TreeN} (A : Child b → Bool) {i0 : Child b} (h0 : A i0 = Bool.true)
+  (f : LocalStar.LV b → QStar) :
+  LocalStar.IsEigen (LocalStar.respP A) 𝟘 f ↔
+    ∀ (u : LocalStar.LV b), f u = f (LocalStar.LV.leaf i0) * LocalStar.kapP A u + LocalStar.offP A f u
+'LocalStar.respP_kernel_full' depends on axioms: [propext, Quot.sound]
+LocalStar.respP_decomp_unique {b : TreeN} (A : Child b → Bool) {i0 : Child b} (h0 : A i0 = Bool.true) {α : QStar}
+  {x y : LocalStar.LV b → QStar} (hx : LocalStar.InT A x)
+  (hyA : ∀ (i : Child b), A i = Bool.true → y (LocalStar.LV.leaf i) = 𝟘)
+  (h : ∀ (u : LocalStar.LV b), α * LocalStar.kapP A u + x u + y u = 𝟘) :
+  α = 𝟘 ∧ (∀ (u : LocalStar.LV b), x u = 𝟘) ∧ ∀ (u : LocalStar.LV b), y u = 𝟘
+'LocalStar.respP_decomp_unique' depends on axioms: [Quot.sound]
+LocalStar.respP_spectrum {b : TreeN} (A : Child b → Bool) {i0 : Child b} (h0 : A i0 = Bool.true) :
+  (∀ (f : LocalStar.LV b → QStar),
+      LocalStar.ChildSupp A f →
+        (LocalStar.IsEigen (LocalStar.respP A) 𝟘 f ↔
+          ∀ (u : LocalStar.LV b), f u = f (LocalStar.LV.leaf i0) * LocalStar.kapP A u)) ∧
+    (∀ (f : LocalStar.LV b → QStar), LocalStar.IsEigen (LocalStar.respP A) 𝟙 f ↔ LocalStar.InT A f) ∧
+      LocalStar.kapP A (LocalStar.LV.leaf i0) ≠ 𝟘 ∧
+        LocalStar.cnt b (LocalStar.removeSel A i0) + TreeN.one = LocalStar.cnt b A ∧
+          ∀ (lam : QStar) (f : LocalStar.LV b → QStar),
+            lam ≠ 𝟘 → lam ≠ 𝟙 → LocalStar.IsEigen (LocalStar.respP A) lam f → ∀ (u : LocalStar.LV b), f u = 𝟘
+'LocalStar.respP_spectrum' depends on axioms: [propext, Quot.sound]
+LocalStar.isolated_star_simplex {b : TreeN} {A : Child b → Bool} {i0 : Child b} (h0 : A i0 = Bool.true) :
+  (∀ (i j : Child b),
+      A i = Bool.true →
+        A j = Bool.true →
+          i ≠ j → LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙)) ∧
+    (∀ (j l : Child b) (r1 r2 r3 : QStar),
+        A j = Bool.true →
+          A l = Bool.true →
+            j ≠ i0 →
+              l ≠ i0 →
+                j ≠ l →
+                  LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf i0) r1 →
+                    LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf l) (LocalStar.LV.leaf i0) r2 →
+                      LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf l) r3 →
+                        LocalStar.polar r1 r2 r3 = 𝟙) ∧
+      (∀ (j : Child b) (r1 r3 : QStar),
+          A j = Bool.true →
+            j ≠ i0 →
+              LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf i0) r1 →
+                LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf j) (LocalStar.LV.leaf j) r3 →
+                  LocalStar.polar r1 r1 r3 = 𝟙 + 𝟙) ∧
+        ∀ (S : Child b → Bool) (a : Child b → QStar) (j0 : Child b),
+          S j0 = Bool.true →
+            a j0 ≠ 𝟘 →
+              𝟘 <
+                FinSum.sumC b fun j =>
+                  LocalStar.ind (S j) * a j *
+                    FinSum.sumC b fun l => (FinSum.delta j 𝟙 l + 𝟙) * (LocalStar.ind (S l) * a l)
+'LocalStar.isolated_star_simplex' depends on axioms: [Quot.sound]
+LocalStar.same_distances_different_operators {b : TreeN} {A : Child b → Bool} {i j l : Child b} (hi : A i = Bool.true)
+  (hj : A j = Bool.true) (hl : A l = Bool.true) (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
+  LocalStar.MeasuredR (LocalStar.respP A) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) (𝟙 + 𝟙) ∧
+    LocalStar.MeasuredR (LocalStar.respP (LocalStar.removeSel A l)) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+        (𝟙 + 𝟙) ∧
+      LocalStar.respP A (LocalStar.LV.leaf i) (LocalStar.LV.leaf j) ≠
+        LocalStar.respP (LocalStar.removeSel A l) (LocalStar.LV.leaf i) (LocalStar.LV.leaf j)
+'LocalStar.same_distances_different_operators' depends on axioms: [Quot.sound]
+LocalStar.Shell.shell_gram_any_ref {b : TreeN} (v : Word (Child b)) (c : Child b) {r x y : Option (Child b)}
+  (hx : x ≠ r) (hy : y ≠ r) :
+  LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c r) (LocalStar.Shell.shellAddr v c x)
+      (LocalStar.Shell.shellAddr v c y) =
+    if x = y then 𝟙 + 𝟙 else 𝟙
+'LocalStar.Shell.shell_gram_any_ref' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_gram_det (v : Word (Child LocalStar.four)) (c : Child LocalStar.four) :
+  (LocalStar.Shell.detC4 fun d e =>
+      LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none) (LocalStar.Shell.shellAddr v c (Option.some d))
+        (LocalStar.Shell.shellAddr v c (Option.some e))) =
+    TField.natCast LocalStar.four.succ
+'LocalStar.Shell.shell_gram_det' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_gram_pos {b : TreeN} (v : Word (Child b)) (c : Child b) (a : Child b → QStar) {j0 : Child b}
+  (ha : a j0 ≠ 𝟘) :
+  𝟘 <
+    FinSum.sumC b fun d =>
+      a d *
+        FinSum.sumC b fun e =>
+          LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none)
+              (LocalStar.Shell.shellAddr v c (Option.some d)) (LocalStar.Shell.shellAddr v c (Option.some e)) *
+            a e
+'LocalStar.Shell.shell_gram_pos' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.no_isometry_star_to_shell {b : TreeN} (u v : Word (Child b)) (c c0 : Child b)
+  (f : Option (Child b) → Option (Child b)) :
+  ¬∀ (x y : Option (Child b)),
+      LocalStar.FTree.globalR (LocalStar.Shell.shellAddr v c (f x)) (LocalStar.Shell.shellAddr v c (f y)) =
+        LocalStar.FTree.globalR (LocalStar.Shell.starAddr u x) (LocalStar.Shell.starAddr u y)
+'LocalStar.Shell.no_isometry_star_to_shell' depends on axioms: [propext, Quot.sound]
+LocalStar.Shell.shell_sqPol_ne_gram {b : TreeN} (v : Word (Child b)) (c : Child b) {d e : Child b} (h : d ≠ e) :
+  LocalStar.Shell.sqPol (LocalStar.Shell.shellPt v c Option.none) (LocalStar.Shell.shellPt v c (Option.some d))
+      (LocalStar.Shell.shellPt v c (Option.some e)) ≠
+    LocalStar.FTree.gramG (LocalStar.Shell.shellAddr v c Option.none) (LocalStar.Shell.shellAddr v c (Option.some d))
+      (LocalStar.Shell.shellAddr v c (Option.some e))
+'LocalStar.Shell.shell_sqPol_ne_gram' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteCofiniteSibling_variance (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hne : ∃ c, ListOps.InL c cs) (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (m : QStar) :
+  (LocalStar.sumL cs fun c =>
+      (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c)) * (m + -g (LocalStar.Rootless.omegaStep TreeN.zero v c))) =
+    LocalStar.Rootless.omegaSiblingMeanEnergy v cs g +
+      TField.natCast (LocalStar.countL cs) *
+        ((m + -LocalStar.Rootless.omegaSiblingMean v cs g) * (m + -LocalStar.Rootless.omegaSiblingMean v cs g))
+'LocalStar.Rootless.omegaFiniteCofiniteSibling_variance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaCofiniteChildrenEqual_forces_parent (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (xs : List TreeN) (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (c E : QStar)
+  (hc : ∀ (k : TreeN), ¬ListOps.InL k xs → U (LocalStar.Rootless.omegaStep TreeN.zero v k) = c)
+  (hE : LocalStar.Rootless.omegaEnergyBound TreeN.zero U E) : U v = c
+'LocalStar.Rootless.omegaCofiniteChildrenEqual_forces_parent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaStarFiniteTraces_uniform_edge_drop (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cs : List TreeN) (hcs : ListOps.NodupL cs) (hne : ∃ c, ListOps.InL c cs) (a : TreeN → QStar) (m δ : QStar)
+  (hδ : 𝟘 < δ) :
+  ∃ N0,
+    ∀ (N : TreeN),
+      N0.PathLE N →
+        ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+          LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+                (fun x =>
+                  LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+                      (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) x +
+                    -LocalStar.Rootless.omegaSiblingFinitePotential v cs a m x)
+                e *
+              LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+                (fun x =>
+                  LocalStar.Rootless.omegaSiblingMeanPotential v (LocalStar.Rootless.omegaStarObservedChildren cs N)
+                      (LocalStar.Rootless.omegaSiblingFinitePotential v cs a m) x +
+                    -LocalStar.Rootless.omegaSiblingFinitePotential v cs a m x)
+                e ≤
+            δ
+'LocalStar.Rootless.omegaStarFiniteTraces_uniform_edge_drop' depends on axioms: [propext, Quot.sound]
+LocalStar.FullLie.coord_bijection {b : TreeN} :
+  (∀ (a : LocalStar.COp b),
+      LocalStar.FullLie.DoubleZero (LocalStar.FullLie.ecomb a) ∧ LocalStar.comp (LocalStar.FullLie.ecomb a) = a) ∧
+    ∀ (X : LocalStar.Op b), LocalStar.FullLie.DoubleZero X → LocalStar.FullLie.ecomb (LocalStar.comp X) = X
+'LocalStar.FullLie.coord_bijection' depends on axioms: [propext, Quot.sound]

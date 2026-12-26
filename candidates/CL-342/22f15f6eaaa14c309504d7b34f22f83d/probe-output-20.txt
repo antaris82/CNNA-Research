@@ -1,0 +1,129 @@
+LocalStar.Rootless.r184PointCylinder_variational (q n : TreeN) (hq : 𝟘 < TField.natCast q)
+  (hb : 𝟘 < TField.natCast q + -𝟙) (hn : TreeN.zero.PathLT n) (a : Word (Child q)) (ha : a.depth = n) :
+  have f := LocalStar.Rootless.r184PointCylinder q n hq a;
+  (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f }).fn [] = 𝟘 ∧
+    f ⟨a, ha⟩ = 𝟙 ∧
+      LocalStar.Rootless.omegaHaarFiniteEnergyPair
+            (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f })
+            (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := f }) =
+          TField.inv (TField.natCast n) ∧
+        ∀ (g : LocalStar.Rootless.OmegaCylinderLevelData q n),
+          (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := g }).fn [] = 𝟘 →
+            g ⟨a, ha⟩ = 𝟙 →
+              TField.inv (TField.natCast n) ≤
+                LocalStar.Rootless.omegaHaarFiniteEnergyPair
+                  (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := g })
+                  (LocalStar.Rootless.omegaCylinderCodePot hq { depth := n, data := g })
+'LocalStar.Rootless.r184PointCylinder_variational' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r184PointTest_energy (q n : TreeN) (hq : 𝟘 < TField.natCast q) (hb : 𝟘 < TField.natCast q + -𝟙)
+  (hn : TreeN.zero.PathLT n) (a : Word (Child q)) (ha : a.depth = n) :
+  LocalStar.Rootless.omegaHaarFiniteEnergyPair (LocalStar.Rootless.r184PointTest q n hq a)
+      (LocalStar.Rootless.r184PointTest q n hq a) =
+    TField.inv (TField.natCast n)
+'LocalStar.Rootless.r184PointTest_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r184PointTest_eval (q n : TreeN) (hq : 𝟘 < TField.natCast q) (hb : 𝟘 < TField.natCast q + -𝟙)
+  (hn : TreeN.zero.PathLT n) (a : Word (Child q)) (ha : a.depth = n) :
+  LocalStar.Rootless.r184PointFunctional q n hq a (LocalStar.Rootless.r184PointTest q n hq a) = 𝟙
+'LocalStar.Rootless.r184PointTest_eval' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r184PointTest_form_bound (q n : TreeN) (hq : 𝟘 < TField.natCast q) (hq1 : 𝟙 ≤ TField.natCast q)
+  (hb1 : 𝟙 ≤ TField.natCast q + -𝟙) (hn : TreeN.zero.PathLT n) (a : Word (Child q)) (ha : a.depth = n) :
+  have u := LocalStar.Rootless.r184PointTest q n hq a;
+  LocalStar.Rootless.omegaHaarWeightedPair u u + LocalStar.Rootless.omegaHaarFiniteEnergyPair u u ≤
+    TField.inv (TField.natCast n) + TField.inv (TField.natCast n)
+'LocalStar.Rootless.r184PointTest_form_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r184PointTest_minimal (q n : TreeN) (hq : 𝟘 < TField.natCast q) (hb : 𝟘 < TField.natCast q + -𝟙)
+  (hn : TreeN.zero.PathLT n) (a : Word (Child q)) (ha : a.depth = n) (f : LocalStar.Energy.FinPot q)
+  (hf : LocalStar.Rootless.r184PointFunctional q n hq a f = 𝟙) :
+  TField.inv (TField.natCast n) ≤ LocalStar.Rootless.omegaHaarFiniteEnergyPair f f
+'LocalStar.Rootless.r184PointTest_minimal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r173Holonomy_comp (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c)
+  (H K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hH : LocalStar.Rootless.r173Holonomy p v c M H) (hK : LocalStar.Rootless.r173Holonomy p v c M K) :
+  LocalStar.Rootless.r173Holonomy p v c M fun U => K (H U)
+'LocalStar.Rootless.r173Holonomy_comp' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r173Holonomy_inverse (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c)
+  (H : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hH : LocalStar.Rootless.r173Holonomy p v c M H) :
+  ∃ K,
+    LocalStar.Rootless.r173Holonomy p v c M K ∧
+      ∀ (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        LocalStar.Rootless.r173MarkingMember p v c M U → K (H U) = U ∧ H (K U) = U
+'LocalStar.Rootless.r173Holonomy_inverse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r173Holonomy_orientation (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c)
+  (H : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hH : LocalStar.Rootless.r173Holonomy p v c M H) (U V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hU : LocalStar.Rootless.r173MarkingMember p v c M U) (hV : LocalStar.Rootless.r173MarkingMember p v c M V) :
+  LocalStar.Rootless.r173PositiveArea p v c M U V ↔ LocalStar.Rootless.r173PositiveArea p v c M (H U) (H V)
+'LocalStar.Rootless.r173Holonomy_orientation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r173Holonomy_pair (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c)
+  (H : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hH : LocalStar.Rootless.r173Holonomy p v c M H) (U V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hU : LocalStar.Rootless.r173MarkingMember p v c M U) (hV : LocalStar.Rootless.r173MarkingMember p v c M V) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (H U) (H V) = LocalStar.Rootless.omegaHaarCompletion_pair p U V
+'LocalStar.Rootless.r173Holonomy_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r173MarkedRectangle_holonomy_exists (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (cs es ds fs : List TreeN) (hc : ListOps.NodupL cs) (he : ListOps.NodupL es) (hd : ListOps.NodupL ds)
+  (hf : ListOps.NodupL fs) (hv : ListOps.InL c cs) (hl : ∀ (j : TreeN), ListOps.InL j cs → ListOps.InL j es)
+  (hr : ∀ (j : TreeN), ListOps.InL j ds → ListOps.InL j fs) (hleft : LocalStar.countL cs ≠ LocalStar.countL es)
+  (hright : LocalStar.countL ds ≠ LocalStar.countL fs) (ha : TreeN.zero.PathLT (LocalStar.countL cs))
+  (hb : TreeN.zero.PathLT (LocalStar.countL es)) (hm : TreeN.zero.PathLT (LocalStar.countL ds))
+  (hn : TreeN.zero.PathLT (LocalStar.countL fs)) :
+  have M :=
+    { left := cs, right := ds, left_nodup := hc, right_nodup := hd, marked := hv, left_pos := ha, right_pos := hm };
+  ∃ H,
+    LocalStar.Rootless.r173Holonomy p v c M H ∧
+      H (LocalStar.Rootless.r173MarkingA p v c M) ≠ LocalStar.Rootless.r173MarkingA p v c M
+'LocalStar.Rootless.r173MarkedRectangle_holonomy_exists' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r176Marked_holonomy_rotation (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (M : LocalStar.Rootless.r173Marking c) :
+  ∃ A B,
+    LocalStar.Rootless.r170OrthonormalFrame p A B ∧
+      (∀ (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r171FrameMember p A B U ↔ LocalStar.Rootless.r173MarkingMember p v c M U) ∧
+        ∀ (H : LocalStar.Rootless.R165Endo p),
+          LocalStar.Rootless.r173Holonomy p v c M H →
+            ∃ q,
+              LocalStar.Rootless.r173RotationUnit q ∧
+                ∀ (x y : LocalStar.Rootless.R175Scalar),
+                  H (LocalStar.Rootless.r169Frame p A B x y) =
+                    LocalStar.Rootless.r173RotationAction p A B q (LocalStar.Rootless.r169Frame p A B x y)
+'LocalStar.Rootless.r176Marked_holonomy_rotation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3at_line_distance_square (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (x : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b)
+  (A B : LocalStar.Rootless.P3hPairSpace o b x ρ) (hu : LocalStar.Rootless.p3hPairE o b x ρ A A = 𝟙) :
+  LocalStar.Rootless.r173RotationNorm (LocalStar.Rootless.p3hHermitian o b x ρ A B) +
+      LocalStar.Rootless.p3atLineDistance o b x ρ A B * LocalStar.Rootless.p3atLineDistance o b x ρ A B =
+    LocalStar.Rootless.p3hPairE o b x ρ B B
+'LocalStar.Rootless.p3at_line_distance_square' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3aw_contrast_twist_bridge (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (x : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b) (σ : TreeN → Bool)
+  (A X Y : LocalStar.Rootless.P3hPairSpace o b x ρ) :
+  LocalStar.Rootless.r176TwistedPair o (LocalStar.Rootless.p3awContrastEndo o b x ρ σ A)
+      (LocalStar.Rootless.p3hPairRealize o b x ρ X) (LocalStar.Rootless.p3hPairRealize o b x ρ Y) =
+    LocalStar.Rootless.p3avContrast o b x ρ σ A X Y
+'LocalStar.Rootless.p3aw_contrast_twist_bridge' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3aw_line_direction_identity (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (x : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b)
+  (A X : LocalStar.Rootless.P3hPairSpace o b x ρ) (hu : LocalStar.Rootless.p3hPairE o b x ρ A A = 𝟙)
+  (hx : LocalStar.Rootless.p3hPairE o b x ρ A X = 𝟘) :
+  LocalStar.Rootless.p3hPairE o b x ρ (LocalStar.Rootless.p3hPairJ o b x ρ A) X *
+        LocalStar.Rootless.p3hPairE o b x ρ (LocalStar.Rootless.p3hPairJ o b x ρ A) X +
+      LocalStar.Rootless.p3atLineDistance o b x ρ A X * LocalStar.Rootless.p3atLineDistance o b x ρ A X =
+    LocalStar.Rootless.p3hPairE o b x ρ X X
+'LocalStar.Rootless.p3aw_line_direction_identity' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3aw_projective_transport_of_intertwining (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (x : Child (LocalStar.Rootless.r248Arity b)) (ρ : LocalStar.Rootless.R248Word b) (σ : TreeN → Bool)
+  (F : LocalStar.Rootless.P3hPairSpace o b x ρ → LocalStar.Rootless.P3hPairSpace o b x ρ)
+  (hp :
+    ∀ (X Y : LocalStar.Rootless.P3hPairSpace o b x ρ),
+      LocalStar.Rootless.p3hPairE o b x ρ (F X) (F Y) = LocalStar.Rootless.p3hPairE o b x ρ X Y)
+  (hj :
+    ∀ (X : LocalStar.Rootless.P3hPairSpace o b x ρ),
+      LocalStar.Rootless.p3vSignedJ o b x ρ σ (F X) = F (LocalStar.Rootless.p3hPairJ o b x ρ X))
+  (A B : LocalStar.Rootless.P3hPairSpace o b x ρ) (hu : LocalStar.Rootless.p3hPairE o b x ρ A A = 𝟙) :
+  LocalStar.Rootless.p3auSignedDistance o b x ρ σ (F A) (F B) = LocalStar.Rootless.p3atLineDistance o b x ρ A B
+'LocalStar.Rootless.p3aw_projective_transport_of_intertwining' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,53 @@
+from fractions import Fraction as F
+from itertools import combinations, product
+from collections import Counter
+import math
+c=Counter()
+l=F(1,8)
+assert l-l*l==F(7,64) and -l*l==F(-1,64)
+assert (l-l*l)**2-l**4==F(3,256)
+c['P65 residual Gram']=3
+def rank(A):
+ A=[list(map(F,r)) for r in A];k=0
+ for j in range(len(A[0])):
+  p=next((i for i in range(k,len(A)) if A[i][j]),None)
+  if p is None:continue
+  A[k],A[p]=A[p],A[k];q=A[k][j];A[k]=[x/q for x in A[k]]
+  for i in range(len(A)):
+   if i!=k:
+    q=A[i][j];A[i]=[x-q*y for x,y in zip(A[i],A[k])]
+  k+=1
+ return k
+for p in range(2,15):
+ G=[[F(p*(i==j)-1,p-1) for j in range(p)] for i in range(p)]
+ assert rank(G)==p-1
+ for k in range(p):
+  A=[[G[i][j] for j in range(p) if j!=k] for i in range(p) if i!=k]
+  assert rank(A)==p-1
+  c['deleted simplex Gram rank']+=1
+ assert all(sum(r)==0 for r in G)
+ c['simplex row sum and rank']+=1
+ d=p-1
+ assert (-1)**(d-1)==(-1)**(p-2)
+ c['line mirror parity']+=1
+ if p>=4:
+  trace=4*F(1,p-1)**2-2
+  assert -2<trace<-1 and trace.denominator!=1
+  c['pair rational trace nonintegral']+=1
+# On ternary simplex, each line mirror fixes one vertex and swaps the others.
+gens=[(0,2,1),(2,1,0),(1,0,2)]
+def compose(a,b):return tuple(a[i] for i in b)
+S={(0,1,2)}
+while True:
+ T=S|{compose(a,b) for a,b in product(S,gens)}
+ if T==S:break
+ S=T
+assert len(S)==6
+c['D3 permutations']=6
+# In seven dimensions determinant-one sign flips give -1 on every triple coefficient.
+for t in combinations(range(7),3):
+ a=t[0];b=next(j for j in range(7) if j not in t)
+ s=[-1 if j in (a,b) else 1 for j in range(7)]
+ assert math.prod(s)==1 and math.prod(s[j] for j in t)==-1
+ c['SO7 3-form sign witness']+=1
+print(dict(c));print('TOTAL',sum(c.values()))
