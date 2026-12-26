@@ -1,0 +1,36 @@
+import csv,hashlib,json,re
+from pathlib import Path
+d=Path('/tmp/dot-cl350-work/candidate')
+groups=[
+('CL-23','afdbe38691664ecdaa90a8572f61037e','CNNAComparison',['omega_real_embed_energy','omega_real_embed_injective','omega_real_embed_pair','omega_real_embed_dense','omega_real_embed_surjective','omega_real_commutant_scalar','omega_real_sector_bicommutant','omega_real_extend_unique','omega_real_sector_adjoint','omega_real_response_faithful','omega_real_globalJ_skew','omega_complex_include_pair','omega_complex_lift_adjoint','omega_complex_sector_bicommutant','omega_complex_response_faithful','omega_complex_nonzero_cyclic','omega_complex_normClosure_commutes_mod_compacts']),
+('CL-36','f199aac10b254d3bb495abcad57cce35','CL36Sector',['nativeCylinderL2_exact_pair','formGraph_closed','formGraph_domain_dense','formGraph_cylinder_core','generatorGraph_closed','generatorGraph_selfAdjointCriterion','generatorGraph_associated_iff','binarySectorWitness_not_generator']),
+('CL-55','75eef7c10e3d49e7b5eccc09f5775389','CNNAComparison.PrimitiveClosure',['native_primitive_strong_closure','native_primitive_strongStar_closure','native_primitive_closures_of_surjective_carrier','native_primitive_closures_of_compatible_totality','strong_closure_range_upper','strongStar_closure_range_upper','strongStar_limits_are_inverse','actual_ternary_supported_so3','compatible_response_not_finiteDimensional']),
+('CL-64','2c026d541cf14341913ade1eb01aa002','CNNA.P72',['completed_intertwine','completed_dyadic','completed_strong','defect_norm_eq']),
+('CL-84','43878daddc4740f5ae69b397535fc9a8','CNNAComparison.InverseHaar',['weighted_square_hasSum','weighted_trace_not_summable','multiplier_compact','cutoff_mass_energy']),
+('CL-85','68d3f207fd83458ead71629730dd174f','CNNAComparison.SkewGauge5',['nativeSo4_comm','stage_unit_not_ambient','basis_gram','basis_range_projection']),
+('CL-86','9a234129bfb14c6cb05479a8611f76e4','CNNAComparison.OmegaPair',['finiteDefect_sum','finiteDefect_rank','ambient_defect_sum','ambient_defect_rank','ambient_translates_orthonormal','embed_pair','shift_isometry','shift_adjoint','ambient_translated_head_ranges_orthogonal']),
+('CR-dot-1ec095f6936849de88ffe0fa991a4a85','e1bae9600c2f4ca0866ba1129dc4bd3a','CNNAComparison.InverseHaar',['p96_actual_orthonormal','p96_actual_basis_dense','p96_actual_inverse_eigen','p96_actual_energy_eigen','p96_energy_graph_closed','p96_energy_domain_iff','p96_graph_core','p96_native_completed_inverse_embed','p96_energy_dense_domain'])
+]
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+with (d/'comparison-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['obligation','FQN','module','path','line','source_sha256','receipt','receipt_revision','archived_axiom_log','log_sha256','archived_axioms','layer','source_header_not_elaborated'])
+ for cl,id,ns,names in groups:
+  rpath=f'knowledge/integrations/{id}.json';r=json.load(open(rpath));ev=r['evidence'];lp=next(p for p in ev if p.endswith(('04_axiom_dump.log','04_endpoint_axioms.log')));assert sha(lp)==ev[lp]
+  log=Path(lp).read_text()
+  for n in names:
+   fqn=ns+'.'+n
+   matches=[]
+   for p,h in ev.items():
+    if not p.endswith('.lean') or not p.startswith('CONTINUUM_RESEARCH/'):continue
+    s=Path(p).read_text();m=re.search(r'(?m)^(?:noncomputable )?(?:theorem|def|abbrev) '+re.escape(n)+r'(?![\w\'])',s)
+    if m:matches.append((p,h,s,m))
+   assert len(matches)==1,(fqn,len(matches))
+   p,h,s,m=matches[0];assert sha(p)==h
+   module=p.split('MATHLIB_BRIDGE/')[1].removesuffix('.lean').replace('/','.')
+   a=re.search(r'(?m)^AXIOMS\t'+re.escape(fqn)+r'\t'+re.escape(module)+r'\t(?:false\t)?(\[[^\]]*\])',log)
+   if not a:a=re.search(r"(?m)^'"+re.escape(fqn)+r"' depends on axioms:\s*(\[[^\]]*\])",log)
+   assert a,(fqn,lp)
+   ax=' '.join(a[1].split());assert set(re.findall(r'[A-Za-z][\w.]*',ax))<={'propext','Classical.choice','Quot.sound'}
+   line=s[:m.start()].count('\n')+1;decl=s[m.start():].split(':= by',1)[0].splitlines()[:6]
+   wr.writerow([cl,fqn,module,p,line,h,rpath,r['source_commit'],lp,ev[lp],ax,'COMPARISON archived owner-host; not live',' '.join(' '.join(decl).split())])
+print('comparison source/log exact',sum(len(g[-1]) for g in groups))
