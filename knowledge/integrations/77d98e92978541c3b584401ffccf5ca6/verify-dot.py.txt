@@ -1,0 +1,94 @@
+"""Independent read-only verification for the exact CL324 host result; no PASS without actual files."""
+import sys,json,hashlib,subprocess,re,csv,collections,zipfile,io
+from pathlib import Path
+root=Path.cwd();sys.path.insert(0,str(root/'knowledge'))
+import config_migrations as cm
+B,H,D=sys.argv[1:4];D=Path(D)
+R='f89d378617657f9175ee3aa25676ba781bb0d24e';S='cbd6cb0a0bee1f2dc66d96ed1a27d0441ab9c00e'
+sha=lambda b:hashlib.sha256(b).hexdigest();g=lambda c,p:subprocess.check_output(['git','show',f'{c}:{p}'])
+req=json.loads(g(R,'.cnna-host-request.json'));assert sha(g(R,'.cnna-host-request.json'))=='a4c6215b50a1cad50d80403ee8c08301cf21da9ffc3d3938e02daae86dc22e6f'
+# All shipped result files must be hash-bound; the manifest itself is immutable via Git.
+sums={}
+for line in (D/'SHA256SUMS').read_text().splitlines():
+ h,p=line.split(maxsplit=1);p=p.lstrip('*').removeprefix('./');q=Path(p);assert not q.is_absolute() and '..' not in q.parts
+ assert p not in sums and sha((D/p).read_bytes())==h,p;sums[p]=h
+assert set(sums)=={str(x.relative_to(D)) for x in D.rglob('*') if x.is_file() and x.name!='SHA256SUMS'}
+assert json.loads((D/'request_parsed.json').read_text())==req
+run=json.loads((D/'RUN.json').read_text());prep=json.loads((D/'PREPARATION.json').read_text())
+assert run['source_commit']==req['source_commit']==prep['source_commit']==S
+assert run['source_tree']==req['source_tree']==subprocess.check_output(['git','rev-parse',S+'^{tree}'],text=True).strip()
+assert '4.35.0' in run['toolchain'] and run.get('result')=='PASS'
+for k in ('build_exit','endpoint_exit','export_exit','leanchecker_exit','all_constants_exit','decl_meta_exit'):assert run.get(k)==0,k
+assert all(v==0 for k,v in run.items() if k.endswith('_exit'))
+exits=(D/'exits.txt').read_text().splitlines()
+assert exits[0]=='prereq_build.log STOPPED 20:35:27' and run['stopped_steps']==['prereq_build.log']
+assert 'STOPPED by Claude' in (D/'prereq_build.log').read_text()
+assert [l.split()[0] for l in exits[1:]]==['prepare.log','targeted_build.log','kernel.log','all_constants.log','endpoint_probe.log','environment.tsv','decl_meta.log']
+assert all(re.match(r'^\S+ 0 ',l) for l in exits[1:])
+assert run['prereq_rest_exits']==[1,0]
+assert (D/'exits_rest.txt').read_text().splitlines()==['prereq_rest_build.log 1 20:57:50','prereq_rest_build2.log 0 21:00:17']
+failure=(D/'prereq_rest_build.log').read_text()
+retry=(D/'prereq_rest_build2.log').read_text()
+assert 'Lean exited with code 137' in failure and 'Phase3_0124.DarkAccess' in failure
+assert 'Build completed successfully (3000 jobs).' in retry and 'exit=0' in retry and 'Phase3_0124.DarkAccess' in retry
+assert not re.search(r'^error:',retry,re.M)
+
+# Exact source input hashes and current canonical acceptance; no old source substitution.
+pins=req['input_sha256'];assert len(pins)==1659
+p=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+for path,h in pins.items():
+ p.stdin.write((S+':'+path+'\n').encode());p.stdin.flush();hdr=p.stdout.readline().split();assert len(hdr)==3 and hdr[1]==b'blob',(path,hdr);raw=p.stdout.read(int(hdr[2]));assert p.stdout.read(1)==b'\n' and sha(raw)==h,path
+p.stdin.close();assert p.wait()==0
+before,added=cm.check_shape(g(B,cm.LAKE).decode(),g(S,cm.LAKE).decode(),g(B,cm.EXPORTER).decode(),g(S,cm.EXPORTER).decode());assert added==req['new_modules'] and len(added)==160
+ot,nt=cm.tree(root,B),cm.tree(root,S)
+assert all(ot[path]==nt[path] for path in before.values()) and all(path not in ot for path in added.values())
+assert all(ot[path]==nt[path] for path in ot if path.startswith('CONTINUUM_RESEARCH/MATHLIB_BRIDGE/'))
+cand='candidates/CL-324/77d98e92978541c3b584401ffccf5ca6';m=json.loads(g(B,cand+'/MANIFEST.json'));assert m['proof_authors']==['chatgpt','dot']
+assert sha(g(B,cand+'/MANIFEST.json'))==req['candidate_digests']['CL-324']
+a=req['acceptances']['CL-324'];ev=json.loads(g(B,a['path']));assert sha(g(B,a['path']))==a['sha256'] and ev['state']=='candidate_accepted' and ev['resolution_revision']==req['candidate_digests']['CL-324']
+assert all(sha(g(B,cand+'/'+path))==h for path,h in m['files'].items())
+archives={}
+for name,b in req['archive_bindings'].items():
+ raw=g(b['commit'],b['path']);assert sha(raw)==b['sha256'];archives[name]=zipfile.ZipFile(io.BytesIO(raw))
+body=lambda b:b''.join(l for l in b.splitlines(keepends=True) if not l.startswith(b'import '))
+def old(s):
+ if ':' not in s:return g(B,s)
+ k,p=s.split(':',1);return archives[k].read(p) if k in archives else g(k,p)
+for r in req['source_mapping']:
+ raw=old(r['source']);new=g(S,r['path']);assert sha(raw)==r['source_sha256'] and sha(new)==r['sha256'] and body(raw)==body(new),r['module']
+for r in req['source_reuse']:
+ raw=old(r['source']);assert sha(raw)==r['source_sha256'] and any(body(raw)==body(g(B,before[x])) for x in r['matches']),r['module']
+# Exactly 2 historical statement reuse probes are not asserted as source equality.
+assert req['verified_statement_reuse']=={'PairReadout':'Phase3_0267.PairReadout','NormalizedReadout':'Phase3_0267.NormalizedReadout'}
+assert req['statement_probe_host_result']=='891b0c09b5e9ef0a0765c328ed8462504b88e221'
+assert sha((D/'EnvironmentScoped.lean').read_bytes())==prep['generated_sha256']['EnvironmentScoped.lean']
+assert set(prep['selected_modules'])==set(req['modules'])
+assert (D/'EnvironmentScoped.lean').read_text()==cm.expected_scoped(g(S,cm.EXPORTER).decode(),prep['selected_modules'])
+oldrows=cm.prior_rows(root,B,ot);raw,mods=cm.parse_export((D/'environment.tsv').read_text(),raw=True)
+new={n:r for n,r in raw.items() if r[3] in added};retained={n:r for n,r in raw.items() if r[3] in before}
+assert set(mods)==set(req['modules']) and len(mods)==193 and len(oldrows)==115331
+assert retained=={n:r for n,r in oldrows.items() if r[3] in mods} and len(retained)==2150
+assert not(new.keys()&oldrows.keys());assert not any(set(r[10].split()+r[11].split())&new.keys() for r in oldrows.values())
+overlay,_=cm.parse_export((D/'environment_added.tsv').read_text());assert overlay==new
+for n,v in req['existing_generated_aliases'].items():assert list(retained[n])==v==list(oldrows[n])
+assert dict(collections.Counter(r[3] for r in retained.values()))==req['expected_old_rows']
+audit={}
+for line in (D/'all_constants.log').read_text().splitlines():
+ if not line.startswith('ok\t'):continue
+ flag,mod,n,k,intl,ax=line.split('\t');assert set(ax.strip('[]').split(', '))-{'','propext','Quot.sound'}==set();assert n not in audit;nrow=(mod,k,intl,ax);audit[n]=nrow
+assert set(new)<=set(audit) and set(audit)<=set(new)|set(req['existing_generated_aliases'])
+assert all(audit[n][0]==r[3] for n,r in new.items()),'unexpected generated ownership mismatch: inspect exact raw/audit before any PASS'
+probe=(D/'endpoint_probe.log').read_text();assert all(set(a.split(', '))<={'propext','Quot.sound'} for a in re.findall(r'depends on axioms: \[([^\]]*)\]',probe))
+endpoints=len(re.findall(r'depends on axioms:|does not depend on any axioms',probe));assert endpoints>0
+assert 'exit=0' in probe and 'exit=0' in (D/'targeted_build.log').read_text() and 'Build completed successfully' in (D/'targeted_build.log').read_text()
+assert not re.search(r'(^error[:(]|^warning:|declaration uses.*sorry|sorryAx)',(D/'targeted_build.log').read_text()+'\n'+probe,re.M|re.I)
+kernel=(D/'kernel.log').read_text();assert 'exit=0' in kernel and set(re.findall(r'^replaying (\S+)',kernel,re.M))==set(added)
+meta=list(csv.DictReader((D/'scoped/decl_meta.tsv').open(),delimiter='\t'));meta_new=[r for r in meta if r['module'] in added and r['declaration'] in new]
+missing=[r['declaration'] for r in meta_new if not r['start_line'] or not r['end_line']];anchored=[r for r in meta_new if r['start_line'] and r['end_line']]
+ac=collections.Counter(r['module'] for r in anchored)
+source_lines={m:g(S,path).decode().splitlines() for m,path in added.items()}
+assert all(0<int(r['start_line'])<=int(r['end_line'])<=len(source_lines[r['module']]) for r in anchored)
+assert len({r['declaration'] for r in anchored})==len(anchored)
+out=dict(base=B,host_source=S,host_result=H,all_result_file_hashes=len(sums),inputs=len(pins),accepted_candidates=1,old=len(oldrows),retained=len(retained),new=len(new),aliases=list(req['existing_generated_aliases']),audit=len(audit),endpoint_probes=endpoints,anchors=len(anchored),anchors_per_module=ac,generated_without_range=missing,source_paths=added,source_unchanged=True,environment_sha256=sha((D/'environment.tsv').read_bytes()),status='PASS')
+Path('/tmp/dot-p0-r2-result/verify-dot.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({k:v for k,v in out.items() if k not in ('source_paths','anchors_per_module','generated_without_range')},indent=2),flush=True)
