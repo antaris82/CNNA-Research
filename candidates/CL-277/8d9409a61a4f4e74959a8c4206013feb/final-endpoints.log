@@ -1,0 +1,296 @@
+CNNA.SharedRecordCost.read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) : TreeR QStar
+'CNNA.SharedRecordCost.read' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.cost (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) : TreeR QStar
+'CNNA.SharedRecordCost.cost' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.cost_nonneg (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) : 𝟘 ≤ CNNA.SharedRecordCost.cost p c b x n
+'CNNA.SharedRecordCost.cost_nonneg' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.read_protected (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n j : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p
+      (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) j.succ)
+      (LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+        (CNNA.Radiative.DonorReload.run p c b x (n.succ + j))) =
+    CNNA.SharedRecordCost.read p c b x n
+'CNNA.SharedRecordCost.read_protected' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.read_direct (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n j : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p
+      (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) j.succ)
+      (CNNA.Radiative.DonorReload.run p c b x (n.succ + j)) =
+    CNNA.SharedRecordCost.read p c b x n
+'CNNA.SharedRecordCost.read_direct' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.two_mode_balance (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (v w x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hv : LocalStar.Rootless.omegaHaarCompletion_pair p v v = 𝟙)
+  (hw : LocalStar.Rootless.omegaHaarCompletion_pair p w w = 𝟙)
+  (ho : LocalStar.Rootless.omegaHaarCompletion_pair p w v = 𝟘) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p x =
+    LocalStar.Rootless.omegaHaarCompletion_pair p v x * LocalStar.Rootless.omegaHaarCompletion_pair p v x +
+        LocalStar.Rootless.omegaHaarCompletion_pair p w x * LocalStar.Rootless.omegaHaarCompletion_pair p w x +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (CNNA.Radiative.DonorReload.strip p w (CNNA.Radiative.DonorReload.strip p v x))
+'CNNA.SharedRecordCost.two_mode_balance' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.two_ages_balance (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n m : TreeN) (hne : n ≠ m) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p x =
+    CNNA.SharedRecordCost.cost p c b x n + CNNA.SharedRecordCost.cost p c b x m +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (CNNA.Radiative.DonorReload.strip p
+          (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) n.succ.succ)
+          (CNNA.Radiative.DonorReload.strip p
+            (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) m.succ.succ)
+            (CNNA.Radiative.DonorReload.run p c b x (n.succ + m.succ))))
+'CNNA.SharedRecordCost.two_ages_balance' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.two_cost_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n m : TreeN) (hne : n ≠ m) :
+  CNNA.SharedRecordCost.cost p c b x n + CNNA.SharedRecordCost.cost p c b x m ≤
+    LocalStar.Rootless.omegaHaarCompletion_energy p x
+'CNNA.SharedRecordCost.two_cost_budget' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.unique_majority (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (threshold : TreeR QStar)
+  (hB : LocalStar.Rootless.omegaHaarCompletion_energy p x < threshold + threshold) (n m : TreeN) (hne : n ≠ m) :
+  ¬(threshold ≤ CNNA.SharedRecordCost.cost p c b x n ∧ threshold ≤ CNNA.SharedRecordCost.cost p c b x m)
+'CNNA.SharedRecordCost.unique_majority' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.majority_persistent (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (threshold : TreeR QStar) (n : TreeN)
+  (h : threshold ≤ CNNA.SharedRecordCost.cost p c b x n) (j : TreeN) :
+  threshold ≤
+    LocalStar.Rootless.omegaHaarCompletion_pair p
+        (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) j.succ)
+        (LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+          (CNNA.Radiative.DonorReload.run p c b x (n.succ + j))) *
+      LocalStar.Rootless.omegaHaarCompletion_pair p
+        (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) j.succ)
+        (LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+          (CNNA.Radiative.DonorReload.run p c b x (n.succ + j)))
+'CNNA.SharedRecordCost.majority_persistent' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_first_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) : 𝟘 < CNNA.SharedRecordCost.read p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ
+'CNNA.SharedRecordCost.funded_first_read' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_second_read (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) : CNNA.SharedRecordCost.read p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ < 𝟘
+'CNNA.SharedRecordCost.funded_second_read' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_two_costs (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  𝟘 < CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ ∧
+    𝟘 < CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ
+'CNNA.SharedRecordCost.funded_two_costs' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_two_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ +
+      CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ ≤
+    LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b + 𝟙 + 𝟙 +
+        LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b +
+      𝟙
+'CNNA.SharedRecordCost.funded_two_budget' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.silent_cost (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r v : TreeR QStar) (n : TreeN) :
+  CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.silentLoaded p c r v) n = 𝟘
+'CNNA.SharedRecordCost.silent_cost' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.silent_preparation_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (r v : TreeR QStar) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (CNNA.Radiative.DonorReload.silentLoaded p c r v) =
+    r * r + v * v + r * r
+'CNNA.SharedRecordCost.silent_preparation_energy' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.silent_positive_no_majority (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  have x := CNNA.Radiative.DonorReload.silentLoaded p c 𝟙 𝟙;
+  have t := 𝟙 + 𝟙;
+  𝟘 < LocalStar.Rootless.omegaHaarCompletion_energy p x ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p x < t + t ∧ ∀ (n : TreeN), ¬t ≤ CNNA.SharedRecordCost.cost p c b x n
+'CNNA.SharedRecordCost.silent_positive_no_majority' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_reversal (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+        (CNNA.Radiative.DonorReload.start p c b) =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    𝟘 <
+        LocalStar.Rootless.omegaHaarCompletion_pair p
+          (LocalStar.Rootless.ffLateralOut p (LocalStar.Rootless.ffDRPSiblingSideSite c.g.first.node) TreeN.zero.succ)
+          (LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+            (CNNA.Radiative.DonorReload.next p c b
+              (CNNA.Radiative.DonorReload.next p c b (CNNA.Radiative.DonorReload.start p c b)))) ∧
+      CNNA.Radiative.DonorReload.previous p c b
+            (CNNA.Radiative.DonorReload.previous p c b
+              (CNNA.Radiative.DonorReload.next p c b
+                (CNNA.Radiative.DonorReload.next p c b (CNNA.Radiative.DonorReload.start p c b)))) =
+          CNNA.Radiative.DonorReload.start p c b ∧
+        LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.Radiative.SiblingCapture.recordCut c)
+            (CNNA.Radiative.DonorReload.previous p c b
+              (CNNA.Radiative.DonorReload.previous p c b
+                (CNNA.Radiative.DonorReload.next p c b
+                  (CNNA.Radiative.DonorReload.next p c b (CNNA.Radiative.DonorReload.start p c b))))) =
+          LocalStar.Rootless.omegaHaarCompletion_zero p
+'CNNA.SharedRecordCost.funded_reversal' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.recordModes (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (rs : List (TreeN × TreeN)) : List (LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+'CNNA.SharedRecordCost.recordModes' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.booked (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : List (TreeN × TreeN) → TreeR QStar
+'CNNA.SharedRecordCost.booked' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.aligned (t : TreeN) (rs : List (TreeN × TreeN)) : Prop
+'CNNA.SharedRecordCost.aligned' does not depend on any axioms
+CNNA.SharedRecordCost.distinctAge (rs : List (TreeN × TreeN)) : Prop
+'CNNA.SharedRecordCost.distinctAge' does not depend on any axioms
+CNNA.SharedRecordCost.modes_orthogonal (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (rs : List (TreeN × TreeN)) (hr : CNNA.SharedRecordCost.distinctAge rs) :
+  CNNA.Radiative.DonorReload.OrthoList p (CNNA.SharedRecordCost.recordModes p c rs)
+'CNNA.SharedRecordCost.modes_orthogonal' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.aligned_account (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (t : TreeN) (rs : List (TreeN × TreeN))
+  (hr : CNNA.SharedRecordCost.aligned t rs) :
+  CNNA.Radiative.DonorReload.account p (CNNA.SharedRecordCost.recordModes p c rs)
+      (CNNA.Radiative.DonorReload.run p c b x t) =
+    CNNA.SharedRecordCost.booked p c b x rs
+'CNNA.SharedRecordCost.aligned_account' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.finite_archive_balance (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (t : TreeN) (rs : List (TreeN × TreeN))
+  (ha : CNNA.SharedRecordCost.aligned t rs) (hd : CNNA.SharedRecordCost.distinctAge rs) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p x =
+    CNNA.SharedRecordCost.booked p c b x rs +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (CNNA.Radiative.DonorReload.stripList p (CNNA.SharedRecordCost.recordModes p c rs)
+          (CNNA.Radiative.DonorReload.run p c b x t))
+'CNNA.SharedRecordCost.finite_archive_balance' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.finite_archive_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (t : TreeN) (rs : List (TreeN × TreeN))
+  (ha : CNNA.SharedRecordCost.aligned t rs) (hd : CNNA.SharedRecordCost.distinctAge rs) :
+  CNNA.SharedRecordCost.booked p c b x rs ≤ LocalStar.Rootless.omegaHaarCompletion_energy p x
+'CNNA.SharedRecordCost.finite_archive_bound' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.later (d : TreeN) (rs : List (TreeN × TreeN)) : List (TreeN × TreeN)
+'CNNA.SharedRecordCost.later' does not depend on any axioms
+CNNA.SharedRecordCost.later_aligned (t d : TreeN) (rs : List (TreeN × TreeN))
+  (ha : CNNA.SharedRecordCost.aligned t rs) : CNNA.SharedRecordCost.aligned (t + d) (CNNA.SharedRecordCost.later d rs)
+'CNNA.SharedRecordCost.later_aligned' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.later_distinct (d : TreeN) (rs : List (TreeN × TreeN))
+  (hd : CNNA.SharedRecordCost.distinctAge rs) : CNNA.SharedRecordCost.distinctAge (CNNA.SharedRecordCost.later d rs)
+'CNNA.SharedRecordCost.later_distinct' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.later_booked (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (d : TreeN) (rs : List (TreeN × TreeN)) :
+  CNNA.SharedRecordCost.booked p c b x (CNNA.SharedRecordCost.later d rs) = CNNA.SharedRecordCost.booked p c b x rs
+'CNNA.SharedRecordCost.later_booked' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.finite_archive_future (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (t d : TreeN) (rs : List (TreeN × TreeN))
+  (ha : CNNA.SharedRecordCost.aligned t rs) (hd : CNNA.SharedRecordCost.distinctAge rs) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p x =
+    CNNA.SharedRecordCost.booked p c b x rs +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (CNNA.Radiative.DonorReload.stripList p
+          (CNNA.SharedRecordCost.recordModes p c (CNNA.SharedRecordCost.later d rs))
+          (CNNA.Radiative.DonorReload.run p c b x (t + d)))
+'CNNA.SharedRecordCost.finite_archive_future' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.first_read_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  CNNA.SharedRecordCost.read p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ =
+    CNNA.ClosedReturn.fresh p c.toPorts
+      (CNNA.Radiative.step p c b (CNNA.Radiative.DonorReload.twoInput p c b (LocalStar.Rootless.cl104Beta b)))
+'CNNA.SharedRecordCost.first_read_exact' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.second_read_exact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  CNNA.SharedRecordCost.read p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ =
+    CNNA.ClosedReturn.fresh p c.toPorts
+      (CNNA.Radiative.step p c b
+        (CNNA.Radiative.DonorReload.next p c b
+          (CNNA.Radiative.DonorReload.twoInput p c b (LocalStar.Rootless.cl104Beta b))))
+'CNNA.SharedRecordCost.second_read_exact' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.threshold_both (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN) :
+  𝟘 < CNNA.Radiative.DonorReload.threshold p c b ∧
+    CNNA.Radiative.DonorReload.threshold p c b <
+        CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ ∧
+      CNNA.Radiative.DonorReload.threshold p c b <
+        CNNA.SharedRecordCost.cost p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ
+'CNNA.SharedRecordCost.threshold_both' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.threshold_not_majority (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  CNNA.Radiative.DonorReload.threshold p c b + CNNA.Radiative.DonorReload.threshold p c b ≤
+    LocalStar.Rootless.omegaHaarCompletion_energy p (CNNA.Radiative.DonorReload.start p c b)
+'CNNA.SharedRecordCost.threshold_not_majority' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.reserveDebit (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) : TreeR QStar
+'CNNA.SharedRecordCost.reserveDebit' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.funded_debits (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN) :
+  𝟘 < CNNA.SharedRecordCost.reserveDebit p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ ∧
+    𝟘 < CNNA.SharedRecordCost.reserveDebit p c b (CNNA.Radiative.DonorReload.start p c b) TreeN.zero.succ.succ
+'CNNA.SharedRecordCost.funded_debits' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.zero_donor_positive_cost_negative_debit (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : CNNA.SixArm.Site) (b : TreeN) :
+  have x := CNNA.Radiative.DonorReload.twoInput p c b 𝟘;
+  𝟘 < CNNA.SharedRecordCost.cost p c b x TreeN.zero.succ ∧
+    CNNA.SharedRecordCost.reserveDebit p c b x TreeN.zero.succ < 𝟘
+'CNNA.SharedRecordCost.zero_donor_positive_cost_negative_debit' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.actual_scores (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (n : TreeN) :
+  (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a b n =
+      LocalStar.Rootless.ffDRPRecordGain g f * (a * a) ∧
+    (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a b n =
+      LocalStar.Rootless.ffDRPRecordGain g f * (b * b)
+'CNNA.SharedRecordCost.Calibrated.actual_scores' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.common_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a b : TreeR QStar) (n m : TreeN) :
+  (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a b n +
+      (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a b m =
+    LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.ffDRPSourceOnly p g f a b)
+'CNNA.SharedRecordCost.Calibrated.common_budget' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.exclusion (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a b q : TreeR QStar) (n m : TreeN)
+  (hq : LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.ffDRPSourceOnly p g f a b) < q + q) :
+  ¬(q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a b n ∧
+      q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a b m)
+'CNNA.SharedRecordCost.Calibrated.exclusion' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.persistent_left (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a b q : TreeR QStar) (n m : TreeN)
+  (hq : q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a b n) :
+  q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a b m
+'CNNA.SharedRecordCost.Calibrated.persistent_left' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.persistent_right (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a b q : TreeR QStar) (n m : TreeN) (hq : q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a b n) :
+  q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a b m
+'CNNA.SharedRecordCost.Calibrated.persistent_right' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.balanced_no_majority (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (f : TreeN) (hf : g.arity.PathLE f)
+  (a q : TreeR QStar) (n m : TreeN)
+  (hq : LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.ffDRPSourceOnly p g f a a) < q + q) :
+  ¬q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n false) a a n ∧
+    ¬q ≤ (fun a b n => LocalStar.Rootless.ffDRPRecordE p g f a b n true) a a m
+'CNNA.SharedRecordCost.Calibrated.balanced_no_majority' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.balanced_full_source (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (n m : TreeN) :
+  have k := LocalStar.Rootless.ffDRPRecordGain g TreeN.one;
+  have x := LocalStar.Rootless.ffDRPSourceOnly p g TreeN.one 𝟙 𝟙;
+  𝟘 < k ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p x = k + k ∧
+      LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟙 n false = k ∧
+        LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟙 m true = k ∧
+          ∀ (q : TreeR QStar),
+            LocalStar.Rootless.omegaHaarCompletion_energy p x < q + q →
+              ¬q ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟙 n false ∧
+                ¬q ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟙 m true
+'CNNA.SharedRecordCost.Calibrated.balanced_full_source' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.asymmetric_full_source (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) (n m : TreeN) :
+  have k := LocalStar.Rootless.ffDRPRecordGain g TreeN.one;
+  have x := LocalStar.Rootless.ffDRPSourceOnly p g TreeN.one 𝟙 𝟘;
+  𝟘 < k ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p x < k + k ∧
+      k ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟘 n false ∧
+        ¬k ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟘 m true
+'CNNA.SharedRecordCost.Calibrated.asymmetric_full_source' depends on axioms: [propext, Quot.sound]
+CNNA.SharedRecordCost.Calibrated.asymmetric_initial_dark_then_majority (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (h : g.arity = TreeN.zero) :
+  have x := LocalStar.Rootless.ffDRPSourceOnly p g TreeN.one 𝟙 𝟘;
+  have k := LocalStar.Rootless.ffDRPRecordGain g TreeN.one;
+  (∀ (lane : Bool),
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g lane) x =
+        LocalStar.Rootless.omegaHaarCompletion_zero p) ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p x < k + k ∧
+      ∀ (n : TreeN),
+        k ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟘 n false ∧
+          ¬k ≤ LocalStar.Rootless.ffDRPRecordE p g TreeN.one 𝟙 𝟘 n true
+'CNNA.SharedRecordCost.Calibrated.asymmetric_initial_dark_then_majority' depends on axioms: [propext, Quot.sound]
