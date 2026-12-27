@@ -1,0 +1,73 @@
+import sys,json,hashlib,subprocess,re,csv,collections
+from pathlib import Path
+root=Path.cwd();sys.path.insert(0,str(root/'knowledge'))
+import config_migrations as cm
+B='0f6aabbbcb7c0d5e1bcd5c919b6ba5b56b4b2bb5';R='929307703fa0bc0c8662d82b437decfa3eb625f3';S='b1fc4897248be8fbe38e1c29bed6624e244c7d4d';H='15d875436d9b2bcf84eaf4d5b987764c1868428d'
+D=Path('/tmp/dot-p0-egroup-result/evidence/host-result-703f8a72ac8c4bf8b391cd256b5e59b6');P=Path('/tmp/dot-p0-egroup-next')
+sha=lambda b:hashlib.sha256(b).hexdigest();g=lambda c,p:subprocess.check_output(['git','show',f'{c}:{p}'])
+req=json.loads(g(R,'.cnna-host-request.json'))
+assert json.loads((D/'request_parsed.json').read_text())==req
+run=json.loads((D/'RUN.json').read_text());prep=json.loads((D/'PREPARATION.json').read_text())
+assert run['source_commit']==req['source_commit']==prep['source_commit']==S
+assert run['source_tree']==req['source_tree']==subprocess.check_output(['git','rev-parse',S+'^{tree}'],text=True).strip()
+assert '4.35.0' in run['toolchain'] and all(v==0 for k,v in run.items() if k.endswith('_exit')) and run['result']=='PASS'
+assert all(re.match(r'^\S+ 0 ',l) for l in (D/'exits.txt').read_text().splitlines() if l.strip())
+def check_pins(c,pins):
+ p=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+ for path,h in pins.items():
+  p.stdin.write((c+':'+path+'\n').encode());p.stdin.flush();hdr=p.stdout.readline().split();assert len(hdr)==3 and hdr[1]==b'blob',(path,hdr);raw=p.stdout.read(int(hdr[2]));assert p.stdout.read(1)==b'\n';assert sha(raw)==h,path
+ p.stdin.close();assert p.wait()==0
+pins=req['input_sha256'];assert len(pins)==1725;check_pins(S,pins)
+print('1725 host source inputs match',flush=True)
+before,added=cm.check_shape(g(B,cm.LAKE).decode(),g(S,cm.LAKE).decode(),g(B,cm.EXPORTER).decode(),g(S,cm.EXPORTER).decode());assert added==req['new_modules']
+ot,nt=cm.tree(root,B),cm.tree(root,S)
+assert all(ot[p]==nt[p] for p in before.values()) and all(p not in ot for p in added.values())
+assert all(ot[p]==nt[p] for p in ot if p.startswith('CONTINUUM_RESEARCH/MATHLIB_BRIDGE/'))
+mapping=json.load(open(P/'staged.json'))
+for r in mapping['modules']:
+ assert sha(g(B,r['source_path']))==r['source_sha256'];assert sha(g(S,r['path']))==r['sha256']
+ body=lambda b:b''.join(l for l in b.splitlines(keepends=True) if not l.startswith(b'import '))
+ assert body(g(B,r['source_path']))==body(g(S,r['path'])),r['module']
+for cid,v in req['acceptances'].items():
+ ep=v['path'];ev=json.loads(g(B,ep));assert sha(g(B,ep))==v['sha256'] and ev['state']=='candidate_accepted' and ev['resolution_revision']==req['candidate_digests'][cid]
+ mpath=f"candidates/{cid}/{ev['claim_id']}/MANIFEST.json";raw=g(B,mpath);m=json.loads(raw);assert sha(raw)==req['candidate_digests'][cid] and m['proof_authors']==['chatgpt','dot'];check_pins(B,{mpath.rsplit('/',1)[0]+'/'+p:h for p,h in m['files'].items()})
+for cid,(path,expected) in req['support_manifest_bindings'].items():
+ raw=g(B,path+'/MANIFEST.json');m=json.loads(raw);assert sha(raw)==expected;check_pins(B,{path+'/'+p:h for p,h in m['files'].items()})
+print('94 body mappings, 4 acceptances, 10 support manifests exact',flush=True)
+assert sha((D/'EnvironmentScoped.lean').read_bytes())==prep['generated_sha256']['EnvironmentScoped.lean']
+assert set(prep['selected_modules'])==set(req['modules'])
+assert (D/'EnvironmentScoped.lean').read_text()==cm.expected_scoped(g(S,cm.EXPORTER).decode(),prep['selected_modules'])
+old=cm.prior_rows(root,B,ot);raw,mods=cm.parse_export((D/'environment.tsv').read_text(),raw=True)
+new={n:r for n,r in raw.items() if r[3] in added};retained={n:r for n,r in raw.items() if r[3] in before}
+assert set(mods)==set(req['modules'])
+assert retained=={n:r for n,r in old.items() if r[3] in mods}
+assert not(new.keys()&old.keys());assert not any(set(r[10].split()+r[11].split())&new.keys() for r in old.values())
+overlay,_=cm.parse_export((D/'environment_added.tsv').read_text());assert overlay==new
+assert len(new)==5187 and len(retained)==1080 and len(old)==110144 and len(raw)==6267
+for n,v in req['existing_generated_aliases'].items():assert list(retained[n])==v==list(old[n])
+counts=collections.Counter(r[3] for r in retained.values());assert dict(counts)==req['expected_old_rows']
+print('raw rows 5187 new, 1080 retained, 110144 old, no collisions, no old->new',flush=True)
+audit={}
+for line in (D/'all_constants.log').read_text().splitlines():
+ if not line.startswith('ok\t'):continue
+ flag,mod,n,k,intl,ax=line.split('\t');assert set(ax.strip('[]').split(', '))-{'','propext','Quot.sound'}==set();assert n not in audit;audit[n]=(mod,k,intl,ax)
+assert set(audit)==set(new) and len(audit)==5187,(len(audit),len(set(audit)-set(new)),len(set(new)-set(audit)))
+variants={}
+for n,v in req['internal_generated_owner_variants'].items():
+ assert n in new; options={x['module'] for x in v};assert new[n][3] in options and audit[n][0] in options and audit[n][3]=='[Quot.sound]';variants[n]={'export_owner':new[n][3],'audit_owner':audit[n][0],'typeHash':new[n][6],'valueHash':new[n][7]}
+assert all(audit[n][0]==r[3] for n,r in new.items() if n not in variants)
+probe=(D/'endpoint_probe.log').read_text()
+assert all(set(a.split(', '))<={'propext','Quot.sound'} for a in re.findall(r'depends on axioms: \[([^\]]*)\]',probe))
+assert len(re.findall(r'depends on axioms:|does not depend on any axioms',probe))==846
+assert 'exit=0' in probe and 'exit=0' in (D/'targeted_build.log').read_text() and 'Build completed successfully' in (D/'targeted_build.log').read_text()
+assert not re.search(r'(^error[:(]|^warning:|declaration uses.*sorry|sorryAx)',(D/'targeted_build.log').read_text()+'\n'+probe,re.M|re.I)
+kernel=(D/'kernel.log').read_text();assert 'exit=0' in kernel and set(re.findall(r'^replaying (\S+)',kernel,re.M))==set(added)
+meta=list(csv.DictReader((D/'scoped/decl_meta.tsv').open(),delimiter='\t'));meta_new=[r for r in meta if r['module'] in added and r['declaration'] in new]
+missing=[r['declaration'] for r in meta_new if not r['start_line'] or not r['end_line']];anchored=[r for r in meta_new if r['start_line'] and r['end_line']]
+ac=collections.Counter(r['module'] for r in anchored)
+source_lines={m:g(S,p).decode().splitlines() for m,p in added.items()}
+assert all(0<int(r['start_line'])<=int(r['end_line'])<=len(source_lines[r['module']]) for r in anchored)
+assert len({r['declaration'] for r in anchored})==len(anchored)
+out=dict(base=B,host_source=S,host_result=H,inputs=len(pins),accepted_candidates=len(req['acceptances']),old=len(old),retained=len(retained),new=len(new),aliases=list(req['existing_generated_aliases']),internal_generated_owner_variants=variants,audit=len(audit),endpoint_probes=846,anchors=len(anchored),anchors_per_module=ac,generated_without_range=missing,source_paths=added,source_unchanged=True,environment_sha256=sha((D/'environment.tsv').read_bytes()),status='PASS')
+Path('/tmp/dot-p0-egroup-result/verify-dot.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({k:v for k,v in out.items() if k not in ('source_paths','anchors_per_module','generated_without_range')},indent=2),flush=True)
