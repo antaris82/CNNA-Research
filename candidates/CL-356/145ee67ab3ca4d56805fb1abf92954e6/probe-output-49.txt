@@ -1,0 +1,70 @@
+CNNA.PortAfterglow.cumulative (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN) :
+  CNNA.PortAfterglow.excess p g f xs a n = CNNA.PortAfterglow.retention g f n * CNNA.PortDischarge.extra p g f xs a
+'CNNA.PortAfterglow.cumulative' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.cumulative_limit (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (h : g.arity = TreeN.zero) (xs : List (TreeR QStar)) (a : TreeR QStar) (k : TreeN) :
+  ∃ m,
+    ∀ (n : TreeN),
+      m.PathLE n →
+        have z := CNNA.PortAfterglow.excess p g TreeN.one xs a n;
+        z ≤ TreeR.ofQ ((fun k => TOField.eps k) k) ∧ -z ≤ TreeR.ofQ ((fun k => TOField.eps k) k)
+'CNNA.PortAfterglow.cumulative_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.excess (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN) : TreeR QStar
+'CNNA.PortAfterglow.excess' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.release_decay (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (h : g.arity = TreeN.zero) (xs : List (TreeR QStar)) (a : TreeR QStar) (k n : TreeN) (hn : (k + k).PathLE n) :
+  CNNA.PortAfterglow.excess p g TreeN.one xs a n ≤
+    TreeR.ofQ ((fun k => TOField.eps k) k) * CNNA.PortDischarge.stock p g TreeN.one xs 𝟘
+'CNNA.PortAfterglow.release_decay' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.remaining (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.ffDRPFuelReserve p g
+      (LocalStar.Rootless.ffDRPRun p g f n (CNNA.PortDischarge.advanced p g f xs a)) =
+    CNNA.PortAfterglow.retention g f n * CNNA.PortDischarge.stock p g f xs a
+'CNNA.PortAfterglow.remaining' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.retention (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) : TreeR QStar
+'CNNA.PortAfterglow.retention' depends on axioms: [Quot.sound]
+CNNA.PortAfterglow.retention_nonneg (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) :
+  𝟘 ≤ CNNA.PortAfterglow.retention g f n
+'CNNA.PortAfterglow.retention_nonneg' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.retention_step (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) :
+  CNNA.PortAfterglow.retention g f n.succ =
+    CNNA.PortAfterglow.retention g f n *
+      (LocalStar.Rootless.ffRecordSelfAmplitude g f * LocalStar.Rootless.ffRecordSelfAmplitude g f)
+'CNNA.PortAfterglow.retention_step' depends on axioms: [propext, Quot.sound]
+CNNA.PortAfterglow.visible (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (xs : List (TreeR QStar)) (a : TreeR QStar) (n : TreeN) : TreeR QStar
+'CNNA.PortAfterglow.visible' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.advanced (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (xs : List (TreeR QStar)) (a : TreeR QStar) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'CNNA.PortDischarge.advanced' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.arrival (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) (a : TreeR QStar) :
+  CNNA.PortDischarge.prepared p g f xs a =
+    LocalStar.Rootless.ffDRPState p g f a (CNNA.PortDischarge.charge g f xs) [] (CNNA.PortDischarge.past g f xs)
+'CNNA.PortDischarge.arrival' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.balance (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) (a : TreeR QStar) :
+  CNNA.PortDischarge.output p g f xs a + CNNA.PortDischarge.stock p g f xs a =
+    a * a + LocalStar.Rootless.ffDRPFuelReserve p g (CNNA.PortDischarge.prepared p g f xs a)
+'CNNA.PortDischarge.balance' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.binary (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (h : g.arity = TreeN.zero) (a : TreeR QStar) :
+  have v := CNNA.PortDischarge.threeQuarters;
+  have w := CNNA.PortDischarge.sevenSixteenths;
+  CNNA.PortDischarge.matched g TreeN.one [𝟙] = v ∧
+    LocalStar.Rootless.ffDRPFuelReserve p g (CNNA.PortDischarge.prepared p g TreeN.one [𝟙] a) = w ∧
+      CNNA.PortDischarge.output p g TreeN.one [𝟙] 𝟘 = w * w ∧
+        CNNA.PortDischarge.output p g TreeN.one [𝟙] v = 𝟙 ∧
+          CNNA.PortDischarge.extra p g TreeN.one [𝟙] v = v * v * w ∧
+            𝟘 < CNNA.PortDischarge.output p g TreeN.one [𝟙] 𝟘 ∧ 𝟘 < CNNA.PortDischarge.extra p g TreeN.one [𝟙] v
+'CNNA.PortDischarge.binary' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.causal_difference (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar))
+  (a : TreeR QStar) :
+  CNNA.PortDischarge.extra p g f xs a + CNNA.PortDischarge.stock p g f xs a = CNNA.PortDischarge.stock p g f xs 𝟘
+'CNNA.PortDischarge.causal_difference' depends on axioms: [propext, Quot.sound]
+CNNA.PortDischarge.charge (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (xs : List (TreeR QStar)) : TreeR QStar
+'CNNA.PortDischarge.charge' depends on axioms: [Quot.sound]

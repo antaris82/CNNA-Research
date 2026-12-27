@@ -1,0 +1,64 @@
+LocalStar.Rootless.r176TwistedSkew_iff_commute (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (S F : LocalStar.Rootless.R165Endo p) (hF : LocalStar.Rootless.OmegaHaarSkewOperator p F) :
+  LocalStar.Rootless.r176TwistedSkew p S F ↔
+    ∀ (V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p), F (S V) = S (F V)
+'LocalStar.Rootless.r176TwistedSkew_iff_commute' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FiniteForwardReach {b : TreeN} (axis : Child b) : LocalStar.Rootless.OmegaNode axis.idx → Prop
+'LocalStar.Rootless.FiniteForwardReach' does not depend on any axioms
+LocalStar.Rootless.finiteForwardReach_in_slice {b : TreeN} (axis : Child b) (v : LocalStar.Rootless.OmegaNode axis.idx)
+  (h : LocalStar.Rootless.FiniteForwardReach axis v) : LocalStar.Rootless.InFiniteSlice axis v
+'LocalStar.Rootless.finiteForwardReach_in_slice' does not depend on any axioms
+LocalStar.Rootless.finiteForwardReach_outside_step {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v) (k : TreeN)
+  (hk : ¬k.PathLT b) : ¬LocalStar.Rootless.FiniteForwardReach axis (LocalStar.Rootless.omegaStep axis.idx v k)
+'LocalStar.Rootless.finiteForwardReach_outside_step' depends on axioms: [propext]
+LocalStar.Rootless.finiteForwardReach_step_iff {b : TreeN} (axis : Child b) (v : LocalStar.Rootless.OmegaNode axis.idx)
+  (hv : LocalStar.Rootless.FiniteForwardReach axis v) (k : TreeN) :
+  LocalStar.Rootless.FiniteForwardReach axis (LocalStar.Rootless.omegaStep axis.idx v k) ↔ k.PathLT b
+'LocalStar.Rootless.finiteForwardReach_step_iff' depends on axioms: [propext]
+LocalStar.Rootless.finiteForwardReach_least_closed {b : TreeN} (axis : Child b)
+  (P : LocalStar.Rootless.OmegaNode axis.idx → Prop) (horigin : P (LocalStar.Rootless.OmegaNode.spine TreeZ.zeroZ))
+  (hstep :
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      P v → ∀ (c : Child b), P (LocalStar.Rootless.omegaStep axis.idx v c.idx))
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v) : P v
+'LocalStar.Rootless.finiteForwardReach_least_closed' does not depend on any axioms
+LocalStar.Rootless.finiteForwardReach_parent_of_ne_origin {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v)
+  (hne : v ≠ LocalStar.Rootless.OmegaNode.spine TreeZ.zeroZ) :
+  LocalStar.Rootless.FiniteForwardReach axis (LocalStar.Rootless.omegaParent axis.idx v)
+'LocalStar.Rootless.finiteForwardReach_parent_of_ne_origin' depends on axioms: [propext]
+LocalStar.Rootless.finiteForwardReach_parent_or_origin {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v) :
+  v = LocalStar.Rootless.OmegaNode.spine TreeZ.zeroZ ∨
+    LocalStar.Rootless.FiniteForwardReach axis (LocalStar.Rootless.omegaParent axis.idx v)
+'LocalStar.Rootless.finiteForwardReach_parent_or_origin' depends on axioms: [propext]
+LocalStar.Rootless.OmegaDataWalk (axis : TreeN) :
+  LocalStar.Rootless.OmegaNode axis → LocalStar.Rootless.OmegaNode axis → Type
+'LocalStar.Rootless.OmegaDataWalk' does not depend on any axioms
+LocalStar.Rootless.omegaDataWalkEdges (axis : TreeN) {u v : LocalStar.Rootless.OmegaNode axis} :
+  LocalStar.Rootless.OmegaDataWalk axis u v → List (LocalStar.Rootless.OmegaOrientedEdge axis)
+'LocalStar.Rootless.omegaDataWalkEdges' does not depend on any axioms
+LocalStar.Rootless.omegaDataWalkEdges_avoid (axis : TreeN) (cut : LocalStar.Rootless.OmegaNode axis) (cutDir : TreeN)
+  {u v : LocalStar.Rootless.OmegaNode axis} (p : LocalStar.Rootless.OmegaDataWalk axis u v) :
+  ¬ListOps.InL (cut, cutDir) (LocalStar.Rootless.omegaDataWalkEdges axis p) →
+    LocalStar.Rootless.OmegaAvoidReach axis cut cutDir u v
+'LocalStar.Rootless.omegaDataWalkEdges_avoid' does not depend on any axioms
+LocalStar.Rootless.omegaDataWalkEdges_crossing_mem (cut : LocalStar.Rootless.OmegaNode TreeN.zero) (cutDir : TreeN)
+  {u v : LocalStar.Rootless.OmegaNode TreeN.zero} (p : LocalStar.Rootless.OmegaDataWalk TreeN.zero u v)
+  (hu : ¬LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) u)
+  (hv : LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) v) :
+  ListOps.InL (cut, cutDir) (LocalStar.Rootless.omegaDataWalkEdges TreeN.zero p)
+'LocalStar.Rootless.omegaDataWalkEdges_crossing_mem' depends on axioms: [propext]
+LocalStar.Rootless.omegaDataWalkEdges_crossing_mem_reverse (cut : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cutDir : TreeN) {u v : LocalStar.Rootless.OmegaNode TreeN.zero} (p : LocalStar.Rootless.OmegaDataWalk TreeN.zero u v)
+  (hu : LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) u)
+  (hv : ¬LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.omegaStep TreeN.zero cut cutDir) v) :
+  ListOps.InL (cut, cutDir) (LocalStar.Rootless.omegaDataWalkEdges TreeN.zero p)
+'LocalStar.Rootless.omegaDataWalkEdges_crossing_mem_reverse' depends on axioms: [propext]
+LocalStar.Rootless.omegaDataWalk_of_reach (axis : TreeN) {u v : LocalStar.Rootless.OmegaNode axis}
+  (p : LocalStar.Rootless.OmegaReach axis u v) : Nonempty (LocalStar.Rootless.OmegaDataWalk axis u v)
+'LocalStar.Rootless.omegaDataWalk_of_reach' does not depend on any axioms
+LocalStar.Rootless.omegaDataWalk_reaches (axis : TreeN) {u v : LocalStar.Rootless.OmegaNode axis}
+  (p : LocalStar.Rootless.OmegaDataWalk axis u v) : LocalStar.Rootless.OmegaReach axis u v
+'LocalStar.Rootless.omegaDataWalk_reaches' does not depend on any axioms

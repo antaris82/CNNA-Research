@@ -1,0 +1,85 @@
+LocalGlobalBridge.glueChain_same_block_image_vertices {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.finiteTreeVertexImage axis T v ↔ LocalGlobalBridge.finiteTreeVertexImage axis S v
+'LocalGlobalBridge.glueChain_same_block_image_vertices' does not depend on any axioms
+LocalStar.Rootless.OmegaChartOuterCertificate {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar) : Type
+'LocalStar.Rootless.OmegaChartOuterCertificate' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChartEnergy_eq {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b)
+  (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx U (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) T.edges) =
+    T.energyT fun w => U (LocalStar.Rootless.omegaChartVertex C w)
+'LocalStar.Rootless.omegaChartEnergy_eq' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChartEnergy_le_global_bound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b)
+  (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) (M : QStar)
+  (h : LocalStar.Rootless.omegaEnergyBound axis.idx U M) :
+  (T.energyT fun w => U (LocalStar.Rootless.omegaChartVertex C w)) ≤ M
+'LocalStar.Rootless.omegaChartEnergy_le_global_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartHarm_le_global_bound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (hB : T.BNonempty C.terminals.memB)
+  (f : Word (Child b) → QStar) (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) (M : QStar)
+  (hTrace :
+    ∀ (w : Word (Child b)),
+      ListOps.InL w T.verts → C.terminals.memB w = Bool.true → U (LocalStar.Rootless.omegaChartVertex C w) = f w)
+  (hBound : LocalStar.Rootless.omegaEnergyBound axis.idx U M) : T.energyT (T.harm C.terminals.memB f) ≤ M
+'LocalStar.Rootless.omegaChartHarm_le_global_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartHullHarm_le_global_bound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (f : Word (Child b) → QStar)
+  (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) (M : QStar)
+  (hTrace : ∀ (w : Word (Child b)), ListOps.InL w C.terminals.list → U (LocalStar.Rootless.omegaChartVertex C w) = f w)
+  (hBound : LocalStar.Rootless.omegaEnergyBound axis.idx U M) :
+  (LocalStar.FTree.hull C.terminals).energyT ((LocalStar.FTree.hull C.terminals).harm C.terminals.memB f) ≤ M
+'LocalStar.Rootless.omegaChartHullHarm_le_global_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartHull_dtn_le_global_bound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (f : Word (Child b) → QStar)
+  (U : LocalStar.Rootless.OmegaNode axis.idx → QStar) (M : QStar)
+  (hTrace : ∀ (w : Word (Child b)), ListOps.InL w C.terminals.list → U (LocalStar.Rootless.omegaChartVertex C w) = f w)
+  (hBound : LocalStar.Rootless.omegaEnergyBound axis.idx U M) :
+  (LocalStar.sumL (LocalStar.FTree.hull C.terminals).verts fun w =>
+      LocalStar.ind (C.terminals.memB w) * (f w * (LocalStar.FTree.hull C.terminals).dtn C.terminals.memB f w)) ≤
+    M
+'LocalStar.Rootless.omegaChartHull_dtn_le_global_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartHull_energy_eq_dtn {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (f : Word (Child b) → QStar) :
+  (LocalStar.FTree.hull C.terminals).energyT ((LocalStar.FTree.hull C.terminals).harm C.terminals.memB f) =
+    LocalStar.sumL (LocalStar.FTree.hull C.terminals).verts fun w =>
+      LocalStar.ind (C.terminals.memB w) * (f w * (LocalStar.FTree.hull C.terminals).dtn C.terminals.memB f w)
+'LocalStar.Rootless.omegaChartHull_energy_eq_dtn' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartOrientedEdge {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (e : Word.Edge (Child b)) :
+  LocalStar.Rootless.OmegaOrientedEdge axis.idx
+'LocalStar.Rootless.omegaChartOrientedEdge' does not depend on any axioms
+LocalStar.Rootless.omegaChartOrientedEdge_child {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (e : Word.Edge (Child b)) :
+  LocalStar.Rootless.omegaStep axis.idx (LocalStar.Rootless.omegaChartOrientedEdge C e).fst
+      (LocalStar.Rootless.omegaChartOrientedEdge C e).snd =
+    LocalStar.Rootless.omegaChartVertex C e.child
+'LocalStar.Rootless.omegaChartOrientedEdge_child' does not depend on any axioms
+LocalStar.Rootless.omegaChartOrientedEdge_cost {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (U : LocalStar.Rootless.OmegaNode axis.idx → QStar)
+  (e : Word.Edge (Child b)) :
+  LocalStar.Rootless.omegaEdgeCost axis.idx U (LocalStar.Rootless.omegaChartOrientedEdge C e) =
+    (LocalStar.FTree.dE e fun w => U (LocalStar.Rootless.omegaChartVertex C w)) *
+      LocalStar.FTree.dE e fun w => U (LocalStar.Rootless.omegaChartVertex C w)
+'LocalStar.Rootless.omegaChartOrientedEdge_cost' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChartOrientedEdge_injective {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) :
+  Function.Injective (LocalStar.Rootless.omegaChartOrientedEdge C)
+'LocalStar.Rootless.omegaChartOrientedEdge_injective' depends on axioms: [propext]
+LocalStar.Rootless.omegaChartOrientedEdges_nodup {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) :
+  ListOps.NodupL (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) T.edges)
+'LocalStar.Rootless.omegaChartOrientedEdges_nodup' depends on axioms: [propext]
+LocalStar.Rootless.omegaChartOuterCertificate_boundedEnergy {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) : LocalStar.Rootless.omegaBoundedEnergy axis.idx X.global
+'LocalStar.Rootless.omegaChartOuterCertificate_boundedEnergy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartOuterCertificate_energyBound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) :
+  LocalStar.Rootless.omegaEnergyBound axis.idx X.global (T.energyT (T.harm C.terminals.memB f))
+'LocalStar.Rootless.omegaChartOuterCertificate_energyBound' depends on axioms: [propext, Quot.sound]
