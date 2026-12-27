@@ -1,0 +1,69 @@
+LocalStar.Rootless.side_reaches_spine_edges {b : TreeN} (axis : Child b) (z : TreeZ) (c : Child b) (hc : c ≠ axis)
+  (w : Word (Child b)) :
+  LocalStar.Rootless.EdgeReach axis (LocalStar.Rootless.Node.side z c hc w) (LocalStar.Rootless.Node.spine z)
+'LocalStar.Rootless.side_reaches_spine_edges' depends on axioms: [propext]
+LocalStar.Rootless.step_parent {b : TreeN} (axis : Child b) (v : LocalStar.Rootless.Node b axis) :
+  LocalStar.Rootless.step axis (LocalStar.Rootless.parent axis v) (LocalStar.Rootless.incoming axis v) = v
+'LocalStar.Rootless.step_parent' depends on axioms: [propext]
+LocalStar.Rootless.translate {b : TreeN} (axis : Child b) (t : TreeZ) :
+  LocalStar.Rootless.Node b axis → LocalStar.Rootless.Node b axis
+'LocalStar.Rootless.translate' does not depend on any axioms
+LocalStar.Rootless.translate_descend {b : TreeN} (axis : Child b) (t : TreeZ) (v : LocalStar.Rootless.Node b axis)
+  (w : Word (Child b)) :
+  LocalStar.Rootless.translate axis t (LocalStar.Rootless.descend axis v w) =
+    LocalStar.Rootless.descend axis (LocalStar.Rootless.translate axis t v) w
+'LocalStar.Rootless.translate_descend' depends on axioms: [propext]
+LocalStar.Rootless.translate_step {b : TreeN} (axis : Child b) (t : TreeZ) (v : LocalStar.Rootless.Node b axis)
+  (c : Child b) :
+  LocalStar.Rootless.translate axis t (LocalStar.Rootless.step axis v c) =
+    LocalStar.Rootless.step axis (LocalStar.Rootless.translate axis t v) c
+'LocalStar.Rootless.translate_step' depends on axioms: [propext]
+LocalStar.Rootless.omegaDownSteps (x y : LocalStar.Rootless.OmegaNode TreeN.zero) : TreeN
+'LocalStar.Rootless.omegaDownSteps' depends on axioms: [propext]
+LocalStar.Rootless.omegaHeight_steps (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaHeight TreeN.zero x + TreeZ.ofN (LocalStar.Rootless.omegaUpSteps x y) =
+    LocalStar.Rootless.omegaHeight TreeN.zero y + TreeZ.ofN (LocalStar.Rootless.omegaDownSteps x y)
+'LocalStar.Rootless.omegaHeight_steps' depends on axioms: [propext]
+LocalStar.Rootless.omegaPotential_cycle_circulation_zero (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (x y z : LocalStar.Rootless.OmegaNode TreeN.zero) : U x + -U y + (U y + -U z) + (U z + -U x) = 𝟘
+'LocalStar.Rootless.omegaPotential_cycle_circulation_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaResponseClock_eq_height_forward (x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (h : LocalStar.Rootless.omegaDownSteps x y = TreeN.zero) :
+  LocalStar.Rootless.omegaHeight TreeN.zero y =
+    LocalStar.Rootless.omegaHeight TreeN.zero x + TreeZ.ofN (LocalStar.Rootless.omegaComputedDistance x y)
+'LocalStar.Rootless.omegaResponseClock_eq_height_forward' depends on axioms: [propext]
+LocalStar.Rootless.omegaResponseClock_eq_height_only_forward (x y : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (h :
+    LocalStar.Rootless.omegaHeight TreeN.zero y =
+      LocalStar.Rootless.omegaHeight TreeN.zero x + TreeZ.ofN (LocalStar.Rootless.omegaComputedDistance x y)) :
+  LocalStar.Rootless.omegaDownSteps x y = TreeN.zero
+'LocalStar.Rootless.omegaResponseClock_eq_height_only_forward' depends on axioms: [propext]
+LocalStar.Rootless.omegaResponseClock_green (a x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaGreenDipoleQuadratic a x y =
+    TField.natCast (LocalStar.Rootless.omegaDownSteps x y + LocalStar.Rootless.omegaUpSteps x y)
+'LocalStar.Rootless.omegaResponseClock_green' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaResponseClock_height_defect (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaHeight TreeN.zero x + TreeZ.ofN (LocalStar.Rootless.omegaComputedDistance x y) =
+    LocalStar.Rootless.omegaHeight TreeN.zero y +
+      TreeZ.ofN (LocalStar.Rootless.omegaDownSteps x y + LocalStar.Rootless.omegaDownSteps x y)
+'LocalStar.Rootless.omegaResponseClock_height_defect' depends on axioms: [propext]
+LocalStar.Rootless.omegaResponseClock_steps (x y : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaComputedDistance x y =
+    LocalStar.Rootless.omegaDownSteps x y + LocalStar.Rootless.omegaUpSteps x y
+'LocalStar.Rootless.omegaResponseClock_steps' depends on axioms: [propext]
+LocalStar.Rootless.omegaSiblingEffectiveCoupling (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (c d : TreeN) (hc : ListOps.InL c cs) (hd : ListOps.InL d cs) (hcd : c ≠ d) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+      (LocalStar.Rootless.omegaSiblingFinitePotential v cs (LocalStar.pt d)
+        (LocalStar.Rootless.omegaFiniteMean cs (LocalStar.pt d)))
+      (v, c) =
+    TField.inv (TField.natCast (LocalStar.countL cs))
+'LocalStar.Rootless.omegaSiblingEffectiveCoupling' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSiblingEffectiveCoupling_ne_zero (v : LocalStar.Rootless.OmegaNode TreeN.zero) (cs : List TreeN)
+  (hcs : ListOps.NodupL cs) (c d : TreeN) (hc : ListOps.InL c cs) (hd : ListOps.InL d cs) (hcd : c ≠ d) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero
+      (LocalStar.Rootless.omegaSiblingFinitePotential v cs (LocalStar.pt d)
+        (LocalStar.Rootless.omegaFiniteMean cs (LocalStar.pt d)))
+      (v, c) ≠
+    𝟘
+'LocalStar.Rootless.omegaSiblingEffectiveCoupling_ne_zero' depends on axioms: [propext, Quot.sound]

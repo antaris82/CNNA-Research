@@ -1,0 +1,29 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl357-work');d=w/'candidate'
+ids=['P70','P71','P72','P73','P86','P88','P163','P172']
+sec=dict(zip(ids,['3','2','3','3','4','4','4','2']))
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'GenesisDRPStationaryLabelComparison', 'CommonExecution', 'FramePredict', 'Res17Delay', 'G138OmegaFiniteHistoryFlags', 'FixedChordLimit', 'Memory', 'WaveClosedDifference', 'CL241AdjacentOrbitReturns', 'GenesisDRPPhaseMeasure', 'CL228ContrastMemory', 'ShiftLapse', 'HeightLorentz', 'CR53d36368OrbitShift', 'G537HaarAnchoredStageOrder', 'FoilO4GlobalClock', 'CompletedBranchingRelations', 'CR66c3a130ConeTime', 'CR56640a52MemoryTrain', 'FoilNativeFlow', 'CR66c3a130HistoryDynamics', 'EnergyHistoryLag', 'CR20b40093ConeDelay', 'CoreProductForm', 'Res17Cayley', 'G160HeightDualProgress', 'FixedCarrierClock', 'CL227RetainedClock', 'FixedCarrierWeakExtension', 'RecordRetention', 'R250_PeriodArithmetic', 'GenesisDRPNontrivialHomometry', 'EchoBudget', 'G249ResponseClockVersusHeight', 'Res17Clock', 'C109Clock', 'CompletedGroup', 'NativePhaseTransfer', 'Res17Frame', 'Res17Time', 'AngleContinuant', 'G248HeightSliceNonuniqueness', 'R235_ResponseNonperiodic', 'CR5901637bMemoryLaw', 'CL205GO6Core', 'WanderingWindowBound', 'GenesisDRPStationaryContrast', 'GenesisFoilFutureQuotient', 'BranchingDegree', 'NativePhaseLimit', 'CL140NativeMemoryCost', 'PrimitiveOmegaCore', 'G725OmegaWordGradedShift', 'CR56640a52PacketAge', 'FixedCarrierChordScale', 'ClockSquare', 'CR53d36368TimeDensity', 'R237_HeightResponse', 'WanderingIncrement', 'CL288NativeEventWindow', 'CR66c3a130TwoReads', 'G247ObserverRelativeHeight', 'FixedRadiativeRecord', 'NativePhaseMetric', 'EnergyGenerator', 'FixedCarrierClockLimit', 'ArrivalTiming', 'CR66c3a130ArmCausality', 'SpinWanderBridge', 'GenesisHaarNonRelaxation', 'ClockInlet', 'FixedCarrierOperatorWeak', 'CR56640a52MemoryOrigin', 'ClockGeometry', 'WaveVariation', 'CL221StarPeriod', 'CL288NativeBeatDenominator', 'CL225ParentClockMinimax', 'CL205HLorentzClock', 'CR66c3a130HSpinClock', 'CR56640a52MemoryDuration', 'ClockCharge', 'WaveCore', 'FoilGreenClockBoundary', 'IntrinsicExecution', 'CoreCompletion', 'R251_SectorPeriods', 'CL205GGlobalClock', 'CL205GGenerator', 'GenesisDRPHomometric', 'CL205HArmBoost', 'ActionContinuant', 'DurationBound', 'CL205GCount', 'CR5901637bMemoryIdentification', 'GenesisDRPFixedLag'}
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and (p.stem!='PrimitiveOmegaCore' or re.search('height|cone|reach|translate|Parent|Child|ancestor',n,re.I)) and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names and not re.search(r'(^c_|_cert$|^s[A-Z][0-9]*$|^sym[A-Z]|^v[A-Z][0-9]*$)',n.split('.')[-1]):
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

@@ -1,0 +1,61 @@
+LocalStar.Rootless.omegaStep_parent (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) :
+  LocalStar.Rootless.omegaStep axis (LocalStar.Rootless.omegaParent axis v) (LocalStar.Rootless.omegaIncoming axis v) =
+    v
+'LocalStar.Rootless.omegaStep_parent' depends on axioms: [propext]
+LocalStar.Rootless.omega_child_edge_unique (axis : TreeN) {v w : LocalStar.Rootless.OmegaNode axis} {c d : TreeN}
+  (h : LocalStar.Rootless.omegaStep axis v c = LocalStar.Rootless.omegaStep axis w d) : v = w ∧ c = d
+'LocalStar.Rootless.omega_child_edge_unique' depends on axioms: [propext]
+LocalStar.Rootless.omega_finite_common_ancestor (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) :
+  ∃ z,
+    ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+      ListOps.InL v vs → LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) v
+'LocalStar.Rootless.omega_finite_common_ancestor' does not depend on any axioms
+LocalStar.Rootless.omega_inCone_avoid_iff (axis : TreeN) (cut : LocalStar.Rootless.OmegaNode axis) (cutDir : TreeN)
+  {u v : LocalStar.Rootless.OmegaNode axis} (h : LocalStar.Rootless.OmegaAvoidReach axis cut cutDir u v) :
+  LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis cut cutDir) u ↔
+    LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis cut cutDir) v
+'LocalStar.Rootless.omega_inCone_avoid_iff' depends on axioms: [propext]
+LocalStar.Rootless.omega_inCone_step (axis : TreeN) (root v : LocalStar.Rootless.OmegaNode axis) (c : TreeN)
+  (h : LocalStar.Rootless.OmegaInCone axis root v) :
+  LocalStar.Rootless.OmegaInCone axis root (LocalStar.Rootless.omegaStep axis v c)
+'LocalStar.Rootless.omega_inCone_step' does not depend on any axioms
+LocalStar.Rootless.omega_inCone_step_back_or_root (axis : TreeN) (root v : LocalStar.Rootless.OmegaNode axis)
+  (c : TreeN) (h : LocalStar.Rootless.OmegaInCone axis root (LocalStar.Rootless.omegaStep axis v c)) :
+  LocalStar.Rootless.OmegaInCone axis root v ∨ LocalStar.Rootless.omegaStep axis v c = root
+'LocalStar.Rootless.omega_inCone_step_back_or_root' depends on axioms: [propext]
+LocalStar.Rootless.omega_not_inCone_child_parent (axis : TreeN) (v : LocalStar.Rootless.OmegaNode axis) (c : TreeN) :
+  ¬LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaStep axis v c) v
+'LocalStar.Rootless.omega_not_inCone_child_parent' does not depend on any axioms
+LocalStar.Rootless.omega_reaches_origin (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaReach TreeN.zero v (LocalStar.Rootless.OmegaNode.spine TreeZ.zeroZ)
+'LocalStar.Rootless.omega_reaches_origin' depends on axioms: [propext]
+LocalStar.Rootless.omega_subgraph_common_ancestor (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (edges : List (LocalStar.Rootless.OmegaNode TreeN.zero × TreeN)) :
+  ∃ z,
+    (∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero),
+        ListOps.InL v vs → LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) v) ∧
+      ∀ (e : LocalStar.Rootless.OmegaNode TreeN.zero × TreeN),
+        ListOps.InL e edges →
+          LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z) e.fst ∧
+            LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z)
+              (LocalStar.Rootless.omegaStep TreeN.zero e.fst e.snd)
+'LocalStar.Rootless.omega_subgraph_common_ancestor' does not depend on any axioms
+LocalStar.Rootless.origin_reaches_spine {b : TreeN} (axis : Child b) (z : TreeZ) :
+  LocalStar.Rootless.EdgeReach axis (LocalStar.Rootless.Node.spine TreeZ.zeroZ) (LocalStar.Rootless.Node.spine z)
+'LocalStar.Rootless.origin_reaches_spine' does not depend on any axioms
+LocalStar.Rootless.parent {b : TreeN} (axis : Child b) : LocalStar.Rootless.Node b axis → LocalStar.Rootless.Node b axis
+'LocalStar.Rootless.parent' does not depend on any axioms
+LocalStar.Rootless.parentIter {b : TreeN} (axis : Child b) :
+  TreeN → LocalStar.Rootless.Node b axis → LocalStar.Rootless.Node b axis
+'LocalStar.Rootless.parentIter' does not depend on any axioms
+LocalStar.Rootless.parentIter_descend {b : TreeN} (axis : Child b) (v : LocalStar.Rootless.Node b axis)
+  (w : Word (Child b)) : LocalStar.Rootless.parentIter axis w.depth (LocalStar.Rootless.descend axis v w) = v
+'LocalStar.Rootless.parentIter_descend' depends on axioms: [propext]
+LocalStar.Rootless.parent_step {b : TreeN} (axis : Child b) (v : LocalStar.Rootless.Node b axis) (c : Child b) :
+  LocalStar.Rootless.parent axis (LocalStar.Rootless.step axis v c) = v
+'LocalStar.Rootless.parent_step' depends on axioms: [propext]
+LocalStar.Rootless.side_reaches_spine {b : TreeN} (axis : Child b) (z : TreeZ) (c : Child b) (hc : c ≠ axis)
+  (w : Word (Child b)) :
+  LocalStar.Rootless.parentIter axis w.depth.succ (LocalStar.Rootless.Node.side z c hc w) =
+    LocalStar.Rootless.Node.spine z
+'LocalStar.Rootless.side_reaches_spine' does not depend on any axioms

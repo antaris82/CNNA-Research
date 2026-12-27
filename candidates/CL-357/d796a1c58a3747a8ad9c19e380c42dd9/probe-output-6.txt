@@ -1,0 +1,98 @@
+LocalStar.Rootless.ffDRPEmit (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a t : TreeR QStar) : TreeR QStar
+'LocalStar.Rootless.ffDRPEmit' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPNext (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (a t : TreeR QStar) : TreeR QStar
+'LocalStar.Rootless.ffDRPNext' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_binary_ternary_coeffs (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) :
+  LocalStar.Rootless.ffRecordSelfAmplitude g TreeN.one = TreeR.ofQ LocalStar.Rootless.ffDRPCQ ∧
+    LocalStar.Rootless.omegaRealTwo *
+        ((𝟙 + -LocalStar.Rootless.ffRecordAngle g TreeN.one) * LocalStar.Rootless.ffRecordAngle g TreeN.one) =
+      TreeR.ofQ LocalStar.Rootless.ffDRPDQ
+'LocalStar.Rootless.ff_drp_binary_ternary_coeffs' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_fixed_readout (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (a t a' : TreeR QStar)
+  (xs bs : List (TreeR QStar)) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g TreeN.zero.succ)
+      (LocalStar.Rootless.ffRecordMixedStep p g f (LocalStar.Rootless.ffDRPState p g f a t (a' :: xs) bs)) =
+    LocalStar.Rootless.ffDRPEmit g f a t
+'LocalStar.Rootless.ff_drp_fixed_readout' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_homometric_binary_no_lag_predictor (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (hg : g.arity = TreeN.zero) (predict : (TreeN → TreeR QStar) → TreeR QStar) :
+  ¬∀ (a b : TreeR QStar),
+      (predict fun n =>
+          LocalStar.Rootless.ffDRPLagAll p g TreeN.zero.succ n (LocalStar.Rootless.ffDRPHomometricSource p g a b)) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g TreeN.zero.succ)
+          (LocalStar.Rootless.ffDRPRun p g TreeN.zero.succ TreeN.two.succ.succ
+            (LocalStar.Rootless.ffDRPHomometricSource p g a b))
+'LocalStar.Rootless.ff_drp_homometric_binary_no_lag_predictor' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_homometric_quiet_bright (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) :
+  have a := LocalStar.Rootless.ffDRPHomometricA g f;
+  have b := LocalStar.Rootless.ffDRPHomometricB g f;
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g TreeN.zero.succ)
+        (LocalStar.Rootless.ffDRPRun p g f TreeN.two.succ.succ (LocalStar.Rootless.ffDRPHomometricSource p g a b)) =
+      𝟘 ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g TreeN.zero.succ)
+        (LocalStar.Rootless.ffDRPRun p g f TreeN.two.succ.succ (LocalStar.Rootless.ffDRPHomometricSource p g a (-b))) =
+      a * (LocalStar.Rootless.omegaRealTwo * b)
+'LocalStar.Rootless.ff_drp_homometric_quiet_bright' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_homometric_source_all_lags (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) (a b : TreeR QStar) :
+  LocalStar.Rootless.ffDRPLagAll p g f n (LocalStar.Rootless.ffDRPTrain p g TreeN.zero [a, b, -a]) =
+    LocalStar.Rootless.ffDRPLagAll p g f n (LocalStar.Rootless.ffDRPTrain p g TreeN.zero [a, -b, -a])
+'LocalStar.Rootless.ff_drp_homometric_source_all_lags' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_lag_all_bank (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPLagAll p g f n (LocalStar.Rootless.ffDRPBank p g TreeN.zero xs) =
+    LocalStar.Rootless.ffDRPTrainPair xs (LocalStar.Rootless.ffDRPZeroPad n xs)
+'LocalStar.Rootless.ff_drp_lag_all_bank' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_lag_all_invariant (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f n k : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ffDRPLagAll p g f n
+      (LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffRecordMixedStep p g f) k x) =
+    LocalStar.Rootless.ffDRPLagAll p g f n x
+'LocalStar.Rootless.ff_drp_lag_all_invariant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_lag_all_train (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) (xs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPLagAll p g f n (LocalStar.Rootless.ffDRPTrain p g TreeN.zero xs) =
+    LocalStar.Rootless.ffDRPTrainPair (LocalStar.Rootless.ffDRPZeroPad n xs) xs
+'LocalStar.Rootless.ff_drp_lag_all_train' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_run_train (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) (xs bs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPRun p g f (LocalStar.countL xs) (LocalStar.Rootless.ffDRPState p g f a t xs bs) =
+    have r := LocalStar.Rootless.ffDRPTerminal g f a t xs bs;
+    LocalStar.Rootless.ffDRPState p g f r.fst r.snd.fst [] r.snd.snd
+'LocalStar.Rootless.ff_drp_run_train' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_train_pure_load (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPRun p g f (LocalStar.countL xs) (LocalStar.Rootless.ffDRPTrain p g TreeN.zero xs) =
+    have r := LocalStar.Rootless.ffDRPTerminal g f 𝟘 𝟘 xs [];
+    LocalStar.Rootless.ffDRPState p g f r.fst r.snd.fst [] r.snd.snd
+'LocalStar.Rootless.ff_drp_train_pure_load' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_actual_sum (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p)
+  (r : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hr : LocalStar.Rootless.ffRecordMixedStep p g f r = r)
+  (a b : TreeR QStar) (j n : TreeN) :
+  have z := LocalStar.Rootless.ffDRPReferenceOrbit p g f;
+  have x := fun v k =>
+    LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffRecordMixedStep p g f) k
+      (LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.ffDRPHomometricSource p g a v) r);
+  have t := fun k =>
+    LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * (b * a) * q.eval (z k) (z k.succ);
+  LocalStar.Rootless.ffDRPStationarySum (fun k => q.eval (x b k) (x b k) + -q.eval (x (-b) k) (x (-b) k)) j n =
+    t (n + j) + -t j +
+      LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * b *
+        q.eval r (LocalStar.Rootless.ffDRPReferenceVectorSum p z j n)
+'LocalStar.Rootless.ff_drp_reference_actual_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_matched_contrast (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (q : LocalStar.Rootless.FFDRPSymmetricRead p) (z r : TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (a b eta : TreeR QStar) (n : TreeN) (hz : q.eval (z n.succ) (z n.succ.succ) = q.eval (z n) (z n.succ))
+  (hr : q.eval (r n) (z n.succ) = eta) :
+  LocalStar.Rootless.ffDRPReferenceDifference p q z (r n) a b n =
+    LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * b * eta
+'LocalStar.Rootless.ff_drp_reference_matched_contrast' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_orbit_orthogonal (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f j k : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffDRPReferenceOrbit p g f (k.succ + j))
+      (LocalStar.Rootless.ffDRPReferenceOrbit p g f j) =
+    𝟘
+'LocalStar.Rootless.ff_drp_reference_orbit_orthogonal' depends on axioms: [propext, Quot.sound]

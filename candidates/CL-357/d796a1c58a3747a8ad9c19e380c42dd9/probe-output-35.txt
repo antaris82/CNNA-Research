@@ -1,0 +1,99 @@
+LocalStar.Rootless.cl24_forward_degree (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t z : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : LocalStar.Rootless.CL24AtHeight p z X) :
+  LocalStar.Rootless.CL24AtHeight p (z + t) ((fun t => LocalStar.Rootless.p3selTransport t p) (-t) X)
+'LocalStar.Rootless.cl24_forward_degree' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_full_toeplitz (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN)
+  (hL : ListOps.NodupL L) :
+  (∀ (c : TreeN) (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.cl22Back p c (LocalStar.Rootless.cl22Child p c X) = X) ∧
+    (∀ (c d : TreeN),
+        d ≠ c →
+          ∀ (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+            LocalStar.Rootless.cl22Back p c (LocalStar.Rootless.cl22Child p d X) =
+              LocalStar.Rootless.omegaHaarCompletion_zero p) ∧
+      (∀ (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.cl22Resolve p (LocalStar.Rootless.cl22Resolve p X L) L =
+            LocalStar.Rootless.cl22Resolve p X L) ∧
+        (∀ (X Y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+            LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.cl22Resolve p X L) Y =
+              LocalStar.Rootless.omegaHaarCompletion_pair p X (LocalStar.Rootless.cl22Resolve p Y L)) ∧
+          ∃ X, LocalStar.Rootless.cl22Resolve p X L ≠ X
+'LocalStar.Rootless.cl24_full_toeplitz' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_kirchhoff_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.cl24BackSum p X L = X ↔
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      LocalStar.Rootless.r164EdgeCoord p X e =
+        LocalStar.SComplex.sumRL L fun c => LocalStar.Rootless.r164EdgeCoord p X (LocalStar.Rootless.p3emChildEdge c e)
+'LocalStar.Rootless.cl24_kirchhoff_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_omitted_range (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN)
+  (hL : ListOps.NodupL L) (c : TreeN) (hc : ¬ListOps.InL c L)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.cl22Resolve p (LocalStar.Rootless.cl22Child p c X) L =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.cl22Child p c X) =
+      LocalStar.Rootless.omegaHaarCompletion_energy p X
+'LocalStar.Rootless.cl24_omitted_range' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_projected_kirchhoff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.cl24BackSum p (LocalStar.Rootless.omegaHaarCompletion_reminimize p a X)
+      (LocalStar.Rootless.omegaSelectedChildIndices a.b.succ) =
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p a X
+'LocalStar.Rootless.cl24_projected_kirchhoff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_selected_back_child (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b c : TreeN)
+  (hc : ListOps.InL c (LocalStar.Rootless.omegaSelectedChildIndices b)) (X : LocalStar.Rootless.CL24Selected p b) :
+  LocalStar.Rootless.cl24SelectedBack p b c (LocalStar.Rootless.cl24SelectedChild p b c hc X) = X
+'LocalStar.Rootless.cl24_selected_back_child' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_selected_cuntz (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx : LocalStar.Rootless.cl22AllowedHistory p (LocalStar.Rootless.omegaSelectedChildIndices b) X) :
+  LocalStar.Rootless.cl22Resolve p X (LocalStar.Rootless.omegaSelectedChildIndices b) = X ∧
+    (LocalStar.Rootless.omegaHaarCompletion_energy p X =
+        LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaSelectedChildIndices b) fun c =>
+          LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.cl22Back p c X)) ∧
+      (∀ (c : TreeN),
+          ListOps.InL c (LocalStar.Rootless.omegaSelectedChildIndices b) →
+            LocalStar.Rootless.cl22AllowedHistory p (LocalStar.Rootless.omegaSelectedChildIndices b)
+              (LocalStar.Rootless.cl22Child p c X)) ∧
+        ∀ (c : TreeN),
+          LocalStar.Rootless.cl22AllowedHistory p (LocalStar.Rootless.omegaSelectedChildIndices b)
+            (LocalStar.Rootless.cl22Back p c X)
+'LocalStar.Rootless.cl24_selected_cuntz' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_selected_pair_adjoint (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b c : TreeN)
+  (hc : ListOps.InL c (LocalStar.Rootless.omegaSelectedChildIndices b)) (X Y : LocalStar.Rootless.CL24Selected p b) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.cl24SelectedChild p b c hc X).val Y.val =
+    LocalStar.Rootless.omegaHaarCompletion_pair p X.val (LocalStar.Rootless.cl24SelectedBack p b c Y).val
+'LocalStar.Rootless.cl24_selected_pair_adjoint' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_spine_unit_selected (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN)
+  (hL : ListOps.InL TreeN.zero L) (z : TreeZ) :
+  LocalStar.Rootless.cl22AllowedHistory p L (LocalStar.Rootless.r163EdgeUnit p (LocalStar.Rootless.cl24SpineEdge z))
+'LocalStar.Rootless.cl24_spine_unit_selected' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_adjoint (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ)
+  (X Y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p ((fun t => LocalStar.Rootless.p3selTransport t p) t X) Y =
+    LocalStar.Rootless.omegaHaarCompletion_pair p X ((fun t => LocalStar.Rootless.p3selTransport t p) (-t) Y)
+'LocalStar.Rootless.cl24_transport_adjoint' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_back (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ) (c : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  (fun t => LocalStar.Rootless.p3selTransport t p) t (LocalStar.Rootless.cl22Back p c X) =
+    LocalStar.Rootless.cl22Back p c ((fun t => LocalStar.Rootless.p3selTransport t p) t X)
+'LocalStar.Rootless.cl24_transport_back' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_back_sum (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN) (t : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  (fun t => LocalStar.Rootless.p3selTransport t p) t (LocalStar.Rootless.cl24BackSum p X L) =
+    LocalStar.Rootless.cl24BackSum p ((fun t => LocalStar.Rootless.p3selTransport t p) t X) L
+'LocalStar.Rootless.cl24_transport_back_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_child (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ) (c : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  (fun t => LocalStar.Rootless.p3selTransport t p) t (LocalStar.Rootless.cl22Child p c X) =
+    LocalStar.Rootless.cl22Child p c ((fun t => LocalStar.Rootless.p3selTransport t p) t X)
+'LocalStar.Rootless.cl24_transport_child' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_coord (p : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (e : LocalStar.Rootless.p3emEdge) :
+  LocalStar.Rootless.r164EdgeCoord p ((fun t => LocalStar.Rootless.p3selTransport t p) t X) e =
+    LocalStar.Rootless.r164EdgeCoord p X (LocalStar.Rootless.r237TranslateEdge t e)
+'LocalStar.Rootless.cl24_transport_coord' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl24_transport_history (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN) (t : TreeZ)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : LocalStar.Rootless.cl22AllowedHistory p L X) :
+  LocalStar.Rootless.cl22AllowedHistory p L ((fun t => LocalStar.Rootless.p3selTransport t p) t X)
+'LocalStar.Rootless.cl24_transport_history' depends on axioms: [propext, Quot.sound]
