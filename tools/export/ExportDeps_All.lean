@@ -1633,6 +1633,46 @@ import Phase3_0265.PreparationBudget
 import Phase3_0265.CycleControls
 import Phase3_0265.TwoInletPreparation
 import Phase3_0265.PreludeFunding
+import Phase3_0266.PairBudget
+import Phase3_0266.Res17Midpoint
+import Phase3_0266.Res17Reference
+import Phase3_0266.Res17Time
+import Phase3_0266.SignedControl
+import Phase3_0266.StabilityNorm
+import Phase3_0266.ContactOrientation
+import Phase3_0266.OutletBudget
+import Phase3_0266.Res17Cayley
+import Phase3_0266.Res17Hamilton
+import Phase3_0266.Res17Remote
+import Phase3_0266.StabilityOrbit
+import Phase3_0266.EchoBudget
+import Phase3_0266.EnergySwap
+import Phase3_0266.Res17Frame
+import Phase3_0266.StabilityMargins
+import Phase3_0266.SymmetricReadout
+import Phase3_0266.VanishingDark
+import Phase3_0266.EnergyExchange
+import Phase3_0266.Res17Delay
+import Phase3_0266.RobustPairBudget
+import Phase3_0266.StabilityWeighted
+import Phase3_0266.ContactDistance
+import Phase3_0266.FramePredict
+import Phase3_0266.StabilityCut
+import Phase3_0266.CommonExecution
+import Phase3_0266.StabilityControls
+import Phase3_0266.EnergyFiber
+import Phase3_0266.SectorExecution
+import Phase3_0266.StabilityInitial
+import Phase3_0266.EnergyQuarter
+import Phase3_0266.RankContact
+import Phase3_0266.StabilityReload
+import Phase3_0266.EnergyGenerator
+import Phase3_0266.IntrinsicExecution
+import Phase3_0266.StabilityLate
+import Phase3_0266.EnergyConsequences
+import Phase3_0266.ExteriorEnergy
+import Phase3_0266.StabilityUniform
+import Phase3_0266.FiniteMirrorExecution
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4674,7 +4714,47 @@ def exportProjectModules : Array Name := #[
   `Phase3_0265.PreparationBudget,
   `Phase3_0265.CycleControls,
   `Phase3_0265.TwoInletPreparation,
-  `Phase3_0265.PreludeFunding
+  `Phase3_0265.PreludeFunding,
+  `Phase3_0266.PairBudget,
+  `Phase3_0266.Res17Midpoint,
+  `Phase3_0266.Res17Reference,
+  `Phase3_0266.Res17Time,
+  `Phase3_0266.SignedControl,
+  `Phase3_0266.StabilityNorm,
+  `Phase3_0266.ContactOrientation,
+  `Phase3_0266.OutletBudget,
+  `Phase3_0266.Res17Cayley,
+  `Phase3_0266.Res17Hamilton,
+  `Phase3_0266.Res17Remote,
+  `Phase3_0266.StabilityOrbit,
+  `Phase3_0266.EchoBudget,
+  `Phase3_0266.EnergySwap,
+  `Phase3_0266.Res17Frame,
+  `Phase3_0266.StabilityMargins,
+  `Phase3_0266.SymmetricReadout,
+  `Phase3_0266.VanishingDark,
+  `Phase3_0266.EnergyExchange,
+  `Phase3_0266.Res17Delay,
+  `Phase3_0266.RobustPairBudget,
+  `Phase3_0266.StabilityWeighted,
+  `Phase3_0266.ContactDistance,
+  `Phase3_0266.FramePredict,
+  `Phase3_0266.StabilityCut,
+  `Phase3_0266.CommonExecution,
+  `Phase3_0266.StabilityControls,
+  `Phase3_0266.EnergyFiber,
+  `Phase3_0266.SectorExecution,
+  `Phase3_0266.StabilityInitial,
+  `Phase3_0266.EnergyQuarter,
+  `Phase3_0266.RankContact,
+  `Phase3_0266.StabilityReload,
+  `Phase3_0266.EnergyGenerator,
+  `Phase3_0266.IntrinsicExecution,
+  `Phase3_0266.StabilityLate,
+  `Phase3_0266.EnergyConsequences,
+  `Phase3_0266.ExteriorEnergy,
+  `Phase3_0266.StabilityUniform,
+  `Phase3_0266.FiniteMirrorExecution
 ]
 
 def exportKindOf : ConstantInfo → String
