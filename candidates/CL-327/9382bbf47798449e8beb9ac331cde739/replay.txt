@@ -1,0 +1,22 @@
+From an exact CNNA source checkout at 8d9aee45f4916318da2904c3c5ccb50fb9757c4d, copy the candidate src/SecondContactBank.lean into an isolated source directory. Use Lean 4.35.0 and the project's native Lake configuration. Build the production dependency from the project root:
+
+    lake --wfail build +Phase3_0265.PreludeFunding
+    stock_path=$(lake env printenv LEAN_PATH)
+    candidate_output=$(mktemp -d)
+
+From the isolated directory containing SecondContactBank.lean:
+
+    LEAN_PATH="$stock_path" lean -j1 -DwarningAsError=true -o "$candidate_output/SecondContactBank.olean" SecondContactBank.lean
+    LEAN_PATH="$candidate_output:$stock_path" leanchecker --verbose SecondContactBank
+
+From the same directory create a temporary Axioms.lean with:
+
+    import SecondContactBank
+    #print axioms CNNA.Radiative.DonorReload.second_inlet_contact_coordinates
+    #print axioms CNNA.Radiative.DonorReload.second_inlet_funded_residual
+
+Run:
+
+    LEAN_PATH="$candidate_output:$stock_path" lean -j1 -DwarningAsError=true Axioms.lean
+
+The recorded run used an isolated native module directory with exact-source cached imports and 13 successful fresh dependency elaborations. See dependencies.log.
