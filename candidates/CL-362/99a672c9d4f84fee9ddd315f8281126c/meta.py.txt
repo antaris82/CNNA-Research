@@ -1,0 +1,44 @@
+import pathlib,sqlite3,hashlib,subprocess,re,json,gzip,base64,collections,csv
+W=pathlib.Path('/tmp/dot-cl362-work');D=W/'candidate'
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+def sha(s): return hashlib.sha256(s).hexdigest()
+paths={'PAPER_PLAN.md': 'A–H scope', 'knowledge/reports/PAPER_INTERFACES.md': 'paper home and crosswalk', 'knowledge/reports/PAPER_SHARED_ANCHORS.tsv': 'shared anchors', 'knowledge/reports/PAPER_GLOSSARY/README.md': 'owner audit protocol', 'knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md': 'actual finite apparatus carrier and effect/read distinction', 'knowledge/reports/PAPER_E/two_channel_prototype/EVIDENCE.md': 'R2 Lean evidence scope', 'knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md': 'F state/phase/count linkage', 'knowledge/reports/PAPER_G/README.md': 'QFT comparison boundary', 'knowledge/reports/PAPER_G/CARRIERS.tsv': 'carrier ledger', 'knowledge/reports/PAPER_G/LITERATURE.md': 'literature/representation separation', 'knowledge/reports/PAPER_G/dynamics/types/README.md': 'type statements at exact comparison layer', 'knowledge/reports/PAPER_G/state/README.md': 'historical escape character draft now productive CL205', 'knowledge/reports/PAPER_G/net/README.md': 'unsealed cone classification', 'knowledge/reports/PAPER_G/dynamics/GLOBAL.md': 'analytical global flow and ground state selection', 'knowledge/reports/PAPER_G/dynamics/TIME.md': 'algebraic vs complex flow', 'knowledge/reports/PAPER_G/dynamics/TERNARY.md': 'ternary obstruction', 'knowledge/reports/PAPER_G/dynamics/README.md': 'research agenda', 'knowledge/reports/PAPER_G/dynamics/algebra/README.md': 'arm algebra and generator', 'knowledge/reports/PAPER_G/dynamics/binary/README.md': 'eventual commutation', 'knowledge/reports/PAPER_G/dynamics/global/README.md': 'state selection', 'knowledge/reports/PAPER_G/dynamics/clock/README.md': 'history clock', 'knowledge/reports/PAPER_G/dynamics/count/README.md': 'number and arm', 'knowledge/reports/PAPER_G/dynamics/cfs/README.md': 'CFS alternative comparison', 'knowledge/reports/PAPER_G/dynamics/cfs/VARIATION.md': 'conditional correlations', 'knowledge/reports/PAPER_G/arm/README.md': 'native ladder and arm restrictions', 'knowledge/reports/PAPER_G/reflection/README.md': 'reflection/Lorentz time tests', 'knowledge/reports/PAPER_G/thermal/README.md': 'thermal weight distinctions', 'knowledge/reports/PAPER_G/joint/README.md': 'joint representations', 'knowledge/reports/PAPER_H/POINCARE.md': 'conditional analytical representation and locality obstruction', 'knowledge/reports/PAPER_H/LIMITS.md': 'scale and norm vs weak comparison', 'knowledge/reports/PAPER_H/local_global/README.md': 'local/global comparisons', 'knowledge/reports/PAPER_H/README.md': 'working H', 'knowledge/reports/OMEGA_RESEARCH.md': 'research obligations', 'knowledge/catalogue_events/chatgpt/0a241bfaf3b74db5ab5780a6c5018e99.json': 'required seed profiles', 'knowledge/events/dot/99a672c9d4f84fee9ddd315f8281126c.json': 'canonical claim', 'knowledge/events/chatgpt/9382bbf47798449e8beb9ac331cde739.json': 'owner-directed joint D2/E/F/H handoff', 'knowledge/config_migrations/0027.json': 'published migration', 'knowledge/config_migrations/0028.json': 'published migration'}
+c=sqlite3.connect("knowledge/RESEARCH.sqlite")
+ids=['CL-10', 'CL-19', 'CL-20', 'CL-21', 'CL-22', 'CL-23', 'CL-24', 'CL-25', 'CL-26', 'CL-27', 'CL-30', 'CL-47', 'CL-50', 'CL-53', 'CL-54', 'CL-55', 'CL-64', 'CL-66', 'CL-79', 'CL-82', 'CL-84', 'CL-86', 'CL-88', 'CL-89', 'CL-96', 'CL-104', 'CL-112', 'CL-160', 'CL-181', 'CL-182', 'CL-183', 'CL-184', 'CL-185', 'CL-186', 'CL-187', 'CL-188', 'CL-189', 'CL-190', 'CL-196', 'CL-198', 'CL-202', 'CL-203', 'CL-205', 'CL-209', 'CL-210', 'CL-217', 'CL-220', 'CL-230', 'CL-231', 'CL-233', 'CL-242', 'CL-267', 'CL-277', 'CL-283', 'CL-284', 'CL-285', 'CL-286', 'CL-288', 'CL-291', 'CL-305', 'CL-315', 'CL-324', 'CL-326', 'CL-327', 'CL-331', 'CL-332', 'CL-333', 'CL-334', 'CL-335', 'CL-336', 'CL-337', 'CL-338', 'CL-339', 'CL-340', 'CL-345', 'CL-346', 'CL-347', 'CL-348', 'CL-349', 'CL-350', 'CL-351', 'CL-355', 'CL-356', 'CL-357', 'CL-358', 'CL-359', 'CL-360', 'CL-361', 'CL-23a', 'CR-dot-ebd99617be38475ba8f87b028d75ccef']
+recids=['P01', 'P02', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17', 'P18', 'P19', 'P20', 'P21', 'P22', 'P23', 'P24', 'P25', 'P112', 'P157', 'P183', 'P06', 'P51', 'P53', 'P56', 'P57', 'P58', 'P59', 'P62', 'P64', 'P65', 'P66', 'P83', 'P89', 'P90', 'P117', 'P123', 'P124', 'P125', 'P132', 'P137', 'P145', 'P156', 'P159', 'P169', 'P170', 'P171', 'P173']
+for r in csv.DictReader((D/'comparison-endpoints.tsv').open(),delimiter='\t'):
+ paths[r['receipt']]='published comparison receipt; not paper release'
+ paths[r['archived_axiom_log']]='archived comparison evidence; not fresh replay'
+for cl in ids:
+ row=c.execute('select candidate_dir,integration_receipt from _review_changes where id=?',(cl,)).fetchone()
+ if row and row[0]: paths[str(pathlib.Path(row[0])/'REPORT.md')]='candidate historical report'
+ if row and row[1]: paths[row[1]]='published integration receipt; not paper release'
+for p in pathlib.Path('knowledge/integrations').glob('*.json'):
+ try:r=json.loads(p.read_text())
+ except (ValueError,UnicodeError):continue
+ if r.get('change_id') in ['CL-316','CL-317','CL-318','CL-320','CL-326','CL-330','CL-332']:paths[str(p)]='native production receipt; separate integrator status'
+with (D/'source-documents.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['revision','path','sha256','lines','scope'])
+ for p,s in paths.items():
+  data=pathlib.Path(p).read_bytes();wr.writerow([B,p,sha(data),len(data.splitlines()),s])
+with (D/'catalogue.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['ID','status','paper/status','revision/latest','description'])
+ for id in ids:
+  row=c.execute('select id,status,latest,description from _review_changes where id=?',(id,)).fetchone();assert row,id
+  wr.writerow([row[0],row[1],'obligation, not release',row[2],row[3]])
+ for id in recids:
+  r=c.execute('select id,status,text from records where id=?',(id,)).fetchone();assert r,id
+  s=c.execute("select release_status,revision,paper_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone();assert s,id
+  wr.writerow([r[0],r[1],s[0]+' / '+s[2],s[1],r[2]])
+pattern=r'operator|algebra|commut|bicommut|star|adjoint|gns|state|zustand|zustände|factor|split|independen|region|locality|lokal|support|non.?product|positiv|density|trace|compact|ideal|rank.?one|norm.?closure|von.?neumann|cuntz|toeplitz|kms|type.?i|type.?iii|representation|repräsent|character|vacuum|generator|derivation|word.?span|quotient|observable|effect|channel|car|ccr'
+reg=re.compile(pattern,re.I);counts=collections.defaultdict(lambda:[0,0]);hits=[]
+for p in subprocess.check_output(['git','ls-files','-z','*.lean','*.md']).decode().split('\0'):
+ if not p:continue
+ typ='candidate' if p.startswith('candidates/') else 'report/audit' if p.startswith('knowledge/') else 'comparison' if p.startswith('CONTINUUM_RESEARCH/') else 'native/source'
+ counts[typ][0]+=1
+ try:t=pathlib.Path(p).read_text()
+ except UnicodeDecodeError:continue
+ if reg.search(t):counts[typ][1]+=1;hits.append(f'{typ}\t{p}\n')
+data=''.join(hits).encode();enc=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+for i in range(0,len(enc),22000):(D/f'search-paths-{i//22000+1}.gz.b64.txt').write_text(enc[i:i+22000]+'\n')
+(D/'search-summary.json').write_text(json.dumps(dict(revision=B,counts_total_hit=counts,pattern=pattern,inventory_sha256=sha(data),decode='concatenate numbered base64 files; decode and gunzip',scope='keyword inventory only; semantic trace uses selected exact source declarations'),indent=2)+'\n')

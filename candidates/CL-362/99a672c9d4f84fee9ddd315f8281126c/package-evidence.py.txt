@@ -1,0 +1,38 @@
+import pathlib,hashlib,gzip,base64,json
+W=pathlib.Path('/tmp/dot-cl362-work');D=W/'candidate'
+def h(b):return hashlib.sha256(b).hexdigest()
+idx={}
+for p in sorted(D.glob('*.tsv')):
+ if p.stat().st_size<=24000 or p.name.startswith('endpoints-'):continue
+ raw=p.read_bytes();lines=raw.splitlines(keepends=True)
+ # TSV uses quoted multiline fields in principle; our actual TSV rows are
+ # normalized to single lines; splitting line-wise is exact regardless.
+ header=lines.pop(0)
+ parts=[];chunk=header
+ for line in lines:
+  if len(chunk)+len(line)>24000 and chunk!=header:
+   parts.append(chunk);chunk=header
+  chunk+=line
+ if chunk!=header:parts.append(chunk)
+ reconstructed=parts[0]+b''.join(x[len(header):] for x in parts[1:])
+ assert reconstructed==raw,p
+ files=[]
+ for i,chunk in enumerate(parts,1):
+  name=f'{p.stem}-part-{i:02d}.tsv';(D/name).write_bytes(chunk);files.append(name)
+ idx[p.name]={'encoding':'TSV parts; concatenate first full part then omit repeated first header line from later parts','sha256':h(raw),'bytes':len(raw),'files':files}
+ p.unlink()
+# large auxiliary text (not the required glossary) compressed exactly, no lost evidence.
+for p in [W/'build-final.log',W/'Probe.lean',D/'replay-monitor.jsonl',D/'endpoints.txt',W/'probe-final.log']:
+ raw=p.read_bytes()
+ if p.name=='probe-final.log':
+  files=sorted(D.glob('probe-output-*.txt'),key=lambda p:int(p.stem.split('-')[-1]))
+  assert b''.join(x.read_bytes() for x in files)==raw
+  idx[p.name]={'encoding':'concatenate verbatim','sha256':h(raw),'bytes':len(raw),'files':[x.name for x in files]};continue
+ enc=base64.b64encode(gzip.compress(raw,mtime=0)).decode();files=[]
+ for i in range(0,len(enc),22000):
+  name=p.name+f'.part-{i//22000+1:02d}.gz.b64.txt';(D/name).write_text(enc[i:i+22000]+'\n');files.append(name)
+ assert gzip.decompress(base64.b64decode(''.join((D/x).read_text().strip() for x in files)))==raw
+ idx[p.name]={'encoding':'concatenate base64, decode then gunzip','sha256':h(raw),'bytes':len(raw),'files':files}
+ if p.parent==D:p.unlink()
+(D/'split-evidence.json').write_text(json.dumps(idx,indent=2)+'\n')
+print('exact reconstruction checks',len(idx),'PASS')

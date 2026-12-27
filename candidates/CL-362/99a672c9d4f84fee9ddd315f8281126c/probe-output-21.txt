@@ -1,0 +1,168 @@
+LocalStar.Rootless.ff_wd_gain_factor (s : TreeR QStar) (ts : List Bool) :
+  𝟙 + -LocalStar.Rootless.ffWordPairGain s 𝟙 ts = (𝟙 + -s) * LocalStar.Rootless.ffWordGapFactor s ts
+'LocalStar.Rootless.ff_wd_gain_factor' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_wd_native_pair (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (n : TreeN)
+  (z : Child (LocalStar.Rootless.r248Arity n)) (a b c d e f g h : TreeR QStar) (ts : List Bool) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffWordNativeProduct p v n z a b c d ts)
+      (LocalStar.Rootless.ffWordNativeProduct p v n z e f g h ts) =
+    LocalStar.Rootless.ffWordPairGain (a * e + b * f) (c * g + d * h) ts
+'LocalStar.Rootless.ff_wd_native_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_wd_native_word_attenuation (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (n : TreeN)
+  (l r z : Child (LocalStar.Rootless.r248Arity n)) (hlr : l ≠ r) (hlz : l ≠ z) (hrz : r ≠ z)
+  (a b c d e f lam : TreeR QStar) (hu : a * a + b * b = 𝟙) (hv : e * e + f * f = 𝟙) (hw : c * c + d * d = 𝟙)
+  (ts : List Bool)
+  (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hU :
+    ∀ (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.omegaHaarCompletion_difference p (U x) (U y)) =
+        LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p x y))
+  (hread :
+    have x := LocalStar.Rootless.ffWordReadyInput p v n l r z a b c d;
+    have y := LocalStar.Rootless.ffWordReadyInput p v n l r z e f c d;
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffBufferRead v n z) (U x) =
+        LocalStar.Rootless.omegaHaarCompletion_scale p lam (LocalStar.Rootless.ffWordNativeProduct p v n z a b c d ts) ∧
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffBufferRead v n z) (U y) =
+        LocalStar.Rootless.omegaHaarCompletion_scale p lam
+          (LocalStar.Rootless.ffWordNativeProduct p v n z e f c d ts)) :
+  lam * lam * (𝟙 + -LocalStar.Rootless.ffWordPairGain (a * e + b * f) 𝟙 ts) ≤ 𝟙 + -(a * e + b * f)
+'LocalStar.Rootless.ff_wd_native_word_attenuation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_wd_ready_distance (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (n : TreeN)
+  (l r z : Child (LocalStar.Rootless.r248Arity n)) (hlr : l ≠ r) (hlz : l ≠ z) (hrz : r ≠ z) (a b c d e f : TreeR QStar)
+  (hu : a * a + b * b = 𝟙) (hv : e * e + f * f = 𝟙) (hw : c * c + d * d = 𝟙) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+      (LocalStar.Rootless.omegaHaarCompletion_difference p (LocalStar.Rootless.ffWordReadyInput p v n l r z a b c d)
+        (LocalStar.Rootless.ffWordReadyInput p v n l r z e f c d)) =
+    𝟙 + -(a * e + b * f) + (𝟙 + -(a * e + b * f))
+'LocalStar.Rootless.ff_wd_ready_distance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_wd_three_source_bound (s lam : TreeR QStar) (hs : s < 𝟙)
+  (h :
+    lam * lam *
+        (𝟙 +
+          -LocalStar.Rootless.ffWordPairGain s 𝟙
+              [Bool.true, Bool.true, Bool.true, Bool.false, Bool.false, Bool.false]) ≤
+      𝟙 + -s) :
+  lam * lam * (𝟙 + s + s * s) ≤ 𝟙
+'LocalStar.Rootless.ff_wd_three_source_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaFiniteRegion_threeLeast_iff_balance (axis : TreeN)
+  (F G H : List (LocalStar.Rootless.OmegaOrientedEdge axis)) (B : LocalStar.Rootless.OmegaNode axis → Prop)
+  (g U : LocalStar.Rootless.OmegaNode axis → QStar)
+  (htrace : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → U x = g x) :
+  LocalStar.Rootless.omegaFiniteDirichletLeast axis (ListOps.appL (ListOps.appL F G) H) B g U ↔
+    ∀ (W : LocalStar.Rootless.OmegaNode axis → QStar),
+      (∀ (x : LocalStar.Rootless.OmegaNode axis), B x → W x = 𝟘) →
+        LocalStar.Rootless.omegaFiniteCrossEnergy axis F U W + LocalStar.Rootless.omegaFiniteCrossEnergy axis G U W +
+            LocalStar.Rootless.omegaFiniteCrossEnergy axis H U W =
+          𝟘
+'LocalStar.Rootless.omegaFiniteRegion_threeLeast_iff_balance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionGlue_energy (axis : TreeN) (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis))
+  (base : LocalStar.Rootless.OmegaNode axis → QStar) (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps) :
+  LocalStar.Rootless.omegaEnergyOn axis (LocalStar.Rootless.omegaManyRegionGlue axis ps base)
+      (LocalStar.Rootless.omegaManyRegionEdges axis ps) =
+    LocalStar.sumL ps fun p => LocalStar.Rootless.omegaEnergyOn axis p.snd p.fst
+'LocalStar.Rootless.omegaManyRegionGlue_energy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaManyRegionGlue_least_iff_interface_balance (axis : TreeN)
+  (ps : List (LocalStar.Rootless.OmegaFiniteRegion axis)) (base : LocalStar.Rootless.OmegaNode axis → QStar)
+  (B : LocalStar.Rootless.OmegaNode axis → Prop) (g : LocalStar.Rootless.OmegaNode axis → QStar)
+  (hbase : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → base x = g x)
+  (hps :
+    ∀ (p : LocalStar.Rootless.OmegaFiniteRegion axis),
+      ListOps.InL p ps → ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → p.snd x = g x)
+  (compat : LocalStar.Rootless.OmegaManyRegionCompatible axis ps)
+  (hlocal :
+    ∀ (p : LocalStar.Rootless.OmegaFiniteRegion axis),
+      ListOps.InL p ps →
+        LocalStar.Rootless.omegaFiniteDirichletLeast axis p.fst
+          (fun x => B x ∨ LocalStar.Rootless.omegaManyRegionInterfaceB axis ps x = Bool.true) p.snd p.snd) :
+  LocalStar.Rootless.omegaFiniteDirichletLeast axis (LocalStar.Rootless.omegaManyRegionEdges axis ps) B g
+      (LocalStar.Rootless.omegaManyRegionGlue axis ps base) ↔
+    ∀ (T : LocalStar.Rootless.OmegaNode axis → QStar),
+      (∀ (x : LocalStar.Rootless.OmegaNode axis), B x → T x = 𝟘) →
+        (∀ (x : LocalStar.Rootless.OmegaNode axis),
+            LocalStar.Rootless.omegaManyRegionInterfaceB axis ps x = Bool.false → T x = 𝟘) →
+          (LocalStar.sumL ps fun p => LocalStar.Rootless.omegaFiniteCrossEnergy axis p.fst p.snd T) = 𝟘
+'LocalStar.Rootless.omegaManyRegionGlue_least_iff_interface_balance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaThreeRegionGlue_energy (axis : TreeN) (F G H : List (LocalStar.Rootless.OmegaOrientedEdge axis))
+  (U V W : LocalStar.Rootless.OmegaNode axis → QStar)
+  (hFG :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis F) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis G) → U x = V x)
+  (hFH :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis F) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis H) → U x = W x)
+  (hGH :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis G) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis H) → V x = W x) :
+  LocalStar.Rootless.omegaEnergyOn axis (LocalStar.Rootless.omegaThreeRegionGlue axis F G U V W)
+      (ListOps.appL (ListOps.appL F G) H) =
+    LocalStar.Rootless.omegaEnergyOn axis U F + LocalStar.Rootless.omegaEnergyOn axis V G +
+      LocalStar.Rootless.omegaEnergyOn axis W H
+'LocalStar.Rootless.omegaThreeRegionGlue_energy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaThreeRegionGlue_least_iff_interface_balance (axis : TreeN)
+  (F G H : List (LocalStar.Rootless.OmegaOrientedEdge axis)) (B : LocalStar.Rootless.OmegaNode axis → Prop)
+  (g U V W : LocalStar.Rootless.OmegaNode axis → QStar)
+  (hU : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → U x = g x)
+  (hV : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → V x = g x)
+  (hW : ∀ (x : LocalStar.Rootless.OmegaNode axis), B x → W x = g x)
+  (hFG :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis F) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis G) → U x = V x)
+  (hFH :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis F) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis H) → U x = W x)
+  (hGH :
+    ∀ (x : LocalStar.Rootless.OmegaNode axis),
+      ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis G) →
+        ListOps.InL x (LocalStar.Rootless.omegaRegionEndpoints axis H) → V x = W x)
+  (hF :
+    LocalStar.Rootless.omegaFiniteDirichletLeast axis F
+      (fun x => B x ∨ LocalStar.Rootless.OmegaThreeRegionInterface axis F G H x) U U)
+  (hG :
+    LocalStar.Rootless.omegaFiniteDirichletLeast axis G
+      (fun x => B x ∨ LocalStar.Rootless.OmegaThreeRegionInterface axis F G H x) V V)
+  (hH :
+    LocalStar.Rootless.omegaFiniteDirichletLeast axis H
+      (fun x => B x ∨ LocalStar.Rootless.OmegaThreeRegionInterface axis F G H x) W W) :
+  LocalStar.Rootless.omegaFiniteDirichletLeast axis (ListOps.appL (ListOps.appL F G) H) B g
+      (LocalStar.Rootless.omegaThreeRegionGlue axis F G U V W) ↔
+    ∀ (T : LocalStar.Rootless.OmegaNode axis → QStar),
+      (∀ (x : LocalStar.Rootless.OmegaNode axis), B x → T x = 𝟘) →
+        (∀ (x : LocalStar.Rootless.OmegaNode axis),
+            ¬LocalStar.Rootless.OmegaThreeRegionInterface axis F G H x → T x = 𝟘) →
+          LocalStar.Rootless.omegaFiniteCrossEnergy axis F U T + LocalStar.Rootless.omegaFiniteCrossEnergy axis G V T +
+              LocalStar.Rootless.omegaFiniteCrossEnergy axis H W T =
+            𝟘
+'LocalStar.Rootless.omegaThreeRegionGlue_least_iff_interface_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl22_back_child (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN)
+  (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.cl22Back p c (LocalStar.Rootless.cl22Child p c X) = X
+'LocalStar.Rootless.cl22_back_child' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl22_finite_labels_strict (p : LocalStar.Rootless.OmegaNode TreeN.zero) (L : List TreeN)
+  (hL : ListOps.NodupL L) : ∃ X, LocalStar.Rootless.cl22Resolve p X L ≠ X
+'LocalStar.Rootless.cl22_finite_labels_strict' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cl22_history_resolution (p : LocalStar.Rootless.OmegaNode TreeN.zero) {L : List TreeN}
+  (hL : ListOps.NodupL L) {X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p}
+  (hx : LocalStar.Rootless.cl22AllowedHistory p L X) : LocalStar.Rootless.cl22Resolve p X L = X
+'LocalStar.Rootless.cl22_history_resolution' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CL30.selected_no_exchange (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b d : TreeN)
+  (h : b.PathLT d) (X : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hX : LocalStar.Rootless.omegaHaarCompletion_energy p X ≠ 𝟘) :
+  ¬LocalStar.Rootless.CL30.CanExchange p (LocalStar.Rootless.omegaSelectedChildIndices d)
+      (LocalStar.Rootless.omegaSelectedChildIndices b) X
+'LocalStar.Rootless.CL30.selected_no_exchange' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CL30.selected_reverse_unit_gap (p : LocalStar.Rootless.OmegaNode TreeN.zero) (b d : TreeN)
+  (h : b.PathLT d) (e : LocalStar.Rootless.p3emEdge) (ts : List LocalStar.Rootless.CL30.Term)
+  (hB :
+    ∀ (t : LocalStar.Rootless.CL30.Term),
+      ListOps.InL t ts → ListOps.InL t.fst (LocalStar.Rootless.omegaSelectedChildIndices b)) :
+  𝟙 ≤
+    LocalStar.Rootless.omegaHaarCompletion_energy p
+      (LocalStar.Rootless.omegaHaarCompletion_difference p
+        (LocalStar.Rootless.CL30.word p b.succ TreeN.zero (LocalStar.Rootless.r163EdgeUnit p e))
+        (LocalStar.Rootless.CL30.readCombination p (LocalStar.Rootless.r163EdgeUnit p e) ts))
+'LocalStar.Rootless.CL30.selected_reverse_unit_gap' depends on axioms: [propext, Quot.sound]

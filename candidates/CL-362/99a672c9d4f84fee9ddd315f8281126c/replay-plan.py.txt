@@ -1,0 +1,72 @@
+import sys,pathlib,subprocess,sqlite3,csv,json,tomllib,hashlib
+from collections import defaultdict
+P=pathlib.Path
+w=P('/tmp/dot-cl362-work');d=w/'candidate'
+sys.path.insert(0,'knowledge')
+from config_migrations import module_paths,lake_additions
+paths=module_paths(tomllib.loads(P('lakefile.toml').read_text()))
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+roots=set((w/'roots.txt').read_text().splitlines())
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+def tree(rev):
+ result={}
+ for line in subprocess.check_output(['git','ls-tree','-r','-z',rev]).split(b'\0'):
+  if line:
+   h,p=line.split(b'\t');mode,type,blob=h.decode().split();result[p.decode()]=blob
+ return result
+current=tree(B);trees={B:current}
+config_valid={}
+def cfg_equal(rev):
+ if rev in config_valid:return config_valid[rev]
+ t=trees[rev]
+ for key in ['lean-toolchain','lake-manifest.json']:
+  if t.get(key)!=current.get(key):config_valid[rev]=False;return False
+ if t.get('lakefile.toml')!=current.get('lakefile.toml'):
+  try:lake_additions(subprocess.check_output(['git','show',rev+':lakefile.toml'],text=True),P('lakefile.toml').read_text())
+  except Exception:config_valid[rev]=False;return False
+ config_valid[rev]=True;return True
+records={}
+for i in reversed(range(334,362)):
+ cid=f'CL-{i}'
+ row=c.execute('select status,candidate_dir,candidate_digest from _review_changes where id=?',(cid,)).fetchone()
+ if not row or row[0] not in ('candidate_verified','candidate_accepted','resolved_pending_review','verified','closed') or not row[1]:continue
+ p=P(row[1]);mp=p/'MANIFEST.json'
+ assert sha(mp)==row[2],cid
+ m=json.loads(mp.read_text());logs=[p/x for x in ('replay-final.log','execution.log') if (p/x).is_file() and x in m['files']]
+ if not logs:continue
+ for log in logs:
+  assert sha(log)==m['files'][log.name]
+  entries={}
+  for k,s in enumerate(log.read_text().splitlines(),1):
+   if s.startswith('PASS '):mod=s[5:].strip()
+   else:
+    fields=s.split('\t');mod=fields[0] if len(fields)>1 and fields[1]=='PASS' else ''
+   if mod in roots and mod not in records:entries[mod]=k
+  if not entries:continue
+  rows={}
+  for f in p.glob('endpoints-*.tsv'):
+   assert sha(f)==m['files'][f.name]
+   for q in csv.DictReader(f.open(),delimiter='\t'):
+    mod=q['module']
+    if mod in entries and mod not in rows:rows[mod]=(q,f.name,sha(f))
+  for mod,k in entries.items():
+   if mod not in rows:continue
+   q,f,h=rows[mod];rev=q['revision']
+   if rev not in trees:trees[rev]=tree(rev)
+   if not cfg_equal(rev):continue
+   setup=P('.lake/build/ir')/(mod.replace('.','/')+'.setup.json')
+   if not setup.is_file():continue
+   js=json.loads(setup.read_text())
+   names=set(js['importArts'])|{mod}
+   fs=[paths[n] for n in names if n in paths]
+   if len(fs)!=len(names) or any(trees[rev].get(f)!=current.get(f) for f in fs):continue
+   assert sha(q['path'])==q['sha256']
+   records[mod]=(cid,row[0],str(p),row[2],log.name,k,sha(log),rev,f,h,len(fs),q['sha256'],'historical kernel replay; exact current source closure and toolchain/config additive equivalence; current live probes separate')
+with (d/'reused-kernel-replays.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['module','prior_CL','prior_status','candidate','manifest_sha256','log','line','log_sha256','source_revision','endpoint_file','endpoint_file_sha256','identical_import_source_files','source_sha256','scope'])
+ for mod,v in sorted(records.items()):wr.writerow([mod,*v])
+fresh=sorted(roots-set(records))
+(w/'fresh-roots.txt').write_text('\n'.join(fresh)+'\n')
+print('roots',len(roots),'exact historical replay links',len(records),'fresh required',len(fresh),'prior revisions',len(trees)-1)
+print('\n'.join(fresh))

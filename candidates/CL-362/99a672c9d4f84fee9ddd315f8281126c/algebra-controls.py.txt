@@ -1,0 +1,57 @@
+from fractions import Fraction as F
+import itertools,collections
+n=collections.Counter()
+def check(k,b):assert b,k;n[k]+=1
+def mm(A,B):return tuple(tuple(sum(A[i][k]*B[k][j] for k in range(len(B))) for j in range(len(B[0]))) for i in range(len(A)))
+def sub(A,B):return tuple(tuple(a-b for a,b in zip(u,v)) for u,v in zip(A,B))
+def add(A,B):return tuple(tuple(a+b for a,b in zip(u,v)) for u,v in zip(A,B))
+def tr(A):return tuple(zip(*A))
+def outer(u,v):return tuple(tuple(a*b for b in v) for a in u)
+def scale(s,A):return tuple(tuple(s*a for a in r) for r in A)
+def dot(a,b):return sum(x*y for x,y in zip(a,b))
+Q=[F(i,3) for i in range(-4,5)]
+D=((F(1,4),F(0)),(F(0),F(0)));S=((F(4,9),-F(2,9)),(-F(2,9),F(4,9)))
+for u,v,w,z in itertools.product(Q,repeat=4):
+ T=((u,v),(w,z));c=mm(D,T)==mm(T,D) and mm(S,T)==mm(T,S)
+ check('compressed_scalar_commutant',c==(v==w==0 and u==z))
+# Actual two missing coupling coefficients of the named CL19 test, scalar arithmetic only.
+a=(1-F(1,3))*(-F(1,3))
+check('native_ternary_cross_value',a==-F(2,9))
+check('native_two_coefficient_gap',2*a*a==F(8,81))
+vs=[(F(i,3),F(j,5)) for i in range(-2,3) for j in range(-2,3)]
+for u,v in itertools.product(vs,repeat=2):
+ A=outer(u,v);check('outer_adjoint',tr(A)==outer(v,u))
+ for w in vs[::3]:
+  z=vs[4];check('outer_product',mm(A,outer(w,z))==scale(dot(v,w),outer(u,z)))
+for q in range(2,12):
+ for r in range(q+1,14):
+  a,b=F(1,q),F(1,r);mid=(a+b)/2
+  for x in [F(i,60) for i in range(0,61)]:
+   check('unequal_child_minimax',max(abs(x-a),abs(x-b))>=abs(a-b)/2)
+  check('sharp_child_midpoint',max(abs(mid-a),abs(mid-b))==abs(a-b)/2)
+  check('no_equal_uniform_marginal',a!=b)
+ for j in range(10):
+  x=F(j,9)
+  a=F(1,q*q);b=(1-F(1,q))**2;fixed=F(q-1,q+1)
+  check('harmonic_relaxation_fixed',a*fixed+b==fixed)
+  for k in range(1,12):
+   y=x
+   for _ in range(k):y=a*y+b
+   check('harmonic_relaxation_iter',y==fixed+a**k*(x-fixed))
+for p in range(11):
+ for a,b in itertools.product(range(11),repeat=2):
+  if 2*p<=a+b<=p:check('child_balance_zero',p==0)
+# Proper corner CAR on three coordinates vs global unit; scalar matrix check.
+I=tuple(tuple(F(int(i==j)) for j in range(3)) for i in range(3))
+Z=scale(F(0),I)
+for i,j in itertools.permutations(range(3),2):
+ e=lambda k:tuple(F(int(k==a)) for a in range(3))
+ A=outer(e(i),e(j));P=add(outer(e(i),e(i)),outer(e(j),e(j)))
+ check('corner_nilpotent',mm(A,A)==Z)
+ check('corner_car',add(mm(A,tr(A)),mm(tr(A),A))==P)
+ check('proper_unit',P!=I and mm(P,P)==P and mm(P,A)==mm(A,P)==A)
+# Sharp disjoint projection values do not admit multiplicative product extension on same algebra.
+P=outer((F(1),F(0)),(F(1),F(0)));Qm=outer((F(0),F(1)),(F(0),F(1)))
+check('disjoint_product_zero',mm(P,Qm)==((F(0),F(0)),(F(0),F(0))))
+check('unit_sharp_values',P[0][0]*Qm[1][1]==1)
+print(dict(n));print('TOTAL',sum(n.values()),'PASS (independent rational scalar controls, not Lean proofs)')

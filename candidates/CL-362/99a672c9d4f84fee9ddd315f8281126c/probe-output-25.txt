@@ -1,0 +1,71 @@
+LocalStar.Rootless.omegaRepresentedResponse_split_fixed_iff_current (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ListOps.InL anchor vs)
+  (x : LocalStar.Rootless.OmegaRelativeBoundary vs) (d : LocalStar.Rootless.OmegaRepresentedResponseDual vs) :
+  (LocalStar.Rootless.omegaRepresentedResponseSignedIso vs).split (x, d) = (x, d) ↔
+    LocalStar.Rootless.omegaRepresentedResponseDual_functional anchor vs ha d =
+      LocalStar.Rootless.omegaRelativeResponseFunctional anchor vs ha x
+'LocalStar.Rootless.omegaRepresentedResponse_split_fixed_iff_current' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaProcessCrossWork (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → QStar
+'LocalStar.Rootless.omegaProcessCrossWork' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessEnd :
+  List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) →
+    (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → LocalStar.Rootless.OmegaNode TreeN.zero → QStar
+'LocalStar.Rootless.omegaProcessEnd' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessEnergyChange (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → QStar
+'LocalStar.Rootless.omegaProcessEnergyChange' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessEnergyChange_balance (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (steps : List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar))
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaProcessEnergyChange F steps U =
+    (𝟙 + 𝟙) * LocalStar.Rootless.omegaProcessCrossWork F steps U + LocalStar.Rootless.omegaProcessStepEnergy F steps
+'LocalStar.Rootless.omegaProcessEnergyChange_balance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessEnergyChange_endpoints (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (steps : List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar))
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaProcessEnergyChange F steps U =
+    LocalStar.Rootless.omegaEnergyOn TreeN.zero (LocalStar.Rootless.omegaProcessEnd steps U) F +
+      -LocalStar.Rootless.omegaEnergyOn TreeN.zero U F
+'LocalStar.Rootless.omegaProcessEnergyChange_endpoints' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessStepEnergy (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (steps : List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar)) : QStar
+'LocalStar.Rootless.omegaProcessStepEnergy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcessStepEnergy_not_state_function
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (U D W : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hW : LocalStar.Rootless.omegaEnergyOn TreeN.zero W F ≠ 𝟘) :
+  LocalStar.Rootless.omegaProcessEnd [D, W, fun x => -W x] U = LocalStar.Rootless.omegaProcessEnd [D] U ∧
+    LocalStar.Rootless.omegaProcessStepEnergy F [D, W, fun x => -W x] ≠ LocalStar.Rootless.omegaProcessStepEnergy F [D]
+'LocalStar.Rootless.omegaProcessStepEnergy_not_state_function' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcess_detour_end (U D W : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaProcessEnd [D, W, fun x => -W x] U = LocalStar.Rootless.omegaProcessEnd [D] U
+'LocalStar.Rootless.omegaProcess_detour_end' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcess_detour_stepEnergy (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (D W : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaProcessStepEnergy F [D, W, fun x => -W x] =
+    LocalStar.Rootless.omegaProcessStepEnergy F [D] +
+      (LocalStar.Rootless.omegaEnergyOn TreeN.zero W F + LocalStar.Rootless.omegaEnergyOn TreeN.zero W F)
+'LocalStar.Rootless.omegaProcess_detour_stepEnergy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaProcess_quasistatic (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (M δ : QStar)
+  (hM : LocalStar.Rootless.omegaEnergyBound TreeN.zero U M) (hδ : 𝟘 < δ) :
+  ∃ steps,
+    (∀ (x : LocalStar.Rootless.OmegaNode TreeN.zero), LocalStar.Rootless.omegaProcessEnd steps (fun x => 𝟘) x = U x) ∧
+      ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+        ListOps.NodupL F → LocalStar.Rootless.omegaProcessStepEnergy F steps ≤ δ
+'LocalStar.Rootless.omegaProcess_quasistatic' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaRepeatSteps :
+  TreeN → (LocalStar.Rootless.OmegaNode TreeN.zero → QStar) → List (LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+'LocalStar.Rootless.omegaRepeatSteps' does not depend on any axioms
+LocalStar.Rootless.omegaRepeatSteps_end (D : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (n : TreeN)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (x : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaProcessEnd (LocalStar.Rootless.omegaRepeatSteps n D) U x = U x + TField.natCast n * D x
+'LocalStar.Rootless.omegaRepeatSteps_end' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaRepeatSteps_stepEnergy (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (D : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (n : TreeN) :
+  LocalStar.Rootless.omegaProcessStepEnergy F (LocalStar.Rootless.omegaRepeatSteps n D) =
+    TField.natCast n * LocalStar.Rootless.omegaEnergyOn TreeN.zero D F
+'LocalStar.Rootless.omegaRepeatSteps_stepEnergy' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaStateDrop_scale (s : QStar) (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  LocalStar.Rootless.omegaEdgeDrop TreeN.zero (fun x => s * U x) e = s * LocalStar.Rootless.omegaEdgeDrop TreeN.zero U e
+'LocalStar.Rootless.omegaStateDrop_scale' depends on axioms: [Quot.sound]

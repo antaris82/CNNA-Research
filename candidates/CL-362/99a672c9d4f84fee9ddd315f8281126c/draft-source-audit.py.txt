@@ -1,0 +1,48 @@
+import pathlib,subprocess,re,hashlib,csv,tomllib,sys,json
+P=pathlib.Path;w=P('/tmp/dot-cl362-work');d=w/'candidate'
+sys.path.insert(0,'knowledge');from config_migrations import module_paths
+paths=module_paths(tomllib.loads(P('lakefile.toml').read_text()))
+def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+def declarations(p):
+ s=P(p).read_text()
+ return [(m[1],s[:m.start()].count("\n")+1) for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",s)]
+byname={}
+for mod,path in paths.items():
+ for n,l in declarations(path):
+  byname.setdefault(n,[]).append((mod,path,l))
+def body(s):return '\n'.join(l for l in s.splitlines() if not l.startswith('import '))
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+rows=[];details=[];boundlogs=[]
+for p in sorted(P('knowledge/reports/PAPER_G').rglob('*Draft.lean')):
+ h=sha(p);s=p.read_text();ns=declarations(p)
+ assert subprocess.check_output(['git','show',B+':'+str(p)])==p.read_bytes()
+ counts={}
+ for n,l in ns:
+  for mod,path,line in byname.get(n,[]):
+   counts[path]=counts.get(path,0)+1
+ best=max(counts,key=counts.get) if counts else None
+ relation='no exact name hit; not a proof of absent equivalent'
+ product=''
+ if best:
+  q=P(best);a=q.read_text()
+  relation='byte-identical productive source' if p.read_bytes()==q.read_bytes() else 'import-only identical complete body' if body(s)==body(a) else 'name overlap only; scope not identified by name'
+  product=best
+ logs=[]
+ for f in p.parent.glob('*.log'):
+  raw=f.read_text(errors='replace')
+  if h not in raw:continue
+  # Only logs pinning exact draft source and explicit named reports qualify.
+  ax={}
+  for n,a in re.findall(r"(?m)^'([^']+)' (?:depends on axioms:\s*(\[[^\]]*\])|does not depend on any axioms)",raw):ax[n]=a or '[]'
+  for n,l in ns:
+   match=[(k,v) for k,v in ax.items() if k.endswith('.'+n) or k==n]
+   if len(match)==1:
+    fqn,v=match[0];details.append((str(p),h,l,fqn,str(f),sha(f),v,'ARCHIVED DRAFT; source-bound not new replay or integration'))
+  logs.append(str(f));boundlogs.append((str(f),sha(f),str(p),h))
+ rows.append((B,str(p),h,len(ns),product,sha(product) if product else '',counts.get(product,0),relation,';'.join(logs)))
+ print(p.name,len(ns),counts.get(product,0),relation)
+with (d/'draft-production-bindings.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['revision','draft','draft_sha256','declarations','productive_candidate_path','productive_sha256','matching_decl_names','source_comparison','source_bound_archived_logs']);wr.writerows(rows)
+with (d/'draft-archived-endpoints.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['draft','sha256','line','FQN','log','log_sha256','axioms','scope']);wr.writerows(details)
+print('draft modules',len(rows),'source-bound archived endpoints',len(details))

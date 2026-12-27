@@ -1,0 +1,37 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl362-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+suffix_pairs=[('r181AlgebraRep_injective', 'r181ResponseRel'), ('r181AlgebraStar_square_positive', 'r181AlgebraStar_adjoint'), ('r181AlgebraRebase_rep', 'r182ResponseEval_rebase'), ('p3cx_global_real_commutant_scalar', 'r186AllProjectors_zero'), ('p3cx_global_real_commutant_scalar', 'p3cx_anchor_scalar_common'), ('r187BinaryTernary_union_duality_strict', 'r187UnionAlgebra_cross_zero'), ('r187BinaryTernary_union_duality_strict', 'r187Supersector_commutes'), ('cl21_actual_finite_span', 'cl21_native_seed_list'), ('cl21_actual_finite_span', 'cl21_orbit_iff_ordered'), ('cl24_selected_cuntz', 'cl22_history_resolution'), ('selected_no_exchange', 'exchange_iff_same_labels'), ('g_escape_respects_eval', 'g_escape_probe_expr'), ('g_escape_no_vector', 'r186AllProjectors_zero'), ('g_escape_nonfaithful', 'g_escape_sector'), ('g_state_nonunique', 'g_spine_ne_escape'), ('g_state_cofinal_selection', 'g_state_balance_zero'), ('g_state_root_homogeneous', 'g_state_selection'), ('point_unique', 'point_sandwich'), ('global_iff', 'point_unique'), ('no_inner_extension', 'swap_loss'), ('no_inner_extension', 'global_iff'), ('globalClock_leibniz', 'globalClock_common'), ('ground_iff', 'ground_tail'), ('word_exact', 'word_support')]
+pairs=[]
+for a,b in suffix_pairs:
+ aa=[n for n in names if n.endswith('.'+a)];bb=[n for n in names if n.endswith('.'+b)]
+ if len(aa)==len(bb)==1:pairs.append((aa[0],bb[0]))
+ elif len(aa)==len(bb)==0:print('both missing',a,b)
+ else:print("unresolved suffix",a,b,aa,bb)
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])

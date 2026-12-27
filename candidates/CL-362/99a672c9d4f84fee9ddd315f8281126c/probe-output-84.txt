@@ -1,0 +1,61 @@
+LocalStar.GlobalOp.coproj {b : TreeN} (S : List (Word (Child b))) : LocalStar.GlobalOp.GEnd b
+'LocalStar.GlobalOp.coproj' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.direct_system_add {b : TreeN} {S T : List (Word (Child b))} (hS : ListOps.NodupL S)
+  (hT : ListOps.NodupL T) (hST : ∀ (x : Word (Child b)), ListOps.InL x S → ListOps.InL x T)
+  (M N : Word (Child b) → Word (Child b) → QStar) :
+  (LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S fun x y => M x y + N x y)).Eqv
+    ((LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S M)).add
+      (LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S N)))
+'LocalStar.GlobalOp.direct_system_add' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.direct_system_mul {b : TreeN} {S T : List (Word (Child b))} (hS : ListOps.NodupL S)
+  (hT : ListOps.NodupL T) (hST : ∀ (x : Word (Child b)), ListOps.InL x S → ListOps.InL x T)
+  (M N : Word (Child b) → Word (Child b) → QStar) :
+  (LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S (LocalStar.GlobalOp.matMulL S M N))).Eqv
+    ((LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S M)).comp
+      (LocalStar.GlobalOp.matExt T (LocalStar.GlobalOp.restr S N)))
+'LocalStar.GlobalOp.direct_system_mul' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) (f : Word (Child b) → QStar)
+  (x : Word (Child b)) : QStar
+'LocalStar.GlobalOp.embFn' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_add {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) (f g : Word (Child b) → QStar)
+  (x : Word (Child b)) :
+  LocalStar.GlobalOp.embFn v X (fun z => f z + g z) x =
+    LocalStar.GlobalOp.embFn v X f x + LocalStar.GlobalOp.embFn v X g x
+'LocalStar.GlobalOp.embFn_add' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_congr {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) {f g : Word (Child b) → QStar}
+  (h : ∀ (u : LocalStar.LV b), f (LocalStar.embed v u) = g (LocalStar.embed v u)) (x : Word (Child b)) :
+  LocalStar.GlobalOp.embFn v X f x = LocalStar.GlobalOp.embFn v X g x
+'LocalStar.GlobalOp.embFn_congr' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_embed {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) (f : Word (Child b) → QStar)
+  (u : LocalStar.LV b) :
+  LocalStar.GlobalOp.embFn v X f (LocalStar.embed v u) = LocalStar.sumV b fun w => X u w * f (LocalStar.embed v w)
+'LocalStar.GlobalOp.embFn_embed' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_off {b : TreeN} {v x : Word (Child b)} (X : LocalStar.Op b) (f : Word (Child b) → QStar)
+  (h : ∀ (u : LocalStar.LV b), LocalStar.embed v u ≠ x) : LocalStar.GlobalOp.embFn v X f x = 𝟘
+'LocalStar.GlobalOp.embFn_off' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_smul {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) (a : QStar)
+  (f : Word (Child b) → QStar) (x : Word (Child b)) :
+  LocalStar.GlobalOp.embFn v X (fun z => a * f z) x = a * LocalStar.GlobalOp.embFn v X f x
+'LocalStar.GlobalOp.embFn_smul' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embFn_unit {b : TreeN} (v : Word (Child b)) (p q : LocalStar.LV b) (f : Word (Child b) → QStar)
+  (u : LocalStar.LV b) :
+  LocalStar.GlobalOp.embFn v (LocalStar.GlobalOp.unitM p q) f (LocalStar.embed v u) =
+    LocalStar.dV p u * f (LocalStar.embed v q)
+'LocalStar.GlobalOp.embFn_unit' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embStar {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) : LocalStar.GlobalOp.GEnd b
+'LocalStar.GlobalOp.embStar' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embStar_add {b : TreeN} (v : Word (Child b)) (X Y : LocalStar.Op b) :
+  (LocalStar.GlobalOp.embStar v (LocalStar.GlobalOp.opAddL X Y)).Eqv
+    ((LocalStar.GlobalOp.embStar v X).add (LocalStar.GlobalOp.embStar v Y))
+'LocalStar.GlobalOp.embStar_add' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embStar_comm {b : TreeN} (v : Word (Child b)) (X Y : LocalStar.Op b) :
+  (LocalStar.GlobalOp.embStar v (LocalStar.comm X Y)).Eqv
+    ((LocalStar.GlobalOp.embStar v X).comm (LocalStar.GlobalOp.embStar v Y))
+'LocalStar.GlobalOp.embStar_comm' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embStar_disjoint {b : TreeN} {v w : Word (Child b)}
+  (h : ∀ (u u' : LocalStar.LV b), LocalStar.embed v u ≠ LocalStar.embed w u') (X Y : LocalStar.Op b) :
+  ((LocalStar.GlobalOp.embStar v X).comp (LocalStar.GlobalOp.embStar w Y)).Eqv LocalStar.GlobalOp.GEnd.zero
+'LocalStar.GlobalOp.embStar_disjoint' depends on axioms: [Quot.sound]
+LocalStar.GlobalOp.embStar_entry {b : TreeN} (v : Word (Child b)) (X : LocalStar.Op b) (u w : LocalStar.LV b) :
+  (LocalStar.GlobalOp.embStar v X).ent (LocalStar.embed v u) (LocalStar.embed v w) = X u w
+'LocalStar.GlobalOp.embStar_entry' depends on axioms: [Quot.sound]
