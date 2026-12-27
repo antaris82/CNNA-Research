@@ -1,0 +1,160 @@
+CNNA.Sparse.portion (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : CNNA.Sparse.reads p c x)
+  (hp : CNNA.LoadedContact.pilot p c x = 𝟙) (k i : TreeN) (hi : i.PathLE (twoPow k)) :
+  (fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+      (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k + i)) =
+    LocalStar.Rootless.r173RotationMul (CNNA.ContactTreeN.turn (CNNA.SmallTurns.path k i))
+      ((fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+        (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k)))
+'CNNA.Sparse.portion' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.reads (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : Prop
+'CNNA.Sparse.reads' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.seek (t : TreeN) : TreeN → TreeN
+'CNNA.Sparse.seek' does not depend on any axioms
+CNNA.Sparse.signal (t : TreeN) : TreeR QStar
+'CNNA.Sparse.signal' depends on axioms: [Quot.sound]
+CNNA.Sparse.stretch (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hx : CNNA.Sparse.reads p c x)
+  (hp : CNNA.LoadedContact.pilot p c x = 𝟙) (k i : TreeN) (hi : i.PathLT (twoPow k)) (j : TreeN)
+  (hj : j.PathLE (twoPow (CNNA.InfiniteBlocks.offset k + i)))
+  (hz :
+    (fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+        (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k + i)) =
+      LocalStar.Rootless.r173RotationMul (CNNA.ContactTreeN.turn (CNNA.SmallTurns.path k i))
+        ((fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+          (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k)))) :
+  (fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+      (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k + i) + j) =
+    LocalStar.Rootless.r173RotationMul
+      (CNNA.ContactTreeN.turn
+        (CNNA.SmallTurns.path (k + (CNNA.InfiniteBlocks.offset k + i))
+          (i * twoPow (CNNA.InfiniteBlocks.offset k + i) + j)))
+      ((fun t => CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x t.succ))
+        (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k)))
+'CNNA.Sparse.stretch' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.time (k : TreeN) : TreeN
+'CNNA.Sparse.time' does not depend on any axioms
+CNNA.Sparse.value (t : TreeN) : QStar
+'CNNA.Sparse.value' depends on axioms: [Quot.sound]
+CNNA.Sparse.fixed_finite_moment (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r : TreeR QStar) :
+  ∃ x,
+    CNNA.Sparse.reads p c x ∧
+      CNNA.LoadedContact.meter p c x = (r, 𝟘) ∧
+        CNNA.LoadedContact.pilot p c x = 𝟙 ∧
+          (∀ (n : TreeN),
+              LocalStar.Rootless.omegaHaarCompletion_energy p (CNNA.LoadedContact.orbit p c b x n) =
+                LocalStar.Rootless.omegaHaarCompletion_energy p x) ∧
+            TreeR.ConvergesTo (fun n => CNNA.ClosedReturn.activeEnergy p c.toPorts (CNNA.LoadedContact.orbit p c b x n))
+                𝟘 ∧
+              (∀ (m : TreeN), CNNA.Sparse.joint p c x m ≤ TreeR.ofQ (TField.natCast (twoPow TreeN.zero.succ.succ))) ∧
+                (∀ (a m n : TreeN),
+                    (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset a.succ.succ)).PathLE m →
+                      m.PathLE n →
+                        LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m x ≤
+                            LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) n x ∧
+                          LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) n x ≤
+                              LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m x +
+                                TreeR.ofQ (TOField.eps a) ∧
+                            CNNA.Sparse.joint p c x n ≤ CNNA.Sparse.joint p c x m + TreeR.ofQ (TOField.eps a)) ∧
+                  (∀ (k : TreeN),
+                      CNNA.LoadedContact.outlet p c (CNNA.LoadedContact.orbit p c b x (CNNA.Sparse.time (k + k))) = 𝟘 ∧
+                        CNNA.LoadedContact.outlet p c
+                            (CNNA.LoadedContact.orbit p c b x (CNNA.Sparse.time (k + k).succ)) =
+                          r * r) ∧
+                    ∀ (a : TreeN),
+                      ∃ m,
+                        ∀ (k : TreeN),
+                          m.PathLE k →
+                            have l := CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset (k + k));
+                            have n := CNNA.Sparse.time (k + k).succ;
+                            LocalStar.Rootless.omegaHaarCompletion_energy p
+                                  (LocalStar.Rootless.omegaHaarCompletion_difference p x
+                                    (CNNA.InfiniteBlocks.trim p c x l)) ≤
+                                TreeR.ofQ (TOField.eps a) ∧
+                              (∀ (i : TreeN),
+                                  i.PathLE l.succ →
+                                    CNNA.LoadedContact.meter p c
+                                        (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x l) i) =
+                                      CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x i)) ∧
+                                (∀ (j : TreeN),
+                                    l.succ.PathLE j →
+                                      CNNA.LoadedContact.outlet p c
+                                          (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x l) j) =
+                                        𝟘) ∧
+                                  CNNA.LoadedContact.outlet p c (CNNA.LoadedContact.orbit p c b x n) = r * r
+'CNNA.Sparse.fixed_finite_moment' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.realize (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r : TreeR QStar) :
+  ∃ y,
+    have x := LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y;
+    CNNA.Sparse.reads p c x ∧
+      CNNA.LoadedContact.meter p c x = (r, 𝟘) ∧
+        CNNA.LoadedContact.pilot p c x = 𝟙 ∧
+          CNNA.LoadedContact.feed p c x TreeN.zero = 𝟘 ∧
+            LocalStar.Rootless.omegaHaarCompletion_energy p x =
+              r * r + 𝟙 + LocalStar.Rootless.omegaHaarCompletion_energy p y
+'CNNA.Sparse.realize' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.depth (M : TreeR QStar) (k q d : TreeN) (hq : CNNA.SecondMoment.eight * M ≤ TreeR.natR q)
+  (hd : (q * twoPow k).PathLE d) : CNNA.SecondMoment.eight * M ≤ TreeR.natR d.succ * TreeR.ofQ (TOField.eps k)
+'CNNA.UniformMeter.depth' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.explicit_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hp : CNNA.LoadedContact.pilot p c x = 𝟙)
+  (hu : LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p c x)) (M : TreeR QStar)
+  (hM : ∀ (j : TreeN), CNNA.SecondMoment.moment p c x j ≤ M) (k q d n : TreeN)
+  (hq : CNNA.SecondMoment.eight * M ≤ TreeR.natR q) (hd : (q * twoPow k).PathLE d) :
+  LocalStar.Rootless.r173RotationNorm
+      (CNNA.DurationBound.gap (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x n))
+        (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x d) n))) ≤
+    TreeR.ofQ (TOField.eps k)
+'CNNA.UniformMeter.explicit_bound' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.fixed_state (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hp : CNNA.LoadedContact.pilot p c x = 𝟙)
+  (hu : LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p c x)) (M : TreeR QStar)
+  (hM : ∀ (j : TreeN), CNNA.SecondMoment.moment p c x j ≤ M) (k : TreeN) :
+  ∃ m,
+    ∀ (d n : TreeN),
+      m.PathLE d →
+        LocalStar.Rootless.r173RotationNorm
+            (CNNA.DurationBound.gap (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x n))
+              (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x d) n))) ≤
+          TreeR.ofQ (TOField.eps k)
+'CNNA.UniformMeter.fixed_state' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.late_orbit (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hp : CNNA.LoadedContact.pilot p c x = 𝟙)
+  (hu : LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p c x)) (M : TreeR QStar)
+  (hM : ∀ (j : TreeN), CNNA.SecondMoment.moment p c x j ≤ M) (k : TreeN) :
+  ∃ m,
+    ∀ (d n : TreeN),
+      m.PathLE d →
+        d.succ.PathLE n →
+          LocalStar.Rootless.r173RotationNorm
+              (CNNA.DurationBound.gap (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x n))
+                (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x d.succ))) ≤
+            TreeR.ofQ (TOField.eps k)
+'CNNA.UniformMeter.late_orbit' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.quantitative (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hp : CNNA.LoadedContact.pilot p c x = 𝟙)
+  (hu : LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p c x)) (M : TreeR QStar)
+  (hM : ∀ (j : TreeN), CNNA.SecondMoment.moment p c x j ≤ M) (d n : TreeN) :
+  TreeR.natR d.succ *
+      LocalStar.Rootless.r173RotationNorm
+        (CNNA.DurationBound.gap (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b x n))
+          (CNNA.LoadedContact.meter p c (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x d) n))) ≤
+    CNNA.SecondMoment.eight * M
+'CNNA.UniformMeter.quantitative' depends on axioms: [propext, Quot.sound]
+CNNA.UniformMeter.uniform_stability (M : TreeR QStar) (k : TreeN) :
+  ∃ m,
+    ∀ (p' : LocalStar.Rootless.OmegaNode TreeN.zero) (c' : CNNA.SixArm.Site) (b' : TreeN)
+      (x' : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p'),
+      CNNA.LoadedContact.pilot p' c' x' = 𝟙 →
+        LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p' c' x') →
+          (∀ (j : TreeN), CNNA.SecondMoment.moment p' c' x' j ≤ M) →
+            ∀ (d n : TreeN),
+              m.PathLE d →
+                LocalStar.Rootless.r173RotationNorm
+                    (CNNA.DurationBound.gap (CNNA.LoadedContact.meter p' c' (CNNA.LoadedContact.orbit p' c' b' x' n))
+                      (CNNA.LoadedContact.meter p' c'
+                        (CNNA.LoadedContact.orbit p' c' b' (CNNA.InfiniteBlocks.trim p' c' x' d) n))) ≤
+                  TreeR.ofQ (TOField.eps k)
+'CNNA.UniformMeter.uniform_stability' depends on axioms: [propext, Quot.sound]

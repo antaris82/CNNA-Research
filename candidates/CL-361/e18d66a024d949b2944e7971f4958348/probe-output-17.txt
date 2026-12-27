@@ -1,0 +1,108 @@
+LocalStar.Rootless.ff_drp_run_train (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (f : TreeN) (hf : g.arity.PathLE f) (a t : TreeR QStar) (xs bs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPRun p g f (LocalStar.countL xs) (LocalStar.Rootless.ffDRPState p g f a t xs bs) =
+    have r := LocalStar.Rootless.ffDRPTerminal g f a t xs bs;
+    LocalStar.Rootless.ffDRPState p g f r.fst r.snd.fst [] r.snd.snd
+'LocalStar.Rootless.ff_drp_run_train' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_train_pure_load (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (hf : g.arity.PathLE f) (xs : List (TreeR QStar)) :
+  LocalStar.Rootless.ffDRPRun p g f (LocalStar.countL xs) (LocalStar.Rootless.ffDRPTrain p g TreeN.zero xs) =
+    have r := LocalStar.Rootless.ffDRPTerminal g f 𝟘 𝟘 xs [];
+    LocalStar.Rootless.ffDRPState p g f r.fst r.snd.fst [] r.snd.snd
+'LocalStar.Rootless.ff_drp_train_pure_load' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_actual_sum (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p)
+  (r : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hr : LocalStar.Rootless.ffRecordMixedStep p g f r = r)
+  (a b : TreeR QStar) (j n : TreeN) :
+  have z := LocalStar.Rootless.ffDRPReferenceOrbit p g f;
+  have x := fun v k =>
+    LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffRecordMixedStep p g f) k
+      (LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.ffDRPHomometricSource p g a v) r);
+  have t := fun k =>
+    LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * (b * a) * q.eval (z k) (z k.succ);
+  LocalStar.Rootless.ffDRPStationarySum (fun k => q.eval (x b k) (x b k) + -q.eval (x (-b) k) (x (-b) k)) j n =
+    t (n + j) + -t j +
+      LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * b *
+        q.eval r (LocalStar.Rootless.ffDRPReferenceVectorSum p z j n)
+'LocalStar.Rootless.ff_drp_reference_actual_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_matched_contrast (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (q : LocalStar.Rootless.FFDRPSymmetricRead p) (z r : TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (a b eta : TreeR QStar) (n : TreeN) (hz : q.eval (z n.succ) (z n.succ.succ) = q.eval (z n) (z n.succ))
+  (hr : q.eval (r n) (z n.succ) = eta) :
+  LocalStar.Rootless.ffDRPReferenceDifference p q z (r n) a b n =
+    LocalStar.Rootless.omegaRealTwo * LocalStar.Rootless.omegaRealTwo * b * eta
+'LocalStar.Rootless.ff_drp_reference_matched_contrast' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_orbit_orthogonal (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f j k : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffDRPReferenceOrbit p g f (k.succ + j))
+      (LocalStar.Rootless.ffDRPReferenceOrbit p g f j) =
+    𝟘
+'LocalStar.Rootless.ff_drp_reference_orbit_orthogonal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_reference_sum_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f j n : TreeN) :
+  have x := LocalStar.Rootless.ffDRPReferenceVectorSum p (LocalStar.Rootless.ffDRPReferenceOrbit p g f) j n;
+  LocalStar.Rootless.omegaHaarCompletion_pair p x x = TreeR.natR n
+'LocalStar.Rootless.ff_drp_reference_sum_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_stationary_adjacent_orthonormal (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f n : TreeN) :
+  have x :=
+    LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffRecordMixedStep p g f) n
+      (LocalStar.Rootless.ffLateralIn p g TreeN.zero.succ.succ);
+  have y :=
+    LocalStar.Rootless.cnnaMemory_iter p (LocalStar.Rootless.ffRecordMixedStep p g f) n
+      (LocalStar.Rootless.ffLateralIn p g TreeN.zero.succ);
+  LocalStar.Rootless.omegaHaarCompletion_pair p x x = 𝟙 ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p y y = 𝟙 ∧ LocalStar.Rootless.omegaHaarCompletion_pair p x y = 𝟘
+'LocalStar.Rootless.ff_drp_stationary_adjacent_orthonormal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_stationary_difference_is_boundary (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p) (a b : TreeR QStar)
+  (n : TreeN) :
+  LocalStar.Rootless.ffDRPStationaryDifference p g f q a b n =
+    LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b n.succ +
+      -LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b n
+'LocalStar.Rootless.ff_drp_stationary_difference_is_boundary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_stationary_margin_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p)
+  (a b eps : TreeR QStar) (start len : TreeN)
+  (h : ∀ (n : TreeN), eps ≤ LocalStar.Rootless.ffDRPStationaryDifference p g f q a b n) :
+  LocalStar.Rootless.ffDRPStationarySum (fun x => eps) start len ≤
+    LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b (len + start) +
+      -LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b start
+'LocalStar.Rootless.ff_drp_stationary_margin_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_stationary_no_uniform_margin (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p)
+  (a b M eps : TreeR QStar) (start : TreeN) (he : 𝟘 < eps)
+  (hM :
+    ∀ (len : TreeN),
+      LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b (len + start) +
+          -LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b start ≤
+        M) :
+  ¬∀ (n : TreeN), start.PathLE n → eps ≤ LocalStar.Rootless.ffDRPStationaryDifference p g f q a b n
+'LocalStar.Rootless.ff_drp_stationary_no_uniform_margin' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_stationary_sum_boundary (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (q : LocalStar.Rootless.FFDRPSymmetricRead p) (a b : TreeR QStar)
+  (start len : TreeN) :
+  LocalStar.Rootless.ffDRPStationarySum (LocalStar.Rootless.ffDRPStationaryDifference p g f q a b) start len =
+    LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b (len + start) +
+      -LocalStar.Rootless.ffDRPStationaryAdjacent p g f q a b start
+'LocalStar.Rootless.ff_drp_stationary_sum_boundary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRelativeRestriction (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsub : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws) :
+  LocalStar.Rootless.OmegaRelativeBoundary ws → LocalStar.Rootless.OmegaRelativeBoundary vs
+'LocalStar.Rootless.omegaRelativeRestriction' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaRelativeRestriction_class (vs ws : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hsub : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) :
+  LocalStar.Rootless.omegaRelativeRestriction vs ws hsub (LocalStar.Rootless.omegaRelativeBoundaryClass ws g) =
+    LocalStar.Rootless.omegaRelativeBoundaryClass vs g
+'LocalStar.Rootless.omegaRelativeRestriction_class' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaRelativeRestriction_compose (vs ws ts : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (hVW : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws)
+  (hWT : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v ws → ListOps.InL v ts)
+  (x : LocalStar.Rootless.OmegaRelativeBoundary ts) :
+  LocalStar.Rootless.omegaRelativeRestriction vs ws hVW (LocalStar.Rootless.omegaRelativeRestriction ws ts hWT x) =
+    LocalStar.Rootless.omegaRelativeRestriction vs ts ⋯ x
+'LocalStar.Rootless.omegaRelativeRestriction_compose' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaRelativeRestriction_id (vs : List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (x : LocalStar.Rootless.OmegaRelativeBoundary vs) : LocalStar.Rootless.omegaRelativeRestriction vs vs ⋯ x = x
+'LocalStar.Rootless.omegaRelativeRestriction_id' depends on axioms: [Quot.sound]

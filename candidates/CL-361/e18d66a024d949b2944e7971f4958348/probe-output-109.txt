@@ -1,0 +1,140 @@
+CNNA.ClockSquare.quadratic_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a : LocalStar.Rootless.FFLateralSite) (j : TreeN) :
+  CNNA.ClockSquare.quadratic p y a j.succ =
+    CNNA.ClockSquare.quadratic p y a j +
+      LocalStar.Rootless.ffO6LadderCount j * LocalStar.Rootless.ffO6LadderCount j *
+        LocalStar.Rootless.ClockCharge.occupation p a j y
+'CNNA.ClockSquare.quadratic_step' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.single (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (k i j : TreeN)
+  (hi : i.PathLT (twoPow k)) (hj : j.PathLT (twoPow (CNNA.InfiniteBlocks.offset k + i))) :
+  have a := CNNA.InfiniteBlocks.offset k + i;
+  have m := CNNA.InfiniteBlocks.offset a + j;
+  TreeR.ofQ (TOField.eps k.succ * TOField.eps k.succ) ≤
+    CNNA.SecondMoment.weight m *
+      (LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second m) y *
+        LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second m) y)
+'CNNA.ClockSquare.single' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.slice (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (k i m : TreeN)
+  (hi : i.PathLT (twoPow k)) (hm : m.PathLE (twoPow (CNNA.InfiniteBlocks.offset k + i))) :
+  have a := CNNA.InfiniteBlocks.offset k + i;
+  CNNA.SecondMoment.moment p c y (CNNA.InfiniteBlocks.offset a) +
+      LocalStar.Rootless.ffO6LadderCount m * TreeR.ofQ (TOField.eps k.succ * TOField.eps k.succ) ≤
+    CNNA.SecondMoment.moment p c y (CNNA.InfiniteBlocks.offset a + m)
+'CNNA.ClockSquare.slice' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.blocks (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) :
+  TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'CNNA.InfiniteBlocks.blocks' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteMoment.accumulated (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy :
+    ∀ (k j : TreeN),
+      j.PathLT (twoPow k) →
+        LocalStar.Rootless.omegaHaarCompletion_pair p
+            (LocalStar.Rootless.ffLateralIn p c.g.second (CNNA.InfiniteBlocks.offset k + j)) y =
+          CNNA.SmallTurns.step k j)
+  (n : TreeN) :
+  LocalStar.Rootless.ffO6LadderCount n * TreeR.ofQ (TOField.eps TreeN.zero.succ.succ.succ.succ) ≤
+    LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) (CNNA.InfiniteBlocks.offset n.succ) y
+'CNNA.InfiniteMoment.accumulated' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteMoment.before (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (d n : TreeN)
+  (f : TreeN → TreeR QStar) (m : TreeN) (hm : m.PathLE d) :
+  LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m (CNNA.WeakTrain.train p c d f n) = 𝟘
+'CNNA.InfiniteMoment.before' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteMoment.divergence (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy :
+    ∀ (k j : TreeN),
+      j.PathLT (twoPow k) →
+        LocalStar.Rootless.omegaHaarCompletion_pair p
+            (LocalStar.Rootless.ffLateralIn p c.g.second (CNNA.InfiniteBlocks.offset k + j)) y =
+          CNNA.SmallTurns.step k j)
+  (a : TreeR QStar) :
+  ∃ r, ∀ (m : TreeN), r.PathLE m → a < LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m y
+'CNNA.InfiniteMoment.divergence' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteMoment.extract (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (d n : TreeN) (f : TreeN → TreeR QStar)
+  (hy :
+    ∀ (j : TreeN),
+      j.PathLT n →
+        LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second (d + j)) y = f j)
+  (m : TreeN) (hm : m.PathLE n) :
+  LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) (d + m) y =
+    LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) d y +
+      LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) (d + m)
+        (CNNA.WeakTrain.train p c d f n)
+'CNNA.InfiniteMoment.extract' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteMoment.gain (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy :
+    ∀ (k j : TreeN),
+      j.PathLT (twoPow k) →
+        LocalStar.Rootless.omegaHaarCompletion_pair p
+            (LocalStar.Rootless.ffLateralIn p c.g.second (CNNA.InfiniteBlocks.offset k + j)) y =
+          CNNA.SmallTurns.step k j)
+  (l : TreeN) :
+  LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) (CNNA.InfiniteBlocks.offset l.succ) y +
+      TreeR.ofQ (TOField.eps TreeN.zero.succ.succ.succ.succ) ≤
+    LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second)
+      (CNNA.InfiniteBlocks.offset l.succ.succ) y
+'CNNA.InfiniteMoment.gain' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.actual_feed (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy : LocalStar.Rootless.OmegaHaarCompletionConverges p (CNNA.InfiniteBlocks.blocks p c) y) (r : TreeR QStar)
+  (k j : TreeN) (hj : j.PathLT (twoPow k)) :
+  CNNA.LoadedContact.feed p c (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+      (CNNA.InfiniteBlocks.offset k + j).succ =
+    CNNA.SmallTurns.step k j
+'CNNA.InfiniteBlocks.actual_feed' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.alternating (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy : LocalStar.Rootless.OmegaHaarCompletionConverges p (CNNA.InfiniteBlocks.blocks p c) y) (r : TreeR QStar)
+  (k : TreeN) :
+  CNNA.LoadedContact.outlet p c
+        (CNNA.LoadedContact.orbit p c b
+          (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+          (CNNA.InfiniteBlocks.tick (k + k))) =
+      𝟘 ∧
+    CNNA.LoadedContact.outlet p c
+        (CNNA.LoadedContact.orbit p c b
+          (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+          (CNNA.InfiniteBlocks.tick (k + k).succ)) =
+      r * r
+'CNNA.InfiniteBlocks.alternating' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.cycle (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy : LocalStar.Rootless.OmegaHaarCompletionConverges p (CNNA.InfiniteBlocks.blocks p c) y) (r : TreeR QStar)
+  (k : TreeN) :
+  CNNA.LoadedContact.meter p c
+      (CNNA.LoadedContact.orbit p c b
+        (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+        (CNNA.InfiniteBlocks.tick k.succ)) =
+    (-(CNNA.LoadedContact.meter p c
+            (CNNA.LoadedContact.orbit p c b
+              (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+              (CNNA.InfiniteBlocks.tick k))).snd,
+      (CNNA.LoadedContact.meter p c
+          (CNNA.LoadedContact.orbit p c b
+            (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+            (CNNA.InfiniteBlocks.tick k))).fst)
+'CNNA.InfiniteBlocks.cycle' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.finite_slot (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (n : TreeN) :
+  CNNA.ClosedReturn.slot p c.toPorts (CNNA.InfiniteBlocks.blocks p c n) = 𝟘
+'CNNA.InfiniteBlocks.finite_slot' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.finite_spare (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (j n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l j)
+      (CNNA.InfiniteBlocks.blocks p c n) =
+    𝟘
+'CNNA.InfiniteBlocks.finite_spare' depends on axioms: [propext, Quot.sound]
+CNNA.InfiniteBlocks.limit_loaded (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hy : LocalStar.Rootless.OmegaHaarCompletionConverges p (CNNA.InfiniteBlocks.blocks p c) y) (r : TreeR QStar) :
+  CNNA.LoadedContact.meter p c (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y) =
+      (r, 𝟘) ∧
+    CNNA.LoadedContact.pilot p c (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y) =
+        𝟙 ∧
+      CNNA.LoadedContact.feed p c (LocalStar.Rootless.omegaHaarCompletion_add p (CNNA.LoadedContact.loaded p c r 𝟙) y)
+          TreeN.zero =
+        𝟘
+'CNNA.InfiniteBlocks.limit_loaded' depends on axioms: [propext, Quot.sound]

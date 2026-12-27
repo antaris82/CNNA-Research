@@ -1,0 +1,124 @@
+CNNA.PaperFOutletLimit.finite_mass_linear_bound (b n : TreeN) :
+  LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n)
+      (CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b)) ≤
+    TreeR.ofQ (TField.natCast n) * (𝟙 + -CNNA.PaperFNativeSampling.nativeOutletSurvival b)
+'CNNA.PaperFOutletLimit.finite_mass_linear_bound' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.finite_moment_bounds (b n : TreeN) (z : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z) :
+  have j := CNNA.PaperFNativeSampling.outletFiniteMoment (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z n;
+  j.fst ≤ 𝟙 ∧ -j.fst ≤ 𝟙 ∧ j.snd ≤ 𝟙 ∧ -j.snd ≤ 𝟙
+'CNNA.PaperFOutletLimit.finite_moment_bounds' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.finite_scalar_bounds (b n : TreeN) (g : TreeN → TreeR QStar)
+  (hg : ∀ (i : TreeN), g i ≤ 𝟙 ∧ -g i ≤ 𝟙) :
+  (LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n) fun k =>
+        CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b) k * g k) ≤
+      𝟙 ∧
+    (-LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n) fun k =>
+          CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b) k * g k) ≤
+      𝟙
+'CNNA.PaperFOutletLimit.finite_scalar_bounds' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.first_term_le_prefix (f : TreeN → TreeR QStar) (hf : ∀ (i : TreeN), 𝟘 ≤ f i) (n : TreeN) :
+  f TreeN.zero ≤ LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n.succ) f
+'CNNA.PaperFOutletLimit.first_term_le_prefix' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_arity_mass_limit (b : TreeN) :
+  TreeR.ConvergesTo
+    (fun n =>
+      LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n)
+        (CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b)))
+    𝟙
+'CNNA.PaperFOutletLimit.fixed_arity_mass_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_moment_limit (b : TreeN) (z v : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z)
+  (hv : CNNA.PaperFNativeSampling.MomentSpec (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z v) :
+  CNNA.PaperFNativeSampling.CConverges
+    (CNNA.PaperFNativeSampling.outletFiniteMoment (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z) v
+'CNNA.PaperFOutletLimit.fixed_moment_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_outlet_exists_unique (b : TreeN) (initial z : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z) :
+  ∃ v,
+    CNNA.PaperFNativeSampling.MomentSpec (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z v ∧
+      (∀ (w : LocalStar.Rootless.r173RotationCoord),
+          CNNA.PaperFNativeSampling.MomentSpec (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z w → v = w) ∧
+        CNNA.PaperFNativeSampling.CConverges
+            (CNNA.PaperFNativeSampling.outletFiniteMoment (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z) v ∧
+          TreeR.ConvergesTo (fun n => CNNA.PaperFOutletLimit.leftSum b initial z n)
+              ((𝟙 + (LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+                LocalStar.Rootless.c109Half) ∧
+            TreeR.ConvergesTo (fun n => CNNA.PaperFOutletLimit.rightSum b initial z n)
+              ((𝟙 + -(LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+                LocalStar.Rootless.c109Half)
+'CNNA.PaperFOutletLimit.fixed_outlet_exists_unique' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_register_limit (b : TreeN) (initial z v : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z)
+  (hv : CNNA.PaperFNativeSampling.MomentSpec (CNNA.PaperFNativeSampling.nativeOutletSurvival b) z v) :
+  TreeR.ConvergesTo (fun n => CNNA.PaperFOutletLimit.leftSum b initial z n)
+      ((𝟙 + (LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+        LocalStar.Rootless.c109Half) ∧
+    TreeR.ConvergesTo (fun n => CNNA.PaperFOutletLimit.rightSum b initial z n)
+      ((𝟙 + -(LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+        LocalStar.Rootless.c109Half)
+'CNNA.PaperFOutletLimit.fixed_register_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_tail_limit (b : TreeN) :
+  TreeR.ConvergesTo (fun n => LocalStar.Rootless.cl104Pow (CNNA.PaperFNativeSampling.nativeOutletSurvival b) n) 𝟘
+'CNNA.PaperFOutletLimit.fixed_tail_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.fixed_window_mass_limit (n : TreeN) :
+  TreeR.ConvergesTo
+    (fun b =>
+      LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n)
+        (CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b)))
+    𝟘
+'CNNA.PaperFOutletLimit.fixed_window_mass_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.iterated_mass_limits_differ :
+  (∀ (b : TreeN),
+      TreeR.ConvergesTo
+        (fun n =>
+          LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n)
+            (CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b)))
+        𝟙) ∧
+    (∀ (n : TreeN),
+        TreeR.ConvergesTo
+          (fun b =>
+            LocalStar.SComplex.sumRL (LocalStar.Rootless.omegaChildPrefix n)
+              (CNNA.PaperFNativeSampling.outletMass (CNNA.PaperFNativeSampling.nativeOutletSurvival b)))
+          𝟘) ∧
+      𝟘 < 𝟙
+'CNNA.PaperFOutletLimit.iterated_mass_limits_differ' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.leftSum (b : TreeN) (initial z : LocalStar.Rootless.r173RotationCoord) (n : TreeN) : TreeR QStar
+'CNNA.PaperFOutletLimit.leftSum' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.nonneg_summand_zero_limit (f g : TreeN → TreeR QStar) (hf : ∀ (b : TreeN), 𝟘 ≤ f b)
+  (hg : ∀ (b : TreeN), 𝟘 ≤ g b) (hs : TreeR.ConvergesTo (fun b => f b + g b) 𝟘) : TreeR.ConvergesTo f 𝟘
+'CNNA.PaperFOutletLimit.nonneg_summand_zero_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.power_correction_limit (b N : TreeN → TreeN)
+  (phase : TreeN → LocalStar.Rootless.r173RotationCoord)
+  (hz : ∀ (i : TreeN), LocalStar.Rootless.r173RotationUnit (phase i))
+  (ht :
+    TreeR.ConvergesTo
+      (fun i => LocalStar.Rootless.cl104Pow (CNNA.PaperFNativeSampling.nativeOutletSurvival (b i)) (N i)) 𝟘) :
+  CNNA.PaperFNativeSampling.CConverges
+    (fun i =>
+      CNNA.PaperFNativeSampling.csub LocalStar.Rootless.r173RotationOne
+        (LocalStar.Rootless.r240Powers
+          (LocalStar.Rootless.r173RotationMul
+            (CNNA.PaperFNativeSampling.creal (CNNA.PaperFNativeSampling.nativeOutletSurvival (b i)))
+            (CNNA.PaperFNativeSampling.csq (phase i)))
+          (N i)))
+    LocalStar.Rootless.r173RotationOne
+'CNNA.PaperFOutletLimit.power_correction_limit' depends on axioms: [propext, Quot.sound]
+CNNA.PaperFOutletLimit.register_limit (b N : TreeN → TreeN) (initial : LocalStar.Rootless.r173RotationCoord)
+  (phase : TreeN → LocalStar.Rootless.r173RotationCoord) (v : LocalStar.Rootless.r173RotationCoord)
+  (ht :
+    TreeR.ConvergesTo
+      (fun i => LocalStar.Rootless.cl104Pow (CNNA.PaperFNativeSampling.nativeOutletSurvival (b i)) (N i)) 𝟘)
+  (hm :
+    CNNA.PaperFNativeSampling.CConverges
+      (fun i =>
+        CNNA.PaperFNativeSampling.outletFiniteMoment (CNNA.PaperFNativeSampling.nativeOutletSurvival (b i)) (phase i)
+          (N i))
+      v) :
+  TreeR.ConvergesTo (fun i => CNNA.PaperFOutletLimit.leftSum (b i) initial (phase i) (N i))
+      ((𝟙 + (LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+        LocalStar.Rootless.c109Half) ∧
+    TreeR.ConvergesTo (fun i => CNNA.PaperFOutletLimit.rightSum (b i) initial (phase i) (N i))
+      ((𝟙 + -(LocalStar.Rootless.r173RotationMul (CNNA.PaperFNativeSampling.csq initial) v).snd) *
+        LocalStar.Rootless.c109Half)
+'CNNA.PaperFOutletLimit.register_limit' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,96 @@
+LocalStar.Rootless.omegaMatchedSide_strong_free_response_approximation (b : TreeN) (z : TreeZ) (label : TreeN)
+  (hl : label ≠ TreeN.zero) (amplitude : QStar) (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) (k n : TreeN)
+  (hn : (LocalStar.Rootless.omegaMatchedSideTailModulus b z label hl amplitude k).PathLE n) :
+  ∃ vs E,
+    ListOps.InL anchor vs ∧
+      LocalStar.Rootless.OmegaFiniteFreeResponse vs
+          (LocalStar.Rootless.omegaFiniteCutTruncation anchor
+            (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero (LocalStar.Rootless.OmegaNode.side z label hl [])
+              b.succ.succ n)
+            (LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude))
+          (LocalStar.Rootless.omegaFiniteCutTruncation anchor
+            (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero (LocalStar.Rootless.OmegaNode.side z label hl [])
+              b.succ.succ n)
+            (LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude))
+          E ∧
+        LocalStar.Rootless.omegaEnergyBound TreeN.zero
+          (fun v =>
+            LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude v +
+              -LocalStar.Rootless.omegaFiniteCutTruncation anchor
+                  (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero (LocalStar.Rootless.OmegaNode.side z label hl [])
+                    b.succ.succ n)
+                  (LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude) v)
+          (TOField.eps k)
+'LocalStar.Rootless.omegaMatchedSide_strong_free_response_approximation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaMatchedSide_tail_modulus (b : TreeN) (z : TreeZ) (label : TreeN) (hl : label ≠ TreeN.zero)
+  (amplitude : QStar) :
+  LocalStar.Rootless.OmegaPrimitiveCutTailMod (LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude)
+    (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero (LocalStar.Rootless.OmegaNode.side z label hl []) b.succ.succ)
+    (LocalStar.Rootless.omegaMatchedSideTailModulus b z label hl amplitude)
+'LocalStar.Rootless.omegaMatchedSide_tail_modulus' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaMatchedSide_truncation_error_bound (b : TreeN) (z : TreeZ) (label : TreeN)
+  (hl : label ≠ TreeN.zero) (amplitude : QStar) (n : TreeN) (anchor : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero
+    (fun v =>
+      LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude v +
+        -LocalStar.Rootless.omegaFiniteCutTruncation anchor
+            (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero (LocalStar.Rootless.OmegaNode.side z label hl [])
+              b.succ.succ n)
+            (LocalStar.Rootless.omegaMatchedSidePotential b.succ z label amplitude) v)
+    (LocalStar.Rootless.omegaNoteArity b.succ *
+        LocalStar.Rootless.omegaMatchedSideShellEnergy b.succ z label hl amplitude TreeN.zero *
+      (LocalStar.Rootless.omegaNoteDecay b.succ n *
+        LocalStar.Rootless.omegaLayerDerivedFixedPoint (TField.inv (LocalStar.Rootless.omegaNoteArity b.succ))))
+'LocalStar.Rootless.omegaMatchedSide_truncation_error_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaNoteBranching_decay_le_eps (b n : TreeN) :
+  LocalStar.Rootless.omegaNoteDecay b.succ n ≤ TOField.eps n
+'LocalStar.Rootless.omegaNoteBranching_decay_le_eps' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaNoteBranching_inverse_le_half (b : TreeN) :
+  TField.inv (LocalStar.Rootless.omegaNoteArity b.succ) ≤ TOField.eps TreeN.one
+'LocalStar.Rootless.omegaNoteBranching_inverse_le_half' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSectorExterior_add_inside (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  LocalStar.Rootless.omegaPrimitiveExteriorCost U A e + LocalStar.Rootless.omegaSectorInteriorCost U A e =
+    LocalStar.Rootless.omegaEdgeCost TreeN.zero U e
+'LocalStar.Rootless.omegaSectorExterior_add_inside' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSectorExterior_sum (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A B : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hA : ListOps.NodupL A) (hB : ListOps.NodupL B)
+  (hAB : ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e A → ListOps.InL e B) :
+  LocalStar.sumL B (LocalStar.Rootless.omegaPrimitiveExteriorCost U A) =
+    LocalStar.Rootless.omegaEnergyOn TreeN.zero U B + -LocalStar.Rootless.omegaEnergyOn TreeN.zero U A
+'LocalStar.Rootless.omegaSectorExterior_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSectorInteriorCost (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  QStar
+'LocalStar.Rootless.omegaSectorInteriorCost' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSectorInterior_sum (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A B : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (hA : ListOps.NodupL A) (hB : ListOps.NodupL B)
+  (hAB : ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e A → ListOps.InL e B) :
+  LocalStar.sumL B (LocalStar.Rootless.omegaSectorInteriorCost U A) = LocalStar.Rootless.omegaEnergyOn TreeN.zero U A
+'LocalStar.Rootless.omegaSectorInterior_sum' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSqrtFiveRationalStage (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c n : TreeN) :
+  LocalStar.Rootless.OmegaNode TreeN.zero → QStar
+'LocalStar.Rootless.omegaSqrtFiveRationalStage' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSqrtFiveRationalStage_anchor (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c n : TreeN) :
+  LocalStar.Rootless.omegaSqrtFiveRationalStage v c n v = 𝟘
+'LocalStar.Rootless.omegaSqrtFiveRationalStage_anchor' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaSqrtFiveRationalStage_bounded (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c n : TreeN) :
+  LocalStar.Rootless.omegaBoundedEnergy TreeN.zero (LocalStar.Rootless.omegaSqrtFiveRationalStage v c n)
+'LocalStar.Rootless.omegaSqrtFiveRationalStage_bounded' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSqrtFiveRationalStage_limit_identified (v w : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : TreeN) (μ : TreeN → TreeN)
+  (hμ : LocalStar.Rootless.OmegaGeneralEnergyCauchy (LocalStar.Rootless.omegaSqrtFiveRationalStage v c) μ) :
+  LocalStar.Rootless.omegaGeneralLimitPotential (LocalStar.Rootless.omegaSqrtFiveRationalStage v c) μ hμ v w =
+    (LocalStar.Rootless.omegaSqrtFiveEdge v c).potential w
+'LocalStar.Rootless.omegaSqrtFiveRationalStage_limit_identified' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSqrtFiveRationalStage_pointwise (v w : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) :
+  TreeR.ConvergesTo
+    (fun n =>
+      TreeR.ofQ
+        (LocalStar.Rootless.omegaSqrtFiveRationalStage v c n w +
+          -LocalStar.Rootless.omegaSqrtFiveRationalStage v c n v))
+    ((LocalStar.Rootless.omegaSqrtFiveEdge v c).potential w)
+'LocalStar.Rootless.omegaSqrtFiveRationalStage_pointwise' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaOneEdgeUnit_energy_one (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero (LocalStar.Rootless.omegaOneEdgeUnit v c) 𝟙
+'LocalStar.Rootless.omegaOneEdgeUnit_energy_one' depends on axioms: [propext, Quot.sound]

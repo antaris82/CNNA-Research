@@ -1,0 +1,34 @@
+import os,subprocess,pathlib,time,hashlib,psutil,json
+W=pathlib.Path(__file__).parent
+env=dict(os.environ,PATH='/workspace/scratch/ff73af9252b4/toolchains/lean-4.35.0-linux/bin:'+os.environ['PATH'],LEAN_NUM_THREADS='1')
+def oom():
+ for s in pathlib.Path('/proc/vmstat').read_text().splitlines():
+  if s.startswith('oom_kill '):return int(s.split()[1])
+def digest(p):
+ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+for m in (W/'fresh-roots.txt').read_text().splitlines():
+ log=W/('replay-'+m+'.log')
+ start=time.monotonic();before=oom();peak=0;avail=psutil.virtual_memory().available
+ with log.open('wb') as f:
+  p=subprocess.Popen(['lake','env','leanchecker',m],stdout=f,stderr=subprocess.STDOUT,env=env)
+  proc=psutil.Process(p.pid)
+  while p.poll() is None:
+   try:qs=[proc]+proc.children(recursive=True)
+   except (psutil.NoSuchProcess,psutil.AccessDenied):qs=[]
+   rss=0
+   for q in qs:
+    try:rss+=q.memory_info().rss
+    except (psutil.NoSuchProcess,psutil.AccessDenied):pass
+   peak=max(peak,rss);avail=min(avail,psutil.virtual_memory().available);time.sleep(.25)
+  rc=p.wait()
+ after=oom();sec=time.monotonic()-start
+ data={'module':m,'exit':rc,'seconds':round(sec,3),'peak_sampled_rss':peak,'min_host_available':avail,'oom_before':before,'oom_after':after,'sha256':digest(log),'log_bytes':log.stat().st_size,'cgroup_readable':pathlib.Path('/sys/fs/cgroup/memory.events').is_file()}
+ with (W/'replay-monitor.jsonl').open('a') as f:f.write(json.dumps(data)+'\n')
+ print(m,'PASS' if rc==0 else 'FAIL',data['sha256'],str(data['log_bytes'])+' bytes',f'{sec:.3f}s',sep='\t',flush=True)
+ if rc:
+  if rc in (137,-9) or '137' in log.read_text(errors='replace'):
+   try:
+    x=subprocess.run(['dmesg','--level=err,warn'],capture_output=True,text=True,timeout=10)
+    (W/'replay-oom.log').write_text(str(x.returncode)+'\n'+'\n'.join(y for y in x.stdout.splitlines() if any(k in y.lower() for k in ('out of memory','oom-kill','killed process')))+'\n'+x.stderr)
+   except Exception as e:(W/'replay-oom.log').write_text(str(e))
+  raise SystemExit(1)

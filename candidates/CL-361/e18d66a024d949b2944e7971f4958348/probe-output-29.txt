@@ -1,0 +1,128 @@
+LocalStar.Rootless.omegaMovingPrimitiveCut (v : LocalStar.Rootless.OmegaNode TreeN.zero) (n : TreeN) :
+  LocalStar.Rootless.OmegaNode TreeN.zero → QStar
+'LocalStar.Rootless.omegaMovingPrimitiveCut' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaMovingPrimitiveCut_eventually_zero (v x : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ N, ∀ (n : TreeN), N.PathLE n → LocalStar.Rootless.omegaMovingPrimitiveCut v n x = 𝟘
+'LocalStar.Rootless.omegaMovingPrimitiveCut_eventually_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaMovingPrimitiveCut_not_energyCauchy (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ¬∃ μ, LocalStar.Rootless.OmegaGeneralEnergyCauchy (LocalStar.Rootless.omegaMovingPrimitiveCut v) μ
+'LocalStar.Rootless.omegaMovingPrimitiveCut_not_energyCauchy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveCutTailMod_generalEnergyCauchy (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (cuts : TreeN → List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hnodup : ∀ (n : TreeN), ListOps.NodupL (cuts n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e (cuts n) → ListOps.InL e (cuts m))
+  (μ : TreeN → TreeN) (htail : LocalStar.Rootless.OmegaPrimitiveCutTailMod U cuts μ) :
+  LocalStar.Rootless.OmegaGeneralEnergyCauchy (fun n => LocalStar.Rootless.omegaFiniteCutTruncation anchor (cuts n) U) μ
+'LocalStar.Rootless.omegaPrimitiveCutTailMod_generalEnergyCauchy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveCutTailMod_strongError (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (cuts : TreeN → List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hnodup : ∀ (n : TreeN), ListOps.NodupL (cuts n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e (cuts n) → ListOps.InL e (cuts m))
+  (μ : TreeN → TreeN) (htail : LocalStar.Rootless.OmegaPrimitiveCutTailMod U cuts μ) (k n : TreeN)
+  (hn : (μ k).PathLE n) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero
+    (fun v => U v + -LocalStar.Rootless.omegaFiniteCutTruncation anchor (cuts n) U v) (TOField.eps k)
+'LocalStar.Rootless.omegaPrimitiveCutTailMod_strongError' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveCutTrackedData (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (cuts : TreeN → List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hnodup : ∀ (n : TreeN), ListOps.NodupL (cuts n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e (cuts n) → ListOps.InL e (cuts m))
+  (μ : TreeN → TreeN) (htail : LocalStar.Rootless.OmegaPrimitiveCutTailMod U cuts μ) :
+  LocalStar.Rootless.OmegaTrackedRationalEnergyData
+'LocalStar.Rootless.omegaPrimitiveCutTrackedData' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveCutTruncation_freeResponse (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (A : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) :
+  ∃ vs E,
+    ListOps.InL anchor vs ∧
+      LocalStar.Rootless.OmegaFiniteFreeResponse vs (LocalStar.Rootless.omegaFiniteCutTruncation anchor A U)
+        (LocalStar.Rootless.omegaFiniteCutTruncation anchor A U) E
+'LocalStar.Rootless.omegaPrimitiveCutTruncation_freeResponse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveExteriorBound_mono (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A B : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hAB : ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e A → ListOps.InL e B) (r : QStar)
+  (htail : LocalStar.Rootless.OmegaPrimitiveExteriorBound U A r) : LocalStar.Rootless.OmegaPrimitiveExteriorBound U B r
+'LocalStar.Rootless.omegaPrimitiveExteriorBound_mono' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaPrimitiveExteriorCost (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  QStar
+'LocalStar.Rootless.omegaPrimitiveExteriorCost' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaPrimitiveExteriorCost_mono (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (A B : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hAB : ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero), ListOps.InL e A → ListOps.InL e B)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) :
+  LocalStar.Rootless.omegaPrimitiveExteriorCost U B e ≤ LocalStar.Rootless.omegaPrimitiveExteriorCost U A e
+'LocalStar.Rootless.omegaPrimitiveExteriorCost_mono' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaExactLimitPotentialEnergy_unique (V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (L M : TreeR QStar) (hL : LocalStar.Rootless.OmegaExactLimitPotentialEnergy V L)
+  (hM : LocalStar.Rootless.OmegaExactLimitPotentialEnergy V M) : L = M
+'LocalStar.Rootless.omegaExactLimitPotentialEnergy_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSolvedCofinal_energy_limit_exact (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (terminals : TreeN → List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (ha : ∀ (n : TreeN), ListOps.InL anchor (terminals n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v (terminals n) → ListOps.InL v (terminals m))
+  (hcofinal : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ∃ n, ListOps.InL v (terminals n))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (μ : TreeN → TreeN)
+  (hE : TOField.IsModulus (LocalStar.Rootless.omegaSolvedTerminalChain anchor terminals ha hnested g).energy μ)
+  (pin : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ L,
+    TreeR.ConvergesTo
+        (fun n => TreeR.ofQ ((LocalStar.Rootless.omegaSolvedTerminalChain anchor terminals ha hnested g).energy n)) L ∧
+      LocalStar.Rootless.OmegaExactLimitPotentialEnergy (fun v => TreeR.ofQ (g v)) L
+'LocalStar.Rootless.omegaSolvedCofinal_energy_limit_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSolvedCofinal_energy_limits_independent (a b : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (vs ws : TreeN → List (LocalStar.Rootless.OmegaNode TreeN.zero)) (ha : ∀ (n : TreeN), ListOps.InL a (vs n))
+  (hb : ∀ (n : TreeN), ListOps.InL b (ws n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m → ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v (vs n) → ListOps.InL v (vs m))
+  (hwnested :
+    ∀ (n m : TreeN),
+      n.PathLE m → ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v (ws n) → ListOps.InL v (ws m))
+  (hcofinal : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ∃ n, ListOps.InL v (vs n))
+  (hwcofinal : ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ∃ n, ListOps.InL v (ws n))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (μ ν : TreeN → TreeN)
+  (hE : TOField.IsModulus (LocalStar.Rootless.omegaSolvedTerminalChain a vs ha hnested g).energy μ)
+  (hF : TOField.IsModulus (LocalStar.Rootless.omegaSolvedTerminalChain b ws hb hwnested g).energy ν)
+  (p q : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  ∃ L,
+    TreeR.ConvergesTo (fun n => TreeR.ofQ ((LocalStar.Rootless.omegaSolvedTerminalChain a vs ha hnested g).energy n))
+        L ∧
+      TreeR.ConvergesTo (fun n => TreeR.ofQ ((LocalStar.Rootless.omegaSolvedTerminalChain b ws hb hwnested g).energy n))
+          L ∧
+        LocalStar.Rootless.OmegaExactLimitPotentialEnergy (fun v => TreeR.ofQ (g v)) L
+'LocalStar.Rootless.omegaSolvedCofinal_energy_limits_independent' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.OmegaCofinalEnergyError (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (terminals : TreeN → List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (ha : ∀ (n : TreeN), ListOps.InL anchor (terminals n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v (terminals n) → ListOps.InL v (terminals m))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (μ : TreeN → TreeN) : Prop
+'LocalStar.Rootless.OmegaCofinalEnergyError' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSolvedTerminal_error_data_bounded (anchor : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (terminals : TreeN → List (LocalStar.Rootless.OmegaNode TreeN.zero))
+  (ha : ∀ (n : TreeN), ListOps.InL anchor (terminals n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m →
+        ∀ (v : LocalStar.Rootless.OmegaNode TreeN.zero), ListOps.InL v (terminals n) → ListOps.InL v (terminals m))
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (μ : TreeN → TreeN)
+  (h : LocalStar.Rootless.OmegaCofinalEnergyError anchor terminals ha hnested g μ) :
+  LocalStar.Rootless.omegaBoundedEnergy TreeN.zero g
+'LocalStar.Rootless.omegaSolvedTerminal_error_data_bounded' depends on axioms: [propext, Quot.sound]

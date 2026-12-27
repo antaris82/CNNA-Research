@@ -1,0 +1,63 @@
+LocalStar.Wired.dtnMat_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  LocalStar.Wired.MatConvergesTo (fun n p q => TreeR.ofQ (LocalStar.Wired.dtnMat b n p q)) fun p q =>
+    TreeR.ofQ (LocalStar.Wired.dtnInf b p q)
+'LocalStar.Wired.dtnMat_converges' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_eq {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (p q : LocalStar.Wired.Port) :
+  LocalStar.Wired.dtnMat b m p q = LocalStar.Wired.twoPort (LocalStar.Wired.wiredG b m) p q
+'LocalStar.Wired.dtnMat_eq' depends on axioms: [Quot.sound]
+LocalStar.Wired.dtnMat_limit_unique {b : TreeN} (hb : TreeN.one.PathLT b)
+  {L : LocalStar.Wired.Port → LocalStar.Wired.Port → TreeRStar}
+  (h : LocalStar.Wired.MatConvergesTo (fun n p q => TreeR.ofQ (LocalStar.Wired.dtnMat b n p q)) L) :
+  L = fun p q => TreeR.ofQ (LocalStar.Wired.dtnInf b p q)
+'LocalStar.Wired.dtnMat_limit_unique' depends on axioms: [propext, Quot.sound]
+LocalStar.Wired.dtn_kernel {b : TreeN} (hb : TreeN.zero.PathLT b) (m : TreeN) (x : LocalStar.Wired.Port → QStar) :
+  (LocalStar.Wired.psum fun p => x p * LocalStar.Wired.dtn b m x p) = 𝟘 ↔
+    x LocalStar.Wired.Port.root = x LocalStar.Wired.Port.wired
+'LocalStar.Wired.dtn_kernel' depends on axioms: [Quot.sound]
+LocalStar.Wired.ray_series_unbounded {α : Type} (r : Ray α) (M : QStar) :
+  ∃ n, ∀ (U : Word α → QStar), LocalStar.Wired.IsPathExperiment r n 𝟙 U → M < U Word.root
+'LocalStar.Wired.ray_series_unbounded' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Wired.wiredG b n)) (TreeR.ofQ (LocalStar.Wired.Ginf b))
+'LocalStar.Wired.wiredG_converges' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredG_tail_bounds {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  𝟘 ≤ LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ∧
+    LocalStar.Wired.wiredG b n + -LocalStar.Wired.Ginf b ≤ LocalStar.Wired.pw (LocalStar.Wired.binv b) n
+'LocalStar.Wired.wiredG_tail_bounds' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_closed {b : TreeN} (hb : TreeN.one.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredR b n = (𝟙 + -LocalStar.Wired.pw (LocalStar.Wired.binv b) n) * LocalStar.Wired.Rinf b
+'LocalStar.Wired.wiredR_closed' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_converges {b : TreeN} (hb : TreeN.one.PathLT b) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (LocalStar.Wired.wiredR b n)) (TreeR.ofQ (LocalStar.Wired.Rinf b))
+'LocalStar.Wired.wiredR_converges' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_measured {b : TreeN} (hb : TreeN.zero.PathLT b) {n : TreeN} {U : Word (Child b) → QStar}
+  (hU : LocalStar.Wired.IsExperiment n 𝟙 U) : U Word.root = LocalStar.Wired.wiredR b n
+'LocalStar.Wired.wiredR_measured' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_one_unbounded (M : QStar) : ∃ n, M < LocalStar.Wired.wiredR TreeN.one n
+'LocalStar.Wired.wiredR_one_unbounded' depends on axioms: [Quot.sound]
+LocalStar.Wired.wiredR_succ {b : TreeN} (hb : TreeN.zero.PathLT b) (n : TreeN) :
+  LocalStar.Wired.wiredR b n.succ = (𝟙 + LocalStar.Wired.wiredR b n) * LocalStar.Wired.binv b
+'LocalStar.Wired.wiredR_succ' depends on axioms: [Quot.sound]
+LocalStar.Wired.wired_ne_unshorted {b : TreeN} (hb : TreeN.one.PathLT b) (r : RayFinite b) :
+  ∃ n,
+    ∀ (U : Word (Child b) → QStar),
+      LocalStar.Wired.IsPathExperiment r n 𝟙 U → ∀ (m : TreeN), LocalStar.Wired.wiredR b m < U Word.root
+'LocalStar.Wired.wired_ne_unshorted' depends on axioms: [Quot.sound]
+LocalStar.DeltaEnergyWitnesses.root_Egr {b : TreeN} (hb : TreeN.one.PathLT b) (k : TreeN) :
+  LocalStar.Green.Egr TreeN.zero.succ k (LocalStar.Ground.rootTerm b) (LocalStar.Green.Charge.unit []).fn =
+    LocalStar.Wired.wiredR b (TreeN.zero.succ + k.succ)
+'LocalStar.DeltaEnergyWitnesses.root_Egr' depends on axioms: [propext, Quot.sound]
+LocalStar.DeltaEnergyWitnesses.test2_distinction :
+  LocalStar.Energy.cnorm2
+        (LocalStar.Green.uphi LocalStar.WiredResistanceIdentities.h12 (LocalStar.Green.Charge.unit [])) =
+      TreeR.ofQ 𝟙 ∧
+    LocalStar.Green.Egr TreeN.zero.succ TreeN.zero (LocalStar.Ground.rootTerm TreeN.two)
+            (LocalStar.Green.Charge.unit []).fn *
+          TField.natCast LocalStar.four =
+        TField.natCast LocalStar.three ∧
+      TreeR.ofQ
+          (LocalStar.Green.Egr TreeN.zero.succ TreeN.zero (LocalStar.Ground.rootTerm TreeN.two)
+            (LocalStar.Green.Charge.unit []).fn) ≠
+        LocalStar.Energy.cnorm2
+          (LocalStar.Green.uphi LocalStar.WiredResistanceIdentities.h12 (LocalStar.Green.Charge.unit []))
+'LocalStar.DeltaEnergyWitnesses.test2_distinction' depends on axioms: [propext, Quot.sound]
