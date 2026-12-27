@@ -1,0 +1,74 @@
+LocalStar.Rootless.omegaChartOuterCertificate_energy_eq {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) :
+  LocalStar.Rootless.omegaEnergyOn axis.idx X.global
+      (ListOps.mapL (LocalStar.Rootless.omegaChartOrientedEdge C) T.edges) =
+    T.energyT (T.harm C.terminals.memB f)
+'LocalStar.Rootless.omegaChartOuterCertificate_energy_eq' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChartOuterCertificate_finiteGradient {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) : LocalStar.Rootless.omegaFiniteGradient axis.idx X.global
+'LocalStar.Rootless.omegaChartOuterCertificate_finiteGradient' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaChartOuterCertificate_global_minimal {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) (V : LocalStar.Rootless.OmegaNode axis.idx → QStar)
+  (M : QStar)
+  (hTrace :
+    ∀ (w : Word (Child b)),
+      ListOps.InL w T.verts → C.terminals.memB w = Bool.true → V (LocalStar.Rootless.omegaChartVertex C w) = f w)
+  (hBound : LocalStar.Rootless.omegaEnergyBound axis.idx V M) :
+  LocalStar.Rootless.omegaEnergyBound axis.idx X.global (T.energyT (T.harm C.terminals.memB f)) ∧
+    T.energyT (T.harm C.terminals.memB f) ≤ M
+'LocalStar.Rootless.omegaChartOuterCertificate_global_minimal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaChartOuterCertificate_terminal_values {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (T : LocalStar.FTree b) (f : Word (Child b) → QStar)
+  (X : LocalStar.Rootless.OmegaChartOuterCertificate C T f) (w : Word (Child b)) (hw : ListOps.InL w C.terminals.list) :
+  X.global (LocalStar.Rootless.omegaChartVertex C w) = f w
+'LocalStar.Rootless.omegaChartOuterCertificate_terminal_values' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaConstantHullCertificate {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (a : QStar) :
+  LocalStar.Rootless.OmegaChartOuterCertificate C (LocalStar.FTree.hull C.terminals) fun x => a
+'LocalStar.Rootless.omegaConstantHullCertificate' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaConstantHullCertificate_energyBound {b : TreeN} {axis : Child b}
+  (C : LocalStar.Rootless.OmegaFiniteResponseChart b axis) (a : QStar) :
+  LocalStar.Rootless.omegaEnergyBound axis.idx (LocalStar.Rootless.omegaConstantHullCertificate C a).global
+    ((LocalStar.FTree.hull C.terminals).energyT ((LocalStar.FTree.hull C.terminals).harm C.terminals.memB fun x => a))
+'LocalStar.Rootless.omegaConstantHullCertificate_energyBound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaConstant_global_free_minimal (a : QStar) :
+  LocalStar.Rootless.omegaEnergyBound TreeN.zero (fun x => a) 𝟘 ∧
+    ∀ (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar) (M : QStar),
+      LocalStar.Rootless.omegaEnergyBound TreeN.zero U M → 𝟘 ≤ M
+'LocalStar.Rootless.omegaConstant_global_free_minimal' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaZeroEnergy_global_constant (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hU : LocalStar.Rootless.omegaEnergyBound TreeN.zero U 𝟘) (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  U v = U (LocalStar.Rootless.OmegaNode.spine TreeZ.zeroZ)
+'LocalStar.Rootless.omegaZeroEnergy_global_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaZeroEnergy_unique_at_terminal (U : LocalStar.Rootless.OmegaNode TreeN.zero → QStar)
+  (hU : LocalStar.Rootless.omegaEnergyBound TreeN.zero U 𝟘) (v₀ : LocalStar.Rootless.OmegaNode TreeN.zero) (a : QStar)
+  (hv₀ : U v₀ = a) (v : LocalStar.Rootless.OmegaNode TreeN.zero) : U v = a
+'LocalStar.Rootless.omegaZeroEnergy_unique_at_terminal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaSpineConeRetract (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaNode TreeN.zero
+'LocalStar.Rootless.omegaSpineConeRetract' does not depend on any axioms
+LocalStar.Rootless.omegaSpineConeRetract_edge (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero) (c : TreeN) :
+  LocalStar.Rootless.omegaSpineConeRetract z (LocalStar.Rootless.omegaStep TreeN.zero v c) =
+      LocalStar.Rootless.omegaSpineConeRetract z v ∨
+    LocalStar.Rootless.omegaSpineConeRetract z (LocalStar.Rootless.omegaStep TreeN.zero v c) =
+      LocalStar.Rootless.omegaStep TreeN.zero (LocalStar.Rootless.omegaSpineConeRetract z v) c
+'LocalStar.Rootless.omegaSpineConeRetract_edge' depends on axioms: [propext]
+LocalStar.Rootless.omegaSpineConeRetract_idempotent (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaSpineConeRetract z (LocalStar.Rootless.omegaSpineConeRetract z v) =
+    LocalStar.Rootless.omegaSpineConeRetract z v
+'LocalStar.Rootless.omegaSpineConeRetract_idempotent' does not depend on any axioms
+LocalStar.Rootless.omegaSpineConeRetract_inside (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (h : z.LE (LocalStar.Rootless.omegaBase v)) : LocalStar.Rootless.omegaSpineConeRetract z v = v
+'LocalStar.Rootless.omegaSpineConeRetract_inside' does not depend on any axioms
+LocalStar.Rootless.omegaSpineConeRetract_inside_step (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (c : TreeN) (h : z.LE (LocalStar.Rootless.omegaBase v)) :
+  LocalStar.Rootless.omegaSpineConeRetract z (LocalStar.Rootless.omegaStep TreeN.zero v c) =
+    LocalStar.Rootless.omegaStep TreeN.zero (LocalStar.Rootless.omegaSpineConeRetract z v) c
+'LocalStar.Rootless.omegaSpineConeRetract_inside_step' does not depend on any axioms
+LocalStar.Rootless.omegaSpineConeRetract_lands (z : TreeZ) (v : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.OmegaInCone TreeN.zero (LocalStar.Rootless.OmegaNode.spine z)
+    (LocalStar.Rootless.omegaSpineConeRetract z v)
+'LocalStar.Rootless.omegaSpineConeRetract_lands' does not depend on any axioms

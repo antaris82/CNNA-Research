@@ -1,0 +1,103 @@
+LocalStar.Rootless.omegaHaarSeparatedFamily_iff_nodup {α : Type} {q : TreeN}
+  (root : LocalStar.Rootless.OmegaNode TreeN.zero) (w : α → Word (Child q)) (L : List α) :
+  LocalStar.Rootless.OmegaHaarSeparatedFamily root w L ↔ ListOps.NodupL (ListOps.mapL w L)
+'LocalStar.Rootless.omegaHaarSeparatedFamily_iff_nodup' depends on axioms: [propext]
+LocalStar.Rootless.omegaHaarWordsSeparated_ne (root : LocalStar.Rootless.OmegaNode TreeN.zero) {q : TreeN}
+  (u v : Word (Child q)) (h : LocalStar.Rootless.OmegaHaarWordsSeparated root u v) : u ≠ v
+'LocalStar.Rootless.omegaHaarWordsSeparated_ne' does not depend on any axioms
+LocalStar.Rootless.omegaHaarWordsSeparated_of_ne (root : LocalStar.Rootless.OmegaNode TreeN.zero) {q : TreeN}
+  (u v : Word (Child q)) (hne : u ≠ v) : LocalStar.Rootless.OmegaHaarWordsSeparated root u v
+'LocalStar.Rootless.omegaHaarWordsSeparated_of_ne' depends on axioms: [propext]
+LocalStar.Rootless.omegaSelectedCone_iff_suffix (axis : TreeN) (root : LocalStar.Rootless.OmegaNode axis) {q : TreeN}
+  (u v : Word (Child q)) :
+  LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaSelectedWordNode axis root u)
+      (LocalStar.Rootless.omegaSelectedWordNode axis root v) ↔
+    ∃ t, v = ListOps.appL t u
+'LocalStar.Rootless.omegaSelectedCone_iff_suffix' depends on axioms: [propext]
+LocalStar.Rootless.omegaSelectedCone_overlap_comparable (axis : TreeN) (root : LocalStar.Rootless.OmegaNode axis)
+  {q : TreeN} (u v : Word (Child q)) (x : LocalStar.Rootless.OmegaNode axis)
+  (hu : LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaSelectedWordNode axis root u) x)
+  (hv : LocalStar.Rootless.OmegaInCone axis (LocalStar.Rootless.omegaSelectedWordNode axis root v) x) :
+  (∃ t, u = ListOps.appL t v) ∨ ∃ t, v = ListOps.appL t u
+'LocalStar.Rootless.omegaSelectedCone_overlap_comparable' depends on axioms: [propext]
+LocalStar.Rootless.omegaHaarConeEdgeCut_mono (root : LocalStar.Rootless.OmegaNode TreeN.zero) (b d n m : TreeN)
+  (hb : b.PathLE d) (hn : n.PathLE m) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ.succ n)) :
+  ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root d.succ.succ m)
+'LocalStar.Rootless.omegaHaarConeEdgeCut_mono' does not depend on any axioms
+LocalStar.Rootless.omegaHaarConeEdge_hasCut (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (he : LocalStar.Rootless.OmegaInCone TreeN.zero root e.fst) :
+  ∃ b n, ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ.succ n)
+'LocalStar.Rootless.omegaHaarConeEdge_hasCut' does not depend on any axioms
+LocalStar.Rootless.omegaHaarConeProbe_hasCut (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (hF :
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      ListOps.InL e F → LocalStar.Rootless.OmegaInCone TreeN.zero root e.fst) :
+  ∃ b n,
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      ListOps.InL e F → ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root b.succ.succ n)
+'LocalStar.Rootless.omegaHaarConeProbe_hasCut' does not depend on any axioms
+LocalStar.Rootless.omegaRealNull_cutProbe_bound (q : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 < TField.natCast q + -𝟙)
+  (V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root q V) (M : QStar) (hM : 𝟘 ≤ M)
+  (hb :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn V F ≤ TreeR.ofQ M)
+  (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)) (n : TreeN)
+  (hF :
+    ∀ (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero),
+      ListOps.InL e F → ListOps.InL e (LocalStar.Rootless.omegaSectorEdgeCut TreeN.zero root q n)) :
+  LocalStar.Rootless.omegaRealEnergyOn V F ≤
+    TreeR.ofQ
+      (TField.natCast (LocalStar.countL F) *
+        ((𝟙 + 𝟙) * (TField.inv (TField.natCast q + -𝟙) * M) + (𝟙 + 𝟙) * (TField.inv (TField.natCast q + -𝟙) * M)))
+'LocalStar.Rootless.omegaRealNull_cutProbe_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealNull_selectedEdge_square (q : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 < TField.natCast q + -𝟙)
+  (V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root q V) (M : QStar) (hM : 𝟘 ≤ M)
+  (hb :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn V F ≤ TreeR.ofQ M)
+  (w : Word (Child q)) (c : Child q) :
+  LocalStar.Rootless.omegaRealEdgeCost V (LocalStar.Rootless.omegaSelectedPrimitiveEdge TreeN.zero root w c) ≤
+    TreeR.ofQ ((𝟙 + 𝟙) * (TField.inv (TField.natCast q + -𝟙) * M) + (𝟙 + 𝟙) * (TField.inv (TField.natCast q + -𝟙) * M))
+'LocalStar.Rootless.omegaRealNull_selectedEdge_square' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealNull_selectedNode_square (q : TreeN) (root : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 < TField.natCast q + -𝟙)
+  (V : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar)
+  (hn : LocalStar.Rootless.OmegaSelectedRealMeanSquareNull root q V) (M : QStar) (hM : 𝟘 ≤ M)
+  (hb :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn V F ≤ TreeR.ofQ M)
+  (w : Word (Child q)) :
+  V (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root w) *
+      V (LocalStar.Rootless.omegaSelectedWordNode TreeN.zero root w) ≤
+    TreeR.ofQ (TField.inv (TField.natCast q + -𝟙) * M)
+'LocalStar.Rootless.omegaRealNull_selectedNode_square' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaRealSum_constant_count {α : Type} (F : List α) (a : QStar) :
+  (LocalStar.sumL F fun x => a) = TField.natCast (LocalStar.countL F) * a
+'LocalStar.Rootless.omegaRealSum_constant_count' depends on axioms: [Quot.sound]
+LocalStar.Rootless.OmegaHaarStageTrace (root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (x : LocalStar.Rootless.OmegaHaarBalancedStage b) : Prop
+'LocalStar.Rootless.OmegaHaarStageTrace' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.omegaHaarNullProbe_budget_largeArity (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero))
+  (M : QStar) (k : TreeN) :
+  ∃ B,
+    ∀ (b : TreeN),
+      B.PathLE b →
+        TField.natCast (LocalStar.countL F) *
+            ((𝟙 + 𝟙) * (TField.inv (TField.natCast b.succ.succ + -𝟙) * M) +
+              (𝟙 + 𝟙) * (TField.inv (TField.natCast b.succ.succ + -𝟙) * M)) ≤
+          TOField.eps k
+'LocalStar.Rootless.omegaHaarNullProbe_budget_largeArity' depends on axioms: [Quot.sound]
+LocalStar.Rootless.omegaHaarStageTrace_energy_le (root : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (U : LocalStar.Rootless.OmegaNode TreeN.zero → TreeR QStar) (x : LocalStar.Rootless.OmegaHaarBalancedStage b)
+  (ht : LocalStar.Rootless.OmegaHaarStageTrace root b U x) (M : TreeR QStar)
+  (hM :
+    ∀ (F : List (LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)),
+      ListOps.NodupL F → LocalStar.Rootless.omegaRealEnergyOn U F ≤ M) :
+  LocalStar.Rootless.omegaHaarStageEnergy b x ≤ M
+'LocalStar.Rootless.omegaHaarStageTrace_energy_le' depends on axioms: [propext, Quot.sound]

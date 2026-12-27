@@ -1,0 +1,73 @@
+LocalStar.Rootless.translate_descend {b : TreeN} (axis : Child b) (t : TreeZ) (v : LocalStar.Rootless.Node b axis)
+  (w : Word (Child b)) :
+  LocalStar.Rootless.translate axis t (LocalStar.Rootless.descend axis v w) =
+    LocalStar.Rootless.descend axis (LocalStar.Rootless.translate axis t v) w
+'LocalStar.Rootless.translate_descend' depends on axioms: [propext]
+LocalStar.Rootless.translate_step {b : TreeN} (axis : Child b) (t : TreeZ) (v : LocalStar.Rootless.Node b axis)
+  (c : Child b) :
+  LocalStar.Rootless.translate axis t (LocalStar.Rootless.step axis v c) =
+    LocalStar.Rootless.step axis (LocalStar.Rootless.translate axis t v) c
+'LocalStar.Rootless.translate_step' depends on axioms: [propext]
+LocalGlobalBridge.conePredicateImage {b : TreeN} (axis : Child b) (P : Word (Child b) → Prop)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) : Prop
+'LocalGlobalBridge.conePredicateImage' does not depend on any axioms
+LocalGlobalBridge.conePredicateImage_at_word {b : TreeN} (axis : Child b) (P : Word (Child b) → Prop)
+  (w : Word (Child b)) : LocalGlobalBridge.conePredicateImage axis P (LocalGlobalBridge.wordToOmega axis w) ↔ P w
+'LocalGlobalBridge.conePredicateImage_at_word' depends on axioms: [propext]
+LocalGlobalBridge.conePredicateImage_in_forwardReach {b : TreeN} (axis : Child b) (P : Word (Child b) → Prop)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (h : LocalGlobalBridge.conePredicateImage axis P v) :
+  LocalStar.Rootless.FiniteForwardReach axis v
+'LocalGlobalBridge.conePredicateImage_in_forwardReach' does not depend on any axioms
+LocalGlobalBridge.conePredicateImage_inter_iff {b : TreeN} (axis : Child b) (P Q : Word (Child b) → Prop)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.conePredicateImage axis (fun w => P w ∧ Q w) v ↔
+    LocalGlobalBridge.conePredicateImage axis P v ∧ LocalGlobalBridge.conePredicateImage axis Q v
+'LocalGlobalBridge.conePredicateImage_inter_iff' depends on axioms: [propext]
+LocalGlobalBridge.conePredicateImage_restrict {b : TreeN} (axis : Child b)
+  (Q : LocalStar.Rootless.OmegaNode axis.idx → Prop) (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.conePredicateImage axis (fun w => Q (LocalGlobalBridge.wordToOmega axis w)) v ↔
+    LocalStar.Rootless.FiniteForwardReach axis v ∧ Q v
+'LocalGlobalBridge.conePredicateImage_restrict' does not depend on any axioms
+LocalGlobalBridge.conePredicateImage_step_closed_iff {b : TreeN} (axis : Child b) (P : Word (Child b) → Prop) :
+  (∀ (w : Word (Child b)) (c : Child b), P w → P (c :: w)) ↔
+    ∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalGlobalBridge.conePredicateImage axis P v →
+        ∀ (c : Child b), LocalGlobalBridge.conePredicateImage axis P (LocalStar.Rootless.omegaStep axis.idx v c.idx)
+'LocalGlobalBridge.conePredicateImage_step_closed_iff' depends on axioms: [propext]
+LocalGlobalBridge.conePredicateImage_subset_iff {b : TreeN} (axis : Child b) (P Q : Word (Child b) → Prop) :
+  (∀ (v : LocalStar.Rootless.OmegaNode axis.idx),
+      LocalGlobalBridge.conePredicateImage axis P v → LocalGlobalBridge.conePredicateImage axis Q v) ↔
+    ∀ (w : Word (Child b)), P w → Q w
+'LocalGlobalBridge.conePredicateImage_subset_iff' depends on axioms: [propext]
+LocalGlobalBridge.finiteForwardReach_iff_wordImage {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalStar.Rootless.FiniteForwardReach axis v ↔ ∃ w, LocalGlobalBridge.wordToOmega axis w = v
+'LocalGlobalBridge.finiteForwardReach_iff_wordImage' does not depend on any axioms
+LocalGlobalBridge.finiteForwardReach_reflect_ambient_edge {b : TreeN} (axis : Child b)
+  (v w : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v)
+  (hw : LocalStar.Rootless.FiniteForwardReach axis w) (he : LocalGlobalBridge.omegaEdge axis v w) :
+  ∃ p q,
+    LocalGlobalBridge.wordToOmega axis p = v ∧ LocalGlobalBridge.wordToOmega axis q = w ∧ LocalGlobalBridge.wordEdge p q
+'LocalGlobalBridge.finiteForwardReach_reflect_ambient_edge' depends on axioms: [propext]
+LocalGlobalBridge.finiteForwardReach_unique_word {b : TreeN} (axis : Child b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalStar.Rootless.FiniteForwardReach axis v) :
+  ∃ w,
+    LocalGlobalBridge.wordToOmega axis w = v ∧ ∀ (t : Word (Child b)), LocalGlobalBridge.wordToOmega axis t = v → t = w
+'LocalGlobalBridge.finiteForwardReach_unique_word' depends on axioms: [propext]
+LocalGlobalBridge.finiteTreeVertexImage_in_forwardCone {b : TreeN} (axis : Child b) (T : LocalStar.FTree b)
+  (v : LocalStar.Rootless.OmegaNode axis.idx) (hv : LocalGlobalBridge.finiteTreeVertexImage axis T v) :
+  LocalStar.Rootless.FiniteForwardReach axis v
+'LocalGlobalBridge.finiteTreeVertexImage_in_forwardCone' does not depend on any axioms
+LocalGlobalBridge.glueChain_image_owner_reassembly {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other) (A B : LocalStar.FTree b)
+  (hA : ListOps.InL A parts) (hB : ListOps.InL B other) (v w : LocalStar.Rootless.OmegaNode axis.idx)
+  (hEA : LocalGlobalBridge.finiteTreeEdgeImage axis A v w) (hEB : LocalGlobalBridge.finiteTreeEdgeImage axis B v w) :
+  A = B
+'LocalGlobalBridge.glueChain_image_owner_reassembly' depends on axioms: [propext]
+LocalGlobalBridge.glueChain_same_block_image_edges {b : TreeN} (axis : Child b) {T S : LocalStar.FTree b}
+  {parts other : List (LocalStar.FTree b)} (hT : T.GlueChain parts) (hS : S.GlueChain other)
+  (same : ∀ (A : LocalStar.FTree b), ListOps.InL A parts ↔ ListOps.InL A other)
+  (v w : LocalStar.Rootless.OmegaNode axis.idx) :
+  LocalGlobalBridge.finiteTreeEdgeImage axis T v w ↔ LocalGlobalBridge.finiteTreeEdgeImage axis S v w
+'LocalGlobalBridge.glueChain_same_block_image_edges' does not depend on any axioms
