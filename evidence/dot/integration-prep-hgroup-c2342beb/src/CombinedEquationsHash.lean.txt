@@ -1,0 +1,58 @@
+import Lean
+import DotP0H.SixArmBridge
+import DotP0H.TwoPulse
+import DotP0H.OmegaTransfer
+import DotP0H.SixArmInput
+import DotP0H.SixArmReadout
+import DotP0H.ExteriorChoice
+import DotP0H.MomentGap
+import DotP0H.FixedLimit
+import DotP0H.OmegaConsequences
+import DotP0H.SixArmBudget
+import DotP0H.RealProtectedDecision
+import DotP0H.SixArmDecision
+import DotP0H.StreamSynthesis
+import DotP0H.FiniteGain
+import DotP0H.DarkCost
+import DotP0H.DarkPath
+import DotP0H.DarkLimit
+import DotP0H.DarkFeedback
+import DotP0H.FixedOmega
+import DotP0H.ReadBudget
+import DotP0H.ReducedScores
+import DotP0H.TruncatedScores
+import DotP0H.SixArmWordLedger
+import DotP0H.SixArmStoredSynthesis
+import DotP0H.SameEnergy
+import DotP0H.PulseComparison
+import DotP0H.HistoryCarrier
+import DotP0H.DarkTerminal
+import DotP0H.DarkThreshold
+import DotP0H.QuietTerminal
+import DotP0H.DarkGram
+import DotP0H.TerminalScale
+import DotP0H.FixedDark
+import DotP0H.DarkBudgetComplete
+import DotP0H.DarkFiniteFinish
+import DotP0H.DarkFiniteWindow
+import DotP0H.AdjacentBeat
+import DotP0H.AdjacentOmega
+import DotP0H.QuietDecisionLogic
+import DotP0H.QuietHorizon
+import DotP0H.AdjacentWindow
+import DotP0H.InletMotion
+import DotP0H.HeldTurns
+import DotP0H.HeldBudget
+import DotP0H.HeldRefinement
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  for n in [`CNNA.PaperFNativeSampling.fourQ.eq_1,`CNNA.PaperFNativeSampling.twoQ.eq_1] do
+    let some idx := env.getModuleIdxFor? n | throwError "missing {n}"
+    let md := env.header.moduleNames[idx.toNat]!
+    let ax ← Lean.collectAxioms n
+    let some ci := env.find? n | throwError "missing const {n}"
+    let some v := ci.value? (allowOpaque := true) | throwError "missing value {n}"
+    IO.println s!"{md}\t{n}\t{ax.toList}\t{hash ci.type}\t{hash v}"
+#print axioms CNNA.PaperFNativeSampling.fourQ.eq_1
+#print axioms CNNA.PaperFNativeSampling.twoQ.eq_1

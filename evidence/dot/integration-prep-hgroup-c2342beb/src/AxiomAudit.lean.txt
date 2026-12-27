@@ -1,0 +1,65 @@
+import Lean
+import DotP0H.SixArmBridge
+import DotP0H.TwoPulse
+import DotP0H.OmegaTransfer
+import DotP0H.SixArmInput
+import DotP0H.SixArmReadout
+import DotP0H.ExteriorChoice
+import DotP0H.MomentGap
+import DotP0H.FixedLimit
+import DotP0H.OmegaConsequences
+import DotP0H.SixArmBudget
+import DotP0H.RealProtectedDecision
+import DotP0H.SixArmDecision
+import DotP0H.StreamSynthesis
+import DotP0H.FiniteGain
+import DotP0H.DarkCost
+import DotP0H.DarkPath
+import DotP0H.DarkLimit
+import DotP0H.DarkFeedback
+import DotP0H.FixedOmega
+import DotP0H.ReadBudget
+import DotP0H.ReducedScores
+import DotP0H.TruncatedScores
+import DotP0H.SixArmWordLedger
+import DotP0H.SixArmStoredSynthesis
+import DotP0H.SameEnergy
+import DotP0H.PulseComparison
+import DotP0H.HistoryCarrier
+import DotP0H.DarkTerminal
+import DotP0H.DarkThreshold
+import DotP0H.QuietTerminal
+import DotP0H.DarkGram
+import DotP0H.TerminalScale
+import DotP0H.FixedDark
+import DotP0H.DarkBudgetComplete
+import DotP0H.DarkFiniteFinish
+import DotP0H.DarkFiniteWindow
+import DotP0H.AdjacentBeat
+import DotP0H.AdjacentOmega
+import DotP0H.QuietDecisionLogic
+import DotP0H.QuietHorizon
+import DotP0H.AdjacentWindow
+import DotP0H.InletMotion
+import DotP0H.HeldTurns
+import DotP0H.HeldBudget
+import DotP0H.HeldRefinement
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let mods := #[`DotP0H.SixArmBridge,`DotP0H.TwoPulse,`DotP0H.OmegaTransfer,`DotP0H.SixArmInput,`DotP0H.SixArmReadout,`DotP0H.ExteriorChoice,`DotP0H.MomentGap,`DotP0H.FixedLimit,`DotP0H.OmegaConsequences,`DotP0H.SixArmBudget,`DotP0H.RealProtectedDecision,`DotP0H.SixArmDecision,`DotP0H.StreamSynthesis,`DotP0H.FiniteGain,`DotP0H.DarkCost,`DotP0H.DarkPath,`DotP0H.DarkLimit,`DotP0H.DarkFeedback,`DotP0H.FixedOmega,`DotP0H.ReadBudget,`DotP0H.ReducedScores,`DotP0H.TruncatedScores,`DotP0H.SixArmWordLedger,`DotP0H.SixArmStoredSynthesis,`DotP0H.SameEnergy,`DotP0H.PulseComparison,`DotP0H.HistoryCarrier,`DotP0H.DarkTerminal,`DotP0H.DarkThreshold,`DotP0H.QuietTerminal,`DotP0H.DarkGram,`DotP0H.TerminalScale,`DotP0H.FixedDark,`DotP0H.DarkBudgetComplete,`DotP0H.DarkFiniteFinish,`DotP0H.DarkFiniteWindow,`DotP0H.AdjacentBeat,`DotP0H.AdjacentOmega,`DotP0H.QuietDecisionLogic,`DotP0H.QuietHorizon,`DotP0H.AdjacentWindow,`DotP0H.InletMotion,`DotP0H.HeldTurns,`DotP0H.HeldBudget,`DotP0H.HeldRefinement]
+  let env ← getEnv
+  let mut out : Array String := #[]
+  let mut seen : Array Name := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      let md := env.header.moduleNames[idx.toNat]!
+      if mods.contains md then
+        let ax ← Lean.collectAxioms n
+        unless ax.toList.all (fun a => a == `propext || a == `Quot.sound) do
+          throwError "Unexpected axiom: {n} {ax.toList}"
+        if !seen.contains md then seen := seen.push md
+        out := out.push s!"{md}\t{n}\t{ax.toList}"
+  for m in mods do
+    unless seen.contains m do throwError "Candidate module has no constants: {m}"
+  for l in out.qsort (· < ·) do IO.println l
