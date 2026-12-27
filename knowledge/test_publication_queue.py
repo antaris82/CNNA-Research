@@ -974,6 +974,154 @@ if sys.argv[1]=='rebuild':
         self.assertEqual(binding["acceptance_sha256"],q.sha256(q.encode(event)))
         self.assertEqual(binding["candidate_sha256"],digest)
 
+    def published_registration_fixture(self, variant=None, publish=True):
+        from config_migrations import FILES
+        lake = b'name = "T"\n[[lean_lib]]\nname = "T"\nsrcDir = "Foundation"\nglobs = ["A"]\n'
+        export = b'import A\n\ndef exportProjectModules : Array Name := #[\n  `A\n]\n'
+        self.baseline_update({"lakefile.toml": lake, "tools/export/ExportDeps_All.lean": export,
+                              "Foundation/A.lean": b"old source"})
+        base, claim = self.reserve_fixture(self.g, "chatgpt", self.base, "CL-1")
+        base, _, seal = self.seal_fixture(self.g, "chatgpt", base, "CL-1", claim)
+        fields = dict(change_id="CL-1", task_protocol=2, claim_id=claim,
+                      resolution_revision=seal["resolution_revision"], provenance_checked=True)
+        base, verified = self.event(self.g, "claude", base, state="candidate_verified",
+                                    previous=seal["id"], **fields)
+        base, accepted = self.event(self.g, "claude", base, state="candidate_accepted",
+                                    previous=Path(verified).stem, **fields)
+        base, other_claim = self.reserve_fixture(self.g, "dot", base, "CL-2")
+        row = ("CL-1", "candidate_accepted", claim, seal["resolution_revision"],
+               Path(accepted).stem, "chatgpt", "claude", "claude")
+        script = ("import sqlite3,sys\nif sys.argv[1]=='rebuild':\n"
+                  " c=sqlite3.connect('knowledge/RESEARCH.sqlite')\n"
+                  " c.execute('CREATE TABLE _review_changes (id,status,claim_id,candidate_digest,latest,proof_authors,candidate_verifier,candidate_acceptor)')\n"
+                  f" c.execute('INSERT INTO _review_changes VALUES (?,?,?,?,?,?,?,?)',{row!r})\n"
+                  " c.commit()\n").encode()
+        base = self.g.commit_files(base, {"knowledge/review.py": script}, "fixture replay")
+        self.g.cas(q.MAIN, self.base, base)
+        self.base = base
+        self.h.snapshot()
+        incoming, _, _ = self.seal_fixture(self.h, "dot", base, "CL-2", other_claim, state="partial")
+        stale = self.request(self.h, "dot", "events", base, incoming)
+
+        srcpath = "Foundation/B.lean"
+        files = {"lakefile.toml": lake.replace(b'["A"]', b'["A", "B"]'),
+                 "tools/export/ExportDeps_All.lean": export.replace(b'import A\n', b'import A\nimport B\n').replace(b'`A\n]', b'`A,\n  `B\n]'),
+                 srcpath: b"new source"}
+        if variant == "old_source":
+            files["Foundation/A.lean"] = b"changed old source"
+        source = self.g.commit_files(base, files, "fixture registered source")
+        mig = "knowledge/config_migrations/0001"
+        evidence = {mig+"/"+n: b"fixture migration evidence" for n in FILES}
+        migration = dict(schema=1, sequence=1, actor="chatgpt", before_commit=base,
+                         source_commit=source, host_commit=source, modules={"B": srcpath},
+                         baseline_sha256=q.sha256(self.g.file(base, "knowledge/BASELINE.json")),
+                         old_hashes={p:q.sha256(self.g.file(base,p)) for p in ("lakefile.toml","tools/export/ExportDeps_All.lean")},
+                         new_hashes={p:q.sha256(files[p]) for p in ("lakefile.toml","tools/export/ExportDeps_All.lean")},
+                         evidence={n:q.sha256(evidence[mig+"/"+n]) for n in FILES})
+        if variant == "bad_migration_hash":
+            migration["evidence"]["RUN.json"] = "0"*64
+        rp = f"knowledge/integrations/{claim}"
+        evidence[rp+"/proof.log"] = b"fixture proof log"
+        receipt = dict(schema=1, change_id="CL-1", candidate_sha256=seal["resolution_revision"],
+                       source_commit=source, build_status="integrated_host_pass",
+                       evidence={srcpath:q.sha256(files[srcpath]), rp+"/proof.log":q.sha256(evidence[rp+"/proof.log"])})
+        if variant == "bad_receipt_evidence":
+            receipt["evidence"][rp+"/proof.log"] = "0"*64
+        cid = uuid.uuid4().hex
+        cp = f"knowledge/catalogue_events/chatgpt/{cid}.json"
+        tables = {n: dict(columns=["module","path","source_sha256"],
+                          insert=[["B",srcpath,q.sha256(files[srcpath])]], delete=[])
+                  for n in ("anchors","module_queue")}
+        if variant == "catalogue_delete":
+            tables["anchors"]["delete"] = [["obsolete"]]
+        delta = dict(schema=1, actor="chatgpt", id=cid, tables=tables)
+        evidence.update({mig+".json":q.encode(migration), rp+".json":q.encode(receipt), cp:q.encode(delta)})
+        if variant == "unknown_addition":
+            evidence["knowledge/reports/other.md"] = b"not receipt bound"
+        if variant == "full_event":
+            event, ep = self.event(self.g, "chatgpt", source, change_id="CL-99")
+            evidence[ep] = self.g.file(event, ep)
+        full = self.g.commit_files(source, evidence, "fixture full integration")
+        req = self.request(self.g, "chatgpt", "full", base, full)
+        q.begin(self.g, "full", req["ref"])
+        q.seal(self.g)
+        if publish:
+            q.publish(self.g, self.root/"registration.log", "fixture only")
+        return stale, full, claim, Path(accepted).stem
+
+    def test_published_registration_compose_canonical_and_staged_suffix(self):
+        stale, full, _, _ = self.published_registration_fixture()
+        refs = self.g.snapshot()
+        req = stale["request"]
+        with self.assertRaises(q.QueueError):
+            q.composition_allowed(self.g, req, full)  # no canonical context
+        self.assertEqual(next(p for p in q.status(self.g)["pending"] if p["ref"] == stale["ref"])["status"], "eligible")
+        # A disjoint reduced reservation can already be staged on the new main.
+        suffix, _ = self.reserve_fixture(self.g, "claude", full, "CL-3")
+        later = self.request(self.g, "claude", "events", full, suffix)
+        q.begin(self.g, "events")
+        q.append(self.g, later["ref"])
+        q.append(self.g, stale["ref"])
+        s = q.seal(self.g)
+        tip = s["batch"]["tip"]
+        self.assertEqual(self.g.changes(req["base"], req["target"]), self.g.changes(suffix, tip))
+        for p, _, _, _ in self.g.changes(req["base"], req["target"]):
+            self.assertEqual(self.g.file(req["target"],p), self.g.file(tip,p))
+        q.publish(self.g,self.root/"registration-events.log","fixture only")
+        self.assertEqual(self.main(),tip)
+
+    def test_registration_not_composable_before_publication(self):
+        stale, target, _, _ = self.published_registration_fixture(publish=False)
+        with self.assertRaises(q.QueueError):
+            q.composition_allowed(self.g, stale["request"], target, self.g.snapshot())
+        self.assertEqual(self.main(),self.base)
+
+    def test_registration_refuses_same_task_shared_reference_and_record_review(self):
+        stale, target, claim, accepted = self.published_registration_fixture()
+        refs = self.g.snapshot()
+        for fields in (dict(change_id="CL-1"), dict(change_id="CL-5", blocking_dependencies=[accepted]),
+                       dict(type="review",state="verified",target_id="P1",target_kind="paper")):
+            actor = "dot"
+            fields = dict(fields)
+            fields.setdefault("task_protocol",2)
+            fields.update(base_commit=self.base,claim_baseline=q.sha256(self.g.file(self.base,"knowledge/BASELINE.json")))
+            incoming,_ = self.event(self.g,actor,self.base,**fields)
+            with self.subTest(fields=fields),self.assertRaises(q.QueueError):
+                q.composition_allowed(self.g,dict(kind="events",base=self.base,target=incoming),target,refs)
+
+    def test_registration_refuses_log_tampering(self):
+        stale, target, _, _ = self.published_registration_fixture()
+        refs = self.g.snapshot()
+        s = q.state_at(self.g,refs)
+        gate_path = "gates/"+s["history"][-1]["batch"]["id"]+".log"
+        falsified = self.g.commit_files(refs[q.CONTROL],{gate_path:b"tampered"},"fixture damaged log")
+        with self.assertRaisesRegex(q.QueueError,"gate evidence mismatch"):
+            q.composition_allowed(self.g,stale["request"],target,{**refs,q.CONTROL:falsified})
+
+    def test_published_registration_refuses_existing_source_edit(self):
+        self.assert_registration_variant_refused("old_source")
+
+    def test_published_registration_refuses_unknown_addition(self):
+        self.assert_registration_variant_refused("unknown_addition")
+
+    def test_published_registration_refuses_catalogue_delete(self):
+        self.assert_registration_variant_refused("catalogue_delete")
+
+    def test_published_registration_refuses_bad_migration_hash(self):
+        self.assert_registration_variant_refused("bad_migration_hash")
+
+    def test_published_registration_refuses_bad_receipt_evidence(self):
+        self.assert_registration_variant_refused("bad_receipt_evidence")
+
+    def test_published_registration_refuses_full_events(self):
+        self.assert_registration_variant_refused("full_event")
+
+    def assert_registration_variant_refused(self, variant):
+        stale, target, _, _ = self.published_registration_fixture(variant=variant)
+        with self.assertRaises(q.QueueError):
+            q.composition_allowed(self.g,stale["request"],target,self.g.snapshot())
+        self.assertEqual(self.main(),target)  # the fixture gate was passed, but composition refused
+
     def test_only_additive_lakefile_and_export_imports(self):
         lake=b'name="fixture"\ndefaultTargets=["A"]\n[[lean_lib]]\nname="A"\nglobs=["A"]\n'
         export=b"import A\n\nopen Lean Meta Elab Command\n\ndef exportProjectModules : Array Name := #[\n  `A\n]\n\ndef unchanged := 1\n"
