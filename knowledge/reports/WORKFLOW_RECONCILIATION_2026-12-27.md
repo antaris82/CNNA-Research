@@ -1,0 +1,172 @@
+# CL-371 (proposed): reconcile the operational workflow documentation
+
+Status: author proposal for independent review, not activation. Verified source
+base `5b802a7139f74ab4327a07d8a30349e1a81c14ee`, tree
+`ab16a512e1678c5a01a011950dd60ada19262609`; control
+`cb6b437e27ada67c52b09a9f926c472e1373d397`, generation 1126, idle.
+Original catalogue replay completed, conflict count zero. No Lean changes,
+release decisions, policy changes, actor claims, or weakening of gates proposed.
+
+## Evidence and limits
+
+- Claude's independently reported A1–D8 audit: [Issue 76, comment 8122184666](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122184666).
+- Claude's report of owner decisions on repository visibility and periodic main
+  gate: [8122395005](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122395005).
+  These are reported decisions, not an authorization to change protected files;
+  confirm them against the owner's direct approval or authenticated task before
+  activation.
+- Dot's specific full documentation review was requested directly at
+  [8122997911](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122997911).
+  At drafting time its exact findings were not yet available to this author.
+  This is an independent counter-audit of current repository files and known
+  Claude findings, not a claim that Dot's entire report was checked. Append a
+  finding-by-finding reconciliation on the review branch when Dot supplies it.
+- Active policy file `knowledge/publication_queue_policy.json` is schema 1,
+  active. Canonical code history: `bc76d557` (activation), `4d5c3f68`
+  (5.1/6), `7cfe1c6c` (6.1), `32a653f0` (bounded additive registration
+  composition). These commits are ancestors of the checked main.
+- `review.py rebuild` and `conflicts --assert-clear` actually executed on
+  checked base: exit 0, no conflicts. Inspection below is source/history and
+  catalogue-based, not a new full gate, kernel proof or independent approval.
+
+## Proposed normative source hierarchy
+
+1. Owner-approved canonical policy and exact activated validators determine
+   admission, gates and publication. Current canonical main/control, receipts,
+   immutable events and replay determine status and ownership.
+2. PUBLICATION_QUEUE.md explains the active implementation and maintenance
+   boundary. WORKFLOW_VALIDATION.md specifies gate/evidence tiers;
+   INTEGRATION_PROTOCOL.md specifies scientific provenance and evidence.
+3. Actor documents specify responsibilities and scheduling only, link to the
+   shared rules rather than duplicating contradictory procedures. Job prompts
+   implement the current approved schedule. Historical records remain immutable.
+4. GitHub Issue 76 is coordination, not independent review evidence, owner
+   authority or a substitute for canonical events, receipts or gates.
+
+## Confirmed inconsistencies and proposed edits
+
+The listed line locators refer to the checked source, not a future patch.
+All replacements below are proposed, not applied. The production implementation
+is outside this documentation maintenance's intended scope.
+
+| Finding | Checked file / code | Proposed replacement and acceptance condition |
+|---|---|---|
+| A1/A3 | AGENTS.md, README.md, INTEGRATION_PROTOCOL.md, WORKFLOW_VALIDATION.md and actor workflows, opening paragraphs | Replace inactive/draft activation conditionals with the actual active status; describe governed scope and revision 6 claim handoff as active, link one normative description. Preserve owner scope approval and exact digest requirements. |
+| A2 | PUBLICATION_QUEUE.md title and revision paragraphs (34–47), Git history above | Mark revisions 4, 5.1, 6, 6.1 and bounded P0 additive-native transport active. Keep historical motivation clearly historical. Preserve every restrictive condition. Rename actor operations heading only if all links are updated (or keep an explicit backwards-compatible anchor). |
+| A4 | DOT_WORKFLOW.md 26, 50–54; CLAUDE_WORKFLOW.md 129; CHATGPT_WORKFLOW.md 67; INTEGRATION_PROTOCOL.md checklist; WORKFLOW_VALIDATION.md publication tiers and connector sections | Remove routine actor direct-main push instructions. All three actors submit own immutable exact proposals to inbox, reconcile readback, and leave normal publication exclusively to designated coordinator. Use the existing owner fence, hold/repair and reviewed fallback procedure only where authorized, never as an ordinary connector workaround. |
+| A5 | tools/owner/README.md `git add ... && git push`; queue `normal_full_path`, DATA_ROOTS | Owner replay remains evidence, not publication authority. Save exact artifacts on pinned evidence refs, for a legitimate independent reviewer; do not directly push main. `knowledge/owner_replays/` is absent from the normal full data allowlist. If permanent evidence is needed, use an individually validated permitted evidence path or separately propose protected migration; do not silently widen allowlist or rewrite historic evidence. |
+| A6 | README.md 5; WORKFLOW_VALIDATION.md historical HTTP403/private statement | GitHub repository connector independently returned visibility=public; Claude also reports this is the owner's intent. Distinguish public source from scientific/paper release. Remove obsolete HTTP403/private premise; no claim that server rules enforce exclusivity. |
+| B1 | WORKFLOW_VALIDATION.md 161, 213–; CLAUDE_WORKFLOW.md 129 | Proposed wording, conditional on confirmed owner authorization: periodic independent full main gate daily 04:33 Europe/Berlin and before release, on fresh exact BASE=TARGET; read-only periodic run reports genuine failure and invokes existing authorized hold process, interrupted runs are not PASS. Each full ticket retains its own full exact gate; each reduced batch retains event gate. No change to hold/repair, exact gate or scientific review. |
+| B2/B3 | CLAUDE_WORKFLOW.md 29–30; CHATGPT_WORKFLOW.md scheduling; PUBLICATION_QUEUE.md 90 | Separate observed schedule from normative gate rules. Current reported Claude review :16, coordinator :50, ChatGPT :15, Dot half-hourly. Record timezone where clock times matter and read actual live job configuration; no promise of 5-minute polling or invented daemon. Do not change any schedule in this CL. |
+| B4 | INTEGRATION_PROTOCOL.md migration closing paragraph; task_workflow.py provenance | Replace fixed ChatGPT independent verifier statement with role eligibility: independent non-proof-author, non-integrator verifies integrated receipt; explicitly disclose who ran host evidence and any overlap. Never self-verify or accept own proof; administrative closure only after independent verification. |
+| B5 | .github/workflows/catalogue.yml 4, steps; validate_publication.py TESTS + check-legacy-provenance | Remove false assertion of identity with production gate. Actual CI omits two tests and legacy provenance replay. CI queue/read-only preflight is complementary, never a substitute for original exact production gates. Comment-only correction, no executable workflow change. |
+| C1 | No general protocol for P0 host request/results in normative documents | Add shared host instructions below; avoid a redundant handoff channel. |
+| C2 | No consolidated P0 batch/coordination instructions | Add shared P0 operating procedure below. |
+| D1 | README.md 53; review.py CATALOGUE_ACTORS | All actor catalogue event directories; ChatGPT curation, Dot/Claude only module_queue, anchors, record_anchor_links, existing protected table restrictions remain. |
+| D2 | DOT_WORKFLOW.md 18 | Remove stale task list CL-84/85/55/58/66; fresh replay shows each is closed. Prioritize eligible accepted integrations and current owner direction by catalogue, not static text. Never change task states to match prose. |
+| D3 | WORKFLOW_VALIDATION.md 244; validate_publication.py TESTS | Eight regression scripts in checked revision, preferably refer to exact validator rather than hard-coding count. |
+| D4/D5 | tools/export/README.md 44; INTEGRATION_PROTOCOL.md checklist 4 | Scoped export has actual migration evidence (0025–0029 among others); full ordered chain 0029 at checked base. Distinguish target scoped export, unchanged old constants, genuine kernel, static overlay verification and full environment export. No new full build claim. |
+| D6 | knowledge/config_migrations/README.md | Mark empty-ledger phrase historical. Current state from validated numbered chain (29 entries at checked base), not a fixed future count. |
+| D7 | .github/workflows/candidate-pilot.yml; CL-79 replay closed | Clearly describe obsolete CL-79 pilot as historical; do not trigger it to assess current state. Removal or behavior change requires separate protected review, not this documentation patch. |
+| D8 | knowledge/DOT_MERGE_PROTOCOL.md | Mark historical TSV/import workflow, canonical replay and current actor dirs supersede it. Preserve historic narrative and evidence. |
+
+## P0 shared operational text proposed for adoption
+
+Use the canonical queue unchanged. Every actor retrieves actual main/control
+and own pending inbox refs, checks current replay and exact evidence,
+coordinates with peers through Issue 76 and GitHub evidence refs, and avoids
+duplicate work. An actor capable of a targeted trusted Lean build/export performs
+it directly. If host capacity or transport is unavailable, create an immutable
+`evidence/<actor>/host-request-<id>` ref: exact source commit/tree, canonical
+base, accepted candidate/receipt pins, toolchain, input paths/SHA256, explicit
+commands and scope, expected output and authorship. Claude or an eligible
+available host executor reads/verifies the request, records stdout/stderr,
+exit codes, duration, actual toolchain, source/manifest and output hashes,
+axioms/kernel scope, old/new export identities and resource limitations, saves
+results on an immutable `evidence/claude/host-result-<id>-<attempt>` or
+corresponding executor ref, and coordinates the exact SHA directly. No manual
+owner ZIP relay in normal operation; no event created under another actor's
+identity. A host result is technical evidence; same person later reviewing the
+integration discloses host execution, independent proof/integration role rules
+remain. Example: CL-291 request `742c084c`, result `07bf8c2e` (Issue 76
+[8122566861](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122566861)
+and Dot's recheck [8122704016](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122704016)).
+
+For a migration, group independent receipt verifications and closures where
+all individual transitions pass original CLI and exact gate; no blanket
+acceptance, no closure of blocked children, no arbitrary caps. Coordinate
+actual full author gate base/target and start/end. Work in parallel on evidence
+branches during another actor's full gate; do not start a competing full
+proposal or bind newly prepared requests against a known soon-obsolete base.
+Never pause or lock the queue for an author gate, or delay eligible requests
+outside existing rules. Reconcile actual publication or abort before binding
+new work. Already submitted reduced requests retain original bytes when actual
+composition permits; otherwise their author alone refreshes with supersedes.
+A full proposal must match actual canonical main, with the original required
+exact gate, independent review and lease. P1/P2 shared-branch publication,
+combined integration+resolution and changed automatic eligibility are not
+authorized by this proposal.
+
+### Boundary: composition is not general rebasing
+
+`publication_queue.py` `check_candidate_transport`,
+`published_registration_footprint`, `composition_allowed` and maintenance
+validators remain untouched. Crossing one already published additive native
+registration is limited to the exact full window rooted at the request base,
+canonical control evidence with full gate log, allowed additions and matching
+migration/receipt and proof bindings; then ordinary allowed reduced history.
+No staged full crossing, no multiple migrations, no protected maintenance
+crossing, no changed old sources, no generic receipt verification/closure,
+no stale predecessor, no overlap, no changed original bytes. Final exact
+event gate remains obligatory. Original ticket `ef8419dd` was transported
+unchanged to `5b802a71` over the real reduced event/candidate window; that is
+not itself a real additive-native-registration crossing. Counterexample:
+Dot's CL-277 re-reservation `0dfa5fae` was refused with
+`NEEDS_REFRESH: only fresh reservations may cross candidate additions`
+([8122945741](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8122945741)).
+Neither example warrants broadening eligibility.
+
+### Resource limits and exact gates
+
+A timed-out, killed or partial run is not PASS. Actual example: exact author CLI CI run 52122917271 (PR #77) completed individual commands CL-301–305 (200–208 s each) but was cancelled before CL-306 and before returning the final event byte bundle; no successful aggregate gate or submission may be inferred. Persist exact input, command,
+checkpoint and logs, resume only work for which a completeness proof exists;
+for a fresh exact gate rerun as required. Sequential targeted module builds
+and resumable evidence work are allowed; never replace the exact mandatory
+gate with a subset or accept partial CI. This avoids treating a 200-second
+tool budget as a validation policy. Separate longer-lived worker execution
+from scheduling/polling only where supported, with durable exact binding.
+
+## Acceptance and rollout
+
+1. Dot supplies exact findings and verifies this matrix (including conditions
+   A6/B1); Claude independently reviews the precise proposed documentation
+   target against current policy, code and approved job configuration.
+   Incorporate all counter-findings into the exact review revision.
+2. Register this proposal as an open infrastructure CL, not a proof or a
+   reservation. No protected files in its registration ticket. Only submit
+   through normal full lane after current main/replay and exact full author
+   gate; do not race the 0030 integration. If main changes, regenerate the
+   catalogue delta from fresh head. No manual event manufacturing.
+3. Prepare one exact protected documentation patch on an evidence branch
+   from the then-current base. Acceptance requires no change to validator,
+   role/provenance, policy, gate, publication/hold, scope, task/receipt data,
+   source, CI behavior or lease rules. Inspect diff including comment-only
+   workflow YAML. All routine main write examples gone; only authorized
+   maintenance/repair remain. All current active status statements and link
+   anchors correct. Documents agree on actors, schedule, host evidence,
+   composition scope and distinction of technical/scientific/release status.
+4. Exercise current production regression tests and exact full gate as
+   required by the protected process; confirm both positive and negative
+   transport cases (including old source changes, maintenance, stale
+   reservations, overlaps, unsupported states, invalid receipts and
+   interrupted gate). No new behavior expected. Record command/exit/full
+   log and actual reviewer identities bound to exact base, target, tree.
+5. Owner explicitly approves the exact reviewed maintenance target; use
+   existing owner pause/fence, trusted-base/full exact gate, maintenance
+   manifest, authorized atomic lease and resume/readback. No activation
+   based on this report or a public Issue comment. If approval or exact
+   evidence is missing, remain at proposal stage.
+6. Close CL only after exact published documentation and independent
+   verification through the canonical task protocol (including a documented
+   existing-result candidate/receipt where appropriate). Never treat a
+   draft, catalogue registration, or a full static PASS as closure.
