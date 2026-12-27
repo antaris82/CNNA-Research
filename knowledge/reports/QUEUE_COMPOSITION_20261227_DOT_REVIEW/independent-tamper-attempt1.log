@@ -1,0 +1,30 @@
+PASS reject forged current history entry NEEDS_REFRESH: gate receipt not a canonical publication
+PASS reject control published but main not advanced NEEDS_REFRESH: no unique published full window at request base
+Traceback (most recent call last):
+  File "/tmp/dot-queue-rev6-review/independent_tamper.py", line 5, in reject
+    try:fn()
+        ^^^^
+  File "/tmp/dot-queue-rev6-review/independent_tamper.py", line 12, in <lambda>
+    files={p:g.file(x['target'],p) for p,_,_,_ in g.changes(B,x['target'])}; candidate=next(p for p in files if p.endswith('/src/SharedArchive.lean')); bad=dict(files);bad[candidate]+=b'\n'; t=g.commit_files(B,bad,'local negative candidate bytes modified'); reject('incoming seal altered',lambda:q.composition_allowed(g,{**x,'target':t},M,refs),'candidate')
+                                                                                                                                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 1265, in composition_allowed
+    a, ap, incoming, incoming_dirs = range_footprint(g, x["base"], x["target"], allow_new_sealed_candidates=True)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 832, in range_footprint
+    sealed_attempt(g, sealed_at, directory, task, claim, seal)
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 741, in sealed_attempt
+    require("REPORT.md" in files and files == manifest.get("files"),
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 53, in require
+    raise QueueError(message)
+proposed_queue.QueueError: NEEDS_REFRESH: sealed attempt manifest file digests differ
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/dot-queue-rev6-review/independent_tamper.py", line 12, in <module>
+    files={p:g.file(x['target'],p) for p,_,_,_ in g.changes(B,x['target'])}; candidate=next(p for p in files if p.endswith('/src/SharedArchive.lean')); bad=dict(files);bad[candidate]+=b'\n'; t=g.commit_files(B,bad,'local negative candidate bytes modified'); reject('incoming seal altered',lambda:q.composition_allowed(g,{**x,'target':t},M,refs),'candidate')
+                                                                                                                                                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/independent_tamper.py", line 7, in reject
+    assert msg in str(e),(name,str(e)); print('PASS reject',name,str(e),flush=True);out.append({'name':name,'decision':'reject','reason':str(e)})
+           ^^^^^^^^^^^^^
+AssertionError: ('incoming seal altered', 'NEEDS_REFRESH: sealed attempt manifest file digests differ')

@@ -1,0 +1,50 @@
+PASS reject old classifier dot NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose
+PASS reject no canonical context dot NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose
+PASS reject full not yet published dot NEEDS_REFRESH: no unique published full window at request base
+PASS reject duplicate candidate dot NEEDS_REFRESH: new candidate directory already exists at tip
+PASS reject old classifier chatgpt NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose
+PASS reject no canonical context chatgpt NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose
+PASS reject full not yet published chatgpt NEEDS_REFRESH: no unique published full window at request base
+PASS reject duplicate candidate chatgpt NEEDS_REFRESH: new candidate directory already exists at tip
+PASS reject full kind not reduced NEEDS_REFRESH: only ancestor-based reduced requests may compose
+PASS reject wrong ancestry NEEDS_REFRESH: only ancestor-based reduced requests may compose
+Traceback (most recent call last):
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 1268, in composition_allowed
+    b, bp, intervening, intervening_dirs = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 771, in range_footprint
+    require(allow_new_sealed_candidates and match,
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 53, in require
+    raise QueueError(message)
+proposed_queue.QueueError: NEEDS_REFRESH: unsupported path; only regular events and new sealed candidates may compose
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/dot-queue-rev6-review/independent_historical.py", line 12, in reject
+    try:fn()
+        ^^^^
+  File "/tmp/dot-queue-rev6-review/independent_historical.py", line 26, in <lambda>
+    reject('intervening existing source changed',lambda:q.composition_allowed(g,x,wrong,refs),'unsupported path')
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 1275, in composition_allowed
+    b, bp, intervening, intervening_dirs = published_registration_footprint(g, x["base"], tip, refs)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 1258, in published_registration_footprint
+    b, bp, events, directories = range_footprint(g, target, tip, allow_new_sealed_candidates=True)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 765, in range_footprint
+    require(status == "A" and oldmode == "000000" and newmode == "100644" and path not in paths,
+  File "/tmp/dot-queue-rev6-review/proposed_queue.py", line 53, in require
+    raise QueueError(message)
+proposed_queue.QueueError: NEEDS_REFRESH: composition requires regular additions in every commit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/dot-queue-rev6-review/independent_historical.py", line 26, in <module>
+    reject('intervening existing source changed',lambda:q.composition_allowed(g,x,wrong,refs),'unsupported path')
+  File "/tmp/dot-queue-rev6-review/independent_historical.py", line 14, in reject
+    if msg:assert msg in str(e),(name,str(e))
+                  ^^^^^^^^^^^^^
+AssertionError: ('intervening existing source changed', 'NEEDS_REFRESH: composition requires regular additions in every commit')
