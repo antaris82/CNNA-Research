@@ -1055,14 +1055,230 @@ def paths_overlap(left, right):
     return False
 
 
-def composition_allowed(g, x, tip):
+def published_registration_footprint(g, base, tip, refs):
+    """One already published native-registration window starting at base.
+
+    Its exact full gate and acceptance receipt must be retained on canonical
+    control. This is classification of trusted history, not a second full gate.
+    Never classify an unpublished train tip or infer authority from a filename.
+    """
+    require(refs and MAIN in refs and CONTROL in refs and
+            g.ancestor(refs[MAIN], tip),
+            "NEEDS_REFRESH: canonical main/control snapshot required")
+    state = state_at(g, refs)
+    matches = [h for h in state["history"] if h.get("outcome") == "published"
+               and h["batch"]["mode"] == "full" and h["batch"]["base"] == base
+               and g.ancestor(h["batch"]["tip"], refs[MAIN])]
+    require(len(matches) == 1, "NEEDS_REFRESH: no unique published full window at request base")
+    receipt = matches[0]
+    batch = receipt["batch"]
+    target = batch["tip"]
+    require(g.ancestor(target, tip) and not receipt["governed_data_bindings"] and
+            len(batch["items"]) == 1 and UID.fullmatch(batch["id"]),
+            "NEEDS_REFRESH: not an ungoverned exact full window")
+    item = batch["items"][0]
+    require(item["kind"] == "full" and item["base"] == item["parent"] == base and
+            item["target"] == item["composed"] == target and
+            g.ancestor(item["envelope"], refs[CONTROL]),
+            "NEEDS_REFRESH: full proposal not retained exactly")
+    request = read_json(g.file(item["envelope"], REQUEST), REQUEST)
+    valid_request(request, item["ref"], item["envelope"], g)
+    require(all(request[k] == item[k] for k in ("kind", "actor", "base", "target"))
+            and request["scope_approval"] is None,
+            "NEEDS_REFRESH: full envelope differs from retained item")
+    log_path = f"gates/{batch['id']}.log"
+    commits = g.text("log", "--first-parent", "--diff-filter=A", "--format=%H",
+                     refs[CONTROL], "--", log_path).splitlines()
+    require(len(commits) == 1, "NEEDS_REFRESH: missing/ambiguous canonical full gate receipt")
+    published_at = commits[0]
+    at = state_at(g, {CONTROL: published_at})
+    parents = g.parents(published_at)
+    require(parents and at["phase"] == "idle" and at["history"] and
+            at["history"][-1] == receipt, "NEEDS_REFRESH: gate receipt not a canonical publication")
+    prior = state_at(g, {CONTROL: parents[0]})
+    require(prior["phase"] == "sealed" and prior["batch"] == batch and
+            at["history"] == prior["history"] + [receipt] and
+            at["generation"] == prior["generation"] + 1,
+            "NEEDS_REFRESH: gate receipt does not complete exact sealed window")
+    log = g.file(published_at, log_path)
+    require(sha256(log) == receipt["gate_log_sha256"] and
+            log == g.file(refs[CONTROL], log_path) and
+            marker(log, "full", base, target, g.tree(target)) == receipt["gate"],
+            "NEEDS_REFRESH: retained full gate evidence mismatch")
+
+    # Permit only one migration's regular, individually bound additions.
+    # Check every commit, including transient modifications; no blanket path
+    # exception for PHASE_*, catalogue, receipts, or arbitrary evidence.
+    config = {"lakefile.toml", "tools/export/ExportDeps_All.lean"}
+    paths, parent = set(), base
+    for commit in g.text("rev-list", "--reverse", f"{base}..{target}").splitlines():
+        require(g.parents(commit) == [parent], "NEEDS_REFRESH: non-linear full window")
+        for path, oldmode, newmode, status in g.changes(parent, commit):
+            require(path not in paths and newmode == "100644" and
+                    (path in config and (oldmode, status) == ("100644", "M") or
+                     path not in config and (oldmode, status) == ("000000", "A")),
+                    "NEEDS_REFRESH: non-additive or repeated full-window change")
+            paths.add(path)
+        parent = commit
+    require(parent == target and config <= paths, "NEEDS_REFRESH: full window not a registration")
+    migration_paths = {p for p in paths if re.fullmatch(r"knowledge/config_migrations/[0-9]{4}\.json", p)}
+    catalogue_paths = {p for p in paths if CATALOGUE.fullmatch(p)}
+    receipt_paths = {p for p in paths if re.fullmatch(r"knowledge/integrations/[0-9a-f]{32}\.json", p)}
+    require(len(migration_paths) == len(catalogue_paths) == 1 and receipt_paths,
+            "NEEDS_REFRESH: require one native migration, one additive catalogue delta and receipts")
+    migration_path = next(iter(migration_paths))
+    migration = read_json(g.file(target, migration_path), migration_path)
+    # The full gate already ran the migration checker against this exact tree.
+    # Derive the registration footprint from Git bytes, without importing or
+    # executing a second local repository module in the coordinator.
+    def inventory(commit):
+        conf = tomllib.loads(g.file(commit, "lakefile.toml").decode())
+        libraries = conf.pop("lean_lib")
+        result = {}
+        for lib in libraries:
+            names = lib.pop("globs")
+            for name in names:
+                path = Path(lib.get("srcDir", ".")) / (name.replace(".", "/") + ".lean")
+                require(re.fullmatch(NAME, name) and not path.is_absolute() and ".." not in path.parts
+                        and name not in result, "NEEDS_REFRESH: malformed/duplicate native registration")
+                result[name] = path.as_posix()
+        require(len(result) == len(set(result.values())), "NEEDS_REFRESH: duplicate native source path")
+        return conf, libraries, result
+    old_conf, old_libs, before = inventory(base)
+    new_conf, new_libs, after = inventory(target)
+    ai, _, ae, _, _, _ = export_parts(g.file(base, "tools/export/ExportDeps_All.lean"))
+    bi, _, be, _, _, _ = export_parts(g.file(target, "tools/export/ExportDeps_All.lean"))
+    modules = {name: path for name, path in after.items() if name not in before}
+    require(old_conf == new_conf and old_libs == new_libs and
+            all(after.get(name) == path for name, path in before.items()) and
+            set(ae) == set(before) and set(be) == set(after) and
+            bi[:len(ai)] == ai and be[:len(ae)] == ae and set(bi[len(ai):]) == set(modules)
+            and bool(modules), "NEEDS_REFRESH: registration inventory differs")
+    sources = set(modules.values())
+    require(migration["schema"] == 1 and type(migration["sequence"]) is int and
+            migration_path == f"knowledge/config_migrations/{migration['sequence']:04d}.json" and
+            migration["actor"] == item["actor"] and migration["before_commit"] == base and
+            migration["modules"] == modules and sources <= paths and
+            all(p.split("/", 1)[0] in SOURCE_ROOTS and p.endswith(".lean") for p in sources) and
+            migration["old_hashes"] == {p: sha256(g.file(base, p)) for p in config} and
+            migration["new_hashes"] == {p: sha256(g.file(target, p)) for p in config} and
+            migration["baseline_sha256"] == sha256(g.file(base, "knowledge/BASELINE.json")),
+            "NEEDS_REFRESH: migration registration or baseline binding differs")
+    source = g.exact(migration["source_commit"])
+    host = g.exact(migration["host_commit"])
+    require(g.parents(source) == [base] and g.ancestor(source, target) and
+            {p for p, _, _, _ in g.changes(base, source)} == sources | config,
+            "NEEDS_REFRESH: not an exact additive source commit")
+    require(all(g.file(source, p) == g.file(target, p) == g.file(host, p)
+                for p in sources | config),
+            "NEEDS_REFRESH: registered source or host bytes differ")
+    allowed = config | sources | migration_paths | catalogue_paths | receipt_paths
+    hashes = {}
+    def bound(path, expected):
+        require(path in paths and isinstance(expected, str) and
+                re.fullmatch(r"[0-9a-f]{64}", expected), "NEEDS_REFRESH: unbound full evidence")
+        if path not in hashes:
+            hashes[path] = sha256(g.file(target, path))
+        require(hashes[path] == expected, "NEEDS_REFRESH: full evidence hash differs")
+        allowed.add(path)
+    require(set(migration["evidence"]) == {"PREPARATION.json", "EnvironmentScoped.lean",
+            "environment.tsv", "targeted_build.log", "endpoint_probe.log", "RUN.json"},
+            "NEEDS_REFRESH: unexpected migration evidence")
+    for name, digest in migration["evidence"].items():
+        bound(migration_path[:-5] + "/" + name, digest)
+
+    # The catalogue delta may only add anchors and module queue rows belonging
+    # to these new modules; no record/task/claim/identity/scope edits.
+    catalogue_path = next(iter(catalogue_paths))
+    delta = read_json(g.file(target, catalogue_path), catalogue_path)
+    m = CATALOGUE.fullmatch(catalogue_path)
+    require(delta["actor"] == m[1] == item["actor"] and delta["id"] == m[2] and
+            delta["schema"] == 1 and set(delta["tables"]) == {"anchors", "module_queue"},
+            "NEEDS_REFRESH: unsupported catalogue delta")
+    for table in delta["tables"].values():
+        columns = table["columns"]
+        require(set(table) == {"columns", "insert", "delete"} and
+                table["delete"] == [] and isinstance(columns, list) and
+                len(columns) == len(set(columns)) and {"module", "path", "source_sha256"} <= set(columns),
+                "NEEDS_REFRESH: catalogue delta is not strictly additive")
+        for row in table["insert"]:
+            require(isinstance(row, list) and len(row) == len(columns),
+                    "NEEDS_REFRESH: malformed catalogue row")
+            data = dict(zip(columns, row))
+            require(modules.get(data["module"]) == data["path"] and data["path"] in sources,
+                    "NEEDS_REFRESH: catalogue row outside added registration")
+            bound(data["path"], data["source_sha256"])
+
+    # Reuse the published acceptance bindings (no expensive historical rebuild
+    # in status/append/seal). Recheck exact event and manifest identity and roles.
+    bindings = receipt["acceptance_bindings"]
+    require(isinstance(bindings, list) and len(bindings) == len(receipt_paths) and
+            {b["receipt"] for b in bindings} == receipt_paths,
+            "NEEDS_REFRESH: full receipt acceptance coverage differs")
+    keys = set()
+    for binding in bindings:
+        path = binding["receipt"]
+        bound(path, binding["receipt_sha256"])
+        data = read_json(g.file(target, path), path)
+        claim = Path(path).stem
+        task, digest = data["change_id"], data["candidate_sha256"]
+        require(data["schema"] == 1 and data["build_status"] == "integrated_host_pass" and
+                data["source_commit"] == source and digest == binding["candidate_sha256"] and
+                CLAIM.fullmatch(f"candidates/{task}/{claim}/MANIFEST.json"),
+                "NEEDS_REFRESH: receipt is not exact native host-pass integration")
+        ep = binding["acceptance"]
+        event_match = EVENT.fullmatch(ep)
+        require(event_match is not None, "NEEDS_REFRESH: malformed acceptance path")
+        actual, accepted = exact_event(g, base, event_match[2])
+        require(actual == ep and sha256(g.file(base, ep)) == binding["acceptance_sha256"] and
+                accepted["state"] == "candidate_accepted" and accepted["change_id"] == task and
+                accepted["claim_id"] == claim and accepted["resolution_revision"] == digest and
+                accepted["actor"] == binding["acceptor"],
+                "NEEDS_REFRESH: retained acceptance does not bind integration")
+        check_candidate_reviews(g, base, target, {accepted["id"]: accepted})
+        manifest = sealed_manifest(g, base, f"candidates/{task}/{claim}", task, claim, digest)
+        authors = set(manifest["proof_authors"])
+        require(authors == set(binding["proof_authors"]) and
+                binding["verifier"] in ACTORS - authors and binding["acceptor"] in ACTORS - authors
+                and ACTORS - authors - {item["actor"]},
+                "NEEDS_REFRESH: full receipt role binding differs")
+        require(("task", task) not in keys, "NEEDS_REFRESH: duplicate integrated task")
+        keys.update({("task", task), ("reference", claim),
+                     ("reference", accepted["id"]), ("reference", accepted["previous"])})
+        require(isinstance(data["evidence"], dict) and data["evidence"],
+                "NEEDS_REFRESH: unbound integration evidence")
+        for evidence_path, expected in data["evidence"].items():
+            require(evidence_path in sources | migration_paths or evidence_path.startswith(migration_path[:-5] + "/") or
+                    any(evidence_path.startswith(r[:-5] + "/") for r in receipt_paths),
+                    "NEEDS_REFRESH: integration evidence outside exact migration/receipt directories")
+            bound(evidence_path, expected)
+    require(paths == allowed, "NEEDS_REFRESH: additional full-window paths not bound to native registration")
+    # Only ordinary reduced history can follow this one full window. Do not
+    # extend the exception to a staged full, a second full, or maintenance.
+    b, bp, events, directories = range_footprint(g, target, tip, allow_new_sealed_candidates=True)
+    return keys | b, paths | bp, events, directories
+
+
+def composition_allowed(g, x, tip, refs=None):
     require(x["kind"] == "events" and g.ancestor(x["base"], tip),
             "NEEDS_REFRESH: only ancestor-based reduced requests may compose")
     a, ap, incoming, incoming_dirs = range_footprint(g, x["base"], x["target"], allow_new_sealed_candidates=True)
-    b, bp, intervening, intervening_dirs = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
+    crossed_registration = False
+    try:
+        b, bp, intervening, intervening_dirs = range_footprint(g, x["base"], tip, allow_new_sealed_candidates=True)
+    except QueueError:
+        # Only the intervening range gets the new exception; the incoming
+        # range above remains strictly reduced and original bytes are retained.
+        if refs is None:
+            raise
+        try:
+            b, bp, intervening, intervening_dirs = published_registration_footprint(g, x["base"], tip, refs)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            raise QueueError("NEEDS_REFRESH: malformed published registration binding") from e
+        crossed_registration = True
     # First retain reservation ancestry and review identity checks; no byte rewriting.
     check_composed_reservation_bases(g, x["base"], incoming)
-    if incoming_dirs or intervening_dirs:
+    if incoming_dirs or intervening_dirs or crossed_registration:
         check_candidate_transport(g, x["base"], tip, incoming, incoming_dirs)
     require(not (paths_overlap(ap, bp) or a & b), "NEEDS_REFRESH: overlapping event/candidate paths or decision targets")
     ar, br = reference_footprint(a), reference_footprint(b)
@@ -1082,10 +1298,10 @@ def composition_allowed(g, x, tip):
             "NEEDS_REFRESH: possible task/record dependency")
 
 
-def compose(g, x, tip):
+def compose(g, x, tip, refs=None):
     if x["base"] == tip:
         return x["target"]
-    composition_allowed(g, x, tip)
+    composition_allowed(g, x, tip, refs)
     parent = x["base"]
     for c in g.text("rev-list", "--reverse", f"{parent}..{x['target']}").splitlines():
         changes = g.changes(parent, c)
@@ -1099,11 +1315,11 @@ def compose(g, x, tip):
     return tip
 
 
-def check_composition(g, item):
+def check_composition(g, item, refs=None):
     if item["base"] == item["parent"]:
         require(item["composed"] == item["target"], "exact-tip proposal changed")
         return
-    composition_allowed(g, item, item["parent"])
+    composition_allowed(g, item, item["parent"], refs)
     original = g.changes(item["base"], item["target"])
     actual = g.changes(item["parent"], item["composed"])
     require(original == actual and all(g.file(item["target"], p) == g.file(item["composed"], p)
@@ -1189,7 +1405,7 @@ def validate_frozen(g, refs, s, phase):
                     (x["slot"] == b["id"] or x["slot"] is None and item["ref"] == b["intent"]["ref"]),
                     "full item does not match frozen grant")
         check_published_claims(g, x, b["base"])
-        check_composition(g, item)
+        check_composition(g, item, refs)
     if b["intent"]:
         i = b["intent"]
         x, env = get_request(g, refs, i["ref"])
@@ -1216,7 +1432,7 @@ def append(g, ref):
     retained = retire_replaced(g, refs, s, ref, x)
     if x["scope_approval"]:
         retained.append(x["scope_approval"]["envelope"])
-    composed = compose(g, x, b["tip"])
+    composed = compose(g, x, b["tip"], refs)
     b["items"].append({"ref": ref, "envelope": env,
                        **{k: x[k] for k in ("actor","kind","base","target")},
                        "parent": b["tip"], "composed": composed})
@@ -1539,7 +1755,7 @@ def status(g):
                 if s["phase"] == "idle" or s["phase"] == "collecting" and s["batch"]["mode"] == "events":
                     try:
                         if x["base"] != tip:
-                            composition_allowed(g, x, tip)
+                            composition_allowed(g, x, tip, refs)
                         label = "eligible"
                     except QueueError:
                         pass
