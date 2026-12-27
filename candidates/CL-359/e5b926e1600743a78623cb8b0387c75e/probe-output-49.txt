@@ -1,0 +1,104 @@
+LocalStar.Rootless.PaperG.Dynamics.single_probe_iff {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} {f : LocalStar.Rootless.PaperG.Dynamics.Op p g → TreeR QStar}
+  (hf : LocalStar.Rootless.PaperG.Dynamics.State f) :
+  f
+        (LocalStar.Rootless.PaperG.Dynamics.prod
+          (LocalStar.Rootless.PaperG.Dynamics.prod (LocalStar.Rootless.PaperG.Dynamics.shift p g)
+            (LocalStar.Rootless.PaperG.Dynamics.star (LocalStar.Rootless.PaperG.Dynamics.shift p g)))
+          (LocalStar.Rootless.PaperG.Dynamics.clock p g)) ≤
+      f
+        (LocalStar.Rootless.PaperG.Dynamics.prod (LocalStar.Rootless.PaperG.Dynamics.shift p g)
+          (LocalStar.Rootless.PaperG.Dynamics.prod (LocalStar.Rootless.PaperG.Dynamics.clock p g)
+            (LocalStar.Rootless.PaperG.Dynamics.star (LocalStar.Rootless.PaperG.Dynamics.shift p g)))) ↔
+    LocalStar.Rootless.PaperG.Dynamics.Ground f
+'LocalStar.Rootless.PaperG.Dynamics.single_probe_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.Dynamics.state_from_tail {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} {f : LocalStar.Rootless.PaperG.Dynamics.Op p g → TreeR QStar}
+  (hf : LocalStar.Rootless.PaperG.Dynamics.State f) (h : f (LocalStar.Rootless.PaperG.Dynamics.tail p g) = 𝟘) :
+  f = LocalStar.Rootless.PaperG.Dynamics.vac
+'LocalStar.Rootless.PaperG.Dynamics.state_from_tail' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.Arm (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) :
+  Type
+'LocalStar.Rootless.PaperG.Arm' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.ArmRel {p : LocalStar.Rootless.OmegaNode TreeN.zero} {g : LocalStar.Rootless.FFLateralSite}
+  (x y : LocalStar.Rootless.PaperG.ArmRep p g) : Prop
+'LocalStar.Rootless.PaperG.ArmRel' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.ArmRep (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) :
+  Type
+'LocalStar.Rootless.PaperG.ArmRep' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.act {p : LocalStar.Rootless.OmegaNode TreeN.zero} {g : LocalStar.Rootless.FFLateralSite}
+  (u : TreeN → TreeR QStar) (v : Bool) : LocalStar.Rootless.PaperG.Arm p g → LocalStar.Rootless.PaperG.Arm p g
+'LocalStar.Rootless.PaperG.act' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.act_from_support {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} (u : TreeN → TreeR QStar) (v : Bool) (x : LocalStar.Rootless.PaperG.Arm p g)
+  {k : TreeN} (h : LocalStar.Rootless.FFO6WindowCore p g k (LocalStar.Rootless.PaperG.read x)) :
+  LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v x) =
+    LocalStar.Rootless.ffO6WeightedWindow p g u v k (LocalStar.Rootless.PaperG.read x)
+'LocalStar.Rootless.PaperG.act_from_support' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.act_window {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} (u : TreeN → TreeR QStar) (v : Bool) (x : LocalStar.Rootless.PaperG.ArmRep p g)
+  (l : TreeN) (hl : x.size.PathLE l) :
+  LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v (LocalStar.Rootless.PaperG.put x)) =
+    LocalStar.Rootless.ffO6WeightedWindow p g u v l x.vec
+'LocalStar.Rootless.PaperG.act_window' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_add {p : LocalStar.Rootless.OmegaNode TreeN.zero} {g : LocalStar.Rootless.FFLateralSite}
+  (x y : LocalStar.Rootless.PaperG.Arm p g) :
+  ∃ z,
+    LocalStar.Rootless.PaperG.read z =
+        LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.PaperG.read x)
+          (LocalStar.Rootless.PaperG.read y) ∧
+      ∀ (u : TreeN → TreeR QStar) (v : Bool),
+        LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v z) =
+          LocalStar.Rootless.omegaHaarCompletion_add p
+            (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v x))
+            (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v y))
+'LocalStar.Rootless.PaperG.arm_add' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_adjoint {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} (u : TreeN → TreeR QStar) (x y : LocalStar.Rootless.PaperG.Arm p g) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p
+      (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u Bool.false x))
+      (LocalStar.Rootless.PaperG.read y) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.PaperG.read x)
+      (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u Bool.true y))
+'LocalStar.Rootless.PaperG.arm_adjoint' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_ccr {p : LocalStar.Rootless.OmegaNode TreeN.zero} {g : LocalStar.Rootless.FFLateralSite}
+  (r : TreeR QStar) (hr : 𝟘 ≤ r) (x : LocalStar.Rootless.PaperG.Arm p g) :
+  LocalStar.Rootless.omegaHaarCompletion_difference p
+      (LocalStar.Rootless.PaperG.read
+        (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) Bool.true
+          (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) Bool.false x)))
+      (LocalStar.Rootless.PaperG.read
+        (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) Bool.false
+          (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) Bool.true x))) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.PaperG.read x)
+'LocalStar.Rootless.PaperG.arm_ccr' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_no_energy_bound (r : TreeR QStar) (hr : 𝟘 < r) (b : TreeR QStar) (v : Bool)
+  (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite) :
+  ∃ x,
+    LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.PaperG.read x) = 𝟙 ∧
+      b <
+        LocalStar.Rootless.omegaHaarCompletion_energy p
+          (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) v x))
+'LocalStar.Rootless.PaperG.arm_no_energy_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_scale {p : LocalStar.Rootless.OmegaNode TreeN.zero} {g : LocalStar.Rootless.FFLateralSite}
+  (c : TreeR QStar) (x : LocalStar.Rootless.PaperG.Arm p g) :
+  ∃ z,
+    LocalStar.Rootless.PaperG.read z =
+        LocalStar.Rootless.omegaHaarCompletion_scale p c (LocalStar.Rootless.PaperG.read x) ∧
+      ∀ (u : TreeN → TreeR QStar) (v : Bool),
+        LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v z) =
+          LocalStar.Rootless.omegaHaarCompletion_scale p c
+            (LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act u v x))
+'LocalStar.Rootless.PaperG.arm_scale' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_support {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} (x : LocalStar.Rootless.PaperG.Arm p g) :
+  ∃ k, LocalStar.Rootless.FFO6WindowCore p g k (LocalStar.Rootless.PaperG.read x)
+'LocalStar.Rootless.PaperG.arm_support' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.PaperG.arm_vacuum_iff {p : LocalStar.Rootless.OmegaNode TreeN.zero}
+  {g : LocalStar.Rootless.FFLateralSite} (r : TreeR QStar) (hr : 𝟘 < r) (x : LocalStar.Rootless.PaperG.Arm p g) :
+  LocalStar.Rootless.PaperG.read (LocalStar.Rootless.PaperG.act (LocalStar.Rootless.ffO6LadderWeight r) Bool.true x) =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ↔
+    ∃ c,
+      LocalStar.Rootless.PaperG.read x =
+        LocalStar.Rootless.omegaHaarCompletion_scale p c (LocalStar.Rootless.ffLateralOut p g TreeN.zero)
+'LocalStar.Rootless.PaperG.arm_vacuum_iff' depends on axioms: [propext, Quot.sound]

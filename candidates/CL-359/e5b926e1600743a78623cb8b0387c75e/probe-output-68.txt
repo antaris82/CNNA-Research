@@ -1,0 +1,82 @@
+LocalStar.Rootless.ResponseWave.pulse_position (k l p : QStar) (hk : k * l = 𝟙) :
+  have y := LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) 𝟘 p;
+  (LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) y.fst y.snd).fst =
+    LocalStar.Rootless.ResponseWave.curvature k (LocalStar.Rootless.ResponseWave.rate l) 𝟘 p * ((𝟙 + 𝟙) * p)
+'LocalStar.Rootless.ResponseWave.pulse_position' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.pulse_refocus_iff (k l p : QStar) (hk : k * l = 𝟙) (hp : p ≠ 𝟘) :
+  have y := LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) 𝟘 p;
+  (LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) y.fst y.snd).fst = 𝟘 ↔ l + l = 𝟙
+'LocalStar.Rootless.ResponseWave.pulse_refocus_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.rate (l : QStar) : QStar
+'LocalStar.Rootless.ResponseWave.rate' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseWave.resonance_reversal (k l x p : QStar) (hk : k * l = 𝟙) (hl : l + l = 𝟙) :
+  have y := LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) x p;
+  LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) y.fst y.snd = (-x, -p)
+'LocalStar.Rootless.ResponseWave.resonance_reversal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.response_orbit (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (k l x p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) (hk : k * l = 𝟙) (n : TreeN) :
+  have z := LocalStar.Rootless.p3ctWaveIterate k (LocalStar.Rootless.ResponseWave.rate l) n (x, p);
+  LocalStar.Rootless.omegaHaarCompletion_responseIterate o a d n (LocalStar.Rootless.ResponseWave.state o a d v x p) =
+    LocalStar.Rootless.ResponseWave.state o a d v z.fst z.snd
+'LocalStar.Rootless.ResponseWave.response_orbit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.response_step (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (k l x p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) (hk : k * l = 𝟙) :
+  have z := LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.ResponseWave.rate l) x p;
+  LocalStar.Rootless.omegaHaarCompletion_responseStep o a d (LocalStar.Rootless.ResponseWave.state o a d v x p) =
+    LocalStar.Rootless.ResponseWave.state o a d v z.fst z.snd
+'LocalStar.Rootless.ResponseWave.response_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.reverse_pulse (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (l p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_responseIterate o d a n (LocalStar.Rootless.ResponseWave.state o a d v 𝟘 p) =
+    LocalStar.Rootless.omegaHaarCompletion_reflection o a
+      (LocalStar.Rootless.omegaHaarCompletion_responseIterate o a d n
+        (LocalStar.Rootless.ResponseWave.state o a d v 𝟘 p))
+'LocalStar.Rootless.ResponseWave.reverse_pulse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.reverse_transverse (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (l p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.omegaHaarCompletion_commutator o a d v)
+      (LocalStar.Rootless.omegaHaarCompletion_responseIterate o d a n
+        (LocalStar.Rootless.ResponseWave.state o a d v 𝟘 p)) =
+    -LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.omegaHaarCompletion_commutator o a d v)
+        (LocalStar.Rootless.omegaHaarCompletion_responseIterate o a d n
+          (LocalStar.Rootless.ResponseWave.state o a d v 𝟘 p))
+'LocalStar.Rootless.ResponseWave.reverse_transverse' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.same_curvature_iff (k l k' l' x p x' p' : QStar) (hk : k * l = 𝟙) (hk' : k' * l' = 𝟙) :
+  LocalStar.Rootless.ResponseWave.curvature k (LocalStar.Rootless.ResponseWave.rate l) x p =
+      LocalStar.Rootless.ResponseWave.curvature k' (LocalStar.Rootless.ResponseWave.rate l') x' p' ↔
+    l = l'
+'LocalStar.Rootless.ResponseWave.same_curvature_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.same_curvature_iff_step (k l k' l' x p x' p' : QStar) (hk : k * l = 𝟙)
+  (hk' : k' * l' = 𝟙) :
+  LocalStar.Rootless.ResponseWave.curvature k (LocalStar.Rootless.ResponseWave.rate l) x p =
+      LocalStar.Rootless.ResponseWave.curvature k' (LocalStar.Rootless.ResponseWave.rate l') x' p' ↔
+    k = k'
+'LocalStar.Rootless.ResponseWave.same_curvature_iff_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.state (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (x p : QStar) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o
+'LocalStar.Rootless.ResponseWave.state' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.state_energy (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (l x p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) :
+  LocalStar.Rootless.omegaHaarCompletion_energy o (LocalStar.Rootless.ResponseWave.state o a d v x p) =
+    TreeR.ofQ (LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.ResponseWave.rate l) (x, p)) *
+      LocalStar.Rootless.omegaHaarCompletion_energy o v
+'LocalStar.Rootless.ResponseWave.state_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.stationary_remainder (k r x p d : QStar) (h : 𝟙 + k * k * r ≠ 𝟘) :
+  LocalStar.Rootless.ResponseWave.perturbed k r x p d =
+    LocalStar.Rootless.ResponseWave.perturbed k r x p 𝟘 + (𝟙 + 𝟙) * ((𝟙 + -(k * k * r)) * (d * d))
+'LocalStar.Rootless.ResponseWave.stationary_remainder' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.step_ne_zero {k l : QStar} (hk : k * l = 𝟙) : k ≠ 𝟘
+'LocalStar.Rootless.ResponseWave.step_ne_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseWave.transverse_read (o : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (l x p : QStar) (hv : LocalStar.Rootless.OmegaHaarAngleMode o a d (TreeR.ofQ l) v) :
+  LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.omegaHaarCompletion_commutator o a d v)
+      (LocalStar.Rootless.ResponseWave.state o a d v x p) =
+    TreeR.ofQ (x * LocalStar.Rootless.ResponseWave.rate l) * LocalStar.Rootless.omegaHaarCompletion_energy o v
+'LocalStar.Rootless.ResponseWave.transverse_read' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,150 @@
+LocalStar.Rootless.ff_o6_taper_one_edge_gap_zero (r : TreeR QStar) :
+  LocalStar.Rootless.ffO6TaperGap r TreeN.zero.succ TreeN.zero = 𝟘
+'LocalStar.Rootless.ff_o6_taper_one_edge_gap_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_o6_taper_raising_harmonic_error (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (m j : TreeN) (hj : j.PathLT m) :
+  have w := LocalStar.Rootless.ffO6TaperWeight r m;
+  have h := LocalStar.Rootless.ffO6SymmetricEnergy p g w m;
+  have u := LocalStar.Rootless.ffO6WeightedWindow p g w Bool.false m;
+  have a := LocalStar.Rootless.ffLateralOut p g j;
+  have err :=
+    LocalStar.Rootless.ffO6WindowReciprocal m *
+        (LocalStar.Rootless.ffO6LadderCount j.succ + LocalStar.Rootless.ffO6LadderCount j.succ +
+          (LocalStar.Rootless.ffO6LadderCount j + LocalStar.Rootless.ffO6LadderCount j)) *
+      r;
+  LocalStar.Rootless.omegaHaarCompletion_difference p
+      (LocalStar.Rootless.omegaHaarCompletion_difference p (h (u a)) (u (h a)))
+      (LocalStar.Rootless.omegaHaarCompletion_scale p (r + r) (u a)) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (-err) (u a)
+'LocalStar.Rootless.ff_o6_taper_raising_harmonic_error' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_taper_raising_harmonic_sq_error (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (m j : TreeN) (hj : j.PathLT m) :
+  have w := LocalStar.Rootless.ffO6TaperWeight r m;
+  have h := LocalStar.Rootless.ffO6SymmetricEnergy p g w m;
+  have u := LocalStar.Rootless.ffO6WeightedWindow p g w Bool.false m;
+  have a := LocalStar.Rootless.ffLateralOut p g j;
+  have err :=
+    LocalStar.Rootless.ffO6WindowReciprocal m *
+        (LocalStar.Rootless.ffO6LadderCount j.succ + LocalStar.Rootless.ffO6LadderCount j.succ +
+          (LocalStar.Rootless.ffO6LadderCount j + LocalStar.Rootless.ffO6LadderCount j)) *
+      r;
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+      (LocalStar.Rootless.omegaHaarCompletion_difference p
+        (LocalStar.Rootless.omegaHaarCompletion_difference p (h (u a)) (u (h a)))
+        (LocalStar.Rootless.omegaHaarCompletion_scale p (r + r) (u a))) =
+    err * err * LocalStar.Rootless.ffO6TaperGain r m j
+'LocalStar.Rootless.ff_o6_taper_raising_harmonic_sq_error' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_taper_two_edges_opposite_gaps (r : TreeR QStar) :
+  LocalStar.Rootless.ffO6TaperGap r TreeN.zero.succ.succ TreeN.zero = r ∧
+    LocalStar.Rootless.ffO6TaperGap r TreeN.zero.succ.succ TreeN.zero.succ = -r
+'LocalStar.Rootless.ff_o6_taper_two_edges_opposite_gaps' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffO6EnergyPower (p : LocalStar.Rootless.OmegaNode TreeN.zero) (g : LocalStar.Rootless.FFLateralSite)
+  (r : TreeR QStar) (m : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.ffO6EnergyPower' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffO6EnergyScalarPower (e : TreeR QStar) : TreeN → TreeR QStar
+'LocalStar.Rootless.ffO6EnergyScalarPower' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_o6_energy_after_window_zero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (m : TreeN) :
+  LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+      (LocalStar.Rootless.ffLateralOut p g m.succ) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ff_o6_energy_after_window_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_approx_forecast_budget (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r eps : TreeR QStar) (hr : 𝟘 ≤ r) (j : TreeN)
+  (f : (TreeN → TreeR QStar) → TreeR QStar)
+  (hf :
+    ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+      LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 →
+        have m := j.succ;
+        have y :=
+          LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralLimit p g Bool.false x)
+            (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+              (LocalStar.Rootless.ffLateralLimit p g Bool.false x));
+        have a :=
+          f fun n => LocalStar.Rootless.omegaHaarCompletion_pair p x (LocalStar.Rootless.ffO6EnergyPower p g r m x n);
+        a ≤ y + eps ∧ y ≤ a + eps) :
+  r + LocalStar.Rootless.ffO6TaperGain r j.succ TreeN.zero.succ ≤ eps + eps
+'LocalStar.Rootless.ff_o6_energy_approx_forecast_budget' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_endpoint_moments (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (j n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g TreeN.zero)
+      (LocalStar.Rootless.ffO6EnergyPower p g r j.succ (LocalStar.Rootless.ffLateralOut p g TreeN.zero) n) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g j.succ)
+      (LocalStar.Rootless.ffO6EnergyPower p g r j.succ (LocalStar.Rootless.ffLateralOut p g j.succ) n)
+'LocalStar.Rootless.ff_o6_energy_endpoint_moments' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_endpoint_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (j : TreeN) :
+  LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r j.succ) j.succ
+        (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralOut p g TreeN.zero) ∧
+    LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r j.succ) j.succ
+        (LocalStar.Rootless.ffLateralOut p g j.succ) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralOut p g j.succ)
+'LocalStar.Rootless.ff_o6_energy_endpoint_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_forecast_finite_response (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (j l : TreeN) (hl : j.succ.PathLT l) :
+  have m := j.succ;
+  have a := LocalStar.Rootless.ffLateralOut p g TreeN.zero;
+  have b := LocalStar.Rootless.ffLateralOut p g m;
+  have u := LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffWindowDirection p g Bool.false l);
+  (∀ (n : TreeN),
+      LocalStar.Rootless.omegaHaarCompletion_pair p a (LocalStar.Rootless.ffO6EnergyPower p g r m a n) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p b (LocalStar.Rootless.ffO6EnergyPower p g r m b n)) ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (u a)
+          (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m (u a)) =
+        r + LocalStar.Rootless.ffO6TaperGain r m TreeN.zero.succ ∧
+      LocalStar.Rootless.omegaHaarCompletion_pair p (u b)
+          (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m (u b)) =
+        𝟘
+'LocalStar.Rootless.ff_o6_energy_forecast_finite_response' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_moment_forecast_split (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (j : TreeN) :
+  have m := j.succ;
+  have a := LocalStar.Rootless.ffLateralOut p g TreeN.zero;
+  have b := LocalStar.Rootless.ffLateralOut p g m;
+  (∀ (n : TreeN),
+      LocalStar.Rootless.omegaHaarCompletion_pair p a (LocalStar.Rootless.ffO6EnergyPower p g r m a n) =
+        LocalStar.Rootless.omegaHaarCompletion_pair p b (LocalStar.Rootless.ffO6EnergyPower p g r m b n)) ∧
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralLimit p g Bool.false a)
+          (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+            (LocalStar.Rootless.ffLateralLimit p g Bool.false a)) =
+        r + LocalStar.Rootless.ffO6TaperGain r m TreeN.zero.succ ∧
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralLimit p g Bool.false b)
+          (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+            (LocalStar.Rootless.ffLateralLimit p g Bool.false b)) =
+        𝟘
+'LocalStar.Rootless.ff_o6_energy_moment_forecast_split' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_no_moment_forecast (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 < r) (j : TreeN) :
+  have m := j.succ;
+  ¬∃ decode,
+      ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 →
+          (decode fun n =>
+              LocalStar.Rootless.omegaHaarCompletion_pair p x (LocalStar.Rootless.ffO6EnergyPower p g r m x n)) =
+            LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralLimit p g Bool.false x)
+              (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+                (LocalStar.Rootless.ffLateralLimit p g Bool.false x))
+'LocalStar.Rootless.ff_o6_energy_no_moment_forecast' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_energy_power_eigen (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (m : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (e : TreeR QStar)
+  (hx :
+    LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m x =
+      LocalStar.Rootless.omegaHaarCompletion_scale p e x)
+  (n : TreeN) :
+  LocalStar.Rootless.ffO6EnergyPower p g r m x n =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (LocalStar.Rootless.ffO6EnergyScalarPower e n) x
+'LocalStar.Rootless.ff_o6_energy_power_eigen' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_transport_energy_boundary (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (j : TreeN) :
+  have m := j.succ;
+  have e := LocalStar.Rootless.ffLateralOut p g m;
+  LocalStar.Rootless.omegaHaarCompletion_difference p
+      (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+        (LocalStar.Rootless.ffLateralLimit p g Bool.false e))
+      (LocalStar.Rootless.ffLateralLimit p g Bool.false
+        (LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m e)) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (-r) (LocalStar.Rootless.ffLateralOut p g m.succ)
+'LocalStar.Rootless.ff_o6_transport_energy_boundary' depends on axioms: [propext, Quot.sound]

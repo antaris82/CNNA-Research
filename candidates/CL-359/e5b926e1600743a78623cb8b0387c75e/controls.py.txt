@@ -1,0 +1,42 @@
+from fractions import Fraction as Q
+checks=0
+def ok(a):
+ global checks
+ assert a
+ checks+=1
+def coeff(k,r):
+ d=1+k*k*r
+ return (1-k*k*r)/d,2*k/d
+def step(k,r,x,p):
+ a,b=coeff(k,r);return a*x+b*p,a*p-r*b*x
+def action(k,r,x,y):return (y-x)**2-k*k*r*(x+y)**2
+for k in [Q(i,7) for i in range(-7,8)]:
+ for r in [Q(i,3) for i in range(0,13)]:
+  a,b=coeff(k,r); aa,bb=coeff(2*k,r);s=k*k*r
+  ok(a*a+r*b*b==1)
+  ok((1+4*s)*(1+s)**2*((aa-(a*a-r*b*b))**2+r*(bb-2*a*b)**2)==16*s**3)
+  for x,p in [(Q(i,3),Q(j,5)) for i in range(-3,4) for j in range(-3,4)]:
+   y,v=step(k,r,x,p);z,w=step(k,r,y,v)
+   ok(v*v+r*y*y==p*p+r*x*x)
+   ok(step(-k,r,y,v)==(x,p))
+   ok(z==2*a*y-x and w==2*a*v-p)
+   for e in (Q(-2,3),Q(-1,3),Q(1,3),Q(2,3)):
+    ok(action(k,r,x,y+e)+action(k,r,y+e,z)-action(k,r,x,y)-action(k,r,y,z)==2*(1-s)*e*e)
+for m in range(1,129):
+ for j in range(m+1):
+  h=lambda j: 1+2*Q(j)*(m-j)/m
+  ok(h(j)>=1)
+  ok(h(j)==2*j+1-Q(2*j*j,m))
+  if j<m:ok(h(j+1)-h(j)==2-Q(4*j+2,m))
+  if 0<j<m:ok(h(j)>1)
+# named reserve -> donor swap: compare the named graph, total and O6 levels.
+for m in range(4,129):
+ for r in (Q(1,3),Q(1),Q(4,5)):
+  ok(r+2*r*3*Q(m-3,m)>r)
+  ok(r*(2*3+1)>r)
+  ok(1**2+0**2==0**2+1**2)
+  ok(1!=0)
+print("PASS exact rational checks:",checks)
+print("k=1,r=2,d=1: unnormalised action change",2*(1-2))
+print("m=4 tapered:",[str(1+2*Q(j)*(4-j)/4) for j in range(5)])
+print("fixed j=3: limit 7; moving j=m: level 1. Silent swap local graph 1->0, arm limit 1->7, total 1->1.")

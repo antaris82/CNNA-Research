@@ -1,0 +1,74 @@
+LocalStar.Rootless.cnnaCayleySin (u : QStar) : QStar
+'LocalStar.Rootless.cnnaCayleySin' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaWaveDiagonal_eq_iff (k l rate other : QStar) (hk : 𝟙 + k * k * rate ≠ 𝟘)
+  (hl : 𝟙 + l * l * other ≠ 𝟘) :
+  LocalStar.Rootless.cnnaCayleyCos (k * k * rate) = LocalStar.Rootless.cnnaCayleyCos (l * l * other) ↔
+    k * k * rate = l * l * other
+'LocalStar.Rootless.cnnaWaveDiagonal_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross (r s x p : QStar) : QStar × QStar
+'LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross' depends on axioms: [Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.sourceEmbed (o : LocalStar.Rootless.CNNAWaveTransportContext) (r : QStar)
+  (z : QStar × QStar) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o.p
+'LocalStar.Rootless.CNNAWaveTransportContext.sourceEmbed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.targetEmbed (o : LocalStar.Rootless.CNNAWaveTransportContext) (r : QStar)
+  (z : QStar × QStar) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o.p
+'LocalStar.Rootless.CNNAWaveTransportContext.targetEmbed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_defect_energy
+  (o : LocalStar.Rootless.CNNAWaveTransportContext) (k l r s x p : QStar) (hs : s ≠ 𝟘) :
+  have z := LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross r s x p;
+  have V :=
+    LocalStar.Rootless.omegaHaarCompletion_difference o.p
+      (o.transport (o.sourceEmbed r (LocalStar.Rootless.cnnaWaveMode k (r * r) x p)))
+      (o.targetEmbed s (LocalStar.Rootless.cnnaWaveMode l (s * s) z.fst z.snd));
+  LocalStar.Rootless.omegaHaarCompletion_pair o.p V V =
+    LocalStar.Rootless.CNNAWaveTransportContext.stepGap (TreeR.ofQ (LocalStar.Rootless.cnnaCayleyCos (k * r * (k * r))))
+        (TreeR.ofQ (LocalStar.Rootless.cnnaCayleySin (k * r)))
+        (TreeR.ofQ (LocalStar.Rootless.cnnaCayleyCos (l * s * (l * s))))
+        (TreeR.ofQ (LocalStar.Rootless.cnnaCayleySin (l * s))) *
+      LocalStar.Rootless.omegaHaarCompletion_pair o.p (o.sourceEmbed r (x, p)) (o.sourceEmbed r (x, p))
+'LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_defect_energy' depends on axioms: [propext,
+ Quot.sound]
+LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_iff
+  (o : LocalStar.Rootless.CNNAWaveTransportContext) (k l r s x p : QStar) (hs : s ≠ 𝟘)
+  (hne : LocalStar.Rootless.omegaHaarCompletion_pair o.p (o.sourceEmbed r (x, p)) (o.sourceEmbed r (x, p)) ≠ 𝟘) :
+  have z := LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross r s x p;
+  o.transport (o.sourceEmbed r (LocalStar.Rootless.cnnaWaveMode k (r * r) x p)) =
+      o.targetEmbed s (LocalStar.Rootless.cnnaWaveMode l (s * s) z.fst z.snd) ↔
+    k * r = l * s
+'LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaWaveA_chart (k r : QStar) :
+  LocalStar.Rootless.cnnaWaveA k (r * r) = LocalStar.Rootless.cnnaCayleyCos (k * r * (k * r))
+'LocalStar.Rootless.cnnaWaveA_chart' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaWaveB_chart (k r : QStar) :
+  r * LocalStar.Rootless.cnnaWaveB k (r * r) = LocalStar.Rootless.cnnaCayleySin (k * r)
+'LocalStar.Rootless.cnnaWaveB_chart' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaWaveMode_in_chart (k r x p : QStar) :
+  have a := LocalStar.Rootless.cnnaCayleyCos (k * r * (k * r));
+  have b := LocalStar.Rootless.cnnaCayleySin (k * r);
+  have z := LocalStar.Rootless.cnnaWaveMode k (r * r) x p;
+  z.snd = a * p + -(b * (r * x)) ∧ r * z.fst = b * p + a * (r * x)
+'LocalStar.Rootless.cnnaWaveMode_in_chart' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cs_cayley_gap_closed (u v : QStar) :
+  have x := LocalStar.Rootless.cnnaCayleyCos (u * u) + -LocalStar.Rootless.cnnaCayleyCos (v * v);
+  have y := LocalStar.Rootless.cnnaCayleySin u + -LocalStar.Rootless.cnnaCayleySin v;
+  (𝟙 + u * u) * (𝟙 + v * v) * (x * x + y * y) = (𝟙 + 𝟙) * (𝟙 + 𝟙) * ((u + -v) * (u + -v))
+'LocalStar.Rootless.p3cs_cayley_gap_closed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ctCoreStep (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) :
+  LocalStar.Rootless.R186DiracCore q
+'LocalStar.Rootless.p3ctCoreStep' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3ct_core_energy_sum (q N : TreeN) (u : LocalStar.Rootless.R186DiracCore q)
+  (h1 : LocalStar.Energy.VanishFrom u.fst.fn N.succ) (h2 : LocalStar.Energy.VanishFrom u.snd.fn N.succ) :
+  LocalStar.Rootless.r186DiracPair q u u =
+    LocalStar.sumL (LocalStar.Ground.Tfull q N).verts fun w =>
+      LocalStar.Rootless.omegaSectorCylinderWeight q w.depth *
+        LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.omegaHaarWordRate q w) (u.snd.fn w, u.fst.fn w)
+'LocalStar.Rootless.p3ct_core_energy_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_constant (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  (v.snd.fn [], v.fst.fn []) = (u.snd.fn [], u.fst.fn [])
+'LocalStar.Rootless.p3ct_core_step_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_energy (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  LocalStar.Rootless.r186DiracPair q v v = LocalStar.Rootless.r186DiracPair q u u
+'LocalStar.Rootless.p3ct_core_step_energy' depends on axioms: [propext, Quot.sound]

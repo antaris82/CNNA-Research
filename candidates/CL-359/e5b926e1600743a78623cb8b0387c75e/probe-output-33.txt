@@ -1,0 +1,128 @@
+LocalStar.Rootless.ff_o6_inlet_drift_no_lower_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (d : TreeR QStar) (hd : 𝟘 < d)
+  (h :
+    ∀ (j : TreeN),
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p g j)
+            (K (LocalStar.Rootless.ffLateralIn p g j)) +
+          d ≤
+        LocalStar.Rootless.omegaHaarCompletion_pair p
+          (LocalStar.Rootless.ffLateralLimit p g Bool.false (LocalStar.Rootless.ffLateralIn p g j))
+          (K (LocalStar.Rootless.ffLateralLimit p g Bool.false (LocalStar.Rootless.ffLateralIn p g j))))
+  (b : TreeR QStar) :
+  ∃ x, LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 ∧ LocalStar.Rootless.omegaHaarCompletion_pair p x (K x) < b
+'LocalStar.Rootless.ff_o6_inlet_drift_no_lower_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_backstep (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (r d : TreeR QStar) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx : LocalStar.Rootless.ffO6UniformTransportStep p g K d x)
+  (hr :
+    K (LocalStar.Rootless.ffLateralLimit p g Bool.false x) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralLimit p g Bool.false x)) :
+  K x = LocalStar.Rootless.omegaHaarCompletion_scale p (r + -d) x
+'LocalStar.Rootless.ff_o6_uniform_transport_backstep' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_expectation_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (d : TreeR QStar) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h : LocalStar.Rootless.ffO6UniformTransportStep p g K d x) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralLimit p g Bool.false x)
+      (K (LocalStar.Rootless.ffLateralLimit p g Bool.false x)) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p x (K x) + d * LocalStar.Rootless.omegaHaarCompletion_energy p x
+'LocalStar.Rootless.ff_o6_uniform_transport_expectation_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_inlet_levels (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (r d : TreeR QStar)
+  (h : ∀ (j : TreeN), LocalStar.Rootless.ffO6UniformTransportStep p g K d (LocalStar.Rootless.ffLateralIn p g j))
+  (hr :
+    K (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralOut p g TreeN.zero))
+  (j : TreeN) :
+  K (LocalStar.Rootless.ffLateralIn p g j) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (r + -(LocalStar.Rootless.ffO6LadderCount j.succ * d))
+      (LocalStar.Rootless.ffLateralIn p g j)
+'LocalStar.Rootless.ff_o6_uniform_transport_inlet_levels' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_inlet_read (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (r d : TreeR QStar)
+  (h : ∀ (j : TreeN), LocalStar.Rootless.ffO6UniformTransportStep p g K d (LocalStar.Rootless.ffLateralIn p g j))
+  (hr :
+    K (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralOut p g TreeN.zero))
+  (j : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p g j)
+      (K (LocalStar.Rootless.ffLateralIn p g j)) =
+    r + -(LocalStar.Rootless.ffO6LadderCount j.succ * d)
+'LocalStar.Rootless.ff_o6_uniform_transport_inlet_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_no_lower_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (d : TreeR QStar) (hd : 𝟘 < d)
+  (h : ∀ (j : TreeN), LocalStar.Rootless.ffO6UniformTransportStep p g K d (LocalStar.Rootless.ffLateralIn p g j))
+  (b : TreeR QStar) :
+  ∃ x, LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 ∧ LocalStar.Rootless.omegaHaarCompletion_pair p x (K x) < b
+'LocalStar.Rootless.ff_o6_uniform_transport_no_lower_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_uniform_transport_unbounded_below (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite)
+  (K : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (r d : TreeR QStar) (hd : 𝟘 < d)
+  (h : ∀ (j : TreeN), LocalStar.Rootless.ffO6UniformTransportStep p g K d (LocalStar.Rootless.ffLateralIn p g j))
+  (hr :
+    K (LocalStar.Rootless.ffLateralOut p g TreeN.zero) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p r (LocalStar.Rootless.ffLateralOut p g TreeN.zero))
+  (b : TreeR QStar) :
+  ∃ x, LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 ∧ LocalStar.Rootless.omegaHaarCompletion_pair p x (K x) < b
+'LocalStar.Rootless.ff_o6_uniform_transport_unbounded_below' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_unweighted_transport_gap (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (m j : TreeN) (hj : j.PathLT m) :
+  have k := LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m;
+  have x := LocalStar.Rootless.ffLateralOut p g j;
+  LocalStar.Rootless.omegaHaarCompletion_difference p (k (LocalStar.Rootless.ffLateralLimit p g Bool.false x))
+      (LocalStar.Rootless.ffLateralLimit p g Bool.false (k x)) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (LocalStar.Rootless.ffO6TaperGap r m j)
+      (LocalStar.Rootless.ffLateralLimit p g Bool.false x)
+'LocalStar.Rootless.ff_o6_unweighted_transport_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_weighted_window_annihilates_inlet (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (w : TreeN → TreeR QStar) (v : Bool) (m j : TreeN) :
+  LocalStar.Rootless.ffO6WeightedWindow p g w v m (LocalStar.Rootless.ffLateralIn p g j) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ff_o6_weighted_window_annihilates_inlet' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffO6TaperGap (r : TreeR QStar) (m j : TreeN) : TreeR QStar
+'LocalStar.Rootless.ffO6TaperGap' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffO6TaperLevel (r : TreeR QStar) (m : TreeN) : TreeN → TreeR QStar
+'LocalStar.Rootless.ffO6TaperLevel' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_o6_taper_energy_level (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (m j : TreeN) (hj : j.PathLE m) :
+  LocalStar.Rootless.ffO6SymmetricEnergy p g (LocalStar.Rootless.ffO6TaperWeight r m) m
+      (LocalStar.Rootless.ffLateralOut p g j) =
+    LocalStar.Rootless.omegaHaarCompletion_scale p (LocalStar.Rootless.ffO6TaperLevel r m j)
+      (LocalStar.Rootless.ffLateralOut p g j)
+'LocalStar.Rootless.ff_o6_taper_energy_level' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_taper_gain_after_last (r : TreeR QStar) (m : TreeN) :
+  LocalStar.Rootless.ffO6TaperGain r m m = 𝟘
+'LocalStar.Rootless.ff_o6_taper_gain_after_last' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_o6_taper_gap_formula (r : TreeR QStar) (m j : TreeN) (hm : TreeN.zero.PathLT m) :
+  LocalStar.Rootless.ffO6TaperGap r m j =
+    r + r +
+      -(LocalStar.Rootless.ffO6WindowReciprocal m *
+            (LocalStar.Rootless.ffO6LadderCount j.succ + LocalStar.Rootless.ffO6LadderCount j.succ +
+              (LocalStar.Rootless.ffO6LadderCount j + LocalStar.Rootless.ffO6LadderCount j)) *
+          r)
+'LocalStar.Rootless.ff_o6_taper_gap_formula' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_taper_ladder_energy_commutators (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (r : TreeR QStar) (hr : 𝟘 ≤ r) (m j : TreeN) (hj : j.PathLT m) :
+  have w := LocalStar.Rootless.ffO6TaperWeight r m;
+  have h := LocalStar.Rootless.ffO6SymmetricEnergy p g w m;
+  have u := LocalStar.Rootless.ffO6WeightedWindow p g w Bool.false m;
+  have d := LocalStar.Rootless.ffO6WeightedWindow p g w Bool.true m;
+  have a := LocalStar.Rootless.ffLateralOut p g j;
+  have b := LocalStar.Rootless.ffLateralOut p g j.succ;
+  LocalStar.Rootless.omegaHaarCompletion_difference p (h (u a)) (u (h a)) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p (LocalStar.Rootless.ffO6TaperGap r m j) (u a) ∧
+    LocalStar.Rootless.omegaHaarCompletion_difference p (h (d b)) (d (h b)) =
+      LocalStar.Rootless.omegaHaarCompletion_scale p (-LocalStar.Rootless.ffO6TaperGap r m j) (d b)
+'LocalStar.Rootless.ff_o6_taper_ladder_energy_commutators' depends on axioms: [propext, Quot.sound]

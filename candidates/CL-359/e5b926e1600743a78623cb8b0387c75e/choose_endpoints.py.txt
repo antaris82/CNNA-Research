@@ -1,0 +1,30 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl359-work');d=w/'candidate'
+ids=['P31', 'P72', 'P73', 'P74', 'P154', 'P160', 'P161', 'C03']
+sec=dict(zip(ids, ["2","2","3","2","3","2","3","5"]))
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'WaveChartBridge', 'NativePhaseCayley', 'GenesisMassTransport', 'CoreIteration', 'SpinHamilton', 'Res17Hamilton', 'WaveGenerator', 'FoilO6EnergyTransportBoundary', 'WaveReadout', 'WaveCoreRead', 'WaveFiniteBudget', 'G558HaarCompletionCommutator', 'WaveTransportGap', 'G461HaarFormOperatorRepresentation', 'FoilO6AveragedWindow', 'FoilO6LateralLadder', 'FoilO6RewindBudget', 'ResolutionInformation', 'EnergyGenerator', 'FoilO6QuadratureUncertainty', 'CR66c3a130HistoryDynamics', 'CL160NativeO6SeamResponse', 'EnergyQuarter', 'WaveVariation', 'FoilO6EnergyGaps', 'CL205GGenerator', 'CR66c3a130BinaryMode', 'CR66c3a130ConeTime', 'CL160TransportVacuum', 'FoilO6TaperedWindow', 'LayerWave', 'WaveLift', 'FixedArityDynamics', 'RadiativeContact', 'CL114Ritz', 'EnergyFiber', 'GenesisResponseGapSelection', 'CR66c3a130TwoReads', 'CoreCompletion', 'CoreProductForm', 'GenesisComplementEnergy', 'ActionContinuant', 'CL114Filter', 'FoilO6WeightedWindow', 'FoilO6MirroredEnergy', 'CR66c3a130DynamicsCore', 'WaveCore', 'WaveMaskTransport', 'WaveClosedDifference', 'WaveDifference', 'G389EnergyDynamicsNonuniqueness', 'GenesisStoredSuperselection', 'EnergyConsequences', 'CL160NativeO6Concurrent', 'GenesisResponseTransportGap', 'Res17Midpoint', 'ShellWaveTransport', 'EnergySwap', 'FoilO6EnergyPhaseBlindness', 'GenesisMassBoostCriterion', 'CompletedGroup', 'FoilO6BilateralEnergyObstruction', 'GenesisSignedLaws', 'CR66c3a130WaveBridge', 'CL160ArmVacuum', 'CR66c3a130SpatialModes', 'CL205GVacuumExtension', 'FoilO6LieContraction', 'G465StrictHaarOperatorDomain', 'GenesisFoilAngleCayley', 'G721HaarImplicitDynamics', 'AngleContinuant', 'ComplementInteraction', 'Dynamics', 'AdjointLayerOscillation', 'ModeLadder', 'Res17Cayley', 'EnergyExchange', 'CR66c3a130HSpinClock', 'FoilO6CutoffPhase', 'LoadedContact', 'CL205GO6Core', 'FoilO6WindowReadout'}
+stems.update({'CL205GArmAlgebra','CL205GCount','CL205GFiniteResponse','CL205GGlobalClock','CL205GGround','CL205GStateSelection','GenesisLateralNormObstruction','GenesisBilateralBuffer','ClockGeometry'})
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and (p.stem!='PrimitiveOmegaCore' or re.search('height|cone|reach|translate|Parent|Child|ancestor',n,re.I)) and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names and not re.search(r'(^c_|_cert$|^s[A-Z][0-9]*$|^sym[A-Z]|^v[A-Z][0-9]*$)',n.split('.')[-1]):
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

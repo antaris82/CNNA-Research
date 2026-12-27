@@ -1,0 +1,116 @@
+LocalStar.Rootless.ffBufferSwap (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (i j : LocalStar.Rootless.P3jrIndex b) : LocalStar.Rootless.R181ResponseExpr
+'LocalStar.Rootless.ffBufferSwap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffBufferWord (b : TreeN) (c : Child (LocalStar.Rootless.r248Arity b)) (n : TreeN) :
+  LocalStar.Rootless.P3jrIndex b
+'LocalStar.Rootless.ffBufferWord' does not depend on any axioms
+LocalStar.Rootless.ff_buffer_admit (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l : TreeN) :
+  (fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c d l
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d
+        TreeN.zero) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c TreeN.zero
+'LocalStar.Rootless.ff_buffer_admit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_arm_gram (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) :
+  LocalStar.Rootless.ffCycleGram p fun n =>
+    LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c n)
+'LocalStar.Rootless.ff_buffer_arm_gram' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_arms_orthogonal (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (n m : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p
+      (LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c n))
+      (LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b d m)) =
+    𝟘
+'LocalStar.Rootless.ff_buffer_arms_orthogonal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_at_fixed_read (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c.idx ≠ d.idx) (l k : TreeN) (hk : k.PathLE l) :
+  have q := LocalStar.Rootless.ffBufferRead v b c;
+  have x :=
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d TreeN.zero;
+  have y :=
+    LocalStar.Rootless.cnnaMemory_iter p
+      ((fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c
+        d l)
+      k.succ x;
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p q x = LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p q y = y ∧ LocalStar.Rootless.omegaHaarCompletion_pair p y y = 𝟙
+'LocalStar.Rootless.ff_buffer_at_fixed_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_back_on_arms (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l k : TreeN) (hk : k.PathLT l) :
+  have V :=
+    LocalStar.Rootless.r181ResponseEval p
+      (LocalStar.Rootless.r181ResponseStar (LocalStar.Rootless.ffBufferStep p v b c d l));
+  V ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k.succ) =
+      (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k ∧
+    V
+          ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c
+            TreeN.zero) =
+        (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d
+          TreeN.zero ∧
+      V ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d k) =
+        (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d k.succ
+'LocalStar.Rootless.ff_buffer_back_on_arms' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_delay_countdown (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l k j : TreeN) (hk : (k + j).PathLE l) :
+  LocalStar.Rootless.cnnaMemory_iter p
+      ((fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c
+        d l)
+      k
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d
+        (k + j)) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d j
+'LocalStar.Rootless.ff_buffer_delay_countdown' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_eval_cycle (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (a : TreeN → LocalStar.Rootless.P3jrIndex b) (l : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hg : LocalStar.Rootless.ffCycleGram p fun n => LocalStar.Rootless.ffBufferMode p v b (a n)) :
+  LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferCycle p v b a l) x =
+    LocalStar.Rootless.ffLateralCycle p (fun n => LocalStar.Rootless.ffBufferMode p v b (a n)) l x
+'LocalStar.Rootless.ff_buffer_eval_cycle' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_eval_swap (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (i j : LocalStar.Rootless.P3jrIndex b) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hu :
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffBufferMode p v b i)
+        (LocalStar.Rootless.ffBufferMode p v b i) =
+      𝟙) :
+  LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferSwap p v b i j) x =
+    LocalStar.Rootless.ffJointSwap p
+      (LocalStar.Rootless.omegaHaarCompletion_difference p (LocalStar.Rootless.ffBufferMode p v b i)
+        (LocalStar.Rootless.ffBufferMode p v b j))
+      x
+'LocalStar.Rootless.ff_buffer_eval_swap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_incoming (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l k : TreeN) (hk : k.PathLT l) :
+  (fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c d l
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d
+        k.succ) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d k
+'LocalStar.Rootless.ff_buffer_incoming' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_out_after_entry (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l k : TreeN) (hk : k.PathLE l) :
+  LocalStar.Rootless.cnnaMemory_iter p
+      ((fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c
+        d l)
+      k.succ
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d
+        TreeN.zero) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k
+'LocalStar.Rootless.ff_buffer_out_after_entry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_outgoing (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c ≠ d) (l k : TreeN) (hk : k.PathLT l) :
+  (fun p v b c d l => LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.ffBufferStep p v b c d l)) p v b c d l
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k.succ
+'LocalStar.Rootless.ff_buffer_outgoing' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_read_cross (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c d : Child (LocalStar.Rootless.r248Arity b)) (hc : c.idx ≠ d.idx) (k : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffBufferRead v b c)
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b d k) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ff_buffer_read_cross' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_buffer_read_same (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (k : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffBufferRead v b c)
+      ((fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k) =
+    (fun p v b c k => LocalStar.Rootless.ffBufferMode p v b (LocalStar.Rootless.ffBufferWord b c k)) p v b c k
+'LocalStar.Rootless.ff_buffer_read_same' depends on axioms: [propext, Quot.sound]

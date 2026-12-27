@@ -1,0 +1,116 @@
+LocalStar.Rootless.ff_mass_longitudinal_class (o : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ)
+  (V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (h : LocalStar.Rootless.GenesisMassLongitudinal o t V) :
+  ∃ a,
+    a * a = 𝟙 ∧
+      ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o),
+        V x = LocalStar.Rootless.omegaHaarCompletion_scale o a (LocalStar.Rootless.p3selTransport t o x)
+'LocalStar.Rootless.ff_mass_longitudinal_class' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_longitudinal_pair_commutes (o : LocalStar.Rootless.OmegaNode TreeN.zero) (t s : TreeZ)
+  (V W : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (hv : LocalStar.Rootless.GenesisMassLongitudinal o t V) (hw : LocalStar.Rootless.GenesisMassLongitudinal o s W)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o) : V (W x) = W (V x)
+'LocalStar.Rootless.ff_mass_longitudinal_pair_commutes' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_longitudinal_pair_factor (o : LocalStar.Rootless.OmegaNode TreeN.zero) (t s : TreeZ)
+  (V W : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o)
+  (hv : LocalStar.Rootless.GenesisMassLongitudinal o t V) (hw : LocalStar.Rootless.GenesisMassLongitudinal o s W) :
+  ∃ a b,
+    a * a = 𝟙 ∧
+      b * b = 𝟙 ∧
+        ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion o),
+          V (W x) =
+              LocalStar.Rootless.omegaHaarCompletion_scale o (a * b) (LocalStar.Rootless.p3selTransport (t + s) o x) ∧
+            W (V x) =
+              LocalStar.Rootless.omegaHaarCompletion_scale o (a * b) (LocalStar.Rootless.p3selTransport (t + s) o x)
+'LocalStar.Rootless.ff_mass_longitudinal_pair_factor' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_rate_binary_one : LocalStar.Rootless.omegaHaarEnergyRate TreeN.two TreeN.one = 𝟙 + 𝟙
+'LocalStar.Rootless.ff_mass_rate_binary_one' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_mass_rate_binary_zero : LocalStar.Rootless.omegaHaarEnergyRate TreeN.two TreeN.zero = 𝟙
+'LocalStar.Rootless.ff_mass_rate_binary_zero' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_mass_rate_commutator_exact (z : TreeZ) :
+  have x := LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) [];
+  have y :=
+    LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+      [LocalStar.Rootless.p3daBinaryChild];
+  LocalStar.Rootless.omegaHaarCompletion_pair ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) y
+      (LocalStar.Rootless.omegaHaarCompletion_difference ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+        (LocalStar.Rootless.ffMassTwoRates z
+          (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) x))
+        (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+          (LocalStar.Rootless.ffMassTwoRates z x))) =
+    𝟙
+'LocalStar.Rootless.ff_mass_rate_commutator_exact' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_rate_commutator_nonzero (z : TreeZ) :
+  LocalStar.Rootless.ffMassTwoRates z
+      (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) [])) ≠
+    LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+      (LocalStar.Rootless.ffMassTwoRates z
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+'LocalStar.Rootless.ff_mass_rate_commutator_nonzero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_rate_succ (b n : TreeN) :
+  LocalStar.Rootless.omegaHaarEnergyRate b n.succ = TField.natCast b * LocalStar.Rootless.omegaHaarEnergyRate b n
+'LocalStar.Rootless.ff_mass_rate_succ' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_mass_transport_is_longitudinal (o : LocalStar.Rootless.OmegaNode TreeN.zero) (t : TreeZ) :
+  LocalStar.Rootless.GenesisMassLongitudinal o t (LocalStar.Rootless.p3selTransport t o)
+'LocalStar.Rootless.ff_mass_transport_is_longitudinal' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_two_rates_chart (z : TreeZ) (a b : QStar) :
+  LocalStar.Rootless.ffMassTwoRates z (LocalStar.Rootless.ffMassTwoChart z a b) =
+    LocalStar.Rootless.ffMassTwoChart z a ((𝟙 + 𝟙) * b)
+'LocalStar.Rootless.ff_mass_two_rates_chart' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_wave_extension_not_translation (z : TreeZ)
+  (K :
+    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) →
+      LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z))
+  (h0 :
+    K (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []) =
+      LocalStar.Rootless.omegaHaarCompletion_scale ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+        (TreeR.ofQ (LocalStar.Rootless.omegaHaarEnergyRate TreeN.two TreeN.zero))
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+  (h1 :
+    K
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+          [LocalStar.Rootless.p3daBinaryChild]) =
+      LocalStar.Rootless.omegaHaarCompletion_scale ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+        (TreeR.ofQ (LocalStar.Rootless.omegaHaarEnergyRate TreeN.two TreeN.one))
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+          [LocalStar.Rootless.p3daBinaryChild])) :
+  ¬∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)),
+      K (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) x) =
+        LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) (K x)
+'LocalStar.Rootless.ff_mass_wave_extension_not_translation' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_wave_extension_witness (z : TreeZ)
+  (K :
+    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) →
+      LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z))
+  (h0 :
+    K (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []) =
+      LocalStar.Rootless.ffMassTwoRates z
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+  (h1 :
+    K
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+          [LocalStar.Rootless.p3daBinaryChild]) =
+      LocalStar.Rootless.ffMassTwoRates z
+        (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+          [LocalStar.Rootless.p3daBinaryChild])) :
+  have x := LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) [];
+  have y :=
+    LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+      [LocalStar.Rootless.p3daBinaryChild];
+  LocalStar.Rootless.omegaHaarCompletion_pair ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) y
+      (LocalStar.Rootless.omegaHaarCompletion_difference ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)
+        (K (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) x))
+        (LocalStar.Rootless.p3selTransport (-TreeZ.oneZ) ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) (K x))) =
+    𝟙
+'LocalStar.Rootless.ff_mass_wave_extension_witness' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_mass_wave_square_on_named_carrier (z : TreeZ) (x : LocalStar.Rootless.R186DiracCore TreeN.two) :
+  LocalStar.Rootless.ffMassWaveChart z
+      (LocalStar.Rootless.cnnaWaveGenerator TreeN.two (LocalStar.Rootless.cnnaWaveGenerator TreeN.two x)).snd.neg =
+    LocalStar.Rootless.ffMassTwoRates z (LocalStar.Rootless.ffMassWaveChart z x.snd)
+'LocalStar.Rootless.ff_mass_wave_square_on_named_carrier' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ffGapAdjacent (b : TreeN) : QStar
+'LocalStar.Rootless.ffGapAdjacent' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_gap_adjacent_arbitrarily_small (δ : QStar) (hδ : 𝟘 < δ) :
+  ∃ b, 𝟘 < LocalStar.Rootless.ffGapAdjacent b ∧ LocalStar.Rootless.ffGapAdjacent b < δ
+'LocalStar.Rootless.ff_gap_adjacent_arbitrarily_small' depends on axioms: [propext, Quot.sound]

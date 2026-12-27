@@ -1,0 +1,414 @@
+import Phase3_0001.Dynamics
+import Phase3_0092.WaveCore
+import Phase3_0092.WaveDifference
+import Phase3_0093.WaveClosedDifference
+import Phase3_0093.WaveMaskTransport
+import Phase3_0095.ShellWaveTransport
+import Phase3_0095.WaveChartBridge
+import Phase3_0095.WaveTransportGap
+import Phase3_0096.WaveCoreRead
+import Phase3_0096.WaveFiniteBudget
+import Phase3_0097.CoreIteration
+import Phase3_0098.CoreProductForm
+import Phase3_0098.ResolutionInformation
+import Phase3_0098.WaveVariation
+import Phase3_0099.ActionContinuant
+import Phase3_0099.CoreCompletion
+import Phase3_0100.CompletedGroup
+import Phase3_0102.AngleContinuant
+import Phase3_0102.FixedArityDynamics
+import Phase3_0105.ShiftLapse
+import Phase3_0107.ModeLadder
+import Phase3_0121.LayerWave
+import Phase3_0122.WaveReadout
+import Phase3_0123.WaveLift
+import Phase3_0126.SpinHamilton
+import Phase3_0149.AdjointLayerOscillation
+import Phase3_0163.ComplementInteraction
+import Phase3_0163.GenesisComplementEnergy
+import Phase3_0163.GenesisMassBoostCriterion
+import Phase3_0163.GenesisMassTransport
+import Phase3_0163.GenesisResponseGapSelection
+import Phase3_0163.GenesisResponseTransportGap
+import Phase3_0163.GenesisSignedLaws
+import Phase3_0163.GenesisStoredSuperselection
+import Phase3_0172.GenesisBilateralBuffer
+import Phase3_0172.GenesisLateralNormObstruction
+import Phase3_0190.GenesisFoilAngleCayley
+import Phase3_0201.FoilO6AveragedWindow
+import Phase3_0201.FoilO6LateralLadder
+import Phase3_0201.FoilO6LieContraction
+import Phase3_0201.FoilO6TaperedWindow
+import Phase3_0201.FoilO6WeightedWindow
+import Phase3_0201.FoilO6WindowReadout
+import Phase3_0203.FoilO6QuadratureUncertainty
+import Phase3_0204.FoilO6BilateralEnergyObstruction
+import Phase3_0204.FoilO6EnergyGaps
+import Phase3_0204.FoilO6EnergyTransportBoundary
+import Phase3_0204.FoilO6MirroredEnergy
+import Phase3_0205.FoilO6CutoffPhase
+import Phase3_0205.FoilO6EnergyPhaseBlindness
+import Phase3_0206.FoilO6RewindBudget
+import Phase3_0212.CL114Filter
+import Phase3_0212.CL114Ritz
+import Phase3_0244.CL205GArmAlgebra
+import Phase3_0244.CL205GCount
+import Phase3_0244.CL205GFiniteResponse
+import Phase3_0244.CL205GGenerator
+import Phase3_0244.CL205GGlobalClock
+import Phase3_0244.CL205GGround
+import Phase3_0244.CL205GO6Core
+import Phase3_0244.CL205GStateSelection
+import Phase3_0244.CL205GVacuumExtension
+import Phase3_0246.CR66c3a130BinaryMode
+import Phase3_0246.CR66c3a130ConeTime
+import Phase3_0246.CR66c3a130DynamicsCore
+import Phase3_0246.CR66c3a130HSpinClock
+import Phase3_0246.CR66c3a130HistoryDynamics
+import Phase3_0246.CR66c3a130SpatialModes
+import Phase3_0246.CR66c3a130TwoReads
+import Phase3_0246.CR66c3a130WaveBridge
+import Phase3_0250.CL160ArmVacuum
+import Phase3_0250.CL160NativeO6Concurrent
+import Phase3_0250.CL160NativeO6SeamResponse
+import Phase3_0250.CL160TransportVacuum
+import Phase3_0263.NativePhaseCayley
+import Phase3_0264.ClockGeometry
+import Phase3_0264.LoadedContact
+import Phase3_0264.RadiativeContact
+import Phase3_0266.EnergyConsequences
+import Phase3_0266.EnergyExchange
+import Phase3_0266.EnergyFiber
+import Phase3_0266.EnergyGenerator
+import Phase3_0266.EnergyQuarter
+import Phase3_0266.EnergySwap
+import Phase3_0266.Res17Cayley
+import Phase3_0266.Res17Hamilton
+import Phase3_0266.Res17Midpoint
+import RESEARCH_R235_RESPONSE_NONPERIODIC.R235_ResponseNonperiodic
+import RESEARCH_R250_PERIOD_CLASSIFICATION.R250_PeriodArithmetic
+import Rootless_Global.G389EnergyDynamicsNonuniqueness
+import Rootless_Global.G461HaarFormOperatorRepresentation
+import Rootless_Global.G465StrictHaarOperatorDomain
+import Rootless_Global.G558HaarCompletionCommutator
+import Rootless_Global.G597HaarBoundaryHierarchicalKernel
+import Rootless_Global.G721HaarImplicitDynamics
+
+set_option pp.fullNames true
+#check LocalStar.Rootless.cnnaADM_rate_succ
+#print axioms LocalStar.Rootless.cnnaADM_rate_succ
+#check LocalStar.Rootless.cnnaWaveCayley_unit
+#print axioms LocalStar.Rootless.cnnaWaveCayley_unit
+#check LocalStar.Rootless.cnnaWaveGenerator_skew
+#print axioms LocalStar.Rootless.cnnaWaveGenerator_skew
+#check LocalStar.Rootless.cnnaWaveGenerator_square
+#print axioms LocalStar.Rootless.cnnaWaveGenerator_square
+#check LocalStar.Rootless.r164HaarRate_step
+#print axioms LocalStar.Rootless.r164HaarRate_step
+#check LocalStar.Rootless.r186ImplicitStep_balanced
+#print axioms LocalStar.Rootless.r186ImplicitStep_balanced
+#check LocalStar.Rootless.r186ImplicitStep_commutes_core
+#print axioms LocalStar.Rootless.r186ImplicitStep_commutes_core
+#check LocalStar.Rootless.r186ImplicitStep_inverse_core
+#print axioms LocalStar.Rootless.r186ImplicitStep_inverse_core
+#check LocalStar.Rootless.r186Implicit_constant
+#print axioms LocalStar.Rootless.r186Implicit_constant
+#check LocalStar.Rootless.r186Implicit_le_one
+#print axioms LocalStar.Rootless.r186Implicit_le_one
+#check LocalStar.Rootless.r186Implicit_nonneg
+#print axioms LocalStar.Rootless.r186Implicit_nonneg
+#check LocalStar.Rootless.cnnaWaveMode_energy
+#print axioms LocalStar.Rootless.cnnaWaveMode_energy
+#check LocalStar.Rootless.cnnaWaveMode_symplectic
+#print axioms LocalStar.Rootless.cnnaWaveMode_symplectic
+#check LocalStar.Rootless.p3cq_wave_doubling_factor
+#print axioms LocalStar.Rootless.p3cq_wave_doubling_factor
+#check LocalStar.Rootless.p3ct_finite_wave_budget
+#print axioms LocalStar.Rootless.p3ct_finite_wave_budget
+#check LocalStar.Rootless.p3cu_core_iterate_energy
+#print axioms LocalStar.Rootless.p3cu_core_iterate_energy
+#check LocalStar.Rootless.p3cv_core_observation_factors
+#print axioms LocalStar.Rootless.p3cv_core_observation_factors
+#check LocalStar.Rootless.p3cv_core_product_energy_lower
+#print axioms LocalStar.Rootless.p3cv_core_product_energy_lower
+#check LocalStar.Rootless.p3cv_core_product_energy_upper
+#print axioms LocalStar.Rootless.p3cv_core_product_energy_upper
+#check LocalStar.Rootless.p3cw_core_completed_read
+#print axioms LocalStar.Rootless.p3cw_core_completed_read
+#check LocalStar.Rootless.p3cw_core_mc_resp
+#print axioms LocalStar.Rootless.p3cw_core_mc_resp
+#check LocalStar.Rootless.p3cx_completed_add
+#print axioms LocalStar.Rootless.p3cx_completed_add
+#check LocalStar.Rootless.p3cx_completed_inverse_step
+#print axioms LocalStar.Rootless.p3cx_completed_inverse_step
+#check LocalStar.Rootless.p3cx_completed_zero
+#print axioms LocalStar.Rootless.p3cx_completed_zero
+#check LocalStar.Rootless.p3cx_wave_inverse
+#print axioms LocalStar.Rootless.p3cx_wave_inverse
+#check LocalStar.Rootless.cnnaActionContinuantPair
+#print axioms LocalStar.Rootless.cnnaActionContinuantPair
+#check LocalStar.Rootless.cnnaBinary_resonance
+#print axioms LocalStar.Rootless.cnnaBinary_resonance
+#check LocalStar.Rootless.cnnaBinary_zero_path_not_minimum
+#print axioms LocalStar.Rootless.cnnaBinary_zero_path_not_minimum
+#check LocalStar.Rootless.cnnaMode_endpoint_coefficient
+#print axioms LocalStar.Rootless.cnnaMode_endpoint_coefficient
+#check LocalStar.Rootless.cnnaMode_position_recurrence
+#print axioms LocalStar.Rootless.cnnaMode_position_recurrence
+#check LocalStar.Rootless.p3cv_wave_action_boundary
+#print axioms LocalStar.Rootless.p3cv_wave_action_boundary
+#check LocalStar.Rootless.p3cv_wave_action_expansion
+#print axioms LocalStar.Rootless.p3cv_wave_action_expansion
+#check LocalStar.Rootless.p3cv_wave_action_left
+#print axioms LocalStar.Rootless.p3cv_wave_action_left
+#check LocalStar.Rootless.p3cv_wave_action_right
+#print axioms LocalStar.Rootless.p3cv_wave_action_right
+#check LocalStar.Rootless.p3cv_wave_two_step_stationary
+#print axioms LocalStar.Rootless.p3cv_wave_two_step_stationary
+#check LocalStar.Rootless.p3cz_rational_angle_leakage
+#print axioms LocalStar.Rootless.p3cz_rational_angle_leakage
+#check LocalStar.Rootless.p3cz_rotation_imag_continuant
+#print axioms LocalStar.Rootless.p3cz_rotation_imag_continuant
+#check LocalStar.Rootless.p3cz_rotation_imag_recurrence
+#print axioms LocalStar.Rootless.p3cz_rotation_imag_recurrence
+#check LocalStar.Rootless.r235_response_no_positive_period
+#print axioms LocalStar.Rootless.r235_response_no_positive_period
+#check LocalStar.Rootless.r250_mode_no_period_noninteger
+#print axioms LocalStar.Rootless.r250_mode_no_period_noninteger
+#check LocalStar.Rootless.p3cu_core_iterate_point_energy
+#print axioms LocalStar.Rootless.p3cu_core_iterate_point_energy
+#check LocalStar.Rootless.p3cv_core_depth_energy_invariant
+#print axioms LocalStar.Rootless.p3cv_core_depth_energy_invariant
+#check LocalStar.Rootless.p3cv_core_depth_share_invariant
+#print axioms LocalStar.Rootless.p3cv_core_depth_share_invariant
+#check LocalStar.Rootless.p3cv_core_depth_share_nonneg
+#print axioms LocalStar.Rootless.p3cv_core_depth_share_nonneg
+#check LocalStar.Rootless.p3cv_core_depth_share_sum
+#print axioms LocalStar.Rootless.p3cv_core_depth_share_sum
+#check LocalStar.Rootless.p3cz_arity_expr_commute
+#print axioms LocalStar.Rootless.p3cz_arity_expr_commute
+#check LocalStar.Rootless.p3cz_arity_history_fixed_range
+#print axioms LocalStar.Rootless.p3cz_arity_history_fixed_range
+#check LocalStar.Rootless.p3cz_arity_history_preserves_sector
+#print axioms LocalStar.Rootless.p3cz_arity_history_preserves_sector
+#check LocalStar.Rootless.p3cz_binary_region_algebra_commute
+#print axioms LocalStar.Rootless.p3cz_binary_region_algebra_commute
+#check LocalStar.Rootless.p3cz_same_arity_commute
+#print axioms LocalStar.Rootless.p3cz_same_arity_commute
+#check LocalStar.Rootless.c114_not_additive
+#print axioms LocalStar.Rootless.c114_not_additive
+#check LocalStar.Rootless.c114_rate_strict_drop
+#print axioms LocalStar.Rootless.c114_rate_strict_drop
+#check LocalStar.Rootless.c114_ritz_chart
+#print axioms LocalStar.Rootless.c114_ritz_chart
+#check LocalStar.Rootless.c114_ritz_unit
+#print axioms LocalStar.Rootless.c114_ritz_unit
+#check LocalStar.Rootless.c114_unit_tangent_norm
+#print axioms LocalStar.Rootless.c114_unit_tangent_norm
+#check LocalStar.Rootless.omegaTwoContextCoordinateEnergy
+#print axioms LocalStar.Rootless.omegaTwoContextCoordinateEnergy
+#check LocalStar.Rootless.omegaTwoContextCoordinateEnergy_nonneg
+#print axioms LocalStar.Rootless.omegaTwoContextCoordinateEnergy_nonneg
+#check LocalStar.Rootless.omegaTwoContextEnergy_not_unique_reversible_transition
+#print axioms LocalStar.Rootless.omegaTwoContextEnergy_not_unique_reversible_transition
+#check LocalStar.Rootless.omegaTwoContextQuarterTurn_bijective
+#print axioms LocalStar.Rootless.omegaTwoContextQuarterTurn_bijective
+#check LocalStar.Rootless.omegaTwoContextQuarterTurn_energy
+#print axioms LocalStar.Rootless.omegaTwoContextQuarterTurn_energy
+#check LocalStar.Rootless.omegaTwoContextReverseQuarterTurn
+#print axioms LocalStar.Rootless.omegaTwoContextReverseQuarterTurn
+#check LocalStar.Rootless.omegaTwoContextReverseQuarterTurn_left
+#print axioms LocalStar.Rootless.omegaTwoContextReverseQuarterTurn_left
+#check LocalStar.Rootless.omegaTwoContextReverseQuarterTurn_right
+#print axioms LocalStar.Rootless.omegaTwoContextReverseQuarterTurn_right
+#check LocalStar.Rootless.omegaHaarFormEquation_unique
+#print axioms LocalStar.Rootless.omegaHaarFormEquation_unique
+#check LocalStar.Rootless.omegaHaarGraphFormMC
+#print axioms LocalStar.Rootless.omegaHaarGraphFormMC
+#check LocalStar.Rootless.omegaHaarGraphFormMC_embed
+#print axioms LocalStar.Rootless.omegaHaarGraphFormMC_embed
+#check LocalStar.Rootless.omegaHaarGraphFormMC_pair
+#print axioms LocalStar.Rootless.omegaHaarGraphFormMC_pair
+#check LocalStar.Rootless.omegaHaarTrackedGraph_form_pair
+#print axioms LocalStar.Rootless.omegaHaarTrackedGraph_form_pair
+#check LocalStar.Rootless.omegaHaarTrackedGraph_iff_form_pair
+#print axioms LocalStar.Rootless.omegaHaarTrackedGraph_iff_form_pair
+#check LocalStar.Rootless.omegaHaarTrackedResolvent_form_equation
+#print axioms LocalStar.Rootless.omegaHaarTrackedResolvent_form_equation
+#check LocalStar.Rootless.omegaBinaryHaarFormWitness
+#print axioms LocalStar.Rootless.omegaBinaryHaarFormWitness
+#check LocalStar.Rootless.omegaBinaryHaarFormWitness_cut
+#print axioms LocalStar.Rootless.omegaBinaryHaarFormWitness_cut
+#check LocalStar.Rootless.omegaBinaryHaarFormWitness_domain
+#print axioms LocalStar.Rootless.omegaBinaryHaarFormWitness_domain
+#check LocalStar.Rootless.omegaBinaryHaarFormWitness_not_operator
+#print axioms LocalStar.Rootless.omegaBinaryHaarFormWitness_not_operator
+#check LocalStar.Rootless.omegaBinaryHaarOperatorDomain_strict
+#print axioms LocalStar.Rootless.omegaBinaryHaarOperatorDomain_strict
+#check LocalStar.Rootless.omegaBinaryHaarSeriesOperator_norm
+#print axioms LocalStar.Rootless.omegaBinaryHaarSeriesOperator_norm
+#check LocalStar.Rootless.omegaBinaryHaarSeriesPot_spectral_eps
+#print axioms LocalStar.Rootless.omegaBinaryHaarSeriesPot_spectral_eps
+#check LocalStar.Rootless.omegaBinaryHaarSeriesUnit_norm
+#print axioms LocalStar.Rootless.omegaBinaryHaarSeriesUnit_norm
+#check LocalStar.Rootless.omegaHaarCompletion_commutator
+#print axioms LocalStar.Rootless.omegaHaarCompletion_commutator
+#check LocalStar.Rootless.omegaHaarCompletion_commutator_nested_zero
+#print axioms LocalStar.Rootless.omegaHaarCompletion_commutator_nested_zero
+#check LocalStar.Rootless.omegaHaarCompletion_commutator_nonzero_of_edge
+#print axioms LocalStar.Rootless.omegaHaarCompletion_commutator_nonzero_of_edge
+#check LocalStar.Rootless.omegaHaarCompletion_difference_zero_iff
+#print axioms LocalStar.Rootless.omegaHaarCompletion_difference_zero_iff
+#check LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_pair_zero
+#print axioms LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_pair_zero
+#check LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_zero
+#print axioms LocalStar.Rootless.omegaHaarCompletion_reminimize_disjoint_zero
+#check LocalStar.Rootless.r186ImplicitDen_pos
+#print axioms LocalStar.Rootless.r186ImplicitDen_pos
+#check LocalStar.Rootless.r186ImplicitFactor
+#print axioms LocalStar.Rootless.r186ImplicitFactor
+#check LocalStar.Rootless.r186ImplicitStep
+#print axioms LocalStar.Rootless.r186ImplicitStep
+#check LocalStar.Rootless.r186Implicit_sq_le
+#print axioms LocalStar.Rootless.r186Implicit_sq_le
+#check LocalStar.Rootless.r186Implicit_strict
+#print axioms LocalStar.Rootless.r186Implicit_strict
+#check LocalStar.Rootless.p3DifferenceOperator
+#print axioms LocalStar.Rootless.p3DifferenceOperator
+#check LocalStar.Rootless.p3WaveEnergy
+#print axioms LocalStar.Rootless.p3WaveEnergy
+#check LocalStar.Rootless.p3WaveResidualEnergy
+#print axioms LocalStar.Rootless.p3WaveResidualEnergy
+#check LocalStar.Rootless.p3_difference_energy
+#print axioms LocalStar.Rootless.p3_difference_energy
+#check LocalStar.Rootless.p3_difference_nonneg
+#print axioms LocalStar.Rootless.p3_difference_nonneg
+#check LocalStar.Rootless.p3_difference_reverse
+#print axioms LocalStar.Rootless.p3_difference_reverse
+#check LocalStar.Rootless.p3_difference_selfAdjoint
+#print axioms LocalStar.Rootless.p3_difference_selfAdjoint
+#check LocalStar.Rootless.p3_wave_energy_conserved
+#print axioms LocalStar.Rootless.p3_wave_energy_conserved
+#check LocalStar.Rootless.p3_wave_energy_identity
+#print axioms LocalStar.Rootless.p3_wave_energy_identity
+#check LocalStar.Rootless.p3_wave_forward_defect
+#print axioms LocalStar.Rootless.p3_wave_forward_defect
+#check LocalStar.Rootless.p3_wave_iterate
+#print axioms LocalStar.Rootless.p3_wave_iterate
+#check LocalStar.Rootless.p3_wave_residual_energy_conserved
+#print axioms LocalStar.Rootless.p3_wave_residual_energy_conserved
+#check LocalStar.Rootless.p3_wave_reverse_defect
+#print axioms LocalStar.Rootless.p3_wave_reverse_defect
+#check LocalStar.Rootless.p3_wave_step
+#print axioms LocalStar.Rootless.p3_wave_step
+#check LocalStar.Rootless.cnnaWaveA
+#print axioms LocalStar.Rootless.cnnaWaveA
+#check LocalStar.Rootless.cnnaWaveB
+#print axioms LocalStar.Rootless.cnnaWaveB
+#check LocalStar.Rootless.cnnaWaveCayley_Haar_unit
+#print axioms LocalStar.Rootless.cnnaWaveCayley_Haar_unit
+#check LocalStar.Rootless.cnnaWaveGenerator
+#print axioms LocalStar.Rootless.cnnaWaveGenerator
+#check LocalStar.Rootless.cnnaWaveMode
+#print axioms LocalStar.Rootless.cnnaWaveMode
+#check LocalStar.Rootless.p3cp_wave_mode_difference_energy
+#print axioms LocalStar.Rootless.p3cp_wave_mode_difference_energy
+#check LocalStar.Rootless.p3cq_wave_difference_factor
+#print axioms LocalStar.Rootless.p3cq_wave_difference_factor
+#check LocalStar.Rootless.p3cq_wave_diagonal_commutes
+#print axioms LocalStar.Rootless.p3cq_wave_diagonal_commutes
+#check LocalStar.Rootless.CNNAWaveTransportContext
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext
+#check LocalStar.Rootless.CNNAWaveTransportContext.R
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.R
+#check LocalStar.Rootless.CNNAWaveTransportContext.cx
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.cx
+#check LocalStar.Rootless.CNNAWaveTransportContext.cy
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.cy
+#check LocalStar.Rootless.CNNAWaveTransportContext.defect
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.defect
+#check LocalStar.Rootless.CNNAWaveTransportContext.defect_energy
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.defect_energy
+#check LocalStar.Rootless.CNNAWaveTransportContext.source
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.source
+#check LocalStar.Rootless.CNNAWaveTransportContext.sourceStep
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.sourceStep
+#check LocalStar.Rootless.CNNAWaveTransportContext.stepGap
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.stepGap
+#check LocalStar.Rootless.CNNAWaveTransportContext.target
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.target
+#check LocalStar.Rootless.CNNAWaveTransportContext.targetStep
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.targetStep
+#check LocalStar.Rootless.CNNAWaveTransportContext.target_step_on_transport
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.target_step_on_transport
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_cayley_eq_iff
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_cayley_eq_iff
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_coordinates
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_coordinates
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_intertwines_step
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_intertwines_step
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_pair
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_pair
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_step
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_step
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_step_eq_iff
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_step_eq_iff
+#check LocalStar.Rootless.CNNAWaveTransportContext.tx
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.tx
+#check LocalStar.Rootless.CNNAWaveTransportContext.ty
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.ty
+#check LocalStar.Rootless.cnnaCayleyCoefficients_eq_iff
+#print axioms LocalStar.Rootless.cnnaCayleyCoefficients_eq_iff
+#check LocalStar.Rootless.cnnaCayleyCos
+#print axioms LocalStar.Rootless.cnnaCayleyCos
+#check LocalStar.Rootless.cnnaCayleyCos_eq_iff
+#print axioms LocalStar.Rootless.cnnaCayleyCos_eq_iff
+#check LocalStar.Rootless.cnnaCayleySin
+#print axioms LocalStar.Rootless.cnnaCayleySin
+#check LocalStar.Rootless.cnnaWaveDiagonal_eq_iff
+#print axioms LocalStar.Rootless.cnnaWaveDiagonal_eq_iff
+#check LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.phaseAcross
+#check LocalStar.Rootless.CNNAWaveTransportContext.sourceEmbed
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.sourceEmbed
+#check LocalStar.Rootless.CNNAWaveTransportContext.targetEmbed
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.targetEmbed
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_defect_energy
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_defect_energy
+#check LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_iff
+#print axioms LocalStar.Rootless.CNNAWaveTransportContext.transport_embedded_wave_iff
+#check LocalStar.Rootless.cnnaWaveA_chart
+#print axioms LocalStar.Rootless.cnnaWaveA_chart
+#check LocalStar.Rootless.cnnaWaveB_chart
+#print axioms LocalStar.Rootless.cnnaWaveB_chart
+#check LocalStar.Rootless.cnnaWaveMode_in_chart
+#print axioms LocalStar.Rootless.cnnaWaveMode_in_chart
+#check LocalStar.Rootless.p3cs_cayley_gap_closed
+#print axioms LocalStar.Rootless.p3cs_cayley_gap_closed
+#check LocalStar.Rootless.p3ctCoreStep
+#print axioms LocalStar.Rootless.p3ctCoreStep
+#check LocalStar.Rootless.p3ct_core_energy_sum
+#print axioms LocalStar.Rootless.p3ct_core_energy_sum
+#check LocalStar.Rootless.p3ct_core_step_constant
+#print axioms LocalStar.Rootless.p3ct_core_step_constant
+#check LocalStar.Rootless.p3ct_core_step_energy
+#print axioms LocalStar.Rootless.p3ct_core_step_energy
+#check LocalStar.Rootless.p3ct_core_step_point_energy
+#print axioms LocalStar.Rootless.p3ct_core_step_point_energy
+#check LocalStar.Rootless.p3ct_core_step_read
+#print axioms LocalStar.Rootless.p3ct_core_step_read
+#check LocalStar.Rootless.p3ct_core_step_vanish
+#print axioms LocalStar.Rootless.p3ct_core_step_vanish
+#check LocalStar.Rootless.p3ctFiniteWave
+#print axioms LocalStar.Rootless.p3ctFiniteWave
+#check LocalStar.Rootless.p3ctMaskedWave
+#print axioms LocalStar.Rootless.p3ctMaskedWave
+#check LocalStar.Rootless.p3ctModeDifference
+#print axioms LocalStar.Rootless.p3ctModeDifference
+#check LocalStar.Rootless.p3ctModeEnergy
+#print axioms LocalStar.Rootless.p3ctModeEnergy
+#check LocalStar.Rootless.p3ctWaveIterate
+#print axioms LocalStar.Rootless.p3ctWaveIterate
+#check LocalStar.Rootless.p3ct_mode_difference_zero
