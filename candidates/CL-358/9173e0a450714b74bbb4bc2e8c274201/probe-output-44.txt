@@ -1,0 +1,55 @@
+LocalStar.Rootless.ff_foil_future_read_mk {X Y : Type} (read : X → Y) (step : X → X) (x : X) :
+  LocalStar.Rootless.ffFoilFutureRead read step
+      (LocalStar.Info.FiberQ.mk (LocalStar.Rootless.ffFoilHistory read step) x) =
+    read x
+'LocalStar.Rootless.ff_foil_future_read_mk' does not depend on any axioms
+LocalStar.Rootless.ff_foil_future_refinement_class {X Y Z : Type} (read : X → Y) (step : X → X) (encode : X → Z)
+  (top : Z → Z) (observe : Z → Y) (hstep : ∀ (x : X), encode (step x) = top (encode x))
+  (hread : ∀ (x : X), read x = observe (encode x)) (x y : X) (h : encode x = encode y) :
+  LocalStar.Info.FiberQ.mk (LocalStar.Rootless.ffFoilHistory read step) x =
+    LocalStar.Info.FiberQ.mk (LocalStar.Rootless.ffFoilHistory read step) y
+'LocalStar.Rootless.ff_foil_future_refinement_class' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_foil_future_shift {X Y : Type} (read : X → Y) (step : X → X) (x : X) (n : TreeN) :
+  LocalStar.Rootless.ffFoilHistory read step (step x) n = LocalStar.Rootless.ffFoilHistory read step x n.succ
+'LocalStar.Rootless.ff_foil_future_shift' does not depend on any axioms
+LocalStar.Rootless.ff_foil_future_step_mk {X Y : Type} (read : X → Y) (step : X → X) (x : X) :
+  LocalStar.Rootless.ffFoilFutureStep read step
+      (LocalStar.Info.FiberQ.mk (LocalStar.Rootless.ffFoilHistory read step) x) =
+    LocalStar.Info.FiberQ.mk (LocalStar.Rootless.ffFoilHistory read step) (step x)
+'LocalStar.Rootless.ff_foil_future_step_mk' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPParallelCountStep (r a : QStar × QStar) : (TreeN × TreeN) × QStar × QStar
+'LocalStar.Rootless.ffDRPParallelCountStep' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPParallelHistory : TreeN → QStar × QStar → List (TreeN × TreeN)
+'LocalStar.Rootless.ffDRPParallelHistory' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPResidueDigit (p : Bool) : TreeN
+'LocalStar.Rootless.ffDRPResidueDigit' does not depend on any axioms
+LocalStar.Rootless.ffDRPResidueHalf : QStar
+'LocalStar.Rootless.ffDRPResidueHalf' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPResidueHistory : TreeN → QStar → List TreeN
+'LocalStar.Rootless.ffDRPResidueHistory' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPResiduePairSeed (sync p : Bool) : QStar × QStar
+'LocalStar.Rootless.ffDRPResiduePairSeed' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ffDRPResidueSeed (p : Bool) : QStar
+'LocalStar.Rootless.ffDRPResidueSeed' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_parallel_count_balance (r a : QStar × QStar) (hl : 𝟘 ≤ r.fst + a.fst) (hr : 𝟘 ≤ r.snd + a.snd)
+  (ha : a.fst + a.snd = 𝟙) :
+  have b := LocalStar.Rootless.ffDRPParallelCountStep r a;
+  TField.natCast b.fst.fst + TField.natCast b.fst.snd + (b.snd.fst + b.snd.snd) = r.fst + r.snd + 𝟙
+'LocalStar.Rootless.ff_drp_parallel_count_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_parallel_history_marginals (n : TreeN) (r : QStar × QStar) :
+  List.map Prod.fst (LocalStar.Rootless.ffDRPParallelHistory n r) = LocalStar.Rootless.ffDRPResidueHistory n r.fst ∧
+    List.map Prod.snd (LocalStar.Rootless.ffDRPParallelHistory n r) = LocalStar.Rootless.ffDRPResidueHistory n r.snd
+'LocalStar.Rootless.ff_drp_parallel_history_marginals' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_residue_complementary_collision (a b : QStar) (ha₀ : 𝟘 ≤ a) (ha₁ : a < 𝟙) (hb₀ : 𝟘 ≤ b)
+  (hb₁ : b < 𝟙) (hab : a + b = 𝟙) :
+  LocalStar.Rootless.ffDRPParallelCountStep (b, a) (a, b) = ((TreeN.one, TreeN.one), 𝟘, 𝟘) ∧
+    LocalStar.Rootless.ffDRPParallelCountStep (𝟘, 𝟘) (a, b) = ((TreeN.zero, TreeN.zero), a, b)
+'LocalStar.Rootless.ff_drp_residue_complementary_collision' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_residue_pair_invariant_cycle (sync : Bool) :
+  List.map
+      (fun p =>
+        (LocalStar.Rootless.ffDRPParallelCountStep (LocalStar.Rootless.ffDRPResiduePairSeed sync p)
+            (LocalStar.Rootless.ffDRPResidueHalf, LocalStar.Rootless.ffDRPResidueHalf)).snd)
+      [Bool.false, Bool.true] =
+    [LocalStar.Rootless.ffDRPResiduePairSeed sync Bool.true, LocalStar.Rootless.ffDRPResiduePairSeed sync Bool.false]
+'LocalStar.Rootless.ff_drp_residue_pair_invariant_cycle' depends on axioms: [propext, Quot.sound]

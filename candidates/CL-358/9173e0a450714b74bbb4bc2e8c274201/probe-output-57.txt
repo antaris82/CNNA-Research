@@ -1,0 +1,103 @@
+LocalStar.Rootless.ResponseDynamics.Evolves (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allowed : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex) → Prop) :
+  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → Prop
+'LocalStar.Rootless.ResponseDynamics.Evolves' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.aggregate :
+  List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)) →
+    LocalStar.Rootless.R181ResponseExpr
+'LocalStar.Rootless.ResponseDynamics.aggregate' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseDynamics.aggregate_fixed (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ws : List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      ListOps.InL w ws → LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) x = x) :
+  LocalStar.Rootless.ResponseDynamics.generator p ws x = LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ResponseDynamics.aggregate_fixed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.energy_constant (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allowed : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex) → Prop)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (s : LocalStar.Rootless.ResponseDynamics.Evolves p allowed x y) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p y = LocalStar.Rootless.omegaHaarCompletion_energy p x
+'LocalStar.Rootless.ResponseDynamics.energy_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.fixed_read (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allowed : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex) → Prop)
+  (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hz :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      allowed w → LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) z = z)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (s : LocalStar.Rootless.ResponseDynamics.Evolves p allowed x y) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p z y = LocalStar.Rootless.omegaHaarCompletion_pair p z x
+'LocalStar.Rootless.ResponseDynamics.fixed_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.generator (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ws : List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.ResponseDynamics.generator' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.generator_cons (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex))
+  (ws : List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ResponseDynamics.generator p (w :: ws) x =
+    LocalStar.Rootless.omegaHaarCompletion_add p
+      (LocalStar.Rootless.ResponseDynamics.responseSkew p (LocalStar.Rootless.r186HistoryExpr w) x)
+      (LocalStar.Rootless.ResponseDynamics.generator p ws x)
+'LocalStar.Rootless.ResponseDynamics.generator_cons' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.generator_skew (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ws : List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex))) :
+  LocalStar.Rootless.OmegaHaarSkewOperator p (LocalStar.Rootless.ResponseDynamics.generator p ws)
+'LocalStar.Rootless.ResponseDynamics.generator_skew' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.omitted_read (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (R : LocalStar.Rootless.R185Region)
+  (ws : List (List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)))
+  (hw :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      ListOps.InL w ws → LocalStar.Rootless.r186HistoryAllowed R w)
+  (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (he : ∀ (a : LocalStar.Rootless.OmegaHaarAnchorIndex), R a → LocalStar.Rootless.r185OmitRegion e a) (h : TreeR QStar)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (s : LocalStar.Rootless.ResponseDynamics.midpoint p (LocalStar.Rootless.ResponseDynamics.generator p ws) h x y) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r163EdgeUnit p e) y =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r163EdgeUnit p e) x
+'LocalStar.Rootless.ResponseDynamics.omitted_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.orderedWord (parent left right : LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)
+'LocalStar.Rootless.ResponseDynamics.orderedWord' does not depend on any axioms
+LocalStar.Rootless.ResponseDynamics.sees (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (proj : LocalStar.Rootless.R165Endo p) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : Prop
+'LocalStar.Rootless.ResponseDynamics.sees' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.single_fixed (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx : LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) x = x) :
+  LocalStar.Rootless.ResponseDynamics.responseSkew p (LocalStar.Rootless.r186HistoryExpr w) x =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.ResponseDynamics.single_fixed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.two_persistent_regions (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allowed : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex) → Prop)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (s : LocalStar.Rootless.ResponseDynamics.Evolves p allowed x y) (P Q : LocalStar.Rootless.R165Endo p)
+  (u v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hu :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      allowed w → LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) u = u)
+  (hv :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      allowed w → LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) v = v)
+  (pu : LocalStar.Rootless.ResponseDynamics.sees p P u) (qv : LocalStar.Rootless.ResponseDynamics.sees p Q v)
+  (ux : LocalStar.Rootless.omegaHaarCompletion_pair p u x ≠ 𝟘)
+  (vx : LocalStar.Rootless.omegaHaarCompletion_pair p v x ≠ 𝟘) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (P y) ≠ 𝟘 ∧ LocalStar.Rootless.omegaHaarCompletion_energy p (Q y) ≠ 𝟘
+'LocalStar.Rootless.ResponseDynamics.two_persistent_regions' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.unchanged_frame (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (allowed : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex) → Prop)
+  (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hz :
+    ∀ (w : List (LocalStar.Rootless.OmegaHaarAnchorIndex × LocalStar.Rootless.OmegaHaarAnchorIndex)),
+      allowed w → LocalStar.Rootless.r181ResponseEval p (LocalStar.Rootless.r186HistoryExpr w) z = z)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (s : LocalStar.Rootless.ResponseDynamics.Evolves p allowed x y)
+  (hx : LocalStar.Rootless.omegaHaarCompletion_pair p z x = 𝟘) : LocalStar.Rootless.omegaHaarCompletion_pair p z y = 𝟘
+'LocalStar.Rootless.ResponseDynamics.unchanged_frame' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.Input : Type
+'LocalStar.Rootless.AutonomousWrites.Input' depends on axioms: [Quot.sound]

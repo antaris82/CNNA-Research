@@ -1,0 +1,64 @@
+LocalStar.Rootless.cnnaCayleyCos_eq_iff (s t : QStar) (hs : 𝟙 + s ≠ 𝟘) (ht : 𝟙 + t ≠ 𝟘) :
+  LocalStar.Rootless.cnnaCayleyCos s = LocalStar.Rootless.cnnaCayleyCos t ↔ s = t
+'LocalStar.Rootless.cnnaCayleyCos_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaCayleySin (u : QStar) : QStar
+'LocalStar.Rootless.cnnaCayleySin' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaWaveDiagonal_eq_iff (k l rate other : QStar) (hk : 𝟙 + k * k * rate ≠ 𝟘)
+  (hl : 𝟙 + l * l * other ≠ 𝟘) :
+  LocalStar.Rootless.cnnaCayleyCos (k * k * rate) = LocalStar.Rootless.cnnaCayleyCos (l * l * other) ↔
+    k * k * rate = l * l * other
+'LocalStar.Rootless.cnnaWaveDiagonal_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ctCoreStep (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) :
+  LocalStar.Rootless.R186DiracCore q
+'LocalStar.Rootless.p3ctCoreStep' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3ct_core_energy_sum (q N : TreeN) (u : LocalStar.Rootless.R186DiracCore q)
+  (h1 : LocalStar.Energy.VanishFrom u.fst.fn N.succ) (h2 : LocalStar.Energy.VanishFrom u.snd.fn N.succ) :
+  LocalStar.Rootless.r186DiracPair q u u =
+    LocalStar.sumL (LocalStar.Ground.Tfull q N).verts fun w =>
+      LocalStar.Rootless.omegaSectorCylinderWeight q w.depth *
+        LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.omegaHaarWordRate q w) (u.snd.fn w, u.fst.fn w)
+'LocalStar.Rootless.p3ct_core_energy_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_constant (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  (v.snd.fn [], v.fst.fn []) = (u.snd.fn [], u.fst.fn [])
+'LocalStar.Rootless.p3ct_core_step_constant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_energy (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  LocalStar.Rootless.r186DiracPair q v v = LocalStar.Rootless.r186DiracPair q u u
+'LocalStar.Rootless.p3ct_core_step_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_point_energy (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q)
+  (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙) (w : Word (Child q)) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.omegaHaarWordRate q w) (v.snd.fn w, v.fst.fn w) =
+    LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.omegaHaarWordRate q w) (u.snd.fn w, u.fst.fn w)
+'LocalStar.Rootless.p3ct_core_step_point_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ct_core_step_read (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) (c : Child q)
+  (w : Word (Child q)) :
+  have v := LocalStar.Rootless.p3ctCoreStep q k u;
+  (v.snd.fn (c :: w), v.fst.fn (c :: w)) =
+    LocalStar.Rootless.cnnaWaveMode k (LocalStar.Rootless.omegaHaarWordRate q (c :: w)) (u.snd.fn (c :: w))
+      (u.fst.fn (c :: w))
+'LocalStar.Rootless.p3ct_core_step_read' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3ct_core_step_vanish (q : TreeN) (k : QStar) (u : LocalStar.Rootless.R186DiracCore q) (n : TreeN)
+  (h1 : LocalStar.Energy.VanishFrom u.fst.fn n) (h2 : LocalStar.Energy.VanishFrom u.snd.fn n) :
+  LocalStar.Energy.VanishFrom (LocalStar.Rootless.p3ctCoreStep q k u).fst.fn n ∧
+    LocalStar.Energy.VanishFrom (LocalStar.Rootless.p3ctCoreStep q k u).snd.fn n
+'LocalStar.Rootless.p3ct_core_step_vanish' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cvCoreProductEnergy (q : TreeN) (hq : 𝟘 < TField.natCast q) (hp : 𝟘 ≤ TField.natCast q + -𝟙)
+  (u : LocalStar.Rootless.R186DiracCore q) : QStar
+'LocalStar.Rootless.p3cvCoreProductEnergy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_weighted_root_split {q : TreeN} (x : LocalStar.Energy.FinPot q) :
+  LocalStar.Rootless.omegaHaarWeightedPair x x =
+    x.fn [] * x.fn [] +
+      LocalStar.Rootless.omegaHaarWeightedPair (LocalStar.Rootless.r181MeanFreePot x)
+        (LocalStar.Rootless.r181MeanFreePot x)
+'LocalStar.Rootless.p3cv_weighted_root_split' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cvWaveAction (k r x y : QStar) : QStar
+'LocalStar.Rootless.p3cvWaveAction' depends on axioms: [Quot.sound]
+LocalStar.Rootless.p3cvWaveVariation (k r x y e f : QStar) : QStar
+'LocalStar.Rootless.p3cvWaveVariation' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaBinary_two_step_action_decrease (d : QStar) :
+  LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) 𝟘 d + LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) d 𝟘 =
+    -(TField.inv (𝟙 + 𝟙) * (d * d))
+'LocalStar.Rootless.cnnaBinary_two_step_action_decrease' depends on axioms: [propext, Quot.sound]

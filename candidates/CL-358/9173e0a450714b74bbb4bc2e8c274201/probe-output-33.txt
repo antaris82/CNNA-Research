@@ -1,0 +1,86 @@
+LocalStar.Rootless.p3ps_normal_eval (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (word : List LocalStar.Rootless.P3psStep) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.p3psMixedWord p word x =
+    LocalStar.Rootless.p3psWord p (LocalStar.Rootless.p3psNormalize word).snd
+      (LocalStar.Rootless.p3selTransport (LocalStar.Rootless.p3psNormalize word).fst p x)
+'LocalStar.Rootless.p3ps_normal_eval' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_reflect_zero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  LocalStar.Rootless.omegaHaarCompletion_reflection p a (LocalStar.Rootless.omegaHaarCompletion_zero p) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.p3ps_reflect_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_silent_pull_reflection (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) (t : List (LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p))
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h : LocalStar.Rootless.p3psSilent p (List.map (LocalStar.Rootless.omegaHaarCompletion_reflection p a) t) x) :
+  LocalStar.Rootless.p3psSilent p t (LocalStar.Rootless.omegaHaarCompletion_reflection p a x)
+'LocalStar.Rootless.p3ps_silent_pull_reflection' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_transport_pull_test (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeZ)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p y (LocalStar.Rootless.p3selTransport k p x) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.p3selTransport (-k) p y) x
+'LocalStar.Rootless.p3ps_transport_pull_test' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_transport_reflection (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeZ)
+  (a : LocalStar.Rootless.OmegaHaarAnchorIndex) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.p3selTransport k p (LocalStar.Rootless.omegaHaarCompletion_reflection p a x) =
+    LocalStar.Rootless.omegaHaarCompletion_reflection p (LocalStar.Rootless.r237TranslateAnchor (-k) a)
+      (LocalStar.Rootless.p3selTransport k p x)
+'LocalStar.Rootless.p3ps_transport_reflection' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_word_fix (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cuts : List LocalStar.Rootless.OmegaHaarAnchorIndex) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hx :
+    ∀ (a : LocalStar.Rootless.OmegaHaarAnchorIndex),
+      a ∈ cuts → LocalStar.Rootless.omegaHaarCompletion_reflection p a x = x) :
+  LocalStar.Rootless.p3psWord p cuts x = x
+'LocalStar.Rootless.p3ps_word_fix' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_word_from_cuts (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (q : LocalStar.Rootless.OmegaHaarAnchorIndex) (cuts : List LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  ∃ tests,
+    (LocalStar.countL tests).PathLE (TreeN.two * LocalStar.countL cuts) ∧
+      ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        LocalStar.Rootless.p3psSilent p tests x →
+          LocalStar.Rootless.omegaHaarCompletion_reminimize p q (LocalStar.Rootless.p3psWord p cuts x) =
+            LocalStar.Rootless.p3psWord p cuts (LocalStar.Rootless.omegaHaarCompletion_reminimize p q x)
+'LocalStar.Rootless.p3ps_word_from_cuts' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_word_marked (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (q : LocalStar.Rootless.OmegaHaarAnchorIndex) (cuts : List (LocalStar.Rootless.OmegaHaarAnchorIndex × Bool))
+  (ok : LocalStar.Rootless.p3psCrossingMarks q cuts) :
+  ∃ tests,
+    (LocalStar.countL tests).PathLE (TreeN.two * LocalStar.Rootless.p3psMarkedCount cuts) ∧
+      ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        LocalStar.Rootless.p3psSilent p tests x →
+          LocalStar.Rootless.omegaHaarCompletion_reminimize p q
+              (LocalStar.Rootless.p3psWord p (List.map Prod.fst cuts) x) =
+            LocalStar.Rootless.p3psWord p (List.map Prod.fst cuts)
+              (LocalStar.Rootless.omegaHaarCompletion_reminimize p q x)
+'LocalStar.Rootless.p3ps_word_marked' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_word_with_transport (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (q : LocalStar.Rootless.OmegaHaarAnchorIndex) (cuts : List LocalStar.Rootless.OmegaHaarAnchorIndex) (k : TreeZ) :
+  ∃ tests,
+    (LocalStar.countL tests).PathLE (TreeN.two * LocalStar.countL cuts) ∧
+      ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        LocalStar.Rootless.p3psSilent p tests x →
+          LocalStar.Rootless.omegaHaarCompletion_reminimize p q (LocalStar.Rootless.p3selTransport k p x) =
+              LocalStar.Rootless.omegaHaarCompletion_zero p →
+            LocalStar.Rootless.omegaHaarCompletion_reminimize p q
+                (LocalStar.Rootless.p3psWord p cuts (LocalStar.Rootless.p3selTransport k p x)) =
+              LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.p3ps_word_with_transport' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_word_zero (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (cuts : List LocalStar.Rootless.OmegaHaarAnchorIndex) :
+  LocalStar.Rootless.p3psWord p cuts (LocalStar.Rootless.omegaHaarCompletion_zero p) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.p3ps_word_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3ps_zero_translate (u : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.omegaTranslate TreeN.zero TreeZ.zeroZ u = u
+'LocalStar.Rootless.p3ps_zero_translate' does not depend on any axioms
+LocalStar.Rootless.p3ps_zero_transport (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : LocalStar.Rootless.p3selTransport TreeZ.zeroZ p x = x
+'LocalStar.Rootless.p3ps_zero_transport' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FFRegionalFuture (z : TreeZ) : Type
+'LocalStar.Rootless.FFRegionalFuture' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FFRegionalFutureEq (z : TreeZ)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion ((fun z => LocalStar.Rootless.OmegaNode.spine z) z)) : Prop
+'LocalStar.Rootless.FFRegionalFutureEq' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FFRegionalView (z : TreeZ) : Type
+'LocalStar.Rootless.FFRegionalView' depends on axioms: [propext, Quot.sound]

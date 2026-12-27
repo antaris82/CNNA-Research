@@ -1,0 +1,115 @@
+CNNA.OutletStability.occupation_gap (z w : LocalStar.Rootless.r173RotationCoord)
+  (hz : LocalStar.Rootless.r173RotationUnit z) (hw : LocalStar.Rootless.r173RotationUnit w) :
+  CNNA.OutletStability.diff z w * CNNA.OutletStability.diff z w ≤
+    LocalStar.Rootless.r173RotationNorm (CNNA.DurationBound.gap z w)
+'CNNA.OutletStability.occupation_gap' depends on axioms: [propext, Quot.sound]
+CNNA.OutletStability.quantitative_occupation (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hp : CNNA.LoadedContact.pilot p c x = 𝟙)
+  (hu : LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p c x)) (M : TreeR QStar)
+  (hM : ∀ (j : TreeN), CNNA.SecondMoment.moment p c x j ≤ M) (d n : TreeN) :
+  have Δ :=
+    CNNA.LoadedContact.outlet p c (CNNA.LoadedContact.orbit p c b x n) +
+      -CNNA.LoadedContact.outlet p c (CNNA.LoadedContact.orbit p c b (CNNA.InfiniteBlocks.trim p c x d) n);
+  TreeR.natR d.succ * (Δ * Δ) ≤ CNNA.SecondMoment.eight * M
+'CNNA.OutletStability.quantitative_occupation' depends on axioms: [propext, Quot.sound]
+CNNA.OutletStability.uniform_occupation (M : TreeR QStar) (k : TreeN) :
+  ∃ m,
+    ∀ (p' : LocalStar.Rootless.OmegaNode TreeN.zero) (c' : CNNA.SixArm.Site) (b' : TreeN)
+      (x' : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p'),
+      CNNA.LoadedContact.pilot p' c' x' = 𝟙 →
+        LocalStar.Rootless.r173RotationUnit (CNNA.LoadedContact.meter p' c' x') →
+          (∀ (j : TreeN), CNNA.SecondMoment.moment p' c' x' j ≤ M) →
+            ∀ (d n : TreeN),
+              m.PathLE d →
+                have Δ :=
+                  CNNA.LoadedContact.outlet p' c' (CNNA.LoadedContact.orbit p' c' b' x' n) +
+                    -CNNA.LoadedContact.outlet p' c'
+                        (CNNA.LoadedContact.orbit p' c' b' (CNNA.InfiniteBlocks.trim p' c' x' d) n);
+                Δ * Δ ≤ TreeR.ofQ (TOField.eps k)
+'CNNA.OutletStability.uniform_occupation' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.extend (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (l : TreeN) :
+  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'CNNA.Radiative.extend' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.extend_after (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (l j : TreeN) (hj : l.PathLE j) :
+  CNNA.LoadedContact.feed p c (CNNA.Radiative.extend p c x z l) j.succ =
+    CNNA.LoadedContact.feed p c x j.succ +
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second j) z
+'CNNA.Radiative.extend_after' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.extend_before (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (l : TreeN) :
+  CNNA.Radiative.equalPrefix p c (CNNA.Radiative.extend p c x z l) x l.succ
+'CNNA.Radiative.extend_before' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.extend_pulse (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (d l j : TreeN) (hd : d.PathLT l)
+  (hj : l.PathLE j) :
+  CNNA.ClosedReturn.slot p c.toPorts
+      (CNNA.Radiative.orbit p c b (CNNA.Radiative.extend p c (CNNA.LoadedContact.pulse p c r u t d) z l) j.succ) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second j) z
+'CNNA.Radiative.extend_pulse' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.extend_shield (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (hu : u * t = 𝟙) (d k : TreeN) :
+  ∃ l,
+    d.PathLT l ∧
+      ∀ (z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+        have x := CNNA.Radiative.extend p c (CNNA.LoadedContact.pulse p c r u t d) z l;
+        (∀ (j : TreeN),
+            l.PathLE j →
+              CNNA.ClosedReturn.slot p c.toPorts (CNNA.Radiative.orbit p c b x j.succ) =
+                LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralIn p c.g.second j) z) ∧
+          ∀ (j : TreeN),
+            CNNA.Radiative.occupation p c (CNNA.Radiative.orbit p c b x (l.succ + j)) j + (r * r + t * t) ≤
+              CNNA.Radiative.occupation p c (CNNA.Radiative.orbit p c b x (l.succ + j)) (l.succ + j) +
+                TreeR.ofQ (TOField.eps k)
+'CNNA.Radiative.extend_shield' depends on axioms: [propext, Quot.sound]
+CNNA.Radiative.spared (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x z v : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (l : TreeN)
+  (hv :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (CNNA.FullReturn.inletCut c.toPorts l) v =
+      LocalStar.Rootless.omegaHaarCompletion_zero p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p v (CNNA.Radiative.extend p c x z l) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p v x
+'CNNA.Radiative.spared' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeBound.amplified (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b +
+        LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b) *
+      (CNNA.ClosedReturn.activeEnergy p c.toPorts (CNNA.Radiative.orbit p c b x n) +
+        CNNA.Radiative.occupation p c (CNNA.Radiative.orbit p c b x n) n) ≤
+    CNNA.RadiativeBound.lyap p c b x + CNNA.RadiativeBound.price p c b x * CNNA.TailLedger.incoming p c.toPorts b x n
+'CNNA.RadiativeBound.amplified' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeBound.fixed_price (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  CNNA.RadiativeBound.price p c b (CNNA.Radiative.orbit p c b x n) = CNNA.RadiativeBound.price p c b x
+'CNNA.RadiativeBound.fixed_price' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeBound.integrated (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  CNNA.RadiativeBound.lyap p c b (CNNA.Radiative.orbit p c b x n) +
+      (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b +
+          LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b) *
+        CNNA.Radiative.occupation p c (CNNA.Radiative.orbit p c b x n) n ≤
+    CNNA.RadiativeBound.lyap p c b x + CNNA.RadiativeBound.price p c b x * CNNA.TailLedger.incoming p c.toPorts b x n
+'CNNA.RadiativeBound.integrated' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeBound.price_nn (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : 𝟘 ≤ CNNA.RadiativeBound.price p c b x
+'CNNA.RadiativeBound.price_nn' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeBound.remains (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (n : TreeN) :
+  (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b +
+        LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b) *
+      (LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero) x *
+        LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero) x) ≤
+    (LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b +
+          LocalStar.Rootless.cl104Beta b * LocalStar.Rootless.cl104Beta b) *
+        (LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (CNNA.Radiative.orbit p c b x n) *
+          LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+            (CNNA.Radiative.orbit p c b x n)) +
+      (CNNA.RadiativeBound.lyap p c b x +
+        CNNA.RadiativeBound.price p c b x * CNNA.TailLedger.incoming p c.toPorts b x n)
+'CNNA.RadiativeBound.remains' depends on axioms: [propext, Quot.sound]
+CNNA.SecondMoment.before (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (d : TreeN)
+  (f : TreeN → TreeR QStar) (n m : TreeN) (hm : m.PathLE d) :
+  CNNA.SecondMoment.moment p c (CNNA.WeakTrain.train p c d f n) m = 𝟘
+'CNNA.SecondMoment.before' depends on axioms: [propext, Quot.sound]

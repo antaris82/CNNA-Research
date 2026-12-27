@@ -1,0 +1,152 @@
+LocalStar.Rootless.ff_drp_residue_pair_joint_control :
+  List.map
+        (fun p =>
+          LocalStar.Rootless.ffDRPParallelHistory TreeN.one (LocalStar.Rootless.ffDRPResiduePairSeed Bool.true p))
+        [Bool.false, Bool.true] =
+      [[(TreeN.zero, TreeN.zero)], [(TreeN.one, TreeN.one)]] ∧
+    List.map
+        (fun p =>
+          LocalStar.Rootless.ffDRPParallelHistory TreeN.one (LocalStar.Rootless.ffDRPResiduePairSeed Bool.false p))
+        [Bool.false, Bool.true] =
+      [[(TreeN.zero, TreeN.one)], [(TreeN.one, TreeN.zero)]]
+'LocalStar.Rootless.ff_drp_residue_pair_joint_control' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_residue_pair_same_marginal_lists (n : TreeN) :
+  List.map
+        (fun p =>
+          List.map Prod.fst
+            (LocalStar.Rootless.ffDRPParallelHistory n (LocalStar.Rootless.ffDRPResiduePairSeed Bool.true p)))
+        [Bool.false, Bool.true] =
+      List.map
+        (fun p =>
+          List.map Prod.fst
+            (LocalStar.Rootless.ffDRPParallelHistory n (LocalStar.Rootless.ffDRPResiduePairSeed Bool.false p)))
+        [Bool.false, Bool.true] ∧
+    List.map
+        (fun p =>
+          List.map Prod.snd
+            (LocalStar.Rootless.ffDRPParallelHistory n (LocalStar.Rootless.ffDRPResiduePairSeed Bool.true p)))
+        [Bool.false, Bool.true] =
+      List.map
+        (fun p =>
+          List.map Prod.snd
+            (LocalStar.Rootless.ffDRPParallelHistory n (LocalStar.Rootless.ffDRPResiduePairSeed Bool.false p)))
+        [Bool.true, Bool.false]
+'LocalStar.Rootless.ff_drp_residue_pair_same_marginal_lists' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_residue_pair_step (sync p : Bool) :
+  LocalStar.Rootless.ffDRPParallelCountStep (LocalStar.Rootless.ffDRPResiduePairSeed sync p)
+      (LocalStar.Rootless.ffDRPResidueHalf, LocalStar.Rootless.ffDRPResidueHalf) =
+    ((LocalStar.Rootless.ffDRPResidueDigit p,
+        LocalStar.Rootless.ffDRPResidueDigit (if sync = Bool.true then p else !p)),
+      LocalStar.Rootless.ffDRPResiduePairSeed sync !p)
+'LocalStar.Rootless.ff_drp_residue_pair_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_residue_rep_unique (n m : TreeN) (u v : QStar) (hu₀ : 𝟘 ≤ u) (hu₁ : u < 𝟙) (hv₀ : 𝟘 ≤ v)
+  (hv₁ : v < 𝟙) (h : TField.natCast n + u = TField.natCast m + v) : n = m ∧ u = v
+'LocalStar.Rootless.ff_drp_residue_rep_unique' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ff_drp_residue_seed_step (p : Bool) :
+  LocalStar.Rootless.ffDRPUnitCount (LocalStar.Rootless.ffDRPResidueSeed p + LocalStar.Rootless.ffDRPResidueHalf) =
+    (LocalStar.Rootless.ffDRPResidueDigit p, LocalStar.Rootless.ffDRPResidueSeed !p)
+'LocalStar.Rootless.ff_drp_residue_seed_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_residue_threshold_dyadic (n : TreeN) :
+  have q := 𝟙 + -TOField.eps n;
+  LocalStar.Rootless.ffDRPUnitCount q = (TreeN.zero, q) ∧
+    LocalStar.Rootless.ffDRPUnitCount 𝟙 = (TreeN.one, 𝟘) ∧ q + TOField.eps n = 𝟙
+'LocalStar.Rootless.ff_drp_residue_threshold_dyadic' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_drp_unit_count_calibrate (x : QStar) (hx : 𝟘 ≤ x) (n : TreeN) (u : QStar) (hu₀ : 𝟘 ≤ u)
+  (hu₁ : u < 𝟙) (h : TField.natCast n + u = x) : LocalStar.Rootless.ffDRPUnitCount x = (n, u)
+'LocalStar.Rootless.ff_drp_unit_count_calibrate' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58Shell (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g
+'LocalStar.Rootless.p58Shell' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58Step (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g
+'LocalStar.Rootless.p58Step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_full_shell_rank_one (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (hx :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize g
+        ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero }) (z + TreeZ.oneZ)) x =
+      x) :
+  LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ) (LocalStar.Rootless.p58Step g z x) =
+    LocalStar.Rootless.omegaHaarCompletion_scale g
+      (TreeR.ofQ LocalStar.Rootless.p3bhSinQ *
+        LocalStar.Rootless.omegaHaarCompletion_pair g x
+          ((fun g z =>
+              LocalStar.Rootless.omegaHaarCompletion_rebase ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) g
+                (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+            g (z + TreeZ.oneZ)))
+      ((fun g z =>
+          LocalStar.Rootless.omegaHaarCompletion_rebase ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) g
+            (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+        g (z + TreeZ.oneZ))
+'LocalStar.Rootless.p58_full_shell_rank_one' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_invariant_downstream (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (hx :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize g
+        ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero })
+          (z + TreeZ.oneZ + TreeZ.oneZ))
+        x =
+      x) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize g
+      ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero })
+        (z + TreeZ.oneZ + TreeZ.oneZ))
+      (LocalStar.Rootless.p58Step g z x) =
+    LocalStar.Rootless.p58Step g z x
+'LocalStar.Rootless.p58_invariant_downstream' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_shell_autonomous_orbit (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (hx :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize g
+        ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero }) (z + TreeZ.oneZ)) x =
+      x)
+  (n : TreeN) :
+  LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ)
+      (LocalStar.Rootless.p3dotCaptureOrbit g (LocalStar.Rootless.p58Step g z) x n) =
+    LocalStar.Rootless.p3dotCaptureOrbit g
+      (fun y => LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ) (LocalStar.Rootless.p58Step g z y))
+      (LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ) x) n
+'LocalStar.Rootless.p58_shell_autonomous_orbit' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_shell_bank_balance (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (hx :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize g
+        ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero }) (z + TreeZ.oneZ)) x =
+      x)
+  (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_energy g
+        (LocalStar.Rootless.omegaHaarCompletion_reminimize g
+          ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero })
+            (z + TreeZ.oneZ + TreeZ.oneZ))
+          (LocalStar.Rootless.p3dotCaptureOrbit g (LocalStar.Rootless.p58Step g z) x n)) +
+      LocalStar.Rootless.omegaHaarCompletion_energy g
+        (LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ)
+          (LocalStar.Rootless.p3dotCaptureOrbit g (LocalStar.Rootless.p58Step g z) x n)) =
+    LocalStar.Rootless.omegaHaarCompletion_energy g x
+'LocalStar.Rootless.p58_shell_bank_balance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_shell_downstream_zero (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize g
+      ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero }) (z + TreeZ.oneZ))
+      (LocalStar.Rootless.p58Shell g z x) =
+    LocalStar.Rootless.omegaHaarCompletion_zero g
+'LocalStar.Rootless.p58_shell_downstream_zero' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p58_shell_first_energy (g : LocalStar.Rootless.OmegaNode TreeN.zero) (z : TreeZ)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion g)
+  (hx :
+    LocalStar.Rootless.omegaHaarCompletion_reminimize g
+        ((fun z => { root := (fun z => LocalStar.Rootless.OmegaNode.spine z) z, b := TreeN.zero }) (z + TreeZ.oneZ)) x =
+      x) :
+  LocalStar.Rootless.omegaHaarCompletion_energy g
+      (LocalStar.Rootless.p58Shell g (z + TreeZ.oneZ) (LocalStar.Rootless.p58Step g z x)) =
+    TreeR.ofQ LocalStar.Rootless.p3bhSinQ * TreeR.ofQ LocalStar.Rootless.p3bhSinQ *
+      (LocalStar.Rootless.omegaHaarCompletion_pair g x
+          ((fun g z =>
+              LocalStar.Rootless.omegaHaarCompletion_rebase ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) g
+                (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+            g (z + TreeZ.oneZ)) *
+        LocalStar.Rootless.omegaHaarCompletion_pair g x
+          ((fun g z =>
+              LocalStar.Rootless.omegaHaarCompletion_rebase ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) g
+                (LocalStar.Rootless.p3daBinaryMode ((fun z => LocalStar.Rootless.OmegaNode.spine z) z) []))
+            g (z + TreeZ.oneZ)))
+'LocalStar.Rootless.p58_shell_first_energy' depends on axioms: [propext, Quot.sound]

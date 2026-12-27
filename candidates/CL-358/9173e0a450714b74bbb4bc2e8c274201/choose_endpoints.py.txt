@@ -1,0 +1,29 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl358-work');d=w/'candidate'
+ids=['P03', 'P31', 'P32', 'P56', 'P57', 'P58', 'P70', 'P71', 'P72', 'P73', 'P103', 'P107', 'P155', 'P160', 'P161']
+sec=dict(zip(ids,["2","3","3","4","4","4","3","3","3","3","3","3","3","3","3"]))
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'GenesisFeedbackWedge', 'CoreCompletion', 'GenesisObservationFactor', 'IsometricLimit', 'G461HaarFormOperatorRepresentation', 'BoundedSynthesis', 'CoreProductForm', 'CL205GGenerator', 'TailCoherence', 'GenesisOutletReturnFree', 'Res17Uniform', 'G685HaarGeneratedResponseAlgebra', 'CR91d2748cIsometricTurns', 'StabilityLate', 'AmbientShift', 'Res17Tail', 'CL237ConflictDynamics', 'CompressedReturn', 'IntrinsicExecution', 'FullReturn', 'CL215ProjectiveDynamics', 'FiniteResponseWordSpan', 'AngleContinuant', 'WaveClosedDifference', 'GenesisJointAperture', 'ContactTreeN', 'TreeCellCoordinates', 'CL160NativeRetentionFeedback', 'RadiativeContact', 'FiniteMirrorExecution', 'CL160ReturnDecay', 'WaveVariation', 'SecondMoment', 'EnergyExchange', 'FixedCarrierWeakExtension', 'FutureObservation', 'ActionContinuant', 'HoldingInvariance', 'EnergyGenerator', 'WaveCore', 'WaveTransportGap', 'DonorTransport', 'G725OmegaWordGradedShift', 'EnergyConsequences', 'WaveGenerator', 'HoldingShell', 'ReducedAutonomy', 'Reduction', 'Dynamics', 'WaveCoreRead', 'WaveMaskTransport', 'CL160NativePersistentRecordFeedback', 'G460HaarGraphClosedness', 'G721HaarImplicitDynamics', 'GenesisRegionalFeedback', 'EnergySwap', 'LoadedContact', 'CR3ae22482AutonomousWrites', 'OutletLimit', 'TailLedger', 'GenesisHaarNonRelaxation', 'CL218NativeCompoundCouplings', 'PrimitiveWordSupport', 'CommonExecution', 'OutletStability', 'ShellWaveTransport', 'CR66c3a130HistoryDynamics', 'FixedCarrierClockLimit', 'CR89f8fc4fFeedbackRun', 'CL288JointStep', 'PrimitiveObservation', 'DefectTransport', 'CL205GGlobalClock', 'StabilityMargins', 'DirectedAperture', 'StabilityOrbit', 'HoldingRotation', 'G717HaarRegionalDynamics', 'GenesisFoilFutureQuotient', 'GlobalHolding', 'PrimitiveWordGroup', 'G465StrictHaarOperatorDomain', 'CR66c3a130DynamicsCore', 'CL160ReturnBoundary', 'AmbientShiftLaws', 'AdjointReturn', 'GenesisRegionalReduction', 'RegionalDynamics', 'ShiftDefect', 'SixArm', 'PrimitiveWordEval', 'SectorExecution', 'GenesisDRPPhaseMeasure', 'LiveDischarge', 'FixedCarrierOperatorWeak', 'SiblingTransport', 'CL218CrossCoupling', 'HoldingApply', 'Memory', 'CL216CompletionDynamics', 'GenesisFoilAutonomy', 'OmegaCellTreeN', 'GenesisExteriorOutlet', 'CompletedGroup', 'GenesisHaarExteriorReturn', 'ReturnLimit', 'GenesisFoilExteriorBudget', 'GenesisDRPResidualCoupling', 'G462HaarProjectedOperatorBudget', 'CL160NativeClosedReturn'}
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and (p.stem!='PrimitiveOmegaCore' or re.search('height|cone|reach|translate|Parent|Child|ancestor',n,re.I)) and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names and not re.search(r'(^c_|_cert$|^s[A-Z][0-9]*$|^sym[A-Z]|^v[A-Z][0-9]*$)',n.split('.')[-1]):
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

@@ -1,0 +1,119 @@
+LocalStar.Rootless.AutonomousWrites.advance (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (v : TreeR QStar × TreeR QStar) (xs ys : List (TreeR QStar × TreeR QStar)) :
+  LocalStar.Rootless.ffDRPProtectedRound p g f
+      (LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.AutonomousWrites.start p g f (v :: xs))
+        (LocalStar.Rootless.ffDRPStoredTrain p g TreeN.zero.succ.succ ys)) =
+    LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.AutonomousWrites.start p g f xs)
+      (LocalStar.Rootless.ffDRPStoredTrain p g TreeN.zero.succ.succ (v :: ys))
+'LocalStar.Rootless.AutonomousWrites.advance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.autonomous_opposites (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f) (b : Bool)
+  (n : TreeN) :
+  have x :=
+    LocalStar.Rootless.AutonomousWrites.start p g f
+      [LocalStar.Rootless.MemoryTrain.pulse b, LocalStar.Rootless.MemoryTrain.pulse !b];
+  have y := LocalStar.Rootless.ffDRPProtectedRound p g f x;
+  have z := LocalStar.Rootless.ffDRPProtectedRounds p g f x (TreeN.zero.succ.succ + n);
+  (∀ (d : Bool),
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g d) x =
+        LocalStar.Rootless.omegaHaarCompletion_zero p) ∧
+    LocalStar.Rootless.MemoryOrigin.FirstLabel p g y TreeN.zero b ∧
+      LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g !b) y =
+          LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+        LocalStar.Rootless.MemoryOrigin.FirstLabel p g z n.succ b ∧
+          LocalStar.Rootless.ffDRPRecordCoordinates p g z b n.succ = 𝟙 ∧
+            LocalStar.Rootless.ffDRPRecordCoordinates p g z (!b) n = 𝟙 ∧
+              LocalStar.Rootless.omegaHaarCompletion_energy p
+                    (LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g b) z) =
+                  𝟙 + 𝟙 ∧
+                LocalStar.Rootless.omegaHaarCompletion_energy p
+                      (LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g !b)
+                        z) =
+                    𝟙 + 𝟙 ∧
+                  LocalStar.Rootless.omegaHaarCompletion_energy p z =
+                      LocalStar.Rootless.omegaHaarCompletion_energy p x ∧
+                    LocalStar.Rootless.omegaHaarCompletion_energy p x = 𝟙 + 𝟙 + (𝟙 + 𝟙)
+'LocalStar.Rootless.AutonomousWrites.autonomous_opposites' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.before (g : LocalStar.Rootless.FFLateralSite) (f : TreeN)
+  (v : TreeR QStar × TreeR QStar) (z : LocalStar.Rootless.AutonomousWrites.Input) :
+  LocalStar.Rootless.AutonomousWrites.Input
+'LocalStar.Rootless.AutonomousWrites.before' depends on axioms: [Quot.sound]
+LocalStar.Rootless.AutonomousWrites.cost : List (TreeR QStar × TreeR QStar) → TreeR QStar
+'LocalStar.Rootless.AutonomousWrites.cost' depends on axioms: [Quot.sound]
+LocalStar.Rootless.AutonomousWrites.finish (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (xs : List (TreeR QStar × TreeR QStar)) :
+  LocalStar.Rootless.ffDRPProtectedRounds p g f (LocalStar.Rootless.AutonomousWrites.start p g f xs)
+      (LocalStar.Rootless.MemoryOrigin.length xs) =
+    LocalStar.Rootless.ffDRPStoredTrain p g TreeN.zero.succ.succ xs.reverse
+'LocalStar.Rootless.AutonomousWrites.finish' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.first_only (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f) (b : Bool)
+  (xs : List (TreeR QStar × TreeR QStar)) :
+  have x :=
+    LocalStar.Rootless.ffDRPProtectedRounds p g f
+      (LocalStar.Rootless.AutonomousWrites.start p g f (LocalStar.Rootless.MemoryTrain.pulse b :: xs)) TreeN.zero.succ;
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g !b) x =
+      LocalStar.Rootless.omegaHaarCompletion_zero p ∧
+    LocalStar.Rootless.ffDRPRecordCoordinates p g x b TreeN.zero = 𝟙 ∧
+      LocalStar.Rootless.MemoryOrigin.FirstLabel p g x TreeN.zero b
+'LocalStar.Rootless.AutonomousWrites.first_only' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.input_dark (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero)
+  (z : LocalStar.Rootless.AutonomousWrites.Input) (b : Bool) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g b)
+      (LocalStar.Rootless.AutonomousWrites.realize p g f z) =
+    LocalStar.Rootless.omegaHaarCompletion_zero p
+'LocalStar.Rootless.AutonomousWrites.input_dark' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.ledger (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (xs : List (TreeR QStar × TreeR QStar)) (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+      (LocalStar.Rootless.ffDRPProtectedRounds p g f (LocalStar.Rootless.AutonomousWrites.start p g f xs) n) =
+    LocalStar.Rootless.AutonomousWrites.cost xs
+'LocalStar.Rootless.AutonomousWrites.ledger' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.load (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) :
+  List (TreeR QStar × TreeR QStar) → LocalStar.Rootless.AutonomousWrites.Input
+'LocalStar.Rootless.AutonomousWrites.load' depends on axioms: [Quot.sound]
+LocalStar.Rootless.AutonomousWrites.load_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (v : TreeR QStar × TreeR QStar) (z : LocalStar.Rootless.AutonomousWrites.Input) :
+  LocalStar.Rootless.ffDRPProtectedRound p g f
+      (LocalStar.Rootless.AutonomousWrites.realize p g f (LocalStar.Rootless.AutonomousWrites.before g f v z)) =
+    LocalStar.Rootless.omegaHaarCompletion_add p (LocalStar.Rootless.AutonomousWrites.realize p g f z)
+      (LocalStar.Rootless.ffDRPStored p g v.fst v.snd TreeN.zero.succ.succ)
+'LocalStar.Rootless.AutonomousWrites.load_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.move_front (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (n : TreeN) :
+  LocalStar.Rootless.ffDRPProtectedRounds p g f x n.succ =
+    LocalStar.Rootless.ffDRPProtectedRounds p g f (LocalStar.Rootless.ffDRPProtectedRound p g f x) n
+'LocalStar.Rootless.AutonomousWrites.move_front' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.one_step_energy (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (v : TreeR QStar × TreeR QStar) (xs : List (TreeR QStar × TreeR QStar)) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.AutonomousWrites.start p g f (v :: xs)) =
+    LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.AutonomousWrites.start p g f xs) +
+      (v.fst * v.fst * (𝟙 + 𝟙) + v.snd * v.snd * (𝟙 + 𝟙))
+'LocalStar.Rootless.AutonomousWrites.one_step_energy' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.prefix_coordinates (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (xs ys : List (TreeR QStar × TreeR QStar)) (b : Bool) (k : TreeN) :
+  LocalStar.Rootless.ffDRPRecordCoordinates p g
+      (LocalStar.Rootless.ffDRPProtectedRounds p g f (LocalStar.Rootless.AutonomousWrites.start p g f (xs ++ ys))
+        (LocalStar.Rootless.MemoryOrigin.length xs))
+      b k =
+    LocalStar.Rootless.MemoryTrain.profile xs.reverse b k
+'LocalStar.Rootless.AutonomousWrites.prefix_coordinates' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.prefix_cut (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (f : TreeN) (h : g.arity = TreeN.zero) (hf : g.arity.PathLE f)
+  (xs ys : List (TreeR QStar × TreeR QStar)) (b : Bool) :
+  LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g b)
+      (LocalStar.Rootless.ffDRPProtectedRounds p g f (LocalStar.Rootless.AutonomousWrites.start p g f (xs ++ ys))
+        (LocalStar.Rootless.MemoryOrigin.length xs)) =
+    LocalStar.Rootless.omegaHaarCompletion_reminimize p (LocalStar.Rootless.ffDRPRegisterCut g b)
+      (LocalStar.Rootless.ffDRPStoredTrain p g TreeN.zero.succ.succ xs.reverse)
+'LocalStar.Rootless.AutonomousWrites.prefix_cut' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.AutonomousWrites.q : TreeR QStar
+'LocalStar.Rootless.AutonomousWrites.q' depends on axioms: [Quot.sound]
