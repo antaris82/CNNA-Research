@@ -1,0 +1,16 @@
+import json,glob,gzip,subprocess,re
+C='/home/claude/coord-20261226T1617'; base='bd5ad685058480d34504ec05d016200093a56145'
+own={}
+def add(t):
+    for l in t.splitlines():
+        if l.startswith('C\t'): r=l.split('\t'); own[r[1]]=r[3]
+b=lambda p:subprocess.check_output(['git','-C',C,'show',f'{base}:{p}'])
+add(gzip.decompress(b('knowledge/host0206/environment.tsv.gz')).decode())
+for p in subprocess.check_output(['git','-C',C,'ls-tree','-r','--name-only',base,'knowledge/integrations/'],text=True).split():
+    if p.endswith('/environment_added.tsv'): add(b(p).decode())
+D=sorted(glob.glob('/home/claude/host178/host-evidence-batch-*'))
+for d in D: add(open(d+'/environment_added.tsv').read())
+for d in D:
+    ax={l.split('\t')[2]:l.split('\t')[1] for l in open(d+'/all_constants.log') if l.startswith('ok\t')}
+    o={n:dict(regenerated_in=ax[n],canonical_owner=own.get(n)) for n in json.load(open(d+'/comparison.json'))['audit_only']}
+    json.dump(o,open(d+'/equation_aliases.json','w'),indent=2); print(d[-18:],json.dumps(o)[:1200])
