@@ -1,0 +1,60 @@
+from fractions import Fraction as F
+import itertools,collections
+n=collections.Counter()
+def check(key,cond):
+ assert cond,key
+ n[key]+=1
+def dot(x,y):return sum(a*b for a,b in zip(x,y))
+def proj(x):
+ a=sum(x)/len(x);return (a,)*len(x)
+def pad(x,m):return tuple(x)+(F(0),)*(m-len(x))
+for b in range(1,18):
+ for m in range(b+1,b+10):
+  for j in range(9):
+   x=tuple(F(((i+2)*(j+3)%13)-6,j+1) for i in range(b))
+   v=tuple(a-u for a,u in zip(proj(pad(x,m)),pad(proj(x),m)))
+   s=sum(x)
+   check('padding_squared_defect',dot(v,v)==s*s*(F(1,b)-F(1,m)))
+   check('padding_bound',dot(v,v)<=F(m-b,m)*dot(x,x))
+   check('padding_commutes_iff_zero_sum',(dot(v,v)==0)==(s==0))
+  x=(F(1),)*b
+  v=tuple(a-u for a,u in zip(proj(pad(x,m)),pad(proj(x),m)))
+  check('sharp_uniform',dot(v,v)==F(m-b,m)*dot(x,x))
+def ab(k,r):
+ s=k*k*r
+ return (1-s)/(1+s),2*k/(1+s)
+for k in [F(i,j) for i in range(-8,9) for j in range(1,9)]:
+ for r in [F(i,j) for i in range(1,13) for j in range(1,5)]:
+  a,b=ab(k,r);A,B=ab(2*k,r);s=k*k*r
+  x,y=A-(a*a-r*b*b),B-2*a*b
+  check('step_doubling',(1+4*s)*(1+s)**2*(x*x+r*y*y)==16*s**3)
+for u,v in itertools.product([F(i,j) for i in range(-4,5) for j in range(1,5)],repeat=2):
+ a,b=ab(u,F(1));c,d=ab(v,F(1))
+ check('scaled_step_gap',(1+u*u)*(1+v*v)*((a-c)**2+(b-d)**2)==4*(u-v)**2)
+ check('scaled_step_equality',((a,b)==(c,d))==(u==v))
+for a,b,c in itertools.product([F(i,3) for i in range(-3,4)],repeat=3):
+ x=(a,b); V=lambda x,l:(l*x[0],x[1])
+ check('visible_contraction',dot(V(x,c),V(x,c))<=dot(x,x))
+ if a!=0:check('noncomposition_zero_minus_one',V(V(x,F(0)),F(0))!=V(x,F(-1)))
+# Exact finite spectral multiplicities and zeta-two sum (q>=2).
+for q in range(2,10):
+ for N in range(0,20):
+  rates=[(q-1)*q**d for d in range(N+1)]
+  check('finite_trace',sum(F(l,l) for l in rates)==N+1)
+  check('finite_zeta2',sum(F(l,l*l) for l in rates)==F(q,q-1)**2/F(q)*(1-F(1,q**(N+1))))
+# For uniform full splits compare all unlabelled sorted depth-count states.
+for q in range(2,6):
+ states={(0,)}
+ for s in range(0,8):
+  C=min(sum(F(1,q**(2*d)) for d in state) for state in states)
+  h=0
+  while F(q**(h+1)-1,q-1)<=s:h+=1
+  r=s-int(F(q**h-1,q-1))
+  check('uniform_split_optimum',C==F(1,q**h)-r*F(q-1,q**(2*h+1)))
+  states={tuple(sorted(st[:i]+st[i+1:]+(a+1,)*q)) for st in states for i,a in enumerate(st)}
+def unit(t):return (1-t*t)/(1+t*t),2*t/(1+t*t)
+for z,w in itertools.product([unit(F(i,j)) for i in range(-6,7) for j in range(1,6)],repeat=2):
+ a,b=z;c,d=w;p=a*c+b*d;q=b*c-a*d;r=a*c-b*d;t=b*c+a*d;D=b*b-d*d
+ check('occupation_gap_exact',(a-c)**2+(b-d)**2==D*D+(1-p)**2+(q*r)**2)
+ check('occupation_gap_bound',D*D<=(a-c)**2+(b-d)**2)
+print(dict(n));print('TOTAL',sum(n.values()),'PASS (independent rational algebra controls, not Lean proofs)')

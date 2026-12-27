@@ -1,0 +1,44 @@
+import pathlib,sqlite3,hashlib,subprocess,re,json,gzip,base64,collections,csv
+W=pathlib.Path('/tmp/dot-cl361-work');D=W/'candidate'
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+def sha(s): return hashlib.sha256(s).hexdigest()
+paths={'PAPER_PLAN.md': 'A–H scope', 'knowledge/reports/PAPER_INTERFACES.md': 'paper home and crosswalk', 'knowledge/reports/PAPER_SHARED_ANCHORS.tsv': 'shared anchors', 'knowledge/reports/PAPER_GLOSSARY/README.md': 'owner audit protocol', 'knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md': 'apparatus and physical calibration caveat', 'knowledge/reports/PAPER_E/two_channel_prototype/EVIDENCE.md': 'Lean evidence scope', 'knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/EF_ENDPOINTS.md': 'F phase/count linkage', 'knowledge/reports/PAPER_G/README.md': 'QFT comparison boundary', 'knowledge/reports/PAPER_H/README.md': 'working research', 'knowledge/reports/PAPER_H/LIMITS.md': 'three levels and supplied scale comparison; editorial correction', 'knowledge/reports/PAPER_H/POINCARE.md': 'covariant approximants and long-time obstruction; analytical', 'knowledge/reports/PAPER_H/CLOCKS.md': 'chord clock schedule, cofinal rate', 'knowledge/reports/PAPER_H/CUTS.md': 'cut change and state maps', 'knowledge/reports/PAPER_H/SPECTRUM.md': 'finite taper vs limit', 'knowledge/reports/PAPER_H/OSCILLATOR.md': 'finite mode and continuum comparison', 'knowledge/reports/PAPER_H/LOGIC.md': 'logic of finite information', 'knowledge/reports/PAPER_H/local_global/LIMITS.md': 'local/global limit distinction', 'knowledge/reports/PAPER_H/local_global/SPECTRUM.md': 'local/global spectral comparison', 'knowledge/reports/PAPER_H/omega_regime/CNNA_Omega_Regime.md': 'actual selected finite response, no physics ontology assertion', 'knowledge/reports/PAPER_H/omega_regime/README.md': 'regime working evidence', 'knowledge/reports/PAPER_H/relational_motion/README.md': 'relative motion hypothesis, scale freedom', 'knowledge/reports/PAPER_H/order/CLOCK.md': 'same order/different transport', 'knowledge/reports/PAPER_H/omega_time/README.md': 'one omega, exterior influence', 'knowledge/reports/OMEGA_RESEARCH.md': 'research obligations', 'knowledge/catalogue_events/chatgpt/0a241bfaf3b74db5ab5780a6c5018e99.json': 'required seed profiles', 'knowledge/events/dot/e18d66a024d949b2944e7971f4958348.json': 'canonical claim', 'knowledge/config_migrations/0027.json': 'published migration', 'knowledge/config_migrations/0028.json': 'published migration'}
+c=sqlite3.connect("knowledge/RESEARCH.sqlite")
+ids=['CL-29', 'CL-36', 'CL-42', 'CL-45', 'CL-47', 'CL-50', 'CL-54', 'CL-60', 'CL-64', 'CL-65', 'CL-66', 'CL-68', 'CL-76', 'CL-79', 'CL-81', 'CL-84', 'CL-86', 'CL-94', 'CL-95', 'CL-98', 'CL-160', 'CL-184', 'CL-202', 'CL-203', 'CL-205', 'CL-209', 'CL-210', 'CL-213', 'CL-214', 'CL-218', 'CL-220', 'CL-221', 'CL-224', 'CL-225', 'CL-227', 'CL-230', 'CL-231', 'CL-233', 'CL-238', 'CL-239', 'CL-240', 'CL-241', 'CL-242', 'CL-267', 'CL-288', 'CL-291', 'CL-295', 'CL-304', 'CL-305', 'CL-307', 'CL-308', 'CL-309', 'CL-310', 'CL-312', 'CL-315', 'CL-318', 'CL-319', 'CL-324', 'CL-326', 'CL-332', 'CL-334', 'CL-342', 'CL-343', 'CL-344', 'CL-345', 'CL-346', 'CL-347', 'CL-348', 'CL-349', 'CL-350', 'CL-356', 'CL-357', 'CL-358', 'CL-359', 'CL-360']
+recids=['P71', 'P72', 'P73', 'P74', 'P75', 'P95', 'P96', 'P103', 'P107', 'P155', 'P160', 'P44', 'P52', 'P94', 'P99', 'P108', 'P135', 'P140', 'P147', 'P154', 'P159', 'P162', 'P166', 'P170', 'P86', 'P88']
+for r in csv.DictReader((D/'comparison-endpoints.tsv').open(),delimiter='\t'):
+ paths[r['receipt']]='published comparison receipt; not paper release'
+ paths[r['archived_axiom_log']]='archived comparison evidence; not fresh replay'
+for cl in ids:
+ row=c.execute('select candidate_dir,integration_receipt from _review_changes where id=?',(cl,)).fetchone()
+ if row and row[0]: paths[str(pathlib.Path(row[0])/'REPORT.md')]='candidate historical report'
+ if row and row[1]: paths[row[1]]='published integration receipt; not paper release'
+for p in pathlib.Path('knowledge/integrations').glob('*.json'):
+ try:r=json.loads(p.read_text())
+ except (ValueError,UnicodeError):continue
+ if r.get('change_id') in ['CL-316','CL-317','CL-318','CL-320','CL-326','CL-330','CL-332']:paths[str(p)]='native production receipt; separate integrator status'
+with (D/'source-documents.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['revision','path','sha256','lines','scope'])
+ for p,s in paths.items():
+  data=pathlib.Path(p).read_bytes();wr.writerow([B,p,sha(data),len(data.splitlines()),s])
+with (D/'catalogue.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['ID','status','paper/status','revision/latest','description'])
+ for id in ids:
+  row=c.execute('select id,status,latest,description from _review_changes where id=?',(id,)).fetchone();assert row,id
+  wr.writerow([row[0],row[1],'obligation, not release',row[2],row[3]])
+ for id in recids:
+  r=c.execute('select id,status,text from records where id=?',(id,)).fetchone();assert r,id
+  s=c.execute("select release_status,revision,paper_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone();assert s,id
+  wr.writerow([r[0],r[1],s[0]+' / '+s[2],s[1],r[2]])
+pattern=r'scale|skala|skalier|normier|normaliz|limite?|gren[sz]|continuum|kontinuum|asympt|cofinal|refine|verfein|cutoff|tail|modul[ui]s|approx|converg|cauchy|weak|strong|state.?dependent|exterior|back.?reaction|chord|mesh|step.?doubl|dyadic|padding|fixed.?carrier|moving.?probe|regime|coarse|resolution|semiclass|action.?scale|physical.?time|poincar|poisson|cut.?budget'
+reg=re.compile(pattern,re.I);counts=collections.defaultdict(lambda:[0,0]);hits=[]
+for p in subprocess.check_output(['git','ls-files','-z','*.lean','*.md']).decode().split('\0'):
+ if not p:continue
+ typ='candidate' if p.startswith('candidates/') else 'report/audit' if p.startswith('knowledge/') else 'comparison' if p.startswith('CONTINUUM_RESEARCH/') else 'native/source'
+ counts[typ][0]+=1
+ try:t=pathlib.Path(p).read_text()
+ except UnicodeDecodeError:continue
+ if reg.search(t):counts[typ][1]+=1;hits.append(f'{typ}\t{p}\n')
+data=''.join(hits).encode();enc=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+for i in range(0,len(enc),22000):(D/f'search-paths-{i//22000+1}.gz.b64.txt').write_text(enc[i:i+22000]+'\n')
+(D/'search-summary.json').write_text(json.dumps(dict(revision=B,counts_total_hit=counts,pattern=pattern,inventory_sha256=sha(data),decode='concatenate numbered base64 files; decode and gunzip',scope='keyword inventory only; semantic trace uses selected exact source declarations'),indent=2)+'\n')

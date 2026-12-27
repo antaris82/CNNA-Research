@@ -1,0 +1,70 @@
+LocalStar.Rootless.JoinedSchurRate.optimal_uniform_rate (c : QStar) :
+  (∀ (L R : LocalStar.Rootless.JoinedSchur.Side) (x : QStar),
+      LocalStar.Rootless.JoinedSchurRate.gap L R (LocalStar.Rootless.JoinedSchurRate.next L R x)
+          (LocalStar.Rootless.JoinedSchur.update R (LocalStar.Rootless.JoinedSchurRate.next L R x)) ≤
+        c * LocalStar.Rootless.JoinedSchurRate.gap L R x (LocalStar.Rootless.JoinedSchur.update R x)) ↔
+    LocalStar.Rootless.JoinedSchur.sq (TField.inv (𝟙 + 𝟙) * TField.inv (𝟙 + 𝟙)) ≤ c
+'LocalStar.Rootless.JoinedSchurRate.optimal_uniform_rate' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.JoinedSchurRate.ratePower (g : QStar) : TreeN → QStar
+'LocalStar.Rootless.JoinedSchurRate.ratePower' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchurRate.repeated_return (L R : LocalStar.Rootless.JoinedSchur.Side) (x : QStar) (k : TreeN) :
+  LocalStar.Rootless.JoinedSchurRate.gap L R (LocalStar.Rootless.JoinedSchurRate.iterate L R x k)
+      (LocalStar.Rootless.JoinedSchur.update R (LocalStar.Rootless.JoinedSchurRate.iterate L R x k)) =
+    LocalStar.Rootless.JoinedSchurRate.ratePower
+        (LocalStar.Rootless.JoinedSchur.sq (LocalStar.Rootless.JoinedSchur.gain L R)) k *
+      LocalStar.Rootless.JoinedSchurRate.gap L R x (LocalStar.Rootless.JoinedSchur.update R x)
+'LocalStar.Rootless.JoinedSchurRate.repeated_return' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchurRate.size_ge_one (L : LocalStar.Rootless.JoinedSchur.Side) :
+  𝟙 ≤ LocalStar.Rootless.JoinedSchur.size L
+'LocalStar.Rootless.JoinedSchurRate.size_ge_one' depends on axioms: [Quot.sound]
+LocalStar.Rootless.JoinedSchurRate.squared_return (L R : LocalStar.Rootless.JoinedSchur.Side) (x : QStar) :
+  LocalStar.Rootless.JoinedSchurRate.gap L R (LocalStar.Rootless.JoinedSchurRate.next L R x)
+      (LocalStar.Rootless.JoinedSchur.update R (LocalStar.Rootless.JoinedSchurRate.next L R x)) =
+    LocalStar.Rootless.JoinedSchur.sq (LocalStar.Rootless.JoinedSchur.gain L R) *
+      LocalStar.Rootless.JoinedSchurRate.gap L R x (LocalStar.Rootless.JoinedSchur.update R x)
+'LocalStar.Rootless.JoinedSchurRate.squared_return' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.fits (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (e : TreeR QStar)
+  (predict :
+    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  Prop
+'LocalStar.Rootless.ParentClockMinimax.fits' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.lower_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (hkm : k.PathLT m) (e : TreeR QStar)
+  (predict : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (h : LocalStar.Rootless.ParentClockMinimax.fits p k m n e predict) : LocalStar.Rootless.StarBound.leakage k m n ≤ e
+'LocalStar.Rootless.ParentClockMinimax.lower_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.movingBudget (k m n : TreeN) : TreeR QStar
+'LocalStar.Rootless.ParentClockMinimax.movingBudget' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.moving_vanish (p : LocalStar.Rootless.OmegaNode TreeN.zero) (M S : TreeN → TreeN)
+  (hM : ∀ (k : TreeN), k.PathLT (M k))
+  (h : TreeR.ConvergesTo (fun k => LocalStar.Rootless.ParentClockMinimax.movingBudget k (M k) (S k)) 𝟘) :
+  TreeR.ConvergesTo (fun k => LocalStar.Rootless.StarBound.leakage k (M k) (S k)) 𝟘
+'LocalStar.Rootless.ParentClockMinimax.moving_vanish' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.observed (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.ParentClockMinimax.observed' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.optimal_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (hkm : k.PathLT m) (e : TreeR QStar) :
+  (∃ predict, LocalStar.Rootless.ParentClockMinimax.fits p k m n e predict) ↔
+    LocalStar.Rootless.StarBound.leakage k m n ≤ e
+'LocalStar.Rootless.ParentClockMinimax.optimal_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.reading (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.ParentClockMinimax.reading' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.reading_neg (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.ParentClockMinimax.reading p k m n (LocalStar.Rootless.omegaHaarCompletion_neg p x) =
+    LocalStar.Rootless.omegaHaarCompletion_neg p (LocalStar.Rootless.ParentClockMinimax.reading p k m n x)
+'LocalStar.Rootless.ParentClockMinimax.reading_neg' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.signed_error_sum (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a b : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_difference p a b) +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (LocalStar.Rootless.omegaHaarCompletion_difference p (LocalStar.Rootless.omegaHaarCompletion_neg p a) b) =
+    LocalStar.Rootless.omegaHaarCompletion_energy p a + LocalStar.Rootless.omegaHaarCompletion_energy p a +
+      (LocalStar.Rootless.omegaHaarCompletion_energy p b + LocalStar.Rootless.omegaHaarCompletion_energy p b)
+'LocalStar.Rootless.ParentClockMinimax.signed_error_sum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ParentClockMinimax.unit_cap (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (hkm : k.PathLT m) : LocalStar.Rootless.StarBound.leakage k m n ≤ 𝟙
+'LocalStar.Rootless.ParentClockMinimax.unit_cap' depends on axioms: [propext, Quot.sound]

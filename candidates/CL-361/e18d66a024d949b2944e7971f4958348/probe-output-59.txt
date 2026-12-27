@@ -1,0 +1,73 @@
+LocalStar.Rootless.ff_o6_cutoff_packet_front (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t : TreeR QStar) (n : TreeN) :
+  LocalStar.Rootless.ffO6AgePrefix p g n.succ (LocalStar.Rootless.ffO6CutoffPacket p g t n) =
+    LocalStar.Rootless.ffLateralOut p g n
+'LocalStar.Rootless.ff_o6_cutoff_packet_front' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_cutoff_packet_full (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t : TreeR QStar) (n k : TreeN) (hk : n.succ.PathLT k) :
+  LocalStar.Rootless.ffO6AgePrefix p g k (LocalStar.Rootless.ffO6CutoffPacket p g t n) =
+    LocalStar.Rootless.ffO6CutoffPacket p g t n
+'LocalStar.Rootless.ff_o6_cutoff_packet_full' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_cutoff_phase_eq_iff (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t u : TreeR QStar) (n k : TreeN) :
+  LocalStar.Rootless.ffO6AgePrefix p g k (LocalStar.Rootless.ffO6CutoffPacket p g t n) =
+      LocalStar.Rootless.ffO6AgePrefix p g k (LocalStar.Rootless.ffO6CutoffPacket p g u n) ↔
+    k.PathLE n.succ ∨ t = u
+'LocalStar.Rootless.ff_o6_cutoff_phase_eq_iff' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ff_o6_cutoff_signed_read (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (g : LocalStar.Rootless.FFLateralSite) (t : TreeR QStar) (n k : TreeN) (hk : n.succ.PathLT k) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p g n.succ)
+      (LocalStar.Rootless.ffO6AgePrefix p g k (LocalStar.Rootless.ffO6CutoffPacket p g t n)) =
+    t
+'LocalStar.Rootless.ff_o6_cutoff_signed_read' depends on axioms: [propext, Quot.sound]
+ChildModule.PaddingDefect.correction {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT m) (h : b.PathLE m)
+  (x : ChildModule.F K b) :
+  ∃ z,
+    OmegaModule.InSO (OmegaModule.pad z) ∧
+      ChildModule.dot (ChildModule.addV (ChildModule.PaddingDefect.padTo h x) (ChildModule.negV z))
+          (ChildModule.addV (ChildModule.PaddingDefect.padTo h x) (ChildModule.negV z)) =
+        ChildModule.coordSum x * ChildModule.coordSum x * TField.inv (TField.natCast m)
+'ChildModule.PaddingDefect.correction' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.defect {K : Type} [TField K] {b m : TreeN} (h : b.PathLE m) (x : ChildModule.F K b) :
+  ChildModule.F K m
+'ChildModule.PaddingDefect.defect' does not depend on any axioms
+ChildModule.PaddingDefect.defect_eq_neg_projS {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT b)
+  (h : b.PathLE m) (x : ChildModule.F K b) :
+  ChildModule.PaddingDefect.defect h x =
+    ChildModule.negV (ChildModule.projS (ChildModule.PaddingDefect.padTo h (ChildModule.projL x)))
+'ChildModule.PaddingDefect.defect_eq_neg_projS' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.defect_square {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT b) (h : b.PathLE m)
+  (x : ChildModule.F K b) :
+  ChildModule.dot (ChildModule.PaddingDefect.defect h x) (ChildModule.PaddingDefect.defect h x) =
+    ChildModule.coordSum x * ChildModule.coordSum x * (TField.inv (TField.natCast b) + -TField.inv (TField.natCast m))
+'ChildModule.PaddingDefect.defect_square' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.defect_square_adjacent {K : Type} [TField K] {b : TreeN} (hb : TreeN.zero.PathLT b)
+  (x : ChildModule.F K b) :
+  ChildModule.dot (ChildModule.PaddingDefect.defect ⋯ x) (ChildModule.PaddingDefect.defect ⋯ x) =
+    TField.inv (TField.natCast b.succ) * ChildModule.dot (ChildModule.projL x) (ChildModule.projL x)
+'ChildModule.PaddingDefect.defect_square_adjacent' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.defect_square_factor {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT b)
+  (h : b.PathLE m) (x : ChildModule.F K b) :
+  ChildModule.dot (ChildModule.PaddingDefect.defect h x) (ChildModule.PaddingDefect.defect h x) =
+    (𝟙 + -(TField.natCast b * TField.inv (TField.natCast m))) *
+      ChildModule.dot (ChildModule.projL x) (ChildModule.projL x)
+'ChildModule.PaddingDefect.defect_square_factor' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.defect_square_uniform {K : Type} [TField K] {b m : TreeN} (hb : TreeN.zero.PathLT b)
+  (h : b.PathLE m) :
+  ChildModule.dot (ChildModule.PaddingDefect.defect h (ChildModule.u K b))
+      (ChildModule.PaddingDefect.defect h (ChildModule.u K b)) =
+    (𝟙 + -(TField.natCast b * TField.inv (TField.natCast m))) * ChildModule.dot (ChildModule.u K b) (ChildModule.u K b)
+'ChildModule.PaddingDefect.defect_square_uniform' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.dot_padTo {K : Type} [TField K] {b m : TreeN} (h : b.PathLE m) (x y : ChildModule.F K b) :
+  ChildModule.dot (ChildModule.PaddingDefect.padTo h x) (ChildModule.PaddingDefect.padTo h y) = ChildModule.dot x y
+'ChildModule.PaddingDefect.dot_padTo' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.finite_annihilator {K : Type} [TField K] (f : OmegaModule.FO K) (hf : OmegaModule.FinSupp f)
+  (horth : ∀ (B : TreeN) (x : ChildModule.F K B), ChildModule.InS x → ChildModule.dot (fun i => f i.idx) x = 𝟘) :
+  f = fun x => 𝟘
+'ChildModule.PaddingDefect.finite_annihilator' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.finite_sum_kernel {K : Type} [TField K] (f : OmegaModule.FO K) :
+  OmegaModule.InSO f ↔ ∃ B x, ChildModule.InS x ∧ OmegaModule.pad x = f
+'ChildModule.PaddingDefect.finite_sum_kernel' depends on axioms: [Quot.sound]
+ChildModule.PaddingDefect.padTo {K : Type} [TField K] {b m : TreeN} (_h : b.PathLE m) (x : ChildModule.F K b) :
+  ChildModule.F K m
+'ChildModule.PaddingDefect.padTo' does not depend on any axioms

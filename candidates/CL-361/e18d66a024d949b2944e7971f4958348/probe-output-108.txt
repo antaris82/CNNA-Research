@@ -1,0 +1,129 @@
+CNNA.Sparse.interval_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (f : TreeN → TreeR QStar)
+  (hf :
+    ∀ (i j : TreeN),
+      j.PathLT (twoPow i) →
+        f (CNNA.InfiniteBlocks.offset i + j) * f (CNNA.InfiniteBlocks.offset i + j) ≤
+          TreeR.ofQ (TOField.eps i * TOField.eps i))
+  (i j : TreeN) (h : i.PathLE j) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+        ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) j) +
+      ((fun k => TreeR.ofQ (TOField.eps k)) j + (fun k => TreeR.ofQ (TOField.eps k)) j) ≤
+    LocalStar.Rootless.omegaHaarCompletion_energy p
+        ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) i) +
+      ((fun k => TreeR.ofQ (TOField.eps k)) i + (fun k => TreeR.ofQ (TOField.eps k)) i)
+'CNNA.Sparse.interval_bound' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.prefix_name (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (z : TreeN → TOField.CSeq QStar) (u : LocalStar.Rootless.OmegaHaarNamedEnergyCauchy p) :
+  TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCauchy p
+'CNNA.Sparse.prefix_name' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.prefix_named (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (z : TreeN → TOField.CSeq QStar) (hz : ∀ (j : TreeN), TreeR.mkR (z j) = f j)
+  (u : LocalStar.Rootless.OmegaHaarNamedEnergyCauchy p)
+  (hu : LocalStar.Rootless.omegaHaarNamedEnergy_class p u = LocalStar.Rootless.omegaHaarCompletion_zero p) (j : TreeN) :
+  LocalStar.Rootless.omegaHaarNamedEnergy_class p (CNNA.Sparse.prefix_name p c z u j) =
+    CNNA.WeakTrain.train p c TreeN.zero f j
+'CNNA.Sparse.prefix_named' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.read_after (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (i j : TreeN) (hj : j.PathLT (twoPow i)) (n : TreeN) (hn : i.succ.PathLE n) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p
+      (LocalStar.Rootless.ffLateralIn p c.g.second (CNNA.InfiniteBlocks.offset i + j))
+      ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) n) =
+    f (CNNA.InfiniteBlocks.offset i + j)
+'CNNA.Sparse.read_after' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.segment (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (hf :
+    ∀ (i j : TreeN),
+      j.PathLT (twoPow i) →
+        f (CNNA.InfiniteBlocks.offset i + j) * f (CNNA.InfiniteBlocks.offset i + j) ≤
+          TreeR.ofQ (TOField.eps i * TOField.eps i))
+  (k j : TreeN) (hj : j.PathLE (twoPow k)) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+      (CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k + j)) ≤
+    TreeR.ofQ (TField.natCast j * (TOField.eps k * TOField.eps k)) +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k))
+'CNNA.Sparse.segment' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.step_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (hf :
+    ∀ (i j : TreeN),
+      j.PathLT (twoPow i) →
+        f (CNNA.InfiniteBlocks.offset i + j) * f (CNNA.InfiniteBlocks.offset i + j) ≤
+          TreeR.ofQ (TOField.eps i * TOField.eps i))
+  (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+        ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) n.succ) +
+      ((fun k => TreeR.ofQ (TOField.eps k)) n.succ + (fun k => TreeR.ofQ (TOField.eps k)) n.succ) ≤
+    LocalStar.Rootless.omegaHaarCompletion_energy p
+        ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) n) +
+      ((fun k => TreeR.ofQ (TOField.eps k)) n + (fun k => TreeR.ofQ (TOField.eps k)) n)
+'CNNA.Sparse.step_bound' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.synthesis (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (hf :
+    ∀ (i j : TreeN),
+      j.PathLT (twoPow i) →
+        f (CNNA.InfiniteBlocks.offset i + j) * f (CNNA.InfiniteBlocks.offset i + j) ≤
+          TreeR.ofQ (TOField.eps i * TOField.eps i))
+  (hz : ∃ z, ∀ (j : TreeN), TreeR.mkR (z j) = f j) :
+  ∃ y,
+    (∀ (j : TreeN),
+        LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l j) y = 𝟘) ∧
+      LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.ffLateralOut p c.g.second TreeN.zero) y = 𝟘 ∧
+        ∀ (i j : TreeN),
+          j.PathLT (twoPow i) →
+            LocalStar.Rootless.omegaHaarCompletion_pair p
+                (LocalStar.Rootless.ffLateralIn p c.g.second (CNNA.InfiniteBlocks.offset i + j)) y =
+              f (CNNA.InfiniteBlocks.offset i + j)
+'CNNA.Sparse.synthesis' depends on axioms: [propext, Quot.sound]
+CNNA.Sparse.tail_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (f : TreeN → TreeR QStar)
+  (hf :
+    ∀ (i j : TreeN),
+      j.PathLT (twoPow i) →
+        f (CNNA.InfiniteBlocks.offset i + j) * f (CNNA.InfiniteBlocks.offset i + j) ≤
+          TreeR.ofQ (TOField.eps i * TOField.eps i))
+  (k i j : TreeN) (hi : k.succ.PathLE i) (h : i.PathLE j) :
+  LocalStar.Rootless.r73HaarSqDist p ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) j)
+      ((fun k => CNNA.WeakTrain.train p c TreeN.zero f (CNNA.InfiniteBlocks.offset k)) i) ≤
+    (fun k => TreeR.ofQ (TOField.eps k)) k
+'CNNA.Sparse.tail_bound' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.accumulated (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (k : TreeN) :
+  LocalStar.Rootless.ffO6LadderCount k * TreeR.ofQ (TOField.eps TreeN.zero.succ.succ) ≤
+    CNNA.SecondMoment.moment p c y (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k))
+'CNNA.ClockSquare.accumulated' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.divergence (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (a : TreeR QStar) :
+  ∃ r, ∀ (m : TreeN), r.PathLE m → a < CNNA.SecondMoment.moment p c y m
+'CNNA.ClockSquare.divergence' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.gain (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (k : TreeN) :
+  CNNA.SecondMoment.moment p c y (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k)) +
+      TreeR.ofQ (TOField.eps TreeN.zero.succ.succ) ≤
+    CNNA.SecondMoment.moment p c y (CNNA.InfiniteBlocks.offset (CNNA.InfiniteBlocks.offset k.succ))
+'CNNA.ClockSquare.gain' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.monotone (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) {l m : TreeN} (h : l.PathLE m) :
+  CNNA.SecondMoment.moment p c y l ≤ CNNA.SecondMoment.moment p c y m
+'CNNA.ClockSquare.monotone' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.operator_divergence (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hy : CNNA.Sparse.reads p c y) (a : TreeR QStar) :
+  ∃ r,
+    ∀ (m : TreeN),
+      r.PathLE m →
+        a <
+          LocalStar.Rootless.omegaHaarCompletion_energy p
+            (LocalStar.Rootless.r181AlgebraRep p
+              (LocalStar.Rootless.PaperG.Dynamics.clockCut p (CNNA.ClockInlet.inlet c.g.second) m) y)
+'CNNA.ClockSquare.operator_divergence' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.operator_identity (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (m : TreeN) :
+  CNNA.SecondMoment.moment p c y m =
+    LocalStar.Rootless.ClockCharge.release p (CNNA.ClockInlet.inlet c.g.second) y m +
+          LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m y +
+        LocalStar.Rootless.ClockCharge.levelSum p (CNNA.ClockInlet.inlet c.g.second) m y +
+      CNNA.ClockSquare.quadratic p y (CNNA.ClockInlet.inlet c.g.second) m
+'CNNA.ClockSquare.operator_identity' depends on axioms: [propext, Quot.sound]
+CNNA.ClockSquare.quadratic (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a : LocalStar.Rootless.FFLateralSite) (m : TreeN) :
+  TreeR QStar
+'CNNA.ClockSquare.quadratic' depends on axioms: [propext, Quot.sound]

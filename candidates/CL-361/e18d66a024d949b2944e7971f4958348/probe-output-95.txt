@@ -1,0 +1,116 @@
+LocalStar.Rootless.FixedEdgeEntryLimit.split_entry (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m n : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) :
+  LocalStar.Rootless.EdgeReturn.signal p k i
+      (UnaryPath.iterate (LocalStar.Rootless.EdgeReturn.block p k m) n (LocalStar.Rootless.EdgeReturn.root p k j)) =
+    LocalStar.Rootless.EdgeReturn.signal p k i (LocalStar.Rootless.EdgeReturn.root p k j) +
+      LocalStar.Rootless.FixedEdgeEntryLimit.amplitude k m n *
+        LocalStar.Rootless.EdgeReturn.mode p k i (LocalStar.Rootless.EdgeReturn.root p k j)
+'LocalStar.Rootless.FixedEdgeEntryLimit.split_entry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.entries (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) (n : TreeN) :
+  have y := UnaryPath.iterate (LocalStar.Rootless.EdgeReturn.block p k m) n (LocalStar.Rootless.EdgeReturn.root p k j);
+  have z := LocalStar.Rootless.FixedEdgeMatrix.shape (LocalStar.Rootless.EdgeReturn.trace k m) n;
+  LocalStar.Rootless.EdgeReturn.signal p k i y =
+      LocalStar.Rootless.EdgeReturn.signal p k i (LocalStar.Rootless.EdgeReturn.root p k j) +
+        z.fst * LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j) ∧
+    LocalStar.Rootless.EdgeReturn.jump p k m i y =
+        z.snd.fst * LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j) ∧
+      LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.block p k m y) =
+        z.snd.snd * LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j)
+'LocalStar.Rootless.FixedEdgeMatrix.entries' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.exact_edge_entry (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) (n : TreeN) :
+  LocalStar.Rootless.EdgeReturn.signal p k i
+      (UnaryPath.iterate (LocalStar.Rootless.EdgeReturn.block p k m) n (LocalStar.Rootless.EdgeReturn.root p k j)) =
+    LocalStar.Rootless.EdgeReturn.signal p k i (LocalStar.Rootless.EdgeReturn.root p k j) +
+      (LocalStar.Rootless.FixedEdgeMatrix.shape (LocalStar.Rootless.EdgeReturn.trace k m) n).fst *
+        -(LocalStar.Rootless.omegaRealTwo *
+            (LocalStar.Rootless.omegaRealTwo *
+              (LocalStar.Rootless.omegaRealTwo *
+                (TreeR.ofQ (LocalStar.Rootless.StarCompression.gain k m) *
+                  TreeR.ofQ
+                    ((𝟙 + -TField.inv (LocalStar.Rootless.r249P k)) *
+                      (LocalStar.pt i.idx j.idx + -TField.inv (LocalStar.Rootless.r249P k)))))))
+'LocalStar.Rootless.FixedEdgeMatrix.exact_edge_entry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.first_jump (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) :
+  LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j) =
+    -(LocalStar.Rootless.omegaRealTwo *
+        (LocalStar.Rootless.omegaRealTwo *
+          (LocalStar.Rootless.omegaRealTwo *
+            (TreeR.ofQ (LocalStar.Rootless.StarCompression.gain k m) *
+              LocalStar.Rootless.EdgeReturn.mode p k i (LocalStar.Rootless.EdgeReturn.root p k j)))))
+'LocalStar.Rootless.FixedEdgeMatrix.first_jump' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.first_mode (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) :
+  LocalStar.Rootless.EdgeReturn.mode p k i
+      (LocalStar.Rootless.StarCompression.turn p k m (LocalStar.Rootless.EdgeReturn.root p k j)) =
+    -LocalStar.Rootless.EdgeReturn.mode p k i (LocalStar.Rootless.EdgeReturn.root p k j)
+'LocalStar.Rootless.FixedEdgeMatrix.first_mode' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.initial_mode (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) :
+  LocalStar.Rootless.EdgeReturn.mode p k i (LocalStar.Rootless.EdgeReturn.root p k j) =
+    TreeR.ofQ
+      ((𝟙 + -TField.inv (LocalStar.Rootless.r249P k)) *
+        (LocalStar.pt i.idx j.idx + -TField.inv (LocalStar.Rootless.r249P k)))
+'LocalStar.Rootless.FixedEdgeMatrix.initial_mode' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.odd_jump (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) :
+  LocalStar.Rootless.EdgeReturn.jump p k m i
+      (LocalStar.Rootless.StarCompression.turn p k m (LocalStar.Rootless.EdgeReturn.root p k j)) =
+    LocalStar.Rootless.EdgeReturn.trace k m *
+      LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j)
+'LocalStar.Rootless.FixedEdgeMatrix.odd_jump' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.second_jump (p : LocalStar.Rootless.OmegaNode TreeN.zero) (k m : TreeN)
+  (i j : Child (LocalStar.Rootless.r248Arity k)) (hk : k.PathLE m) :
+  LocalStar.Rootless.EdgeReturn.jump p k m i
+      (LocalStar.Rootless.EdgeReturn.block p k m (LocalStar.Rootless.EdgeReturn.root p k j)) =
+    (LocalStar.Rootless.EdgeReturn.trace k m * LocalStar.Rootless.EdgeReturn.trace k m + -𝟙) *
+      LocalStar.Rootless.EdgeReturn.jump p k m i (LocalStar.Rootless.EdgeReturn.root p k j)
+'LocalStar.Rootless.FixedEdgeMatrix.second_jump' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeMatrix.shape (c : TreeR QStar) : TreeN → TreeR QStar × TreeR QStar × TreeR QStar
+'LocalStar.Rootless.FixedEdgeMatrix.shape' depends on axioms: [Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.action (p : LocalStar.Rootless.OmegaNode TreeN.zero) (q w r : TreeN → TreeN)
+  (n : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.FixedEdgeOffRow.action' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.entry_off_input (p : LocalStar.Rootless.OmegaNode TreeN.zero) (q w r : TreeN → TreeN)
+  (e f : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (hq : LocalStar.Rootless.FixedEdgeEntryLimit.Growing q)
+  (hw : ∀ (n : TreeN), (q n).PathLE (w n)) (he : p ≠ e.fst) :
+  TreeR.ConvergesTo
+    (fun n =>
+      LocalStar.Rootless.omegaHaarCompletion_pair p
+        (LocalStar.Rootless.FixedEdgeOffRow.action p q w r n (LocalStar.Rootless.r163EdgeUnit p e))
+        (LocalStar.Rootless.r163EdgeUnit p f))
+    (LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r163EdgeUnit p e)
+      (LocalStar.Rootless.r163EdgeUnit p f))
+'LocalStar.Rootless.FixedEdgeOffRow.entry_off_input' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.entry_off_test (p : LocalStar.Rootless.OmegaNode TreeN.zero) (q w r : TreeN → TreeN)
+  (e f : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero) (hq : LocalStar.Rootless.FixedEdgeEntryLimit.Growing q)
+  (hw : ∀ (n : TreeN), (q n).PathLE (w n)) (hf : p ≠ f.fst) :
+  TreeR.ConvergesTo
+    (fun n =>
+      LocalStar.Rootless.omegaHaarCompletion_pair p
+        (LocalStar.Rootless.FixedEdgeOffRow.action p q w r n (LocalStar.Rootless.r163EdgeUnit p e))
+        (LocalStar.Rootless.r163EdgeUnit p f))
+    (LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.r163EdgeUnit p e)
+      (LocalStar.Rootless.r163EdgeUnit p f))
+'LocalStar.Rootless.FixedEdgeOffRow.entry_off_test' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.isometry (p : LocalStar.Rootless.OmegaNode TreeN.zero) (q w r : TreeN → TreeN)
+  (n : TreeN) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.FixedEdgeOffRow.action p q w r n x)
+      (LocalStar.Rootless.FixedEdgeOffRow.action p q w r n y) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p x y
+'LocalStar.Rootless.FixedEdgeOffRow.isometry' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.iterate_even (p : LocalStar.Rootless.OmegaNode TreeN.zero) (q w n : TreeN)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  UnaryPath.iterate (LocalStar.Rootless.EdgeReturn.block p q w) n x =
+    LocalStar.Rootless.StarStride.orbit p q w (LocalStar.Rootless.FixedEdgeOffRow.twiceIndex n) x
+'LocalStar.Rootless.FixedEdgeOffRow.iterate_even' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.FixedEdgeOffRow.read_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x y z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hz : LocalStar.Rootless.omegaHaarCompletion_pair p z z = 𝟙) (k : TreeN)
+  (hxy : LocalStar.Rootless.r73HaarSqDist p x y ≤ TreeR.ofQ (TOField.eps (k + k))) :
+  (LocalStar.Rootless.omegaHaarCompletion_pair p x z).RClose (LocalStar.Rootless.omegaHaarCompletion_pair p y z)
+    (TOField.eps k)
+'LocalStar.Rootless.FixedEdgeOffRow.read_bound' depends on axioms: [propext, Quot.sound]

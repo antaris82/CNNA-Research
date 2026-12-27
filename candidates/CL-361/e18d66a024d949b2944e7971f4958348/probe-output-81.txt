@@ -1,0 +1,84 @@
+LocalStar.Rootless.WordBound.rate (k : TreeN) : QStar
+'LocalStar.Rootless.WordBound.rate' depends on axioms: [Quot.sound]
+LocalStar.Rootless.WordBound.run (p : LocalStar.Rootless.OmegaNode TreeN.zero) :
+  LocalStar.Rootless.WordBound.Schedule →
+    LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p
+'LocalStar.Rootless.WordBound.run' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordBound.run_append (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w v : LocalStar.Rootless.WordBound.Schedule) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.WordBound.run p (w ++ v) x =
+    LocalStar.Rootless.WordBound.run p w (LocalStar.Rootless.WordBound.run p v x)
+'LocalStar.Rootless.WordBound.run_append' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordBound.run_pair (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : LocalStar.Rootless.WordBound.Schedule) (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (LocalStar.Rootless.WordBound.run p w x)
+      (LocalStar.Rootless.WordBound.run p w y) =
+    LocalStar.Rootless.omegaHaarCompletion_pair p x y
+'LocalStar.Rootless.WordBound.run_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordBound.weighted (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (a : TreeR QStar) :
+  a * LocalStar.Rootless.omegaHaarCompletion_energy p (LocalStar.Rootless.omegaHaarCompletion_add p x y) +
+      LocalStar.Rootless.omegaHaarCompletion_energy p
+        (LocalStar.Rootless.omegaHaarCompletion_difference p x (LocalStar.Rootless.omegaHaarCompletion_scale p a y)) =
+    (𝟙 + a) * LocalStar.Rootless.omegaHaarCompletion_energy p x +
+      a * (𝟙 + a) * LocalStar.Rootless.omegaHaarCompletion_energy p y
+'LocalStar.Rootless.WordBound.weighted' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordBound.weighted_step (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (x y z : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (r : TreeN) (d : QStar)
+  (hx : LocalStar.Rootless.r73HaarSqDist p x y ≤ TreeR.ofQ (TField.natCast r.succ * TField.natCast r.succ * d))
+  (hy : LocalStar.Rootless.r73HaarSqDist p y z ≤ TreeR.ofQ d) :
+  LocalStar.Rootless.r73HaarSqDist p x z ≤ TreeR.ofQ (TField.natCast r.succ.succ * TField.natCast r.succ.succ * d)
+'LocalStar.Rootless.WordBound.weighted_step' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordBound.word_bound (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (w : LocalStar.Rootless.WordBound.Schedule) (k : TreeN) (e : LocalStar.Rootless.OmegaOrientedEdge TreeN.zero)
+  (hk : (LocalStar.Rootless.TurnBound.base e.fst e.snd).PathLE k) (hw : LocalStar.Rootless.WordBound.admissible k w) :
+  LocalStar.Rootless.r73HaarSqDist p (LocalStar.Rootless.WordBound.run p w (LocalStar.Rootless.r163EdgeUnit p e))
+      (LocalStar.Rootless.SignMask.flip p (LocalStar.Rootless.WordBound.parity w)
+        (LocalStar.Rootless.r163EdgeUnit p e)) ≤
+    TreeR.ofQ (LocalStar.Rootless.WordBound.cost k (Word.depth w))
+'LocalStar.Rootless.WordBound.word_bound' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordLimit.Growing (k : TreeN → TreeN) : Prop
+'LocalStar.Rootless.WordLimit.Growing' does not depend on any axioms
+LocalStar.Rootless.WordLimit.Small (ws : TreeN → LocalStar.Rootless.WordBound.Schedule) (k : TreeN → TreeN) : Prop
+'LocalStar.Rootless.WordLimit.Small' depends on axioms: [Quot.sound]
+LocalStar.Rootless.WordLimit.attained (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ws : TreeN → LocalStar.Rootless.WordBound.Schedule) (k : TreeN → TreeN)
+  (had : ∀ (n : TreeN), LocalStar.Rootless.WordBound.admissible (k n) (ws n))
+  (hg : LocalStar.Rootless.WordLimit.Growing k) (hc : LocalStar.Rootless.WordLimit.Small ws k)
+  (V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hV : LocalStar.Rootless.MaskLimit.Strong p (LocalStar.Rootless.WordLimit.sequence p ws) V) :
+  LocalStar.Rootless.MaskLimit.Attained p V
+'LocalStar.Rootless.WordLimit.attained' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordLimit.criterion (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (ws : TreeN → LocalStar.Rootless.WordBound.Schedule) (k : TreeN → TreeN)
+  (had : ∀ (n : TreeN), LocalStar.Rootless.WordBound.admissible (k n) (ws n))
+  (hg : LocalStar.Rootless.WordLimit.Growing k) (hc : LocalStar.Rootless.WordLimit.Small ws k)
+  (g : LocalStar.Rootless.OmegaNode TreeN.zero → Bool) :
+  LocalStar.Rootless.MaskLimit.Strong p (LocalStar.Rootless.WordLimit.sequence p ws)
+      (LocalStar.Rootless.SignMask.flip p g) ↔
+    LocalStar.Rootless.MaskLimit.Matches (LocalStar.Rootless.WordLimit.visits ws) g
+'LocalStar.Rootless.WordLimit.criterion' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordLimit.divisible {Time : Type} (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (T : Time → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hd : ∀ (t : Time), ∃ r, ∀ (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p), T t x = T r (T r x))
+  (hr :
+    ∀ (r : Time),
+      ∃ ws k,
+        (∀ (n : TreeN), LocalStar.Rootless.WordBound.admissible (k n) (ws n)) ∧
+          LocalStar.Rootless.WordLimit.Growing k ∧
+            LocalStar.Rootless.WordLimit.Small ws k ∧
+              LocalStar.Rootless.MaskLimit.Strong p (LocalStar.Rootless.WordLimit.sequence p ws) (T r))
+  (t : Time) : T t = fun x => x
+'LocalStar.Rootless.WordLimit.divisible' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.WordLimit.double_cost (k r : TreeN) :
+  LocalStar.Rootless.WordBound.cost k (r + r) =
+    LocalStar.Rootless.WordBound.cost k r + LocalStar.Rootless.WordBound.cost k r +
+      (LocalStar.Rootless.WordBound.cost k r + LocalStar.Rootless.WordBound.cost k r)
+'LocalStar.Rootless.WordLimit.double_cost' depends on axioms: [Quot.sound]
+LocalStar.Rootless.WordLimit.double_small (ws : TreeN → LocalStar.Rootless.WordBound.Schedule) (k : TreeN → TreeN)
+  (hc : LocalStar.Rootless.WordLimit.Small ws k) :
+  LocalStar.Rootless.WordLimit.Small (LocalStar.Rootless.WordLimit.doubled ws) k
+'LocalStar.Rootless.WordLimit.double_small' depends on axioms: [Quot.sound]
+LocalStar.Rootless.WordLimit.doubled (ws : TreeN → LocalStar.Rootless.WordBound.Schedule) (n : TreeN) :
+  LocalStar.Rootless.WordBound.Schedule
+'LocalStar.Rootless.WordLimit.doubled' does not depend on any axioms
