@@ -1,0 +1,46 @@
+import WordTransport
+import Phase3_0268.CellGlobalOrbit
+
+open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless
+open LocalStar.Rootless.JoinedStar LocalStar.Rootless.SharedTicks
+open CNNA.SixArm (Site)
+open CNNA.InfiniteBlocks (small_error trim)
+open CNNA.CellNamedLayer (coord)
+open CNNA.RadiativeStability (dist dist_sq read_bound read_positive read_negative)
+
+namespace CNNA.CellComparison
+
+local notation "o" => TreeN.zero
+local notation "F" => TreeR QStar
+local notation "δ" => (eps : TreeN → QStar)
+local infix:50 " ≤ₚ " => TreeN.PathLE
+variable (p : OmegaNode o) (i : Child (r248Arity o))
+local notation "H" => OmegaHaarNamedEnergyCompletion p
+local notation "B" => omegaHaarCompletion_pair p
+local notation "D" => omegaHaarCompletion_difference p
+local notation "E" => omegaHaarCompletion_energy p
+local notation "U" => W0 p
+local notation "V" => W1 p i
+local notation "J" => StarResonance.childMirror p o TreeN.one
+local notation "T" => first p
+local notation "S" => second p i
+local notation "X" => StarTriangle.a p i
+local notation "Y" => StarTriangle.b p i
+local notation "Z" => StarTriangle.c p i
+set_option maxHeartbeats 450000
+set_option maxRecDepth 4096
+
+local notation "run" => Alternate.execute p i
+
+variable (c : Site)
+local notation "Yd" => trim p c
+variable (a b u v : CSeq QStar) (hz : r173RotationUnit (coord a b)) (hv : r173RotationUnit (coord u v))
+local notation "G" => CellGlobalOrbit.run p c a b u v hz hv
+
+theorem same_world (j : TreeN) :
+    ∃ x : H, (¬ InletTail.stable p c j x) ∧
+      (∀ k, ∃ m, ∀ d, m ≤ₚ d → ∀ (n : TreeN) (w : List Bool),
+       E (D (run (G x n) w) (run (G (Yd x d) n) w)) ≤ ofQ (δ k)) := by
+    exact WordTransport.same_world p i c G (CellGlobalOrbit.run_distance p c a b u v hz hv) j
+
+end CNNA.CellComparison
