@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""UNAPPROVED evidence-only prototype: prepare event bytes, never submit/publish.
+Run in a newly created, exclusive detached worktree. No modifications to review.py.
+Bounded scope: change decisions on already present sealed candidates and receipts.
+A final exact publication gate on the actual authored target is still mandatory.
+"""
+import argparse
+import hashlib
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import subprocess
+import stat
+import struct
+import sys
+import tempfile
+import time
+from contextlib import closing
+
+DECISIONS={'candidate_verified','candidate_accepted','resolved_pending_review','verified','closed'}
+def require(ok,msg):
+    if not ok:
+        raise ValueError(msg)
+def git(root,*args):
+    return subprocess.check_output(['git','-C',str(root),*args])
+def sha(p):
+    with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+def _field(v):
+    # Domain and binary type tags avoid the BLOB/text collision in default=str.
+    if v is None: return b'N'
+    if type(v) is int: data=str(v).encode('ascii');tag=b'I'
+    elif type(v) is float: data=struct.pack('>d',v);tag=b'F'
+    elif type(v) is str: data=v.encode('utf-8');tag=b'T'
+    elif type(v) is bytes: data=v;tag=b'B'
+    else: raise TypeError('unsupported SQLite value type')
+    return tag+len(data).to_bytes(8,'big')+data
+
+def _row_digest(row):
+    h=hashlib.sha256(b'CNNA-row-typed-v2\0')
+    h.update(len(row).to_bytes(8,'big'))
+    for v in row:h.update(_field(v))
+    return h.digest()
+
+def digest_db(p):
+    """Disk-backed sorted multiset of typed row digests; bounded Python batch."""
+    p=Path(p).resolve()
+    with tempfile.TemporaryDirectory(prefix='logical-compare-',dir=p.parent) as tmp:
+        with closing(sqlite3.connect(p.as_uri()+'?mode=ro',uri=True)) as c, closing(sqlite3.connect(Path(tmp)/'sort.sqlite')) as store:
+            require(c.execute('pragma integrity_check').fetchone()==('ok',),'bad projection')
+            c.execute('PRAGMA cache_size=-4096')
+            store.execute('PRAGMA cache_size=-4096')
+            store.execute('PRAGMA temp_store=FILE')
+            # Only the disposable sort database, never the canonical projection.
+            store.execute('PRAGMA journal_mode=OFF')
+            store.execute('PRAGMA synchronous=OFF')
+            h=hashlib.sha256(b'CNNA-logical-projection-typed-v2\0')
+            # Single read transaction ensures one projection snapshot.
+            c.execute('BEGIN')
+            for name,typ,sql in c.execute("select name,type,sql from sqlite_master where name not like 'sqlite_%' order by name"):
+                h.update(b'S'+_row_digest((name,typ,sql)))
+                if typ not in ('table','view'):continue
+                store.execute('CREATE TABLE rowhash(d BLOB NOT NULL)')
+                cur=c.execute('select * from "'+name.replace('"','""')+'"')
+                total=0
+                while True:
+                    rows=cur.fetchmany(256)
+                    if not rows:break
+                    store.executemany('INSERT INTO rowhash VALUES (?)',((_row_digest(row),) for row in rows))
+                    total+=len(rows)
+                store.commit()
+                n=0
+                for d,count in store.execute('SELECT d,count(*) FROM rowhash GROUP BY d ORDER BY d'):
+                    h.update(b'R'+d+count.to_bytes(8,'big'));n+=count
+                require(n==total,'logical comparison dropped rows')
+                h.update(b'E'+total.to_bytes(8,'big'))
+                store.execute('DROP TABLE rowhash');store.commit()
+            return h.hexdigest()
+
+def regular_path(root, relative):
+    # Check every component, not only the leaf, without resolving away symlinks.
+    q=Path(relative)
+    require(not q.is_absolute() and '..' not in q.parts and q.parts,'unsafe relative path')
+    p=root
+    for part in q.parts[:-1]:
+        p=p/part
+        require(not p.is_symlink() and p.is_dir(),'symlink/non-directory parent: '+relative)
+    p=p/q.parts[-1]
+    require(not p.is_symlink() and p.is_file(),'non-regular leaf: '+relative)
+    return p
+
+class Sandbox:
+    def __init__(self,root,base):
+        self.root=root
+        self.base=base
+        require(git(root,'rev-parse','HEAD').decode().strip()==base,'base mismatch')
+        require(not git(root,'status','--porcelain','--untracked-files=all','--ignored'), 'sandbox not pristine')
+        listed=git(root,'ls-files','-v','-z').split(b'\0')
+        require(all(not x or x.startswith(b'H ') for x in listed),'hidden/unsupported index flags')
+        self.tracked=[x[2:].decode() for x in listed if x]
+        self.index=git(root,'ls-files','-s','-z')
+        self.modes={}
+        for item in self.index.split(b'\0'):
+            if not item:continue
+            hdr,raw=item.split(b'\t',1);mode,oid,stage=hdr.decode().split()
+            path=raw.decode()
+            require(mode in ('100644','100755') and stage=='0','unsupported index mode/stage')
+            self.modes[path]=mode
+        require(set(self.modes)==set(self.tracked),'index inventory mismatch')
+        self.static=self.fingerprint()
+        self.events={}
+    def fingerprint(self):
+        # Full content pin; reject symlinks, including symlink parents.
+        h=hashlib.sha256()
+        for s in self.tracked:
+            p=regular_path(self.root,s)
+            require(bool(p.stat().st_mode & 0o111)==(self.modes[s]=='100755'),'tracked executable mode changed: '+s)
+            h.update(s.encode()+b'\0'+sha(p).encode()+b'\n')
+        return h.hexdigest()
+    def check(self,actor,allow_new=False):
+        require(git(self.root,'rev-parse','HEAD').decode().strip()==self.base,'HEAD changed')
+        require(self.fingerprint()==self.static,'tracked inputs changed')
+        require(git(self.root,'ls-files','-s','-z')==self.index,'index changed')
+        require(not git(self.root,'diff','--name-only'),'tracked file/mode changed')
+        incoming={}
+        for raw in git(self.root,'status','--porcelain','-z','--untracked-files=all','--ignored').split(b'\0'):
+            if not raw: continue
+            prefix,path=raw[:3],raw[3:].decode()
+            if prefix==b'!! ' and path in ('knowledge/RESEARCH.sqlite','knowledge/CNNA_CHANGE_LIST.md'):
+                continue
+            require(prefix==b'?? ' and re.fullmatch(r'knowledge/events/'+actor+r'/[0-9a-f]{32}\.json',path),'unexpected new path '+path)
+            p=regular_path(self.root,path)
+            require(not (p.stat().st_mode & 0o111),'new event executable')
+            incoming[path]=sha(p)
+        require(all(incoming.get(k)==v for k,v in self.events.items()),'staged event changed')
+        require(set(incoming)==set(self.events) or (allow_new and len(incoming)==len(self.events)+1),'unexpected event count')
+        return incoming
+
+def validate_plan(review,actor,commands):
+    require(actor in review.tasks.AUTHORS,'unknown actor')
+    require(type(commands) is list and 1<=len(commands)<=16,'invalid plan size')
+    for args in commands:
+        require(type(args) is list and all(type(x) is str for x in args),'invalid arguments')
+        a=review.build_parser().parse_args(args)
+        require(a.cmd=='change' and a.actor==actor and a.state in DECISIONS,'out-of-scope command')
+        require(not a.candidate,'new sealed candidates not supported in this proposal')
+        require(bool(a.note.strip()),'empty note')
+        require(re.fullmatch(r'[0-9a-f]{64}',a.resolution_revision or '') is not None,'exact digest required')
+        require((a.state=='resolved_pending_review')==bool(a.integration),'integration receipt required exactly at resolution')
+    return commands
+
+def execute_in_sandbox(root,base,actor,commands,mode='batch'):
+    """No externally visible event bytes until all checks pass."""
+    os.chdir(root);sys.path.insert(0,str(root/'knowledge'))
+    review=importlib.import_module('review')
+    require(Path(review.__file__).resolve()==root/'knowledge/review.py','wrong review implementation')
+    validate_plan(review,actor,commands)
+    s=Sandbox(root,base)
+    original_rebuild=review.rebuild
+    original_entities=review.entities
+    static_entities=None
+    static_modes=None
+    pre=None
+    projection_pin=None
+    stats=[]
+    # Only entity calculation depends exclusively on the immutable catalogue/source inputs,
+    # not decision event bytes. Every new prefix still runs the original full task replay.
+    def entities(c):
+        nonlocal static_entities,static_modes
+        if static_entities is None:
+            static_entities=original_entities(c)
+            static_modes=dict(review.review_identity.LAST_MODES)
+        else:
+            review.review_identity.LAST_MODES.clear()
+            review.review_identity.LAST_MODES.update(static_modes)
+        return dict(static_entities)
+    def rebuild():
+        nonlocal pre,projection_pin
+        start=time.monotonic()
+        # main() is the only pre-caller; emit() is the only post-caller.
+        # Compare actual file map; do not skip a newly emitted event.
+        observed=s.check(actor,allow_new=True)
+        if pre is not None and observed==pre:
+            require(sha(review.DB)==projection_pin,'cached projection modified')
+            stats.append({'kind':'identical_prefix_reuse','seconds':time.monotonic()-start})
+            return
+        original_rebuild()
+        with closing(sqlite3.connect(review.DB)) as c:
+            require(c.execute('select count(*) from _review_conflicts').fetchone()[0]==0,'conflict at prefix')
+            require(not c.execute('select 1 from _review_status where source_matches=0 limit 1').fetchone(),'source mismatch')
+        require(s.check(actor,allow_new=True)==observed,'prefix changed during rebuild')
+        pre=observed
+        projection_pin=sha(review.DB)
+        stats.append({'kind':'full_replay_cached_entities','seconds':time.monotonic()-start})
+    original_argv=sys.argv
+    try:
+        # First full canonical rebuild inside original CLI; subsequent identical prefixes
+        # can reuse their exact validated projection, never a new prefix.
+        if mode=='batch':
+            review.entities=entities
+            review.rebuild=rebuild
+        for args in commands:
+            s.check(actor)
+            a=review.build_parser().parse_args(args)
+            start=time.monotonic()
+            sys.argv=[str(review.__file__),*args]
+            if mode=='serial':
+                subprocess.run([sys.executable,'-E','-s','-B',str(review.__file__),*args],check=True)
+            else:
+                review.main()
+            after=s.check(actor,allow_new=True)
+            new=set(after)-set(s.events);require(len(new)==1,'event not emitted')
+            e=json.loads((root/next(iter(new))).read_text())
+            require((e['actor'],e['type'],e['change_id'],e['state'])==(actor,'change',a.id,a.state),'output mismatch')
+            with closing(sqlite3.connect(review.DB)) as c:
+                require(c.execute('select count(*) from _review_conflicts').fetchone()[0]==0,'conflict')
+                require(c.execute('select status,latest from _review_changes where id=?',(a.id,)).fetchone()==(a.state,e['id']),'postcondition failed')
+            s.events=after
+            stats.append({'kind':'command','task':a.id,'state':a.state,'seconds':time.monotonic()-start})
+        projected=digest_db(review.DB)
+    finally:
+        sys.argv=original_argv
+        review.rebuild=original_rebuild
+        review.entities=original_entities
+    # Fresh process, no optimization/cache, exact same production entry points.
+    start=time.monotonic()
+    subprocess.run([sys.executable,'-E','-s','-B',str(review.__file__),'rebuild'],check=True)
+    subprocess.run([sys.executable,'-E','-s','-B',str(review.__file__),'conflicts','--assert-clear'],check=True)
+    require(digest_db(review.DB)==projected,'final canonical projection differs')
+    require(s.check(actor)==s.events,'final bytes differ')
+    stats.append({'kind':'independent_final_rebuild','seconds':time.monotonic()-start})
+    return s.events,projected,stats
+
+def run(repo,base,actor,commands,output,mode):
+    # The output must be outside any checkout and in an exclusive private parent.
+    repo=repo.resolve();output=output.absolute()
+    require(not output.exists() and not output.is_symlink(),'output already exists')
+    require(output.parent.is_dir() and output.parent.resolve()==output.parent and stat.S_IMODE(output.parent.stat().st_mode)&0o077==0,'private output parent required')
+    require(not output.is_relative_to(repo),'output must be outside repository')
+    require(re.fullmatch(r'[0-9a-f]{40}',base) is not None,'invalid base')
+    start=time.monotonic()
+    with tempfile.TemporaryDirectory(prefix='prepare-',dir=output.parent) as tmp:
+        tmp=Path(tmp);root=tmp/'repo';stage=tmp/'result'
+        subprocess.run(['git','-C',str(repo),'worktree','add','--detach',str(root),base],check=True)
+        try:
+            files,projection,stats=execute_in_sandbox(root,base,actor,commands,mode)
+            stage.mkdir()
+            for name,digest in files.items():
+                dest=stage/name;dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(root/name,dest);require(sha(dest)==digest,'staged copy mismatch')
+            (stage/'RESULT.json').write_text(json.dumps({'schema':1,'status':'PREPARED_NOT_PUBLISHED','base':base,'actor':actor,'mode':mode,'events':files,'projection':projection,'timings':stats,'seconds_before_cleanup':time.monotonic()-start,'publication_gate':'NOT_RUN; mandatory on real committed target'},indent=2)+'\n')
+        finally:
+            os.chdir(repo)
+            subprocess.run(['git','-C',str(repo),'worktree','remove','--force',str(root)],check=True)
+        require(not output.exists(),'output appeared during run')
+        # One rename of a complete result directory, no mutation of the caller's checkout.
+        stage.rename(output)
+
+if __name__=='__main__':
+    require(not sys.flags.optimize,'Python optimization forbidden')
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--repo',type=Path,required=True);p.add_argument('--base',required=True)
+    p.add_argument('--actor',required=True);p.add_argument('--plan',type=Path,required=True)
+    p.add_argument('--output',type=Path,required=True);p.add_argument('--mode',choices=['batch','serial'],default='batch')
+    a=p.parse_args()
+    run(a.repo,a.base,a.actor,json.loads(a.plan.read_text()),a.output,a.mode)

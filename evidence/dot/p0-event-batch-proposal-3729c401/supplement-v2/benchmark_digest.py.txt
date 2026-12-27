@@ -1,0 +1,11 @@
+import sys,pathlib,time,resource,json,hashlib
+w=pathlib.Path(__file__).parent
+sys.path.insert(0,str(w.parent))
+import batch_proposal as old
+import batch_proposal_v2 as v2
+mode,db=sys.argv[1:]
+p=pathlib.Path(db)
+start=time.monotonic()
+fn={'original':old.digest_db,'typed_file_spool':v2.digest_db}[mode]
+result=fn(p)
+print(json.dumps({'mode':mode,'database_bytes':p.stat().st_size,'logical_digest':result,'wall_seconds':time.monotonic()-start,'self_max_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}))

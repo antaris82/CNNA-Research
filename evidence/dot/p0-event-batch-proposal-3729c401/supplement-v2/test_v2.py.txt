@@ -1,0 +1,56 @@
+import os,sys,sqlite3,tempfile,subprocess
+from pathlib import Path
+w=Path(__file__).parent
+sys.path.insert(0,str(w.parent))
+import batch_proposal as old
+import batch_proposal_v2 as v2
+def make(p,rows):
+ with sqlite3.connect(p) as c:
+  c.execute('CREATE TABLE t(v)')
+  c.executemany('INSERT INTO t VALUES (?)',[(v,) for v in rows])
+  c.execute('CREATE VIEW v AS SELECT * FROM t')
+def reject(label,f,pattern):
+ try:f()
+ except ValueError as e:
+  assert pattern in str(e),(label,e)
+  print(label,'PASS',str(e))
+ else:raise AssertionError(label+' accepted')
+def git(root,*args):
+ return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL).decode().strip()
+with tempfile.TemporaryDirectory() as t:
+ p=Path(t)
+ a,b=p/'a.db',p/'b.db'
+ make(a,[b'ABC']);make(b,["b'ABC'"])
+ assert old.digest_db(a)==old.digest_db(b)
+ assert v2.digest_db(a)!=v2.digest_db(b)
+ print('old BLOB/text collision reproduced; typed digest distinguishes PASS')
+ c,d,e=p/'c.db',p/'d.db',p/'e.db'
+ rows=[None,1,1.0,'1',b'1','1',b'1',None]
+ make(c,rows);make(d,list(reversed(rows)));make(e,rows[:-1])
+ assert v2.digest_db(c)==v2.digest_db(d)!=v2.digest_db(e)
+ print('order-independent typed multiset, duplicate multiplicity PASS')
+ f,g=p/'f.db',p/'g.db';make(f,[1]);make(g,[1.0])
+ assert v2.digest_db(f)!=v2.digest_db(g)
+ print('INTEGER vs REAL PASS')
+ root=p/'repo';root.mkdir();git(root,'init');(root/'parent').mkdir();(root/'parent'/'file').write_text('same bytes')
+ git(root,'add','parent/file');git(root,'-c','user.name=fixture','-c','user.email=test@invalid','commit','-m','fixture')
+ base=git(root,'rev-parse','HEAD');sb=v2.Sandbox(root,base)
+ # Parent substitution with identical descendant bytes must be explicitly refused
+ # even if byte hash matches the original path.
+ (root/'parent').rename(p/'outside');(root/'parent').symlink_to(p/'outside',target_is_directory=True)
+ reject('symlink parent same byte',sb.fingerprint,'symlink/non-directory parent')
+ (root/'parent').unlink();(p/'outside').rename(root/'parent')
+ (root/'parent'/'file').chmod(0o755)
+ reject('executable mode changed',sb.fingerprint,'tracked executable mode changed')
+ (root/'parent'/'file').chmod(0o644)
+ git(root,'update-index','--skip-worktree','parent/file')
+ reject('skip-worktree flag',lambda:v2.Sandbox(root,base),'hidden/unsupported index flags')
+ git(root,'update-index','--no-skip-worktree','parent/file')
+ git(root,'update-index','--assume-unchanged','parent/file')
+ reject('assume-unchanged flag',lambda:v2.Sandbox(root,base),'hidden/unsupported index flags')
+ git(root,'update-index','--no-assume-unchanged','parent/file')
+ git(root,'update-index','--chmod=+x','parent/file')
+ reject('staged mode drift',lambda:sb.check('dot'),'index changed')
+ git(root,'update-index','--chmod=-x','parent/file')
+ assert git(root,'status','--porcelain')==''
+ print('all 8 focused controls PASS')
