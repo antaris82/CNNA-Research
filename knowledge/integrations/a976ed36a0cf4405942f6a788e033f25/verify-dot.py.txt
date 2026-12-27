@@ -1,0 +1,71 @@
+import sys,json,hashlib,subprocess,re,csv,collections
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'knowledge'))
+import config_migrations as cm
+root=Path.cwd()
+R='107121b80350c6ba5b279c2bebd959e034087f5a'; A='e67107fa2b02871a92aa089e7b64d5e8df4bb8e9'; S='fba34cbe279c9ff7735fe43e7d7e5df16c041a98'; H='891b0c09b5e9ef0a0765c328ed8462504b88e221'
+B=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+D=Path('/tmp/dot-p0-hgroup-result/evidence/host-result-d40d2a5a419b48668bd8e2dc463fe960')
+P=Path('/tmp/dot-p0-hgroup-next')
+sha=lambda b:hashlib.sha256(b).hexdigest();g=lambda c,p:subprocess.check_output(['git','show',f'{c}:{p}'])
+req=json.loads(g(R,'.cnna-host-request.json'))
+add=json.loads(g(A,'evidence/dot/host-request-d40d2a5a-addendum/ADDENDUM.json'))
+assert json.loads((D/'request_parsed.json').read_text())==req and json.loads((D/'addendum.json').read_text())==add
+run=json.loads((D/'RUN.json').read_text());prep=json.loads((D/'PREPARATION.json').read_text())
+assert run['source_commit']==req['source_commit']==prep['source_commit']==S
+assert run['source_tree']==req['source_tree']==subprocess.check_output(['git','rev-parse',S+'^{tree}'],text=True).strip()
+assert '4.35.0' in run['toolchain'] and all(v==0 for k,v in run.items() if k.endswith('_exit'))
+pins=req['input_sha256']|add['additional_retained_source_sha256'];assert len(pins)==207 and all(sha(g(S,p))==h for p,h in pins.items())
+before,added=cm.check_shape(g(B,cm.LAKE).decode(),g(S,cm.LAKE).decode(),g(B,cm.EXPORTER).decode(),g(S,cm.EXPORTER).decode())
+assert added==req['new_modules']
+ot,nt=cm.tree(root,B),cm.tree(root,S)
+assert all(ot[p]==nt[p] for p in before.values()) and all(p not in ot for p in added.values())
+assert all(ot[p]==nt[p] for p in ot if p.startswith('CONTINUUM_RESEARCH/MATHLIB_BRIDGE/'))
+# Source/body, accepted candidate/provenance, exact source pins all recheck on current base.
+mapping=json.load(open(P/'staged.json'))
+for r in mapping['modules']:
+ assert sha(g(B,r['source_path']))==r['source_sha256']
+ assert sha(g(S,r['path']))==r['sha256']
+ body=lambda b:b''.join(l for l in b.splitlines(keepends=True) if not l.startswith(b'import '))
+ assert body(g(B,r['source_path']))==body(g(S,r['path']))
+for cid,v in req['acceptances'].items():
+ ep=v['path'];ev=json.loads(g(B,ep));assert sha(g(B,ep))==v['sha256'] and ev['state']=='candidate_accepted' and ev['resolution_revision']==req['candidate_digests'][cid]
+ mpath=f"candidates/{cid}/{ev['claim_id']}/MANIFEST.json";raw=g(B,mpath);m=json.loads(raw)
+ assert sha(raw)==req['candidate_digests'][cid] and m['proof_authors']==['chatgpt','dot']
+ assert all(sha(g(B,mpath.rsplit('/',1)[0]+'/'+p))==h for p,h in m['files'].items())
+assert sha((D/'EnvironmentScoped.lean').read_bytes())==prep['generated_sha256']['EnvironmentScoped.lean']
+assert set(prep['selected_modules'])==set(add['new_selected'])
+assert (D/'EnvironmentScoped.lean').read_text()==cm.expected_scoped(g(S,cm.EXPORTER).decode(),prep['selected_modules'])
+old=cm.prior_rows(root,B,ot);raw,mods=cm.parse_export((D/'environment.tsv').read_text(),raw=True)
+new={n:r for n,r in raw.items() if r[3] in added};retained={n:r for n,r in raw.items() if r[3] in before}
+assert set(mods)==set(add['new_selected'])
+assert retained=={n:r for n,r in old.items() if r[3] in mods}
+assert not(new.keys()&old.keys());assert not any(set(r[10].split()+r[11].split())&new.keys() for r in old.values())
+overlay,_=cm.parse_export((D/'environment_added.tsv').read_text());assert overlay==new
+assert len(new)==2333 and len(retained)==802 and len(old)==107811
+for n,v in add['canonical_aliases'].items():assert list(retained[n])==v['canonical']==list(old[n])
+audit={}
+for line in (D/'all_constants.log').read_text().splitlines():
+ if not line.startswith('ok\t'):continue
+ flag,mod,n,k,intl,ax=line.split('\t');assert set(ax.strip('[]').split(', '))-{'','propext','Quot.sound'}==set();assert n not in audit;audit[n]=(mod,k,intl,ax)
+assert set(audit)==set(new)|set(add['canonical_aliases']);assert len(audit)==2341
+earlier=json.load(open(P/'expected-host-profiles.json'))['expected_new_profile_names']
+assert set(earlier)==set(new)
+for n in new: assert (audit[n][0],audit[n][3])==(earlier[n]['module'],earlier[n]['axioms']),(n,audit[n],earlier[n])
+probe=(D/'endpoint_probe.log').read_text()
+assert all(set(a.split(', '))<={'propext','Quot.sound'} for a in re.findall(r'depends on axioms: \[([^\]]*)\]',probe))
+assert len(re.findall(r'depends on axioms:|does not depend on any axioms',probe))==599
+assert 'exit=0' in probe and 'exit=0' in (D/'targeted_build.log').read_text() and 'Build completed successfully' in (D/'targeted_build.log').read_text()
+assert not re.search(r'(^error[:(]|^warning:|declaration uses.*sorry|sorryAx)',(D/'targeted_build.log').read_text()+'\n'+probe,re.M|re.I)
+kernel=(D/'kernel.log').read_text(); assert 'exit=0' in kernel and set(re.findall(r'^replaying (\S+)',kernel,re.M))==set(added)
+r2=(D/'r2/R2Probe.lean').read_bytes();assert sha(r2)==req['separate_optional_r2_compatibility_probe']['source_sha256']
+r2log=(D/'r2/r2_probe.log').read_text();assert 'exit=0' in r2log and len(re.findall(r'depends on axioms: \[propext, Quot.sound\]',r2log))==2
+meta=list(csv.DictReader((D/'scoped/decl_meta.tsv').open(),delimiter='\t'));meta_new=[r for r in meta if r['module'] in added and r['declaration'] in new]
+missing=[r['declaration'] for r in meta_new if not r['start_line'] or not r['end_line']]
+anchored=[r for r in meta_new if r['start_line'] and r['end_line']]
+counts=collections.Counter(r['module'] for r in anchored)
+source_lines={m:g(S,p).decode().splitlines() for m,p in added.items()}
+assert all(0<int(r['start_line'])<=int(r['end_line'])<=len(source_lines[r['module']]) for r in anchored)
+assert len({r['declaration'] for r in anchored})==len(anchored)
+out=dict(base=B,host_source=S,host_result=H,inputs=len(pins),accepted_candidates=len(req['acceptances']),old=len(old),retained=len(retained),new=len(new),aliases=list(add['canonical_aliases']),audit=len(audit),endpoint_probes=599,anchors=len(anchored),anchors_per_module=counts,generated_without_range=missing,source_paths=added,source_unchanged=True,environment_sha256=sha((D/'environment.tsv').read_bytes()),r2_signature_probe='both exact archived type checks PASS on production terms; no global identity inferred',status='PASS')
+print(json.dumps(out,indent=2))
