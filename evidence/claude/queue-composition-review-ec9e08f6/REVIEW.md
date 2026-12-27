@@ -12,7 +12,7 @@ Reviewed revision: `ec9e08f68f160456e5c430c686d60dbe870e55d0`, base `eda8510be4d
 | Real production event gate, base db8e1a05, target d1af7403 (bundle sha256 ece729f1...) | EVENT_ONLY_PASS, exit 0, 0 conflicts, 244.8 s, largest process 738 MiB |
 | Both original requests composed independently (CL-277, then CL-327) | tree a04375b6..., identical to the bundle target |
 | All 26 published full windows classified at their own control state | the 6 native windows since 2026-12-26 accepted; 20 others refused |
-| Own mutation tests on real migration 0029 with self-consistent forged local control history | 57/57 as expected (6 accept, 51 refuse) |
+| Own mutation tests on real migration 0029 with self-consistent forged local control history | 57/57 as expected (5 accept, 52 refuse) |
 
 The gate ran with the unmodified validators of the historic tree. The author's SIGKILL was therefore not reproduced; its cause is still unknown.
 
