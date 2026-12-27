@@ -1,0 +1,110 @@
+LocalStar.Rootless.r176TwistedSkew_iff_commute (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (S F : LocalStar.Rootless.R165Endo p) (hF : LocalStar.Rootless.OmegaHaarSkewOperator p F) :
+  LocalStar.Rootless.r176TwistedSkew p S F ↔
+    ∀ (V : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p), F (S V) = S (F V)
+'LocalStar.Rootless.r176TwistedSkew_iff_commute' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.r177MarkedLeftLorentz_classification (p v : LocalStar.Rootless.OmegaNode TreeN.zero) (c d : TreeN)
+  (cs ds es : List TreeN) (hc : ListOps.NodupL cs) (hd : ListOps.NodupL ds) (he : ListOps.NodupL es)
+  (hv : ListOps.InL c cs) (hm : ListOps.InL d ds) (hb : TreeN.zero.PathLT (LocalStar.countL cs))
+  (hmid : TreeN.zero.PathLT (LocalStar.countL ds)) (hlast : TreeN.zero.PathLT (LocalStar.countL es))
+  (hmore : TreeN.one.PathLT (LocalStar.countL ds)) :
+  have w := LocalStar.Rootless.omegaStep TreeN.zero v c;
+  have P := LocalStar.Rootless.r164MarkedShellProjector p v cs;
+  have S := LocalStar.Rootless.r165ProjectorReflection p P;
+  have A := LocalStar.Rootless.r165ShellMode p v c cs;
+  have B := LocalStar.Rootless.r164MarkedShellProjector p w ds (LocalStar.Rootless.r163EdgeUnit p (v, c));
+  have C := LocalStar.Rootless.r165ShellMode p w d ds;
+  have X := LocalStar.Rootless.r168Residual p A B (𝟙 + -LocalStar.Rootless.r164MarkedShellReciprocal cs);
+  have Y :=
+    LocalStar.Rootless.r168Residual p
+      (LocalStar.Rootless.r164MarkedShellProjector p (LocalStar.Rootless.omegaStep TreeN.zero w d) es
+        (LocalStar.Rootless.r163EdgeUnit p (w, d)))
+      C (𝟙 + -LocalStar.Rootless.r164MarkedShellReciprocal es);
+  ∃ r s t G j k l n u v',
+    have L := LocalStar.Rootless.r177SignBiv LocalStar.Rootless.r177LorentzSigns LocalStar.Rootless.r175E12;
+    have M :=
+      LocalStar.Rootless.r177SignBiv LocalStar.Rootless.r177LorentzSigns
+        (LocalStar.Rootless.r175Wedge { y1 := u * j, y2 := -(v' * j), y3 := l, y4 := 𝟘 }
+          { y1 := v' * k, y2 := u * k, y3 := 𝟘, y4 := n });
+    (∀ (U : LocalStar.Rootless.R174Vector p),
+        LocalStar.Rootless.r177SignedAction p G LocalStar.Rootless.r177LorentzSigns L U =
+          S
+            (LocalStar.Rootless.r175SimpleAction p (LocalStar.Rootless.omegaHaarCompletion_scale p r B)
+              (LocalStar.Rootless.omegaHaarCompletion_scale p s X) U)) ∧
+      (∀ (U : LocalStar.Rootless.R174Vector p),
+          LocalStar.Rootless.r177SignedAction p G LocalStar.Rootless.r177LorentzSigns M U =
+            S
+              (LocalStar.Rootless.r175SimpleAction p (LocalStar.Rootless.omegaHaarCompletion_scale p r C)
+                (LocalStar.Rootless.omegaHaarCompletion_neg p (LocalStar.Rootless.omegaHaarCompletion_scale p t Y))
+                U)) ∧
+        ∀ (T : LocalStar.Rootless.r175Biv), LocalStar.Rootless.r177Generated LocalStar.Rootless.r177LorentzSigns L M T
+'LocalStar.Rootless.r177MarkedLeftLorentz_classification' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaActionContinuantPair (a : QStar) : TreeN → QStar × QStar
+'LocalStar.Rootless.cnnaActionContinuantPair' depends on axioms: [Quot.sound]
+LocalStar.Rootless.cnnaBinary_resonance (x p : QStar) :
+  (LocalStar.Rootless.p3ctWaveIterate 𝟙 𝟙 TreeN.two (x, p)).fst = -x
+'LocalStar.Rootless.cnnaBinary_resonance' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaBinary_zero_path_not_minimum (d : QStar) (hd : d ≠ 𝟘) :
+  LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) 𝟘 d + LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) d 𝟘 <
+    LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) 𝟘 𝟘 + LocalStar.Rootless.cnnaModeAction 𝟙 (𝟙 + 𝟙) 𝟘 𝟘
+'LocalStar.Rootless.cnnaBinary_zero_path_not_minimum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaMode_endpoint_coefficient (k rate p : QStar) (n : TreeN) (h : 𝟙 + k * k * rate ≠ 𝟘) :
+  have a := LocalStar.Rootless.cnnaWaveA k rate;
+  have b := LocalStar.Rootless.cnnaWaveB k rate;
+  (LocalStar.Rootless.p3ctWaveIterate k rate n (𝟘, p)).fst =
+      b * p * (LocalStar.Rootless.cnnaActionContinuantPair a n).fst ∧
+    (LocalStar.Rootless.p3ctWaveIterate k rate n.succ (𝟘, p)).fst =
+      b * p * (LocalStar.Rootless.cnnaActionContinuantPair a n).snd
+'LocalStar.Rootless.cnnaMode_endpoint_coefficient' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.cnnaMode_position_recurrence (k rate : QStar) (n : TreeN) (z : QStar × QStar)
+  (h : 𝟙 + k * k * rate ≠ 𝟘) :
+  have a := LocalStar.Rootless.cnnaWaveA k rate;
+  (LocalStar.Rootless.p3ctWaveIterate k rate n.succ.succ z).fst =
+    (a + a) * (LocalStar.Rootless.p3ctWaveIterate k rate n.succ z).fst +
+      -(LocalStar.Rootless.p3ctWaveIterate k rate n z).fst
+'LocalStar.Rootless.cnnaMode_position_recurrence' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_wave_action_boundary (k r x p e f : QStar) (h : 𝟙 + k * k * r ≠ 𝟘) :
+  have z := LocalStar.Rootless.cnnaWaveMode k r x p;
+  LocalStar.Rootless.p3cvWaveVariation k r x z.fst e f = (𝟙 + 𝟙) * ((k + k) * z.snd * f + -((k + k) * p * e))
+'LocalStar.Rootless.p3cv_wave_action_boundary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_wave_action_expansion (k r x y e f : QStar) :
+  LocalStar.Rootless.p3cvWaveAction k r (x + e) (y + f) =
+    LocalStar.Rootless.p3cvWaveAction k r x y + LocalStar.Rootless.p3cvWaveVariation k r x y e f +
+      LocalStar.Rootless.p3cvWaveAction k r e f
+'LocalStar.Rootless.p3cv_wave_action_expansion' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_wave_action_left (k r x p : QStar) (h : 𝟙 + k * k * r ≠ 𝟘) :
+  have z := LocalStar.Rootless.cnnaWaveMode k r x p;
+  z.fst + -x + k * k * r * (x + z.fst) = (k + k) * p
+'LocalStar.Rootless.p3cv_wave_action_left' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_wave_action_right (k r x p : QStar) (h : 𝟙 + k * k * r ≠ 𝟘) :
+  have z := LocalStar.Rootless.cnnaWaveMode k r x p;
+  z.fst + -x + -(k * k * r * (x + z.fst)) = (k + k) * z.snd
+'LocalStar.Rootless.p3cv_wave_action_right' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cv_wave_two_step_stationary (k r x p e : QStar) (h : 𝟙 + k * k * r ≠ 𝟘) :
+  have y := LocalStar.Rootless.cnnaWaveMode k r x p;
+  have z := LocalStar.Rootless.cnnaWaveMode k r y.fst y.snd;
+  LocalStar.Rootless.p3cvWaveVariation k r x y.fst 𝟘 e + LocalStar.Rootless.p3cvWaveVariation k r y.fst z.fst e 𝟘 = 𝟘
+'LocalStar.Rootless.p3cv_wave_two_step_stationary' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cz_rational_angle_leakage (p : LocalStar.Rootless.OmegaNode TreeN.zero)
+  (a d : LocalStar.Rootless.OmegaHaarAnchorIndex) (l : QStar) (U : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hm : LocalStar.Rootless.OmegaHaarAngleMode p a d (TreeR.ofQ l) U) (hp : 𝟘 < (𝟙 + -l) * l) (n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_energy p
+      (LocalStar.Rootless.omegaHaarCompletion_residual p a
+        (LocalStar.Rootless.omegaHaarCompletion_responseIterate p a d n U)) =
+    TreeR.ofQ
+        ((𝟙 + 𝟙) * (𝟙 + 𝟙) * ((𝟙 + -l) * l) *
+          ((LocalStar.Rootless.cnnaActionContinuantPair ((𝟙 + 𝟙) * l + -𝟙) n).fst *
+            (LocalStar.Rootless.cnnaActionContinuantPair ((𝟙 + 𝟙) * l + -𝟙) n).fst)) *
+      LocalStar.Rootless.omegaHaarCompletion_energy p U
+'LocalStar.Rootless.p3cz_rational_angle_leakage' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cz_rotation_imag_continuant (q : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (a : QStar) (ha : q.fst = TreeR.ofQ a) (n : TreeN) :
+  (LocalStar.Rootless.r240Powers q n).snd = q.snd * TreeR.ofQ (LocalStar.Rootless.cnnaActionContinuantPair a n).fst ∧
+    (LocalStar.Rootless.r240Powers q n.succ).snd =
+      q.snd * TreeR.ofQ (LocalStar.Rootless.cnnaActionContinuantPair a n).snd
+'LocalStar.Rootless.p3cz_rotation_imag_continuant' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.p3cz_rotation_imag_recurrence (q : LocalStar.Rootless.r173RotationCoord)
+  (hq : LocalStar.Rootless.r173RotationUnit q) (n : TreeN) :
+  (LocalStar.Rootless.r240Powers q n.succ.succ).snd =
+    (q.fst + q.fst) * (LocalStar.Rootless.r240Powers q n.succ).snd + -(LocalStar.Rootless.r240Powers q n).snd
+'LocalStar.Rootless.p3cz_rotation_imag_recurrence' depends on axioms: [propext, Quot.sound]

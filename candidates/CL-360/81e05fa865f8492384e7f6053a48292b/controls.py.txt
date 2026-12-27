@@ -1,0 +1,46 @@
+from fractions import Fraction as Q
+count=0
+def ok(x):
+ global count
+ assert x
+ count+=1
+# Pairing on ordered unit modal pairs, reciprocal light-coordinate factors.
+ps=[(Q(1-t*t,1+t*t),Q(2*t,1+t*t)) for t in [Q(i,17) for i in range(1,17)]]
+for J,T in ps:
+ assert T>0
+ gp=(1+J)/T;gm=(1-J)/T
+ ok(gp*gm==1)
+ for j,t in ps:
+  g=(1+j)/t;h=(1-j)/t
+  U=gp*h;V=gm*g; v=(U-V)/(U+V); rate=2/(U+V)
+  ok(U*V==1);ok(v==(J-j)/(1-J*j));ok(rate==T*t/(1-J*j));ok(v*v+rate*rate==1)
+# Exact modal packet Gram term; normalization not required.
+for x in range(-5,6):
+ for y in range(-5,6):
+  for u in range(-5,6):
+   for v in range(-5,6):
+    D=x*x+y*y+u*u+v*v;J=x*x-y*y+u*u-v*v;T=2*(x*y+u*v)
+    ok(D*D==J*J+T*T+4*(x*v-y*u)**2)
+# positive light-coordinate weights, equal mass-product branch, discarded mismatch.
+for U in range(1,25):
+ for V in range(1,25):
+  for S in range(1,25):
+   T=Q(U*V,S);E,p=Q(U+V,2),Q(U-V,2);F,q=(S+T)/2,(S-T)/2
+   d=E-F;h=p-q
+   ok(S*(h*h-d*d)==(U-S)**2*V)
+   if U!=S:
+    ok(abs(h)>abs(d))
+    b=(abs(h)-d)/2;c=(abs(h)+d)/2
+    ok(b>0 and c>0 and c-b==d and b+c==abs(h))
+# selected response rate diag(1,2) and swap first basis -> second
+def R(x):return x[0],2*x[1]
+def swap(x):return x[1],x[0]
+for i in range(-10,11):
+ for j in range(-10,11):
+  x=(Q(i),Q(j));u=R(swap(x));v=swap(R(x))
+  ok((u[0]-v[0],u[1]-v[1])==(-j,i))
+# Independent simple scalar controls, not a simulation of actual collision.
+print('PASS exact rational predicates:',count)
+print('Named rate commutator read on first -> second =',R(swap((1,0)))[1]-swap(R((1,0)))[1])
+print('Relative pair J=3/5 vs 4/5: Jrel=-5/13, Trel=12/13')
+print('E=7,J=-3 total, example separated A E=5,J=-3: E²-J²=16; this is not a bound-state mass.')

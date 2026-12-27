@@ -1,0 +1,37 @@
+import sys,subprocess,re,hashlib,sqlite3,csv
+from pathlib import Path
+from collections import defaultdict,deque
+root=Path.cwd();w=Path('/tmp/dot-cl360-work');out=w/'candidate'
+sys.path.insert(0,str(root/'knowledge'))
+from review_identity import KernelClosure
+g=KernelClosure(root/'knowledge/host0206/environment.tsv.gz',sorted((root/'knowledge/integrations').glob('*/environment_added.tsv')))
+names=(w/'endpoints.txt').read_text().splitlines()
+suffix_pairs=[('ff_mass_longitudinal_pair_commutes', 'ff_mass_longitudinal_pair_factor'), ('ff_mass_longitudinal_pair_factor', 'ff_mass_longitudinal_class'), ('ff_mass_rate_commutator_exact', 'ff_mass_canonical_mode_step'), ('ff_mass_wave_extension_not_translation', 'ff_mass_wave_extension_witness'), ('ff_mass_wave_square_on_named_carrier', 'cnnaWaveGenerator_square'), ('ff_mass_fixed_side_step_noncommutes', 'ff_mass_fixed_side_kills_root'), ('ff_mass_boost_proportional_product_zero', 'ff_mass_boost_proportional_minus_zero'), ('ff_mass_boost_product_invariant', 'ff_mass_transport_scales'), ('omegaRelativeResponseFunctional_inverse_boost_graph_iff', 'omegaRelativeResponseFunctional_scale_source'), ('omegaPairImpulse_inverse_double_not_response', 'omegaRelativeResponseFunctional_inverse_boost_graph_iff'), ('graph_not_conserved', 'equal_donor_weight'), ('limiting_weights_incompatible', 'equal_donor_weight'), ('step_not_additive', 'ff_mass_longitudinal_pair_commutes')]
+suffix_pairs += [('no_global_boost','overlap_test'),('moving_covariance','step_frame'),('marked_boost_translation_obstruction','mixed_translation_zero'),('h_arm_boost_not_invariant','h_arm_boost_clock'),('no_joint_marker','separated'),('different_grid','changed'),('right_support','right_localized'),('scale_ambiguity','tick_interval')]
+pairs=[]
+for a,b in suffix_pairs:
+ aa=[n for n in names if n.endswith('.'+a)];bb=[n for n in names if n.endswith('.'+b)]
+ if len(aa)==len(bb)==1:pairs.append((aa[0],bb[0]))
+ else:print("unresolved suffix",a,b,aa,bb)
+def path(a,b):
+ q=deque([a]);prev={a:None}
+ while q:
+  x=q.popleft()
+  if x==b:
+   result=[]
+   while prev[x] is not None:
+    p,kind=prev[x];result.append((p,kind,x));x=p
+   return result[::-1]
+  v=g.nodes[x]
+  for k,ds in [('type',v[6]),('value',v[7])]:
+   for y in ds:
+    if y in g.nodes and y not in prev:prev[y]=(x,k);q.append(y)
+ return None
+def fqn(t):return next(n for n in names if n.endswith('.'+t))
+with (out/'dependency-paths.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['endpoint','upstream','step','source','edge','target'])
+ for a,b in pairs:
+  p=path(a,b)
+  if p is None:wr.writerow([a,b,'none','','no kernel path in export',''])
+  else:
+   for i,(x,k,y) in enumerate(p,1):wr.writerow([a,b,i,x,k,y])

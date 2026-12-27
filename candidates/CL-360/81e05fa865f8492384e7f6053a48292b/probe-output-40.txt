@@ -1,0 +1,90 @@
+LocalStar.Rootless.ResponseDynamics.Relay.sourceCost {α : Type} [Add α] [Mul α] [Neg α]
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple α) : α
+'LocalStar.Rootless.ResponseDynamics.Relay.sourceCost' does not depend on any axioms
+LocalStar.Rootless.ResponseDynamics.Relay.targetCost {α : Type} [Add α] [Mul α] [Neg α]
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple α) : α
+'LocalStar.Rootless.ResponseDynamics.Relay.targetCost' does not depend on any axioms
+LocalStar.Rootless.ResponseDynamics.Relay.turn (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)) :
+  LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)
+'LocalStar.Rootless.ResponseDynamics.Relay.turn' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseDynamics.Relay.turn_pair
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)) :
+  LocalStar.Rootless.ResponseDynamics.Binary.pair (LocalStar.Rootless.ResponseDynamics.Relay.turn v)
+      (LocalStar.Rootless.ResponseDynamics.Relay.turn v) =
+    LocalStar.Rootless.ResponseDynamics.Binary.pair v v
+'LocalStar.Rootless.ResponseDynamics.Relay.turn_pair' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.Relay.turn_scale
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)) :
+  LocalStar.Rootless.ResponseDynamics.Binary.map3 LocalStar.Rootless.ResponseDynamics.Binary.sixteen
+      (LocalStar.Rootless.ResponseDynamics.Relay.turn v) =
+    LocalStar.Rootless.ResponseDynamics.Binary.sweep16 v
+'LocalStar.Rootless.ResponseDynamics.Relay.turn_scale' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.Relay.two_source
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)) :
+  LocalStar.Rootless.ResponseDynamics.Binary.sixteen (LocalStar.Rootless.ResponseDynamics.Relay.source v) +
+      LocalStar.Rootless.ResponseDynamics.Relay.sq (LocalStar.Rootless.ResponseDynamics.Binary.sweep16 v).x =
+    LocalStar.Rootless.ResponseDynamics.Binary.four (LocalStar.Rootless.ResponseDynamics.Binary.pair v v) +
+      LocalStar.Rootless.ResponseDynamics.Relay.sourceCost v
+'LocalStar.Rootless.ResponseDynamics.Relay.two_source' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseDynamics.Relay.two_target
+  (v : LocalStar.Rootless.ResponseDynamics.Binary.Triple (TreeR QStar)) :
+  LocalStar.Rootless.ResponseDynamics.Binary.sixteen (LocalStar.Rootless.ResponseDynamics.Relay.target v) +
+      LocalStar.Rootless.ResponseDynamics.Relay.sq (LocalStar.Rootless.ResponseDynamics.Binary.sweep16 v).x =
+    LocalStar.Rootless.ResponseDynamics.Binary.four (LocalStar.Rootless.ResponseDynamics.Binary.pair v v) +
+      LocalStar.Rootless.ResponseDynamics.Relay.targetCost v
+'LocalStar.Rootless.ResponseDynamics.Relay.two_target' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.action (k r x p d : QStar) : QStar
+'LocalStar.Rootless.ResponseWave.action' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseWave.action_gap (k l x p d : QStar) (hk : k * l = 𝟙) :
+  have r := LocalStar.Rootless.ResponseWave.rate l;
+  (𝟙 + 𝟙) * (𝟙 + 𝟙) *
+      (LocalStar.Rootless.ResponseWave.action k r x p d + -LocalStar.Rootless.ResponseWave.action k r x p 𝟘) =
+    LocalStar.Rootless.ResponseWave.curvature k r x p * (d * d)
+'LocalStar.Rootless.ResponseWave.action_gap' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_action_maximum (b : TreeN) (x p d : QStar) (hd : d ≠ 𝟘) :
+  have l := LocalStar.Rootless.ffGapAdjacent b;
+  LocalStar.Rootless.ResponseWave.action (TField.inv l) (LocalStar.Rootless.ResponseWave.rate l) x p d <
+    LocalStar.Rootless.ResponseWave.action (TField.inv l) (LocalStar.Rootless.ResponseWave.rate l) x p 𝟘
+'LocalStar.Rootless.ResponseWave.adjacent_action_maximum' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_action_read (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (p : QStar) :
+  have a := LocalStar.Rootless.r249Base o b;
+  have d := LocalStar.Rootless.r249Deep o b b.succ [c];
+  have v := LocalStar.Rootless.r249Eta o b [c];
+  have l := LocalStar.Rootless.ffGapAdjacent b;
+  have k := TField.inv l;
+  have y :=
+    LocalStar.Rootless.omegaHaarCompletion_responseIterate o a d TreeN.two
+      (LocalStar.Rootless.ResponseWave.state o a d v 𝟘 p);
+  TreeR.ofQ p *
+      LocalStar.Rootless.omegaHaarCompletion_pair o (LocalStar.Rootless.omegaHaarCompletion_commutator o a d v) y =
+    TreeR.ofQ
+      ((𝟙 + 𝟙) *
+          ((𝟙 + 𝟙) * (𝟙 + 𝟙) *
+            (LocalStar.Rootless.ResponseWave.action k (LocalStar.Rootless.ResponseWave.rate l) 𝟘 p p +
+              -LocalStar.Rootless.ResponseWave.action k (LocalStar.Rootless.ResponseWave.rate l) 𝟘 p 𝟘)) *
+        LocalStar.Rootless.ResponseWave.rate l)
+'LocalStar.Rootless.ResponseWave.adjacent_action_read' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_below_resonance (b : TreeN) :
+  LocalStar.Rootless.ffGapAdjacent b + LocalStar.Rootless.ffGapAdjacent b < 𝟙
+'LocalStar.Rootless.ResponseWave.adjacent_below_resonance' depends on axioms: [Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_calibrated (b : TreeN) :
+  TField.inv (LocalStar.Rootless.ffGapAdjacent b) * LocalStar.Rootless.ffGapAdjacent b = 𝟙
+'LocalStar.Rootless.ResponseWave.adjacent_calibrated' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_no_refocus (b : TreeN) (p : QStar) (hp : p ≠ 𝟘) :
+  (LocalStar.Rootless.p3ctWaveIterate (TField.inv (LocalStar.Rootless.ffGapAdjacent b))
+        (LocalStar.Rootless.ResponseWave.rate (LocalStar.Rootless.ffGapAdjacent b)) TreeN.two (𝟘, p)).fst ≠
+    𝟘
+'LocalStar.Rootless.ResponseWave.adjacent_no_refocus' depends on axioms: [propext, Quot.sound]
+LocalStar.Rootless.ResponseWave.adjacent_orbit (o : LocalStar.Rootless.OmegaNode TreeN.zero) (b : TreeN)
+  (c : Child (LocalStar.Rootless.r248Arity b)) (x p : QStar) (n : TreeN) :
+  have a := LocalStar.Rootless.r249Base o b;
+  have d := LocalStar.Rootless.r249Deep o b b.succ [c];
+  have v := LocalStar.Rootless.r249Eta o b [c];
+  have l := LocalStar.Rootless.ffGapAdjacent b;
+  have z := LocalStar.Rootless.p3ctWaveIterate (TField.inv l) (LocalStar.Rootless.ResponseWave.rate l) n (x, p);
+  LocalStar.Rootless.omegaHaarCompletion_responseIterate o a d n (LocalStar.Rootless.ResponseWave.state o a d v x p) =
+      LocalStar.Rootless.ResponseWave.state o a d v z.fst z.snd ∧
+    LocalStar.Rootless.omegaHaarCompletion_energy o (LocalStar.Rootless.ResponseWave.state o a d v z.fst z.snd) =
+      TreeR.ofQ (LocalStar.Rootless.p3ctModeEnergy (LocalStar.Rootless.ResponseWave.rate l) (x, p))
+'LocalStar.Rootless.ResponseWave.adjacent_orbit' depends on axioms: [propext, Quot.sound]

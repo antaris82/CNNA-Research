@@ -1,0 +1,30 @@
+import sys,csv,sqlite3,re,subprocess
+from pathlib import Path
+sys.path.insert(0,'knowledge')
+from review_identity import KernelClosure
+g=KernelClosure(Path('knowledge/host0206/environment.tsv.gz'),sorted(Path('knowledge/integrations').glob('*/environment_added.tsv')))
+w=Path('/tmp/dot-cl360-work');d=w/'candidate'
+ids=['P38', 'P68', 'P73', 'P78', 'P80', 'P161', 'P172', 'P179', 'P184', 'CAPP_I:2127', 'CAPP_I:2128']
+sec=dict(zip(ids, ["2","2","2","2","2","2","2","2","2","3","3"]))
+c=sqlite3.connect('knowledge/RESEARCH.sqlite')
+names=[]
+rows=[]
+for id in ids:
+ for (a,) in c.execute('select anchor_id from record_anchor_links where record_id=? order by anchor_id',(id,)):
+  assert a in g.nodes or a.startswith("comparison:"),(id,a)
+  if a in g.nodes and a not in names:names.append(a)
+  status=c.execute("select release_status from _review_status where target_kind='record' and target_id=?",(id,)).fetchone()[0]
+  rows.append([id,a,a,'yes',sec[id],status])
+with (d/'seed-anchors.tsv').open('w') as f:
+ wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(['record','anchor','FQN','pinned','section','release_status']);wr.writerows(rows)
+print('mandatory pairs',len(rows),'unique',len(names))
+stems={'EnergyGenerator', 'CR66c3a130TwoReads', 'DonorTransport', 'SpinChartTransport', 'ContactBoundary', 'FiniteMirrorExecution', 'GenesisSignedLaws', 'ClockGeometry', 'G22SpineTranslationCovariance', 'GenesisMassTransport', 'GenesisComplementEnergy', 'EnergyExchange', 'Res17Time', 'Res17Frame', 'CR66c3a130GeometryBridge', 'ArrivalTiming', 'PreparedMarkers', 'CR66c3a130SpatialModes', 'ContactDistance', 'ClockCharge', 'GenesisMassBoostCriterion', 'RadiativeContact', 'G665HaarLorentzFrameAdaptation', 'LoadedContact', 'CL205ArmRotation', 'GenesisResponseGapSelection', 'SignedControl', 'TagTransport', 'Res17Delay', 'G389EnergyDynamicsNonuniqueness', 'G610HaarAdjacentPlaneTransport', 'IntrinsicExecution', 'CL205HArmBoost', 'TagWindows', 'CompletedGroup', 'R237_Translation', 'G770ConformalTransportLieGeneration', 'EdgeTransport', 'CR66c3a130BinaryMode', 'EnergySwap', 'R237_SplitMotion', 'TagDependence', 'CR66c3a130WaveBridge', 'Res17Midpoint', 'G127SignedTransportComposition', 'ActionContinuant', 'TreeCellCoordinates', 'ContactTreeN', 'G617HaarMarkingTransport', 'MarkedChart', 'G677HaarMarkedCliffordForm', 'G658HaarMarkedLorentzRotationObstruction', 'ComplementInteraction', 'CommonExecution', 'SelectionTransport', 'HeightLorentz', 'CL288JointStep', 'G205RelativeDualBoostObstruction', 'FramePredict', 'ContactSelection', 'GenesisStoredSuperselection', 'Res17Remote', 'CL205HLorentzClock', 'G613HaarRationalTransportLaws', 'SixArm', 'CR66c3a130HSpinClock', 'G666HaarMarkedLorentzLieClassification', 'OmegaCellTreeN', 'G654HaarTwistedSkewness', 'SiblingTransport', 'EnergyConsequences', 'ClockInlet', 'G661HaarLorentzLieGeneration', 'G630HaarUnorientedCommonLineTransport', 'G0dPrimitiveTranslation', 'G29SpineTranslationEquivalence', 'G0dOmegaTranslation', 'TransportedIncrement', 'GenesisResponseTransportGap', 'R237_DiscreteMotion', 'TagFiniteAgreement', 'SectorExecution', 'CR66c3a130ConeTime', 'WaveCore', 'CR66c3a130ArmCausality', 'Res17Cayley', 'TagSeparation', 'G34ConfluentTranslationCovariance', 'Res17Hamilton', 'WaveClosedDifference', 'ContactOrientation', 'SelectionCovariance'}
+stems.update({'CR270e0dabMobileFrame','CR270e0dabPacketScreen','CR270e0dabNullScreen','CR270e0dabHaarFlight','CR270e0dabHaarScreen','CR56640a52MemoryDuration','G654HaarTwistedSkewComparison','G677HaarCliffordFormPencil','TerminalTail','OmegaTerminalDecision','CL288TerminalTail','CL288OmegaTerminalDecision'})
+files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.lean'],text=True).splitlines() if not p.startswith(('candidates/','knowledge/','CONTINUUM_RESEARCH/','tools/','Verification/')) and Path(p).stem in stems]
+for p in files:
+ top={m.group(1).split('.')[-1] for m in re.finditer(r"(?m)^(?:theorem|def|abbrev|structure|inductive) ([\w.']+)",p.read_text())}
+ for n,node in g.nodes.items():
+  if node[0].split('.')[-1]==p.stem and (p.stem!='PrimitiveOmegaCore' or re.search('height|cone|reach|translate|Parent|Child|ancestor',n,re.I)) and n.split('.')[-1] in top and node[1] in ['theorem','def','inductive','abbrev'] and n not in names and not re.search(r'(^c_|_cert$|^s[A-Z][0-9]*$|^sym[A-Z]|^v[A-Z][0-9]*$)',n.split('.')[-1]):
+   names.append(n)
+(w/'endpoints.txt').write_text('\n'.join(names)+'\n')
+print('total',len(names),'modules',len({g.nodes[n][0] for n in names}))

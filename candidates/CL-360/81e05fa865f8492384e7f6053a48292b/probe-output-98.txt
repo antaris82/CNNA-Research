@@ -1,0 +1,91 @@
+CNNA.RadiativeEnergy.reserve_to_donor (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN) :
+  CNNA.Radiative.DonorReload.next p c b (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero) =
+    CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero.succ.succ.succ
+'CNNA.RadiativeEnergy.reserve_to_donor' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeEnergy.reversed_exchange (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) :
+  CNNA.Radiative.DonorReload.previous p c b (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero) =
+      CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero.succ.succ.succ ∧
+    CNNA.Radiative.DonorReload.previous p c b (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero.succ.succ.succ) =
+      CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero
+'CNNA.RadiativeEnergy.reversed_exchange' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeEnergy.silent_contact (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (j : TreeN) :
+  CNNA.Radiative.contact p c (CNNA.PaperFO6Concurrent.mode p c.g.first c.l j) =
+    CNNA.PaperFO6Concurrent.mode p c.g.first c.l j
+'CNNA.RadiativeEnergy.silent_contact' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeEnergy.windowEnergy (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r : TreeR QStar)
+  (n : TreeN) (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) : TreeR QStar
+'CNNA.RadiativeEnergy.windowEnergy' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeEnergy.window_incompatible (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (b : TreeN) (r : TreeR QStar) (hr : 𝟘 < r) (n : TreeN) (hn : TreeN.zero.succ.succ.succ.PathLT n) :
+  CNNA.RadiativeEnergy.windowEnergy p c r n (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero) <
+    CNNA.RadiativeEnergy.windowEnergy p c r n
+      (CNNA.Radiative.DonorReload.next p c b (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero))
+'CNNA.RadiativeEnergy.window_incompatible' depends on axioms: [propext, Quot.sound]
+CNNA.RadiativeEnergy.window_mode (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r : TreeR QStar)
+  (hr : 𝟘 ≤ r) (n j : TreeN) (hj : j.PathLE n) :
+  CNNA.RadiativeEnergy.windowEnergy p c r n (CNNA.PaperFO6Concurrent.mode p c.g.first c.l j) =
+    LocalStar.Rootless.ffO6TaperLevel r n j
+'CNNA.RadiativeEnergy.window_mode' depends on axioms: [propext, Quot.sound]
+CNNA.IntrinsicContact.common_mirror_limit_exclusion (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (q : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (hq : CNNA.IntrinsicContact.Exterior p c q)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (hr : 𝟘 < (r + r) * (r + r))
+  (U :
+    TreeN → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p → LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p)
+  (hu : ∀ (n : TreeN), CNNA.MirrorWord.Word p (U n)) :
+  have x := CNNA.IntrinsicContact.prepared p c q r u t;
+  have y := CNNA.IntrinsicContact.prepared p c q r u (-t);
+  ¬(LocalStar.Rootless.OmegaHaarCompletionConverges p (fun n => U n x) (CNNA.Radiative.contact p c x) ∧
+      LocalStar.Rootless.OmegaHaarCompletionConverges p (fun n => U n y) (CNNA.Radiative.contact p c y))
+'CNNA.IntrinsicContact.common_mirror_limit_exclusion' depends on axioms: [propext, Quot.sound]
+CNNA.IntrinsicContact.frozen_rank_synthesis (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (v : TreeR QStar) : CNNA.IsometricTurns.Synth p (CNNA.IntrinsicContact.rankWord p c v)
+'CNNA.IntrinsicContact.frozen_rank_synthesis' depends on axioms: [propext, Quot.sound]
+CNNA.IntrinsicContact.frozen_reverse_synthesis (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (v : TreeR QStar) : CNNA.IsometricTurns.Synth p (CNNA.IntrinsicContact.reverseRankWord p c v)
+'CNNA.IntrinsicContact.frozen_reverse_synthesis' depends on axioms: [propext, Quot.sound]
+CNNA.IntrinsicContact.recovered_adaptive_forward (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (k : TreeN) :
+  ∃ f,
+    CNNA.MirrorWord.Word p f ∧
+      (∀ (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r73HaarSqDist p
+              (CNNA.IntrinsicContact.rankWord p c (CNNA.IntrinsicContact.recovered p c x) y) (f y) ≤
+            CNNA.MarkCoupling.tol k * LocalStar.Rootless.omegaHaarCompletion_energy p y) ∧
+        LocalStar.Rootless.r73HaarSqDist p (CNNA.Radiative.contact p c x) (f x) ≤
+          CNNA.MarkCoupling.tol k * LocalStar.Rootless.omegaHaarCompletion_energy p x
+'CNNA.IntrinsicContact.recovered_adaptive_forward' depends on axioms: [propext, Quot.sound]
+CNNA.IntrinsicContact.recovered_adaptive_reverse (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (x : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p) (k : TreeN) :
+  ∃ f,
+    CNNA.MirrorWord.Word p f ∧
+      (∀ (y : LocalStar.Rootless.OmegaHaarNamedEnergyCompletion p),
+          LocalStar.Rootless.r73HaarSqDist p
+              (CNNA.IntrinsicContact.reverseRankWord p c (CNNA.IntrinsicContact.recovered p c x) y) (f y) ≤
+            CNNA.MarkCoupling.tol k * LocalStar.Rootless.omegaHaarCompletion_energy p y) ∧
+        LocalStar.Rootless.r73HaarSqDist p (CNNA.Radiative.undoContact p c x) (f x) ≤
+          CNNA.MarkCoupling.tol k * LocalStar.Rootless.omegaHaarCompletion_energy p x
+'CNNA.IntrinsicContact.recovered_adaptive_reverse' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.History (m : TreeN) : Type
+'CNNA.FramePredict.History' depends on axioms: [Quot.sound]
+CNNA.FramePredict.at_start (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (r u t : TreeR QStar)
+  (d : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.LoadedContact.pulse p c r u t d) =
+    r
+'CNNA.FramePredict.at_start' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.charge_before (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (d n : TreeN) (hn : n.PathLE d.succ) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+      (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+    r
+'CNNA.FramePredict.charge_before' depends on axioms: [propext, Quot.sound]
+CNNA.FramePredict.charge_binary (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (r u t : TreeR QStar) (ht : u * t = 𝟙) (d n : TreeN) :
+  LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+      r ∨
+    LocalStar.Rootless.omegaHaarCompletion_pair p (CNNA.PaperFO6Concurrent.mode p c.g.first c.l TreeN.zero)
+        (CNNA.Radiative.orbit p c b (CNNA.LoadedContact.pulse p c r u t d) n) =
+      𝟘
+'CNNA.FramePredict.charge_binary' depends on axioms: [propext, Quot.sound]
