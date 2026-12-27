@@ -1724,6 +1724,12 @@ import Phase3_0267.ClockRatio
 import Phase3_0267.OrbitReadRobust
 import Phase3_0267.WindowRiskBound
 import Phase3_0267.ClockRatioBias
+import Phase3_0268.CellLayerLimit
+import Phase3_0268.CellNamedLayer
+import Phase3_0268.CellLayerInverse
+import Phase3_0268.CellAutonomousStep
+import Phase3_0268.CellGlobalOrbit
+import Phase3_0268.CellLinear
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -4856,7 +4862,13 @@ def exportProjectModules : Array Name := #[
   `Phase3_0267.ClockRatio,
   `Phase3_0267.OrbitReadRobust,
   `Phase3_0267.WindowRiskBound,
-  `Phase3_0267.ClockRatioBias
+  `Phase3_0267.ClockRatioBias,
+  `Phase3_0268.CellLayerLimit,
+  `Phase3_0268.CellNamedLayer,
+  `Phase3_0268.CellLayerInverse,
+  `Phase3_0268.CellAutonomousStep,
+  `Phase3_0268.CellGlobalOrbit,
+  `Phase3_0268.CellLinear
 ]
 
 def exportKindOf : ConstantInfo → String
