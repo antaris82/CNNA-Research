@@ -1,0 +1,15 @@
+import base64,hashlib,json,pathlib,zipfile
+p=pathlib.Path(__file__).resolve().parent
+data=json.loads((p/'ARCHIVES.json').read_text())
+for a in data['archives']:
+ out=p/a['file'];assert not out.exists()
+ tmp=out.with_suffix('.tmp')
+ with tmp.open('xb') as f:
+  for x in a['parts']:
+   b=base64.b64decode((p/x['path']).read_text().strip(),validate=True)
+   assert len(b)==x['bytes'] and hashlib.sha256(b).hexdigest()==x['sha256'],x['path']
+   f.write(b)
+ assert tmp.stat().st_size==a['bytes'] and hashlib.sha256(tmp.read_bytes()).hexdigest()==a['sha256']
+ with zipfile.ZipFile(tmp) as z:assert z.testzip() is None
+ tmp.rename(out)
+ print(out.name,a['bytes'],a['sha256'],'PASS')

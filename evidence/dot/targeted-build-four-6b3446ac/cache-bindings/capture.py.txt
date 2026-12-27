@@ -1,0 +1,134 @@
+import os,sys,json,hashlib,subprocess,pathlib,tomllib,re,csv,zipfile,platform
+from collections import defaultdict
+P=pathlib.Path
+root=P(os.environ['CNNA_CHECKOUT']).resolve()
+w=P(__file__).parent
+out=w/'cache-evidence'
+tc=P(os.environ['CNNA_TOOLCHAIN']).resolve()
+os.chdir(root)
+sys.path.insert(0,str(root/'knowledge'))
+from config_migrations import module_paths
+r=json.loads((w/'report.json').read_text())
+B=r['base'];assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==B
+assert not subprocess.check_output(['git','status','--porcelain'])
+paths=module_paths(tomllib.loads((root/'lakefile.toml').read_text()))
+def digest(p):
+ with P(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def blob(p):
+ b=P(p).read_bytes();return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
+def normalize(s):
+ return s.replace(str(root),'$CHECKOUT').replace(str(tc),'$TOOLCHAIN')
+def table(name,header,rows):
+ with (out/name).open('w',newline='') as f:
+  wr=csv.writer(f,delimiter='\t',lineterminator='\n');wr.writerow(header);wr.writerows(rows)
+git_tree={}
+for line in subprocess.check_output(['git','ls-tree','-r','-z',B]).split(b'\0'):
+ if line:
+  left,path=line.split(b'\t',1)
+  mode,typ,h=left.decode().split()
+  git_tree[path.decode()]=(mode,typ,h)
+def exact_source(path):
+ q=root/path
+ assert q.is_file() and git_tree[path][0]=='100644' and blob(q)==git_tree[path][2],path
+ return digest(q),git_tree[path][2]
+# Strip nested Lean block comments and line comments before extracting import declarations.
+def imports(p):
+ s=P(p).read_text();i=0;depth=0;buf=[];quoted=False;escape=False
+ while i<len(s):
+  if depth:
+   if s[i:i+2]=='/-':depth+=1;i+=2
+   elif s[i:i+2]=='-/':depth-=1;i+=2
+   else:
+    if s[i]=='\n':buf.append('\n')
+    i+=1
+  elif quoted:
+   c=s[i];buf.append(' ' if c!='\n' else '\n');i+=1
+   if escape:escape=False
+   elif c=='\\':escape=True
+   elif c=='"':quoted=False
+  elif s[i:i+2]=='/-':depth=1;buf.append(' ');i+=2
+  elif s[i:i+2]=='--':
+   j=s.find('\n',i)
+   i=len(s) if j<0 else j
+  else:
+   if s[i]=='"':quoted=True;buf.append(' ')
+   else:buf.append(s[i])
+   i+=1
+ return tuple(x for line in re.findall(r'(?m)^\s*(?:(?:public|private|meta|all)\s+)*import\s+([^\n]+)', ''.join(buf)) for x in line.split() if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_\'.]*',x))
+source_cache={}
+def source(m):
+ if m not in source_cache:
+  p=paths[m];h,b=exact_source(p);src=imports(root/p);source_cache[m]=(p,h,b,src)
+ return source_cache[m]
+targetrows=[];artifactrows=[];graphrows=[];toolrows=[];targets={}
+all_mods=set()
+for m in r['modules']:
+ rel=m.replace('.','/')
+ setup=root/'.lake/build/ir'/(rel+'.setup.json')
+ trace=root/'.lake/build/lib/lean'/(rel+'.trace')
+ js=json.loads(setup.read_text());tr=json.loads(trace.read_text())
+ assert js['name']==m and js['plugins']==[] and js['dynlibs']==[] and tr['synthetic']==False
+ root_art=root/'.lake/build/lib/lean'/(rel+'.olean')
+ assert digest(root_art)==r['modules'][m]['fresh_olean_sha256']
+ assert source(m)[1]==r['source_sha256'][m]
+ rawset=set(js['importArts'])
+ seen=set();todo=[m];external=set()
+ while todo:
+  n=todo.pop()
+  if n in seen:continue
+  if n not in paths:external.add(n);continue
+  seen.add(n);todo.extend(source(n)[3])
+ source_deps=seen-{m}
+ print(m,'setup',len(rawset),'source graph',len(source_deps),'extra setup',len(rawset-source_deps),'source-only',len(source_deps-rawset),'external',sorted(external),flush=True)
+ assert rawset==source_deps,(m,sorted(rawset-source_deps),sorted(source_deps-rawset))
+ all_mods.update(seen)
+ for n in sorted(seen):
+  p,h,b,imp=source(n)
+  targetrows.append((m,n,'target' if n==m else 'import',p,h,b))
+  for d in imp:graphrows.append((m,n,d,'repository' if d in paths else 'toolchain'))
+ for n,groups in sorted(js['importArts'].items()):
+  for gi,group in enumerate(groups):
+   for j,absname in enumerate(group):
+    q=P(absname);assert q.is_absolute() and q.is_relative_to(root) and q.is_file()
+    artifactrows.append((m,n,gi,j,str(q.relative_to(root)),q.stat().st_size,digest(q)))
+ # all exact target files (including traces, hash sidecars and generated code)
+ files=[]
+ for layer in (root/'.lake/build/lib/lean',root/'.lake/build/ir'):
+  for p in sorted((layer/P(rel).parent).glob(P(rel).name+'.*')):
+   assert p.is_file()
+   path=str(p.relative_to(root));files.append(dict(path=path,bytes=p.stat().st_size,sha256=digest(p),kind='metadata' if p.suffix in ('.trace','.json') else 'artifact'))
+ targets[m]={'setup_sha256_raw':digest(setup),'trace_sha256_raw':digest(trace),'lake_depHash':tr['depHash'],'lake_outputs':tr['outputs'],'options':js['options'],'package':js['package'],'isModule':js['isModule'],'repository_import_count':len(rawset),'external_explicit_imports':sorted(external),'target_files':files}
+ (out/(m+'.setup.normalized.json')).write_text(normalize(setup.read_text()))
+ (out/(m+'.trace.normalized.json')).write_text(normalize(trace.read_text()))
+table('SOURCE_BINDINGS.tsv',['target','module','role','source','sha256','git_blob'],targetrows)
+table('IMPORT_GRAPH.tsv',['target','module','import','location'],graphrows)
+table('IMPORT_ARTIFACT_BINDINGS.tsv',['target','module','group','position','path','bytes','sha256'],artifactrows)
+config=[]
+for f in ('lean-toolchain','lakefile.toml','lake-manifest.json','knowledge/BASELINE.json'):
+ h,b=exact_source(f);config.append((f,h,b))
+table('CONFIG_BINDINGS.tsv',['path','sha256','git_blob'],config)
+# Read existing installed compiler, libraries and precompiled standard library
+# once, streaming, without compiling anything. Relative path pins are relocatable.
+for d in (tc/'bin',tc/'lib'):
+ for p in sorted(d.rglob('*')):
+  if p.is_file():
+   toolrows.append((str(p.relative_to(tc)),p.stat().st_size,digest(p)))
+table('TOOLCHAIN_FILES.tsv',['relative_path','bytes','sha256'],toolrows)
+result={'version':1,'base':B,'source_build_evidence':'302d782adeb7d1714522987d239a650ff7e5abca','toolchain':r['toolchain'],'system':platform.machine(),'thread_env':r['thread_env'],'targets':targets,'unique_repository_modules':len(all_mods),'source_binding_rows':len(targetrows),'import_artifact_rows':len(artifactrows),'toolchain_files':len(toolrows),'toolchain_manifest_sha256':digest(out/'TOOLCHAIN_FILES.tsv'),'metadata_note':'Raw original file SHA-256 retained. Public copies replace the checkout and toolchain absolute paths with placeholders. Toolchain bin/lib complete file inventory; implicit Init dependencies supplied by exact distribution. Source/compile import sets equal for all named modules. No new build, replay or cache import test.'}
+(out/'CACHE_BINDINGS.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+print(json.dumps({k:v for k,v in result.items() if k!='targets'}),flush=True)
+# Save actual target output bytes in a small cache transport archive. Metadata
+# files contain host-local path strings and are intentionally not installable
+# portable traces; normalized copies and raw digests are above.
+with zipfile.ZipFile(w/'four-target-cache.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+ for m,data in targets.items():
+  for f in data['target_files']:
+   if f['kind']!='metadata':z.write(root/f['path'],f['path'])
+ with (out/'CACHE_BINDINGS.json').open('rb') as f:z.writestr('CACHE_BINDINGS.json',f.read())
+with zipfile.ZipFile(w/'four-target-cache.zip') as z:
+ assert z.testzip() is None
+ for m,data in targets.items():
+  for f in data['target_files']:
+   if f['kind']!='metadata':assert hashlib.sha256(z.read(f['path'])).hexdigest()==f['sha256']
+print('CACHE_ARCHIVE', (w/'four-target-cache.zip').stat().st_size,digest(w/'four-target-cache.zip'),flush=True)
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==B and not subprocess.check_output(['git','status','--porcelain'])
