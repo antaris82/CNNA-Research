@@ -1,0 +1,47 @@
+"""Small non-production filesystem fault-injection tests; no review assertions."""
+import os,subprocess,tempfile
+from pathlib import Path
+from unittest.mock import patch
+import batch_proposal as b
+def git(root,*args):
+    return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL).decode().strip()
+def reject(label,f):
+    try:f()
+    except (ValueError,RuntimeError) as e:print(label,'REJECTED',e)
+    else:raise AssertionError(label+' accepted')
+origin=Path.cwd()
+with tempfile.TemporaryDirectory() as td:
+    p=Path(td);r=p/'source';r.mkdir();out=p/'output'
+    git(r,'init');(r/'stock.txt').write_text('immutable')
+    git(r,'add','stock.txt');git(r,'-c','user.name=fixture','-c','user.email=test@invalid','commit','-m','test fixture')
+    base=git(r,'rev-parse','HEAD');s=b.Sandbox(r,base)
+    s.check('dot')
+    q=r/'stock.txt';q.write_text('mutated')
+    reject('static content mutation',lambda:s.check('dot'));q.write_text('immutable')
+    p1=r/'other.txt';p1.write_text('unexpected')
+    reject('unexpected file',lambda:s.check('dot'));p1.unlink()
+    d=r/'knowledge/events/claude';d.mkdir(parents=True)
+    f=d/('a'*32+'.json');f.write_text('{}')
+    reject('foreign event path',lambda:s.check('dot'));f.unlink()
+    d=r/'knowledge/events/dot';d.mkdir(parents=True)
+    f=d/('b'*32+'.json');f.write_text('{}')
+    reject('unannounced event',lambda:s.check('dot'))
+    s.events=s.check('dot',allow_new=True)
+    f.write_text('{"different":true}')
+    reject('mutation of staged event',lambda:s.check('dot'));f.unlink()
+    git(r,'update-index','--assume-unchanged','stock.txt')
+    reject('hidden index flag',lambda:b.Sandbox(r,base));git(r,'update-index','--no-assume-unchanged','stock.txt')
+    # Deliberately fail in owned worktree after writing a scratch file.
+    def injected(root,*args,**kwargs):
+        (root/'partial.txt').write_text('private fault injection')
+        raise RuntimeError('injected before output rename')
+    with patch.object(b,'execute_in_sandbox',side_effect=injected):
+        reject('failure before output rename',lambda:b.run(r,base,'dot',[],out,'batch'))
+    assert not out.exists() and not list(p.glob('prepare-*'))
+    assert git(r,'status','--porcelain')=='' and git(r,'rev-parse','HEAD')==base
+    assert len(git(r,'worktree','list','--porcelain').split('worktree '))==2
+    out.mkdir();(out/'sentinel').write_text('unchanged')
+    reject('existing output',lambda:b.run(r,base,'dot',[],out,'batch'))
+    assert (out/'sentinel').read_text()=='unchanged'
+    print('8 filesystem/atomic-output negative controls PASS; caller checkout unchanged')
+os.chdir(origin)

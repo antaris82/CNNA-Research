@@ -1,0 +1,17 @@
+import os,sys,time,json
+from collections import defaultdict
+sys.path.insert(0,os.path.join(os.getcwd(),'knowledge'))
+import review
+stats=defaultdict(list)
+def instrument(obj,name):
+    f=getattr(obj,name)
+    def wrapped(*a,**kw):
+        start=time.monotonic()
+        try: return f(*a,**kw)
+        finally: stats[name].append(time.monotonic()-start)
+    setattr(obj,name,wrapped)
+for name in ['unpack','apply_catalogue','entities','replay','read_events','catalogue_events']:instrument(review,name)
+for name in ['validate_candidate','validate_integration','check_known_draft_reuse','candidate_files']:instrument(review.tasks,name)
+start=time.monotonic()
+review.rebuild()
+print(json.dumps({'wall':time.monotonic()-start,'profile':{k:{'calls':len(v),'inclusive_seconds':sum(v)} for k,v in stats.items()}},indent=2))

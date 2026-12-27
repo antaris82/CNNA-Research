@@ -1,0 +1,29 @@
+"""Static plan/atomic output controls; no event production."""
+import copy,json,sys,tempfile
+from pathlib import Path
+w=Path(__file__).resolve().parent
+sys.path.insert(0,str(w/'repo'/'knowledge'))
+import review
+import batch_proposal as b
+good=json.loads((w/'plan-seven.json').read_text())
+count=0
+def rejects(label,fn):
+    global count
+    try: fn()
+    except (ValueError,SystemExit) as exc: print(label,'REJECTED',str(exc));count+=1
+    else: raise AssertionError(label+' accepted')
+def edit(index,value):
+    q=copy.deepcopy(good[:1]);q[0][index]=value;return q
+b.validate_plan(review,'chatgpt',good);print('seven legal command shapes PASS')
+rejects('mixed actor',lambda:b.validate_plan(review,'chatgpt',edit(1,'dot')))
+rejects('unsupported state',lambda:b.validate_plan(review,'chatgpt',edit(3,'in_progress')))
+rejects('malformed digest',lambda:b.validate_plan(review,'chatgpt',edit(7,'bad')))
+rejects('empty note',lambda:b.validate_plan(review,'chatgpt',edit(5,' ')))
+rejects('missing receipt',lambda:b.validate_plan(review,'chatgpt',[good[0][:-2]]))
+rejects('unrecognized option',lambda:b.validate_plan(review,'chatgpt',[good[0]+['--skip-validation']]))
+rejects('new candidate',lambda:b.validate_plan(review,'chatgpt',[good[0]+['--candidate','candidates/x/y']]))
+rejects('empty batch',lambda:b.validate_plan(review,'chatgpt',[]))
+rejects('too many',lambda:b.validate_plan(review,'chatgpt',good*3))
+rejects('invalid actor',lambda:b.validate_plan(review,'owner',good))
+rejects('wrong type',lambda:b.validate_plan(review,'chatgpt',[{'actor':'chatgpt'}]))
+print(count,'negative plan controls PASS')
