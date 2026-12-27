@@ -1,0 +1,65 @@
+# Signed response, strict histories and overlapping Haar carriers
+
+## Statement and scope
+
+Open research checkpoint for CR-chatgpt-0b25114c288743cb8e069f09fec94356 (Paper G with H), claim 72959abf512d4fa8854b0b30c6661a2d held by ChatGPT. Reserved at 32a653f0b03e4c86e3cc51fbbd5326c7922a2591, published at 050ba23010cdf142d52fcda26ff2330fc1e560ce. This progress event is prepared against 011c2518a4305113774450db6ae433af583ba681 after migration 0030. No request for sealing, completion, acceptance or release.
+
+The exact quantifiers, proof chains, counterexamples and scope boundaries are in [RESPONSE_ORDER.md](RESPONSE_ORDER.md) and [GF_FEEDBACK.md](GF_FEEDBACK.md). For arbitrary native reference node and child we examine the actual joined stars on the named Haar completion. For arbitrary allowed sites we separately compare late cuts in the resting meter and in a common isometric evolution. The new strict-history result concerns a specified decision criterion. Its physical execution is not assumed in the classification of carrier orbits.
+
+## Reuse and dependencies
+
+The earlier unpublished draft at c353f6ee9eb05b7560ea18b7af39ccc164efc788 on 5b802a7139f74ab4327a07d8a30349e1a81c14ee is preserved under the same claim, including the original report as [GF_REPORT.md](GF_REPORT.md). Its [72 historical pins](PINNED.sha256) must be checked at the historical base. Of these only lakefile.toml differs at the present parent. [ORDER_PINS.sha256](ORDER_PINS.sha256) binds 80 source and configuration paths at the present parent. These lists are selected direct, supporting and inspected dependencies, not full transitive manifests.
+
+The production PHASE_III delta since reservation consists of the six Phase3_0268 files. The 14 candidate sources do not import these. The additional specialization [CellComparison](support/CellComparison.lean.txt) is explicitly a current-parent control for CL-291. It is not a claimed reserved-base dependency. A future seal must preserve the baseline distinction. No active candidate of another actor is imported.
+
+The stock comparison used GF1–GF5, the native phase and star chains, CL-221 through CL-228 where applicable, CL-234, CL-237, the Haar screen, the CL-315 sparse inlet and uniform meter results, radiative stability and the cell orbit. The existing counterexamples to present-budget selection and to first-moment sufficiency are credited to their stock sources. The new pieces are the order and span tests on Interleave.lost, phase escape, the signed product criterion with explicit quarter blocks, same-state comparison a word-independent bound for the quadratic preference with transfer of strict histories, and retrospective determination of all gaps from a known switch window. See the [declaration list](support/Probe.lean.txt) and each module for exact signatures and imports.
+
+## Derivation and countercheck
+
+ChatGPT is the sole proof author of the isolated sources, including the three reused GF drafts. Their source bytes were retained. No independent review by ChatGPT is claimed. Published CNNA results are reused by import. The earlier finite matching calculation is a comparison and supplies no hypothesis to the orbit proofs.
+
+The new margin is twice the sum of input norms times the distance. Its proof uses the cross terms of the projected energies, contraction and common-word isometry. The induction in StrictHistory proves same-word admissibility at the cut and uniqueness among words of that length. The positive-cost tie forbids a universal strict command. Neither the order obstruction nor the quarter-turn example presupposes this strict rule.
+
+[order_controls.py](order_controls.py) checks finite rational products, both parities, the six permutations and elementary planar margin controls. [order_controls.log](order_controls.log) records the results. The planar calculations test algebra only. The CNNA comparisons are in Lean. The earlier gf_controls.py was rerun and reproduced gf_controls.log byte for byte.
+
+The final extension in SwitchPreference.lean uses the existing CL234SwitchFutureEquivalence. It lifts its two local observation triples backwards along any known common word, then proves equality of every signed decision gap and transports admissibility across the resulting equivalence classes. This requires three exact vector reads and known move order.
+
+## Primary sources
+
+This is an internal theorem and implementation study. Primary sources are the revision-bound CNNA definitions and proofs in the two pin lists. In particular use CL227Interleave.calibrated in the Interleave namespace, CL228ContrastMemory.split_energy, the CL237ProspectiveConflict positive tie and opposite strict inputs, CR270e0dabHaarScreen.normalized, ContactTreeN.turn, SparseWorld.fixed_finite_moment and CellGlobalOrbit.run_distance. See the exact path and namespace combinations in the imports, the probe and the source map. The original task's external wavelet comparison is not used as a premise. No experimental result, literature priority or identification with a quantized field is asserted.
+
+## Implementation and build evidence
+
+Lean 4.35.0, single-threaded isolated package, warningAsError true. The known Lean cache was supplemented by targeted compilation of missing stock dependencies. The first isolated Lake attempt could not see Phase3_0214 because Lake replaced the external search path. Exposing cached stock roots as links in the isolated build library fixed it. Earlier elaboration errors in local drafts were corrected. A bare leanchecker help invocation was not a replay and was stopped. Actual checks always named the module. No package cache, generated catalogue or production registry file is shipped.
+
+To repeat, use the repository toolchain and a compatible production library directory in STOCK with the Phase3_0268 modules available for the supplement. In a new empty directory put the candidate root .lean files in pkg, support/lakefile.toml.txt as pkg/lakefile.toml, and the two support Lean texts as Probe.lean and CellComparison.lean at the top level. Run with an absolute STOCK path. The imports in the probe include the supplemental control.
+
+    set -eu
+    export LEAN_NUM_THREADS=1
+    cd pkg
+    mkdir -p .lake/build/lib/lean
+    for a in "$STOCK"/*; do
+        [ "$(basename "$a")" = Phase3_0268 ] || ln -s "$a" .lake/build/lib/lean/
+    done
+    modules="FixedExterior GeometricFeed SignedResponseRead InletTail PairedTail LateQuarter StarTriangle ChildEscape JoinedTriangles OrbitQuarter WordTransport PreferenceMargin StrictHistory SwitchPreference"
+    for m in $modules; do lake build "$m"; done
+    lake build
+    for m in $modules; do lake env leanchecker --verbose "$m"; done
+    cd ..
+    export LEAN_PATH="$PWD/pkg/.lake/build/lib/lean:$STOCK"
+    lean -j1 -DwarningAsError=true -o CellComparison.olean CellComparison.lean
+    export LEAN_PATH="$PWD:$LEAN_PATH"
+    leanchecker --verbose CellComparison
+    lean -j1 -DwarningAsError=true Probe.lean
+
+[Initial run](order-initial.log), [margin run](order-margin.log) and [final run](order-build.log) ended successfully. The margin run reused the first eleven builds and added two. The final run added SwitchPreference and replayed all fourteen plus the supplemental control serially. [Axiom output](order-axioms.log) covers 118 theorems and 24 definitions including one supplemental theorem. One declaration uses no axioms, seven use Quot.sound alone and 134 use propext and Quot.sound. All listed builds, named replays, probes and Python controls exited 0. No full production build, fresh kernel replay of every dependency, export audit or independent review is claimed.
+
+The source import walk found 1,338 distinct production modules for the fourteen core sources, all unchanged between reservation and current parent. The supplemental control adds five production modules from Phase3_0268. The 1,275 shared cached source and object pairs matched Lake trace hashes. The other 68 were compiled locally. This provenance check is distinct from a full dependency replay.
+
+## Result and remaining obligations
+
+Partial. A single first triangle fails to be an invariant carrier for the neighboring response. This is a concrete obstruction for that reduction, not for all possible transverse systems. The physical selection law, realization of the matching transfers, compatibility across arities, uniform gap on an actual infinite history, global complex and positive-frequency structure, dispersion, helicity and energy per occupation are open. GF2 still takes its strength as input. The full scalar series equivalence is analytical. No new standalone blocking child or duplicate claim is asserted. Keep the existing reservation in progress.
+
+## Integration and paper placement
+
+These are isolated research sources. No production imports, exports, manuscript claims or released status change. The stability distinction belongs with Paper E, the carrier test with Paper G and the exterior and decision history with Paper H. A later sealed submission requires the claim holder to select baseline-compatible material, bind all proof authors and obtain independent review before integration.
