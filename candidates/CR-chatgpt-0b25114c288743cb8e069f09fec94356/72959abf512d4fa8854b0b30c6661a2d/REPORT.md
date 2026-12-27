@@ -83,3 +83,7 @@ Partial. A single first triangle fails to be an invariant carrier for the neighb
 ## Integration and paper placement
 
 These are isolated research sources. No production imports, exports, manuscript claims or released status change. The stability distinction belongs with Paper E, the carrier test with Paper G and the exterior and decision history with Paper H. A later sealed submission requires the claim holder to select baseline-compatible material, bind all proof authors and obtain independent review before integration.
+
+## Critical weights, free response and the infinite complement
+
+The 27 December continuation on e908d0c53b4b9c0b068eac1cdc44b3fb27c19646 is documented in [CRITICAL_RESPONSE.md](CRITICAL_RESPONSE.md). It connects the single-terminal susceptibility, the exact remaining energy of the harmonic side profile and the compatible diagonal Haar word weights. A common fixed family makes the strict choice history insufficient for global equilibration of all exterior reads. The ten new native research modules have isolated build, kernel, axiom and arithmetic evidence. Temporal selection on the coupled subspace, a physical spectrum and cosmological identification are open. No sealing or production migration is requested.
