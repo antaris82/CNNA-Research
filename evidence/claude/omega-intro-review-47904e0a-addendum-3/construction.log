@@ -1,0 +1,72 @@
+@histJ_orient : ∀ {b : TreeN} {i j : Child b}, i ≠ j → histJ i j j i = 𝟙
+@histJ_orient_rev : ∀ {b : TreeN} {i j : Child b}, i ≠ j → histJ j i j i = -𝟙
+@histJ_conj : ∀ {b : TreeN} {i j : Child b},
+  i ≠ j → ∀ (l m : Child b), histJ j i (swapC i j l) (swapC i j m) = histJ i j l m
+ZornInfo.finalNet_same : ∀ (v : Word (Child four)), ZornInfo.finalNet v Zorn.ordId = ZornInfo.finalNet v Zorn.ordSw
+ZornInfo.histVol_differ : Zorn.histVol Zorn.ordId ≠ Zorn.histVol Zorn.ordSw
+@Rootless.omegaMarkedHistory_orientation_and_schurLoss : ∀ {b : TreeN} {i j : Child b},
+  i ≠ j → histJ i j j i = 𝟙 ∧ histJ j i j i = -𝟙 ∧ IsZeroOp (comm (respP (pairSel i j)) (respP (single i)))
+Rootless.omegaChildStar_parentEdge : ∀ (axis : TreeN) (v : Rootless.OmegaNode axis) (c : TreeN),
+  (Rootless.omegaParent axis (Rootless.omegaStep axis v c), Rootless.omegaIncoming axis (Rootless.omegaStep axis v c)) =
+    (v, c)
+Rootless.r165ShellPlane_complex_square : ∀ (p v : Rootless.OmegaNode TreeN.zero) (c : TreeN) (cs ds : List TreeN),
+  ListOps.NodupL cs →
+    ListOps.NodupL ds →
+      ListOps.InL c cs →
+        countL cs = TreeN.one.succ →
+          countL ds = TreeN.one.succ.succ →
+            ∀ (x y : TreeR QStar),
+              Rootless.r165ShellComplex p v c cs ds
+                  (Rootless.r165ShellComplex p v c cs ds (Rootless.r165ShellPlane p v c cs ds x y)) =
+                Rootless.omegaHaarCompletion_neg p (Rootless.r165ShellPlane p v c cs ds x y)
+Rootless.r165ShellPlane_complex_four : ∀ (p v : Rootless.OmegaNode TreeN.zero) (c : TreeN) (cs ds : List TreeN),
+  ListOps.NodupL cs →
+    ListOps.NodupL ds →
+      ListOps.InL c cs →
+        countL cs = TreeN.one.succ →
+          countL ds = TreeN.one.succ.succ →
+            ∀ (x y : TreeR QStar),
+              Rootless.r165ShellComplex p v c cs ds
+                  (Rootless.r165ShellComplex p v c cs ds
+                    (Rootless.r165ShellComplex p v c cs ds
+                      (Rootless.r165ShellComplex p v c cs ds (Rootless.r165ShellPlane p v c cs ds x y)))) =
+                Rootless.r165ShellPlane p v c cs ds x y
+Rootless.r166ShellSpin_square_not_fixed : ∀ (p v : Rootless.OmegaNode TreeN.zero) (c : TreeN) (cs ds : List TreeN),
+  ListOps.NodupL cs →
+    ListOps.NodupL ds →
+      ListOps.InL c cs →
+        countL cs = TreeN.one.succ →
+          countL ds = TreeN.one.succ.succ →
+            ∀ (x y : TreeR QStar),
+              ¬(x = 𝟘 ∧ y = 𝟘) →
+                Rootless.r165ShellComplex p v c cs ds
+                    (Rootless.r165ShellComplex p v c cs ds (Rootless.r165ShellPlane p v c cs ds x y)) ≠
+                  Rootless.r165ShellPlane p v c cs ds x y
+Rootless.r166ShellVector_double_conjugation : ∀ (p v : Rootless.OmegaNode TreeN.zero) (c : TreeN) (cs ds : List TreeN),
+  ListOps.NodupL cs →
+    ListOps.NodupL ds →
+      ListOps.InL c cs →
+        countL cs = TreeN.one.succ →
+          countL ds = TreeN.one.succ.succ →
+            ∀ (a b x y : TreeR QStar),
+              Rootless.r165ShellComplex p v c cs ds
+                  (Rootless.r165ShellComplex p v c cs ds
+                    (Rootless.r166ShellVector p v c cs ds a b
+                      (Rootless.r166ShellSpinInverse p v c cs ds
+                        (Rootless.r166ShellSpinInverse p v c cs ds (Rootless.r165ShellPlane p v c cs ds x y))))) =
+                Rootless.r166ShellVector p v c cs ds a b (Rootless.r165ShellPlane p v c cs ds x y)
+'LocalStar.histJ_orient' depends on axioms: [Quot.sound]
+'LocalStar.histJ_orient_rev' depends on axioms: [Quot.sound]
+'LocalStar.histJ_conj' depends on axioms: [Quot.sound]
+'LocalStar.ZornInfo.finalNet_same' depends on axioms: [propext, Quot.sound]
+'LocalStar.ZornInfo.histVol_differ' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.omegaMarkedHistory_orientation_and_schurLoss' depends on axioms: [Quot.sound]
+'LocalStar.Rootless.omegaChildStar_parentEdge' depends on axioms: [propext]
+'LocalStar.Rootless.r165ShellPlane_complex_square' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.r165ShellPlane_complex_four' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.r166ShellSpin_square_not_fixed' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.r166ShellVector_double_conjugation' depends on axioms: [propext, Quot.sound]
+'ResponseSpinFixture.aLift_sq' does not depend on any axioms
+'ResponseSpinFixture.mul_visible' does not depend on any axioms
+'ResponseSpinFixture.no_unit_preserving_lift' does not depend on any axioms
+exit 0
