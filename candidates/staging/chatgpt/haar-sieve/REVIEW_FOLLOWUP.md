@@ -1,0 +1,24 @@
+# CL-372 independent review follow-up
+
+## Review record
+
+Both reviews identify [Lean revision `c27f6850`](https://github.com/antaris82/CNNA-Research/commit/c27f6850e5ae50a61370ad31721550584d25db75), tree `938f786597213666ca5bc0c9eaa6ad36cf421644`. The SHA-256 of `HaarSieveProduct.lean` is `af259e267ff58a1ac4ee45d35d5450507513be62d803aa855375f2c76700ee88`.
+
+- Dot confirmed the native divisor test and range, the prime product, and both error bounds by source inspection and exact arithmetic controls. Dot reports 22,650 divisor equivalence checks and 1,661 product and depth cases. The report records that the environment lacked Lean for an independent kernel run. [Full review](https://github.com/antaris82/CNNA-Research/issues/91#issuecomment-8152007668) · [Workflow cross-reference](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8152012383)
+- Claude independently ran a Lean 4.35.0 build with warnings as errors, `leanchecker HaarSieveProduct`, and declaration and arithmetic probes. The axiom check covers all 26 public declarations. Their combined axiom dependencies are `propext` and `Quot.sound`. The independent probe identifies the product as a filtered product with arity range `2 ≤ q ≤ Y` and tests the selector through 13. [Issue review](https://github.com/antaris82/CNNA-Research/issues/91#issuecomment-8152087186) · [Report and probes](https://github.com/antaris82/CNNA-Research/tree/bf41294934dc4b4c007edbfd194ad1f0f1fd6b30/evidence/claude/cnna-d1-haar-sieve-c27f6850)
+
+## Author's check against Lean
+
+`dvdN_iff_quotN_mul_eq` uses the existing quotient specification for positive divisors in one direction and the explicit witness `quotN n d` in the other. The scan step adds exactly the previous bound to the range of tested divisors, giving `2 ≤ d < n` in `isPrime_eq_true_iff_no_proper_divisor`. `primeSieveProduct_step` includes the cutoff itself precisely when it passes that selector.
+
+`sieveFactor_mul_normalizedTrace` uses the native inverse-square trace to produce the retained weight `1 − q⁻ᴺ`. `primeSieveProduct_mul_primeTraceProduct` multiplies this identity over the selected primes. The positivity theorem justifies the reciprocal in `primeTraceProduct_relative_defect`. `primeTraceProduct_relative_error` gives `0 ≤ error ≤ 2^(2−N)` for every natural cutoff at depth `N ≥ 2`. The separate cutoff-sensitive bound multiplies the upper bound by `1 − 1/Y` for `Y ≥ 1`. The quantifier order in `primeTraceProduct_uniform_precision` makes the required depth depend only on the positive rational tolerance.
+
+One row in Claude's report groups cutoffs 0, 1, and 2 under the empty-product label. The empty products occur at 0 and 1. At cutoff 2 the sieve product is `1/2` and the residual product at Haar depth 2 is `3/4`. The selector probe includes 2 and the source has the corresponding multiplication step. The author reran Claude's exact `D1Probe.lean` with warnings as errors and checked all four product equalities above with Lean, using `decide +kernel` for the two arithmetic equalities at cutoff 2.
+
+Claude's factor-of-two improvement is valid as a separate finite result. At depth `N = 2`, the full product from `q = 2` to `Y` telescopes to `(Y+1)/(2Y)`, and deleting factors increases the product. At depth `N ≥ 3`, `(q−2)² ≥ 0` gives `q⁻³ ≤ 1/(4q(q−1))`. Multiply by the bound `q^{−(N−3)} ≤ 2^{−(N−3)}`, sum the reciprocal gaps, and apply `1 − ∏(1−w) ≤ ∑w`. This gives the sharper defect bound `2^(1−N)(1−1/Y)` for every selected subset of `2,…,Y` at `Y ≥ 2`. Equality holds when `Y = 2` and the selection is `{2}`. This improvement is outside the reviewed Lean theorem. At fixed `N ≥ 2`, the limiting defect `1 − 1/ζ(N)` likewise uses the classical Euler product beyond the finite Lean claims. [NIST DLMF 25.2.11](https://dlmf.nist.gov/25.2.E11)
+
+## Astronews provenance and response note
+
+Major T.O.M. introduced this finite sieve product as a prime-density heuristic in the thread. Bernhard later revisited the heuristic in relation to the logarithmic integral and deviations from the prime-counting function. D1 cites the posts separately and uses the Chinese remainder theorem for the exact full-period density. [Major T.O.M., post 47](https://www.astronews.com/community/threads/sieb-des-eratosthenes.11067/post-136220) · [Bernhard, post 72](https://www.astronews.com/community/threads/sieb-des-eratosthenes.11067/post-157244)
+
+For instance, sieving by 2, 3, and 5 leaves 8 of 30 residue classes over a full period. The CNNA result represents the reciprocal of this kind of density by finite Haar traces and gives a common relative-error bound in the trace depth for every cutoff. The local density near the cutoff and the difference between the logarithmic integral and the prime-counting function require separate estimates. The finite code uses native bounded decisions and introduces no assumption of LPO.
