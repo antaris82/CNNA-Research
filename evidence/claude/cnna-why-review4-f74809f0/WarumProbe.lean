@@ -1,0 +1,31 @@
+import Rootless_Global.G741LabelledDtNReconstruction
+import Rootless_Global.G734GreenOverlapAndDtNInverse
+import Rootless_Global.G0j36ConstructiveLimitPotential
+import Rootless_Global.G0j28ExactPrimitiveEnergy
+import Rootless_Global.G0j20IntrinsicDtNMatrixAction
+import Rootless_Global.G45ComputedConfluentGeodesic
+import Rootless_Global.G230CofiniteSiblingPinning
+import Rootless_Global.G0aFiniteFluxGate
+import Rootless_Global.G223ExplicitCofinalSchedule
+import Rootless_Ends.H0CommonPast
+open LocalStar.Rootless
+#check @r190DtN_inverse_recovers_distance
+#print axioms r190DtN_inverse_recovers_distance
+#check @r197LabelDtN_symm
+#print axioms r197LabelDtN_symm
+#check @r197LabelDtN_row_sum
+#print axioms r197LabelDtN_row_sum
+#check @OmegaExactLimitPotentialEnergy
+#print axioms OmegaExactLimitPotentialEnergy
+#check @omegaFiniteFreeResponse_difference_exact_exists
+#print axioms omegaFiniteFreeResponse_difference_exact_exists
+#check @omegaFiniteTerminalFlux_matrix_iff
+#print axioms omegaFiniteTerminalFlux_matrix_iff
+#check @omegaComputedConfluentPath
+#print axioms omegaComputedConfluentPath
+#check @omegaCofinalSchedule_cofinal
+#print axioms omegaCofinalSchedule_cofinal
+#check @omega_unit_outFlux_not_finite
+#print axioms omega_unit_outFlux_not_finite
+#check @omegaCofiniteChildrenEqual_forces_parent
+#print axioms omegaCofiniteChildrenEqual_forces_parent

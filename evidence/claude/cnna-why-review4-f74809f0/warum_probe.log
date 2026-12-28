@@ -1,0 +1,51 @@
+r190DtN_inverse_recovers_distance : ∀ (a : OmegaNode TreeN.zero) (B : List (OmegaNode TreeN.zero))
+  (ha : ListOps.InL a B),
+  ListOps.NodupL B →
+    ∀ (G : OmegaNode TreeN.zero → OmegaNode TreeN.zero → QStar),
+      (∀ (x : OmegaNode TreeN.zero), ListOps.InL x B → G a x = 𝟘) →
+        (∀ (t : OmegaNode TreeN.zero), ListOps.InL t B → G t a = 𝟘) →
+          (∀ (t : OmegaNode TreeN.zero),
+              ListOps.InL t B →
+                t ≠ a →
+                  ∀ (w : OmegaNode TreeN.zero),
+                    ListOps.InL w B →
+                      w ≠ a →
+                        (LocalStar.sumL B fun v => G t v * omegaFiniteDtNMatrix a B ha v w) =
+                          omegaTerminalImpulse t w) →
+            ∀ (s t : OmegaNode TreeN.zero),
+              ListOps.InL s B →
+                ListOps.InL t B → TField.natCast (omegaComputedDistance s t) = G s s + G t t + -(G s t + G s t)
+'LocalStar.Rootless.r190DtN_inverse_recovers_distance' depends on axioms: [propext, Quot.sound]
+@r197LabelDtN_symm : ∀ {ι : Type} (a : ι) (L : List ι) (ha : ListOps.InL a L) (f : ι → OmegaNode TreeN.zero) (s t : ι),
+  ListOps.InL s L → ListOps.InL t L → r197LabelDtN a L ha f s t = r197LabelDtN a L ha f t s
+'LocalStar.Rootless.r197LabelDtN_symm' depends on axioms: [propext, Quot.sound]
+@r197LabelDtN_row_sum : ∀ {ι : Type} (a : ι) (L : List ι) (ha : ListOps.InL a L),
+  ListOps.NodupL L →
+    ∀ (f : ι → OmegaNode TreeN.zero), Function.Injective f → ∀ (s : ι), LocalStar.sumL L (r197LabelDtN a L ha f s) = 𝟘
+'LocalStar.Rootless.r197LabelDtN_row_sum' depends on axioms: [propext, Quot.sound]
+OmegaExactLimitPotentialEnergy : (OmegaNode TreeN.zero → TreeR QStar) → TreeR QStar → Prop
+'LocalStar.Rootless.OmegaExactLimitPotentialEnergy' depends on axioms: [Quot.sound]
+omegaFiniteFreeResponse_difference_exact_exists : ∀ (vs ws : List (OmegaNode TreeN.zero)),
+  (∃ v, ListOps.InL v vs) →
+    (∃ v, ListOps.InL v ws) →
+      ∀ (g h U V : OmegaNode TreeN.zero → QStar) (E F : QStar),
+        OmegaFiniteFreeResponse vs g U E →
+          OmegaFiniteFreeResponse ws h V F → ∃ G, OmegaExactPrimitiveEnergy TreeN.zero (fun v => V v + -U v) G
+'LocalStar.Rootless.omegaFiniteFreeResponse_difference_exact_exists' depends on axioms: [propext, Quot.sound]
+omegaFiniteTerminalFlux_matrix_iff : ∀ (vs : List (OmegaNode TreeN.zero)),
+  (∃ v, ListOps.InL v vs) →
+    ∀ (g : OmegaNode TreeN.zero → QStar) (x : OmegaNode TreeN.zero),
+      ListOps.InL x vs → ∀ (A : QStar), OmegaFiniteTerminalFlux vs g x A ↔ OmegaFiniteDtNMatrixAction vs g x A
+'LocalStar.Rootless.omegaFiniteTerminalFlux_matrix_iff' depends on axioms: [propext, Quot.sound]
+omegaComputedConfluentPath : (u v : OmegaNode TreeN.zero) → OmegaConfluentPath u v
+'LocalStar.Rootless.omegaComputedConfluentPath' depends on axioms: [propext]
+omegaCofinalSchedule_cofinal : ∀ (anchor v : OmegaNode TreeN.zero), ∃ n, ListOps.InL v (omegaCofinalSchedule anchor n)
+'LocalStar.Rootless.omegaCofinalSchedule_cofinal' does not depend on any axioms
+omega_unit_outFlux_not_finite : ∀ (axis : TreeN) (v : OmegaNode axis) (U : OmegaNode axis → QStar),
+  U v = 𝟙 → (∀ (c : TreeN), U (omegaStep axis v c) = 𝟘) → ¬omegaFiniteOutFlux axis v U
+'LocalStar.Rootless.omega_unit_outFlux_not_finite' depends on axioms: [Quot.sound]
+omegaCofiniteChildrenEqual_forces_parent : ∀ (v : OmegaNode TreeN.zero) (xs : List TreeN)
+  (U : OmegaNode TreeN.zero → QStar) (c E : QStar),
+  (∀ (k : TreeN), ¬ListOps.InL k xs → U (omegaStep TreeN.zero v k) = c) → omegaEnergyBound TreeN.zero U E → U v = c
+'LocalStar.Rootless.omegaCofiniteChildrenEqual_forces_parent' depends on axioms: [Quot.sound]
+exit 0
