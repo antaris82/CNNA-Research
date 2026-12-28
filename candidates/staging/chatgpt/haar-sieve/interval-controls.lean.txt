@@ -1,0 +1,37 @@
+import HaarSieveInterval
+
+open CSR CRing TField TOField LocalStar.Rootless.HaarSieve
+
+local notation "C" => (natCast : TreeN → QStar)
+local notation "s" => TreeN.succ
+local notation "two" => TreeN.two
+local notation "three" => (s two)
+local notation "five" => (s (s three))
+local notation "six" => (three + three)
+local notation "seven" => (s six)
+
+example : floorQ (C three * inv (C two)) = TreeN.one := by decide +kernel
+example : survivorCount 𝟘 five = TreeN.zero := by decide +kernel
+example : survivorCount (C six) five = TreeN.one := by decide +kernel
+example : survivorCount (C seven) five = two := by decide +kernel
+example : survivorCount (C seven * inv (C two)) three = TreeN.one := by decide +kernel
+example : intervalRemainder (C six) five = -(C three * inv (C five)) := by
+  apply TOField.le_antisymm <;> decide +kernel
+example : intervalRemainder (C seven) five = C two * inv (C (three * five)) := by
+  apply TOField.le_antisymm <;> decide +kernel
+example : intervalRemainder (C seven) (s five) = intervalRemainder (C seven) five := by
+  apply intervalRemainder_step_of_not_prime
+  decide +kernel
+
+#print axioms floorQ
+#print axioms floorQ_spec
+#print axioms sieveAdmits
+#print axioms sieveAdmits_spec
+#print axioms survivorCount
+#print axioms intervalRemainder
+#print axioms intervalRemainder_one
+#print axioms intervalRemainder_one_bounds
+#print axioms survivorCount_step
+#print axioms intervalRemainder_step
+#print axioms intervalRemainder_step_of_not_prime
+#print axioms intervalRemainder_haar_bound

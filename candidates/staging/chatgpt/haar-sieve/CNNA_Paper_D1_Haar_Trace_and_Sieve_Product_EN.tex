@@ -52,6 +52,7 @@
 \newtheorem{theorem}{Theorem}
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\native}{https://github.com/antaris82/CNNA-Research/blob/a64e6a6c2bbd5fdde58610771f259590dca01852}
+\newcommand{\intervalsource}{https://github.com/antaris82/CNNA-Research/blob/0a38cb7e23549ffc9ec36d306070f8c907f94ecf/candidates/staging/chatgpt/haar-sieve/HaarSieveInterval.lean}
 \tracinglostchars=2
 \begin{document}
 \thispagestyle{first}
@@ -65,11 +66,11 @@
 \vspace{4pt}
 {\color{teal}\hrule height .85pt}
 \vspace{7pt}
-\textbf{Abstract.} The sieve product $\rho(y)=\prod_{p\le y}(1-1/p)$ is the fraction of residue classes that survive one full sieve period. We derive an exact identity that relates this product to normalized inverse-square traces of the CNNA Haar contrast operator. At depth $N\ge2$, the relative error in approximating $1/\rho(y)$ is at most $2^{2-N}$, uniformly in $y$. The native Lean proof applies to any finite selection of distinct integer arities at least two and gives a common depth for each positive rational tolerance.
+\textbf{Abstract.} The sieve product $\rho(y)=\prod_{p\le y}(1-1/p)$ is the fraction of residue classes that survive one full sieve period. We derive an exact identity that relates this product to normalized inverse-square traces of the CNNA Haar contrast operator. At depth $N\ge2$, the relative error in approximating $1/\rho(y)$ is at most $2^{2-N}$, uniformly in $y$. A native Lean extension derives the exact remainder for an interval with a rational endpoint and bounds the change when its sieve mean is evaluated by finite Haar traces.
 
 \section{Sieve periods and local Haar traces}
 
-Let $S\subseteq\{2,3,\ldots\}$ be finite. Put $d(q)=1-1/q$ and $\rho_S=\prod_{q\in S}d(q)$. The empty product is $1$. For $S_y=\{p\le y:p\text{ prime}\}$, the Chinese remainder theorem identifies the classes modulo $\prod_{p\in S_y}p$ with tuples of classes modulo the individual primes. Keeping tuples with every component nonzero leaves $p-1$ of $p$ choices in each component, hence a fraction $\rho_{S_y}$ over the full period \cite{grob}.
+Let $S\subseteq\{2,3,\ldots\}$ be finite. Put $d(q)=1-1/q$ and $\rho_S=\prod_{q\in S}d(q)$. The empty product is $1$. For $S_y=\{p\le y:p\text{ prime}\}$, the Chinese remainder theorem identifies the classes modulo $\prod_{p\in S_y}p$ with tuples of classes modulo the individual primes. Each component has $p-1$ nonzero choices, giving a surviving fraction $\rho_{S_y}$ over the full period~\cite{grob}.
 
 In the astronews discussion, Major T.O.M. proposed using this product as a prime-density heuristic \cite{forum-product}. Bernhard revisited the heuristic in his discussion of the logarithmic integral and the prime-counting function \cite{forum-followup}. The trace calculation below controls a depth approximation to the reciprocal of the full-period density.
 
@@ -131,11 +132,46 @@ The relative defect is $9/25$. The upper bound $2^{2-N}$ still applies when the 
 \end{readerbox}
 
 \clearpage
+\section{The remainder on a finite interval}
+
+For $X\ge0$ rational, let $\Phi(X,y)$ count the positive integers up to $X$ that have no prime divisor at most $y$. Write $R(X,y)=\Phi(X,y)-X\rho(y)$ and $H_N(y)=H_N(S_y)$.
+
+\begin{theorem}\label{thm:interval}
+The initial remainder is $R(X,1)=\lfloor X\rfloor-X\in(-1,0]$. For every prime $p$,
+\begin{equation}\label{eq:remainder}
+ R(X,p)=R(X,p-1)-R(X/p,p-1).
+\end{equation}
+At a composite stage the remainder is unchanged. For every $N\ge3$ and every cutoff $y$,
+\begin{equation}\label{eq:interval-haar}
+ 0\le R(X,y)-\bigl(\Phi(X,y)-X/H_N(y)\bigr)
+ \le X\rho(y)\,2^{3-N}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The cutoff $1$ retains every positive integer. At a prime stage $p$, an integer removed from the previous survivors is a multiple $pk\le X$. For each earlier prime $q$, coprimality of $p$ and $q$ gives $q\mid pk$ precisely when $q\mid k$. Thus the removed integers correspond bijectively to the previous survivors up to $X/p$. Subtracting the recurrence for the mean $X\rho(p)=X\rho(p-1)-(X/p)\rho(p-1)$ gives \eqref{eq:remainder}. At a composite stage the count and the product are both unchanged.
+
+Put $D=1-\rho(y)H_N(y)$. By Theorem~\ref{thm:uniform}, $0\le D\le2^{2-N}\le1/2$. In particular $H_N(y)>0$. The difference in \eqref{eq:interval-haar} is $X/H_N(y)-X\rho(y)=X\rho(y)D/(1-D)$, which lies between zero and $X\rho(y)2^{3-N}$.
+\end{proof}
+
+\begin{readerbox}{Bernhard's partial period}
+At cutoff $5$, the period is $30$ and the mean is $4/15$. The counts at $X=100$ and $101$ are $26$ and $27$, giving remainders $-2/3$ and $1/15$. Rounding down the mean count gives $26$ at both endpoints. The second count therefore gives a counterexample to that rule.
+\end{readerbox}
+
+\noindent\footnotesize\sffamily
+\href{\intervalsource\#L304-L342}{Survivors and initial remainder}
+\quad\textcolor{grey}{/}\quad
+\href{\intervalsource\#L344-L389}{Prime and composite steps}
+\quad\textcolor{grey}{/}\quad
+\href{\intervalsource\#L394-L444}{Haar mean bound}
+\par\normalsize\rmfamily
+
+\clearpage
 \section{Scope and source anchors}
 
-Mertens' formula concerns the change in $\rho(y)$ with the sieve cutoff \cite{mertens,diamond}. Theorem~\ref{thm:uniform} instead bounds the error from a finite Haar depth against the exact product at the chosen cutoff. Counting candidates in a partial sieve period and estimating $\pi(x)-\operatorname{Li}(x)$ require separate estimates. The reciprocal local factor at each prime agrees with the arithmetic Euler factor at $s=1$ before taking an infinite prime product. The classical Euler product for the Riemann zeta function converges for $\operatorname{Re}s>1$ \cite{nist}. The prime labels in the Lean theorem come from the bounded arithmetic selector.
+Mertens' formula concerns the change in $\rho(y)$ with the sieve cutoff \cite{mertens,diamond}. With $y=\lfloor\sqrt X\rfloor$ and integer $X\ge2$, the elementary sieve count gives $\pi(X)=\Phi(X,y)+\pi(y)-1$, since each composite at most $X$ has a prime divisor at most $y$. This identifies where the interval remainder enters a prime count. Equation~\eqref{eq:interval-haar} bounds the change in the mean count due to Haar depth. An estimate of $\pi(X)-\operatorname{Li}(X)$ would require further control of the signed arithmetic remainder. The classical Euler product for the Riemann zeta function converges for $\operatorname{Re}s>1$ \cite{nist}.
 
-The draft belongs to D1 because it starts with the native Haar spectrum and its trace. The uniform modulus is relevant to the constructive analysis in Paper B. The review module \lean{HaarSieveProduct} imports \lean{Phase3_0091.SpectralTrace}. It also imports \lean{LocalStar.NormalFormCompatibility} for the native divisor specification. The arithmetic uses \lean{TreeN} and \lean{QStar} in Lean 4.35.0. The accompanying evidence records the targeted build, fresh kernel replay, and public-declaration axiom check.
+The draft belongs to D1 because it starts with the native Haar spectrum and its trace. The uniform modulus is relevant to the constructive analysis in Paper B. The review module \lean{HaarSieveProduct} reuses \lean{Phase3_0091.SpectralTrace} and the divisor specification from \lean{LocalStar.NormalFormCompatibility}. The extension \lean{HaarSieveInterval} uses the native B\'ezout theorem \lean{r250_bezout_nat} and the computable rational order bound for the floor. The counting scan uses \lean{TreeN} and the errors use \lean{QStar}. The accompanying evidence records the Lean 4.35.0 checks and their scope.
 
 \medskip\noindent
 \begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
@@ -151,6 +187,9 @@ Relative defect & \lean{primeTraceProduct_relative_defect} \\
 Finite-cutoff bound & \lean{primeTraceProduct_relative_error_with_cutoff} \\
 Uniform bound & \lean{primeTraceProduct_relative_error} \\
 Explicit depth & \lean{primeTraceProduct_uniform_precision} \\
+Survivor criterion & \lean{sieveAdmits_spec} \\
+Prime remainder step & \lean{intervalRemainder_step} \\
+Haar mean bound & \lean{intervalRemainder_haar_bound} \\
 \bottomrule
 \end{tabularx}
 
