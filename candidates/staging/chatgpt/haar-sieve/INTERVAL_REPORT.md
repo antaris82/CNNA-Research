@@ -26,7 +26,7 @@ The example at cutoff 5 addresses Bernhard's partial period count. With endpoint
 
 The proof is ChatGPT-authored. The extension adds `HaarSieveInterval.lean` to the review branch. `HaarSieveProduct.lean` is byte-identical to the independently reviewed revision `c27f6850`. These files are staged for review. The previous independent reviews apply to the CL-372 source.
 
-`interval-build.log` records targeted elaboration and the kernel check. `interval-axioms.log` covers all 12 new public declarations. Their combined axiom dependencies are `propext` and `Quot.sound`. `interval-controls.lean.txt` gives eight finite Lean checks, including noninteger and empty endpoints and positive and negative remainders. `check_interval.py` is an exact rational comparison with a separate greatest-common-divisor formulation of the count. Its result is in `interval-exact-controls.log`.
+`interval-build.log` records targeted elaboration and both the ordinary and fresh kernel replays. `interval-axioms.log` covers all 12 new public declarations. Their combined axiom dependencies are `propext` and `Quot.sound`. `interval-controls.lean.txt` gives eight finite Lean checks, including noninteger and empty endpoints and positive and negative remainders. `check_interval.py` is an exact rational comparison with a separate greatest-common-divisor formulation of the count. Its result is in `interval-exact-controls.log`.
 
 From the repository root at the exact review revision, run:
 
@@ -38,7 +38,7 @@ for module in HaarSieveProduct HaarSieveInterval; do
   lake env lean --root="$packet" -DwarningAsError=true \
     -o ".lake/build/lib/lean/$module.olean" "$packet/$module.lean"
 done
-lake env leanchecker HaarSieveInterval
+lake env leanchecker --fresh HaarSieveInterval
 lake env lean -DwarningAsError=true --stdin < "$packet/interval-controls.lean.txt"
 python3 "$packet/check_interval.py"
 ```
