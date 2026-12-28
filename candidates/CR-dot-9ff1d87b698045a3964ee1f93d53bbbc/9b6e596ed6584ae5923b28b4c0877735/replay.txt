@@ -1,0 +1,16 @@
+Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc).
+Verify all support.tsv SHA256 entries against the exact canonical source base (paths relative to repo root). stock-plan.tsv records topologically ordered productive modules and exact hashes; stock-ledger.log records measured actual outputs. The actual build was a source-pinned, isolated current library with 916 fresh stock modules, 320 exact-source-closure cache entries; each cache entry's complete transitive source closure was byte-identical, and every output .olean hash was checked. The stock dependency roots are below; to replay without any cache use ordinary Lake on the exact checkout.
+
+lake build Phase3_0116.PrimitiveWordGroup ConsolidatedR87.MetricComplexRoot Phase3_0152.PrimitiveWordEval Phase3_0231.CL229OtherPower Phase3_0199.GenesisFoilAdjacentTransport Phase3_0220.CL218NativeCompoundFrame Phase3_0182.GenesisPrimitiveEndpointCapacity
+
+Use a temporary candidate work directory containing the exact .lean files (not the published source tree), with LEAN_PATH set to the temporary outputs before the production .lake/build/lib/lean. Warnings as errors; the following is the actual candidate compilation order (each command Exit0).
+for module in RationalQuarterCrossing RationalQuarterLift AdjacentEvenQuarter EvenPlaneCoordinates PrimitiveConjugateMark ActualEvenMode ActualEvenDistance PrimitiveStarParity PrimitiveEvenQuarter ActualQuarterEdge ActualQuarterEdgeWord PrimitiveRowMark MarkerModulus FiniteMarker FiniteMarkerPackets; do
+  lean -DwarningAsError=true -o "${module}.olean" "${module}.lean" || exit 1
+done
+for module in RationalQuarterCrossing RationalQuarterLift AdjacentEvenQuarter EvenPlaneCoordinates PrimitiveConjugateMark ActualEvenMode ActualEvenDistance PrimitiveStarParity PrimitiveEvenQuarter ActualQuarterEdge ActualQuarterEdgeWord PrimitiveRowMark MarkerModulus FiniteMarker FiniteMarkerPackets; do
+  leanchecker --verbose "$module" || exit 1
+done
+cp AuditAll.lean.txt AuditAll.lean
+lean AuditAll.lean
+python3 checks.py
+AuditAll is external and not included in the production graph. The file is not a new product audit. No .olean is included in this package.
