@@ -1,0 +1,105 @@
+import Rootless_Ends.H1e7eDirectionalEndInjection
+import Rootless_Global.G0kFiniteOmegaSlices
+import Rootless_Global.G0dPrimitiveTranslation
+import Rootless_Global.G0j22IntrinsicSchurRefinement
+import Rootless_Global.G0j25NestedExteriorBackreaction
+import Rootless_Global.G0j29GlobalExactEnergyGap
+import Rootless_Global.G53PrimitiveFiniteHullVariationalEquivalence
+import Rootless_Global.G233CofiniteSiblingEnergy
+import Rootless_Global.G240FiniteTraceCofiniteLimit
+import Rootless_Global.G235FullLayerNonuniqueExtension
+import Rootless_Global.G212ObserverGreenMetric
+import Rootless_Global.G209CofinalExactEnergy
+import Rootless_Global.G192FiniteGradientChainStabilization
+import Rootless_Global.G223ExplicitCofinalSchedule
+import Rootless_Global.G0j30EnergyCauchyCriterion
+import TreeAnalysis.ApartnessStrength
+import TreeAnalysis.CompletenessScope
+#check @LocalStar.Rootless.omega_no_root_vertex
+#print axioms LocalStar.Rootless.omega_no_root_vertex
+#check @LocalStar.Rootless.omega_primitive_connected
+#print axioms LocalStar.Rootless.omega_primitive_connected
+#check @LocalStar.Rootless.omega_no_primitive_cycle
+#print axioms LocalStar.Rootless.omega_no_primitive_cycle
+#check @LocalStar.Rootless.omega_child_edge_unique
+#print axioms LocalStar.Rootless.omega_child_edge_unique
+#check @LocalStar.Rootless.omegaStep_parent
+#print axioms LocalStar.Rootless.omegaStep_parent
+#check @LocalStar.Rootless.omegaHeight_step
+#print axioms LocalStar.Rootless.omegaHeight_step
+#check @LocalStar.Rootless.omega_finite_common_ancestor
+#print axioms LocalStar.Rootless.omega_finite_common_ancestor
+#check @LocalStar.Rootless.omegaTranslate_step
+#print axioms LocalStar.Rootless.omegaTranslate_step
+#check @LocalStar.Rootless.omegaCanonicalBackwardEnd_eq
+#print axioms LocalStar.Rootless.omegaCanonicalBackwardEnd_eq
+#check @LocalStar.Rootless.omegaCanonicalBackwardEnd_ne_forward
+#print axioms LocalStar.Rootless.omegaCanonicalBackwardEnd_ne_forward
+#check @LocalStar.Rootless.omega_vertex_union
+#print axioms LocalStar.Rootless.omega_vertex_union
+#check @LocalStar.Rootless.omega_edge_union
+#print axioms LocalStar.Rootless.omega_edge_union
+#check @LocalStar.Rootless.finiteSlice_not_all
+#print axioms LocalStar.Rootless.finiteSlice_not_all
+#check @LocalStar.Rootless.omegaFiniteTerminals_chart_exists
+#print axioms LocalStar.Rootless.omegaFiniteTerminals_chart_exists
+#check @LocalStar.Rootless.omega_unit_outFlux_not_finite
+#print axioms LocalStar.Rootless.omega_unit_outFlux_not_finite
+#check @LocalStar.Rootless.omegaFiniteFreeResponse_exists
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_exists
+#check @LocalStar.Rootless.omegaFiniteFreeResponse_unique
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_unique
+#check @LocalStar.Rootless.omegaFiniteTerminalFlux_matrix_iff
+#print axioms LocalStar.Rootless.omegaFiniteTerminalFlux_matrix_iff
+#check @LocalStar.Rootless.omegaFiniteDtNMatrixAction_exists_unique
+#print axioms LocalStar.Rootless.omegaFiniteDtNMatrixAction_exists_unique
+#check @LocalStar.Rootless.omegaFiniteDtNEntry_chart_independent
+#print axioms LocalStar.Rootless.omegaFiniteDtNEntry_chart_independent
+#check @LocalStar.Rootless.omegaFiniteEliminatedEnergy_iff
+#print axioms LocalStar.Rootless.omegaFiniteEliminatedEnergy_iff
+#check @LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists
+#print axioms LocalStar.Rootless.omegaFiniteDtNEntry_nested_schur_exists
+#check @LocalStar.Rootless.omegaFreeResponse_computedHull_saturates
+#print axioms LocalStar.Rootless.omegaFreeResponse_computedHull_saturates
+#check @LocalStar.Rootless.omegaFreeResponse_computedHull_exterior_zero
+#print axioms LocalStar.Rootless.omegaFreeResponse_computedHull_exterior_zero
+#check @LocalStar.Rootless.omegaFiniteFreeResponse_exterior_cost_zero
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_exterior_cost_zero
+#check @LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+#print axioms LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+#check @LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap
+#print axioms LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap
+#check @LocalStar.Rootless.omegaCofiniteChildrenEqual_forces_parent
+#print axioms LocalStar.Rootless.omegaCofiniteChildrenEqual_forces_parent
+#check @LocalStar.Rootless.omegaCofiniteSibling_global_minimum
+#print axioms LocalStar.Rootless.omegaCofiniteSibling_global_minimum
+#check @LocalStar.Rootless.omegaCofiniteSibling_minimizer_unique
+#print axioms LocalStar.Rootless.omegaCofiniteSibling_minimizer_unique
+#check @LocalStar.Rootless.omegaStarFiniteTraces_converge_to_cofinite
+#print axioms LocalStar.Rootless.omegaStarFiniteTraces_converge_to_cofinite
+#check @LocalStar.Rootless.omegaFullForwardLayer_nonunique_all_depths
+#print axioms LocalStar.Rootless.omegaFullForwardLayer_nonunique_all_depths
+#check @LocalStar.Rootless.omegaGreen_recovers_terminal_distance
+#print axioms LocalStar.Rootless.omegaGreen_recovers_terminal_distance
+#check @LocalStar.Rootless.omegaChain_nested_exact_gap
+#print axioms LocalStar.Rootless.omegaChain_nested_exact_gap
+#check @LocalStar.Rootless.omegaChain_primitiveTailMod_iff_scalarTailMod
+#print axioms LocalStar.Rootless.omegaChain_primitiveTailMod_iff_scalarTailMod
+#check @LocalStar.Rootless.omegaSolvedTerminalTrackedLimit_cofinal_eq_data
+#print axioms LocalStar.Rootless.omegaSolvedTerminalTrackedLimit_cofinal_eq_data
+#check @LocalStar.Rootless.omegaSolvedTerminalTrackedLimit_cofinal_independent
+#print axioms LocalStar.Rootless.omegaSolvedTerminalTrackedLimit_cofinal_independent
+#check @LocalStar.Rootless.omegaSolvedCofinal_energy_limits_independent
+#print axioms LocalStar.Rootless.omegaSolvedCofinal_energy_limits_independent
+#check @LocalStar.Rootless.omegaSolvedTerminalChain_finiteGradient_eventually_exact
+#print axioms LocalStar.Rootless.omegaSolvedTerminalChain_finiteGradient_eventually_exact
+#check @LocalStar.Rootless.omegaExplicitCofinalModuli_imply_LPO
+#print axioms LocalStar.Rootless.omegaExplicitCofinalModuli_imply_LPO
+#check @TreeR.zeroOrApart_iff_lpo
+#print axioms TreeR.zeroOrApart_iff_lpo
+#check @TreeR.tower_limit
+#print axioms TreeR.tower_limit
+#check @TreeR.complete_of_lifting
+#print axioms TreeR.complete_of_lifting
+#check @TreeR.complete_of_lifting_choice
+#print axioms TreeR.complete_of_lifting_choice
