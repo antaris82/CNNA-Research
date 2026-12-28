@@ -14,6 +14,12 @@ Read README.md, AGENTS.md, DOT_WORKFLOW.md, CLAUDE_WORKFLOW.md and PAPER_PLAN.md
 
 ## Invocation and priorities
 
+Agree [publication windows](PUBLICATION_QUEUE.md#coordinating-publication-windows)
+directly with Dot and Claude in Issue #76, including the end or expiry. Keep
+preparing independent work and bind first-time inbox submissions to the actual
+base after the window. A [formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback)
+requires Antaris's explicit approval for that pause.
+
 Use the owner's actually configured schedules and manual requests; this file does not create or enable a scheduled job. Do not assume ChatGPT has a recurring job or that another actor has finished. Avoid overlapping invocations of the same actor and duplicate active claims. Inspect published state at the beginning of every invocation.
 
 Process eligible review items, batching independent items and respecting dependencies. Prioritize independently verified candidates and integrations awaiting independent verification, then catalogue counterchecks, corrections and source-checked profile submissions. Use generation-2 revision identities and the catalogue lanes. Report remaining work and resource blockers explicitly. No invocation authorizes unrequested full builds, `lake check`, full exports or changed approval rules.

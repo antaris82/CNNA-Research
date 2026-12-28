@@ -12,6 +12,11 @@ This protocol supersedes conflicting role restrictions in earlier workflow docum
 
 ## Shared proof-obligation protocol
 
+Integrators arrange [routine publication windows](PUBLICATION_QUEUE.md#coordinating-publication-windows)
+directly with the other actors in Issue #76. Proof and integration review may
+continue during the window. Antaris explicitly approves each
+[formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback).
+
 | Step | Eligible actor | Command (substitute the actual actor and ID) |
 |---|---|---|
 | Reservation | Any of the three; at most one active claim per actor; never another actor's reserved task | `change ACTOR ID in_progress` |

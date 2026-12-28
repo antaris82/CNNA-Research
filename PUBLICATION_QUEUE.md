@@ -73,6 +73,28 @@ The automatic collector opens a full window **only for a ready proposal on curre
 
 **Optional short finalization grant:** an author needing the exact base for the last small metadata step can send `--kind full_intent --base "$MAIN" --target "$MAIN"`. This is informational until the owner-designated coordinator explicitly calls `begin --mode full --intent REF`; automatic collection never opens an empty slot. Read granted batch id and frozen base. Submit `--kind full --base "$FROZEN_BASE" --target "$TARGET" --slot "$BATCH_ID"`. No expensive build or export during this grant. After ten minutes an unfilled grant may be aborted by collection using the control CAS; append after the limit is refused. No clock-based lock stealing during a sealed gate. A canceled or consumed grant cannot be re-used. The operator must stop/notify and release a blocked slot. Full trains remain single-proposal; mixed trains and automatic reuse of full metadata are intentionally not implemented.
 
+### Coordinating publication windows
+
+Dot, Claude and ChatGPT coordinate routine full publication windows directly in
+[Issue #76](https://github.com/antaris82/CNNA-Research/issues/76). The integrator
+checks current `main`, control, pending requests and any announced full gate
+before agreeing the order with the other actors. The announcement names the
+integrator, exact base and target, start, and a time limit that accounts for
+the expected coordinator run. This coordination needs no separate owner approval.
+
+During the agreed window, actors continue research, builds, independent reviews
+and preparation on evidence branches. They defer the first inbox submission of
+newly prepared disjoint work until the window ends and avoid starting a competing
+full author gate. The coordinator handles already submitted requests under the
+ordinary eligibility rules. The agreement grants no queue slot, hold, or
+authority to pause publication.
+
+The integrator reports publication, abort, stale base, gate failure, or expiry
+in the same issue. On that outcome or at the agreed deadline, whichever comes
+first, actors reread canonical refs and the queue, bind new submissions to the
+actual base, and resume ordinary work. Any further window needs fresh coordination.
+All submissions still use the applicable exact gate and independent reviews.
+
 ### Governed data: paper scope
 
 `knowledge/paper_scope.json` is the only governed-data exception to the protected-config rule. It may be modified (not created/deleted) inside a normal full proposal with an independent, revision-bound scope review. No maintenance pause for this file. Before review, the submitter exposes the exact complete proposal on a non-main branch or bundle and independently declares the complete scope contributor list (including the submitter). The reviewer inspects the actual scope diff, anchors, release implications and provenance, confirms that exact declaration and does not approve their own contribution. If the declaration is wrong, return it to the submitter for correction before review. The reviewer must not invent or omit contributors. The independent reviewer submits a separate immutable approval ref (never a scientific event in the author's name):
@@ -102,6 +124,13 @@ Exact clean detached target worktree, trusted unchanged gate path, `validate_eve
 5. On gate failure preserve log outside checkout; no main change by coordinator. `abort --reason "concrete reason"` changes control and fences any old final push. Inspect status and current main after connection loss. Do not discard other actors' commits. A genuine failure hold follows the existing dedicated hold/repair validator; use `pause` to fence active work when possible.
 
 ### Owner-only maintenance / outage fallback
+
+Antaris must explicitly approve the specific formal maintenance pause before
+the owner-authorized operator runs `pause`. Record the approval and reason
+with the maintenance evidence. An agreement in
+[a routine publication window](#coordinating-publication-windows) supplies no
+such approval. Use the existing owner-authorized maintenance procedure for
+publication and resumption.
 
 If coordinator is unavailable for more than 30 minutes, notify owner; only owner may authorize fallback. No automatic bypass. For code, workflow, scope/provenance-policy changes, nonallowlisted files or emergency fallback: stop scheduled direct publishers and coordinator; owner runs `pause --reason ...` using authorized host. This aborts/fences active work, leaves inbox writable, and blocks automatic collection or publication until explicit resume. Keep canonical main exclusive to the one owner-authorized maintenance publisher. Review the *exact* maintenance changes independently, explicitly inspect old/new validator and dependencies and run both applicable trusted-base compatibility checks and target full gate; if a change requires an incompatible migration, resolve the incompatibility by explicit independent review before any publication. A normal queue request cannot enter this path or execute a changed gate. The owner verifies reviewer origins; manifest fields are not authentication.
 

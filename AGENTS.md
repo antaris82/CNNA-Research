@@ -12,4 +12,6 @@ ChatGPT must follow CHATGPT_WORKFLOW.md for DAG-based inventory, canonical catal
 
 Read WORKFLOW_VALIDATION.md before any write: publication tiers and an active publication hold, scoped identities, conflict quarantine/repair, no rebase of unpublished event commits, single active Dot claim (no pending-candidate cap) and separate external peer review status.
 
+Coordinate [routine publication windows](PUBLICATION_QUEUE.md#coordinating-publication-windows) directly with the other actors in Issue #76. Obtain Antaris's explicit approval before a [formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback).
+
 Proof obligations: follow INTEGRATION_PROTOCOL.md (owner decision 2026-12-20). Dot, Claude and ChatGPT may each reserve, author, independently verify/accept, integrate and close; never verify your own proof or integration; disclose all proof authors, including reused drafts. Closure requires exact independent verification and resolved blocking children.

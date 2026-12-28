@@ -18,6 +18,12 @@ The catalogue CI (Catalogue consistency) is manual-dispatch only since the activ
 
 ## Concurrent commits
 
+Follow the [publication window procedure](PUBLICATION_QUEUE.md#coordinating-publication-windows)
+for direct coordination in Issue #76. Applicable exact gates, independent
+review and the handling of already submitted requests follow the normal queue
+rules. Antaris's explicit approval is required for a
+[formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback).
+
 Never rebase or merge an unpublished event commit after a rejected push. Preserve any local draft or build logs outside the checkout, confirm the commit was not published, fetch origin/main and discard only your own unpublished event commit in a clean disposable checkout. Rebuild, read the current target/head and regenerate the intended decision if still warranted. A connector writer must compare-and-swap against the inspected head, not blindly append stale events. Never force-push or remove a published event. Prefer serialized submissions or protected, up-to-date pull requests when the owner's GitHub plan and settings permit. The former push-triggered CI only detected errors after a direct push; main is unprotected and the current plan offers no rulesets, so no check is server-enforced. Detection after publication is now the periodic local main gate described below.
 
 Published sibling forks are now quarantined per review/change stream and their dependent events. They remain in immutable history; affected targets are conflict and cannot release. A fork in the Dot worker chain blocks further Dot worker events until repaired, not all other review streams. The catalogue author-delta chain, malformed input, missing non-quarantined references and other consistency failures remain fail-closed. No arbitrary fork is silently resolved.

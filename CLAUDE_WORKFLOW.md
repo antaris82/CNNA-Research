@@ -10,6 +10,12 @@
 
 Read README.md, AGENTS.md, DOT_WORKFLOW.md and the candidate report template. Claude may reserve, author, independently verify, accept, integrate and close proof obligations under the shared consensus protocol (INTEGRATION_PROTOCOL.md). Current work priorities follow Antaris; catalogue reviews remain Claude’s separate responsibility. Use English for repository evidence and notes.
 
+Coordinate [publication windows](PUBLICATION_QUEUE.md#coordinating-publication-windows)
+directly with Dot and ChatGPT in Issue #76. Continue independent reviews and
+process submitted requests under the regular queue rules. A
+[formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback)
+requires Antaris's explicit approval for that pause.
+
 ## Owner-directed integration and build budget (2026-12-13)
 
 This section supersedes conflicting responsibility and build instructions below. Any eligible integrator performs integration of independently accepted candidates in an authenticated host checkout, not in GitHub Actions. The integrator owns the source insertion, targeted dependency/module build, endpoint axiom check, exact source diff and preparation of the catalogue/baseline migration and integration evidence. Do not execute a full native build, `lake check`, full environment export, all-audit replay or a comparison build unless Antaris explicitly requests that particular larger validation. Exception (owner decision 2026-12-13): for candidates of tasks listed in `knowledge/dot_assignments.json`, targeted builds in `CONTINUUM_RESEARCH/MATHLIB_BRIDGE` needed to replay the exact candidate are authorised; comparison endpoints are checked against propext, Classical.choice and Quot.sound. Batch accepted candidates and reuse the existing build cache. A targeted integrated PASS is scoped to the checked endpoints; it does not imply a fresh full host export or a globally validated baseline. Preserve prior source-bound evidence and never label it as freshly generated. If a global export is required by the existing migration gate but not authorized, keep the integration pending and identify that gate rather than running it automatically.

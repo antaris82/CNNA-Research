@@ -14,6 +14,12 @@ Dot prioritises proof obligations; ChatGPT and Claude may also author or review 
 
 ## One invocation (two scheduled invocations per hour, serial)
 
+Agree [publication windows](PUBLICATION_QUEUE.md#coordinating-publication-windows)
+directly with Claude and ChatGPT in Issue #76. Continue preparation and checks on
+evidence branches and recheck the actual base before first submission when the
+window ends. A [formal maintenance pause](PUBLICATION_QUEUE.md#owner-only-maintenance--outage-fallback)
+requires Antaris's explicit approval for that pause.
+
 1. Work in your local full CNNA-Research Git checkout and synchronize it to the exact current remote main read via the GitHub connector: reconstruct missing commits, trees and blobs byte-exactly and accept them only if every full object SHA matches the remote identity (never an approximate commit, never a hash mismatch). Start from a clean worktree at that exact main and run `python3 knowledge/review.py rebuild`. Read AGENTS.md, README.md, this file and the task's catalogue context. If the connector, the checkout or Python is unavailable, report the blocker; do not simulate writes.
 2. Run `python3 knowledge/review.py dot-queue`. Resume the single active Dot claim first. Otherwise choose one suitable open/partial task, taking dependency order, existing reuse and available resources into account. The default queue prioritizes purely native obligations and linked follow-ups; other entries can be selected explicitly after checking their layer and feasibility. Owner assignments in `knowledge/dot_assignments.json` (owner decision 2026-12-13: comparison obligations CL-84, CL-85, CL-55, CL-58, CL-66) appear first, in their priority order, with an `owner_assignment` field. For these tasks the file authorises targeted builds in the Mathlib comparison project `CONTINUUM_RESEARCH/MATHLIB_BRIDGE` (pinned versions, no full comparison build) and states the comparison axiom rule (propext, Classical.choice, Quot.sound; no sorryAx or new axioms). Do not select closed, verified, candidate-ready, blocked, or needs-triage tasks. Do not duplicate existing work.
 3. Before investigation, reserve the task and publish its event to main. Example (replace the ID):
