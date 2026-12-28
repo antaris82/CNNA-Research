@@ -1,0 +1,22 @@
+import Rootless_Global.G0j29GlobalExactEnergyGap
+import Rootless_Global.G0j25NestedExteriorBackreaction
+import Rootless_Global.G0j13IntrinsicEnergyResponse
+import Rootless_Global.G240FiniteTraceCofiniteLimit
+import Rootless_Global.G209CofinalExactEnergy
+import TreeAnalysis.CompletenessScope
+open LocalStar.Rootless
+#check @omegaFiniteFreeResponse_exists
+#check @omegaFiniteFreeResponse_unique
+#check @omegaFiniteFreeResponse_nested_exact_gap_exists
+#check @omegaSolvedCofinal_energy_limit_exact
+#check @TreeR.complete_of_lifting
+#check @TreeR.complete_of_lifting_choice
+#print axioms omegaFiniteFreeResponse_exists
+#print axioms omegaFiniteFreeResponse_unique
+#print axioms omegaFiniteFreeResponse_nested_exact_gap_exists
+#print axioms omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace
+#print axioms omegaSolvedCofinal_energy_limit_exact
+#print axioms TreeR.complete_of_lifting
+#print axioms TreeR.complete_of_lifting_choice
+#check @omegaStarTraceError_energy_exact
+#print axioms omegaStarTraceError_energy_exact

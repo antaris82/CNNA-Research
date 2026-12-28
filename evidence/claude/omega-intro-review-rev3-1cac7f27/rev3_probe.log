@@ -1,0 +1,51 @@
+omegaFiniteFreeResponse_exists : ∀ (vs : List (OmegaNode TreeN.zero)),
+  (∃ v, ListOps.InL v vs) → ∀ (g : OmegaNode TreeN.zero → QStar), ∃ U E, OmegaFiniteFreeResponse vs g U E
+omegaFiniteFreeResponse_unique : ∀ (vs : List (OmegaNode TreeN.zero)),
+  (∃ v, ListOps.InL v vs) →
+    ∀ (g U V : OmegaNode TreeN.zero → QStar) (E M : QStar),
+      OmegaFiniteFreeResponse vs g U E → OmegaFiniteFreeResponse vs g V M → U = V ∧ E = M
+omegaFiniteFreeResponse_nested_exact_gap_exists : ∀ (vs ws : List (OmegaNode TreeN.zero)),
+  (∃ v, ListOps.InL v vs) →
+    (∀ (v : OmegaNode TreeN.zero), ListOps.InL v vs → ListOps.InL v ws) →
+      ∀ (g h U V : OmegaNode TreeN.zero → QStar),
+        (∀ (v : OmegaNode TreeN.zero), ListOps.InL v vs → g v = h v) →
+          ∀ (E F : QStar),
+            OmegaFiniteFreeResponse vs g U E →
+              OmegaFiniteFreeResponse ws h V F →
+                ∃ G, OmegaExactPrimitiveEnergy TreeN.zero (fun v => V v + -U v) G ∧ F = E + G
+omegaSolvedCofinal_energy_limit_exact : ∀ (anchor : OmegaNode TreeN.zero)
+  (terminals : TreeN → List (OmegaNode TreeN.zero)) (ha : ∀ (n : TreeN), ListOps.InL anchor (terminals n))
+  (hnested :
+    ∀ (n m : TreeN),
+      n.PathLE m → ∀ (v : OmegaNode TreeN.zero), ListOps.InL v (terminals n) → ListOps.InL v (terminals m)),
+  (∀ (v : OmegaNode TreeN.zero), ∃ n, ListOps.InL v (terminals n)) →
+    ∀ (g : OmegaNode TreeN.zero → QStar) (μ : TreeN → TreeN),
+      TOField.IsModulus (omegaSolvedTerminalChain anchor terminals ha hnested g).energy μ →
+        ∀ (pin : OmegaNode TreeN.zero),
+          ∃ L,
+            TreeR.ConvergesTo (fun n => TreeR.ofQ ((omegaSolvedTerminalChain anchor terminals ha hnested g).energy n))
+                L ∧
+              OmegaExactLimitPotentialEnergy (fun v => TreeR.ofQ (g v)) L
+@TreeR.complete_of_lifting : ∀ {K : Type} [inst : TOField K], TreeR.SequenceLifting K → TreeR.UnrestrictedCompleteness K
+@TreeR.complete_of_lifting_choice : ∀ {K : Type} [inst : TOField K],
+  TreeR.SequenceLifting K → TreeR.ChoiceNN → ∀ (f : TreeN → TreeR K), TreeR.RCauchy f → ∃ L, TreeR.ConvergesTo f L
+'LocalStar.Rootless.omegaFiniteFreeResponse_exists' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.omegaFiniteFreeResponse_unique' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.omegaFiniteFreeResponse_nested_exact_gap_exists' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.omegaNestedPinnedFreeEnergy_eq_iff_harmonicTrace' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.omegaSolvedCofinal_energy_limit_exact' depends on axioms: [propext, Quot.sound]
+'TreeR.complete_of_lifting' depends on axioms: [propext, Quot.sound]
+'TreeR.complete_of_lifting_choice' depends on axioms: [propext, Quot.sound]
+omegaStarTraceError_energy_exact : ∀ (v : OmegaNode TreeN.zero) (cs T : List TreeN),
+  ListOps.NodupL T →
+    (∀ (c : TreeN), ListOps.InL c cs → ListOps.InL c T) →
+      ∀ (a : TreeN → QStar) (m z : QStar),
+        omegaEnergyOn TreeN.zero
+            (fun x =>
+              omegaSiblingFinitePotential v T (fun c => omegaSiblingFinitePotential v cs a m (omegaStep TreeN.zero v c))
+                  z x +
+                -omegaSiblingFinitePotential v cs a m x)
+            (omegaSiblingEdges v T) =
+          TField.natCast (LocalStar.countL T) * ((z + -m) * (z + -m))
+'LocalStar.Rootless.omegaStarTraceError_energy_exact' depends on axioms: [propext, Quot.sound]
+exit 0
