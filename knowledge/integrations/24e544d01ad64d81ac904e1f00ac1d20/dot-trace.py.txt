@@ -1,0 +1,54 @@
+from fractions import Fraction as F
+from pathlib import Path
+import csv,json,subprocess,io
+P=Path('/tmp/dot-optional-verified/evidence/host-result-30e5c3f0aa8f42b79bb63276c4d45cb2')
+# sign of a + b sqrt(7), using only rational comparisons
+def nonneg(a,b):
+    if b>=0:
+        return a>=0 or 7*b*b>=a*a
+    return a>=0 and a*a>=7*b*b
+def floor_exact(a,b):
+    lo,hi=0,128
+    assert nonneg(a,b) and not nonneg(a-hi,b)
+    while lo+1<hi:
+        m=(lo+hi)//2
+        if nonneg(a-m,b): lo=m
+        else: hi=m
+    return lo
+def min_gain(a,b):
+    assert nonneg(a,b) and (a!=0 or b!=0)
+    lo,hi=0,1
+    while not nonneg(hi*a-1,hi*b):hi*=2
+    while lo+1<hi:
+        m=(lo+hi)//2
+        if nonneg(m*a-1,m*b):hi=m
+        else:lo=m
+    return hi
+# use doubled-angle sequence sin(2kt) rather than the host's single-angle ledger.
+# cos(2t)=1/8, sin(2t)=-3sqrt(7)/8.
+c,s=F(1),F(0)
+totals=[(F(0),F(0)),(F(0),F(0))]
+max_gain=0; required={}; rows=[]
+for k in range(64):
+    assert c*c+7*s*s==1
+    row=[str(k)]
+    for i,sg in enumerate((1,-1)):
+        a,b=totals[i]; feed=(F(1,2),sg*s/2)
+        prev=floor_exact(a,b)
+        e=(a+F(81,337)*feed[0], b+F(81,337)*feed[1])
+        f=(a+feed[0],b+feed[1])
+        early,full=floor_exact(*e),floor_exact(*f)
+        assert prev<=early<=full<=prev+1
+        row += [str(v).lower() for v in (full>prev,early>prev,full>early)]
+        max_gain=max(max_gain,min_gain(e[0]-early,e[1]),min_gain(f[0]-full,f[1]))
+        totals[i]=f
+    rows.append(row);required[k]=max_gain
+    c,s=c*F(1,8)+7*s*F(3,8), s*F(1,8)-c*F(3,8)
+with (P/'trace64.csv').open() as f: host=list(csv.reader(f))
+assert host[1:]==rows
+sample=subprocess.check_output(['git','show','8114cd16:candidates/CL-322/24e544d01ad64d81ac904e1f00ac1d20/reference/sample.csv'],text=True)
+assert list(csv.reader(io.StringIO(sample)))==host[:22]
+rt=json.loads((P/'runtime.json').read_text())
+assert {f'n={k}':required[k] for k in (0,20)}==rt['least_gain']
+assert {str(k):required[k] for k in (1,5,12,33)}==rt['own_extra_points']
+print(json.dumps({'trace_rows':64,'exact_bits':64*6,'candidate_sample_rows':21,'gain_boundaries':{str(k):required[k] for k in (0,1,5,12,20,33)},'result':'PASS; arithmetic cross-check, no new Lean execution'},indent=2))

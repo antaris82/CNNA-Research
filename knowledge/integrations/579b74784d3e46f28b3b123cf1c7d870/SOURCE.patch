@@ -1,0 +1,254 @@
+diff --git a/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/NativeRingMacro.lean b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/NativeRingMacro.lean
+new file mode 100644
+index 00000000..4a3764e9
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/NativeRingMacro.lean
+@@ -0,0 +1,104 @@
++import Phase3_0212.NativeRingCertificate
++
++
++/-!
++Automatic selection of applications of the project certificate theorems.
++No new scalar model is used. The output valuation grows from left to right.
++The comparison of the two polynomial expressions is checked by reduction.
++-/
++namespace LocalStar.CNNA27.PathProof
++
++open CSR CRing PolyId
++variable {K : Type}
++variable {s t u : List K} {x y : K} {a b : PE} {i : TreeN}
++
++/-- The old atom list remains a prefix even after further insertions. -/
++structure Ext (s t : List K) : Prop where
++  tail : ∀ l, ∃ r, t ++ l = s ++ r
++
++theorem same (s : List K) : Ext s s := ⟨fun l => ⟨l,rfl⟩⟩
++
++theorem link (h : Ext s t) (g : Ext t u) : Ext s u := by
++  constructor
++  intro l
++  obtain ⟨r, hr⟩ := g.tail l
++  obtain ⟨p, hp⟩ := h.tail r
++  exact ⟨p,hr.trans hp⟩
++
++variable [CRing K]
++
++/-- Starting at s, the expression a denotes x for every extension of t. -/
++structure Val (s : List K) (x : K) (t : List K) (a : PE) : Prop where
++  ext : Ext s t
++  run : ∀ l, a.eval (lookup (t ++ l)) = x
++
++theorem weakening (h : Val s x t a) (g : Ext t u) (l : List K) :
++    a.eval (lookup (u ++ l)) = x := by
++  obtain ⟨r, hr⟩ := g.tail l
++  rw [hr]
++  exact h.run r
++
++theorem plus (h : Val s x t a) (g : Val t y u b) :
++    Val s (x+y) u (.add a b) :=
++  ⟨link h.ext g.ext, fun l => congr (congrArg HAdd.hAdd (weakening h g.ext l)) (g.run l)⟩
++
++theorem times (h : Val s x t a) (g : Val t y u b) :
++    Val s (x*y) u (.mul a b) :=
++  ⟨link h.ext g.ext, fun l => congr (congrArg HMul.hMul (weakening h g.ext l)) (g.run l)⟩
++
++theorem minus (h : Val s x t a) : Val s (-x) t (.neg a) :=
++  ⟨h.ext, fun l => congrArg Neg.neg (h.run l)⟩
++
++theorem zero : Val s (𝟘 : K) s .zero := ⟨same s, fun _ => rfl⟩
++theorem one : Val s (𝟙 : K) s .one := ⟨same s, fun _ => rfl⟩
++theorem first : Val (x::s) x (x::s) (.var TreeN.zero) :=
++  ⟨same _,fun _ => rfl⟩
++
++/-- Move through the valuation one TreeN step at a time. -/
++theorem skip (h : Val s x t (.var i)) :
++    Val (y::s) x (y::t) (.var (TreeN.succ i)) := by
++  constructor
++  · constructor
++    intro l
++    obtain ⟨r, hr⟩ := h.ext.tail l
++    exact ⟨r,congrArg (List.cons y) hr⟩
++  · exact h.run
++
++theorem fresh : Val [] x [x] (.var TreeN.zero) :=
++  ⟨⟨fun l => ⟨x::l, rfl⟩⟩,fun _ => rfl⟩
++
++theorem finish (h : Val [] x t a) (g : Val t y u b)
++    (ok : polyCheck a b = true) : x = y :=
++  (weakening h g.ext []).symm.trans
++    ((polyCheck_sound (lookup (u ++ [])) ok).trans (g.run []))
++
++theorem finishFast (h : Val [] x t a) (g : Val t y u b)
++    (ok : fastCheck a b = true) : x = y :=
++  (weakening h g.ext []).symm.trans
++    ((fast_sound (lookup (u ++ [])) ok).trans (g.run []))
++
++-- Restrict unfolding so operations on a concrete quotient do not distract
++-- unification from the commutative-ring expression.
++macro "cnna_path_atoms" : tactic => `(tactic|
++  (with_reducible repeat
++    first
++    | apply plus
++    | apply times
++    | apply minus
++    | exact zero
++    | exact one
++    | exact PathProof.first
++    | exact fresh
++    | apply skip))
++
++macro "cnna27_ring" : tactic => `(tactic|
++  (apply finish
++   cnna_path_atoms
++   rfl))
++
++macro "cnna27_ring_fast" : tactic => `(tactic|
++  (apply finishFast
++   cnna_path_atoms
++   rfl))
++
++end LocalStar.CNNA27.PathProof
+diff --git a/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/README.md b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/README.md
+new file mode 100644
+index 00000000..7986fe3a
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/README.md
+@@ -0,0 +1,41 @@
++# Optional native ring certificate tooling (CL-323)
++
++This directory is an **isolated developer tool**, not a registered CNNA native
++library and not a production macro-adoption decision. The three Lean files
++are exactly the independently accepted CL-323 candidate source bodies:
++
++- `NativeRingMacro.lean`: optional proof-producing front-end to the already
++  integrated kernel-checked CL-27 certificate.
++- `RingExamples.lean`: positive examples.
++- `RingStress.lean`: prefix/valuation extension and larger controls.
++
++The macro and its elaboration helpers are not imported by the production
++libraries. The existing certificate-only production restriction and the
++explicit certificate proofs in CL-320 remain unchanged. The tool constructs
++checked proof terms; no completeness, termination or efficiency claim for
++arbitrary expressions is made.
++
++## Reproduce the isolated tool
++
++Use the repository's pinned Lean 4.35.0 from the repository root. Build the
++already registered certificate target, then translate the optional files
++into a new temporary directory. Do not edit the project lakefile or exporter
++and do not add the optional directory to a production library.
++
++    lake --wfail build Phase3_0212.NativeRingCertificate
++    out="$(mktemp -d)"
++    src="knowledge/reports/OPTIONAL_NATIVE_RING_CL323"
++    stock="$(pwd)/.lake/build/lib/lean"
++    export LEAN_PATH="$out:$stock"
++    lean -DwarningAsError=true -o "$out/NativeRingMacro.olean" "$src/NativeRingMacro.lean"
++    lean -DwarningAsError=true -o "$out/RingExamples.olean" "$src/RingExamples.lean"
++    lean -DwarningAsError=true -o "$out/RingStress.olean" "$src/RingStress.lean"
++    leanchecker -v NativeRingMacro
++    leanchecker -v RingExamples
++    leanchecker -v RingStress
++
++The precise accepted evidence, proof authorship and source pins are in
++`candidates/CL-323/579b74784d3e46f28b3b123cf1c7d870/`; the manifest SHA-256
++is `903c38f6a1d944f20543e8004399f5844a507aab61e29f1060f745dd8dd66a75`.
++The original isolated and later exact-source replays are distinct from the
++production gate. No global kernel export row or paper release is asserted.
+diff --git a/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingExamples.lean b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingExamples.lean
+new file mode 100644
+index 00000000..13df2356
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingExamples.lean
+@@ -0,0 +1,28 @@
++import NativeRingMacro
++open CSR CRing LocalStar
++
++namespace CNNA.RingExamples
++variable {K : Type} [CRing K]
++
++theorem difference (x y : K) :
++    (x+y)*(x + -y) = (x*x) + -(y*y) := by cnna27_ring
++
++theorem square_completion (z x y : K) :
++    z*(x*x) + (z*x + -((𝟙+z)*y))*(z*x + -((𝟙+z)*y)) =
++      z*(𝟙+z)*((x + -y)*(x + -y)) + (𝟙+z)*(y*y) := by
++  cnna27_ring_fast
++
++theorem ready_distance (r u t : QStar) :
++    ((r+u) + -(r+u)) + -((r+u) + -(r+u+t)) = t := by cnna27_ring
++
++theorem loaded_distance (r u t : QStar) :
++    ((r+u) + -u) + -(u + -(r+u+t)) = t+(r+r) := by cnna27_ring
++
++theorem repeated_atom (f : K → K) (x y : K) :
++    (f x + f y) * (f x + f y) =
++      f x * f x + (𝟙 + 𝟙) * (f x * f y) + f y * f y := by
++  cnna27_ring
++
++theorem no_atoms : (𝟙 : K) + -𝟙 = 𝟘 := by cnna27_ring_fast
++
++end CNNA.RingExamples
+diff --git a/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingStress.lean b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingStress.lean
+new file mode 100644
+index 00000000..1df07113
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_NATIVE_RING_CL323/RingStress.lean
+@@ -0,0 +1,57 @@
++import NativeRingMacro
++
++open CSR CRing LocalStar
++open LocalStar.PolyId LocalStar.CNNA27.PathProof
++
++namespace CNNA.RingStress
++
++variable {K : Type}
++
++theorem ext_exact (s t : List K) :
++    Ext s t ↔ ∃ p, t = s ++ p := by
++  constructor
++  · intro h
++    obtain ⟨p, hp⟩ := h.tail []
++    exact ⟨p, (List.append_nil t).symm.trans hp⟩
++  · rintro ⟨p, rfl⟩
++    exact ⟨fun l => ⟨p ++ l, List.append_assoc s p l⟩⟩
++
++variable [CRing K]
++
++theorem append_val {s t : List K} {x : K} {a : PE}
++    (h : Val s x t a) (p : List K) : Val s x (t ++ p) a := by
++  have g : Ext t (t ++ p) := (ext_exact _ _).mpr ⟨p,rfl⟩
++  exact ⟨link h.ext g, fun l => weakening h g l⟩
++
++set_option maxHeartbeats 2000000
++set_option maxRecDepth 8192
++
++theorem wide_atoms (a b c d e f g h i j k l m n p q r s : K) :
++    a+b+c+d+e+f+g+h+i+j+k+l+m+n+p+q+r+s =
++      s+r+q+p+n+m+l+k+j+i+h+g+f+e+d+c+b+a := by
++  cnna27_ring
++
++theorem wide_atoms_fast (a b c d e f g h i j k l m n p q r s : K) :
++    a+b+c+d+e+f+g+h+i+j+k+l+m+n+p+q+r+s =
++      s+r+q+p+n+m+l+k+j+i+h+g+f+e+d+c+b+a := by
++  cnna27_ring_fast
++
++theorem wide_products (a b c d e f g h i j k l m n p q r s : K) :
++    (a*b+c*d+e*f+g*h+i*j+k*l+m*n+p*q+r*s) +
++      (a*s + b*r) =
++      (s*a + r*b) + (s*r+q*p+n*m+l*k+j*i+h*g+f*e+d*c+b*a) := by
++  cnna27_ring_fast
++
++theorem mixed_opaque (f : K → K) (x y z : K) :
++    (f x + f y) * (f z + -f x) =
++      f x * f z + f y * f z + -(f x * f x) + -(f y * f x) := by
++  cnna27_ring
++
++theorem suffix_repeated (x y z : K) :
++    (x + (y*z + -x)) * (𝟙 + -𝟘) = y*z := by
++  cnna27_ring_fast
++
++theorem no_atoms_poly : ((𝟙 : K) + -𝟙) * 𝟙 = 𝟘 := by
++  cnna27_ring
++
++end CNNA.RingStress

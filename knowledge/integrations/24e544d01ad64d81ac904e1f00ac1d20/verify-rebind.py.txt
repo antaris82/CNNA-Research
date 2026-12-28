@@ -1,0 +1,97 @@
+from pathlib import Path
+import hashlib,json,subprocess,re,collections,tomllib,sys,csv
+D=Path('/tmp/dot-optional-verified')
+H=D/'evidence/host-result-30e5c3f0aa8f42b79bb63276c4d45cb2'
+R='832d4b3ddc310048b4749f9592f727a4c36847d3'
+Q='36d405ca477fbedd2ec52902d67544147b04b733'
+B=sys.argv[1] if len(sys.argv)>1 else '8114cd16b412a8765976fc8ab899836e722eaa7e'
+P=H.relative_to(D).as_posix()
+sha=lambda x:hashlib.sha256(x).hexdigest()
+g=lambda c,p:subprocess.check_output(['git','show',c+':'+p])
+rev=lambda s:subprocess.check_output(['git','rev-parse',s],text=True).strip()
+qraw=g(Q,'.cnna-host-request.json')
+assert sha(qraw)=='e8f78a2a8e57190242e895550dc8e2881eb8c9d9a1e35feb975a408859645c15'
+q=json.loads(qraw); S=q['source_commit']; assert rev(R+'^')==Q and rev(Q+'^')==S and rev(S+'^{tree}')==q['source_tree']
+assert json.loads((H/'request_parsed.json').read_bytes())==q
+checks={}
+hashes={p:h for h,p in (line.split('  ',1) for line in (H/'SHA256SUMS').read_text().splitlines())}
+assert len(hashes)==69 and set(hashes)|{'SHA256SUMS'}=={p.relative_to(H).as_posix() for p in H.rglob('*') if p.is_file()}
+for p,h in hashes.items(): assert sha((H/p).read_bytes())==h==sha(g(R,P+'/'+p)),p
+checks['immutable_host_files']=len(hashes)+1
+assert len(q['input_sha256'])==1461
+added=set(subprocess.check_output(['git','diff','--name-only',q['base_commit'],S],text=True).splitlines()); assert len(added)==16
+for p,h in q['input_sha256'].items():
+    assert sha(g(S,p))==h,p
+    if p in added:
+        assert subprocess.run(['git','cat-file','-e',B+':'+p],stderr=subprocess.DEVNULL).returncode!=0,p
+    else: assert sha(g(B,p))==h,p
+checks['source_and_actual_input_pins']=1461
+checks['new_paths_absent_on_live']=len(added)
+for cid, a in q['acceptances'].items():
+    m=json.loads(g(B,a['candidate_manifest']))
+    assert sha(g(B,a['candidate_manifest']))==a['candidate_digest'] and m['proof_authors']==['chatgpt','dot']
+    assert len(m['files'])==a['candidate_file_count']
+    c=a['candidate_manifest'].rsplit('/',1)[0]
+    for p,h in m['files'].items():assert sha(g(B,c+'/'+p))==h,p
+    e=json.loads(g(B,a['path'])); assert e['state']=='candidate_accepted' and e['actor']=='claude' and e['resolution_revision']==a['candidate_digest'] and sha(g(B,a['path']))==a['sha256']
+checks['manifests']={k:v['candidate_file_count'] for k,v in q['acceptances'].items()}
+body=lambda x:b''.join(l for l in x.splitlines(keepends=True) if not l.startswith(b'import '))
+out={}
+for cid,rows in q['source_mapping'].items():
+    for m in rows:
+        new=g(S,m['path']);old=g(m['source_commit'],m['source_path'])
+        assert sha(new)==m['sha256'] and sha(old)==m['source_sha256'] and body(new)==body(old),m
+        if m['owner']=='target':
+            a=q['acceptances'][cid]; f=a['candidate_manifest'].rsplit('/',1)[0]+'/src/'+m['path'].rsplit('/',1)[1]
+            assert new==g(B,f),m
+        out[m['path']]=sha(new)
+checks['optional_sources']=len(out)
+sys.path.insert(0,'knowledge');import config_migrations as cm
+mods=cm.module_paths(tomllib.loads(g(B,'lakefile.toml').decode()))
+for row in q['source_reuse']:
+    old=g(row['source_commit'],row['source_path']);assert sha(old)==row['source_sha256']
+    assert row['matches'] and any(body(old)==body(g(B,mods[m])) for m in row['matches']),row
+checks['exact_body_reuses']=len(q['source_reuse'])
+run=json.loads((H/'RUN.json').read_bytes()); assert run['source_commit']==S and run['source_tree']==q['source_tree'] and run['request_id']==q['id'] and run['result']=='PASS' and run['prerequisite_exit']==0
+assert '4.35.0' in run['toolchain']
+for p,v in run['steps'].items():assert v['exit']==v['expected'] and (H/p).is_file(),p
+for p in list(H.glob('build/*.log'))+list(H.glob('kernel/*.log')):assert not re.search(r'\b(?:warning|error):',p.read_text()),p
+assert len(list(H.glob('build/*.log')))==len(list(H.glob('kernel/*.log')))==14
+checks['build_kernel']=[14,14]
+counts={}
+for p in H.glob('audit*.tsv'):
+    rows=[r.split('\t') for r in p.read_text().splitlines()]
+    for t in rows:
+        assert len(t)==6 and t[0]=='ok' and set(re.findall(r'[\w.]+',t[5]))<={'propext','Quot.sound'},t
+    assert len({(r[1],r[2]) for r in rows})==len(rows)
+    counts[p.name]=dict(collections.Counter(r[1] for r in rows))
+    if 'Demo' in p.name or 'Gain' in p.name:assert [r[5] for r in rows if r[2]=='main']==['[propext]']
+    if 'Common' in p.name:assert [r[5] for r in rows if r[2].endswith('.decimalUtf8?')]==['[]']
+checks['axiom_module_counts']=counts
+endpoints={}
+for p in H.glob('endpoints*.log'):
+    t=p.read_text();assert 'error:' not in t and 'Classical.choice' not in t
+    endpoints[p.name]=len(re.findall(r"^'.*?' (?:does not depend on any axioms|depends on axioms:)",t,re.M))
+assert endpoints['endpoints_ring.log']==27
+checks['endpoints']=endpoints
+for f in ['FalseFast','FalsePlain','FalseWide','NonPolynomial']:
+    t=(H/'negative'/f'{f}.log').read_text();assert 'Tactic `rfl` failed' in t and ('polyCheck' in t or 'fastCheck' in t) and not re.search('unknown identifier|maximum recursion|heartbeat|timeout',t,re.I)
+assert not (H/'negative/ExplicitFalse.log').read_text().strip()
+lines=(H/'proof_structure.log').read_text().splitlines();assert len(lines)==6
+for l in lines:assert ('finish=true\tfinishFast=false' in l or 'finish=false\tfinishFast=true' in l)
+checks['negative_expected_and_proof_structure']=[4,1,6]
+raw=json.loads((H/'runtime_raw.json').read_bytes());rt=json.loads((H/'runtime.json').read_bytes());assert rt['pass'] and rt['strings']['distinct_exhaustive']==37449 and rt['strings']['lines']==37461 and rt['strings']['mismatch']==0 and '2224128' in rt['scalars']['out']
+drivers=[r for r in raw if r['file'] in ['Demo.lean','Gain.lean']]
+assert len(drivers)==27 and sum(r['exit']==1 for r in drivers)==10 and all('Usage:' in r['err'] for r in drivers if r['exit']==1)
+traces=[r for r in drivers if r['file']=='Demo.lean' and r['exit']==0]
+assert len(traces)==4 and traces[0]['out']==traces[1]['out']==traces[2]['out']
+assert traces[3]['out']==(H/'trace64.csv').read_text()
+assert traces[3]['out'].splitlines()[:22]==traces[0]['out'].splitlines() and rt['traces_equal_own_model']
+assert rt['gain']=={'20,203':'last_block=20 normalized_gain=203 spaced=true','20,202':'last_block=20 normalized_gain=202 spaced=false','0,8':'last_block=0 normalized_gain=8 spaced=false','0,9':'last_block=0 normalized_gain=9 spaced=true'}
+extras=drivers[19:]
+assert len(extras)==8
+for r in extras:
+    n,k=map(int,r['args']); limit=rt['own_extra_points'][str(n)]; assert r['exit']==0 and ('spaced=true' in r['out'])==(k==limit) and k in (limit-1,limit)
+checks['runtime']={'driver_calls':19,'extra_boundary_driver_calls':8,'expected_errors':10,'strings':37461,'unicode_checks':2224128,'traces':4,'gain_boundary':rt['gain'],'raw_parser_output_truncated':True,'note':'Parser summary and raw preserved, full exhaustive raw string table not shipped; no new independent kernel or runtime execution.'}
+(D/'dot-checks-rebind.json').write_text(json.dumps(dict(status='PASS technical host evidence readback',base=B,result=R,request_commit=Q,source=S,checks=checks),indent=2)+'\n')
+print(json.dumps(checks,indent=2))

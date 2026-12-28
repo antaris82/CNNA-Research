@@ -1,0 +1,1101 @@
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryDigits.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryDigits.lean
+new file mode 100644
+index 00000000..509469db
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryDigits.lean
+@@ -0,0 +1,176 @@
++import Phase3_0261.CL288NativeBinaryPhaseCounter
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++namespace CNNA.PaperEExact
++
++local notation "Q" => QStar
++abbrev Bits := List Bool
++
++def bit : Bool → Q
++  | false => 𝟘
++  | true => 𝟙
++
++def num : Bits → Q
++  | [] => 𝟘
++  | a::x => num x + num x + bit a
++
++def bump : Bits → Bits
++  | [] => [true]
++  | false::x => true::x
++  | true::x => false::bump x
++
++theorem bump_ok (x : Bits) : num (bump x) = num x + 𝟙 := by
++  induction x with
++  | nil => simp only [bump,num,bit,zero_add]
++  | cons a x ih =>
++    cases a
++    · simp only [bump,num,bit,add_zero]
++    · simp only [bump,num,bit,add_zero,ih]
++      rw [add_add_add_comm,← add_assoc]
++
++def plus : Bits → Bits → Bits
++  | [],y => y
++  | a::x,[] => a::x
++  | a::x,b::y =>
++    let z := plus x y
++    (a ^^ b) :: (if a && b then bump z else z)
++
++theorem plus_ok (x y : Bits) : num (plus x y) = num x + num y := by
++  induction x generalizing y with
++  | nil => rw [plus,num,zero_add]
++  | cons a x ih =>
++    cases y with
++    | nil => rw [plus,num,add_zero]
++    | cons b y =>
++      rw [num,num,add_add_add_comm,add_add_add_comm (num x)]
++      cases a <;> cases b <;>
++        simp only [plus,num,bit,Bool.false_and,Bool.true_and,Bool.false_eq_true,ite_true,
++          ite_false,Bool.xor_false,Bool.xor_true,Bool.not_false,Bool.not_true,
++          bump_ok,ih,add_zero,zero_add]
++      rw [add_add_add_comm]
++
++def times : Bits → Bits → Bits
++  | [],_ => []
++  | a::x,y =>
++    let z := false::times x y
++    if a then plus z y else z
++
++theorem times_ok (x y : Bits) : num (times x y) = num x * num y := by
++  induction x with
++  | nil => rw [times,num,zero_mul]
++  | cons a x ih =>
++    cases a <;> simp only [times, Bool.false_eq_true,ite_false,ite_true,plus_ok,num,ih,bit,
++      right_distrib,one_mul,add_zero]
++
++def emptyOrder : Bits → Ordering
++  | [] => .eq
++  | true::_ => .lt
++  | false::xs => emptyOrder xs
++
++def combine (a b : Bool) : Ordering → Ordering
++  | .lt => .lt
++  | .gt => .gt
++  | .eq => if a then (if b then .eq else .gt) else (if b then .lt else .eq)
++
++def cmp : Bits → Bits → Ordering
++  | [],y => emptyOrder y
++  | a::x,[] => combine a false (cmp x [])
++  | a::x,b::y => combine a b (cmp x y)
++
++def Order (a b : Q) : Ordering → Prop
++  | .lt => a + 𝟙 ≤ b
++  | .eq => a = b
++  | .gt => b + 𝟙 ≤ a
++
++private theorem bit_hi (a : Bool) : bit a ≤ 𝟙 := by
++  cases a
++  · exact TOField.le_of_lt TOField.zero_lt_one
++  · exact TOField.le_refl _
++
++private theorem bit_lo (a : Bool) : 𝟘 ≤ bit a := by
++  cases a
++  · exact TOField.le_refl _
++  · exact TOField.le_of_lt TOField.zero_lt_one
++
++private theorem lift_lt {x y : Q} (h : x + 𝟙 ≤ y) (a b : Bool) :
++    (x+x+bit a)+𝟙 ≤ y+y+bit b := by
++  have t := TOField.add_le_add h h
++  rw [add_add_add_comm] at t
++  rw [add_assoc]
++  have u := TOField.add_le_add_left (x+x) (TOField.add_le_add_right 𝟙 (bit_hi a))
++  have v := TOField.add_le_add_left (y+y) (bit_lo b)
++  rw [add_zero] at v
++  exact TOField.le_trans (TOField.le_trans u t) v
++
++private theorem lift_order {x y : Q} {r : Ordering} (h : Order x y r) (a b : Bool) :
++    Order (x+x+bit a) (y+y+bit b) (combine a b r) := by
++  cases r
++  · exact lift_lt h a b
++  · change x = y at h
++    rw [h]
++    cases a <;> cases b
++    · rfl
++    · change y+y+𝟘+𝟙 ≤ y+y+𝟙
++      rw [add_zero]
++      exact TOField.le_refl _
++    · change y+y+𝟘+𝟙 ≤ y+y+𝟙
++      rw [add_zero]
++      exact TOField.le_refl _
++    · rfl
++  · exact lift_lt h b a
++
++private theorem nonneg_num (x : Bits) : 𝟘 ≤ num x := by
++  induction x with
++  | nil => exact TOField.le_refl _
++  | cons a x ih =>
++    have t := TOField.add_le_add (TOField.add_le_add ih ih) (bit_lo a)
++    rwa [zero_add,zero_add] at t
++
++private theorem empty_ok (y : Bits) : Order 𝟘 (num y) (emptyOrder y) := by
++  induction y with
++  | nil => rfl
++  | cons b y ih =>
++    cases b
++    · rw [emptyOrder,num,bit,add_zero]
++      have h := TOField.add_le_add_left (num y) (nonneg_num y)
++      rw [add_zero] at h
++      cases he : emptyOrder y <;> rw [he] at ih
++      · exact TOField.le_trans ih h
++      · change 𝟘 = num y at ih
++        rw [← ih,zero_add]
++        rfl
++      · have ht := TOField.lt_add_of_pos_right (x := num y) TOField.zero_lt_one
++        exact False.elim (TOField.not_lt_of_le ih (TOField.lt_of_le_of_lt (nonneg_num y) ht))
++    · have h := TOField.add_le_add (nonneg_num y) (nonneg_num y)
++      rw [zero_add] at h
++      exact TOField.add_le_add_right 𝟙 h
++
++theorem cmp_ok (x y : Bits) : Order (num x) (num y) (cmp x y) := by
++  induction x generalizing y with
++  | nil => exact empty_ok y
++  | cons a x ih =>
++    cases y with
++    | nil =>
++      have t := lift_order (ih []) a false
++      rw [num,bit,zero_add,zero_add] at t
++      exact t
++    | cons b y => exact lift_order (ih y) a b
++
++def leDigits (x y : Bits) : Bool :=
++  match cmp x y with
++  | .gt => false
++  | _ => true
++
++theorem le_digits (x y : Bits) : leDigits x y = true ↔ num x ≤ num y := by
++  have h := cmp_ok x y
++  unfold leDigits
++  cases e : cmp x y <;> rw [e] at h
++  · have t := TOField.lt_add_of_pos_right (x := num x) TOField.zero_lt_one
++    exact ⟨fun _ => TOField.le_trans (TOField.le_of_lt t) h,fun _ => rfl⟩
++  · change num x = num y at h
++    rw [h]
++    exact ⟨fun _ => TOField.le_refl _,fun _ => rfl⟩
++  · have t := TOField.lt_add_of_pos_right (x := num y) TOField.zero_lt_one
++    exact ⟨fun e => (nomatch e),fun v => False.elim (TOField.not_lt_of_le v (TOField.lt_of_lt_of_le t h))⟩
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryGain.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryGain.lean
+new file mode 100644
+index 00000000..9144c499
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryGain.lean
+@@ -0,0 +1,145 @@
++import BinaryTrace
++import Phase3_0271.UniformGain
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeBinary CNNA.PaperETemporal CNNA.PaperELimit
++open LocalStar.Rootless.PortBridge CNNA.PaperEPrototype CNNA.PaperEActivation
++namespace CNNA.PaperEExact
++set_option maxHeartbeats 850000
++set_option maxRecDepth 8192
++
++local notation "F" => TreeR QStar
++local notation "s" => TreeN.succ
++local notation "P" => CNNA.PaperEPrototype.balance
++
++/-- Rational gain whose product with the native record price is the chosen integer. -/
++def kappa (g : Signed) : F := ofQ (val g * inv (qGain + qGain))
++
++theorem kappa_ok (g : Signed) : kappa g * price = ofQ (val g) := by
++  have hp : qGain + qGain ≠ 𝟘 := by
++    intro h
++    have t := price_pos
++    rw [price,site_gain.1,← ofQ_add,h,ofQ_zero] at t
++    exact TreeR.lt_irrefl _ t
++  rw [kappa,price,site_gain.1,← ofQ_add,← ofQ_mul,mul_assoc,mul_comm (inv _),
++     TField.mul_inv_cancel _ hp,mul_one]
++
++private theorem cancel_price (x y : F) : x ≤ y ↔ price*x ≤ price*y := by
++  refine ⟨TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt price_pos),?_⟩
++  intro h
++  exact TreeR.le_of_not_lt (fun e => TreeR.not_lt_of_le h (TreeR.mul_lt_mul_of_pos_left price_pos e))
++
++theorem kappa_nonneg (g : Signed) : ge g = true ↔ 𝟘 ≤ kappa g := by
++  rw [ge_ok,cancel_price,mul_zero,mul_comm price (kappa g),kappa_ok,← ofQ_zero]
++  exact ⟨ofQ_le_ofQ,le_of_ofQ_le⟩
++
++def margin (g : Signed) (m : Machine) (i e : Bool) : Bool :=
++  let d := if e then prod H337 (den m.z) else den m.z
++  let r := if e then partialIn m i else gross m i
++  check d (scale g (meet d r))
++
++private theorem margin_test (g d : Signed) (r : Pair) (a : Quad) (hd : 𝟘 < val d)
++    (h : real (meet d r) = ofQ (val d) * eval a) :
++    check d (scale g (meet d r)) = true ↔ 𝟙 ≤ ofQ (val g) * eval a := by
++  rw [check_ok,scale_ok,h,mul_left_comm]
++  have hp := TreeR.ofQ_lt_ofQ hd
++  rw [ofQ_zero] at hp
++  constructor
++  · intro hm
++    apply TreeR.le_of_not_lt
++    intro ht
++    have t := TreeR.mul_lt_mul_of_pos_left hp ht
++    rw [mul_one] at t
++    exact TreeR.not_lt_of_le hm t
++  · intro hm
++    have t := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt hp) hm
++    rwa [mul_one] at t
++
++theorem margin_ok (g : Signed) (i e : Bool) (n : TreeN) :
++    margin g (machine n) i e = true ↔ 𝟙 ≤ kappa g * (price * P ideal i e n) := by
++  have hb : TreeR.natR (book i e n).1 + eval (book i e n).2 = crossing ideal i e n := by
++    rw [crossing_input]
++    exact ledger i e n
++  rw [← mul_assoc,kappa_ok,CNNA.PaperEPrototype.balance,← hb,
++    add_right_comm,add_neg_cancel,zero_add]
++  have h := machine_valid n
++  cases e
++  · exact margin_test g _ _ _ (den_pos h.1) (meet_ok (den_pos h.1) (gross_ok h i)).1
++  · have hd : 𝟘 < val (prod H337 (den (machine n).z)) := by
++      rw [prod_ok]
++      exact TOField.mul_pos H_pos (den_pos h.1)
++    exact margin_test g _ _ _ hd (meet_ok hd (partial_ok h i)).1
++
++def safeBlock (g : Signed) (m : Machine) :=
++  (margin g m false false && margin g m false true) &&
++  (margin g m true false && margin g m true true)
++
++def through (g : Signed) : TreeN → Machine × Bool
++  | [] => (start,safeBlock g start)
++  | _::n =>
++    let p := through g n
++    let m := advance p.1
++    (m,p.2 && safeBlock g m)
++
++def certified (g : Signed) (n : TreeN) := ge g && (through g n).2
++
++private theorem split_le (n k : TreeN) (h : TreeN.PathLE k (s n)) :
++    TreeN.PathLE k n ∨ k = s n := by
++  obtain ⟨t,ht⟩ := TreeN.exists_of_le h
++  cases t with
++  | nil =>
++    change s n = k + TreeN.zero at ht
++    rw [TreeN.add_zero] at ht
++    exact Or.inr ht.symm
++  | cons d t =>
++    cases d
++    change s n = k + s t at ht
++    rw [TreeN.add_succ] at ht
++    rw [TreeN.succ_injective ht]
++    exact Or.inl (TreeN.le_add k t)
++
++theorem through_ok (g : Signed) (n : TreeN) :
++    (through g n).1 = machine n ∧
++    ((through g n).2 = true ↔ ∀ k, TreeN.PathLE k n → safeBlock g (machine k) = true) := by
++  induction n with
++  | nil =>
++    refine ⟨rfl,?_,fun h => h [] (TreeN.le_refl _)⟩
++    intro h k hk
++    cases hk
++    exact h
++  | cons d n ih =>
++    cases d
++    refine ⟨congrArg advance ih.1,?_⟩
++    change ((through g n).2 && safeBlock g (advance (through g n).1)) = true ↔
++      ∀ k, TreeN.PathLE k (s n) → safeBlock g (machine k) = true
++    rw [Bool.and_eq_true,ih.1,ih.2]
++    constructor
++    · intro h k hk
++      rcases split_le n k hk with he|he
++      · exact h.1 k he
++      rw [he]
++      exact h.2
++    · intro h
++      exact ⟨fun k hk => h k (TreeN.le_trans hk (TreeN.le_succ n)),h (s n) (TreeN.le_refl (s n))⟩
++
++theorem certified_iff (g : Signed) (n : TreeN) :
++    certified g n = true ↔ Spaced ideal (kappa g) n := by
++  rw [certified,Bool.and_eq_true,kappa_nonneg,(through_ok g n).2,Spaced]
++  apply and_congr_right
++  intro _
++  constructor
++  · intro h k hk i e
++    obtain ⟨a,ha⟩ := finite_gain n
++    refine ⟨((ha a (TreeN.le_refl _)).2 k hk i e).1,(margin_ok _ _ _ _).mp ?_⟩
++    have hh := h k hk
++    simp only [safeBlock,Bool.and_eq_true] at hh
++    cases i <;> cases e
++    · exact hh.1.1
++    · exact hh.1.2
++    · exact hh.2.1
++    · exact hh.2.2
++  · intro h k hk
++    simp only [safeBlock,Bool.and_eq_true,margin_ok]
++    exact ⟨⟨(h k hk _ _).2,(h k hk _ _).2⟩,⟨(h k hk _ _).2,(h k hk _ _).2⟩⟩
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryOrder.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryOrder.lean
+new file mode 100644
+index 00000000..9fb85e80
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryOrder.lean
+@@ -0,0 +1,129 @@
++import BinaryDigits
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeBinary
++namespace CNNA.PaperEExact
++
++local notation "Q" => QStar
++local notation "F" => TreeR QStar
++local notation "S" => r162SqrtSevenReal
++
++abbrev Signed := Bits × Bits
++def val (z : Signed) : Q := num z.1 + -(num z.2)
++def inc (x y : Signed) : Signed := (plus x.1 y.1,plus x.2 y.2)
++def opp (x : Signed) : Signed := (x.2,x.1)
++def prod (x y : Signed) : Signed :=
++  (plus (times x.1 y.1) (times x.2 y.2),plus (times x.1 y.2) (times x.2 y.1))
++def ge (x : Signed) := leDigits x.2 x.1
++def le (x y : Signed) := ge (inc y (opp x))
++def nil : Signed := ([],[])
++def unit : Signed := ([true],[])
++def two := inc unit unit
++def three := inc two unit
++def four := inc two two
++def seven := inc four three
++
++theorem inc_ok (x y : Signed) : val (inc x y) = val x + val y := by
++  simp only [val,inc,plus_ok,neg_add]
++  rw [add_add_add_comm]
++
++theorem opp_ok (x : Signed) : val (opp x) = -val x := by
++  simp only [val,opp,neg_add,neg_neg]
++  rw [add_comm]
++
++theorem prod_ok (x y : Signed) : val (prod x y) = val x * val y := by
++  simp only [val,prod,plus_ok,times_ok,neg_add,right_distrib,left_distrib,neg_mul,mul_neg,neg_neg]
++  rw [add_add_add_comm (num x.1 * num y.1),add_comm (num x.2 * num y.2)]
++  rw [add_add_add_comm]
++
++theorem nil_ok : val nil = 𝟘 := by simp only [val,nil,num,neg_zero,zero_add]
++theorem unit_ok : val unit = 𝟙 := by simp only [val,unit,num,bit,neg_zero,zero_add,add_zero]
++theorem two_ok : val two = 𝟙 + 𝟙 := by rw [two,inc_ok,unit_ok]
++theorem three_ok : val three = (𝟙 + 𝟙) + 𝟙 := by rw [three,inc_ok,two_ok,unit_ok]
++theorem four_ok : val four = (𝟙 + 𝟙) + (𝟙 + 𝟙) := by rw [four,inc_ok,two_ok]
++theorem seven_ok : val seven = r162SevenQ := by
++  rw [seven,inc_ok,four_ok,three_ok,sevenQ_agree]
++  unfold LocalStar.CNNA27.sevenQ LocalStar.CNNA27.threeQ LocalStar.FiveSq.fourS
++  simp only [add_assoc]
++
++private theorem diff (x y : Q) : x ≤ y ↔ 𝟘 ≤ y + -x := by
++  constructor
++  · intro h
++    have e := TOField.add_le_add_right (-x) h
++    rwa [add_neg_cancel] at e
++  · intro h
++    have e := TOField.add_le_add_right x h
++    rwa [zero_add,add_assoc,neg_add_cancel,add_zero] at e
++
++theorem ge_ok (x : Signed) : ge x = true ↔ 𝟘 ≤ val x := by
++  rw [ge,le_digits,val,diff]
++
++theorem le_ok (x y : Signed) : le x y = true ↔ val x ≤ val y := by
++  rw [le,ge_ok,inc_ok,opp_ok,← diff]
++
++def nzq (x y : Signed) : Bool :=
++  if ge x then
++    if ge y then true else le (prod (prod y y) seven) (prod x x)
++  else
++    if ge y then le (prod x x) (prod (prod y y) seven) else false
++
++private theorem mixed (x y : F) (hx : x ≤ 𝟘) (hy : 𝟘 ≤ y) :
++    𝟘 ≤ x+y ↔ x*x ≤ y*y := by
++  have t := TreeR.neg_le_neg hx
++  rw [neg_zero] at t
++  have e : (𝟘 ≤ x+y) ↔ (-x ≤ y) := by
++    rw [TreeR.le_def,neg_zero,add_zero,TreeR.le_def,neg_neg,add_comm y x]
++  rw [e,← r67C_id7 x]
++  constructor
++  · intro h
++    have h₁ := TreeR.mul_le_mul_of_nonneg_left t h
++    rw [mul_comm (-x) y] at h₁
++    exact TreeR.le_trans h₁ (TreeR.mul_le_mul_of_nonneg_left hy h)
++  · exact r67C_le_of_sq_le _ _ hy
++
++private theorem sq (b : Q) : (ofQ b*S)*(ofQ b*S) = ofQ (b*b*r162SevenQ) := by
++  rw [mul_mul_mul_comm,r162SqrtSevenReal_square,ofQ_mul,ofQ_mul]
++
++private theorem lift_pos {a : Q} (h : 𝟘 ≤ a) : 𝟘 ≤ ofQ a := by
++  have t := TreeR.ofQ_le_ofQ h
++  rwa [ofQ_zero] at t
++
++private theorem lift_neg {a : Q} (h : ¬ 𝟘 ≤ a) : ofQ a < 𝟘 := by
++  have t := TreeR.ofQ_lt_ofQ (show a < 𝟘 from h)
++  rwa [ofQ_zero] at t
++
++private theorem hot (x y : Q) (hx : 𝟘 ≤ x) (hy : 𝟘 ≤ y) : 𝟘 ≤ ofQ x + ofQ y*S := by
++  have h := TreeR.add_le_add (lift_pos hx)
++    (r84C_mul_nonneg (lift_pos hy) (TreeR.le_of_lt r162SqrtSevenReal_pos))
++  rwa [zero_add] at h
++
++private theorem cold {a : Q} (h : ¬ 𝟘 ≤ a) : ofQ a*S < 𝟘 := by
++  have t := TreeR.mul_lt_mul_of_pos_left r162SqrtSevenReal_pos (lift_neg h)
++  rwa [mul_zero,mul_comm S] at t
++
++theorem nzq_ok (x y : Signed) : nzq x y = true ↔ 𝟘 ≤ eval (val x,val y) := by
++  unfold nzq
++  change _ ↔ 𝟘 ≤ ofQ (val x) + ofQ (val y)*S
++  by_cases a : ge x = true
++  · rw [ite_eq_left a]
++    by_cases b : ge y = true
++    · rw [ite_eq_left b]
++      exact ⟨fun _ => hot _ _ ((ge_ok _).mp a) ((ge_ok _).mp b),fun _ => rfl⟩
++    rw [ite_eq_right b,le_ok,prod_ok,prod_ok,prod_ok,seven_ok]
++    rw [ge_ok] at a b
++    rw [add_comm,mixed _ _ (TreeR.le_of_lt (cold b)) (lift_pos a),sq,← ofQ_mul]
++    exact ⟨ofQ_le_ofQ,le_of_ofQ_le⟩
++  rw [ite_eq_right a]
++  rw [ge_ok] at a
++  by_cases b : ge y = true
++  · rw [ite_eq_left b,le_ok,prod_ok,prod_ok,prod_ok,seven_ok]
++    have h := r84C_mul_nonneg (lift_pos ((ge_ok _).mp b)) (TreeR.le_of_lt r162SqrtSevenReal_pos)
++    rw [mixed _ _ (TreeR.le_of_lt (lift_neg a)) h,sq,← ofQ_mul]
++    exact ⟨ofQ_le_ofQ,le_of_ofQ_le⟩
++  rw [ite_eq_right b]
++  rw [ge_ok] at b
++  have t := TreeR.add_lt_add_right (ofQ (val y)*S) (lift_neg a)
++  rw [zero_add] at t
++  exact ⟨fun h => (nomatch h),fun h => False.elim (TreeR.not_lt_of_le h (TreeR.lt_trans t (cold b)))⟩
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryPort.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryPort.lean
+new file mode 100644
+index 00000000..739a6d67
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryPort.lean
+@@ -0,0 +1,108 @@
++import BinaryOrder
++import Phase3_0270.Contacts
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeBinary CNNA.PaperETemporal CNNA.PaperELimit
++namespace CNNA.PaperEExact
++
++local notation "Q" => QStar
++local notation "F" => TreeR QStar
++
++structure Rotor where
++  x : Signed
++  y : Signed
++  h : Signed
++
++def seed : Rotor := ⟨unit,nil,unit⟩
++def turn (z : Rotor) : Rotor :=
++  ⟨inc (opp (prod three z.x)) (opp (prod seven z.y)),
++   inc z.x (opp (prod three z.y)), prod four z.h⟩
++
++def Good (z : Rotor) (n : TreeN) : Prop :=
++  𝟘 < val z.h ∧ val z.x = val z.h * (phaseOrbit n).1 ∧ val z.y = val z.h * (phaseOrbit n).2
++
++theorem seed_good : Good seed TreeN.zero := by
++  change 𝟘 < val unit ∧ val unit = val unit * 𝟙 ∧ val nil = val unit * 𝟘
++  rw [nil_ok,unit_ok,mul_zero,mul_one]
++  exact ⟨TOField.zero_lt_one,rfl,rfl⟩
++
++theorem sum_pos {a b : Q} (ha : 𝟘 < a) (hb : 𝟘 < b) : 𝟘 < a+b := by
++  have t := TOField.add_lt_add_left a hb
++  rw [add_zero] at t
++  exact TOField.lt_trans ha t
++
++theorem two_pos : 𝟘 < val two := by
++  rw [two_ok]
++  exact sum_pos TOField.zero_lt_one TOField.zero_lt_one
++
++theorem four_pos : 𝟘 < val four := by
++  rw [four,inc_ok]
++  exact sum_pos two_pos two_pos
++
++private theorem fq : val four * quarterQ = 𝟙 := by
++  simp only [four_ok,right_distrib,one_mul,quarter_double,half_double]
++
++private theorem fc : val four * phaseC = -val three := by
++  rw [phaseC,threeQuarterQ,mul_neg,left_distrib,fq,three_ok,add_comm]
++  simp only [four_ok,right_distrib,one_mul,half_double]
++
++theorem turn_good {z : Rotor} {n : TreeN} (g : Good z n) : Good (turn z) (TreeN.succ n) := by
++  have orb : phaseOrbit (TreeN.succ n) = phaseStep (phaseOrbit n) := by
++    rfl
++  simp only [Good,orb,phaseStep,turn,prod_ok,opp_ok,inc_ok,seven_ok,g.2.1,g.2.2]
++  refine ⟨TOField.mul_pos four_pos g.1,?_,?_⟩
++  · rw [left_distrib,mul_neg,mul_mul_mul_comm (val four) (val z.h) phaseC,
++        fc,neg_mul,mul_mul_mul_comm (val four) (val z.h) (quarterQ*r162SevenQ),
++        ← mul_assoc (val four) quarterQ,fq,one_mul]
++  · rw [left_distrib,mul_mul_mul_comm (val four) (val z.h) quarterQ,fq,one_mul,
++        mul_mul_mul_comm (val four) (val z.h) phaseC,fc,neg_mul]
++
++abbrev Pair := Signed × Signed
++def real (r : Pair) : F := eval (val r.1,val r.2)
++def sjoin (r v : Pair) : Pair := (inc r.1 v.1,inc r.2 v.2)
++def scale (k : Signed) (r : Pair) : Pair := (prod k r.1,prod k r.2)
++def sub (k : Signed) (r : Pair) : Pair := (inc r.1 (opp k),r.2)
++def check (k : Signed) (r : Pair) : Bool := nzq (inc r.1 (opp k)) r.2
++
++theorem sjoin_ok (r v : Pair) : real (sjoin r v) = real r + real v := by
++  simp only [real,sjoin,inc_ok]
++  exact eval_add (val r.1,val r.2) (val v.1,val v.2)
++
++theorem scale_ok (k : Signed) (r : Pair) : real (scale k r) = ofQ (val k) * real r := by
++  simp only [real,scale,prod_ok]
++  exact portion_eval (val k) (val r.1,val r.2)
++
++theorem sub_ok (k : Signed) (r : Pair) : real (sub k r) = real r + -ofQ (val k) := by
++  simp only [real,sub,inc_ok,opp_ok,eval,ofQ_add,ofQ_neg]
++  rw [add_right_comm]
++
++theorem check_ok (k : Signed) (r : Pair) : check k r = true ↔ ofQ (val k) ≤ real r := by
++  rw [check,nzq_ok]
++  change 𝟘 ≤ real (sub k r) ↔ _
++  rw [sub_ok, TreeR.le_def,neg_zero,add_zero, TreeR.le_def]
++
++def den (z : Rotor) : Signed := prod two (prod z.h z.h)
++def input (z : Rotor) (i : Bool) : Pair :=
++  let v := prod two (prod z.x z.y)
++  (prod z.h z.h, if i then opp v else v)
++
++theorem den_pos {z : Rotor} {n : TreeN} (g : Good z n) : 𝟘 < val (den z) := by
++  rw [den,prod_ok,prod_ok]
++  exact TOField.mul_pos two_pos (TOField.mul_pos g.1 g.1)
++
++theorem input_ok {z : Rotor} {n : TreeN} (g : Good z n) (i : Bool) :
++    real (input z i) = ofQ (val (den z)) * eval (feed i n) := by
++  rw [← portion_eval]
++  have h : val (den z) * halfQ = val z.h * val z.h := by
++    rw [den,prod_ok,prod_ok,mul_right_comm,two_ok,right_distrib,one_mul,half_double,one_mul]
++  have t : val two * (val z.x * val z.y) =
++      val (den z) * ((phaseOrbit n).1 * (phaseOrbit n).2) := by
++    rw [g.2.1,g.2.2,mul_mul_mul_comm (val z.h) (phaseOrbit n).1,
++        den,prod_ok,prod_ok,mul_assoc (val two)]
++  rw [den,prod_ok,prod_ok] at h t
++  cases i <;>
++    simp only [real,input,feed,weight,counterWeight,portion,ite_true,Bool.false_eq_true,ite_false,
++      opp_ok,prod_ok,den,
++      h,t,mul_neg]
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryRun.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryRun.lean
+new file mode 100644
+index 00000000..c0eadc88
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryRun.lean
+@@ -0,0 +1,124 @@
++import BinaryPort
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeBinary CNNA.PaperETemporal CNNA.PaperELimit
++namespace CNNA.PaperEExact
++
++local notation "Q" => QStar
++local notation "F" => TreeR QStar
++local notation "s" => TreeN.succ
++local notation "u" => TreeN.one
++
++def sixteen := prod four four
++def L81 := prod (prod three three) (prod three three)
++def H337 := inc L81 (prod sixteen sixteen)
++
++theorem H_pos : 𝟘 < val H337 := by
++  have ht : 𝟘 < val three := by
++    rw [three,inc_ok,unit_ok]
++    exact sum_pos two_pos TOField.zero_lt_one
++  have ha := TOField.mul_pos ht ht
++  have hb := TOField.mul_pos four_pos four_pos
++  simp only [H337,L81,sixteen,prod_ok,inc_ok]
++  exact sum_pos (TOField.mul_pos ha ha) (TOField.mul_pos hb hb)
++
++theorem ratio_ok : val H337 * earlyQ = val L81 := by
++  simp only [H337,L81,sixteen,prod_ok,inc_ok,three_ok,four_ok]
++  exact splitQ_exact.2.1
++
++def meet (k : Signed) (r : Pair) : Pair := if check k r then sub k r else r
++
++private theorem cmp_q {k : Signed} {r : Pair} {a : Quad} (hk : 𝟘 < val k)
++    (h : real r = ofQ (val k) * eval a) : check k r = true ↔ 𝟙 ≤ eval a := by
++  rw [check_ok,h]
++  have hp := TreeR.ofQ_lt_ofQ hk
++  rw [ofQ_zero] at hp
++  constructor
++  · intro hm
++    apply TreeR.le_of_not_lt
++    intro ht
++    have e := TreeR.mul_lt_mul_of_pos_left hp ht
++    rw [mul_one] at e
++    exact TreeR.not_lt_of_le hm e
++  · intro hm
++    have e := TreeR.mul_le_mul_of_nonneg_left (TreeR.le_of_lt hp) hm
++    rwa [mul_one] at e
++
++theorem meet_ok {k : Signed} {r : Pair} {a b : Quad} (hk : 𝟘 < val k)
++    (h : real r = ofQ (val k) * eval (qadd a b)) :
++    real (meet k r) = ofQ (val k) * eval (countStep a b).2 ∧
++    (check k r = true ↔ (countStep a b).1 = u) ∧
++    (check k r = true ↔ GateLedger.mark (countStep a b).1 = true) := by
++  letI := decideGEOne (qadd a b)
++  unfold countStep meet
++  have e := cmp_q hk h
++  by_cases t : 𝟙 ≤ eval (qadd a b)
++  · rw [ite_eq_left t,ite_eq_left (e.mpr t)]
++    refine ⟨?_,⟨fun _ => rfl,fun _ => e.mpr t⟩,⟨fun _ => rfl,fun _ => e.mpr t⟩⟩
++    dsimp only
++    rw [sub_ok,h,eval_add (qadd a b),eval_const,ofQ_neg,ofQ_one,left_distrib,mul_neg,mul_one]
++  rw [ite_eq_right t,ite_eq_right (mt e.mp t)]
++  exact ⟨h,⟨fun h0 => False.elim (t (e.mp h0)),fun h0 => nomatch h0⟩,
++    ⟨fun h0 => False.elim (t (e.mp h0)),fun h0 => nomatch h0⟩⟩
++
++/-- State just before one block. The two balances are evaluated separately. -/
++structure Machine where
++  z : Rotor
++  a : Pair
++  b : Pair
++
++def start : Machine := ⟨seed,(nil,nil),(nil,nil)⟩
++def balance (m : Machine) (i : Bool) : Pair := if i then m.b else m.a
++def gross (m : Machine) (i : Bool) := sjoin (balance m i) (input m.z i)
++def partialIn (m : Machine) (i : Bool) :=
++  sjoin (scale H337 (balance m i)) (scale L81 (input m.z i))
++def fullBit (m : Machine) (i : Bool) := check (den m.z) (gross m i)
++def earlyBit (m : Machine) (i : Bool) := check (prod H337 (den m.z)) (partialIn m i)
++def keep (m : Machine) (i : Bool) := scale sixteen (meet (den m.z) (gross m i))
++def advance (m : Machine) : Machine := ⟨turn m.z,keep m false,keep m true⟩
++def machine : TreeN → Machine
++  | [] => start
++  | _::n => advance (machine n)
++
++def rest (i : Bool) (n : TreeN) := (CNNA.PaperFNativeBinary.run 𝟘 (feed i) n).2
++def Valid (m : Machine) (n : TreeN) : Prop :=
++  Good m.z n ∧ ∀ i, real (balance m i) = ofQ (val (den m.z)) * eval (rest i n)
++
++theorem gross_ok {m : Machine} {n : TreeN} (h : Valid m n) (i : Bool) :
++    real (gross m i) = ofQ (val (den m.z)) * eval (qadd (rest i n) (feed i n)) := by
++  rw [gross,sjoin_ok,h.2 i,input_ok h.1,eval_add,left_distrib]
++
++theorem partial_ok {m : Machine} {n : TreeN} (h : Valid m n) (i : Bool) :
++    real (partialIn m i) = ofQ (val (prod H337 (den m.z))) *
++      eval (qadd (rest i n) (portion earlyQ (feed i n))) := by
++  rw [partialIn,sjoin_ok,scale_ok,scale_ok,h.2 i,input_ok h.1,prod_ok,ofQ_mul,eval_add,
++      portion_eval,left_distrib,mul_assoc (ofQ (val H337)) _ (eval (rest i n)),
++      mul_mul_mul_comm (ofQ (val H337)) _ (ofQ earlyQ),← ofQ_mul,ratio_ok]
++
++private theorem den_turn (z : Rotor) :
++    val (den (turn z)) = val sixteen * val (den z) := by
++  simp only [turn,den,sixteen,prod_ok]
++  rw [mul_mul_mul_comm (val four) (val z.h),mul_left_comm]
++
++theorem advance_valid {m : Machine} {n : TreeN} (h : Valid m n) : Valid (advance m) (s n) := by
++  refine ⟨turn_good h.1,?_⟩
++  intro i
++  have e : balance (advance m) i = keep m i := by cases i <;> rfl
++  change real (balance (advance m) i) = ofQ (val (den (turn m.z))) *
++    eval (countStep (rest i n) (feed i n)).2
++  rw [e,keep,scale_ok,(meet_ok (den_pos h.1) (gross_ok h i)).1,den_turn,ofQ_mul,mul_assoc]
++
++theorem machine_valid (n : TreeN) : Valid (machine n) n := by
++  induction n with
++  | nil =>
++    refine ⟨seed_good,?_⟩
++    intro i
++    have hb : balance (machine []) i = (nil,nil) := by cases i <;> rfl
++    have hr : rest i [] = qconst 𝟘 := rfl
++    rw [hb,hr,eval_const,ofQ_zero,mul_zero]
++    simp only [real,eval,nil_ok,ofQ_zero,zero_mul,zero_add]
++  | cons d n ih =>
++    cases d
++    exact advance_valid ih
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryTrace.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryTrace.lean
+new file mode 100644
+index 00000000..0eddb5f9
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/BinaryTrace.lean
+@@ -0,0 +1,98 @@
++import BinaryRun
++
++open CSR CRing TField TOField TreeR LocalStar LocalStar.Rootless PolyId
++open CNNA.PaperFNativeBinary CNNA.PaperETemporal CNNA.PaperELimit
++open LocalStar.Rootless.PortBridge CNNA.PaperEPrototype
++namespace CNNA.PaperEExact
++
++local notation "s" => TreeN.succ
++local notation "o" => TreeN.zero
++local notation "N" => OmegaNode o
++
++theorem ideal_middle (i : Bool) (n : TreeN) : Mid ideal i n := by
++  have e := contact_interior apparatus.out i true n
++  rw [← ideal_mid,← ideal_unit] at e
++  refine ⟨midRest ideal i n,?_,TreeR.le_of_lt e.1,e.2⟩
++  rw [midRest,add_left_comm,add_neg_cancel,add_zero]
++
++theorem early_bit (i : Bool) (n : TreeN) :
++    earlyBit (machine n) i = true ↔ Early ideal i n := by
++  have h := machine_valid n
++  have d : 𝟘 < val (prod H337 (den (machine n).z)) := by
++    rw [prod_ok]
++    exact TOField.mul_pos H_pos (den_pos h.1)
++  rw [early_iff ideal i n (ideal_middle i n)]
++  exact (meet_ok d (partial_ok h i)).2.2
++
++theorem full_bit (p : N) (i : Bool) (n : TreeN) :
++    fullBit (machine n) i = true ↔ fires p ideal i n := by
++  have h := machine_valid n
++  have e := (meet_ok (den_pos h.1) (gross_ok h i)).2.1
++  cases n with
++  | nil =>
++    have hz : (countStep (rest i o) (feed i o)).1 = o := by
++      have hw : eval (qadd (rest i o) (feed i o)) = ofQ halfQ := by
++        have hr : rest i o = qconst 𝟘 := rfl
++        rw [hr,eval_add,eval_const,ofQ_zero,zero_add]
++        have h0 : phaseOrbit o = (𝟙,𝟘) := rfl
++        cases i <;>
++          simp only [feed,weight,counterWeight,ite_true,Bool.false_eq_true,ite_false,h0,
++            eval,mul_zero,neg_zero,ofQ_zero,zero_mul,add_zero]
++      have hn : ¬ 𝟙 ≤ eval (qadd (rest i o) (feed i o)) := by
++        rw [hw]
++        have e1 := TreeR.ofQ_lt_ofQ ff_ew_half_facts.2.2
++        rw [ofQ_one] at e1
++        exact fun hh => TreeR.not_lt_of_le hh e1
++      letI := decideGEOne (qadd (rest i o) (feed i o))
++      unfold countStep
++      rw [ite_eq_right hn]
++    change fullBit (machine o) i = true ↔ fires p ideal i o
++    exact ⟨fun h0 => (nomatch hz.symm.trans (e.mp h0)),
++      fun hf => False.elim ((limit_prototype p o).2.1 i hf)⟩
++  | cons d n =>
++    cases d
++    exact e.trans (((limit_prototype p n).2.2 n (TreeN.le_refl n)).2 i).1.symm
++
++def lateBit (m : Machine) (i : Bool) := fullBit m i && !earlyBit m i
++def select (m : Machine) (i e l : Bool) := (e && earlyBit m i) || (l && lateBit m i)
++
++theorem late_bit (p : N) (i : Bool) (n : TreeN) :
++    lateBit (machine n) i = true ↔ (fires p ideal i n ∧ ¬Early ideal i n) := by
++  rw [lateBit,Bool.and_eq_true,full_bit p,← early_bit]
++  rw [Bool.not_eq_true,Bool.not_eq_true']
++
++theorem accept_bit (p : N) (i : Bool) (n : TreeN) (e l : Bool) :
++    select (machine n) i e l = true ↔ Accepted p ideal i n e l := by
++  rw [select,Accepted,Bool.or_eq_true,Bool.and_eq_true,Bool.and_eq_true,early_bit,late_bit p]
++
++theorem early_one (i : Bool) (n : TreeN) :
++    earlyBit (machine n) i = true ↔ (Substep.first (feed i) n).1 = TreeN.one := by
++  have h := machine_valid n
++  have d : 𝟘 < val (prod H337 (den (machine n).z)) := by
++    rw [prod_ok]
++    exact TOField.mul_pos H_pos (den_pos h.1)
++  exact (meet_ok d (partial_ok h i)).2.1
++
++theorem select_bit (i : Bool) (n : TreeN) (e l : Bool) :
++    select (machine n) i e l = true ↔ GateLedger.selected (feed i) n e l = true := by
++  have c := contact_trace apparatus.node ideal n (limit_prototype apparatus.node n)
++    (fun k _ j => ideal_middle j k)
++  exact (accept_bit apparatus.node i n e l).trans ((c n (TreeN.le_succ n) i).2 e l)
++
++private theorem mark_one (a b : Quad) :
++    GateLedger.mark (countStep a b).1 = true ↔ (countStep a b).1 = TreeN.one := by
++  letI := decideGEOne (qadd a b)
++  unfold countStep
++  by_cases t : 𝟙 ≤ eval (qadd a b)
++  · rw [ite_eq_left t]
++    exact ⟨fun _ => rfl,fun _ => rfl⟩
++  rw [ite_eq_right t]
++  exact ⟨fun h => (nomatch h),fun h => nomatch h⟩
++
++theorem late_one (i : Bool) (n : TreeN) :
++    lateBit (machine n) i = true ↔ (Substep.second (feed i) n).1 = TreeN.one := by
++  have e := select_bit i n false true
++  simp only [select,GateLedger.selected,Bool.false_and,Bool.true_and,Bool.false_or] at e
++  exact e.trans (mark_one _ _)
++
++end CNNA.PaperEExact
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DecimalSpec.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DecimalSpec.lean
+new file mode 100644
+index 00000000..997ded12
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DecimalSpec.lean
+@@ -0,0 +1,122 @@
++import DriverArguments
++
++namespace NativeDecimal
++
++def valid : List Char → Bool → Bool
++  | [], prev => prev
++  | c :: cs, prev =>
++      if c = '_' then
++        if prev then valid cs false else false
++      else if c.isDigit then valid cs true else false
++
++def accumulate (n : Nat) (c : Char) : Nat :=
++  if c = '_' then n else n * 10 + (c.toNat - '0'.toNat)
++
++def spec (cs : List Char) (n : Nat) (prev : Bool) : Option Nat :=
++  if valid cs prev then some (cs.foldl accumulate n) else none
++
++private theorem high_head (a n : Nat) (bs : List UInt8) (prev : Bool)
++    (lo : 128 ≤ a) (hi : a < 256) :
++    decimalBytes (UInt8.ofNat a :: bs) n prev = none := by
++  rw [decimalBytes, UInt8.toNat_ofNat', Nat.mod_eq_of_lt hi]
++  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
++
++theorem non_ascii (c : Char) (n : Nat) (bs : List UInt8) (prev : Bool)
++    (h : ¬ c.toNat ≤ 127) :
++    decimalBytes (String.utf8EncodeChar c ++ bs) n prev = none := by
++  change ¬ c.val.toNat ≤ 127 at h
++  unfold String.utf8EncodeChar
++  dsimp only
++  rw [ite_eq_right h]
++  split
++  · rw [List.cons_append]
++    apply high_head <;> omega
++  · split
++    · rw [List.cons_append]
++      apply high_head <;> omega
++    · rw [List.cons_append]
++      apply high_head <;> omega
++
++theorem encoded_step (c : Char) (bs : List UInt8) (n : Nat) (prev : Bool) :
++    decimalBytes (String.utf8EncodeChar c ++ bs) n prev =
++      if c = '_' then
++        if prev then decimalBytes bs n false else none
++      else if c.isDigit then decimalBytes bs (accumulate n c) true else none := by
++  have digit : c.isDigit = true ↔ 48 ≤ c.toNat ∧ c.toNat ≤ 57 :=
++    Char.isDigit_iff_toNat
++  have sep : c = '_' ↔ c.toNat = 95 := Char.toNat_inj.symm
++  by_cases h : c.toNat ≤ 127
++  · have enc : String.utf8EncodeChar c = [UInt8.ofNat c.toNat] := by
++      unfold String.utf8EncodeChar
++      dsimp only
++      exact ite_eq_left h
++    rw [enc,List.cons_append,List.nil_append,decimalBytes,
++      UInt8.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
++    by_cases u : c = '_'
++    · have h95 := sep.mp u
++      rw [ite_eq_left u,h95,ite_eq_right (by decide)]
++      cases prev <;> rfl
++    · have h95 := mt sep.mpr u
++      rw [ite_eq_right u,ite_eq_right (show ¬ (c.toNat = 95 ∧ prev = true) from fun e => h95 e.1)]
++      by_cases d : c.isDigit = true
++      · rw [ite_eq_left d,ite_eq_left (digit.mp d),accumulate,ite_eq_right u,Nat.mul_comm 10 n]
++        rfl
++      · rw [ite_eq_right d,ite_eq_right (mt digit.mpr d)]
++  · rw [non_ascii _ _ _ _ h,ite_eq_right (fun u => h (by rw [sep.mp u]; decide)),
++        ite_eq_right (fun d => h (Nat.le_trans (digit.mp d).2 (by decide)))]
++
++theorem bytes_spec (cs : List Char) (n : Nat) (prev : Bool) :
++    decimalBytes (cs.flatMap String.utf8EncodeChar) n prev = spec cs n prev := by
++  induction cs generalizing n prev with
++  | nil => rfl
++  | cons c cs ih =>
++    rw [List.flatMap_cons,encoded_step,spec,valid,List.foldl_cons]
++    by_cases h : c = '_'
++    · rw [ite_eq_left h,ite_eq_left h,accumulate,ite_eq_left h]
++      cases prev
++      · rfl
++      · exact ih n false
++    · rw [ite_eq_right h,ite_eq_right h]
++      by_cases d : c.isDigit = true
++      · rw [ite_eq_left d,ite_eq_left d]
++        exact ih (accumulate n c) true
++      · rw [ite_eq_right d,ite_eq_right d]
++        rfl
++
++theorem ofList_spec (cs : List Char) :
++    decimalUtf8? (String.ofList cs) = spec cs 0 false := by
++  rw [decimalUtf8?,String.toUTF8_eq_toByteArray,String.toByteArray_ofList,
++    List.utf8Encode,List.toList_data_toByteArray]
++  exact bytes_spec cs 0 false
++
++theorem native_spec (s : String) :
++    ∃ cs : List Char, s = String.ofList cs ∧ decimalUtf8? s = spec cs 0 false := by
++  obtain ⟨cs, rfl⟩ := String.exists_eq_ofList s
++  exact ⟨cs, rfl, ofList_spec cs⟩
++
++theorem demo_spec (args : List (List Char)) :
++    demoBlocks (args.map String.ofList) = blocksWith (fun cs => spec cs 0 false) args := by
++  cases args with
++  | nil => rfl
++  | cons a rest =>
++    cases rest with
++    | nil =>
++      change (decimalUtf8? (String.ofList a)).getD 0 = (spec a 0 false).getD 0
++      rw [ofList_spec]
++    | cons => rfl
++
++theorem gain_spec (args : List (List Char)) :
++    gainPair (args.map String.ofList) = pairWith (fun cs => spec cs 0 false) args := by
++  cases args with
++  | nil => rfl
++  | cons a rest =>
++    cases rest with
++    | nil => rfl
++    | cons b tail =>
++      cases tail with
++      | nil =>
++        rw [gainPair, List.map_cons, List.map_cons, List.map_nil, pairWith, pairWith,
++          ofList_spec, ofList_spec]
++      | cons => rfl
++
++end NativeDecimal
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Demo.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Demo.lean
+new file mode 100644
+index 00000000..607b31f5
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Demo.lean
+@@ -0,0 +1,25 @@
++import DriverArguments
++import BinaryTrace
++
++/- IO and block labels only. All comparison bits come from CNNA.PaperEExact. -/
++open CNNA.PaperEExact
++
++private def row (k : Nat) (m : Machine) : String :=
++  let af := fullBit m false
++  let ae := earlyBit m false
++  let bf := fullBit m true
++  let be := earlyBit m true
++  s!"{k},{af},{ae},{af && !ae},{bf},{be},{bf && !be}"
++
++private def rows : Nat → Nat → Machine → IO Unit
++  | 0, _, _ => pure ()
++  | n+1, k, m => do
++    IO.println (row k m)
++    rows n (k+1) (advance m)
++
++def main (args : List String) : IO Unit := do
++  let n := NativeDecimal.demoBlocks args
++  if n == 0 then
++    throw (IO.userError "Usage: lean --run io/Demo.lean [positive-number-of-blocks]")
++  IO.println "k,A_full,A_early,A_late,B_full,B_early,B_late"
++  rows n 0 start
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DriverArguments.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DriverArguments.lean
+new file mode 100644
+index 00000000..791053cd
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/DriverArguments.lean
+@@ -0,0 +1,21 @@
++import NativeDecimal
++
++namespace NativeDecimal
++
++def blocksWith {α : Type} (parse : α → Option Nat) : List α → Nat
++  | [] => 21
++  | [s] => (parse s).getD 0
++  | _ => 0
++
++def pairWith {α : Type} (parse : α → Option Nat) : List α → Option (Nat × Nat)
++  | [] => some (20, 203)
++  | [a, b] => do
++    let n ← parse a
++    let g ← parse b
++    some (n, g)
++  | _ => none
++
++def demoBlocks := blocksWith decimalUtf8?
++def gainPair := pairWith decimalUtf8?
++
++end NativeDecimal
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Gain.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Gain.lean
+new file mode 100644
+index 00000000..fc2a6947
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/Gain.lean
+@@ -0,0 +1,19 @@
++import DriverArguments
++import BinaryGain
++
++/- Command line deliberately kept outside the proof modules. -/
++open CNNA.PaperEExact
++
++def horizon : Nat → TreeN
++  | 0 => TreeN.zero
++  | n+1 => TreeN.succ (horizon n)
++
++def binary (n : Nat) : Signed :=
++  ((List.range n.log2.succ).map (fun i => n.testBit i), [])
++
++def main (args : List String) : IO Unit := do
++  let pair := NativeDecimal.gainPair args
++  let some (n, g) := pair
++    | throw (IO.userError "Usage: lean --run io/Gain.lean [last-block normalized-gain]")
++  let ok := certified (binary g) (horizon n)
++  IO.println s!"last_block={n} normalized_gain={g} spaced={ok}"
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/NativeDecimal.lean b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/NativeDecimal.lean
+new file mode 100644
+index 00000000..53536994
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/NativeDecimal.lean
+@@ -0,0 +1,14 @@
++namespace NativeDecimal
++
++def decimalBytes : List UInt8 → Nat → Bool → Option Nat
++  | [], n, lastDigit => if lastDigit then some n else none
++  | b :: bs, n, lastDigit =>
++    let c := b.toNat
++    if 48 ≤ c ∧ c ≤ 57 then decimalBytes bs (10*n+(c-48)) true
++    else if c = 95 ∧ lastDigit = true then decimalBytes bs n false
++    else none
++
++def decimalUtf8? (s : String) : Option Nat :=
++  decimalBytes s.toUTF8.data.toList 0 false
++
++end NativeDecimal
+diff --git a/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/README.md b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/README.md
+new file mode 100644
+index 00000000..12769779
+--- /dev/null
++++ b/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322/README.md
+@@ -0,0 +1,48 @@
++# Optional choice-free command-line reproduction (CL-322)
++
++This is the isolated Paper E R2 §8.8 IO layer, not a registered production
++library, a detector event law, or a new numerical representation in CNNA.
++The five independently accepted target source bodies and six remaining
++technical support bodies preserve the pinned K9 revision. Only the two
++stock import redirects (Contacts and UniformGain) change.
++
++The two command-line entrypoints both define global main. They must be
++translated, kernel-checked, audited and run in separate import environments.
++The standard-parser CompareDecimal comparison is not part of this package.
++The technical Nat, UInt8, String and CLI encodings are confined to the
++accepted IO boundary. No Lakefile, production exporter or audit rule change.
++
++After the canonical native prerequisites have actually been published,
++reproduce with pinned Lean 4.35.0 from the repository root:
++
++    lake --wfail build Phase3_0261.CL288NativeBinaryPhaseCounter Phase3_0270.Contacts Phase3_0271.UniformGain
++    src="$(pwd)/knowledge/reports/OPTIONAL_CHOICE_FREE_IO_CL322"
++    out="$(mktemp -d)"
++    stock="$(pwd)/.lake/build/lib/lean"
++    export LEAN_PATH="$out:$stock"
++    cd "$src"
++    for m in BinaryDigits NativeDecimal BinaryOrder DriverArguments BinaryPort DecimalSpec BinaryRun BinaryTrace BinaryGain Demo Gain; do
++        lean -j1 -DwarningAsError=true -o "$out/$m.olean" "$m.lean" || exit 1
++    done
++    leanchecker --verbose BinaryDigits NativeDecimal BinaryOrder DriverArguments BinaryPort DecimalSpec BinaryRun BinaryTrace BinaryGain
++    leanchecker --verbose Demo
++    leanchecker --verbose Gain
++    lean --run Demo.lean 21
++    lean --run Demo.lean 6_4
++    lean --run Gain.lean 20 202
++    lean --run Gain.lean 20 203
++    lean --run Gain.lean 0 8
++    lean --run Gain.lean 0 9
++
++Use the original accepted candidate's separate parser/driver endpoint probes
++and all-constant axiom audit in fresh environments. Invalid CLI examples must
++fail, and the original independent runtime fixture must agree with the
++native trace and the gain boundary. A result is not claimed until actual
++targeted build, kernel replay, axioms and runtime results have been recorded
++against the final canonical source and receipt.
++
++Original candidate: candidates/CL-322/24e544d01ad64d81ac904e1f00ac1d20
++Manifest SHA-256: afcbd14258a83eadc4eaeb2dbebd398f39e1ee651fcb2094fdd6449f54538522.
++See the exact source mapping and final host evidence. These files are not
++registered or imported by the native production graph. The optional ring
++macro in CL-323 remains an independent isolated certificate front-end.
