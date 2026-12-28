@@ -51,11 +51,11 @@
 
 \newtheorem{theorem}{Theorem}
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\native}{https://github.com/antaris82/CNNA-Research/blob/8114cd16b412a8765976fc8ab899836e722eaa7e}
+\newcommand{\native}{https://github.com/antaris82/CNNA-Research/blob/a64e6a6c2bbd5fdde58610771f259590dca01852}
 \tracinglostchars=2
 \begin{document}
 \thispagestyle{first}
-\kicker{CNNA \quad / \quad PAPER D1 \hfill REVIEW DRAFT \quad 28 DECEMBER 2026}
+\kicker{CNNA \quad / \quad PAPER D1 \hfill REVISED REVIEW DRAFT \quad 28 DECEMBER 2026}
 \vspace{7pt}
 {\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}From the Haar Trace to the\\ Sieve Product\par}
 \vspace{3pt}
@@ -118,7 +118,7 @@ If $R\in[0,1]$ is the product of factors already included and $w=q^{-N}$, adding
 An omitted arity adds no defect. Summing the upper bounds over the complete range from $2$ through $Y$ telescopes to $2^{-k}(1-Y^{-1})$. The defect is nonnegative because the residual product lies in $[0,1]$.
 \end{proof}
 
-The fold \lean{selectedProduct} visits each arity from $2$ through $Y$ once. A Boolean predicate decides whether to include it. Its cutoff parameter is the unary path for $Y-1$. The prime specialization uses $\max(y-1,0)$ and tests proper divisors below each arity. The theorem \lean{primeSieveProduct_step} identifies the recurrence with multiplication by $1-1/p$ exactly at prime stages. The initial values at $y=0,1$ are both one. The induction \lean{cutoff_bound} retains the stronger finite-cutoff bound in \eqref{eq:bound}. The public error theorem uses the repository's dyadic precision $\lean{eps}(k)=2^{-k}$ in \lean{QStar}. For every rational $\delta>0$, depth $N\ge2+\lean{epsIndex}(\delta)$ makes the relative error strictly smaller than $\delta$ for every sieve cutoff.
+The fold \lean{selectedProduct} visits each arity from $2$ through $Y$ once. A Boolean predicate decides whether to include it. Its cutoff parameter is the unary path for $Y-1$. The prime specialization takes $y$ on the native number carrier \lean{TreeN} and uses its predecessor $\max(y-1,0)$. For a candidate divisor $2\le d<q$, the selector reuses the native exact quotient \lean{RatNF.quotN} and tests whether $\operatorname{quotN}(q,d)d=q$. For positive $d$, the existing quotient specification and the explicit quotient witness give the equivalence with \lean{RatNF.DvdN}. Bounded recursion on \lean{TreeN} then characterizes the Boolean prime decision by the absence of a proper divisor. The recurrence \lean{primeSieveProduct_step} inserts $1-1/p$ exactly at prime stages. The initial values at $y=0,1$ are one. Both relative bounds in \eqref{eq:bound} have public Lean endpoints. They use the repository's dyadic precision $\lean{eps}(k)=2^{-k}$ in \lean{QStar}. For every rational $\delta>0$, depth $N\ge2+\lean{epsIndex}(\delta)$ makes the relative error strictly smaller than $\delta$ for every sieve cutoff.
 
 \begin{readerbox}{Worked example}
 At $y=5$ the surviving fraction is $\rho(5)=4/15$. At depth $N=2$ the trace identity gives
@@ -133,17 +133,20 @@ The relative defect is $9/25$. The upper bound $2^{2-N}$ still applies when the 
 
 Mertens' formula concerns the change in $\rho(y)$ with the sieve cutoff \cite{mertens,diamond}. Theorem~\ref{thm:uniform} instead bounds the error from a finite Haar depth against the exact product at the chosen cutoff. Counting candidates in a partial sieve period and estimating $\pi(x)-\operatorname{Li}(x)$ require separate estimates. The reciprocal local factor at each prime agrees with the arithmetic Euler factor at $s=1$ before taking an infinite prime product. The classical Euler product for the Riemann zeta function converges for $\operatorname{Re}s>1$ \cite{nist}. The prime labels in the Lean theorem come from the bounded arithmetic selector.
 
-The draft belongs to D1 because it starts with the native Haar spectrum and its trace. The uniform modulus is relevant to the constructive analysis in Paper B. The review module \lean{HaarSieveProduct} imports \lean{Phase3_0091.SpectralTrace}. It uses Lean 4.35.0 and native rational arithmetic. The accompanying evidence records the targeted build, fresh kernel replay, and public-declaration axiom check.
+The draft belongs to D1 because it starts with the native Haar spectrum and its trace. The uniform modulus is relevant to the constructive analysis in Paper B. The review module \lean{HaarSieveProduct} imports \lean{Phase3_0091.SpectralTrace}. It also imports \lean{LocalStar.NormalFormCompatibility} for the native divisor specification. The arithmetic uses \lean{TreeN} and \lean{QStar} in Lean 4.35.0. The accompanying evidence records the targeted build, fresh kernel replay, and public-declaration axiom check.
 
 \medskip\noindent
-\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
 \toprule
 Result & Candidate declaration \\
 \midrule
 Local identity & \lean{sieveFactor_mul_normalizedTrace} \\
+Divisor test & \lean{dvdN_iff_quotN_mul_eq} \\
+Prime selector & \lean{isPrime_eq_true_iff_no_proper_divisor} \\
 Sieve step & \lean{primeSieveProduct_step} \\
 Product identity & \lean{primeSieveProduct_mul_primeTraceProduct} \\
 Relative defect & \lean{primeTraceProduct_relative_defect} \\
+Finite-cutoff bound & \lean{primeTraceProduct_relative_error_with_cutoff} \\
 Uniform bound & \lean{primeTraceProduct_relative_error} \\
 Explicit depth & \lean{primeTraceProduct_uniform_precision} \\
 \bottomrule

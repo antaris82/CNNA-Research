@@ -1,0 +1,41 @@
+import HaarSieveProduct
+
+open CSR CRing TField TOField LocalStar.Rootless.HaarSieve
+
+namespace HaarSieveNativeControls
+
+local notation "s" => TreeN.succ
+local notation "C" => (natCast : TreeN → QStar)
+
+private def q3 := s TreeN.two
+private def q4 := s q3
+private def q5 := s q4
+private def q6 := s q5
+private def q7 := s q6
+private def q8 := s q7
+private def q9 := s q8
+private def q10 := s q9
+private def q11 := s q10
+private def q12 := s q11
+private def q13 := s q12
+private def q14 := s q13
+private def q15 := s q14
+private def q25 := q5 * q5
+private def q29 := q25 + q4
+
+example : [TreeN.zero, TreeN.one, TreeN.two, q3, q4, q5, q6, q7,
+    q8, q9, q10, q11, q12, q13, q14, q15, q25, q29].map isPrime =
+    [false, false, true, true, false, true, false, true,
+      false, false, false, true, false, true, false, false, false, true] := by
+  decide +kernel
+
+example : primeSieveProduct TreeN.zero = 𝟙 := primeSieveProduct_zero
+
+example : primeSieveProduct TreeN.one = 𝟙 := primeSieveProduct_one
+
+example : primeSieveProduct TreeN.two * primeTraceProduct TreeN.two TreeN.two =
+    C q3 * inv (C q4) := by
+  rw [primeSieveProduct_mul_primeTraceProduct]
+  apply TOField.le_antisymm <;> decide +kernel
+
+end HaarSieveNativeControls

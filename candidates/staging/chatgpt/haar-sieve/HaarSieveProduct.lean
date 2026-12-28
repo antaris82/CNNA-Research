@@ -1,4 +1,5 @@
 import Phase3_0091.SpectralTrace
+import LocalStar.NormalFormCompatibility
 
 open CSR CRing TField TOField
 
@@ -199,68 +200,107 @@ theorem traceProduct_uniform_precision (δ : QStar) (hδ : 𝟘 < δ) :
   exact lt_of_le_of_lt (le_trans (traceProduct_relative_error select k cutoff).2 (eps_le_eps hk))
     (eps_epsIndex_lt hδ)
 
-def isPrime (n : Nat) : Bool :=
-  decide (2 ≤ n) && (List.range n).all (fun d => decide (2 ≤ d → n % d ≠ 0))
+theorem traceProduct_relative_error_with_cutoff (select : TreeN → Bool) (k cutoff : TreeN) :
+    let error := 𝟙 + -(sieveProduct select cutoff * traceProduct select (TreeN.succ (TreeN.succ k)) cutoff)
+    𝟘 ≤ error ∧ error ≤ ε k * (𝟙 + -inv (C (TreeN.succ cutoff))) := by
+  dsimp only
+  rw [sieveProduct_mul_traceProduct]
+  have h := cutoff_bound select k cutoff
+  exact ⟨sub_nonneg_of_le h.1.2, h.2⟩
 
-theorem isPrime_eq_true_iff (n : Nat) : isPrime n = true ↔
-    2 ≤ n ∧ ∀ d : Nat, 2 ≤ d → d < n → n % d ≠ 0 := by
-  simp only [isPrime, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
-  constructor
-  · rintro ⟨hn, h⟩
-    exact ⟨hn, fun d hd hlt => h d hlt hd⟩
-  · rintro ⟨hn, h⟩
-    exact ⟨hn, fun d hlt hd => h d hd hlt⟩
+open TreeN (PathLE PathLT succ)
 
-theorem isPrime_eq_true_iff_no_proper_divisor (n : Nat) : isPrime n = true ↔
-    2 ≤ n ∧ ∀ d : Nat, 2 ≤ d → d < n → ¬ d ∣ n := by
-  simp only [isPrime_eq_true_iff, Nat.dvd_iff_mod_eq_zero]
+open LocalStar.RatNF (DvdN quotN quotN_mul_of_dvd)
 
-def primeSelect (q : TreeN) : Bool := isPrime q.length
+theorem dvdN_iff_quotN_mul_eq {d n : TreeN} (hd : PathLT TreeN.zero d) :
+    DvdN d n ↔ quotN n d * d = n :=
+  ⟨quotN_mul_of_dvd hd, fun h => ⟨quotN n d, h.symm⟩⟩
 
-def primeSieveProduct (y : Nat) : QStar := sieveProduct primeSelect (List.replicate (y - 1) UnitChild.only)
+private def nonDivisor (n d : TreeN) : Bool :=
+  if PathLE TreeN.two d then decide (quotN n d * d ≠ n) else true
 
-def primeTraceProduct (N : TreeN) (y : Nat) : QStar :=
-  traceProduct primeSelect N (List.replicate (y - 1) UnitChild.only)
+private theorem nonDivisor_eq_true_iff (n d : TreeN) :
+    nonDivisor n d = true ↔ (PathLE TreeN.two d → ¬ DvdN d n) := by
+  unfold nonDivisor
+  by_cases hd : PathLE TreeN.two d
+  · have hpos := TreeN.lt_of_lt_of_le (TreeN.zero_lt_succ TreeN.one) hd
+    rw [ite_eq_left hd, decide_eq_true_eq, dvdN_iff_quotN_mul_eq hpos]
+    exact ⟨fun h _ => h, fun h => h hd⟩
+  · rw [ite_eq_right hd]
+    exact ⟨fun _ h => False.elim (hd h), fun _ => rfl⟩
 
-theorem primeSieveProduct_zero : primeSieveProduct 0 = 𝟙 := rfl
+private def noDivisorBelow (n : TreeN) : TreeN → Bool
+  | [] => true
+  | _ :: b => nonDivisor n b && noDivisorBelow n b
 
-theorem primeSieveProduct_one : primeSieveProduct 1 = 𝟙 := rfl
+private theorem noDivisorBelow_eq_true_iff (n b : TreeN) :
+    noDivisorBelow n b = true ↔ ∀ d : TreeN, PathLE TreeN.two d → PathLT d b → ¬ DvdN d n := by
+  induction b with
+  | nil =>
+      exact ⟨fun _ d _ hlt => False.elim (TreeN.not_lt_zero d hlt), fun _ => rfl⟩
+  | cons c b ih =>
+      cases c
+      change (nonDivisor n b && noDivisorBelow n b) = true ↔
+        ∀ d : TreeN, PathLE TreeN.two d → PathLT d (succ b) → ¬ DvdN d n
+      rw [Bool.and_eq_true, nonDivisor_eq_true_iff, ih]
+      constructor
+      · rintro ⟨atBound, belowBound⟩ d hd hlt
+        rcases TreeN.eq_or_lt_of_le (TreeN.le_of_lt_succ hlt) with hEq | hLt
+        · subst d
+          exact atBound hd
+        · exact belowBound d hd hLt
+      · intro h
+        exact ⟨fun hb => h b hb (TreeN.lt_succ_self b),
+          fun d hd hlt => h d hd (TreeN.lt_of_lt_of_le hlt (TreeN.le_succ b))⟩
 
-theorem primeSieveProduct_step (y : Nat) :
-    primeSieveProduct (y + 2) =
-      if isPrime (y + 2) then
-        primeSieveProduct (y + 1) * (𝟙 + -inv (C (List.replicate (y + 2) UnitChild.only)))
-      else primeSieveProduct (y + 1) := by
-  change selectedProduct primeSelect sieveFactor (List.replicate (y + 1) UnitChild.only) = _
-  rw [List.replicate_succ, selectedProduct]
-  unfold primeSelect
-  change (if isPrime (UnitChild.only :: UnitChild.only :: List.replicate y UnitChild.only).length then
-    primeSieveProduct (y + 1) * sieveFactor (TreeN.succ (List.replicate y UnitChild.only))
-    else primeSieveProduct (y + 1)) = _
-  simp only [List.length_cons, List.length_replicate]
-  rfl
+def isPrime (n : TreeN) : Bool :=
+  decide (PathLE TreeN.two n) && noDivisorBelow n n
 
-theorem primeSieveProduct_pos (y : Nat) : 𝟘 < primeSieveProduct y := sieveProduct_pos _ _
+theorem isPrime_eq_true_iff_no_proper_divisor (n : TreeN) : isPrime n = true ↔
+    PathLE TreeN.two n ∧ ∀ d : TreeN, PathLE TreeN.two d → PathLT d n → ¬ DvdN d n := by
+  rw [isPrime, Bool.and_eq_true, decide_eq_true_eq, noDivisorBelow_eq_true_iff]
 
-theorem primeSieveProduct_mul_primeTraceProduct (N : TreeN) (y : Nat) :
-    primeSieveProduct y * primeTraceProduct N y =
-      depthProduct primeSelect N (List.replicate (y - 1) UnitChild.only) :=
+def primeSieveProduct (y : TreeN) : QStar := sieveProduct isPrime (TreeN.pred y)
+
+def primeTraceProduct (N y : TreeN) : QStar := traceProduct isPrime N (TreeN.pred y)
+
+theorem primeSieveProduct_zero : primeSieveProduct TreeN.zero = 𝟙 := rfl
+
+theorem primeSieveProduct_one : primeSieveProduct TreeN.one = 𝟙 := rfl
+
+theorem primeSieveProduct_step (y : TreeN) :
+    primeSieveProduct (succ (succ y)) =
+      if isPrime (succ (succ y)) then
+        primeSieveProduct (succ y) * (𝟙 + -inv (C (succ (succ y))))
+      else primeSieveProduct (succ y) := rfl
+
+theorem primeSieveProduct_pos (y : TreeN) : 𝟘 < primeSieveProduct y := sieveProduct_pos _ _
+
+theorem primeSieveProduct_mul_primeTraceProduct (N y : TreeN) :
+    primeSieveProduct y * primeTraceProduct N y = depthProduct isPrime N (TreeN.pred y) :=
   sieveProduct_mul_traceProduct _ _ _
 
-theorem primeTraceProduct_relative_error (k : TreeN) (y : Nat) :
-    let error := 𝟙 + -(primeSieveProduct y * primeTraceProduct (TreeN.succ (TreeN.succ k)) y)
+theorem primeTraceProduct_relative_error (k y : TreeN) :
+    let error := 𝟙 + -(primeSieveProduct y * primeTraceProduct (succ (succ k)) y)
     𝟘 ≤ error ∧ error ≤ ε k :=
   traceProduct_relative_error _ _ _
 
-theorem primeTraceProduct_relative_defect (N : TreeN) (y : Nat) :
+theorem primeTraceProduct_relative_error_with_cutoff (k y : TreeN) (hy : PathLT TreeN.zero y) :
+    let error := 𝟙 + -(primeSieveProduct y * primeTraceProduct (succ (succ k)) y)
+    𝟘 ≤ error ∧ error ≤ ε k * (𝟙 + -inv (C y)) := by
+  have h := traceProduct_relative_error_with_cutoff isPrime k (TreeN.pred y)
+  rw [TreeN.succ_pred hy] at h
+  exact h
+
+theorem primeTraceProduct_relative_defect (N y : TreeN) :
     primeSieveProduct y * (inv (primeSieveProduct y) + -primeTraceProduct N y) =
       𝟙 + -(primeSieveProduct y * primeTraceProduct N y) := by
   rw [left_distrib, TField.mul_inv_cancel' (fun h => ne_of_lt (primeSieveProduct_pos y) h.symm), mul_neg]
 
 theorem primeTraceProduct_uniform_precision (δ : QStar) (hδ : 𝟘 < δ) :
-    ∀ (y : Nat) (k : TreeN), TreeN.PathLE (epsIndex δ) k →
-      𝟙 + -(primeSieveProduct y * primeTraceProduct (TreeN.succ (TreeN.succ k)) y) < δ := by
+    ∀ (y k : TreeN), PathLE (epsIndex δ) k →
+      𝟙 + -(primeSieveProduct y * primeTraceProduct (succ (succ k)) y) < δ := by
   intro y k hk
-  exact traceProduct_uniform_precision δ hδ primeSelect _ k hk
+  exact traceProduct_uniform_precision δ hδ isPrime _ k hk
 
 end LocalStar.Rootless.HaarSieve
