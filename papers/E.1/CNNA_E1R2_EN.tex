@@ -1,0 +1,437 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\usepackage[pdfencoding=auto,psdextra,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={What turns a response into an event? (Paper E.1)},pdfauthor={Jan Seeck (editor)},bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}Response and event}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper E.1}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{2pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{1.9em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newtheoremstyle{result}{7pt}{5pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\kicker}[1]{\noindent{\sffamily\footnotesize\bfseries\color{teal}#1}\par}
+\newcommand{\headrow}[1]{\textsf{\textbf{\color{ink}#1}}}
+\ifdefined\pdfglyphtounicode
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\fi
+\newcommand{\sources}[2]{\par\nobreak\vspace{-2.4pt}%
+  \begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright
+  \noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\linksep}{\nobreak\hspace{.35em}\textcolor{line}{/}\allowbreak\hspace{.35em}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/tree/\seriesbase/papers/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER E.1R2 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}What turns a response into an event?\par}
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Edited by Jan Seeck}\par
+\vspace{2pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.}
+Two initially dark registers receive the entire energy of a calibrated preparation. On the preparation plane we compute both effects, including their common gain. A nonnegative quadratic response with a dark axis is rigid. Can the two weights then be read as the chances of the two possible records? Two lists of four actual sources agree on every quadratic form, yet one list always occupies one register and the other always occupies both. We give an attained distance to an exclusive record and test several proposed selection rules. We then compare the calculation with the detector response principle of Neumaier and St\"or. A rate law would have to count specified events in a fixed instrument. Neither the energy calculation nor the uniqueness argument supplies those events.
+
+\medskip
+\noindent\textbf{Place in the series.} At station 11 of \seriesref{A.2}{Paper A.2} we read two cuts of a real energy space after a specified evolution. \seriesref{E.2}{Paper E.2} adds an apparatus, a counting rule and an experimental comparison.
+
+\section{A source and two registers}
+\label{sec:plane}
+
+Release a pulse and wait. Suppose the left register contains nine units and the right sixteen. This could be the complete account of a single pulse. The same ratio could describe the destinations of twenty-five separate, equal pulses. Even an exact energy balance leaves a question about what was counted. We shall keep the single preparation in view throughout.
+
+\subsection{Which quantities are read?}
+
+Fix a reference vertex $p$ on the rootless tree $\Omega$ and set the potential there to zero. Use the real Haar energy completion $H(p)$, with symmetric pairing $B$ and $E(x)=B(x,x)$. The scalars are the constructed reals of Paper A.1. A name in the completion specifies approximants and an error modulus. We use the word energy for this quadratic form. Identifying it with a measured flux or a Hamiltonian would be an additional step.
+
+Choose a lateral site $g$ with two selected child directions. Its branching index is zero. Choose a partner index $f$ at least as large as this index in the path order of Paper A.1. The indices count steps. A duration in seconds has yet to be assigned. Write $c$ for the self amplitude at $(g,f)$, $P_L,P_R$ for the two reminimization projections at the register cuts, and $W_m$ for $m$ protected rounds. The two orthogonal record subspaces, called lanes, use the Boolean labels false for left and true for right. One round writes and then advances twice. Its action is the same at every iteration.
+
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L49-L50}{Two cuts}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L375-L376}{One round}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L841-L842}{Iteration}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L847-L856}{Energy}}
+
+A register packet $u_i(j)$ adds the two unit modes of lane $i$ at ages $j,j+1$. Its energy is two. Different lanes are orthogonal, as are packets of a single lane whose starting ages differ by two. The latter qualification matters because neighbouring packets share a mode. Put
+\[
+ S_j(v,w)=v u_L(j)+w u_R(j).
+\]
+The writer sends a fresh pair of storage coordinates $(v+w,v-w)$ to $S_0(v,w)$. One advance increases both ages by one. The writer leaves the older packets used below intact. Thus the same two fixed cuts can be read after the packets have moved.
+
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L52-L53}{Packet}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L320-L321}{Stored pair}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L262-L277}{Writing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L307-L318}{Age shift}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L365-L373}{Older packets}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L330-L347}{Cut reads}}
+
+\subsection{Preparing the pulse}
+
+The input $X(a,b)$ initially has no register component. It has a leading zero at the source, an input port value $c^2(a+b)$ and a finite tail. To specify that tail, let $A(e,t)$ and $T(e,t)$ denote the input and incoming memory from the inverse port for emission $e$ and outgoing memory $t$. With
+\[
+ e_1=c^3(a-b),\qquad e_2=-c(a+b),\qquad e_3=-c(a-b),
+\]
+put $t_4=0$, $t_3=T(e_3,t_4)$ and $t_2=T(e_2,t_3)$. The tail is
+\[
+ [A(e_1,t_2),\, A(e_2,t_3),\, A(e_3,t_4),\,0].
+\]
+The chosen input prepares two successive sum and difference pairs. The recurrence must still supply the first emission and clear the final memory.
+
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L26-L28}{Input port}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L30-L37}{Inverse preparation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L39-L40}{Source}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L198-L234}{Initial darkness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L54-L63}{Entry}}
+
+\begin{theorem}[Complete register balance]\label{th:gain}
+For every real $a,b$ and every native step index $n$, put $x_n=W_{4+n}X(a,b)$ and $E_i=E(P_i x_n)$. Then
+\begin{equation}\label{eq:gain}
+ G=2c^2+2c^6,\qquad E_L=Ga^2,\qquad E_R=Gb^2,\qquad E_L+E_R=E(X(a,b)).
+\end{equation}
+The same two functions of $a,b$ apply at every one of these horizons.
+\end{theorem}
+\begin{proof}
+After entry, the recurrence gives $c^3(a+b),e_1,e_2,e_3$ in that order and terminal memory zero. In the chronological sign convention the stored vector at the observation horizon is
+\begin{equation}\label{eq:packets}
+ x_n=S_j(-ca,cb)+S_{j+2}(c^3a,-c^3b),
+\end{equation}
+where $j$ is the burst age for $n$. The earlier pair occupies the older packet. Apply the two cuts. The left energies are $2c^2a^2$ and $2c^6a^2$. The right has the same two terms with $b$ in place of $a$. The four terms exhaust the stored vector and the rounds preserve energy. This proves the last equality as well as both coefficients.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L65-L107}{Four emissions}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L130-L173}{Stored vector}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L180-L196}{Register energies}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L253-L283}{Complete sum}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L49-L58}{Source energy}}
+
+\paragraph{Division}
+When $G>0$ and $a^2+b^2>0$, divide by $E(X)$ to obtain
+\[
+ w_L=\frac{a^2}{a^2+b^2},\qquad w_R=\frac{b^2}{a^2+b^2}.
+\]
+For $a^2+b^2=1$ the fractions are $a^2,b^2$. This is arithmetic on the stated domain. The anchors certify the undivided identities. A source of energy zero has no such fractions. In particular we use positive denominators explicitly, since mere negated equality need not supply constructive apartness.
+
+\section{What persists?}\label{sec:pull}
+
+The vector in \eqref{eq:packets} changes age. The measured energy stays fixed. To locate its dependence on the source, run the adjoint back through the same number of rounds. Write
+\[
+ D_i(n)=W_{4+n}^{*}P_i W_{4+n}.
+\]
+Here the adjoint is the explicit reversed composition. For any input $x$ the pairing identity gives $B(x,D_i(n)x)=E(P_i W_{4+n}x)$. This requires no surjectivity of the forward map.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L57-L65}{Reverse rounds}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L82-L83}{Effect}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L94-L98}{Pairing}}
+
+\begin{proposition}[The two effects on the preparation plane]\label{prop:axes}
+Write $u=X(1,0)$ and $v=X(0,1)$. Then $B(u,v)=0$, $E(u)=E(v)=G$ and $X(a,b)=au+bv$. For every $m,n$,
+\[
+ D_L(n)X(a,b)=X(a,0),\qquad D_R(m)X(a,b)=X(0,b).
+\]
+The sum recovers the source even with different delays.
+\end{proposition}
+\begin{proof}
+The source recurrence is linear in its two coefficients. In the packet expression each cut retains precisely the evolution of the corresponding axis preparation. Reversal after the forward rounds is a left inverse. This gives both vector identities. Orthogonality follows from the separated packets and preservation of the pairing, and \eqref{eq:gain} supplies the lengths.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L317-L333}{Source span}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L335-L358}{Orthogonality}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L67-L80}{Left inverse}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L118-L127}{Recovered axes}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L150-L158}{Unequal delays}}
+
+For $G>0$ this gives two complementary projections on the preparation plane. On a larger input space a compression can be an effect without being a projection. No completeness assertion for arbitrary incoming states follows from this calculation. Nor do repeated readings of a single packet constitute repeated arrivals.
+
+\section{How much does calibration fix?}\label{sec:rigidity}
+
+\begin{theorem}[A dark axis removes the mixed term]\label{th:rigid}
+Suppose $L,R$ are real homogeneous quadratic forms, each nonnegative for all real pairs. Suppose $(L,R)(1,0)=(\gamma,0)$ and $(L,R)(0,1)=(0,\gamma)$. Then
+\[
+ L(a,b)=\gamma a^2,\qquad R(a,b)=\gamma b^2,\qquad
+ G L=\gamma E_L,\qquad G R=\gamma E_R .
+\]
+\end{theorem}
+\begin{proof}
+Write $L(s,t)=ks^2+\ell st+mt^2$. Calibration gives $m=0$ and $k=\gamma$. At $(s,t)=(\ell,-(k+1))$ the form equals $-\ell^2$. Positivity forces $\ell=0$. Exchange the axes for $R$ and multiply by the gain in \eqref{eq:gain}.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateRigidity.lean\#L51-L60}{Negative test}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateRigidity.lean\#L80-L95}{Uniqueness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateRigidity.lean\#L139-L157}{Undivided comparison}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateRigidity.lean\#L173-L186}{Weighted lists}}
+
+Exact darkness does work here. If $k>0$ and the dark value is replaced by leakage $m$, testing at $(-\ell,2k)$ gives $\ell^2\le4km$. For instance $(s+\delta t)^2$ saturates the bound with $m=\delta^2$. A small leakage can allow a mixed coefficient of order $\sqrt m$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateRigidity.lean\#L109-L116}{Leakage bound}}
+
+A candidate rate could obey the hypotheses. A clock, an event predicate and a reason for the quadratic law are still needed. If one adds source vectors, the left energy of $X(1,0)+X(1,0)$ is $4G$. Combining two equal entries in an energy account gives $2G$. The additivity relevant to a detector acts on a different variable. We identify it in Section~\ref{sec:drp}.
+
+\section{Can both registers be occupied?}\label{sec:both}
+
+Call a register occupied if its recorded energy is nonzero. This is a predicate on the stored state. There is no threshold, timestamp or reset in this definition. Exactly one means that one predicate holds and the other fails.
+
+\begin{proposition}[Persistent double occupancy]
+If $G\ne0$, $a\ne0$ and $b\ne0$, both registers are occupied for every $n$ in Theorem~\ref{th:gain}. Neither energy equals the total.
+\end{proposition}
+\begin{proof}
+Both products in \eqref{eq:gain} are nonzero. If either were the total, cancellation in the complete sum would make the other zero.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L66-L90}{Both occupied}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L21-L38}{Additive obstruction}}
+
+More generally, let an additive evolution send $u$ to a vector visible only at the left cut and $v$ to one visible only at the right cut, with both designated projections nonzero. Linearity of each cut applied to the evolved sum preserves both of these projections. The argument concerns the unconditioned sum. An additional operation selecting an outcome would change the question.
+
+\paragraph{The binary and ternary example}
+Use the binary site with partner $f=1$. Here the gain has a strict positive witness. In the width comparison of \seriesref{A.2}{Paper A.2}, the pair $2,3$ at length one has squared principal cosine $1/8$ and reflection-product cosine $-3/4$. The port convention of \seriesref{E.2}{Paper E.2} uses the latter rotation. The following comparison uses the actual register gain obtained in \eqref{eq:gain}. The numbers $3/5$ and $4/5$ specify a preparation we choose so that its energy is easy to compare with that of an axis.
+\[
+\begin{array}{c|c|cc}
+ (a,b)& E(X) & E_L & E_R\\ \hline
+ (1,0) & G&G&0\\
+ (3/5,4/5)&G&9G/25&16G/25
+\end{array}
+\]
+The two rows have equal energy. They give different answers to the question in this section even after an arbitrarily long further wait.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L155-L170}{Evaluated gain}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L71-L81}{Strict positivity}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L217-L244}{Equal energy witness}}
+
+\section{What can an average identify?}\label{sec:lists}
+
+\begin{theorem}[Four preparations]\label{th:lists}
+At the preceding site and partner, put $a=3/5$ and $b=4/5$. Give the four positions of each of the following lists equal weight, retaining repetitions:
+\begin{align*}
+ \mathcal A&=((1,0),(1,0),(0,1),(0,1)),\\
+ \mathcal C&=((a,b),(a,-b),(b,a),(b,-a)).
+\end{align*}
+Apply the same map $X$ and the same rounds to every entry. Every homogeneous quadratic form on the coefficient pair has the same mean on both lists. Each member of $\mathcal A$ occupies exactly one register. Each member of $\mathcal C$ occupies both.
+\end{theorem}
+\begin{proof}
+The sum of $ks^2+\ell st+mt^2$ is $2(k+m)$ on the first list. On the second the two sign pairs cancel the mixed terms, and each square has sum $2(a^2+b^2)=2$. In particular both register means equal $G/2$. Apply \eqref{eq:gain} to the individual entries to obtain the occupancy statements. For any two test vectors $z,w\in H(p)$ the product
+\[
+  B(z,X(s,t))\,B(w,X(s,t))
+\]
+is also a quadratic form by Proposition~\ref{prop:axes}. This includes any pair of test vectors for the source, even if neither vector lies in the source plane.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L17-L17}{Axis list}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L19-L20}{Signed list}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L54-L57}{Quadratic sums}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L98-L118}{Record sums}}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L126-L148}{Single occupancy}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L150-L165}{Double occupancy}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean\#L173-L193}{Products of test readings}}
+
+\paragraph{A statistic that separates them}
+Keep the two energies of each entry together before averaging. Then
+\[
+ \overline{E_LE_R}_{\mathcal A}=0,\qquad
+ \overline{E_LE_R}_{\mathcal C}=\frac{144}{625}G^2.
+\]
+The first calculation uses a zero factor in each row. The second uses $9\cdot16$ in each row. The statistic is fourth order in source coefficients. Multiplying the marginal means instead gives $G^2/4$ on both lists. The distinction will recur when we discuss coincidences.
+
+No random mechanism has been used. In the usual two-dimensional quantum comparison, each list represents the same normalized density matrix $I/2$. Decompositions of a given density matrix are in general nonunique~\cite{HJW}. A fixed single-copy positive operator-valued measure (POVM) on that matrix has identical statistics on the two lists. Our fourth-order calculation needs access to the memberwise values. It cannot be interpreted as a linear measurement distinguishing equal density operators.
+
+\section{Distance to an exclusive record}\label{sec:shell}
+
+Suppose the entire pulse must still be accounted for and the final vector must lie in one register. A useful comparison class is the shell
+\[
+ \mathcal S_i(x)=\{y\in H(p):P_i y=y,\ E(y)=E(x)\}.
+\]
+Demanding only that the other cut be dark would allow energy elsewhere. We impose the stronger condition explicitly.
+
+\begin{theorem}[Attained cost on the shell]\label{th:shell}
+Take $a,b>0$ with $a^2+b^2=1$ and let $x=x_n$. Then
+\[
+ \min_{y\in\mathcal S_L(x)} E(x-y)=2G(1-a),\qquad
+ \min_{y\in\mathcal S_R(x)} E(x-y)=2G(1-b).
+\]
+\end{theorem}
+\begin{proof}
+For either cut $P$, put $t=a$ or $b$ respectively. Then $E(Px)=t^2 E(x)$. For $Py=y$ and $E(y)=E(x)$, expand both sides, using $B(Px,y)=B(x,y)$:
+\[
+ t\bigl(E(x-y)-2(1-t)E(x)\bigr)=E(Px-ty).
+\]
+The right side is nonnegative and $t>0$. For the left cut take $y=W_{4+n}X(1,0)$ and for the right take $y=W_{4+n}X(0,1)$. The stored vector formula gives $Px=ty$ and $Py=y$. Each axis has energy $G$. Both lower bounds are attained.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0196/GenesisDRPExclusiveDistance.lean\#L31-L45}{Exact remainder}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0196/GenesisDRPExclusiveDistance.lean\#L47-L58}{Lower bound}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0196/GenesisDRPExclusiveDistance.lean\#L60-L79}{Equality}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0196/GenesisDRPExclusiveDistance.lean\#L107-L152}{Both shells}}
+
+In ordinary real notation the nearer shell costs $2G(1-\max(a,b))$ in squared norm. For the second row in Section~\ref{sec:both}, the costs are $4G/5$ and $2G/5$. With $G>0$ the lower value is still positive. Waiting through more protected rounds does not reduce it. If energy can be discarded, $P_R x$ itself costs only $9G/25$ in squared displacement and has energy $16G/25$. This illustrates the role of the shell. These numbers measure neither heat dissipation nor elapsed time.
+
+\section{Rules for choosing a side}\label{sec:rules}
+
+\subsection{Which information may the rule use?}
+
+\paragraph{Exchange}
+On $X(a,a)$ the recorded energies are equal. A deterministic selector based only on the pair of energies and required to exchange its answer when the lanes are swapped would have to equal its opposite. On Boolean occupancies, a swap-equivariant map sends $(1,1)$ to a swap-fixed pair. Neither exclusive answer is fixed.
+
+\paragraph{Monotonicity}
+Take the binary site and partner one. Encode the two amplitudes independently by zero and one. A rule on energies must retain the left bit at $(G,0)$ and the right bit at $(0,G)$. If increasing either input can never remove an output bit, both bits survive at $(G,G)$. Independent rules retaining their own positive inputs fail for the same reason. Left priority, $(u,v)\mapsto(u,v\wedge\neg u)$, selects exactly one on every occupied Boolean pair. It breaks exchange symmetry and can remove a right mark when the left arrives. Thus the restrictions on the rule are essential.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L102-L110}{Equal weights}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean\#L144-L150}{Swap}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean\#L134-L142}{Separate maps}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean\#L171-L187}{Ordered energies}}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean\#L50-L52}{Priority soundness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPXorBoundary.lean\#L54-L56}{Priority on occupied pairs}}
+
+\paragraph{A quadratic recoding}
+Suppose a proposed left output $F$ has $F(1,0)=K\ne0$, $F(0,2)=0$ and satisfies the parallelogram identity at these inputs. Then
+\[
+ F(1,2)+F(1,-2)=2K.
+\]
+If each mixed input assigned either zero or its entire energy $5K$ to the left, the sum would be $0$, $5K$ or $10K$. None works. The register realization takes $K=G$ at partner one. This argument uses only the displayed test of the parallelogram identity. A threshold counter with memory has no obligation to satisfy it.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L140-L147}{Parallelogram test}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPExclusiveRecord.lean\#L246-L270}{Calibrated source}}
+
+\subsection{Can the input be classified exactly?}
+
+For the same partner read the left register of $X(t,1)$ at a fixed horizon. Its value $e(t)=Gt^2$ vanishes precisely at zero. Strict positivity is equivalent to apartness from zero. On the full native scalar domain the following are equivalences of propositions:
+\[
+\begin{aligned}
+ (\forall t,\ e(t)=0\ \lor\ e(t)\ne0)&\iff\mathrm{WLPO},\\
+ (\forall t,\ e(t)\ne0\ \Longrightarrow\ e(t)>0)&\iff\text{Markov's principle},\\
+ (\forall t,\ e(t)=0\ \lor\ e(t)>0)&\iff\mathrm{LPO}.
+\end{aligned}
+\]
+The weak and full limited principles of omniscience distinguish denying an all-zero stream from exhibiting a hit. For any fixed finite prefix a delayed hit can agree with the zero name until after that prefix. No classifier constant on that zero prefix can correctly separate darkness from strict positivity for the entire delayed family. A finite threshold with a supplied separation margin poses a different problem. See \seriesref{B.1}{Paper B.1} for the general logic.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L62-L65}{Particular read}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L83-L86}{Zero}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L88-L92}{Apartness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L94-L105}{WLPO}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L107-L118}{Markov}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L120-L131}{LPO}}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L202-L219}{Delayed hit}}
+
+\section{From energy to a detector rate}\label{sec:drp}
+
+We now use standard real matrices and, where specified, complex Hilbert spaces, positive operators and probability. The arguments from this point are comparisons and paper proofs. They add no declarations to the native carrier.
+
+\subsection{The variable in which the response is additive}
+
+Put $z=(a,b)^{\mathsf T}$ and $M=Gzz^{\mathsf T}$. For a finite list with weights $\lambda_j\ge0$, add the individual matrices with those weights. If $F_L,F_R$ project onto the two coordinate axes, then
+\[
+ M=G\sum_j\lambda_j z_j z_j^{\mathsf T},\qquad
+ \sum_j\lambda_j E_i(z_j)=\operatorname{tr}(M F_i),\qquad
+ \sum_i\operatorname{tr}(M F_i)=\operatorname{tr}M .
+\]
+This follows by multiplying out the diagonal entries. For fixed $G>0$ the spectral decomposition realizes every real positive semidefinite two-by-two matrix in this form. This construction records weighted second moments. Combining two preparations in the list adds their matrices. Preparing their vector sum would introduce cross terms. No responses per second occur in this identity.
+
+Four quantities can now be distinguished. The energy weight $w_i$ is dimensionless. A mean rate $r_i$ could be defined by the long-time mean of an event count per duration, for example $\lim_{T\to\infty}\mathbb E[N_i(T)]/T$ in a specified model. An observed relative frequency is a ratio such as $N_i(T)/\sum_j N_j(T)$ with positive denominator. A probability assigns mass to a specified event under a law, possibly conditional on a herald. Even a limit of the means does not alone give a limit on each history.
+
+\subsection{Neumaier and St\"or's detector}
+
+Neumaier and St\"or~\cite[Secs.~2--3]{NS} work from one state of the universe in the Heisenberg description. A local system is specified by observables in a space-time region. The stationary source used in a laboratory description has its own normalization. Their Stern--Gerlach discussion separates the continuous macroscopic deposit from the question of an individual track. The local-equilibrium and coarse-graining arguments motivate the detector problem. The rate theorem begins at a later step.
+
+For a fixed detector with finitely many elements assume the operational conditions of~\cite[Secs.~4.2--4.4]{NS}. On the full cone of stationary positive trace-class sources $\rho_S$, the intensity is $\operatorname{tr}\rho_S$. Each element has a resolved yes-or-no response criterion and a nonnegative mean rate $r_i(\rho_S)$, positive on at least one source. The rates are additive and positively homogeneous on the cone. Their sum is the intensity. The idealization excludes dark counts and dead time. The distinction between a resolved event at low intensity and an integrated reading matters in applying the criterion.
+
+\begin{theorem}[Detector response, after Neumaier and St\"or]\label{th:drp}
+Under these conditions there are unique effects $F_i$ on the complex source space with
+\[
+ r_i(\rho_S)=\operatorname{tr}(\rho_S F_i),\qquad F_i\ge0,\qquad \sum_i F_i=I .
+\]
+\end{theorem}
+\begin{proof}
+If $A-B=C-D$ for positive trace-class operators, additivity at $A+D=C+B$ gives the same difference of rates. Thus each rate extends by differences to a real-linear functional on self-adjoint trace-class operators. The positive and negative parts of $X$ and the bound $r_i(A)\le\operatorname{tr} A$ give $|r_i(X)|\le\|X\|_1$. Complex linear extension is bounded. Trace duality supplies a bounded operator. Test rank-one positive operators to obtain positivity and the identity sum. Polarization gives uniqueness.
+\end{proof}
+
+For a source normalized to unit intensity and scale readings $x_i$, the mean reading is $\sum_i x_i r_i=\operatorname{tr}(\rho_S\sum_i x_i F_i)$. This is the expectation formulation of the Born rule used in~\cite[Sec.~4.4]{NS}. Here the unknowns were the effects of the detector. In the converse type of question treated by Busch~\cite{Busch}, one specifies a consistent probability assignment on effects and represents it by a state. Neither direction constructs a device from a signal.
+
+\paragraph{Scope of the comparison}
+Section~\ref{sec:rigidity} assumes a quadratic law on real amplitudes and exact axis calibration. Theorem~\ref{th:drp} starts from rates on a cone of operators. The real matrix identity above realizes the same algebraic form for energy. To identify the two physically, one would have to exhibit counts with that rate under a common time and intensity calibration across preparations. A new gain chosen for each input would evade this test.
+
+Testing a family of diagonal states alone is insufficient in general. The two POVMs $(I/2,I/2)$ and $((I+\sigma_x)/2,(I-\sigma_x)/2)$ agree on every diagonal matrix, where $\sigma_x$ exchanges the coordinates. They disagree on the positive eigenstate of $\sigma_x$ with eigenvalue one. This example has no perfectly dark axis. It therefore respects Theorem~\ref{th:rigid}.
+
+\subsection{Which part of the measurement problem is left?}\label{sec:mi}
+
+We use the distinctions of~\cite[Secs.~4.2--4.5 and 5]{NS}. For the same candidate instrument, ask the following questions.
+
+\paragraph{MB and MD}
+The detector response principle gives the Born expectation once the detector qualifies. Discrete responses of localized elements already enter the detector specification. Their occurrence in a model of matter needs an account of its own. A resolved response has an element label. This places no general requirement of exactly one response in every externally chosen time bin. Our double occupancy excludes the particular identification of all nonzero register energies with exclusive alternatives of one pulse.
+
+\paragraph{MP and MI1}
+A persistent local equilibrium supports the classical fields used to read the apparatus in the Laplacian account. MI1 asks for a mathematically specified instrument whose localized event can be recognized by a sharp increase of an appropriate classical field integral with that persistence. The equality $E(P_i x_n)=E(P_i x_{n+1})$ concerns packets at different ages. It proves neither local equilibrium nor the onset of a macroscopic signal. A charged reservoir and an explicit write operation in \seriesref{E.2}{Paper E.2} give separate tests of the energy supply and storage requirements.
+
+\paragraph{MI2 and MC}
+For that very instrument MI2 asks for a reduced stochastic process with the required mean rates. One needs a reduction, its error regime and its time scale. MC asks how effective state changes, including changes conditional on results, arise. The universal state in the proposed interpretation has no collapse. An effective operation on a subsystem is a further mathematical object. Our reversed rounds are adjoints of the storage map. They furnish no conditional law.
+
+\section{An event and its neighbours}\label{sec:joint}
+
+\subsection{How far can two means go?}
+
+Even if a device supplied binary flags $A,B$ in a given window, knowledge of $p=\Pr(A=1)$ and $q=\Pr(B=1)$ would leave one parameter free. Write $d=\Pr(A=B=1)$. The entire table is
+\[
+\begin{array}{c|cc}
+ &B=0&B=1\\ \hline
+ A=0&1-p-q+d&q-d\\
+ A=1&p-d&d
+\end{array}
+\qquad
+ \max(0,p+q-1)\le d\le\min(p,q).
+\]
+Nonnegativity gives both bounds and every value in the interval gives a law. For $p+q=1$, the probability of silence equals that of a double mark and the exclusive fraction is $1-2d$. At $p=9/25,\ q=16/25$ the exclusive fraction can range from $7/25$ to one. The additional condition of no silent windows would force exclusivity. This is a new condition on flags. Section~\ref{sec:lists} used energies and had no binary event law.
+
+Even $d=0$ and $p=q=1/2$ do not settle order. Give a periodic word a uniformly random starting phase. Both $LRLR$ and $LLRR$ define stationary exclusive streams with those marginals. Their probabilities of repeating a label on the next step are zero and one half. This is a reason to keep the ordered labels in \seriesref{F.1}{Paper F.1}.
+
+\subsection{Compressing a joint test}\label{sec:compress}
+
+Let $Q_A,Q_B$ be commuting output effects, take their product as the specified joint test on that output, and let $V$ be an isometry. Put $F_i=V^*Q_iV$. Inserting $I=VV^*+(I-VV^*)$ gives
+\[
+ V^*Q_AQ_BV-F_AF_B=V^*Q_A(I-VV^*)Q_BV.
+\]
+Use $V\psi=(\psi,\psi)/\sqrt2$ and the projections onto the two summands. The specified joint effect is zero and stays zero under compression. The two compressed marginals are $I/2$ and their product is $I/4$. They commute. A joint test must therefore be reduced as a joint test. For general unsharp marginals the choice of joint test itself requires specification.
+
+For a herald $h$ and two flags $a,b$, let completely positive operations $\mathcal I_{hab}$ sum to a trace-preserving map. When the denominator is positive, the conditional double response is
+\[
+ \Pr(11\mid h=1)=
+ \frac{\operatorname{tr}\mathcal I_{111}(\rho)}
+ {\sum_{a,b}\operatorname{tr}\mathcal I_{1ab}(\rho)} .
+\]
+The labels specify which trials enter the denominator. A singles normalization or a sum of register energies would generally give a different statistic.
+
+\subsection{The next measurement}
+
+An instrument specifies output states as well as result probabilities~\cite{DL}. Let $P_0,P_1$ be orthogonal rank-one projections summing to the identity of a two-dimensional space. Compare
+\[
+ \mathcal L_i(\rho)=P_i\rho P_i,\qquad
+ \mathcal J_i(\rho)=\operatorname{tr}(P_i\rho)P_0 .
+\]
+These are the projective L\"uders operation~\cite{Luders} and a read followed by preparation of state zero. The latter has Kraus operator $|0\rangle\langle i|$. The traces agree for every input. Condition on result one with positive probability and repeat the same test. The next result is one with certainty under the first operation and zero with certainty under the second. Even a fully specified single-time POVM leaves this part of MC open.
+
+\section{Where is the individual result?}\label{sec:views}
+
+Take the same incoming pair, the same cuts and the same two positive entries. What further description would entitle an observer to report a single left result? The following comparisons concern that question alone. No equivalence of the underlying theories is assumed.
+
+\paragraph{An experimental report}
+In Bohr's account~\cite{Bohr} the arrangement and what was recorded must be communicable in classical terms. Here the preparation and the two energy readings can be reported. To report a click instead one must say how the apparatus identifies it. The specification of the cuts by itself falls short of that description.
+
+\paragraph{Relative records}
+In Everett's relative-state formulation~\cite{Everett}, correlations with distinct observer memories are part of the dynamical description. A report is read relative to such a memory. Two occupied coordinates in a direct sum supply no such observer correlation. A theorem excluding a symmetric choice of one global bit does not exclude relative records. In Rovelli's relational account~\cite{Rovelli} one would have to name the interacting systems and the event relative to them. Choosing coordinates at a reference vertex does not specify that interaction.
+
+\paragraph{An actual configuration}
+In the Bohmian analysis of measurement~\cite{DGZ}, the apparatus has an actual configuration. A pointer result can be read from its region of configuration space. Quantum equilibrium enters the statistical account. Neither a configuration trajectory nor an equilibrium distribution over such configurations occurs in our pair of register energies. A selector with that additional input lies outside Section~\ref{sec:rules}.
+
+\paragraph{Modified dynamics}
+The spontaneous localization model of Ghirardi, Rimini and Weber~\cite{GRW} changes the dynamics by a stochastic localization law. The protected evolution here preserves the energy of the two occupied packets. The shell distance in Section~\ref{sec:shell} compares possible vectors under an energy constraint. It supplies neither a localization law nor a bound for a model that changes that constraint.
+
+\paragraph{Decoherence}
+Environmental monitoring can suppress interference in a preferred description~\cite{Zurek}. For example a pair of amplitudes correlated with orthogonal environment states gives a reduced diagonal matrix with both original weights. This explains the disappearance of a cross term in that reduction. Specifying an individual conditioned output requires more than this diagonal matrix. The example uses a tensor product on the comparison side. The two registers of Section~\ref{sec:plane} were defined by cuts of one real space.
+
+\section{What would complete the test?}
+
+Return to the nine and sixteen units. To test a rate claim, keep the same prepared device, specify the localized signal, the clock, recovery and the windows, and vary intensity while holding the response criterion fixed. Count silent windows and doubles as well as single marks. Then retain the next label after each herald. The three tests examine different assumptions even when the ratio of the two means agrees exactly.
+
+\seriesref{E.2}{Paper E.2}, Section 7, applies the intensity test to a particular receiver. It also examines preparations with identical local credit distributions and different coincidences. A counter can enforce an integer identity for a train of doses. Deriving its physical event and deriving a stochastic law for the same instrument remain open. The complete result here is the response calculation and the precise failure of its proposed implication to an exclusive record.
+
+\paragraph{Verification}
+The small links identify declarations in the native sources, pinned independently of the paper references. The accompanying declaration table gives the file, source range and blob for each link. Explanatory ratios, the fourth-order statistic, the probability examples and the operator comparisons are paper arguments. A link records a source location. The status of independent kernel checks is reported separately in \seriesref{Z.1}{Paper Z.1} and the series register. ChatGPT (OpenAI) prepared the manuscript and checked it against the code.
+
+\begin{thebibliography}{99}
+\bibitem{NS} A. Neumaier and T. St\"or. \emph{Measurement in a Laplacian Quantum Universe}. \href{https://doi.org/10.3390/e28111265}{Entropy \textbf{28} (2026), 1265}. Sections 2--5, especially Sections 4.2--4.5, Theorem 1 and equations (9)--(10).
+\bibitem{Busch} P. Busch. \emph{Quantum states and generalized observables. A simple proof of Gleason's theorem}. \href{https://arxiv.org/abs/quant-ph/9909073}{Physical Review Letters \textbf{91} (2003), 120403}.
+\bibitem{HJW} L. P. Hughston, R. Jozsa and W. K. Wootters. \emph{A complete classification of quantum ensembles having a given density matrix}. \href{https://doi.org/10.1016/0375-9601(93)90880-9}{Physics Letters A \textbf{183} (1993), 14--18}.
+\bibitem{DL} E. B. Davies and J. T. Lewis. \emph{An operational approach to quantum probability}. \href{https://doi.org/10.1007/BF01647093}{Communications in Mathematical Physics \textbf{17} (1970), 239--260}.
+\bibitem{Luders} G. L\"uders. \emph{\"Uber die Zustands\"anderung durch den Me\ss prozess}. Annalen der Physik (1951). \href{https://arxiv.org/abs/quant-ph/0403007}{Translation and discussion by K. A. Kirkpatrick}.
+\bibitem{Bohr} N. Bohr. \emph{Discussion with Einstein on epistemological problems in atomic physics}. In P. A. Schilpp (ed.), \emph{Albert Einstein, Philosopher-Scientist} (1949), 199--241.
+\bibitem{Everett} H. Everett III. \emph{Relative State Formulation of Quantum Mechanics}. \href{https://doi.org/10.1103/RevModPhys.29.454}{Reviews of Modern Physics \textbf{29} (1957), 454--462}.
+\bibitem{Rovelli} C. Rovelli. \emph{The relational interpretation of quantum physics}. \href{https://arxiv.org/abs/2109.09170}{arXiv 2109.09170}.
+\bibitem{DGZ} D. D\"urr, S. Goldstein and N. Zanghì. \emph{Quantum equilibrium and the role of operators as observables in quantum theory}. \href{https://arxiv.org/abs/quant-ph/0308038}{quant-ph/0308038}.
+\bibitem{GRW} G. C. Ghirardi, A. Rimini and T. Weber. \emph{Unified dynamics for microscopic and macroscopic systems}. \href{https://doi.org/10.1103/PhysRevD.34.470}{Physical Review D \textbf{34} (1986), 470--491}.
+\bibitem{Zurek} W. H. Zurek. \emph{Decoherence, einselection, and the quantum origins of the classical}. \href{https://arxiv.org/abs/quant-ph/0105127}{Reviews of Modern Physics \textbf{75} (2003), 715--775}.
+\end{thebibliography}
+\end{document}
