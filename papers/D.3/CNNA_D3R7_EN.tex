@@ -1,0 +1,513 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\usepackage[provide=*]{babel}
+\babelprovide[main,import]{english}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{calc,booktabs,longtable,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={When Does the Exterior Act Back?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · When Does the Exterior Act Back?}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper D.3\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.3em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\footnotesize\bfseries\color{teal}#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newtcolorbox{readerbox}[1]{
+    breakable,colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,
+    arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+    before skip=8pt,after skip=8pt,fontupper=\small,parbox=false,
+    title={#1},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,
+    titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+
+\newtheoremstyle{result}{6pt}{4pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\sep}{\textcolor{line}{/}\allowbreak\hspace{.25em}}
+\newcommand{\sources}[1]{\par\nobreak\smallskip\noindent\begingroup\raggedright\footnotesize\sffamily\color{grey}Lean\enspace #1\par\endgroup}
+\newcommand{\markit}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\sub}[1]{\par\Needspace{5\baselineskip}\medskip\phantomsection\addcontentsline{toc}{subsection}{#1}\noindent{\sffamily\bfseries\large\color{ink}#1}\par\nobreak\smallskip}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\En}{\mathcal E}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\G}{\mathcal G}
+\newcommand{\qedtag}{\hfill\(\square\)}
+\newcommand{\mathnote}[1]{\textsf{\small\color{teal}#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\numberwithin{equation}{section}
+\tracinglostchars=2
+
+\newcommand{\key}[1]{\textsf{\color{teal}\bfseries #1}}
+\newcommand{\baseurl}{\href{https://github.com/antaris82/CNNA-Research/tree/529867eb90b86d138fa521cac4fa9cb3beb2542d}{\texttt{529867eb}}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/tree/\seriesbase/papers/#1}{#2}}
+\setcounter{tocdepth}{2}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 4.5pt plus .6pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{1.04}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER D.3R7 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}When Does the Exterior\\ Act Back?\par}
+\vspace{3pt}
+\noindent{\large\sffamily\color{ink}Boundary data, returning fields and loaded registers}\par
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Jan Seeck (editor)}\par
+\vspace{4pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.} A region can acquire energy while its usual register reads zero. We give an exact two-pulse example on a rootless tree. After the second contact each of two cuts carries energy two. Only the first pulse is visible in the packet coordinates, and a contrast vector recovers the missing signal. Comparing the same input pulse on two backgrounds gives a second result. The squared distance between inputs is two and that between outputs is six. No single map preserving the full pairing realizes both contacts. To locate the source of the effect we separate four operations, beginning with a change of boundary data and ending with a turn selected by the currently stored field. Along the way we obtain a sharp cost for suppressing a later read while retaining an earlier one.
+\par\smallskip\noindent\textbf{Place in the series.} At station 10 of \seriesref{A.2}{Paper A.2} we restore an exterior contribution after a regional reduction. We test which part of the resulting transfer remains invisible at the specified register.\par
+
+\Needspace{6\baselineskip}\section{What is being varied?}
+Fix a reference vertex (the pin) on the rootless tree \(\Omega\) of \seriesref{A.2}{Paper A.2}. A pin chooses coordinates. In particular it need not be the source, the observer or the oldest vertex. The following comparisons use different fixed data.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+Sections & Held fixed & Changed in the comparison\\\midrule
+2--3 & Unit network & Trace constraints or sources\\
+4 & Terminal list and load & One edge resistance\\
+5--8 & Pairing and step & Unseen input or retained state\\
+9--10 & Contact prescription & Turn computed from the state\\
+11--13 & Full state and law & Initial reduction or test vector\\
+\bottomrule\end{tabularx}
+\end{center}
+We use \emph{backreaction} only with one of these comparisons specified. A change in the minimized energy alone does not exhibit a signal returning at a later time.
+\begin{readerbox}{Reading the evidence}
+The finite calculations use the \seriesref{A.1}{constructed rationals} of Paper A.1 on the tree with spine label zero. The later ones use the Haar energy completion with explicit approximation data \(\HH_p\) over the native reals, with pairing \(B\) and \(E(x)=B(x,x)\). The Lean links refer to the project at \baseurl. A link marked \emph{Candidate} identifies a separate formalization outside the integrated project. Proofs below give mathematical arguments for the displayed statements. Numerical examples and comparisons between constructions are separate deductions. The accompanying index gives the exact declaration and verification status of each link.
+\end{readerbox}
+
+
+\clearpage
+\tableofcontents
+\clearpage
+\Needspace{6\baselineskip}\section{Which added terminals matter?}
+Let \(T\) be a nonempty finite terminal list with prescribed trace \(g\). Write \(U\) for its free response and \(E_T\) for its exact energy. A free continuation allows the field off the finite connecting hull to minimize the energy. The hull here is the one transported from a finite chart covering exactly the listed terminals.
+\begin{prop}[One exterior edge]
+For an oriented edge \(e\) outside that hull the drop of \(U\) is zero. If \(Y\) has the prescribed trace and global energy bound \(M\), then
+\[
+           E_T+|\nabla_eY|^2\le M .
+\]
+\end{prop}
+Indeed the finite hull already costs at least \(E_T\). Enlarging the test by the one exterior edge gives the inequality. Applying it with the minimizing field leaves no positive budget for that drop. For several edges the test must include them together before their costs may be added.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/Interfaces/LocalGlobalBridge/Rootless_Global/G0j24ExteriorEnergyVisibility.lean\#L31-L107}{Free exterior}}
+\begin{theorem}[Exact price of an enlarged trace]
+Let \(T\subseteq W\), let \(h|_T=g\), and let \(V\) be a free response for \(W,h\). Then \(V-U\) has an exact global primitive energy and
+\begin{equation}
+                 E_W=E_T+E(V-U).
+\end{equation}
+The price vanishes precisely when the old continuation already has trace \(h\) on \(W\).
+\end{theorem}
+\begin{proof}
+On a common finite chart the variation \(V-U\) vanishes on \(T\). The free equations cancel its cross term with \(U\). Extend the resulting sum of squares by the free continuations. The exact-gap theorem supplies a global energy for the difference, including the upper-bound direction over all finite tests. Zero difference energy forces a constant difference, fixed to zero on \(T\). Conversely, a compatible harmonic trace preserves the minimizer.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/Interfaces/LocalGlobalBridge/Rootless_Global/G0j25NestedExteriorBackreaction.lean\#L39-L124}{Trace test} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/Interfaces/LocalGlobalBridge/Rootless_Global/G0j29GlobalExactEnergyGap.lean\#L199-L236}{Energy gap} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/Interfaces/LocalGlobalBridge/Rootless_Global/G0j27NestedEnergyGapBridge.lean\#L31-L145}{Orthogonality}}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},line width=.8pt]
+\foreach \x/\m/\v/\lab in {0/{1/2}/{1/2}/{Free third leaf},7/1/2/{Third leaf fixed}}{
+\begin{scope}[xshift=\x cm]
+\draw[ink] (-1.6,0)--(0,.82)--(1.6,0);
+\draw[teal] (0,.82)--(0,1.96);
+\foreach \a/\b/\l in {-1.6/0/0,1.6/0/1}{\fill[ink] (\a,\b) circle(2.2pt) node[below=1pt] {$\l$};}
+\fill[teal] (0,.82) circle(2.2pt) node[left=3pt] {$\m$};
+\fill[teal] (0,1.96) circle(2.2pt) node[right=3pt] {$\v$};
+\node[font=\sffamily\footnotesize,text=grey] at (0,-.69) {\lab};
+\end{scope}}
+\draw[-{Stealth},teal,line width=.9pt] (2,.85)--node[above] {\(\Delta E=3/2\)}(5,.85);
+\end{tikzpicture}
+\end{center}
+\begin{readerbox}{A strict gap on three unit arms}
+Fix two leaves at \(0\) and \(1\). Their centre is \(1/2\), the free third leaf is \(1/2\), and the cost is \(1/2\). Pinning the third leaf at \(2\) moves the centre to \(1\). The new cost is \(2\), and the change field costs \(1/4+1/4+1=3/2\). Pinning it at \(1/2\) instead costs zero extra. The terminal count alone cannot predict the price.
+\end{readerbox}
+
+\Needspace{6\baselineskip}\section{The cost of a register contrast}
+For a pin \(o\) let \(G_o(x,y)\) count the common edges of the two paths from \(o\). As in the \seriesref{D.1}{cut-flux proposition of D.1}, finite sums run over lists. Repeated entries contribute repeatedly. Define
+\[
+  \chi_e(x)=\mathbf 1_{\{e\in[o,x]\}},\quad
+  J_e(q)=\sum_{x\in X}q(x)\chi_e(x),\quad
+  \mathcal B_o(q,r)=\sum_{x\in X,y\in Y}q(x)G_o(x,y)r(y).
+\]
+\begin{theorem}[Green identity for balanced loads]
+On the computed hull of the joined lists with pin \(o\),
+\[
+ \mathcal B_o(q,r)=\sum_e J_e(q)J_e(r).
+\]
+If both listed totals vanish, this equals
+\(-\tfrac12\sum_{x,y}q(x)r(y)d(x,y)\), independently of the pin.
+\end{theorem}
+\begin{proof}
+Expand each common path as a sum of products of indicators. The actual oriented drop is \(J_e\) times a sign determined by the pin. This sign cancels in a product of drops. In the distance formula \(2G_o(x,y)=d(o,x)+d(o,y)-d(x,y)\) the two one-variable contributions vanish by the two balance equations.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL110Flux.lean\#L11-L153}{Flux} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/Interfaces/LocalGlobalBridge/Rootless_Global/G231BalancedGreenBilinear.lean\#L49-L171}{Ground}}
+\sub{Which part of the tree carries the cost?}
+For \(q=m(\delta_x-\delta_y)\) only edges separating \(x\) and \(y\) survive. For \(m\ne0\) the support is exactly \([x,y]\), and for all \(m\)
+\[
+ \mathcal Q(q):=\mathcal B_o(q,q)=m^2d(x,y).
+\]
+Disjoint paths add in energy. On a shared segment the cross term counts signed overlap. Repeating a dipole \(N\) times costs \(N^2\mathcal Q(q)\), while its opposite cancels it. In particular the two actual register roots of a lateral site have distinct incoming labels and the same parent. The distance is two, the potential difference is \(2m\), and the cost is \(2m^2\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL110Dipole.lean\#L11-L234}{Signed dipoles}}
+\sub{From a pair to a mixture}
+Bilinearity gives, for \(q_w=wq_L+(1-w)q_R\),
+\begin{equation}\label{mix}
+ w\mathcal Q(q_L)+(1-w)\mathcal Q(q_R)-\mathcal Q(q_w)
+ =w(1-w)\mathcal Q(q_L-q_R).
+\end{equation}
+Equal totals suffice for pin independence of the contrast. Positivity of the right side uses \(0\le w\le1\). Paper D.4 studies what additional choices turn this identity into a rate.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL110Variance.lean\#L48-L98}{Contrast}}
+
+\Needspace{6\baselineskip}\section{A load and a change of resistance}
+Superposing a second source changes the potential at fixed Green matrix. Changing an edge changes the matrix itself. In the \seriesref{D.1}{one-edge construction of D.1} let \(r\) be its new resistance, \(t=r-1\), and \(\chi=\chi_e\).
+\begin{theorem}[Rank-one update for one edge resistance]
+For every rational \(r\),
+\[
+ G_r=G+t\chi\chi^{\mathsf T},\qquad
+ d_r(x,y)=d(x,y)+t(\chi(x)-\chi(y))^2 .
+\]
+For \(r>0\) the weighted path length is positive between distinct vertices and in any quartet the largest opposite-pair sum is attained at least twice.
+\end{theorem}
+The first identity replaces one term of the common-path sum. In a quartet, cuts separating one from three contribute equally to all sums. The two-against-two cuts agree on the split because the tree cones are nested or disjoint. They raise the same two sums equally. This proves the assertion even with repeated vertices.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Update.lean\#L11-L99}{Edge update} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Metric.lean\#L58-L165}{Path} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Quartet.lean\#L66-L231}{Four points}}
+\sub{The inverse on grounded terminals}
+Use a duplicate-free terminal list containing the pin and omit the grounded coordinate in matrix notation. Put \(K=G^{-1}\), \(u=K\chi\) and \(z=\chi^{\mathsf T}u\). The energy of this load is \(u^{\mathsf T}Gu=z\). The selected edge alone contributes \(z^2\). Hence \(z\ge z^2\), including the case of an invisible edge. For \(r>0\), \(1+tz=(1-z)+rz>0\), and multiplication on either side gives
+\[
+                 K_r=K-\frac{t}{1+tz}\,uu^{\mathsf T}.
+\]
+Both listed endpoints force \(z=1\). With only the endpoints of a two-edge path listed and one grounded, either edge has \(z=1/2\). At \(r=0,z=1\) the denominator vanishes. The algebraic entry identity alone cannot justify inversion.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Inverse.lean\#L28-L114}{Fixed operator} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Leverage.lean\#L58-L171}{Leverage} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113Matrix.lean\#L32-L136}{Grounded inverse} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0215/CL113FullEdge.lean\#L28-L62}{Endpoint load}}
+\sub{A two-edge check}
+Put the pin at one end and a unit source at the other. The grounded scalar Green value is \(2\) and the response is \(1/2\). Changing the first resistance to \(r\) gives \(G_r=1+r\). The formula above predicts
+\[
+             \frac12-\frac{(r-1)/4}{1+(r-1)/2}=\frac1{1+r}.
+\]
+Adding a second identical source instead leaves the response \(1/2\) in place and doubles the potential.
+\begin{readerbox}{A consequence for the bridge to dynamics}
+Contracting the update with any fixed load gives \(\mathcal Q_r(q)-\mathcal Q(q)=tJ_e(q)^2\). Applied to \(q_L-q_R\) in \eqref{mix}, this measures the sensitivity of the contrast. An edge carrying equal flux from the two alternatives can change their separate costs while leaving that contrast unchanged. A rule for changing \(r\) in time would require further data.
+\end{readerbox}
+
+\Needspace{6\baselineskip}\section{When an omitted coordinate returns}
+Pass to \(\HH_p\). Let \(P\) be an orthogonal regional projection, \(Q=\Id-P\), and \(U\) a linear response step. If \(T_n=PU^nP\), insertion of \(P+Q\) gives the memory term studied in \seriesref{D.2}{Paper D.2},
+\begin{equation}\label{return}
+              T_{m+n}-T_mT_n=PU^mQU^nP .
+\end{equation}
+For two defining projections \(P,D\) take \(U=(2P-\Id)(2D-\Id)\). When \(Px=x\), write \(C=PD-DP\). The component outside the read is \(QUx=2Cx\). Subtracting the reverse order yields
+\[
+        E(x)-E(PUx)=4E(Cx)=\tfrac14 E(Ux-U^{-1}x).
+\]
+Loss vanishes precisely where the orders agree on \(x\). Return is a separate test. For a fixed split \(m,n\), the compressed product in \eqref{return} is exact for every input precisely when \(U^m\) sends the range of \(QU^nP\) into \(\ker P\). The binary--ternary example of A.2, §6.4 fails this test at \(m=n=1\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0001/Reduction.lean\#L28-L102}{Return identity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0210/CompressedLeakage.lean\#L43-L94}{Reversal}}
+\sub{An invariant cannot always repair a missing coordinate}
+Use the binary base, the repeated binary child word of length two and the deeper index four in the native Haar construction. Its angle parameter is \(1/4\). For the nonzero mode \(\eta\) put \(x=U\eta\), \(y=U^2\eta\). The computed reads are
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Input & Present read & Next read & Next visible energy\\\midrule
+\(x\)& \(-\eta/2\) & \(-\eta/2\) & \(E(\eta)/4\)\\
+\(y\)& \(-\eta/2\) & \(\eta\) & \(E(\eta)\)\\\bottomrule
+\end{tabular}
+\end{center}
+Every \(U\)-invariant has equal values on these two inputs since \(y=Ux\). Adding any such datum to the present read still fails to predict the next visible energy. Two consecutive reads constitute a different observation.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0174/GenesisHaarExteriorReturn.lean\#L30-L300}{Haar return}}
+\sub{A second way to eliminate the exterior}
+For symmetric \(K\), set \(A=QKQ,\ L=QKP,\ R=PKQ\). Suppose \(f=Lx\) and write \(\epsilon_s(w)=f-(A+s\Id)w\). Symmetry of \(A\) and the pairing identity for \(R,L\) give
+\[
+ B(x,Ru-Rv)=(t-r)B(u,v)+B(u,\epsilon_t(v))-B(\epsilon_r(u),v).
+\]
+With exact solves the last two terms vanish. The formula compares supplied solutions and controls inexact solves directly. Existence of a resolvent at every shift would be a further result.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0169/GenesisExteriorSelfEnergy.lean\#L33-L129}{Shifted solve}}
+
+\Needspace{6\baselineskip}\section{Testing for a hidden input}
+\begin{readerbox}{The two registers}
+A lateral site fixes an address and distinct incoming and outgoing arms. A site index \(b\) selects \(b+2\) children. Its partner has width \(f+2\), with \(b\le f\) in the path order. Here \(b=0\). One round writes two packets and advances the record twice. The two cuts read the stored energy. Protection means that later rounds preserve that energy. A click needs a separate criterion.
+\end{readerbox}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L375-L376}{Write and advance twice}}
+Use the binary register construction of \seriesref{E.1}{Paper E.1}, §§1--3, with an admissible partner. \seriesref{E.2}{Paper E.2} adds an apparatus. At age \(n\), write \(W\) for the \(4+n\) protected rounds. If \(\Pi_L,\Pi_R\) are the two disjoint register projections, the signed balance is
+\[
+           C_n(X)=E(\Pi_LWX)-E(\Pi_RWX).
+\]
+Its mixed term on \(x,y\) is twice the pairing of \((\Pi_L-\Pi_R)Wx\) with \(Wy\), and its square is bounded by \(4E(x)E(y)\). The integrated estimate for a named tail gives a sharper experimental specification. Take the two allowed arms with distinct child indices at depths beyond the modulus of the chosen name. Their residual \(y\) has mixed term squared at most \(4E(x)\varepsilon_k\), uniformly in the round index. This depth depends on the state.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0267/HiddenFeed.lean\#L63-L462}{Hidden input}}
+\sub{Fix the region before choosing the spectator}
+For any defining region \(P\), write \(x=PX\), \(y=QX\). Let \(s\) be the exterior part of the left pulled record of \(x\) minus the right one. In adjoint notation,
+\[
+ s=QW^*(\Pi_L-\Pi_R)Wx,\qquad
+ C_n(X)=C_n(x)+C_n(y)+2B(s,y).
+\]
+The candidate proves the pullback by pairings with actual inputs. The squared mixed term is at most \(4E(s)E(y)\). This can vanish even when the exterior has considerable energy.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/FixedExterior.lean\#L19-L83}{\textbf{Candidate}\,Pulled test vector}}
+\begin{prop}[Mirror criterion]\leavevmode\par\nobreak\noindent\textnormal{\small\sffamily Candidate. Separate formalization outside the integrated project.}\par\nobreak
+The balances at \(x+y\) and \(x-y\) agree for every exterior \(y\) if and only if \(s=0\).
+\end{prop}
+\begin{proof}
+Subtraction leaves \(4B(s,y)\). Choose \(y=s\). The two states have the same visible field and the same total energy, while the balance difference is \(4E(s)\). A zero test vector removes the odd term for all \(y\). It leaves the even contribution \(C_n(y)\) unconstrained.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/FixedExterior.lean\#L114-L190}{\textbf{Candidate}\,Mirror test}}
+\sub{Keeping the two pieces separate changes the experiment}
+On the integrated adjacent chart, reflecting the second coordinate of \((x,y)\) leaves both separately labelled cut energies invariant even at different ages. At a common age let \(a,d\) be the two transported coordinate contributions. A coherent read gives \((a-d)^2\) and \((a+d)^2\), a difference of \(-4ad\). This is an independent example of why the signed information matters.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0200/FoilCutBackAction.lean\#L26-L99}{Cut intervention}}
+
+\Needspace{6\baselineskip}\section{How much must an old record release?}
+A map \(T\) preserving every pairing on the real completion is additive and homogeneous there. For instance, expanding the squared norm of \(T(x+y)-Tx-Ty\) reduces it to zero. The same test with \(T(tx)-tTx\) proves homogeneity. This argument needs no inverse. Consequently a retained old contribution can be examined separately under such a map.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0247/CR56640a52JointWriter.lean\#L24-L112}{Pair rigidity}}
+Let \(O,P\) be old and target projections with \(PO=0\). Denote the incident contribution by \(x\), the old contribution by \(y\), and set
+\[
+ b=E(Px),\quad c=E((\Id-P)x),\quad
+ \ell=E((\Id-O)y),\quad w=E(P(x+y)).
+\]
+If \(\ell=0\), the old state is silent at the target. For \(\ell\le\epsilon\) the general estimate is \((w-b)^2\le2\epsilon(w+b)\). It follows by pairing the sum and difference of the two target vectors.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0243/CL140NativeMemoryCost.lean\#L23-L124}{Projection cost}}
+\begin{theorem}[Sharp cost of retaining an earlier record]
+Assume in addition \(Ox=0\) and \(B(x,y)=0\). If \(0\le k\le1\) and \(w\le(1-k)^2b\), then
+\begin{equation}\label{cost}
+                     c\ell\ \ge\ k^2 b E(x).
+\end{equation}
+For \(c>0\) equality is attainable with any prescribed old component \(m=Om\).
+\end{theorem}
+\begin{proof}
+Put \(z=(\Id-O)y\). The target bound implies \(B(Px,z)\le-kb\) by Cauchy--Schwarz. Also \(B(x,z)=0\). In ordinary real coordinates with \(E(x)>0\), the part of \(Px\) perpendicular to \(x\) has squared length \(bc/E(x)\). Hence \(k^2 b^2 E(x)\le bc\ell\). The zero cases are immediate. For equality take
+\[
+                y=m-kPx+(kb/c)(\Id-P)x .
+\]
+Its last two terms are perpendicular to the old range, their pairings with \(x\) cancel, and the target becomes \((1-k)Px\). The native bound is stated without divisions.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0243/CL140SharpCost.lean\#L30-L98}{Sharp bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0243/CL140AttainCost.lean\#L28-L124}{Attainment}}
+For target and residual amplitudes \(3,4\) and \(k=1/2\), the exact minimum is \(225/64\). The required perpendicular edit off the old store has components \((-3/2,9/8)\). Its dot product with \((3,4)\) is zero. The balance of retained energy on two axes and the protected record storage provide concrete limiting cases. For a unit output, squared overlap one with the stored axis exhausts its norm. Its overlap with an orthogonal fresh axis is zero. Older protected packet coordinates are carried forward without depletion.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0250/CL160NativeRetentionFeedback.lean\#L39-L91}{Two axes} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0186/GenesisDRPBankNoDrain.lean\#L80-L169}{Stored packets}}
+
+\Needspace{6\baselineskip}\section{A closed round and a prepared inlet}
+Write \((c,s)\) for the adjacent rotation at the selected width. Two successive turns give its square,
+\[
+ \alpha=c^2-s^2,\qquad \beta=2cs,\qquad R=\alpha^2 .
+\]
+Here \(R\) is the fraction of the stored energy retained in one step of the undriven transfer. For the oriented widths \(2,3\) one has \(c=-3/4\), \(s=\sqrt7/4\), so \((\alpha,\beta,R)=(1/8,-3\sqrt7/8,1/64)\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0212/CL104TwoTick.lean\#L46-L47}{Cosine} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0212/CL104TwoTick.lean\#L48-L48}{Sine} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0250/CL160NativeSamplingMoment.lean\#L249-L249}{Retained fraction}}
+What changes when the record itself enters the next contact? For the closed return construction, let \(b,r,s\) be the storage mode, stored record and entering slot coordinates. The native coefficients \(\alpha,\beta\) satisfy \(\alpha^2+\beta^2=1\). Two consecutive plane rotations give
+\begin{align*}
+ d&=\alpha b-\beta r, & r'&=\beta b+\alpha r,\\
+ b'&=\alpha d-\beta s, & f'&=\beta d+\alpha s .
+\end{align*}
+The fresh output is \(f'\). For the two-turn rotation with \(\beta\ne0\), empty entering slots and two successive zero fresh outputs force \(b=r=0\) initially. Indeed the first zero forces \(d=0\), leaving only \(r'\). The next tests \(-\beta^2r'\). Invert the first rotation.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Preparation or read & Storage & Record & Fresh output\\\midrule
+Unit preparation & \(\beta\) & \(\alpha\) & ---\\
+First empty slot & \(0\) & \(1\) & \(0\)\\
+Second empty slot & \(-\alpha\beta\) & \(\alpha\) & \(-\beta^2\)\\\bottomrule
+\end{tabular}
+\end{center}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0250/CL160NativeClosedReturn.lean\#L30-L261}{Return round}}
+\sub{Which stored datum predicts the output?}
+A joint preparation with parameters \(x,y,r\) carries the invariant phase label \(xy\) at every age. The first fresh coefficient is \(-\beta^2r\). Varying \(r\) holds that label fixed. The source-capture version sharpens the test. Exchanging \(t\) and \(-t\) at matched \(x,y\) changes the fresh coefficient by \(-4\alpha\beta^2t\). This identifies a dependence on the active coordinate. Conservation of a separate label supplies no decoder for it.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0250/CL160NativePersistentRecordFeedback.lean\#L58-L182}{Invariant read} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0250/CL160NativeSourceRecordBirth.lean\#L87-L368}{Label test}}
+\sub{Silence under a supplied sequence}
+The six arms consist of two inlet--outlet pairs and two further branches carrying the storage coordinates. All six addresses are distinct. A prepared inlet is part of the initial state.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0264/SixArm.lean\#L30-L56}{Six branches}}
+In the six-arm construction the entering slots can instead be prepared. Let \(u,v\) be the sum and difference of the initial storage coordinates, \(R\) the fraction retained per undriven transfer, \(I_n\) the inlet energy through \(n\) slots. There exists an actual completion state with empty initial store, silent designated output and zero control bias at all rounds, satisfying
+\[
+  I_n+R^n I=I,\qquad I_n\longrightarrow I,\qquad
+ 2RI=[\alpha(\alpha u-\beta v)]^2+v^2.
+\]
+The initial state already contains the inlet budget \(I\) in addition to the stored energy. Removing the empty-slot hypothesis changes the answer to the two-round test.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0269/DarkFeedback.lean\#L44-L183}{Dark control}}
+
+\Needspace{6\baselineskip}\section{A turn computed from a loaded register}
+Use the binary lateral site (index zero) with admissible level \(f\) and the prepared finite trains. The ordinary protected contact writes the input pairs in order. With age zero first, the list read after a prefix is precisely that prefix reversed. The unprocessed suffix starts dark at the registers.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0248/CR3ae22482AutonomousWrites.lean\#L124-L179}{Prepared train}}
+\sub{Enlarging the local record}
+A row now consists of two real pairs \((v_i,w_i)\). The two entries of each pair refer to the two cuts. The packet coordinates read \(v_i\). A second orthogonal direction in each cut carries \(w_i\). Its packet read is zero. At fixed cut \(c\), the energy in the record modes is
+\[
+                 2\sum_i(v_{i,c}^2+w_{i,c}^2).
+\]
+Different ages contribute separately. Both contributions survive the shift. In particular a list of zero packet coordinates need not describe empty record storage.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fContrastBank.lean\#L86-L234}{Contrast storage}}
+\begin{theorem}[A deterministic contact on its read domain]
+For a state with a finite packet profile, extended by zeros at all later ages, put \(r=\sum_i\norm{v_i}^2\). The prescribed equations
+\[
+ (1+r^2)a=1-r^2,\qquad (1+r^2)b=2r
+\]
+give unique coefficients with \(a^2+b^2=1\). Replace the ordinary new row \((v,0)\) by \((av,bv)\) and leave the remainder of the protected step unchanged. The resulting relation is single-valued and has a successor on this domain.
+\end{theorem}
+\begin{proof}
+Equality of every age coordinate forces equality of the two finite sums after zero padding. The denominator is positive and \((1-r^2)^2+4r^2=(1+r^2)^2\). The new row and the unchanged remainder are therefore determined by the state. On prepared trains the row contributes \(2v_c^2\) at each cut as before.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fChargeTurn.lean\#L9-L76}{Rational turn} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fFeedback.lean\#L30-L157}{Loaded contact}}
+\sub{An induction with a conserved load}
+At \(r=0\) the turn is \((1,0)\). For nonnegative \(r\), the packet coefficient vanishes precisely at \(r=1\). Thus a first pair \(v\) of unit squared length enters the packet record. Every subsequent member of a finite prefix is diverted wholly into contrast, preserving the load one. The exact run theorem retains the arbitrary unprocessed suffix, the old first pair at its correct age and the full energy. The turn equations themselves are a modelling choice.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackRun.lean\#L63-L124}{Train law}}
+
+\Needspace{6\baselineskip}\section{One silent read and two occupied cuts}
+Let \(e_b\) be the unit pulse on side \(b\), and \(\bar b\) the other side. Prepare the finite train \([e_b,e_{\bar b}]\) on empty storage. Apply the preceding contact twice and advance another \(n\) empty rounds. The next table names the two occupied rows. Every unlisted packet coordinate is zero.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Cut & Age & Packet & Contrast & Cut energy\\\midrule
+\(b\) & \(n+1\)& \(1\)& \(0\)& \(2\)\\
+\(\bar b\)& \(n\)& \(0\)& \(1\)& \(2\)\\\bottomrule
+\end{tabular}
+\end{center}
+The total energy remains four. The contrast vector on the other cut at age \(n\) pairs to two with its projected field. An observer restricted to packet coordinates sees one mark. An observer measuring occupied cuts sees two. Both readings are exact.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackHold.lean\#L77-L166}{Second pulse}}
+\begin{theorem}[Obstruction to a common isometry]
+There is no map preserving every pairing that agrees with this contact on both empty storage and the specified primed storage state.
+\end{theorem}
+\begin{proof}
+Supply the same pulse \(e_b\) on each background. In the primed case the storage subspace already contains an opposite packet. The two inputs have energies two and four and mutual pairing two. One successor writes a packet, the other writes a contrast and retains the old opposite packet at the next age. The mutual pairing falls to zero. The squared distance therefore changes from \(2+4-4=2\) to \(2+4=6\). The individual energies agree across each transition.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackGeometry.lean\#L33-L136}{Pair obstruction}}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\draw[line,thick] (0,0)--(0,2)--(3.4,2)--(3.4,0)--cycle;
+\draw[line,thick] (8,0)--(8,2)--(11.4,2)--(11.4,0)--cycle;
+\foreach \y/\l/\r/\t in {1.5/{Pulse alone}/{Packet}/{load 0},.5/{Pulse with mark}/{Contrast with mark}/{load 1}}{
+\node[ink] at (1.7,\y) {\l};\node[ink] at (9.7,\y) {\r};
+\draw[teal,-{Stealth},thick] (3.4,\y)--node[above,text=teal,font=\sffamily\footnotesize]{\t}(8,\y);}
+\node[grey,below] at (1.7,-.08) {Pairing \(2\)};
+\node[grey,below] at (9.7,-.08) {Pairing \(0\)};
+\end{tikzpicture}
+\end{center}
+\sub{Two tests of stronger readings}
+The same construction writes both coordinates on input \((a,a)\) into empty storage. For \((1,1)\) the new load is two. The next unit pulse has packet coefficient \(-3/5\). Permanent blocking for arbitrary first pulses is false. A different, order-sensitive controller also has a specified initial state with two blank reads and neither choice satisfying the priority rule. A clean start has zero projection on both inlet sequences. Empty slots mean that the two age-zero outgoing coefficients vanish. The energy in storage is the squared storage coefficient. After the first externally specified order, the weak rule gives priority to the arm with smaller squared output at age zero. A tie supplies no such choice. For histories with clean start, empty slots, positive initial stored energy and this rule the oriented area after the first two steps obeys \(A_{n+3}=-\alpha^4 A_{n+2}\). This conditional recurrence cannot create the missing first decision.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0250/CL160NativeO6Concurrent.lean\#L98-L99}{Clean inlet} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0250/CL160NativeO6Concurrent.lean\#L101-L102}{Empty slots} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0252/CRbb48f6c0EmissionBalance.lean\#L33-L33}{Stored energy} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0252/CRbb48f6c0EmissionBalance.lean\#L225-L225}{Strict order}}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0252/CRbb48f6c0FeedbackLaw.lean\#L44-L252}{Read order}}
+
+\Needspace{6\baselineskip}\section{A small omitted input and a late signal}
+The next apparatus has a resting two-coordinate meter \(z\), outgoing read \(O=z_2^2\), and a conserved scalar control called the pilot. Its reversible step first rotates the meter through a turn controlled by the product of the pilot and the arriving slot, then transports the field. The initial meter can already carry energy. This is a different contact from the packet router.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0264/LoadedContact.lean\#L65-L187}{Reversible contact}}
+Take unit pilot. Absorb the initial slot into \(z_1\) and denote the incoming mode coefficients by \(f_j\), starting at zero. In real plane notation the exact history is
+\[
+  z_{j+2}=T(f_j)z_{j+1},\qquad
+  T(t)=\frac{1}{1+t^2}
+       \begin{pmatrix}1-t^2&-2t\\2t&1-t^2\end{pmatrix}.
+\]
+The two real coordinates are written in the orientation of plane multiplication. Reversing the orientation reverses all angles below.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0264/ContactTreeN.lean\#L43-L58}{Angular law}}
+\sub{Cut once, keep the same evolution}
+Let \(X_d\) be the field obtained by removing the specified depth-\(d\) inlet projection from \(X\). The removed energy tends to zero. The meter of \(X_d\) agrees with that of \(X\) through \(d+1\), then stays at \(z_{d+1}(X)\). There is no intervening reset. For this comparison, uniform accuracy over all future times amounts to a Cauchy condition on the uncut meter.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0264/IsometricLimit.lean\#L20-L39}{Initial cut} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/SingleWorld.lean\#L57-L93}{Freezing}}
+\begin{theorem}[Counterexample with one fixed preparation]
+For every \(r\) there is one initial state with unit pilot, meter \((r,0)\), conserved total energy and convergent joint inlet charge and first moment bounded in sum by four. At arbitrarily late cuts the removed energy is arbitrarily small. The cut outlet stays at zero after freezing, yet the full outlet subsequently reaches \(r^2\).
+\end{theorem}
+The joint sum increases by \((j+1)f_j^2\) at slot \(j\). The sparse construction alternates exact zero and \(r^2\) at its named times. Trimming at the zero subsequence and using the freezing identity proves the claim. The active port energy tends to zero in this example. The resting meter supplies the stored energy that later becomes visible.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/SparsePrice.lean\#L32-L42}{Clock price} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/SparseWorld.lean\#L37-L97}{Late signal}}
+\sub{A stronger sufficient hypothesis}
+For a unit meter and unit pilot, if every partial sum of \(\sum_j(j+1)^2 f_j^2\) is at most \(M\), both the squared meter error and the squared outlet error are at most \(8M/(d+1)\), uniformly in time. This gives a sufficient bound. The next comparison asks how much of it is needed.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/SecondMoment.lean\#L28-L126}{Second moment} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/UniformMeter.lean\#L41-L86}{Uniform bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/OutletStability.lean\#L86-L110}{Occupation}}
+
+\Needspace{6\baselineskip}\section{Stability in real coordinates (analytical proof)}
+\begin{readerbox}{Ordinary analysis outside the Lean proofs}
+This section uses ordinary real series, compactness of the circle and, for the family assertion, a completed inlet span allowing every specified weighted sequence. The \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/GF_FEEDBACK.md}{geometric feedback note} gives the series argument. The native synthesis theorem provides named inputs under a particular dyadic bound. The general family assertion is an analytical result under the stated assumptions.
+\end{readerbox}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0265/BoundedSynthesis.lean\#L105-L169}{Synthesis}}
+\begin{prop}[One field]
+For unit pilot, nonzero resting meter and \(\sum f_j^2<\infty\), the meter and outlet are each uniformly approximated at all future times by initial trims precisely when the signed series \(\sum f_j\) converges.
+\end{prop}
+\begin{proof}
+Freezing turns either uniform approximation into convergence of the corresponding full read. Convergence of the meter implies convergence of the outlet. For the converse the step lengths tend to zero. On a circle of fixed nonzero radius a limiting squared second coordinate has finitely many preimages. For arbitrarily small disjoint neighbourhoods of these points, compactness eventually confines the orbit to their union. Vanishing steps prevent jumps between the neighbourhoods. Hence the meter converges.
+
+The angle increment is \(2\arctan f_j\). Its difference from \(2f_j\) is bounded by \(2|f_j|^3/3\), a summable error. A converging angle sum gives a converging meter. Conversely a converging meter lies eventually in a small arc. Its lifted increments there equal the actual increments since these tend to zero. The real angle sum therefore converges.
+\end{proof}
+\sub{Equal occupancies, different limits}
+Set \(f_0=0\). For \(2^k\le j+1<2^{k+1}\) and \(k\ge1\) take magnitude \(1/(2^k(k+1))\). Each band costs at most \(2/(k+1)^2\) in the joint sum. With positive signs the signed band sum is \(1/(k+1)\). With alternating signs it is zero and the within-band deviations vanish. The two preparations agree on every \(f_j^2\), yet only the latter has a convergent meter.
+\sub{All fields under one budget}
+Let \(w_j\ge1\) be finite, \(M>0\), and allow every input with \(\sum w_j f_j^2\le M\) at unit pilot and unit meter. Uniform approximation for the class is equivalent to \(\sum 1/w_j<\infty\). Indeed the tail chord is at most \(2\sum_{j\ge d}|f_j|\), whose square is at most \(4M\sum_{j\ge d}1/w_j\).
+
+For necessity use successive finite blocks of reciprocal sum \(R_k\ge2^{k+1}/M\), \(k\ge0\). Within each block start \(t=0\) and set
+\[
+       \delta_j=(R_k w_j)^{-1},\qquad
+       f_j=\frac{\delta_j}{1+t(t+\delta_j)},\qquad t\gets t+\delta_j .
+\]
+Before the increment, \(T(f_j)T(t)=T(t+\delta_j)\). Each block ends at one, makes a quarter-turn and costs at most \(1/R_k\). Starting at \((1,0)\) after the initial slot, the single concatenated input has budget at most \(M\). Trims after even numbers of blocks miss the next unit outlet.
+
+\Needspace{6\baselineskip}\section{What remains observable?}
+A fixed linear generator can still couple a record to a region. A useful comparison is the skew map
+\[
+                 W x=B(r,x)f-B(x,f)r .
+\]
+Assume \(E(f)=1\) and \(B(f,r)=E(r)=a\), as for a projected unit vector. Then \(0\le a\le1\) and
+\[
+ E(Wx)=a(1-a)B(x,f)^2+\bigl(B(r,x)-aB(x,f)\bigr)^2 .
+\]
+Indeed \(r-af\) is orthogonal to \(f\) with energy \(a-a^2\). Decomposing \(Wx\) along these two directions gives the formula including its endpoint cases. A fixed coupling thus admits an exact lower bound while the loaded contact of Section 10 cannot be one common isometry.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0167/GenesisFeedbackWedge.lean\#L27-L61}{Wedge}}
+\sub{The order of the quantifiers}
+The cofinal family of complementary reads separates points. Its convergence estimate uses a modulus for a named state. For every proposed finite terminal index \(m\), however, there are two orthogonal unit inputs agreeing at every read through \(m\). At \(m+1\) the read energies are one and zero. These inputs can depend on \(m\). The conclusion rules out a uniform finite prefix for this family. It leaves intact the finite reconstructions in specially restricted spaces.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L37-L180}{Cofinal data}}
+\sub{A common word and two independent cuts}
+For initial reduction at \(A\), output projection \(P_D\), signed test vector \(z\) and a fixed product \(W\) of the joined isometries of D.4, the read error equals
+\[
+  B(z,P_DWX)-B(z,P_DWP_AX)=B(P_Dz,WQ_AX).
+\]
+Its magnitude is at most \(\norm{P_Dz}\norm{Q_AX}\). Two different initial reductions at \(A,C\) therefore disagree by at most \(\norm{P_Dz}(\norm{Q_AX}+\norm{Q_CX})\). Two finite edge lists can also miss the same high outgoing unit edge. Its co-transported test sees a unit difference after every common word. This changes the input, unlike the fixed-world test of Section 11.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ObserverCuts.lean\#L57-L100}{\textbf{Candidate}\,Observer error}}
+\begin{readerbox}{Consequences for the series}
+Paper A.2 supplies the two projections and their angle calculation. D.1 treats the static response and D.2 the time evolution of a compressed read. The new comparison here fixes which data vary between experiments. Paper E.2 specifies the register protocol. Its packet observation, a full cut energy and the number of registered outcomes are distinct quantities. D.4 asks which directions or decisions can be inferred from measured contrasts. In particular a signed preference requires more information than the old visible energy.
+\end{readerbox}
+\sub{Scope of the result}
+The unit-pulse hypothesis explains the single packet history in Section 10. A microscopic law selecting the turn, a definition of the physically accessible observables and an account of single-event selection remain open. No equivalence between a Green dipole strength, a detector load and a probability has been used. The research register keeps the fixed-exterior candidate separate from the integrated results. The source index includes reproducible tests of the finite examples. ChatGPT prepared this manuscript. Paper Z.1 describes the verification record.
+
+\sub{Mathematical context}
+The inverse in Section 4 is the symmetric rank-one form of the \href{https://doi.org/10.1214/aoms/1177729893}{Sherman--Morrison update} (1950). Its denominator is checked here for the listed contacts. The four-point test belongs to \href{https://doi.org/10.1016/0095-8956(74)90047-1}{Buneman's tree metric criterion} (1974). The memory term in Section 5 is the discrete elimination counterpart of the projection method of \href{https://doi.org/10.1143/PTP.33.423}{Mori} (1965). The finite recursion here needs no thermodynamic limit.
+\end{document}
