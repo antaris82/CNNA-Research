@@ -39,4 +39,4 @@ Use the same rebuilt checkout. The command test additionally needs Git and Poppl
 
 The second part uses a temporary TSV with two strongly connected components. X refers to A more than once. X also refers to B, which lies in the same component as A. The test observes the ordered pairs supplied to the original digest function and checks the two distinct names. This test covers the example. It leaves the general case open.
 
-The field guide on page 3 cites the recorded source passages at a28177d8560edc34a18a267b7961229a89a0ae62. The citation totals in the companion data use A.2R12, B.1R9 and Z.1R5 with the eleven unchanged papers. Every cited Lean location and its order remained the same in these revisions.
+The field guide on page 3 cites the recorded source passages at a28177d8560edc34a18a267b7961229a89a0ae62. The citation totals for Y.1R3 use A.2R13, E.2R10 and Z.1R6 with the eleven unchanged S1 pairs. The cited Lean locations and their order are unchanged. The Y.1R2 replication data remain available at [da6f7b40](https://github.com/antaris82/CNNA-Research/tree/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/Y.1/Study).

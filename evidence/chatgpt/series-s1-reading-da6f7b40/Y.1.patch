@@ -1,0 +1,107 @@
+--- Y.1/CNNA_Y1R2_EN.tex
++++ Y.1/CNNA_Y1R3_EN.tex
+@@ -39,6 +39,10 @@
+ \makeatletter
+ \renewcommand{\@dotsep}{6.5}
++\renewcommand*\l@part[2]{%
++  \par\addvspace{5pt}\begingroup
++  \sffamily\bfseries\color{teal}\@dottedtocline{-1}{0em}{0em}{#1}{#2}%
++  \endgroup\nobreak}
+ \renewcommand*\l@section[2]{%
+-  \addpenalty{-140}\vskip 3.2pt plus .6pt
++  \addpenalty{-140}\vskip 2.4pt plus .4pt
+   \begingroup\sffamily\bfseries
+   \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+@@ -85,7 +89,11 @@
+ \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+ \newcommand{\newpagepart}[1]{\clearpage\section{#1}}
++\newcommand{\methodpart}[2]{%
++  \par\phantomsection\addcontentsline{toc}{part}{Part #1 \textperiodcentered{} #2}%
++  {\noindent\sffamily\bfseries\color{teal}Part #1 \enspace\textperiodcentered\enspace #2\par}%
++  \nobreak\vspace{2pt}{\color{line}\hrule height .7pt}\nobreak}
+ \begin{document}
+ \thispagestyle{first}
+-{\sffamily\bfseries\footnotesize\color{teal}CNNA \quad / \quad PAPER Y.1R2 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026\par}
++{\sffamily\bfseries\footnotesize\color{teal}CNNA \quad / \quad PAPER Y.1R3 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026\par}
+ \vspace{4pt}
+ {\raggedright\fontsize{26}{29}\selectfont\sffamily\bfseries\color{ink}How?!\par}
+@@ -93,8 +101,9 @@
+ {\sffamily\small\color{grey}Jan Seeck (editor)\hfill Methodology \quad / \quad Case study\par}
+ \vspace{2pt}{\color{teal}\hrule height .85pt}\vspace{4pt}
+-\textbf{Abstract.} What does a second reviewer have to see to take over a proof obligation? We follow a result through a shared Lean project, from the first reservation to the check of the integrated proof. A second contribution may leave just one eligible reviewer. From 20 to 29 December 2026 the project recorded 319 published batches carrying 369 requests. One aborted batch and its later retry show why the unit of observation matters. We derive a constraint on reviewer availability, reconstruct two editorial corrections and give the data needed to repeat the counts.
+-
+-\textbf{Place in the series.} A.2 asks why we pursue these questions. Y.1 shows how to participate. Z.1 explains which results have been checked and what remains open.
+-\panel{How can I take part?}{You do not need to know Lean. Pick one observation you would like to explain. Say what can be changed and what has to stay fixed. A sketch, a troublesome example or a question in the language of your field is enough to start.}
++\textbf{Abstract.} How can someone else check an answer to your question? We compare a star with a triangle, then ask what yields a complex structure on a plane or on a whole space. We then follow a proof through a shared Lean project. A second contributor can leave just one eligible reviewer. From 20 to 29 December 2026 the project recorded 319 published batches carrying 369 requests. An aborted batch and its retry show why the unit of observation matters.
++
++\methodpart{One}{Asking and proving together}
++\textbf{From \emph{Why?!} to \emph{How?!}} Each question in A.2 invites another. \emph{How could we find out?} That is our question mark. The exclamation mark is for a surprise. In the example below, even knowing every possible terminal reading leaves two different answers open.
++\panel{How can I take part?}{Start with a puzzle in your own field. Bring a sketch, a troublesome example or an observation. You can ask in ordinary language without knowing Lean.}
+ 
+ \par\medskip\phantomsection{\sffamily\large\bfseries\color{ink}Could a tree conceal a triangle?\par}
+@@ -134,5 +143,5 @@
+ \tableofcontents
+ \par\medskip
+-\panel{A first contribution}{\emph{Here is my question. These are the inputs I can vary. This is what I can observe. Here is the smallest example I know. Which assumption would change the answer?} Read the \href{\guide}{short guide} or \href{\repo/issues/new}{open a public issue}. Include the name under which you wish to be credited and the origin of any argument you use.}
++\panel{A first contribution}{\emph{Here is my question. These are the inputs I can vary. This is what I can observe. This result would settle the question. Here is my smallest example.} Read the \href{\guide}{short guide} or \href{\repo/issues/new}{open a public issue}. Include your preferred name and the source of any argument you use.}
+ 
+ \newpagepart{Find a question in your field}
+@@ -161,19 +170,32 @@
+ 
+ \newpagepart{From your question to a checkable statement}
+-Suppose you ask whether a network with no loops can give a cyclic response. The example on the first page suggests two very different research problems. It takes only a few sentences to separate them, and those sentences matter more than the choice of notation.
++Start with \emph{why}. Try asking \emph{what}, \emph{when} or \emph{which}. Keep the original question beside the new one. What would an answer to the second tell you about the first?
+ 
+ \subsection{Agree on what would count as an answer}
+-\textbf{The electrical question.} With three accessible terminals, are the currents of the unit star equal to those of a specified triangle for \emph{every} choice of terminal potentials? The calculation on page 1 settles that question under the stated balance law. If instead you ask whether one observed current identifies the internal wiring, the same example supplies a counterexample to uniqueness, even with access to all three terminal currents.
+-
+-\textbf{The dynamical question.} Which successive contacts or updates produce a recurrence? Must every initial state return, or will one do? An effective triangle is compatible with a single static calculation. A time-dependent claim needs a state, a rule for updating it and a definition of return. You may want to derive the update rule itself. In that case it has to remain part of the question.
+-
+-\panel{Check the translation together.}{Ask the agent to read the proposed statement back in ordinary language. Look for an extra assumption, an exchanged order of quantifiers or an observational restriction you never intended. Give one example that should be covered and another that should fall outside the claim.}
++\begin{enumerate}[label=\textcolor{teal}{\arabic*.},leftmargin=1.6em,topsep=2pt,itemsep=3pt,parsep=0pt]
++\item \textbf{What do we start with?} Name the objects, what stays fixed and what can vary.
++\item \textbf{What can we observe?} Specify which readings we keep and what they leave out.
++\item \textbf{What would settle it?} State the test before calculating. Must it work for every input, or would one example suffice?
++\item \textbf{What did we learn?} Give a proof, exhibit a counterexample or show that the data leave different answers possible. If none of these succeeds, say what remains open.
++\end{enumerate}
++
++\textbf{Which wiring?} The star and triangle on page 1 give the same three currents for every choice of terminal potentials. This proves equality of the response maps. The same pair refutes uniqueness of the wiring. Even a complete table of terminal readings cannot distinguish them. Probing the centre would change the experiment.
++
++\textbf{When does a state return?} A cycle in the triangle is a property of a graph. To ask about recurrence we need a state, an update and a criterion for return. If we want to derive the update, we must leave it among the questions.
++
++\textbf{Why \(i\)?} In \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L174-L178}{Paper A.2} the question becomes \emph{Which real data give an operator whose square is minus the identity, and on what space?} Take the ordered real sector projections \(P,Q\) of \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L1044-L1078}{Theorem 5}. It proves that \(C=PQ-QP\) has a two-dimensional image \(V\). For widths two and three separated by one admitted child step, the \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L1136-L1154}{proof of Theorem 6} gives
++\[
++  C^2|_V=-\tfrac{7}{64}I_V,\qquad J=\tfrac{8}{\sqrt7}\,C|_V,\qquad J^2=-I_V .
++\]
++Reversing the order gives \(-J\), which passes the same square test. That test cannot select a sign. An earlier growth rule supplied the very asymmetry we hoped to explain. On equal edges the order sets the orientation.
++
++\textbf{On the whole space?} Change the input. On the full real edge Hilbert space, the \href{\repo/blob/\base/knowledge/reports/PAPER_H/triple/GLOBAL_TIME.md\#L9-L23}{weighted shift} gives an injective skew generator \(K=S-S^*\). Its \href{\repo/blob/\base/knowledge/reports/PAPER_H/triple/GLOBAL_TIME.md\#L45-L55}{polar factor} satisfies \(J_0^2=-I\) everywhere. Here the weights and orientation are specified. Reversing \(K\) reverses \(J_0\). This is the analytical construction in A.2, §8.1. Whether a given measurement respects it is a further question.
+ 
+ \subsection{What the project can do with a contribution}
+-A project participant can help search the catalogue and proof sources for the same structure under different names. A boundary current, a quadratic energy and an eliminated matrix can describe closely related objects. Their hypotheses, domains and normalizations have to match before one result is reused.
+-
+-If the question admits a precise formulation, an authorized agent can propose a native Lean statement and seek a proof or counterexample. Compare the formulation with the original question before accepting the result. Lean checks the supplied formal statement. Whether that statement captures a physical measurement remains a separate judgement.
+-
+-A calculation on a small example, a relevant paper, test data or an independent check can also move the work forward. Give the editor the question, your contribution, its source and your preferred attribution. If only a restricted case is settled, record the missing step explicitly. Preserving that gap may save the next contributor from solving a different problem.
++\panel{Check the translation together.}{Have someone read the proposed statement back in ordinary language. Did a hypothesis slip in? Did \emph{some} replace \emph{every}? Give one example the statement should cover and one it should exclude.}
++
++A participant can search for the same structure under another name. An authorized agent can try to prove a precise claim in Lean. Check that the formal claim still asks your question. Its physical interpretation needs a separate argument.
++
++A calculation, a reference or a gap can move the work forward. Give the source and your preferred credit. Section~12 explains what can be recorded today.
+ \newpagepart{Following a research thread with Python}\label{sec:search}
+ Does moving to a child always increase height by one, even when the path leaves the distinguished axis of the tree? Does that give the duration of a physical step? A search has to keep those two questions apart.
+@@ -210,8 +232,10 @@
+ 
+ 
+-\newpagepart{Who can pick up an unfinished proof?}
+-Two people looking at the same drawing of a tree may see different problems. One counts the edges between two vertices. The other asks whether the direction of a path survives that count. A list of letters keeps their order. Its length forgets it. Two measurements can agree on the length while only one preserves the address.
+-
+-In the CNNA project, Jan Seeck (Antaris) asked what could be obtained from a small set of starting rules. Paper A.1 follows the example of finite words. The opening of A.2 records a more specific puzzle. A construction gave a quarter-turn whose square was minus the identity, but the sign convention had already put an asymmetry into the model. What would remain on equal edges? A useful review had to distinguish what the proof established from what the construction supplied.
++\clearpage
++\methodpart{Two}{Checking together}
++\section{Who can pick up an unfinished proof?}
++Suppose someone sends you a proof of \(J^2=-I\). Which space did they mean? Did they start with two projections or with a generator? A reviewer who sees only the last equation cannot tell. What must travel with the proof so that someone else can take over?
++
++We now turn from posing questions to studying how one project checked its answers. Jan Seeck (Antaris) asked what follows from a small set of starting rules. The record lets us examine who formulated a claim, who supplied its proof and who could still review it. We follow one obligation through integration, then count requests, batches and retries. The counts describe this project.
+ 
+ \subsection{From a conversation to a shared record}

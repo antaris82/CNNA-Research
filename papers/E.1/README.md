@@ -1,6 +1,8 @@
 # What turns a response into an event?
 
-**CNNA · Paper E.1R3**  
+[Current PDF](CNNA_E1R4_EN.pdf) · [Current TeX](CNNA_E1R4_EN.tex) · [Register](../SERIES.tsv)
+
+**Earlier reading text · Paper E.1R3**  
 Edited by Jan Seeck · Review draft · 29 December 2026  
 [PDF](CNNA_E1R3_EN.pdf) · [Typesetting source](CNNA_E1R3_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
 

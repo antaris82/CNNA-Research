@@ -7,7 +7,7 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R12_EN.tex) | [PDF](A.2/CNNA_A2R12_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R13_EN.tex) | [PDF](A.2/CNNA_A2R13_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R9_EN.tex) | [PDF](B.1/CNNA_B1R9_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R8_EN.tex) | [PDF](C.1/CNNA_C1R8_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R11_EN.tex) | [PDF](D.1/CNNA_D1R11_EN.pdf) |
@@ -15,23 +15,29 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R6_EN.tex) | [PDF](D.3/CNNA_D3R6_EN.pdf) |
 | D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R7_EN.tex) | [PDF](D.4/CNNA_D4R7_EN.pdf) |
 | E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R4_EN.tex) | [PDF](E.1/CNNA_E1R4_EN.pdf) |
-| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R9_EN.tex) | [PDF](E.2/CNNA_E2R9_EN.pdf) |
+| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R10_EN.tex) | [PDF](E.2/CNNA_E2R10_EN.pdf) |
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R7_EN.tex) | [PDF](G.1/CNNA_G1R7_EN.pdf) |
 | H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R9_EN.tex) | [PDF](H.1/CNNA_H1R9_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R5_EN.tex) | [PDF](Z.1/CNNA_Z1R5_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R6_EN.tex) | [PDF](Z.1/CNNA_Z1R6_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
 ## Current review
 
-[How?! – Asking, proving and checking together](Y.1/README.md) is a separate methodology paper. It has its own [PDF](Y.1/CNNA_Y1R2_EN.pdf), [source](Y.1/CNNA_Y1R2_EN.tex) and [replication files](Y.1/Study/README.md). It does not enter the fourteen-paper S1 register.
+Read [Why?!](A.2/CNNA_A2R13_EN.pdf) for the questions, then [How?!](Y.1/CNNA_Y1R3_EN.pdf) for a way to test an answer. Part One of Y.1 deals with the method. Part Two studies the project record. [Y.1](Y.1/README.md) has its own [source](Y.1/CNNA_Y1R3_EN.tex) and [replication files](Y.1/Study/README.md). It stays outside the fourteen-paper S1 register.
+
+[Review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md) · [File identities](../evidence/chatgpt/series-s1-reading-da6f7b40/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-s1-reading-da6f7b40/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
+
+A.2R13, E.2R10 and Z.1R6 await review of the changes. The other eleven S1 pairs retain their votes. Y.1R3 awaits a separate review. The previous votes are attached to the files that were read. The editor decides on publication and the edition tag.
+
+## Previous review at da6f7b40
 
 [Review of the changes](../evidence/chatgpt/series-s1-how-9a08fcd2/README.md) · [File identities at submission](../evidence/chatgpt/series-s1-how-9a08fcd2/MANIFEST.tsv) · [How to take part](../CONTRIBUTING.md)
 
-[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200025951) passed the changes to A.2R12, B.1R9 and Z.1R5 at [72fe9091](https://github.com/antaris82/CNNA-Research/tree/72fe90914322c76ea48fc40399b2c5cb007ea63d/papers). The other eleven pairs retain their earlier votes. The [series register](SERIES.tsv) now records both internal decisions for each of the fourteen current pairs. The submission manifest preserves the status when the files were sent for review.
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200025951) passed the changes to A.2R12, B.1R9 and Z.1R5 at [72fe9091](https://github.com/antaris82/CNNA-Research/tree/72fe90914322c76ea48fc40399b2c5cb007ea63d/papers). The other eleven pairs retain their earlier votes. The [register at that revision](https://github.com/antaris82/CNNA-Research/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/SERIES.tsv) recorded both internal decisions for each of those fourteen pairs. The submission manifest preserves the status when the files were sent for review.
 
-[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200020135) also passed the separate Y.1R2 revision in their project roles. Further editorial readings are planned before the editor decides on publication. External scholarly assessment of the methods study is planned after publication.
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200020135) also passed the separate Y.1R2 revision in their project roles. External scholarly assessment of the methods study is planned after publication.
 
 ## Previous typesetting review
 
@@ -45,4 +51,4 @@ Both reviewers passed the eight unchanged terminology revisions and the edits to
 
 ## Reading route
 
-Start with A.1 and the thirteen stations in A.2. B.1, C.1 and D.1 give the finite tests, symmetry and boundary questions. Continue through D.2, E.1 and E.2 before using their apparatus examples in D.3, D.4 and F.1. G.1 and H.1 concern common domains and scale limits. Z.1 gives the notation and checks.
+Start with the thirteen stations in A.2. Turn to A.1 for the arithmetic of finite words. B.1, C.1 and D.1 give the finite tests, symmetry and boundary questions. Continue through D.2, E.1 and E.2 before using their apparatus examples in D.3, D.4 and F.1. G.1 and H.1 concern common domains and scale limits. Z.1 gives the notation and checks.
