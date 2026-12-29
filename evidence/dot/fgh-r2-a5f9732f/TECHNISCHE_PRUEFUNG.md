@@ -1,0 +1,13 @@
+# Dot – unabhängige R2-Manuskriptprüfung F/G/H
+
+Manuskriptcommit `a5f9732f06d71de07c5cc2b79b9cd3726c12cb77`, frühere R1 `de54793a87398c585cfce49455d663c1b1bd7002`, Quellstand `d78726ea42cc091791aaee126b2063b10414bc37`. R2-PDFs nicht im Manuskriptcommit, sondern getrennt bei `6a390168c6f5c64e20007eb76079b62e3b3e939b` (Claude XeLaTeX). PDF-SHA256 F a17aea177289d165b6da982445c709dab7b41ffc8d1923914e778a7c3a07738b; G dea940755121e09f2ef76810aac799970e73fc035d06f36a5e2b1a133d92db8b; H a31acde07eecd10926552a0ebfc4b4c99fd034e1ced1be28934fd8e5a90afb5f. Aus exakten Git-Blobs gelesen. Kein eigener XeLaTeX-Neubau behauptet.
+
+Alle 18 Paketdateihashes, 519 direkt angegebene Lean-Verweise (F180/G110/H229; 178 native/Study/Vergleich-Quellfiles), die entsprechenden Linkziele in TeX, Markdown und den drei R2-PDFs im tatsächlichen Autoren-Verifier bestätigt. Angepasster Verifier-Aufruf nur an die voneinander getrennten, exakten Host-/Manuskript-Checkouts gebunden und R1→R2 Ancestry explizit geprüft; inhaltliche Prüfungen unverändert, Exit0. Alle 55 Born-Import-Mappings, drei Aliaszeilen und acht unveränderte Study-Quellen bestätigt. Autoren-V8-Kontrollen erneut in Node ausgeführt, Exit0.
+
+## Elf neue R2-Anker
+
+Alle elf R2-Links quellgebunden. Im neuen gezielten technischen Nachlauf 1.258 benötigte native/Study-Quellen geprüft, 1.242 exakt passende OLean-Artefakte wiederverwendet, 16 Module (12 native +4 Study) frisch gebaut. Sechs Module frisch kernel-replayed und ihre zehn neuen Declarations abgefragt, alles Exit0: NativePhaseDurationDraft, CL288NativeSiblingBeat, GSignedResponseDraft, CL221JoinedStar, CL222JointReadAccuracy, CL239GlobalConflict. Der elfte neue Anker `CNNA.FundedStatistics.both_blank`: exakte fresh FundedOriginalRanks-Kernelprüfung sowie `Endpoints.log` und `AxiomAudit.log` aus dem bereits gelieferten FGH-Zielhostnachweis bba033ab, coauthor technically only. Keine erneute Kandidaten-Selbstannahme. Alle elf erlaubte native Axiome oder keine. Die R2-Ankerprobe ersetzt nicht die separate vollständige Mathematik-/Vergleichsprojektprüfung und behauptet keinen Voll-Neureplay aller 519 Anker.
+
+## Voten
+
+F: Kern, sechs R1-Korrekturen und die neue Halbwinkel-/E-Schnittstelle korrekt; R2 enthält eine konkrete Pflichtkorrektur der Listenausführungsrichtung in §4. `foldl` links zuerst, nur das entsprechende Operatorprodukt wirkt rechts zuerst. G/H: fachliches PASS der R2-Wiedervorlagen (optionale redaktionelle Präzisierung in H). Einzelberichte an #102, #103, #104 (8179383914, 8179376357, 8179376778); F-Fehler gesondert an #102/8179364478. Eigenständige mathematische Kontrollen ohne Lesen der fremden Gutachtentexte; deren Existenz war durch Nutzerübergabe bekannt. Keine produktive Änderung oder CL-Freigabe.
