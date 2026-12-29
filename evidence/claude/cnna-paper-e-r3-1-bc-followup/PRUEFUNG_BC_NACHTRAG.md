@@ -34,7 +34,7 @@ Die Aussagen beider Dateien entsprechen den Rechnungen. Sie enthalten kein `Nat`
 
 | Datei | Stelle | Ursache | Korrektur |
 |---|---|---|---|
-| `PaperBBinaryMajority.lean` | Z. 223 | Der Term beweist 2 ≤ 2 + 6, verlangt ist 2 ≤ `cubicWindow o`. Lean gleicht das nicht ab. | `by decide +kernel` |
+| `PaperBBinaryMajority.lean` | Z. 223 | Zählfehler: Der Term beweist 2 ≤ 2 + 7 = 9, das kubische Fenster hat aber Länge 8. | `by decide +kernel` |
 | `PaperBBinaryMajority.lean` | Z. 209 | `hi` ungenutzt, bei Warnungen als Fehler ein Abbruch | `_hi` |
 | `PaperCStageDefect.lean` | Z. 31 | Nach `unfold` steht noch ein unausgewerteter Funktionsterm, `rw` greift nicht. | vorher `dsimp only` |
 
