@@ -4,6 +4,10 @@ The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv).
 
 The [previous review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) document the register before the terminology revisions.
 
+## A.2R8 and D.2R9
+
+The [review record](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/README.md) gives the two source patches, base versions, typesetting logs and comparison of the rendered PDFs. The [manifest](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/MANIFEST.tsv) identifies the fourteen pairs selected for the editorial reading. The prior checks below refer to their respective revisions.
+
 ## Terminology comparison
 
 The [review notes](../evidence/chatgpt/series-s1-terminology-3c693eca/REVIEW.md) describe the terminology changes in thirteen papers. The [comparison script](../evidence/chatgpt/series-s1-terminology-3c693eca/verify.py) checks the source ranges, displayed mathematics, reference destinations and PDFs. The previous checkers refer to their own frozen editions. Use the corresponding commit to rerun them.

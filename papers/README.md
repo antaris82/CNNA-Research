@@ -7,11 +7,11 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R5_EN.tex) | [PDF](A.1/CNNA_A1R5_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R4_EN.tex) | [PDF](A.2/CNNA_A2R4_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R8_EN.tex) | [PDF](A.2/CNNA_A2R8_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R6_EN.tex) | [PDF](B.1/CNNA_B1R6_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R7_EN.tex) | [PDF](C.1/CNNA_C1R7_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R8_EN.tex) | [PDF](D.1/CNNA_D1R8_EN.pdf) |
-| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R8_EN.tex) | [PDF](D.2/CNNA_D2R8_EN.pdf) |
+| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R9_EN.tex) | [PDF](D.2/CNNA_D2R9_EN.pdf) |
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R4_EN.tex) | [PDF](D.3/CNNA_D3R4_EN.pdf) |
 | D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R4_EN.tex) | [PDF](D.4/CNNA_D4R4_EN.pdf) |
 | E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R2_EN.tex) | [PDF](E.1/CNNA_E1R2_EN.pdf) |
@@ -27,7 +27,7 @@ The table selects the current review text of each paper. The first proofs remain
 
 [Review notes and code comparisons](../evidence/chatgpt/series-s1-terminology-3c693eca/REVIEW.md) · [Typesetting records](../evidence/chatgpt/series-s1-terminology-3c693eca/PDF.tsv) · [Lean targets](../evidence/chatgpt/series-s1-terminology-3c693eca/ANCHORS.tsv)
 
-Both reviewers passed eight of the thirteen terminology revisions without a required change. The [five corrected manuscripts](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md) await review of the edited lines. Earlier votes apply to their original file pairs. Paper A.2 retains its registered version until its separate review is complete.
+Both reviewers passed the eight unchanged terminology revisions and the edits to C.1R7, E.2R7, F.1R7 and H.1R7 in the [five corrections](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md). [A.2R8 and D.2R9](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/README.md) await review of one opening sentence and ten evidence labels. The [fourteen file pairs](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/MANIFEST.tsv) are ready for the editorial reading. Earlier votes apply to their original files.
 
 ## Reading route
 

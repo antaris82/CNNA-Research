@@ -1,6 +1,6 @@
 # Reversible Steps and Regional Memory
 
-[Current TeX](CNNA_D2R8_EN.tex) · [Current PDF](CNNA_D2R8_EN.pdf) · [Register](../SERIES.tsv) · [Native sources and probe](../../candidates/staging/chatgpt/series-d2-replay-7ccf5859/) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/109)
+[Current TeX](CNNA_D2R9_EN.tex) · [Current PDF](CNNA_D2R9_EN.pdf) · [Register](../SERIES.tsv) · [Native sources and probe](../../candidates/staging/chatgpt/series-d2-replay-7ccf5859/) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/109)
 
 ## What is actually minimized?
 
