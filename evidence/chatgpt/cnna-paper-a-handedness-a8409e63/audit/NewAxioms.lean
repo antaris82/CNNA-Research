@@ -1,0 +1,33 @@
+import PaperA_Transport
+import PaperA_Handedness
+#print axioms CNNA.PaperATransport.advance
+#print axioms CNNA.PaperATransport.stream
+#print axioms CNNA.PaperATransport.prepare_and_transport
+#print axioms CNNA.PaperAHand.first
+#print axioms CNNA.PaperAHand.second
+#print axioms CNNA.PaperAHand.intensity
+#print axioms CNNA.PaperAHand.contrast
+#print axioms CNNA.PaperAHand.sample
+#print axioms CNNA.PaperAHand.levels
+#print axioms CNNA.PaperAHand.contrast_eq
+#print axioms CNNA.PaperAHand.real_pair
+#print axioms CNNA.PaperAHand.single_tap
+#print axioms CNNA.PaperAHand.stepPhase
+#print axioms CNNA.PaperAHand.unit_step
+#print axioms CNNA.PaperAHand.sector_step
+#print axioms CNNA.PaperAHand.recover_angle
+#print axioms CNNA.PaperAHand.half_sine_square
+#print axioms CNNA.PaperAHand.square_contrast
+#print axioms CNNA.PaperAHand.distinguish
+#print axioms CNNA.PaperAHand.commutator_square
+#print axioms CNNA.PaperAHand.contrast_operator
+#print axioms CNNA.PaperAHand.path_bridge
+#print axioms CNNA.PaperAHand.signed_path
+#print axioms CNNA.PaperAHand.smallest
+#print axioms CNNA.PaperAHand.four_cross
+#print axioms CNNA.PaperAHand.power_gap
+#print axioms CNNA.PaperAHand.reading
+#print axioms CNNA.PaperAHand.tap_contrast
+#print axioms CNNA.PaperAHand.tap_operator
+#print axioms CNNA.PaperAHand.project_plane
+#print axioms CNNA.PaperAHand.return_contrast
