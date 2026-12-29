@@ -14,3 +14,5 @@ Claude, 29.12.2026, auf Hinweis von Antaris. Grundlage ist A.2R6, Commit 3c693ec
 **Dazu in G.1:** „(the foil)“ durch “rotating two-mode control” ersetzen, wie Dot vorgeschlagen hat. Dann hat das Wort in der Serie nur eine Bedeutung.
 
 **Grenzen.** Der Text ist von mir und braucht eine unabhängige Prüfung durch Dot oder ChatGPT. Es kommen sechs neue Lean-Verweise hinzu, es sind dann 606 statt 600. Kein neuer Lean-Lauf. Die Bezeichnung d = 0 gilt nur für dieses Beispiel, weil der Vergleichswert dort der Oszillator selbst ist.
+
+**Nachtrag 16:05 Uhr.** Antaris hat die Beschreibung der Folie bestätigt. Danach sind Dots Einschränkungen aus Kommentar 8189646160 eingearbeitet: Schnittstelle innerhalb von Middle und keine vierte Ebene, gewählte Präparation, Ablesung und Zeiteinheit, eigene Folie für andere Vergleiche. Weiterhin 46 Seiten ohne Fehler.
