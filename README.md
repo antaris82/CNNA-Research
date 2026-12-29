@@ -1,8 +1,10 @@
 # CNNA Research — shared working repository
 
-**Publication queue proposal (not active):** [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) separates parallel authorship/inbox writes from canonical publication. Only an independently reviewed, owner-activated policy enables the coordinator; the existing main publication protocol remains active until then.
+This public repository contains the native CNNA, LocalStar and rootless Omega research project. Work in progress and reviewed releases have separate status.
 
-Private working repository for the native CNNA / LocalStar / rootless Omega project. This is a research workspace, not a public release or a claim of novelty.
+**Have a question or a counterexample?** [How to take part](CONTRIBUTING.md) explains how to start with a concrete example, with or without Lean.
+
+**Publication queue.** The [active policy](knowledge/publication_queue_policy.json) separates parallel submissions from updates to the common branch. The coordinator validates a batch against its exact base before publication. See [the queue protocol](PUBLICATION_QUEUE.md) for the roles and checks. The policy on the current main branch determines which operations are active.
 
 **Source baseline:** HOST_0206, Lean 4.35.0; slim host replay PASS with the CL-77 exporter fix. Comparison replay (CL-10) remains open. Initial catalogue: Unified Research 12. The collaboration schema is a new working layer, not a new mathematical release. The native host result is inherited from the unchanged Lean sources; the modified snapshot-reading part of the build wrapper has only been checked statically here.
 
@@ -113,7 +115,7 @@ The first command checks the archived source and compressed catalogue baseline, 
 
 ## Paper and publication
 
-See [PAPER_PLAN.md](PAPER_PLAN.md). The existing Foundation manuscript is the starting reference, not a chapter to rewrite. Select claims after the two-pass review; the catalogue remains broader than the papers. All new repository documentation is in English. Separate exact native results, analytic consequences and conditional continuum/physical interpretations. No priority or novelty claims. Public DOI snapshots are frozen, reviewed exports; the private working repository is not automatically published.
+See [PAPER_PLAN.md](PAPER_PLAN.md). The existing Foundation manuscript is the starting reference, not a chapter to rewrite. Select claims after the two-pass review; the catalogue remains broader than the papers. All new repository documentation is in English. Separate exact native results, analytic consequences and conditional continuum/physical interpretations. No priority or novelty claims. A DOI release requires a separate decision and a frozen, reviewed export. Public access to a working revision conveys no release approval.
 
 A hosted SQL service can later replace the local projection, provided that revisions, actor-specific permissions, transactional change history and immutable source/evidence bindings are preserved. Do not place database credentials in Git, issues or review events.
 

@@ -6,9 +6,9 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Typesetting and navigation
 
-The [new review set](../evidence/chatgpt/series-s1-layout-e1eca317/README.md) contains fourteen PDF and TeX pairs with linked contents. See its [manifest](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) for revisions, pages and file identities. Both reviews are pending for the new files. The earlier decisions remain attached to the files reviewed.
+The [typesetting review set](../evidence/chatgpt/series-s1-layout-e1eca317/README.md) contains fourteen PDF and TeX pairs with linked contents. See its [manifest](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) for revisions, pages and file identities. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199078221) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199173317) passed the layout and editorial changes on [9a08fcd2](https://github.com/antaris82/CNNA-Research/tree/9a08fcd2aee55e25448712e8069eaf79ca71f1fd/papers). Both decisions apply to the exact fourteen pairs in that manifest. They do not certify new Lean runs or later changes.
 
-[Paper Y.1](../evidence/chatgpt/methodology-y1-r1/README.md) is a separate methodology proposal. It is outside the fourteen-paper S1 register.
+[Paper Y.1](../evidence/chatgpt/methodology-y1-r1/README.md) is a separate methodology proposal outside the S1 register. The [R1 reproduction check](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199180485) passed. Both reviewers requested corrections to the manuscript.
 
 ## Status labels in D.1 and D.4
 
