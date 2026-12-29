@@ -1,0 +1,179 @@
+from pathlib import Path as P
+import csv,os,subprocess as sp,collections,json,sqlite3,hashlib,sys,re
+import tempfile
+if not __debug__: raise RuntimeError("Run without -O")
+B,H,C="0ce7e2660cc039ca4e8e85c3fb34525fda776fbe","d78726ea42cc091791aaee126b2063b10414bc37","1561ae0a2483b1a05d80cdf442895436fa611bf0"
+R=P(__file__).resolve().parent
+tmp=tempfile.TemporaryDirectory()
+X=P(tmp.name)
+def git(*a):
+ return sp.check_output(['git',*a]).decode().strip()
+def j(f):
+ return json.loads(P(f).read_text())
+def sha(f):
+ return hashlib.sha256(P(f).read_bytes()).hexdigest()
+def save(f,fields,rows):
+ with open(X/f,'w') as o:
+  w=csv.writer(o,delimiter='\t',lineterminator='\n')
+  w.writerow(fields.split());w.writerows(rows)
+def norm(s):return ' '.join(s.split())
+def db(f):
+ c=sqlite3.connect('file:'+str(f/'knowledge/RESEARCH.sqlite')+'?mode=ro',uri=True)
+ c.row_factory=sqlite3.Row
+ return c
+assert git('merge-base',B,H)==B
+assert not git('diff','--name-only',H,'--','.',':(exclude)knowledge/reports/R2_REVIEW_20261229',':(exclude)knowledge/reports/PAPER_INTERFACES.md'), "Use a clean detached d78726ea worktree"
+c=db(P.cwd())
+rows={r['id']:dict(r) for r in c.execute('SELECT * FROM _review_changes')}
+ch=git('diff','--name-status','--no-renames',B,H).splitlines()
+paths={s.split('\t',1)[1]:s[0] for s in ch}
+events={};added=set();ids=set();byid=collections.defaultdict(list);migrations={}
+for f in paths:
+ if f.startswith('knowledge/events/'):
+  x=j(f);events[f]=x;ids.add(x['change_id']);byid[x['change_id']].append(f)
+ if f.startswith('knowledge/catalogue_events/'):
+  d=j(f);a=d['tables'].get('proof_obligations',{}).get('insert',[]);added.update(z[0] for z in a)
+ if re.fullmatch(r'knowledge/config_migrations/\d+.json',f):
+  m=j(f);migrations[P(f).stem]=m
+  for k,v in m['evidence'].items():assert sha(P(f).with_suffix('')/k)==v
+ids.update(added)
+print('diff',len(paths),collections.Counter(paths.values()),len(events),len(added),len(ids))
+ct=json.loads(git('show',C+':state.json'))
+history=ct['history'];start=next(i for i,t in enumerate(history) if t['batch']['tip']==B and t['outcome']=='published')
+end=next(i for i,t in enumerate(history) if t['batch']['tip']==H and t['outcome']=='published')
+batches=history[start+1:end+1];published={d['batch']['tip']:d for d in batches if d['outcome']=='published'}
+print('gates',len(batches),collections.Counter(o['gate']['status'] for o in published.values()))
+branches={}
+for k,m in published.items():
+ k2=git('rev-list','--reverse',m['batch']['base']+'..'+k).splitlines()
+ for h in k2:assert h not in branches;branches[h]=(m['batch']['id'],m['gate']['status'],m['utc'])
+for m in ct['maintenance']:
+ if m['resumed_main'] in git('rev-list',B+'..'+H).splitlines():
+  branches[m['resumed_main']]=('maintenance',m['manifest_sha256'],m['resumed_utc'])
+comm=[];env={};misc=[]
+for ln in git('log','--reverse','--format=%H%x09%s',B+'..'+H).splitlines():
+ h,msg=ln.split('\t',1)
+ ps=git('diff','--name-only','--no-renames',h+'^',h).splitlines()
+ ixs=set();regions=set()
+ for x in ps:
+  if x in events:
+   ev=events[x];ixs.add(ev['change_id']);env[ev['id']]=(h,x,ev)
+  elif x.startswith('candidates/'):ixs.add(x.split('/')[1])
+  elif x.startswith('knowledge/integrations/'):ixs.add(j('/'.join(x.split('/')[:3]).removesuffix('.json')+'.json')['change_id'])
+  elif x.startswith('knowledge/catalogue_events/'):ixs.update(k[0] for k in j(x)['tables'].get('proof_obligations',{}).get('insert',[]))
+  elif x.startswith('knowledge/reports/'):regions.add(x.split('/')[2])
+  else: regions.add(x.split('/')[0])
+ batch,gate,ts=branches[h]
+ comm.append([h,ts,batch,gate if batch!='maintenance' else 'maintenance',len(ps),' '.join(sorted(ixs)),' '.join(sorted(regions)),msg])
+assert len(comm)==213 and len(env)==398 and len(ids)==91
+save('commits.tsv','commit published_utc batch gate paths change_ids areas subject',comm)
+save('events.tsv','commit event actor id state attempt previous path',([h,ev['id'],ev['actor'],ev['change_id'],ev['state'],ev.get('claim_id'),ev.get('previous'),x] for h,x,ev in env.values()))
+print('cases',collections.Counter(rows[i]['status'] for i in ids))
+print('anchors')
+an=collections.defaultdict(list)
+for r in c.execute('select * from anchors'):
+ if r['path'] in paths and r['path'].startswith('PHASE_III/'): an[r['module']].append(r)
+mods={};proofs=[];digs=collections.Counter()
+for f in paths:
+ if not re.fullmatch('knowledge/integrations/[0-9a-f]+.json',f):continue
+ d=j(f);a=d['change_id'];ii=j(P(f).with_suffix('')/'INTEGRATION.json')
+ assert a in ids
+ for y,b in d['evidence'].items():
+  assert sha(y)==b,(f,y);digs['bindings']+=1
+ for m,k in ii.get('modules',{}).items():mods.setdefault(m,[]).append(a)
+ assert sha(P('candidates')/a/P(f).stem/'MANIFEST.json')==d['candidate_sha256']
+ proofs.append([a,d['build_status'],len(ii.get('modules',{})),len(d['evidence']),d['source_commit'],d['candidate_sha256'],sha(f),f,' '.join(d['catalogue_records'])])
+save('receipts.tsv','id build modules hashes source_commit candidate_sha256 receipt_sha256 receipt context_only',sorted(proofs))
+modrows=[];anchors=[];tot=collections.Counter()
+for key,d in sorted(migrations.items()):
+ data={k:{} for k in d['modules']}
+ for x in csv.DictReader(open('knowledge/config_migrations/'+key+'/environment.tsv'),delimiter='\t'):
+  if x['record']=='C' and x['module'] in data:
+   data[x['module']][x['name']]=x
+ for m,f in d['modules'].items():
+  b=sha(f); assert f in paths and paths[f]=='A' and m in mods
+  assert m in an,(m,f)
+  for a in an[m]:
+   assert (a['source_sha256'],a['path'])==(b,f)
+   x=data[m][a['anchor_id']]
+   assert x['typeHash']==a['type_hash'] and x['valueHash']==a['value_hash'],(m,x['name'])
+   anchors.append([key,' '.join(sorted(mods[m])),m,a['anchor_id'],a['kind'],f,a['line'],a['end_line']])
+  modrows.append([key,' '.join(sorted(mods[m])),m,f,len(data[m]),len(an[m]),b])
+  tot[key]+=len(data[m])
+print('modules',len(modrows),len(anchors),sum(tot.values()),'unique paths',len(set(x[3] for x in modrows)),len(proofs),digs)
+print('migration',[(k,len(d['modules']),tot[k],sum(int(t[5]) for t in modrows if t[0]==k)) for k,d in sorted(migrations.items())])
+assert len(modrows)==512 and len(anchors)==6277 and sum(tot.values())==26708
+assert {x[3] for x in modrows}=={x for x in paths if x.startswith('PHASE_III/')}
+save('modules.tsv','migration change_ids module path constants anchors sha256',modrows)
+save('endpoints.tsv','migration change_ids module declaration kind path first last',sorted(anchors,key=lambda a:(a[0],a[2],int(a[6]),a[3])))
+print('candidates')
+cand=[];seen=set()
+for k in sorted(ids):
+ r=rows[k]
+ for f in sorted(P('candidates',k).glob('*/MANIFEST.json')):
+  if f.parent.name!=r['claim_id'] and str(f) not in paths:continue
+  d=j(f);assert d['change_id']==k
+  for y,v in d['files'].items():assert sha(f.parent/y)==v,(k,y)
+  cand.append([k,f.parent.name,'current' if f.parent.name==r['claim_id'] else 'prior',d.get('build_status'),len(d['files']),sha(f),str(f)])
+  seen.add(str(f))
+print('manifests',len(cand),sum(x[4] for x in cand),'unmatched',len([x for x in paths if x.endswith('/MANIFEST.json') and x not in seen]))
+save('attempts.tsv','id claim role build files sha256 manifest',cand)
+raw={}
+for k in sorted(ids):
+ r=rows[k]
+ irec=next((x for x in proofs if x[0]==k),None)
+ r['receipt_context']=irec[-1] if irec else ''
+ r['introduced']= k in added
+ r['event_count']=len(byid[k])
+ r['path']=env[r['latest']][1] if r['latest'] in env else ''
+ r['doc']=r['candidate_dir']+'/REPORT.md' if r['candidate_dir'] else next((str(i) for i in P('candidates',k).glob('*/REPORT.md')),'')
+ if not r['doc']:
+  r['doc']=next((f for f in paths if f.startswith('knowledge/catalogue_events/') and k in [x[0] for x in j(f)['tables'].get('proof_obligations',{}).get('insert',[])]),'')
+ if not r['doc'] or not P(r['doc']).exists(): print('no doc',k,r['doc'])
+ raw[k]=r
+
+def load(f):
+ with open(f,encoding='utf-8') as a:
+  return list(csv.DictReader(a,delimiter='\t'))
+routes=load(R/'routes.tsv')
+assert len(routes)==91 and {d['id'] for d in routes}==ids
+assert len(proofs)==69 and digs['bindings']==1724
+assert len(cand)==88 and sum(z[4] for z in cand)==7361
+assert sum(q[4]=='theorem' for q in anchors)==4666
+assert len(published)==166 and len(comm)==len(branches)==213
+assert len(paths)==9175 and len(added)==47
+for d in routes:
+ i=d['id']
+ v=raw[i]
+ assert d['status']==v['status'] and d['claim']==(v['claim_id'] or '')
+ assert int(d['introduced'])==int(v['introduced']) and int(d['events'])==v['event_count']
+ assert d['source']==v['doc'] and d['event']==v['path'] and sha(d['source'])==d['source_sha256'],i
+ assert d['receipt']==next((z[7] for z in proofs if z[0]==i),'')
+ assert d['context_only']==v['receipt_context']
+ if d['glossary']: assert P(d['glossary']).is_file()
+ u=[a for a in anchors if i in a[1].split()]
+ assert (len(u),len({a[2] for a in u}),sum(a[4]=='theorem' for a in u))==tuple(int(d[k]) for k in ['anchors','modules','theorems'])
+ cross=c.execute("SELECT COUNT(*) FROM _review_paper_obligations WHERE change_id=?",(i,)).fetchone()[0]
+ assert cross==0
+print('Audit of the current CL-14 sheet independent of the commit traversal')
+cf=P(raw['CL-14']['doc']).parent/'endpoints.tsv'
+own={(z[1],z[2],z[3],z[5],str(z[6]),str(z[7])) for z in anchors}
+other={(z['claim'],z['module'],z['anchor'],z['path'],z['line'],z['end_line']) for z in load(cf)}
+assert len(own)==6277 and len(other)==64 and other.issubset(own)
+print("CL-14 verified sample",len(other),"of",len(own))
+assert sha('knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md')=='a99ba645e84a1660608ac89d3ae2d2abb175da393e90397eaa96a74aee9a4a23'
+for f in sorted(X.glob('*.tsv')):
+ if (R/f.name).is_file():
+  assert sha(f)==sha(R/f.name),f.name
+ elif f.name in ['commits.tsv','attempts.tsv','modules.tsv','receipts.tsv','events.tsv','endpoints.tsv']:
+  expected=dict((s.split()[1],s.split()[0]) for s in (R/'inventory.sha256').read_text().splitlines())
+  assert expected[f.name]==sha(f),f.name
+ print(f.name,sha(f))
+if len(sys.argv)>1:
+ dest=P(sys.argv[1])
+ dest.mkdir(parents=True,exist_ok=True)
+ for f in X.glob('*.tsv'):
+  if (dest/f.name).exists():assert sha(dest/f.name)==sha(f)
+  else:(dest/f.name).write_bytes(f.read_bytes())
+tmp.cleanup()
+print('PASS')

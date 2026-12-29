@@ -1,0 +1,59 @@
+"""Reconcile recorded host output bound to the exact source migrations. No new kernel run."""
+from pathlib import Path as P
+import re,csv,json,sys,hashlib,collections
+if not __debug__: raise RuntimeError("Run without -O")
+R=P(__file__).resolve().parent
+X=P(sys.argv[1]) if len(sys.argv)>1 else R
+def sha(f): return hashlib.sha256(P(f).read_bytes()).hexdigest()
+def tsv(f):
+ h=dict((x.split()[1],x.split()[0]) for x in (R/'inventory.sha256').read_text().splitlines())
+ assert h[f]==sha(X/f)
+ return list(csv.DictReader(open(X/f),delimiter='\t'))
+eps=tsv('endpoints.tsv')
+mods=tsv('modules.tsv')
+rc={r['id']:r for r in tsv('receipts.tsv')}
+allm=set()
+c=collections.Counter()
+for r in mods:
+ i=r['change_ids']
+ if i in allm:continue
+ allm.add(i)
+ f=rc[i]['receipt']
+ assert sha(f)==rc[i]['receipt_sha256']
+ m=json.load(open(f))
+ logs=[f for f in m['evidence'] if f.endswith('/kernel.log') or f.endswith('/leanchecker.log')]
+ assert logs,(i,logs)
+ observed=set()
+ for y in logs:
+  assert sha(y)==m['evidence'][y],y
+  t=P(y).read_text()
+  assert 'exit=0' in t and not re.search(r'error:|exit=[1-9]|sorryAx|kernel exception',t,re.I),y
+  observed.update(re.findall(r'^replaying (\S+)',t,re.M))
+ expected={z['module'] for z in mods if z['change_ids']==i}
+ assert expected<=observed,(i,expected-observed)
+ c['replayed']+=len(expected)
+print('Host replay, distinct modules',c['replayed'],'claims',len(allm))
+assert c['replayed']==512 and len(allm)==38
+for mi in range(24,34):
+ n='%04d'%mi
+ f=P('knowledge/config_migrations')/n
+ d=json.load(open(f.with_suffix('.json')))
+ fp=f/'endpoint_probe.log'
+ assert sha(fp)==d['evidence'][fp.name],n
+ log=fp.read_text()
+ assert 'exit=0' in log and 'sorryAx' not in log and 'Classical.choice' not in log,n
+ ax={}
+ for l in log.splitlines():
+  m=re.fullmatch("'(.+)' (?:depends on axioms: \\[(.*)\\]|does not depend on any axioms)",l)
+  if m:
+   names=set((m[2] or '').split(', '))-{''}
+   assert names<={'propext','Quot.sound'},(m[1],names)
+   ax[m[1]]=tuple(sorted(names))
+ ks={z['declaration'] for z in eps if z['migration']==n and z['kind']=='theorem'}
+ other=ks-set(ax)
+ print(n,'theorem pins',len(ks),'in log',len(ks&set(ax)),'additional checked names',len(set(ax)-ks),'missing',len(other))
+ assert not other,sorted(other)[:3]
+ c.update(ax[k] for k in ks)
+print(c)
+assert sum(v for k,v in c.items() if isinstance(k,tuple))==4666
+print('PASS')

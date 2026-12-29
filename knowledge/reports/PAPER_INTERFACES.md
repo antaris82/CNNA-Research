@@ -10,6 +10,8 @@ Editorial proposal for [PAPER_PLAN.md](../../PAPER_PLAN.md), 19 December 2026. T
 
 [Terminal energies and finite decisions](PAPER_H/terminal_energy/OVERVIEW.md) links CL-283–286, CL-288 and CL-295 across B, D2, E, F and H. It gives the attainable score differences, a finite majority criterion, sharp incoming budgets and a comparison of native phase references. The accompanying studies are unsealed author evidence.
 
+[R2 manuscript review and proposed placements, 29 December 2026](R2_REVIEW_20261229/README.md) compares `0ce7e266` through `d78726ea`, with separate sources for A, D1 and E. Its [91 editorial assignments](R2_REVIEW_20261229/routes.tsv) have a read-only catalogue join and source tests. The original snapshots below retain their own dates and review status.
+
 ## Reading any one paper
 
 Give each mathematical construction one home. At the first use of a result elsewhere, put the following in a short paragraph near the argument.

@@ -1,0 +1,78 @@
+"""Mount the editorial proposals over a rebuilt CNNA catalogue. Reads the catalogue via mode=ro.
+Optional --export writes a separate review database. No core database changes.
+"""
+from pathlib import Path as P
+import argparse, csv, sqlite3, hashlib
+if not __debug__: raise RuntimeError("Run without -O")
+ap=argparse.ArgumentParser()
+ap.add_argument('--catalogue',type=P,default=P('knowledge/RESEARCH.sqlite'))
+ap.add_argument('--paper',choices='A B C D1 D2 E F G H Z'.split())
+ap.add_argument('--export',type=P)
+ap.add_argument('--inventory',type=P,default=P(__file__).resolve().parent)
+a=ap.parse_args()
+root=P(__file__).resolve().parent
+def read(p):
+ with open(p,encoding='utf-8') as f:return list(csv.reader(f,delimiter='\t'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+if a.export and a.export.exists(): raise FileExistsError(a.export)
+db=sqlite3.connect(':memory:',uri=True)
+db.execute('attach database ? as src',(a.catalogue.resolve().as_uri()+'?mode=ro',))
+def add(name,f):
+ hdr,*data=read(f)
+ assert all(x.replace('_','').isalnum() for x in hdr)
+ db.execute('create table '+name+'('+','.join('"'+x+'"' for x in hdr)+')')
+ db.executemany('insert into '+name+' values ('+','.join(['?']*len(hdr))+')',data)
+add('route',root/'routes.tsv')
+db.execute('create unique index route_key on route(id)')
+db.executescript("""
+create table metadata as select 'd78726ea42cc091791aaee126b2063b10414bc37' as source,
+ 'proposal' as disposition, '0ce7e2660cc039ca4e8e85c3fb34525fda776fbe' as since;
+create table papers as
+select d.*, t.title as thread_title, v.description, v.latest, v.author, v.proof_authors,
+       v.integrator, o.problem,
+       (select count(*) from src._review_paper_obligations o2 where o2.change_id=d.id) as canonical_paper_links
+from route d join src._review_changes v on v.id=d.id and v.status=d.status and coalesce(v.claim_id,'')=d.claim
+join src.threads t on t.thread=d.thread left join src.proof_obligations o on o.id=d.id;
+create table placement (paper text,id text,role text,primary key (paper,id));
+""")
+def count(q):return db.execute(q).fetchone()[0]
+assert count('select count(*) from papers')==91
+assert count('select count(problem) from papers')==85
+assert count('select sum(canonical_paper_links) from papers')==0
+for i,p,extra,f,h in db.execute('select id,paper,also,source,source_sha256 from papers').fetchall():
+ assert sha(a.catalogue.resolve().parent.parent/f)==h,i
+ db.execute('insert into placement values (?,?,?)',(p,i,'primary'))
+ db.executemany('insert into placement values (?,?,?)',((s,i,'cross') for s in extra.split()))
+db.execute("""create view editorial as select b.paper as destination,b.role,p.* from placement b join papers p on b.id=p.id""")
+for ln in (root/'inventory.sha256').read_text().splitlines():
+ expected,f=ln.split()
+ if not (a.inventory/f).is_file():
+  if a.export:raise FileNotFoundError('First run audit_delta.py.txt and use --inventory with its output')
+  continue
+ assert sha(a.inventory/f)==expected,f
+ add('delta_'+f.split('.')[0],a.inventory/f)
+if count("select count(*) from sqlite_master where name='delta_endpoints'"):
+ db.executescript("""
+ create index epname on delta_endpoints(declaration);
+ create table citations as
+ select d.change_ids as id,d.migration,d.module,d.declaration,d.kind,d.path,d.first,d.last,
+        a.source_sha256,a.type_hash,a.value_hash,a.statement
+ from delta_endpoints d join src.anchors a on d.declaration=a.anchor_id and d.path=a.path and d.module=a.module;
+ create index claimref on citations(id);
+ create view paper_endpoints as select p.paper, p.role,c.* from placement p join citations c on p.id=c.id;
+ """)
+ assert count('select count(*) from citations')==6277
+ assert count("select count(*) from citations where kind='theorem'")==4666
+ print("6277 anchors matched to native statements")
+print("primary / cross-references")
+for row in db.execute("select destination,sum(role='primary'),sum(role='cross') from editorial group by destination order by destination"):print(*row)
+if a.paper:
+ for row in db.execute("select role,id,status,section,finding,test,source from editorial where destination=? order by role desc,id",(a.paper,)):print(*row,sep='\t')
+db.commit()
+db.execute("detach database src")
+assert db.execute('pragma integrity_check').fetchone()==('ok',)
+if a.export:
+ d=sqlite3.connect(a.export)
+ db.backup(d)
+ d.close()
+print('PASS')

@@ -1,0 +1,51 @@
+"""Read-only inventory checks at a rebuilt catalogue. Never substitutes for a publication gate."""
+from pathlib import Path as P
+import json,csv,sqlite3,sys,gzip,hashlib,collections
+if not __debug__: raise RuntimeError("Run without -O")
+R=P(__file__).resolve().parent
+def sha(f):
+ with open(f,'rb') as o:return hashlib.file_digest(o,'sha256').hexdigest()
+def db(p):
+ return sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True)
+def delta(c):return {k:(s,t or '',l or '') for k,s,t,l in c.execute('select id,status,latest,claim_id from _review_changes')}
+kb=P('knowledge')
+c=db(kb/'RESEARCH.sqlite')
+assert c.execute("pragma integrity_check").fetchone()==('ok',)
+d=delta(c)
+assert len(d)==414
+assert collections.Counter(t[0] for t in d.values())=={'closed':214,'open':154,'partial':19,'in_progress':1,'candidate_accepted':26}
+f=kb/'BASELINE.json'
+base=json.loads(f.read_text())
+assert sha(kb/'catalogue.sqlite.gz')==base['catalogue_gzip_sha256']
+expected=dict(base['source_config_hashes'])
+expected['tools/export/ExportDeps_All.lean']=base['exporter_sha256']
+prev=None
+for i in range(1,34):
+ m=kb/'config_migrations'/('%04d.json'%i)
+ q=json.loads(m.read_text())
+ assert q['sequence']==i and q['previous']==prev and q['baseline_sha256']==sha(f)
+ for h,k in q['old_hashes'].items(): assert expected[h]==k
+ for h,k in q['evidence'].items(): assert sha(m.with_suffix('')/h)==k
+ expected.update(q['new_hashes'])
+ prev=sha(m)
+for h,k in expected.items():assert sha(h)==k
+for n,meta in base['host_exports'].items():
+ z=kb/'host0206'/n
+ assert sha(z)==meta['sha256_gzip']
+ with gzip.open(z,'rb') as o:assert hashlib.file_digest(o,'sha256').hexdigest()==meta['sha256_uncompressed']
+layers=collections.Counter()
+for l,m,p,h in c.execute('select layer,module,path,source_sha256 from module_queue'):
+ assert sha(p)==h,(l,m)
+ layers[l]+=1
+assert layers=={'native':3427,'comparison':719}
+print('PASS catalogue integrity, 414 changes, 33 migration chains/steps, config, baseline host exports and current source hashes',layers)
+rows=list(csv.DictReader(open(R/'transitions.tsv'),delimiter='\t'))
+assert len(rows)==len(set(r['id'] for r in rows))==91
+for r in rows:assert d[r['id']]==(r['after'],r['latest_event'],r['current_claim'])
+print('PASS 91 after states')
+if len(sys.argv)>1:
+ b=delta(db(P(sys.argv[1])))
+ assert len(b)==367 and not set(b)-set(d)
+ assert {r['id'] for r in rows}=={k for k in d if d[k]!=b.get(k)}
+ for r in rows:assert b.get(r['id'],('absent','',''))==(r['before'],r['prior_event'],r['prior_claim'])
+ print('PASS 91 transitions at baseline and head')
