@@ -80,5 +80,56 @@ function verify(text,source,pdf,read) {
     return counts
 }
 
+function nativeProfiles(read,sha){
+    const records=read('review/native-profiles.tsv').trimEnd().split('\n').slice(1).map(l=>l.split('\t'))
+    const recordsByName=new Map()
+    const root='../candidates/staging/chatgpt/series-d2-replay-7ccf5859/'
+    const modules=read(root+'sources.tsv').trimEnd().split('\n').slice(1).map(l=>l.split('\t'))
+    const done=new Set(),queries=read(root+'D2All.lean'),seen=new Set()
+    function ok(value,reason){if(!value)throw Error(reason)}
+    for (const [area,name,axioms,rev,path,ln,hash,url] of records){
+        ok(!recordsByName.has(name),'repeated '+name)
+        ok(['none','Quot.sound','propext','Quot.sound propext'].includes(axioms),'axioms '+name)
+        ok(url.endsWith('/'+rev+'/'+path+'#L'+ln),'url '+name)
+        recordsByName.set(name,{area,hash,rev,path,ln})
+        if(area.startsWith('D.2')){
+            ok(queries.includes('#check '+name+'\n') && queries.includes('#print axioms '+name+'\n'),'probe '+name)
+            seen.add(name)
+        }
+    }
+    for(const [mod,author,deps,rev,p,blob,hash,n] of modules){
+        ok(!done.has(mod) && /^[a-f0-9]{40}$/.test(blob) && author.length>0,'module '+mod)
+        const s=read(root+mod+'.lean')
+        ok(sha(s)===hash,'module digest '+mod)
+        const imports=[...s.matchAll(/^import (\S+)/gm)].map(x=>x[1])
+        ok(imports.join(' ')===deps && imports.every(d=>/^Phase3_[0-9]+\./.test(d)||done.has(d)),'imports '+mod)
+        ok(!/\bsorry\b|\badmit\b|\bnative_decide\b|\bClassical\.choice\b|^set_option linter\.\S+ false/m.test(s),'proof source '+mod)
+        const supported=records.filter(r=>r[4]===p)
+        ok(supported.length===Number(n),'name count '+mod)
+        const lines=s.split('\n')
+        for(const [,name,,commit,,ln,digest] of supported){
+            ok(commit===rev && digest===hash && lines[Number(ln)-1].includes(name.split('.').at(-1)),'source line '+name)
+            ok(seen.delete(name),'query identity '+name)
+        }
+        ok(queries.includes('import '+mod+'\n'),'missing import '+mod)
+        done.add(mod)
+    }
+    for(const name of seen)ok(recordsByName.get(name).area==='D.2 stock','missing module '+name)
+    ok((queries.match(/^#print axioms /gm)||[]).length===records.filter(r=>r[0].startsWith('D.2')).length,'probe count')
+    for (const p of ['D.2/angle-anchors.tsv','E.1/anchors.tsv']){
+        const [h,...r]=read(p).trimEnd().split('\n')
+        const fields=h.split('\t')
+        for (const l of r){
+            const cells=l.split('\t')
+            const name=cells[fields.indexOf('decl')],data=recordsByName.get(name)
+            if (name==='TreeR.CL43PairLLPO')continue
+            ok(data && data.ln===cells[fields.indexOf('line')],'anchor '+name)
+            if(p.startsWith('D.2'))ok(data.hash===cells[fields.indexOf('source_sha256')],'focus hash '+name)
+        }
+    }
+    return {modules:done.size,profiles:records.length,stock:seen.size}
+}
+
 const result=verify(read('SERIES.tsv'),r=>file(r.source,r.source_sha256).toString('utf8'),pdf,read)
-console.log(JSON.stringify(result))
+const native=nativeProfiles(read,s=>createHash('sha256').update(s).digest('hex'))
+console.log(JSON.stringify({result,native}))

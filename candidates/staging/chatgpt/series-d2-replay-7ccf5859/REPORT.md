@@ -10,7 +10,7 @@ The exact files, imports, original blobs and compiler order are in [sources.tsv]
 
 ## Derivation and countercheck
 
-ChatGPT wrote the window, scale, bank, relative-cost and tangent modules. Dot wrote the six Angle modules from AnglePair to AngleLimit. Claude wrote D2Normal and AngleCheck. Build assistance and review authorship are recorded separately. An aggregator is not a new independent review of its inputs.
+ChatGPT wrote the window, scale, bank, relative-cost and tangent modules. Dot wrote the six Angle modules from AnglePair to AngleLimit. Claude wrote D2Normal and AngleCheck. The polygon calculation uses ChatGPT’s proof with host corrections identified by the original source entries. Build assistance and review authorship are recorded separately. An aggregator is not a new independent review of its inputs.
 
 For each positive count and supplied orientation the directed power converges from approximants made with quotient and remainder. The global comparison uses a nonnegative quadratic form on deviations with two fixed endpoints. The identity target, the antipode and a nonminimal cube root of the identity test three different hypotheses. At zero initial energy the absolute costs cannot be divided back to recover a relative ordering. Without a supplied branch, existence of a uniform least-cost pair at every endpoint would yield the pair version of LLPO. The equivalence is proved without adopting that principle.
 
@@ -20,7 +20,7 @@ Use the original theorem declarations, precise locations, source SHA-256 values 
 
 ## Implementation and build evidence
 
-Copy the sources into a fresh isolated Lean search root with the project imports available at the exact base. Use the module order in the manifest, excluding the header. For each module M run `lean -j1 -DwarningAsError=true -o M.olean M.lean` and `leanchecker --verbose M` in the same pinned environment. Use [D2All.lean](D2All.lean) for the consolidated signature and axiom checks. It imports 13 isolated roots and asks 272 questions, including seven stock queries. Compare every profile with the references. Only propext and Quot.sound, or subsets, are admitted. Check compiler and checker exits separately. Require all declarations to appear. The reference column records the scope of each earlier successful targeted run. A single clean replay of this assembly requires a new log.
+Copy the sources into a fresh isolated Lean search root with the project imports available at the exact base. Use the module order in the manifest, excluding the header. For each module M run `lean -j1 -DwarningAsError=true -o M.olean M.lean` and `leanchecker --verbose M` in the same pinned environment. Use [D2All.lean](D2All.lean) for the consolidated signature and axiom checks. It imports 18 isolated roots and asks 337 questions, including seven stock queries. Compare every profile with the references. Only propext and Quot.sound, or subsets, are admitted. Check compiler and checker exits separately. Require all declarations to appear. The reference column records the scope of each earlier successful targeted run. A single clean replay of this assembly requires a new log.
 
 ## Result and remaining obligations
 

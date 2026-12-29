@@ -70,4 +70,49 @@ function geometryCheck(){
     return {examples,steps,maxDefect,lower,upper,tol,edgeCases:tests.length}
 }
 
-console.log(JSON.stringify({exact:exactCases(),floating:geometryCheck()}))
+function directedCases(){
+    const counts=[1,2,3,4,5,6,7,9,10,12,17,29,53,71,128]
+    const d = a => 4*Math.sin(a/2)**2
+    const tol=2e-10
+    let seed=711, paths=0,moduli=0,maxMismatch=0,maxBudgetRatio=0
+    const sample=() => ((seed= (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+    for(let i=-16;i<=16;i++)for(const n of counts){
+        const theta=Math.PI*i/16, t=theta/n, m=n*d(t), E=n*m, A=theta*theta
+        if(E>A+tol||A-E>A*A/(n*n)+tol)throw Error('polygon enclosure')
+        const y=n*Math.sin(t),s=4*n*n*(A-y*y),v=4*n*n*(E-y*y)
+        if(Math.abs(v-E*E)>2e-8||s < -2e-8||s>5*A*A+2e-8)throw Error('ordinate')
+        for(let l=0;l<=14;l++){
+            const D=2**(2*(l+3)), a=Math.floor(D/n)*theta/D
+            const bound=2**(-l)
+            const err=Math.max(Math.abs(Math.cos(a)-Math.cos(t)),Math.abs(Math.sin(a)-Math.sin(t)))
+            if(err>bound+tol)throw Error('root approximation')
+            maxBudgetRatio=Math.max(maxBudgetRatio,err/bound)
+            moduli++
+        }
+        for(let j=0;j<20;j++){
+            let v=0,sum=0,q=0,oldX=0,oldY=0
+            for(let k=1;k<=n;k++){
+                const w=k===n?theta+2*Math.PI*((j%7)-3):Math.PI*(2*sample()-1)
+                sum+=d(w-v)
+                const x=Math.cos(w)-Math.cos(k*t), y=Math.sin(w)-Math.sin(k*t)
+                q+=2*Math.cos(t)*(x*x+y*y)-2*(oldX*x+oldY*y)
+                oldX=x
+                oldY=y
+                v=w
+            }
+            if(sum+tol<m||Math.abs((sum-m)-q)>tol)throw Error('path comparison')
+            maxMismatch=Math.max(maxMismatch,Math.abs(sum-m-q))
+            paths++
+        }
+    }
+    let costs=[]
+    for(let q of [4,16,128,4096]){
+        const n=q*q/8, L=(1-1/q)/(q*q), loss=8*L*(1-L), delta=loss*(2-loss)
+        const cost=n*(loss*loss+(1-loss)*d(1/n))/delta
+        const emitted=-Math.expm1(n*Math.log1p(-delta))
+        costs.push([q,n,...[q*q*delta,emitted,cost].map(x=>x.toFixed(6))])
+    }
+    return {paths,moduli,maxMismatch,maxBudgetRatio,costs,tol}
+}
+
+console.log(JSON.stringify({exact:exactCases(),floating:geometryCheck(),directed:directedCases()}))
