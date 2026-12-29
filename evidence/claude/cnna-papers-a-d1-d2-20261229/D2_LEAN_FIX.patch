@@ -1,0 +1,173 @@
+diff -ru a/D2/Arc.lean b/D2/Arc.lean
+--- a/D2/Arc.lean
++++ b/D2/Arc.lean
+@@ -5,6 +5,8 @@
+ attribute [local instance] Lean.Grind.Semiring.natCast
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ set_option maxHeartbeats 1600000
+ 
+ variable {R : Type} [Field R] [LE R] [LT R] [LawfulOrderLT R]
+@@ -155,8 +157,8 @@
+         (refine proveDec (fun hcontra => ?_); grind)
+     | succ n ih =>
+         obtain ⟨v,w,x,hx,hs,eu,ek⟩ := peel C (j := n) h rfl
+-        subst u
+-        subst k
++        subst eu
++        subst ek
+         rw [Semiring.natCast_succ, show ((n:R)+1)*m=(n:R)*m+m by (refine proveDec (fun hcontra => ?_); grind)] at eq
+         rw [Semiring.natCast_succ,
+             show ((n:R)+1)*chord C.cos m=(n:R)*chord C.cos m+chord C.cos m by (refine proveDec (fun hcontra => ?_); grind)]
+diff -ru a/D2/Endpoint.lean b/D2/Endpoint.lean
+--- a/D2/Endpoint.lean
++++ b/D2/Endpoint.lean
+@@ -6,6 +6,8 @@
+ attribute [local instance] Lean.Grind.Semiring.natCast
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ set_option maxHeartbeats 1600000
+ 
+ variable {R : Type} [Field R] [LE R] [LT R] [LawfulOrderLT R]
+diff -ru a/D2/Energy.lean b/D2/Energy.lean
+--- a/D2/Energy.lean
++++ b/D2/Energy.lean
+@@ -5,6 +5,8 @@
+ attribute [local instance] Lean.Grind.Semiring.natCast
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ set_option maxHeartbeats 1600000
+ 
+ variable {R : Type} [Field R] [LE R] [LT R] [LawfulOrderLT R]
+diff -ru a/D2/Native.lean b/D2/Native.lean
+--- a/D2/Native.lean
++++ b/D2/Native.lean
+@@ -8,6 +8,8 @@
+ 
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ attribute [local instance] Lean.Grind.Semiring.natCast decEqFromOrder decLtFromOrder
+ 
+ set_option maxHeartbeats 1600000
+diff -ru a/D2/Scalar.lean b/D2/Scalar.lean
+--- a/D2/Scalar.lean
++++ b/D2/Scalar.lean
+@@ -5,16 +5,18 @@
+ attribute [local instance] Lean.Grind.Semiring.natCast
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ set_option maxHeartbeats 1600000
+ 
+ variable {R : Type} [Field R] [LE R] [LT R] [LawfulOrderLT R]
+     [IsLinearOrder R] [OrderedRing R] [DecidableLE R]
+ 
+-def decEqFromOrder {A : Type} [LE A] [IsPartialOrder A] [DecidableLE A] :
++@[instance_reducible] def decEqFromOrder {A : Type} [LE A] [IsPartialOrder A] [DecidableLE A] :
+         DecidableEq A :=
+     fun a b => decidable_of_iff (a ≤ b ∧ b ≤ a) Std.le_antisymm_iff
+ 
+-def decLtFromOrder {A : Type} [LE A] [LT A] [LawfulOrderLT A] [DecidableLE A] :
++@[instance_reducible] def decLtFromOrder {A : Type} [LE A] [LT A] [LawfulOrderLT A] [DecidableLE A] :
+         DecidableLT A :=
+     fun a b => decidable_of_iff (a ≤ b ∧ ¬ b ≤ a) Std.lt_iff_le_and_not_ge.symm
+ 
+@@ -52,8 +54,8 @@
+     · intro h
+       by_cases k : a ≤ b
+       · exact k
+-      · have f := Std.lt_iff_le_and_not_ge.mpr
+-            (a := b) (b := a) ⟨(Std.le_total (a := a) (b := b)).resolve_left k,k⟩
++      · have f := (Std.lt_iff_le_and_not_ge
++            (a := b) (b := a)).mpr ⟨(Std.le_total (a := a) (b := b)).resolve_left k,k⟩
+         exact False.elim (Preorder.not_ge_of_lt (mul_lt_mul_of_pos_right f p) h)
+     · exact fun h => scaleR h (Preorder.le_of_lt p)
+ 
+@@ -97,7 +99,9 @@
+ theorem mag_mul (x y : R) : mag (x * y) = mag x * mag y := by
+     have h := nn (mag_bounds x).2.2 (mag_bounds y).2.2
+     unfold mag at h ⊢
+-    by_cases hx : x ≤ 0 <;> by_cases hy : y ≤ 0 <;> by_cases hz : x*y ≤ 0 <;> (refine proveDec (fun hcontra => ?_); grind)
++    by_cases hx : x ≤ 0 <;> by_cases hy : y ≤ 0 <;> by_cases hz : x*y ≤ 0 <;>
++        simp only [hx,hy,hz,ite_true,ite_false] at h ⊢ <;>
++        apply Std.le_antisymm <;> (refine proveDec (fun hcontra => ?_); grind)
+ 
+ theorem div_cancel {b : R} (hb : 0 < b) (x : R) : (x / b) * b = x := by
+     rw [Field.div_eq_mul_inv, Semiring.mul_assoc,
+@@ -149,6 +153,7 @@
+ theorem fixed (x : R) : Tends (fun _ => x) x := by
+     intro e he
+     refine ⟨0, fun i _ => ?_⟩
++    show mag (x - x) < e
+     rw [show x - x = 0 by (refine proveDec (fun hcontra => ?_); grind), mag_zero]
+     exact he
+ 
+diff -ru a/D2/Window.lean b/D2/Window.lean
+--- a/D2/Window.lean
++++ b/D2/Window.lean
+@@ -5,6 +5,8 @@
+ attribute [local instance] Lean.Grind.Semiring.natCast
+ namespace CNNA.D2
+ 
++set_option linter.unusedSectionVars false
++
+ set_option maxHeartbeats 1600000
+ 
+ variable {R : Type} [Field R] [LE R] [LT R] [LawfulOrderLT R]
+@@ -34,7 +36,7 @@
+     induction n with
+     | zero => rw [Semiring.pow_zero, Semiring.pow_zero, Semiring.natCast_zero]; (refine proveDec (fun hcontra => ?_); grind)
+     | succ n ih =>
+-        have p := scaleR hw (unitPow a n).1
++        have p := scaleL hw (unitPow a n).1
+         have q := scaleR ih b.1
+         have r := scaleR (unitPow a n).2 he
+         have s := scaleL b.2 (nn (natCast_nonneg (a := n)) he)
+@@ -49,11 +51,12 @@
+     have low (m : Nat) : 1-(m:R)*u ≤ (1-u)^m := by
+         have p := power_gap (z := (1:R)) (w := 1-u) ⟨zero_le_one,by (refine proveDec (fun hcontra => ?_); grind)⟩
+             (complement hu) hu.1 (by (refine proveDec (fun hcontra => ?_); grind)) m
+-        have one : (1:R)^m = 1 := by
+-            induction m with
++        have one : ∀ k : Nat, (1:R)^k = 1 := by
++            intro k
++            induction k with
+             | zero => rw [Semiring.pow_zero]
+             | succ k ih => rw [Semiring.pow_succ, ih, Semiring.one_mul]
+-        rw [one] at p
++        rw [one m] at p
+         (refine proveDec (fun hcontra => ?_); grind)
+     refine ⟨low n, ?_⟩
+     induction n with
+@@ -83,7 +86,7 @@
+     exact ⟨⟨a,b⟩,by rw [CommSemiring.mul_comm, p]⟩
+ 
+ theorem different_meshes {d e : R} (hd : UnitBand d) (he : UnitBand e)
+-        {n m : Nat} (hn : 0 < n) (hm : 0 < m) (h : (n:R)*d = (m:R)*e) :
++        {n m : Nat} (_hn : 0 < n) (hm : 0 < m) (h : (n:R)*d = (m:R)*e) :
+         (1-e)^m ≤ (1-d)^n + (n:R)*(d*d) := by
+     have mp : (1:R) ≤ (m:R) := by
+         have p := natCast_le_natCast_of_le (R := R) 1 m hm
+@@ -93,8 +96,11 @@
+     let u := d / (m:R)
+     have mu : (m:R)*u=d := step.2
+     have nu : (n:R)*u=e := by
+-        apply quotient (pos_natCast_of_pos m hm)
+-        rw [show (n:R)*u*(m:R)=(n:R)*((m:R)*u) by (refine proveDec (fun hcontra => ?_); grind),mu,h,CommSemiring.mul_comm (m:R) e]
++        have key : (n:R)*u*(m:R) = e*(m:R) := by
++            rw [show (n:R)*u*(m:R)=(n:R)*((m:R)*u) by (refine proveDec (fun hcontra => ?_); grind),mu,h,CommSemiring.mul_comm (m:R) e]
++        exact Std.le_antisymm
++            ((pullR (pos_natCast_of_pos m hm)).mp (by rw [key]; exact Std.le_refl _))
++            ((pullR (pos_natCast_of_pos m hm)).mp (by rw [key]; exact Std.le_refl _))
+     have low := (euler_block step.1 n).1
+     have high := (euler_block step.1 m).2
+     rw [nu] at low
