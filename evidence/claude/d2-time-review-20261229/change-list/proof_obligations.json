@@ -1,0 +1,72 @@
+{
+  "tables": {
+    "proof_obligations": {
+      "columns": [
+        "id",
+        "problem",
+        "target",
+        "reuse",
+        "evidence_and_scope",
+        "layer",
+        "status",
+        "implementation"
+      ],
+      "delete": [],
+      "insert": [
+        [
+          "CL-374",
+          "Paper D.2 / Least driven cost without a convergence hypothesis on the schedule",
+          "Use site: D.2R6, Section 12, Theorem 12 and the paragraph 'A time scale with a specified objective'. Prove a native bound: there are eps_b tending to 0 and a width b0 such that for every b>=b0, every positive tick count n and every unit row, the relative inlet cost is at least (1-eps_b) times the total turn, hence at least (1-eps_b)|theta| for endpoint angle |theta|<=pi. Include schedules with scaled time tending to 0, to infinity, or without a limit. Theorem 12 already reduces arbitrary rows at fixed n to the constant row, so the remaining content is the uniform scalar bound in n.",
+          "D.2R6 Theorem 12 and Corollary 11 with their native modules, D2ArcCost.relativeCost, Dot TimeOpt.minimum_bound (ee0e7b548027982f04a4008a12eb54b039c9c6e3), native radian angle.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Numerical support only: closed tick cost (cosh a-cos phi)/sinh a and grid tests. The choice eps=a^2/6 fails at P=3, where the infimum is 0.8419 at the half turn, so b0 or a different eps is required. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. ",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-375",
+          "Paper D.2 / Constant neighbour tick is optimal at every elapsed scaled time",
+          "Use site: D.2R6, Section 12, after 'A time scale with a specified objective', with Section 9, Theorem 8. For the squared ratio of the outlet rotors of adjacent widths as constant tick, check the cost limit 8 tau independently and prove that the endpoint tends to the native point of angle 8 tau for 8 tau<=pi. With CL-374 conclude optimality for the reached endpoint at each such tau without a stopping rule. State the counterexample beyond pi, where total turn and endpoint angle differ. Derive the threshold ExpNeg(2 theta) of the autonomous stop as a consequence at 8 tau=theta.",
+          "Phase3_0269.AdjacentBeat (exact_rotor_ratio, adjacent_scaled), Dot TimeOpt and SurvivalOptimal, D.2R6 Theorem 8 for survival exp(-16 tau), Claude check lemma BeatCost.constant_tick_attains.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. BeatCost.lean builds with warnings as errors and replays, axioms propext and Quot.sound. It was written by Claude and needs verification by Dot or ChatGPT. The survival limit itself is not new, it is Theorem 8. Endpoint and optimality are open. The tick is a supplied input here. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. ",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-376",
+          "Paper D.2 / Scaled time read from two actual runs of adjacent width",
+          "Use site: D.2R6, Section 12, last sentence of 'A time scale with a specified objective' (no universal clock), and Section 21, box 'What remains open'. For two actual adjacent response runs of widths b and b+1 on one source with the same initial phase and tick count, prove for every n the exact identity (read_(b+1)(n) times conjugate read_b(n))^4 = drive_b^n through the existing chart transport. Prove that along T_b(n_b)->tau the unpowered relative read turns by 2 tau. This would identify the scaled time of D.2 with a relational read.",
+          "Dot ActualAdjacentClock.read_formula and relative_width_clock (7e496676f07db6560824306d695e8889d010422e), ffFoilAdjacentTransport, Phase3_0269.AdjacentBeat. Compare CL-129 and closed CL-286 for the neighbour phase before new work.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Numerical identity for P=2 to 59 with error below 5e-40. relative_width_clock compares accumulated angles, not this relative phase. No unit of seconds and no autonomous source of the input follow. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. ",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-377",
+          "Paper D.2 / Origin of the squared outlet ratio as cost-optimal tick",
+          "Use site: D.2R6, Section 11, remark after Corollary 11 (the target sequence was supplied), and Section 12. For the k-th power of the adjacent outlet ratio prove the limiting cost per angle (4+k^2)/(4k), so exactly k=2 attains 1. Then either derive the power two natively without using the cost, or record it as a supplied choice. Until this is settled no paper may state that the source selects the optimal rate.",
+          "Phase3_0269.AdjacentBeat, D2ArcCost.cost_limit, native outlet survival. The square relation of survival and amplitude is a possible lead, not evidence.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. The values 5/4, 1, 13/12, 5/4 for k=1 to 4 are analytical and checked numerically, not formalized for general k. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. ",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-378",
+          "Paper D.2 / What the common echo run identifies",
+          "Use site: D.2R6, Section 13, 'Timing without an externally switched gate', and Section 21, box 'What remains open'. On the common funded donor preparation read the pilot rank at the first and second protected record on the same state and prove the ranks 2 and 3. Prove that launching the pilot at rank r shifts all these marks by r before the mirror, so differences are identified and an absolute start is not.",
+          "Dot AuxEchoRun.outward, outward_record and coupled_funded_tags (2f1090d26ffd3a08622b08a38c7c5ec0bb5683c2). Related task CL-333, which concerns the H17/CL-321 receiver and its width ratio. This task uses the funded donor carrier and does not close CL-333.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Read off the reviewed sources, not proved. Mirror rank and pilot mode are supplied. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. ",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ]
+      ]
+    }
+  },
+  "prepared_against_catalogue_head": "fd3e3f2de7a842a786e82d08e73ddacc",
+  "author": "claude",
+  "status": "PROPOSAL, to be published by ChatGPT"
+}
