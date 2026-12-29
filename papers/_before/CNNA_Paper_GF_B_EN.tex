@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\usepackage[provide=*]{babel}
+\babelprovide[main,import]{english}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{calc,booktabs,longtable,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={What Can a Contrast Predict?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · What Can a Contrast Predict?}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper GF-B}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\setlength{\parskip}{3pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.3em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\footnotesize\bfseries\color{teal}#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newtcolorbox{readerbox}[1]{
+    breakable,colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,
+    arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+    before skip=8pt,after skip=8pt,fontupper=\small,parbox=false,
+    title={#1},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,
+    titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+
+\newtheoremstyle{result}{6pt}{4pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\sep}{\textcolor{line}{/}\allowbreak\hspace{.25em}}
+\newcommand{\sources}[1]{\par\nobreak\smallskip\noindent\begingroup\raggedright\footnotesize\sffamily\color{grey}Lean\enspace #1\par\endgroup}
+\newcommand{\markit}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\sub}[1]{\par\medskip\noindent{\sffamily\bfseries\large\color{ink}#1}\par\nobreak\smallskip}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\En}{\mathcal E}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\G}{\mathcal G}
+\newcommand{\qedtag}{\hfill\(\square\)}
+\newcommand{\mathnote}[1]{\textsf{\small\color{teal}#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\numberwithin{equation}{section}
+\tracinglostchars=2
+\linespread{1.028}\selectfont
+\newcommand{\key}[1]{\textsf{\color{teal}\bfseries #1}}
+\newcommand{\baseurl}{\href{https://github.com/antaris82/CNNA-Research/tree/529867eb90b86d138fa521cac4fa9cb3beb2542d}{\texttt{529867eb}}}
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER GF-B \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}What Can a Contrast\\ Predict?\par}
+\vspace{3pt}
+\noindent{\large\sffamily\color{ink}From Green energy to readout and conditional dynamics}\par
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Jan Seeck (editor)}\par
+\vspace{4pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.} A difference of recorded energies can determine a signed direction in the original state space. Can it also choose a finite step, a branch, or a later record? On a pair of protected axes the pulled contrast is tangent and homogeneous of degree five. A separate Green comparison supplies a conditional scalar descent law whose normalization we derive explicitly. Two realizations of one finite cut multiplier then exhibit different information about the input. On a two-rate chart a prescribed normalized filter lowers the rate, although a norm-preserving transport can raise it. Finally we examine a research candidate in which a signed comparison depends on data missing from the present observation. Switched observations recover a restricted state under explicit hypotheses.
+\begin{readerbox}{Which results are provisional?}
+The measured sign in Section 2 (B06) and the D-labelled arguments in Sections 8--14 use research sources outside the integrated proof inventory. In particular \texttt{CR-chatgpt-0b25114c} is treated here as a candidate. Replaying a proof checks its statement under its assumptions. Integration and independent acceptance remain separate.
+\end{readerbox}
+\section{Three meanings of a contrast}
+On a rootless unit tree the two register roots are distance two apart. A dipole of strength \(m\) between them therefore has Green cost \(2m^2\). This number is unchanged when the two roots are exchanged. The signed difference of the two measured register energies changes sign under the same exchange. A direction in the state space needs yet another construction.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL110Dipole.lean\#L102-L180}{\textbf{B01}\raisebox{.32ex}{\scriptsize N}\, Register cost}}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+Construction & Input & What follows\\\midrule
+GF1 and GF4 & Loads and edge data & A static quadratic cost in GF-R\\
+GF2 & Two pulled records & A tangent with opposite pairings\\
+GF3 & A finite list of cuts & An entrywise transformation\\
+GF5 & A normalized mode pair & A conditional rate comparison\\
+Active response & A pair of competing steps & A test of prospective preference\\\bottomrule
+\end{tabularx}
+\end{center}
+\begin{readerbox}{Conventions and evidence}
+We use \(B\) for the real pairing on the named Haar completion of \href{https://github.com/antaris82/CNNA-Research/blob/5f770d236cd4eb153b18e69a99b94701edb2424e/evidence/chatgpt/papers-a-d1-e-r3-20261229/A/CNNA_Paper_A_EN.tex\#L491}{Paper A}, \(E(x)=B(x,x)\). The finite Green and cut sums use native rational coefficients. Links N identify integrated Lean declarations at \baseurl. Links D refer to a research candidate, including the later active-response results. Profile numbers identify the narrower catalogue statements. Real-variable calculations and examples below are mathematical comparisons, with their assumptions stated separately from the Lean identities. Sections 9--14 examine the active sector, order of response, stability and independent reductions.
+\end{readerbox}
+
+\section{Pulling measured axes back to the source}
+\noindent\emph{Here $L,R$ are energies, $T$ is a tangent and $V$ is a vector.}\par
+\begin{readerbox}{The two registers}
+A lateral site fixes an address and distinct incoming and outgoing arms. At arity index zero its source has width two. An admissible level \(f\) satisfies \(g.\mathrm{arity}\le f\) in the native path order. One protected round writes the two register packets and applies the record advance twice. A protected apparatus uses this update and the two prescribed cuts. Protection describes transport of the written energy. It says nothing about a macroscopic click.
+\end{readerbox}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L375-L376}{Write and advance twice}}
+At a pin \(p\) on the zero-axis tree take a lateral site of arity zero and an admissible level \(f\). Write \(x=X(a,b)\) for the source-only state. Pull the two protected records back through their respective rounds, at arbitrary ages \(n,m\). A pulled record represents the corresponding output pairing as a functional of the initial field. The source identities give
+\[
+  x=l+r,\quad B(l,r)=0,\quad L=E(l)=Ga^2,\quad R=E(r)=Gb^2 ,
+\]
+where \(G\) is the common register gain. Orthogonality survives the independent choice of ages.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0193/GenesisDRPRecordPullback.lean\#L85-L170}{\textbf{B02}\raisebox{.32ex}{\scriptsize N}\, Record pullback}}
+\begin{theorem}[GF2, profile P151]
+For the supplied scalar \(d\) set
+\[
+ T=R l-L r,\qquad V=d(L-R)T .
+\]
+Then \(B(x,V)=0\), \(B(l,V)=-B(r,V)=d(L-R)LR\). Swapping the two records leaves \(V\) fixed. For any orthogonal pair, common scaling by \(t\) multiplies \(T\) by \(t^3\) and \(V\) by \(t^5\).
+\end{theorem}
+\begin{proof}
+Pair the turn separately with \(l,r\). The cross terms vanish and the remaining terms cancel in their sum. Exchange reverses both the turn and the difference. Scaling multiplies each squared length by \(t^2\) and each vector by \(t\).
+\end{proof}
+If \(V\ne0\) and \(t^5\ne t\), one homogeneous linear update cannot give this vector on both inputs. Also \(E(x+hV)=E(x)+h^2E(V)\). Tangency only cancels the linear term in \(h\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0193/GenesisFoilPulledFeedback.lean\#L33-L106}{\textbf{B03}\raisebox{.32ex}{\scriptsize N}\, Axis turn} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Pulled.lean\#L18-L138}{\textbf{B04}\raisebox{.32ex}{\scriptsize N}\, Quintic}}
+\sub{A signed test in the apparatus of Paper E}
+For the \href{https://github.com/antaris82/CNNA-Research/blob/5f770d236cd4eb153b18e69a99b94701edb2424e/evidence/chatgpt/papers-a-d1-e-r3-20261229/E/apparatus.tex\#L1}{Paper E R3} comparison take \(X(1,1)\) and the orthogonal hidden input \(X(t,-t)\). The base pairing is unchanged by their sum and the initial registers are empty. Each component alone has zero balance. After \(4+n\) rounds, the two energies of their sum are \(G(1+t)^2,G(1-t)^2\). Thus
+\[
+         L-R=4Gt,\qquad B(l,V)=4dG^3t(1-t^2)^2.
+\]
+Changing \(t\) to \(-t\) preserves the total energy and reverses the signed read. At \(t=\pm1\) the balance can be large while the tangent vanishes because one axis is empty. The integrated hidden-input calculation and the candidate linking it to the measured turn have different status.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0267/HiddenFeed.lean\#L234-L357}{\textbf{B05}\raisebox{.32ex}{\scriptsize N}\, Calibrated pair} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/GeometricFeed.lean\#L17-L94}{\textbf{B06}\raisebox{.32ex}{\scriptsize D}\, Measured sign}}
+
+\section{The factor of two in a Green comparison}
+\noindent\emph{Here $V$ is a scalar potential on the weight interval.}\par
+What choices would turn a static contrast into a weight law? Following the \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/knowledge/reports/GEOMETRIC_FEEDBACK_CANDIDATES/2026-12-14/REPORT.md}{GF2 comparison}, assume an ordinary finite grounded space with a symmetric positive definite matrix \(K\), \(G_0=K^{-1}\). Give the field \(\phi\) and load \(q\) the functional
+\[
+ F(\phi,q)=\tfrac12\phi^{\mathsf T}K\phi-q^{\mathsf T}\phi .
+\]
+Substitution of \(\phi=G_0 q+\eta\) gives \(2F=\eta^{\mathsf T}K\eta-q^{\mathsf T}G_0q\). Minimizing over the field leaves the negative half of the Green quadratic form. The Lean comparison proves the scalar expansion. The choice of functional and the minimization model enter here as hypotheses.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Comparison.lean\#L102-L121}{\textbf{B07}\raisebox{.32ex}{\scriptsize N}\, Elimination}}
+\sub{Keep the linear term}
+For \(q_w=wq_L+(1-w)q_R\) write \(D_g=(q_L-q_R)^{\mathsf T}G_0(q_L-q_R)\). Using the mixture identity in GF-R gives the remaining functional up to a constant,
+\begin{equation}\label{localmix}
+        V(w)=\Delta w+\tfrac12 D_g w(1-w).
+\end{equation}
+Here \(\Delta\) includes the difference of the two endpoint values. A term \(-q_w^{\mathsf T}h\) adds \(-(q_L-q_R)^{\mathsf T}h\) to it. Equal load totals make \(D_g\) independent of the pin. The scalar \(d\) of Section 2 remains free.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL110Variance.lean\#L48-L66}{\textbf{B08}\raisebox{.32ex}{\scriptsize N}\, Variance}}
+\sub{Which rate has been normalized?}
+Put \(w=a^2\) on \(a^2+b^2=1\). The tangential gradient of \(w\) is \(2(ab^2,-a^2b)\). Choosing the negative gradient flow \(\dot x=-\nabla_S V\) gives
+\[
+       \dot w=-4w(1-w)V'(w),\quad
+       \dot V=-4w(1-w)V'(w)^2.
+\]
+The native definitions are \(S(D,\delta,w)=\delta+D(1-2w)\) and \(W=-2w(1-w)S\). Thus \(V'=S(D_g/2,\Delta,w)\), whereas \(\dot w=W(D_g,2\Delta,w)\). The former arguments in \(W\) would give half the speed.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Comparison.lean\#L71-L159}{\textbf{B09}\raisebox{.32ex}{\scriptsize N}\, Scalar rate}}
+\begin{center}
+\begin{tikzpicture}[x=10cm,y=1.2cm,font=\footnotesize]
+\draw[grey,-{Stealth}] (-.025,0)--(1.055,0) node[right] {\(w\)};
+\draw[grey,-{Stealth}] (0,-.75)--(0,1.82);
+\draw[teal,thick] (0,1.5)--(1,-.5);
+\draw[ink,dashed,thick] (0,1.25)--(1,-.75);
+\fill[teal] (.75,0) circle (2pt) node[above right] {\(3/4\)};
+\fill[ink] (.625,0) circle (2pt) node[below left] {\(5/8\)};
+\node[teal,anchor=west] at (.11,1.53) {\(V'(w)\)};
+\node[ink,anchor=west] at (.06,.46) {\(\tfrac12 S(2,1/2,w)\)};
+\node[below] at (1,0) {\(1\)};
+\end{tikzpicture}
+\end{center}
+\begin{readerbox}{A check that detects a misplaced factor}
+With \(D_g=2\) and \(\Delta=1/2\) the interior stationary weight is \(3/4\). Feeding the unchanged pair \((D_g,\Delta)\) into \(S\) gives \(5/8\). The difference moves the stationary point. For zero bias the midpoint remains stationary in both conventions, so a symmetric test alone misses the error.
+\end{readerbox}
+
+\section{Two tests of a proposed evolution}
+\sub{Does the comparison select an outcome in finite time?}
+For \(D_g>0,\Delta=0\), set \(z=2w-1\). The conditional flow gives \(\dot z=D_gz(1-z^2)\). Direct differentiation verifies
+\[
+  z(t)=\frac{z_0}{\sqrt{z_0^2+(1-z_0^2)e^{-2D_gt}}}.
+\]
+An interior initial weight stays interior at every finite time. The midpoint is fixed, and other interior weights approach the endpoint selected by the initial majority. This deterministic limit supplies no sampling law.
+\sub{Can the density alone carry this drift?}
+In the zero-bias comparison of Section 3, \(F(w)=-2D_gw(1-w)(1-2w)\). Consider two ensembles of real unit columns \(v\). In the first, the two coordinate axes have equal probabilities. In the second, the three columns
+\[
+     (1,0),\qquad (1/2,\sqrt3/2),\qquad (1/2,-\sqrt3/2)
+\]
+each have probability \(1/3\). Both averages of \(vv^{\mathsf T}\) are \(\Id/2\). The opposite off-diagonals cancel and the mean first weight is \(1/2\). Yet the average rates are
+\[
+          \tfrac12(F(0)+F(1))=0,\qquad
+          \tfrac13 F(1)+\tfrac23 F(1/4)=-D_g/8 .
+\]
+For \(D_g>0\) the two values disagree. Hence an ensemble-independent rule on that density cannot reproduce the memberwise drift for both preparations. The native certificates check cleared rational numerators and the sign cancellation. The ensemble interpretation uses ordinary real columns. For comparison, pure phase rotation of a single complex coordinate \((x,y)\) gives \(2x(sy)+2y(-sx)=0\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Comparison.lean\#L95-L142}{\textbf{B10}\raisebox{.32ex}{\scriptsize N}\, Ensembles}}
+\sub{Can a finite contact change weights exactly?}
+Choose \(k\) and \(z\) with \(z(1+k^2)=1\), put \(c=(1-k^2)z,\ s=2kz\), and apply
+\[
+                      (a',b')=(ca+sb,cb-sa).
+\]
+Since \(c^2+s^2=1\), the actual source energy \(G(a^2+b^2)\) is preserved. If \(a,b,k,z>0\), \(ka<b\) and \(2ka+k^2b<b\), then \(a'>a\) and \(0<b'<b\). Indeed \(a'-a=2kz(b-ka)\), while \(b'\) has the sign of \(b-k^2b-2ka\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Comparison.lean\#L17-L69}{\textbf{B11}\raisebox{.32ex}{\scriptsize N}\, Finite update} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0214/CL111Pulled.lean\#L113-L118}{\textbf{B12}\raisebox{.32ex}{\scriptsize N}\, Energy}}
+\begin{readerbox}{Finite and infinitesimal data}
+At \(a=3/5,b=4/5,k=1/5\) this gives \(a'=56/65,\ b'=33/65\). The squared lengths are exactly one. This rational step supplies a change once \(k\) is specified. The premise gives no map from the Green energy to \(k\), no sampling interval and no rule that chooses an outcome when a tangent vanishes.
+\end{readerbox}
+
+\section{One multiplier, different records}
+Following the \href{https://github.com/antaris82/CNNA-Research/blob/caadc2cb7e8c2d2cc5ed37e0071512d9ee1c9729/evidence/chatgpt/paper-d2-d78726ea/CNNA_Paper_D2_EN.tex\#L578}{D2 multiplier test}, let \(A\) be a finite list of vertices containing the pin and \(u(x,y)\) an arbitrary rational entry function. Each hull edge cuts the tree in two. Multiply an entry by one if the vertices lie on the same side and by \(c\) otherwise. Call the product of these operations \(H_c\).
+\begin{theorem}[GF3, profile P152]
+For listed \(x,y\) and rational \(b,c\),
+\[
+ H_c(u)(x,y)=c^{d(x,y)}u(x,y),\quad H_cH_b=H_{cb},\qquad
+ \sum_{x\in A}H_c(u)(x,x)=\sum_{x\in A}u(x,x).
+\]
+\end{theorem}
+\begin{proof}
+Precisely the edges of the computed \(x\)--\(y\) path separate the two vertices. They all occur in the hull. Multiplying their contributions gives the first identity. The other two follow by multiplying powers and using the empty product on the diagonal. The complete side signature separates listed vertices. At \(c=0\) the surviving entries are exactly those with \(x=y\), including repeated occurrences of one vertex.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL112Hull.lean\#L15-L162}{\textbf{B13}\raisebox{.32ex}{\scriptsize N}\, Separators} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL112Channel.lean\#L67-L106}{\textbf{B14}\raisebox{.32ex}{\scriptsize N}\, Entries}}
+\sub{Which observation implements the multiplier?}
+On one edge let \(s\) denote equality of sides and let \(\sigma_x=\pm1\) indicate the side. The output entry \(k\) satisfies
+\[
+  k=c u+(1-c)\mathbf1_s u,\qquad
+ 2k=\bigl((1+c)+(1-c)\sigma_x\sigma_y\bigr)u .
+\]
+At \(c=0\), retaining the two side labels distinguishes vertices across the cut. In the equal mixture of the identity and the sign multiplication, the two diagonal contributions are each \(1/2\) for a unit input on either side. Observing only that sign-choice label reveals no side. Summing over the labels makes the two transformations agree.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL112Channel.lean\#L53-L139}{\textbf{B15}\raisebox{.32ex}{\scriptsize N}\, Instruments}}
+\begin{readerbox}{Scope of the comparison}
+For context, the distinction between a selected result and a sum over results occurs in G. Lüders, \href{https://arxiv.org/abs/quant-ph/0403007v2}{\emph{Concerning the state-change due to the measurement process}}, translation by K. A. Kirkpatrick, Ann. Phys. (Leipzig) 15 (2006), 663--670, Eqs. (7)--(8). The native theorem concerns finite entries. At \(c>1\) even the all-ones matrix on adjacent vertices acquires determinant \(1-c^2<0\). Trace preservation alone cannot ensure positivity. The real resistance of GF4 and this multiplier play different roles.
+\end{readerbox}
+
+\section{Completeness and the number of records}
+For \(q=k+2\) take the full sibling family \(v_i\) at the named node. Its Gram matrix has diagonal one and off-diagonal \(-1/(q-1)\). The all-ones vector is in its kernel. The other coefficient directions, of sum zero, have eigenvalue \(q/(q-1)\). Thus the chart has redundancy even when every child is listed.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL108.lean\#L24-L100}{\textbf{B16}\raisebox{.32ex}{\scriptsize N}\, Sibling Gram}}
+\sub{Why the scale of the weights matters}
+On the full enumerated sibling chart with rational coefficients the actual scaled cuts resolve \(x\). Separating a duplicate-free enumeration into two lists gives the exact deficit of the first list as the sum of omitted effects. Pairing with \(x\) gives
+\[
+  w_i=\frac{q-1}{q}B(x,v_i)^2,\qquad \sum_i w_i=E(x).
+\]
+The coefficient follows from the Gram eigenvalue. Arbitrary completion vectors need not lie on this chart.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/C103Frame.lean\#L52-L181}{\textbf{B17}\raisebox{.32ex}{\scriptsize N}\, Resolution} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/C103Ledger.lean\#L13-L44}{\textbf{B18}\raisebox{.32ex}{\scriptsize N}\, Weights}}
+\begin{theorem}[No positive singleton]
+For any completion vector, if all sibling weights except possibly \(w_j\) vanish, then \(w_j=0\). With a strictly positive rational lower bound on their total, pairwise vanishing products are impossible.
+\end{theorem}
+The signed pairings sum to zero. If all but one square vanish, the surviving pairing must vanish too. For the product version, multiply the signed sum by a chosen pairing. All cross terms vanish because their squares vanish. This forces every square to vanish without selecting a witness of strict positivity.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/C105Obstruction.lean\#L14-L69}{\textbf{B19}\raisebox{.32ex}{\scriptsize N}\, No singleton}}
+\sub{Two other completeness tests}
+The feeder is the fixed map from the adjacent two-mode chart into the register inputs, followed by the protected rounds. Its packet reads are the sum and the difference. Their non-unit normalization accounts for the factor \(1/2\) below.
+On the designated protected feeder with zero-arity site the actual energies are
+\[
+       E_L=(x+y)^2/2,\qquad E_R=(x-y)^2/2 .
+\]
+Their sum is \(x^2+y^2\). On the adjacent orbit from the first axis the native separation from the two mirror lines proves \(E_LE_R>0\) at every finite iterate and every register age. Arbitrary inputs such as \(x=y\ne0\) are outside that orbit test.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/C109Feeder.lean\#L188-L217}{\textbf{B20}\raisebox{.32ex}{\scriptsize N}\, Two registers} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/C109Trace.lean\#L159-L224}{\textbf{B21}\raisebox{.32ex}{\scriptsize N}\, Axis preparation}}
+For the phase instrument let \(y=P x\), and let \(u\) be its lateral image. The three branches are \((\Id-P)x,(y+u)/2,(y-u)/2\). Their nonnegative energies add to \(E(x)\). A sum identity, the support of a list and the number of events in Paper E answer three separate questions.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/PhaseInstrument.lean\#L183-L225}{\textbf{B22}\raisebox{.32ex}{\scriptsize N}\, Branch sum}}
+
+\section{A tangent and a normalized filter}
+\noindent\emph{Here $R(x)$ is the Ritz residual.}\par
+In the \href{https://github.com/antaris82/CNNA-Research/blob/caadc2cb7e8c2d2cc5ed37e0071512d9ee1c9729/evidence/chatgpt/paper-d2-d78726ea/CNNA_Paper_D2_EN.tex\#L623}{D2 filter comparison}, take at a spine pin the binary empty word and its one-child extension as orthonormal low and high modes. The two-rate compression \(K\) has entries \(1,2\). Write \(x=(a,b)\), \(\rho=B(Kx,x)=a^2+2b^2\). The named chart binds this action to the negative square of the wave generator on the indicated component.
+\begin{theorem}[GF5, profile P154]
+The Ritz map \(R(x)=Kx-\rho x\) takes the following form on the unit circle,
+\[
+               R(x)=(-ab^2,a^2b),\qquad
+       B(x,R(x))=0,\qquad E(R(x))=a^2b^2 .
+\]
+If also \(x'=(ca,crb)\) is a unit column, then
+\[
+           \rho(x)-\rho(x')=c^2a^2b^2(1-r^2).
+\]
+\end{theorem}
+\begin{proof}
+Substitute \(a^2+b^2=1\) into the two coordinates. For the rate difference subtract the high weights \(b^2-c^2r^2b^2\) and replace \(1\) by \(c^2(a^2+r^2b^2)\). Strict decrease follows when \(c^2,a^2,b^2>0\) and \(r^2<1\). Without normalization the lost squared length is \(b^2(1-r^2)\).
+\end{proof}
+Both unit basis vectors have zero residual. Their sum has \(\rho=3\) and residual \((-2,-1)\), disproving additivity on the completion. The rate comparison assumes the normalizer \(c\) has been supplied.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL114Ritz.lean\#L34-L125}{\textbf{B23}\raisebox{.32ex}{\scriptsize N}\, Mode chart} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0212/CL114Filter.lean\#L21-L150}{\textbf{B24}\raisebox{.32ex}{\scriptsize N}\, Filter}}
+\sub{Comparison with the pulled contrast}
+On coordinate axes \(l=(a,0),r_0=(0,b)\) the turn of Section 2 is \(-R(x)\) for unit \(x\). The high weight has directional derivative \(-2a^2b^2\) along this turn. GF2 multiplies the direction by \(d(a^2-b^2)\). At equal powers the GF2 vector stops even though the Ritz residual is nonzero. The comparison identifies a polynomial on a chart. No equivalence of the two carriers is required.
+\sub{Transport can reverse the conclusion}
+Translation by the specified spine step \(-1\) carries a unit low mode to a unit state of rate two. The rate operator fails to commute with that transport. In a separate boost test, \(LP=aPL,\ LN=dNL\), homogeneity of \(P\) and \(ad=1\) imply \(LPN=PNL\) for a map \(L\). For unequal factors and proportional \(N=kP\), the additional hypotheses of a homogeneous surjective \(L\) force \(PN=0\). Norm preservation alone gives neither intertwining law.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0163/GenesisMassTransport.lean\#L70-L195}{\textbf{B25}\raisebox{.32ex}{\scriptsize N}\, Transport} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0163/GenesisMassBoostCriterion.lean\#L22-L72}{\textbf{B26}\raisebox{.32ex}{\scriptsize N}\, Boost test}}
+
+\section{Four appearances of the same ratio}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+The following results belong to the active research candidate. Let \(q\) denote the actual number of selected children. In the mean and current calculations it is \(b+1\) in the native indexing. For the balanced exterior take \(q\ge2\).
+\sub{Free response}
+Prescribe \(g_i\) on the \(q\) siblings. The free value at their parent is \(q^{-1}\sum_i g_i\). A unit trace at just one selected child returns \(1/q\). For a single fixed field \(U\) of energy bounded by \(E\), the squared discrepancy from this free centre is at most \(E/q\). The estimate is uniform over the parent vertex. It uses the actual neighbouring values of that same field as data.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/CriticalFree.lean\#L21-L95}{\textbf{B27}\raisebox{.32ex}{\scriptsize D}\, Free mean}}
+\sub{Current distribution}
+When \(\sum_i j_i=x\), the square ledger reads
+\[
+            \sum_i j_i^2=\frac{x^2}{q}+
+                    \sum_i(j_i-x/q)^2 .
+\]
+The cross term vanishes by current conservation. The minimizing split is unique and the native cylinder current realizes the indicated ratio on the specified descendant steps. A general conserved current can have a positive excess.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/CriticalSplit.lean\#L12-L113}{\textbf{B28}\raisebox{.32ex}{\scriptsize D}\, Current split}}
+\sub{A consistent trace}
+For equal-alphabet words set \(K_r(u,v)=\mathbf1_{u=v} r^{|u|}\). Then
+\[
+                 \sum_i K_r(iu,iv)=qr K_r(u,v).
+\]
+Testing the empty word proves necessity of \(qr=1\) for consistency at all levels. Conversely that identity suffices. At \(q>1\) the corresponding Haar partition summed over all depths is unbounded, since each shell contributes \(q-1\). The trace condition is compatible with a finite weight at each level.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/CriticalBoundary.lean\#L14-L76}{\textbf{B29}\raisebox{.32ex}{\scriptsize D}\, Trace}}
+\sub{The exterior remainder}
+For the named balanced side field the exact energy beyond cut \(n\) equals \(q^{-n}E_{\rm full}\). When \(E_{\rm full}\ne0\), the ratio at the first cut therefore determines the trace parameter above. The zero field cannot identify a ratio. The four results concern a mean, an optimum, a refinement equation and the tail of a specified field. None fixes how often a competing step is executed.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/CriticalExterior.lean\#L25-L68}{\textbf{B30}\raisebox{.32ex}{\scriptsize D}\, Exterior tail}}
+
+\section{Which next step has the smaller cost?}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+\noindent\emph{In Sections 9--11, $U,V$ are steps and $T=U^3$ is the third parent step.}\par
+A joined star consists of a parent star and the star at one chosen child with their overlapping cuts. Rebasing the child action at the parent makes both steps act on one energy space.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0223/CL221JoinedStar.lean\#L49-L49}{Parent} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0223/CL221JoinedStar.lean\#L51-L52}{Rebased child}}
+Fix the joined parent and child of the binary construction. Let \(U\) denote the parent step and \(V\) the child step transported back to the same pin. The common observation uses the third powers \(T=U^3,\ S=V^3\). For this pair define
+\[
+ M=\tfrac12(T+S),\qquad C=\tfrac12(T-S),\qquad J(X)=E(CX).
+\]
+Here \(M\) is the retained projection. The integrated identities give
+\[
+ E(MX)+J(X)=E(X),\quad C^2=\Id-M,\quad X=MX+C(CX).
+\]
+These properties depend on the joined construction. The mean of arbitrary isometries need not be a projection.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0230/CL228ContrastMemory.lean\#L26-L94}{\textbf{B46}\raisebox{.32ex}{\scriptsize N}\, Word memory}}
+\begin{prop}[Prospective score]
+Put \(u=MX,\ v=CX\). The signed comparison in the candidate is
+\begin{equation}
+ \sigma(u,v)=E(MU(u+v))-E(MV(u-v))=J(VX)-J(UX).
+\end{equation}
+\end{prop}
+\begin{proof}
+The terms \(u+v\) and \(u-v\) are the two third-power outputs. The joined identities give \(MU(u+v)=MUX\) and \(MV(u-v)=MVX\). Subtract their energies and cancel \(E(UX)=E(VX)\) using the preceding split.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/SignedResponseRead.lean\#L21-L90}{\textbf{B31}\raisebox{.32ex}{\scriptsize D}\, Signed score}}
+\sub{Which data distinguish the alternatives?}
+An integrated pair of witnesses has the same zero retained field, total energy and current cost, yet opposite strict preferences. Hence no function of \((u,E(X),J(X))\) computes this score in general. The stronger proposal \(\forall X\ \exists w,\ J(\operatorname{run}_w X)=0\) is also refuted.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0239/CL237ProspectiveConflict.lean\#L22-L82}{\textbf{B32}\raisebox{.32ex}{\scriptsize N}\, Strict conflict}}
+Under the candidate strict rule a positive score selects the parent and a negative one the child. In a prepared family the two prospective retained energies can be \(gA,gB\) for any \(A,B\ge0\), with a common \(g>0\). The equality condition is that the left power equals half the sum. There is an observable preparation with positive tied powers, zero present read and no nonempty valid word. Even an exact score leaves a tie unresolved. The rule itself is additional input.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveWeights.lean\#L41-L129}{\textbf{B33}\raisebox{.32ex}{\scriptsize D}\, Controlled powers} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveLaw.lean\#L46-L110}{\textbf{B34}\raisebox{.32ex}{\scriptsize D}\, Tie} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/StrictHistory.lean\#L34-L43}{\textbf{B49}\raisebox{.32ex}{\scriptsize D}\, Strict rules}}
+
+\section{Which histories identify a state?}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+For the same joined steps as in Section 9, let \(\mathcal F\) consist of vectors fixed by \(U\) and \(V\). Define three further spaces by
+\[
+ \mathcal A=\mathcal F^\perp,\qquad
+ \mathcal D=\ker M\cap\ker MU\cap\ker MV,\qquad
+ \mathcal O=\mathcal A\cap\mathcal D^\perp .
+\]
+These are pairing conditions. No choice of a projector onto an unspecified closed span is needed. A common fixed vector is retained. A vector with \(MX=0\) is active. The observable restriction removes active differences that these histories never expose.
+\begin{theorem}[Switched observations, candidate]
+For two inputs in \(\mathcal O\), equality of either of the following triples of vector reads identifies the input,
+\[
+       (MX,MUX,MVUX),\qquad (MX,MVX,MUVX).
+\]
+The same criterion applies after a common finite word.
+\end{theorem}
+The proof tracks the difference of the two states. A vanishing switched triple puts that difference in the dark subspace. Word invariance of the observable restriction and orthogonality to the dark difference force it to vanish. The reads here are full vectors. Their squared norms are weaker data.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveCarrier.lean\#L37-L117}{\textbf{B35}\raisebox{.32ex}{\scriptsize D}\, Observable space} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/SwitchPreference.lean\#L25-L27}{\textbf{B50}\raisebox{.32ex}{\scriptsize D}\, Switched reads} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/CriticalHistory.lean\#L20-L20}{\textbf{B58}\raisebox{.32ex}{\scriptsize D}\, Common sector}}
+\sub{A prescribed switch and an executed switch}
+If \(MX=0\) and a strict history of length three exists, it cannot repeat one letter three times. Matching the initial vector read and the three successive reads along that actual word therefore identifies \(X\) among observable inputs. The tie of Section 9 explains why the existence premise is essential.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveReach.lean\#L50-L89}{\textbf{B36}\raisebox{.32ex}{\scriptsize D}\, Three steps}}
+Active inputs alone can have equal energy and identical retained futures while carrying a unit contribution on different addresses. They can share every admissible word of an observable preparation. For arbitrarily long finite continuations the construction gives both an identifiable observable state and active twins with exchanged address samples.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveMemory.lean\#L39-L89}{\textbf{B37}\raisebox{.32ex}{\scriptsize D}\, Dark twins} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveOrbit.lean\#L38-L85}{\textbf{B38}\raisebox{.32ex}{\scriptsize D}\, Switch}}
+\sub{At the boundary}
+Fix a valid prefix ending at a tie. For either next letter and any finite further length there are arbitrarily close initial states realizing that extension, preserving all pairings against common and dark vectors after every word. No stable side decision follows at the tie. The state may depend on the desired length and letter. One infinite trajectory is a stronger quantifier.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveWorld.lean\#L45-L133}{\textbf{B39}\raisebox{.32ex}{\scriptsize D}\, Boundary}}
+
+\section{How many directions can the two steps force?}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+\noindent\emph{Here $R$ denotes a lost packet.}\par
+In this section write \(x_i\) for the chosen sibling mode, \(D_1\) for the child cut projection and \(E_0\) for the parent star projection. The lost packet \(R=2D_1x_i-E_0x_i\) has zero retained read. A reverse-read witness is the old child mode with nonzero pairing against that packet. The comparison below uses one such test at each sibling.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0229/CL227ReverseRead.lean\#L29-L29}{Lost packet} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0229/CL227ReverseRead.lean\#L30-L30}{Witness} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0229/CL227ReverseRead.lean\#L78-L83}{Zero read} \sep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0229/CL227ReverseRead.lean\#L91-L103}{Nonzero pairing}}
+A reconstruction on a restricted space can hide the size of the carrier generated by the moves themselves. Use the specified lost packet \(R\) of the joined star and define
+\[
+ X=UR-U^2R,\qquad Y=UX,\qquad Z=U^2X .
+\]
+The orbit of \(X\) under \(U\) closes after three steps. A common mirror fixes \(X\) and exchanges \(Y,Z\). Now allow both steps. Four further directions are
+\[
+  A=X+VX+V^2X,\quad P=Y-Z,\quad P'=V^3P,\quad Q=VX-V^2X .
+\]
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/StarTriangle.lean\#L44-L106}{\textbf{B57}\raisebox{.32ex}{\scriptsize D}\, Three-cycle} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/SiblingProbes.lean\#L44-L141}{\textbf{B53}\raisebox{.32ex}{\scriptsize D}\, Sibling tests}}
+\begin{theorem}[A lower dimension bound, candidate]
+Every real linear space containing \(X\) and invariant under \(U,V\) contains the five independent vectors \(X,A,P,P',Q\).
+\end{theorem}
+\begin{proof}
+Containment follows by applying the two moves and taking linear combinations. For independence take the second binary sibling. Denote the two reverse-read witnesses by \(W,W'\), and the corresponding lost packets by \(R,R'\). The pairing tests in the source give the following rows, where \(s,g\) are nonzero.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Probe & \(X\) & \(A\) & \(P\) & \(P'\) & \(Q\)\\\midrule
+\(W\) & \(s\) & 0 & 0 & 0 & 0\\
+\(W'\) & \(-s\) & \(-3s\) & 0 & 0 & 0\\
+\(R\) & 0 & 0 & \(g\) & \(-g\) & 0\\
+\(R'\) & 0 & 0 & \(-g\) & \(-g\) & 0\\\bottomrule
+\end{tabular}
+\end{center}
+For a vanishing combination the first two rows kill the first two coefficients. The other rows determine the difference and sum of the next two. Pairing the remainder with \(Q\) finishes since \(E(Q)\ne0\). This imposes no upper dimension bound.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/OrbitReadout.lean\#L49-L124}{\textbf{B54}\raisebox{.32ex}{\scriptsize D}\, Coefficient test} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/FiveDirections.lean\#L49-L135}{\textbf{B52}\raisebox{.32ex}{\scriptsize D}\, Five directions}}
+\sub{An order test for a proposed algebra}
+Since \(U^6=V^6=\Id\), the extensions \(K_W=\rho(W-W^5)\) with \(3\rho^2=1\) are skew for the pairing. For \(D=K_VX\) the native tests give
+\[
+ B(R,K_UK_VD)=\rho E(D)\ne0,\qquad B(R,K_VK_UD)=0 .
+\]
+Thus neither commutation nor anticommutation holds for this pair, and \(K_V^2Y\ne-Y\). These two extensions cannot serve directly as quaternionic imaginary units. Other generators or restrictions, including the constructions of \href{https://github.com/antaris82/CNNA-Research/blob/c03ad27f405e3d1fa040ed792f7ffae2c38b4a7f/evidence/chatgpt/cnna-papers-b-c-d78726ea/CNNA_Paper_C_EN.tex\#L308}{Paper C}, require their own tests.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/SkewOrder.lean\#L55-L119}{\textbf{B55}\raisebox{.32ex}{\scriptsize D}\, Skew order}}
+
+\section{An ordered test on three sibling blocks}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+\noindent\emph{Here $T$ denotes the ordered matrix product.}\par
+Can additive comparisons distinguish different return paths? Consider a finite real model of nine orthonormal edge coordinates split into three labelled triples. Choose a matching \(f\) from block zero to one, \(g\) from one to two, and \(k\) from two to zero. The return is \(h=k\circ g\circ f\). This is a loop in a sequence of operations on a tree. The underlying tree has no spatial cycle.
+\sub{What the static data forget}
+Give each arm resistance \(r_i>0\). For nine dipoles of the same strength \(m\), adding the separate path costs gives \(2m^2\sum_i r_i\). Each arm appears twice. Adding the oriented sources first gives zero, since every vertex occurs once with each sign. Every matched unit sibling path also has the same GF3 multiplier \(c^2\). None of these tests distinguishes the return permutation.
+\sub{A product with a signed trace}
+For each link \(ab\) let \(D_{ab}\) be the sum over its three matched pairs of
+\((e_i-e_j)(e_i-e_j)^{\mathsf T}/2\). Set \(T=D_{20}D_{12}D_{01}\). Only block zero can contribute a diagonal block. Each forward transfer contributes \(-1/2\), so \(T_{00}=-H_h/8\) for the permutation matrix \(H_h\). Consequently
+\[
+                      \operatorname{tr} T=-\#\operatorname{Fix}(h)/8.
+\]
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cycle type & Permutations & Labelled choices & Trace\\\midrule
+Identity & 1 & 36 & \(-3/8\)\\
+Transposition & 3 & 108 & \(-1/8\)\\
+Three-cycle & 2 & 72 & \(0\)\\\bottomrule
+\end{tabular}
+\end{center}
+For each \(h\) the first two matchings are free and the third is determined. Reversing the order transposes the product, preserving the trace. To recover the orientation, use actual swaps \(\Id-2D_{ab}\) in the forward word. Two signed differences between successive entries reconstruct a triple up to its mean. Distinct initial entries determine the unique returning permutation. A repeated pair leaves two possible permutations, a constant triple all six.
+\begin{readerbox}{Conditional comparison}
+This calculation follows the project's \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/GF_FEEDBACK.md}{geometric feedback note}. The accompanying rational check enumerates all \(6^3\) choices. The counts describe labelled matchings. Assigning them probabilities or identifying these swaps with an executed response requires an independent law. A single observed input cannot certify a permutation action on the entire space.
+\end{readerbox}
+
+\section{Which finite approximations are safe?}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+Keep the initial field \(X\) fixed. For a finite duplicate-free edge cut write \(X=a+r\) with \(a\) the cut projection. For either candidate read \(L\) after a word, the exact quantity entering the strict decision is
+\[
+              E(La)+2B(La,Lr)+E(Lr).
+\]
+Cutting the field afresh after each step describes a different experiment. As in GF-R, reversing the residual changes the mixed term while leaving both square terms fixed.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveFeedback.lean\#L49-L103}{\textbf{B40}\raisebox{.32ex}{\scriptsize D}\, Finite stability}}
+\sub{Margins that survive refinement}
+Writing \(\sigma_X=\sigma(MX,CX)\), the native estimate is
+\[
+   |\sigma_X-\sigma_Y|
+   \le 2\bigl(\norm X+\norm Y\bigr)\norm{X-Y}.
+\]
+It follows from the difference-of-squares bound for the two contractive reads. Applying a common word preserves the input norms and distance. A fixed finite strict history therefore persists on every duplicate-free cut containing a sufficiently large finite core, uniquely at its length. With a fixed positive margin \(t\) one core works for all finite histories of that state satisfying the margin at every step. The core can also control the observer increment to prescribed relative chord accuracy. This does not supply a uniform margin at ties.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/PreferenceMargin.lean\#L28-L83}{\textbf{B42}\raisebox{.32ex}{\scriptsize D}\, Score error} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ActiveHorizon.lean\#L54-L76}{\textbf{B41}\raisebox{.32ex}{\scriptsize D}\, Margin}}
+\sub{The direction of a small chord}
+Use the two-step adjacent observer. Write \(h\) for the norm of the pulled probe minus its initial axis, \(\Delta\) for the resulting scalar increment, and \(v_{b,c}\) for the transverse unit axis. Given a valid fixed word \(w\) and accuracy \(\varepsilon_k\), the candidate gives a finite core and width threshold such that for every covering cut and every eligible child beyond that width,
+\[
+ h>0,\quad
+ \left|\Delta(\operatorname{run}_w a)-h\,B(v_{b,c},\operatorname{run}_w X)\right|
+                  \le h\varepsilon_k .
+\]
+Here \(a\) is the cut field. The chosen word remains valid and unique at its length. Along any choice of one child per width the unit axes converge weakly to zero. A fixed input then has vanishing limiting normalized read along refinements satisfying the accuracy requirements. Unit axes cannot converge strongly to zero. A change to a fixed reference frame would require another construction.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/TransverseTail.lean\#L31-L132}{\textbf{B43}\raisebox{.32ex}{\scriptsize D}\, Moving axis} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/JointLimit.lean\#L42-L106}{\textbf{B44}\raisebox{.32ex}{\scriptsize D}\, Joint limit} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/FoilObserver.lean\#L30-L38}{\textbf{B51}\raisebox{.32ex}{\scriptsize D}\, Adjacent probe}}
+\begin{readerbox}{Why two limits appear}
+The cut error concerns how well one represents the same initial world. The width controls the direction and length of a new probe. The joint estimate keeps their quantifiers separate and permits division only after proving \(h>0\).
+\end{readerbox}
+
+\section{Which bridges close?}
+\noindent\textsf{\small\color{teal}Provisional where marked D.}\par
+\sub{Two independently reduced records}
+The active candidate also tests the calibrated preparation called \emph{birth} in the source. Fix its parameter \(k\). There is one finite edge core such that any two duplicate-free cuts containing it may be chosen independently. Evolve each reduced input through \(4+n\) protected rounds to \(x,y\). Let \(D_{b,j}\) denote a register coordinate, \(c\) the apparatus self-amplitude and
+\[
+             I_j=D_{\mathrm L,j}(x)^2+D_{\mathrm R,j}(y)^2 .
+\]
+For every \(n,j\), both \(I_j\) and \(I_{j+1}\) strictly exceed \(c^6/2\) if and only if \(j=n\). This is an age test with a specified threshold and preparation. Its uniformity in \(n\) coexists with the ambiguity of active twins because the observed data and admissible inputs differ.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/TwoReductions.lean\#L49-L77}{\textbf{B45}\raisebox{.32ex}{\scriptsize D}\, Independent cuts} \sep \href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/candidates/CR-chatgpt-0b25114c288743cb8e069f09fec94356/72959abf512d4fa8854b0b30c6661a2d/ExteriorRead.lean\#L64-L130}{\textbf{B56}\raisebox{.32ex}{\scriptsize D}\, Age threshold}}
+\sub{A criterion for a closed observation}
+Let \(R:X\to Y\) be a read, \(S:X\to X\) a step and \(L:Y\to X\) a supplied section, \(RL=\Id\). The following two conditions are equivalent.
+\[
+   Rx=Rx'\ \Longrightarrow\ RSx=RSx',\qquad
+               RSx=RSLRx\quad\text{for all }x .
+\]
+Apply the first condition to \(x,LRx\) for one direction. For the other, substitute equal reads on the right. Thus the induced step is \(RSL\), and any induced step agrees with it. Supplying a section avoids a hidden choice of representatives.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0198/GenesisFoilAutonomy.lean\#L14-L35}{\textbf{B48}\raisebox{.32ex}{\scriptsize N}\, Observation}}
+The prospective score fails the analogous test on the present read and two budgets. Conversely the loaded contact of GF-R is determined on its finite-profile domain, yet fails a different requirement, preservation of all pairings. Its symmetric initial state writes equal packet coordinates. Determinacy and exclusivity require separate tests.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/529867eb90b86d138fa521cac4fa9cb3beb2542d/PHASE_III/Phase3_0249/CR89f8fc4fFeedbackGeometry.lean\#L80-L136}{\textbf{B47}\raisebox{.32ex}{\scriptsize N}\, Controller}}
+\begin{readerbox}{Relation to the other papers}
+\href{https://github.com/antaris82/CNNA-Research/blob/c03ad27f405e3d1fa040ed792f7ffae2c38b4a7f/evidence/chatgpt/cnna-papers-b-c-d78726ea/CNNA_Paper_B_EN.tex\#L200}{Paper B} separates existence from finite decision. \href{https://github.com/antaris82/CNNA-Research/blob/5f770d236cd4eb153b18e69a99b94701edb2424e/evidence/chatgpt/papers-a-d1-e-r3-20261229/E/unitary.tex\#L1}{E} asks which steps preserve the full pairing. \href{https://github.com/antaris82/CNNA-Research/blob/de54793a87398c585cfce49455d663c1b1bd7002/evidence/chatgpt/cnna-paper-fgh-d78726ea/CNNA_Paper_F_EN.tex\#L226}{F} tests a majority under an unseen tail. \href{https://github.com/antaris82/CNNA-Research/blob/de54793a87398c585cfce49455d663c1b1bd7002/evidence/chatgpt/cnna-paper-fgh-d78726ea/CNNA_Paper_G_EN.tex\#L239}{G} fixes the domain of a time group and \href{https://github.com/antaris82/CNNA-Research/blob/de54793a87398c585cfce49455d663c1b1bd7002/evidence/chatgpt/cnna-paper-fgh-d78726ea/CNNA_Paper_H_EN.tex\#L282}{H} studies differentiation in a moving plane. The present results do not fix a physical generator, an outcome law or a frequency interpretation of the critical ratio. The verification index distinguishes the active candidate from profiles P150--P154.
+\end{readerbox}
+
+\sub{Mathematical context}
+For \(0<c<1\), writing \(c^d=\exp(-t d)\), \(t=-\log c\), relates the tree multiplier to \href{https://doi.org/10.1007/BF01410082}{Haagerup's free-group construction}. The algebraic composition calculation here allows a wider parameter range and makes no positivity claim for arbitrary \(c\). The dependence of a nonlinear drift on an ensemble decomposition is related to the issue studied by \href{https://doi.org/10.1016/0375-9601(90)90786-N}{Gisin} (1990). Our example includes neither a remote choice of preparation nor a signalling protocol.
+\end{document}
