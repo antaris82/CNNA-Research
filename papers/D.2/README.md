@@ -1,6 +1,6 @@
 # Reversible Steps and Regional Memory
 
-[Current TeX](CNNA_D2R6_EN.tex) · PDF in preparation · [Register](../SERIES.tsv) · [Native sources and probe](../../candidates/staging/chatgpt/series-d2-replay-7ccf5859/) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/109)
+[Current TeX](CNNA_D2R6_EN.tex) · [Current PDF](CNNA_D2R6_EN.pdf) · [Register](../SERIES.tsv) · [Native sources and probe](../../candidates/staging/chatgpt/series-d2-replay-7ccf5859/) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/109)
 
 ## What is actually minimized?
 
@@ -18,6 +18,8 @@ Fix the width, site, unit free turn, bank vector, positive step count and a unit
 | What sets the radian scale? | The existing angle characterization and its real continuity modulus. | [Half-circle normalization](https://github.com/antaris82/CNNA-Research/blob/57f9ec2612a12f5de9d9fca1ac6a6c207039ba57/evidence/dot/d2-radian-final-20261229/lean/AngleRadianNorm.lean#L260), [all counts](https://github.com/antaris82/CNNA-Research/blob/57f9ec2612a12f5de9d9fca1ac6a6c207039ba57/evidence/dot/d2-radian-final-20261229/lean/AngleRadianNorm.lean#L302) and [cost in radians](https://github.com/antaris82/CNNA-Research/blob/57f9ec2612a12f5de9d9fca1ac6a6c207039ba57/evidence/dot/d2-radian-final-20261229/lean/AngleRadianCost.lean#L132). See the [companion proof](RADIANS.md). |
 
 The zero count is included in the survival estimate. Directed optimization needs at least one step. The cost identity remains meaningful for zero bank input, where every prepared drive in this comparison costs zero. Recovering a relative cost by dividing the observed input by the initial energy requires positive initial energy.
+
+The [finite angle identity](RADIANS.md#the-angle-at-a-finite-count) applies to the constructed minimizing turn. The endpoint equation alone permits other roots.
 
 ## Review and provenance
 

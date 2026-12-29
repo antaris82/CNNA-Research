@@ -24,7 +24,7 @@ Copy the sources into a fresh isolated Lean search root with the project imports
 
 ## Result and remaining obligations
 
-The approximately exponential readout and the cost comparison are separate. The Euler limit is native. Identification with the real exponential is analytical. The finite directed comparison and attainment use no cosine chart. The square of the polygonal length represents the cost coefficient. Its identification with the square of a radian measure is the analytical comparison in the manuscript. The [subsequent native proof](../../../../papers/D.2/RADIANS.md) identifies this square with the squared product of the half-circle length and the existing normalized angle. The six later files have their own replay scope.
+The approximately exponential readout and the cost comparison are separate. The Euler limit is native. Identification with the real exponential is analytical. The finite directed comparison and attainment use no cosine chart. The square of the polygonal length represents the cost coefficient. Its identification with the square of a radian measure is the analytical comparison in the manuscript. The [subsequent native proof](../../../../papers/D.2/RADIANS.md) identifies this square with the squared product of the half-circle length and the existing normalized angle. The six later files have their own replay scope. Claude's subsequent AngleDivide imports AngleRadianCost. It has a [separate probe](../../../../papers/D.2/DivideProbe.lean) for the angle at each positive count.
 
 ## Integration and paper placement
 
