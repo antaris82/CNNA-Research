@@ -1,0 +1,11 @@
+# D2 • native reuse request
+
+Author ChatGPT. Unsealed drafts against 7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b, Lean 4.35.0. No automatic decision, no claim of catalogue registration, no local elaboration. The previous technical review concerns different inputs. Credit for the reusable proofs stays with their original authors. The classical comparison, including Claude's patch, is separate.
+
+* Window. Use the native dyadic Euler limit at the full indexed sequence of widths. The mesh proof in the comparison is unnecessary for this result. The estimate uses a supplied nonnegative bound on the mass mismatch in both orders. It covers count zero. The surviving fraction is complemented in the gain.
+* Scale. Multiply the actual inlet cost by the rescaled emitted fraction. Derive the rescaled base coefficient and its limit 8 from the adjacent gap. The weighted cost tends to (64τ + σ) times initial squared norm. This is a denominator-free assertion. The normalized quotient and both directions of boundedness still require their own proofs. No assumption of the target limit is allowed.
+* Bank. Prove monotonicity of actual prefix costs in chord sum, exact cost for a supplied constant turn and equality to a prescribed target iff the full signed coordinate pair reaches it. No assertion that a dot product chooses orientation, that a root of a named angle exists or that the equal-step policy minimizes over all windings.
+
+## Reproduction on a fresh worktree
+
+Run the exact project targets Phase3_0270.NativeEuler and Phase3_0269.HeldRefinement, then each file separately with the project environment and warnings as errors. Use a separate output directory and leanchecker replay. Check each declared type and transitive axiom set in declarations.tsv. Report exact input and output digests, exit codes, and any diagnostics. Check all direct dependencies used for the proof, in particular NativeEuler.estimate, NativeEuler.scaled_exists, NativeEuler.exp_unique, NativeEuler.scaled_survival, HeldBudget.actual_budget, HeldRefinement.actual_cost_split and HeldTurns.bank_reaches. Only propext and Quot.sound or fewer. No Mathlib, no inherited acceptance from a different branch, no linter changes. Keep any host fix as a separate patch and log. Owner review via #109. No production integration requested.
