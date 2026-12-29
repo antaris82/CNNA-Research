@@ -1,0 +1,29 @@
+--- a/candidates/staging/chatgpt/papers-bc-native-6c409f49/PaperBBinaryMajority.lean	2026-12-29 09:37:31.115656606 +0100
++++ b/candidates/staging/chatgpt/papers-bc-native-6c409f49/PaperBBinaryMajority.lean	2026-12-29 09:37:31.116828668 +0100
+@@ -206,7 +206,7 @@
+     · exact fun hn => Or.inr (right_after_two n hn)
+ 
+ theorem every_split (n : TreeN) (hn : TreeN.PathLE (s TreeN.one) n)
+-        (i j : F) (hi : 𝟘 ≤ i) (hj : 𝟘 ≤ j) (he : i + j = reserve o n) :
++        (i j : F) (_hi : 𝟘 ≤ i) (hj : 𝟘 ≤ j) (he : i + j = reserve o n) :
+         leftRead o n + i < rightRead o n + j := by
+     have hi' := TreeR.add_le_add_left i hj
+     rw [add_zero, he] at hi'
+@@ -220,6 +220,6 @@
+         (he : i + j = reserve o (cubicWindow o)) :
+         leftRead o (cubicWindow o) + i < rightRead o (cubicWindow o) + j :=
+     every_split (cubicWindow o)
+-        (TreeN.le_add (s TreeN.one) (s (s (s TreeN.one)) + s (s TreeN.one))) i j hi hj he
++        (by decide +kernel) i j hi hj he
+ 
+ end CNNA.PaperB.BinaryMajority
+--- a/candidates/staging/chatgpt/papers-bc-native-6c409f49/PaperCStageDefect.lean	2026-12-29 09:37:31.115676743 +0100
++++ b/candidates/staging/chatgpt/papers-bc-native-6c409f49/PaperCStageDefect.lean	2026-12-29 09:37:31.116844040 +0100
+@@ -28,6 +28,7 @@
+ private theorem symm_stage (B : Child n → Bool) : IsSymm (stage B) := by
+     intro x y
+     unfold stage opSub opSmul
++    dsimp only
+     rw [respR_symm B x y, respP_symm B x y]
+ 
+ private theorem mean_sum (B : Child n → Bool) (hb : ∃ i, B i = true)
