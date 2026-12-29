@@ -1,0 +1,138 @@
+import Phase3_0184.GenesisDRPProtectedBridge
+import Phase3_0187.GenesisDRPSourceCalibration
+import Phase3_0189.GenesisDRPExclusiveRecord
+import Phase3_0189.GenesisDRPRateIdentifiability
+import Phase3_0189.GenesisDRPRateRigidity
+import Phase3_0193.GenesisDRPRecordPullback
+import Phase3_0196.GenesisDRPExclusiveDistance
+import Phase3_0198.GenesisDRPRecordLogic
+import Phase3_0198.GenesisDRPXorBoundary
+
+#check LocalStar.Rootless.ffDRPRegisterCut
+#print axioms LocalStar.Rootless.ffDRPRegisterCut
+#check LocalStar.Rootless.ffDRPProtectedRound
+#print axioms LocalStar.Rootless.ffDRPProtectedRound
+#check LocalStar.Rootless.ffDRPProtectedRounds
+#print axioms LocalStar.Rootless.ffDRPProtectedRounds
+#check LocalStar.Rootless.ff_drp_protected_rounds_energy
+#print axioms LocalStar.Rootless.ff_drp_protected_rounds_energy
+#check LocalStar.Rootless.ffDRPRegisterPacket
+#print axioms LocalStar.Rootless.ffDRPRegisterPacket
+#check LocalStar.Rootless.ffDRPStored
+#print axioms LocalStar.Rootless.ffDRPStored
+#check LocalStar.Rootless.ff_drp_exact_register_write
+#print axioms LocalStar.Rootless.ff_drp_exact_register_write
+#check LocalStar.Rootless.ff_drp_register_advance
+#print axioms LocalStar.Rootless.ff_drp_register_advance
+#check LocalStar.Rootless.ff_drp_write_leaves_older_packets
+#print axioms LocalStar.Rootless.ff_drp_write_leaves_older_packets
+#check LocalStar.Rootless.ff_drp_fixed_register_reads
+#print axioms LocalStar.Rootless.ff_drp_fixed_register_reads
+#check LocalStar.Rootless.ffDRPCalibratedMouth
+#print axioms LocalStar.Rootless.ffDRPCalibratedMouth
+#check LocalStar.Rootless.ffDRPCalibratedTail
+#print axioms LocalStar.Rootless.ffDRPCalibratedTail
+#check LocalStar.Rootless.ffDRPSourceOnly
+#print axioms LocalStar.Rootless.ffDRPSourceOnly
+#check LocalStar.Rootless.ff_drp_source_initial_register_dark
+#print axioms LocalStar.Rootless.ff_drp_source_initial_register_dark
+#check LocalStar.Rootless.ff_drp_source_enters_mouth
+#print axioms LocalStar.Rootless.ff_drp_source_enters_mouth
+#check LocalStar.Rootless.ff_drp_calibrated_recurrence
+#print axioms LocalStar.Rootless.ff_drp_calibrated_recurrence
+#check LocalStar.Rootless.ff_drp_source_calibrated_vectors
+#print axioms LocalStar.Rootless.ff_drp_source_calibrated_vectors
+#check LocalStar.Rootless.ff_drp_source_calibrated_register_energy
+#print axioms LocalStar.Rootless.ff_drp_source_calibrated_register_energy
+#check LocalStar.Rootless.ff_drp_source_effect_complete
+#print axioms LocalStar.Rootless.ff_drp_source_effect_complete
+#check LocalStar.Rootless.ff_drp_calibrated_source_energy
+#print axioms LocalStar.Rootless.ff_drp_calibrated_source_energy
+#check LocalStar.Rootless.ff_drp_protected_rounds_native_adjoint
+#print axioms LocalStar.Rootless.ff_drp_protected_rounds_native_adjoint
+#check LocalStar.Rootless.ffDRPPulledRecord
+#print axioms LocalStar.Rootless.ffDRPPulledRecord
+#check LocalStar.Rootless.ff_drp_pulled_record_observed_energy
+#print axioms LocalStar.Rootless.ff_drp_pulled_record_observed_energy
+#check LocalStar.Rootless.ff_drp_source_span
+#print axioms LocalStar.Rootless.ff_drp_source_span
+#check LocalStar.Rootless.ff_drp_source_basis_orthogonal
+#print axioms LocalStar.Rootless.ff_drp_source_basis_orthogonal
+#check LocalStar.Rootless.ff_drp_reverse_protected_rounds_left_inverse
+#print axioms LocalStar.Rootless.ff_drp_reverse_protected_rounds_left_inverse
+#check LocalStar.Rootless.ff_drp_pullback_recovers_source_axes
+#print axioms LocalStar.Rootless.ff_drp_pullback_recovers_source_axes
+#check LocalStar.Rootless.ff_drp_pulled_axes_complete
+#print axioms LocalStar.Rootless.ff_drp_pulled_axes_complete
+#check LocalStar.Rootless.ff_drp_quadratic_dark_cross_zero
+#print axioms LocalStar.Rootless.ff_drp_quadratic_dark_cross_zero
+#check LocalStar.Rootless.ff_drp_two_calibrated_rates_unique
+#print axioms LocalStar.Rootless.ff_drp_two_calibrated_rates_unique
+#check LocalStar.Rootless.ff_drp_rate_equals_native_record_weight
+#print axioms LocalStar.Rootless.ff_drp_rate_equals_native_record_weight
+#check LocalStar.Rootless.ff_drp_weighted_rate_equals_native_record_weight
+#print axioms LocalStar.Rootless.ff_drp_weighted_rate_equals_native_record_weight
+#check LocalStar.Rootless.ff_drp_calibration_leak_bounds_cross
+#print axioms LocalStar.Rootless.ff_drp_calibration_leak_bounds_cross
+#check LocalStar.Rootless.ff_drp_calibrated_both_permanent
+#print axioms LocalStar.Rootless.ff_drp_calibrated_both_permanent
+#check LocalStar.Rootless.ff_drp_linear_records_both
+#print axioms LocalStar.Rootless.ff_drp_linear_records_both
+#check LocalStar.Rootless.ff_drp_binary_ternary_gain
+#print axioms LocalStar.Rootless.ff_drp_binary_ternary_gain
+#check LocalStar.Rootless.ff_logic_gain_positive
+#print axioms LocalStar.Rootless.ff_logic_gain_positive
+#check LocalStar.Rootless.ff_drp_same_source_energy_two_records
+#print axioms LocalStar.Rootless.ff_drp_same_source_energy_two_records
+#check LocalStar.Rootless.ffDRPAxisEnsemble
+#print axioms LocalStar.Rootless.ffDRPAxisEnsemble
+#check LocalStar.Rootless.ffDRPCoherentEnsemble
+#print axioms LocalStar.Rootless.ffDRPCoherentEnsemble
+#check LocalStar.Rootless.ff_drp_ensemble_same_quadratics
+#print axioms LocalStar.Rootless.ff_drp_ensemble_same_quadratics
+#check LocalStar.Rootless.ff_drp_native_equal_mean_weight
+#print axioms LocalStar.Rootless.ff_drp_native_equal_mean_weight
+#check LocalStar.Rootless.ff_drp_axis_ensemble_one
+#print axioms LocalStar.Rootless.ff_drp_axis_ensemble_one
+#check LocalStar.Rootless.ff_drp_coherent_ensemble_two
+#print axioms LocalStar.Rootless.ff_drp_coherent_ensemble_two
+#check LocalStar.Rootless.ff_drp_actual_source_same_probe_moments
+#print axioms LocalStar.Rootless.ff_drp_actual_source_same_probe_moments
+#check LocalStar.Rootless.ff_drp_exclusive_distance_defect
+#print axioms LocalStar.Rootless.ff_drp_exclusive_distance_defect
+#check LocalStar.Rootless.ff_drp_exclusive_distance_lower
+#print axioms LocalStar.Rootless.ff_drp_exclusive_distance_lower
+#check LocalStar.Rootless.ff_drp_exclusive_distance_attained
+#print axioms LocalStar.Rootless.ff_drp_exclusive_distance_attained
+#check LocalStar.Rootless.ff_drp_actual_exclusive_shell_lr
+#print axioms LocalStar.Rootless.ff_drp_actual_exclusive_shell_lr
+#check LocalStar.Rootless.ff_drp_calibrated_no_equivariant_selection
+#print axioms LocalStar.Rootless.ff_drp_calibrated_no_equivariant_selection
+#check LocalStar.Rootless.ff_xor_native_swap_obstruction
+#print axioms LocalStar.Rootless.ff_xor_native_swap_obstruction
+#check LocalStar.Rootless.ff_xor_native_context_free_obstruction
+#print axioms LocalStar.Rootless.ff_xor_native_context_free_obstruction
+#check LocalStar.Rootless.ff_xor_native_energy_monotone_obstruction
+#print axioms LocalStar.Rootless.ff_xor_native_energy_monotone_obstruction
+#check LocalStar.Rootless.ff_xor_left_priority_sound
+#print axioms LocalStar.Rootless.ff_xor_left_priority_sound
+#check LocalStar.Rootless.ff_xor_left_priority_live
+#print axioms LocalStar.Rootless.ff_xor_left_priority_live
+#check LocalStar.Rootless.ff_drp_no_quadratic_deterministic_recoding
+#print axioms LocalStar.Rootless.ff_drp_no_quadratic_deterministic_recoding
+#check LocalStar.Rootless.ff_drp_actual_source_no_quadratic_recoding
+#print axioms LocalStar.Rootless.ff_drp_actual_source_no_quadratic_recoding
+#check LocalStar.Rootless.ff_logic_record_formula
+#print axioms LocalStar.Rootless.ff_logic_record_formula
+#check LocalStar.Rootless.ff_logic_record_zero_iff
+#print axioms LocalStar.Rootless.ff_logic_record_zero_iff
+#check LocalStar.Rootless.ff_logic_record_positive_iff
+#print axioms LocalStar.Rootless.ff_logic_record_positive_iff
+#check LocalStar.Rootless.ff_logic_record_wlpo
+#print axioms LocalStar.Rootless.ff_logic_record_wlpo
+#check LocalStar.Rootless.ff_logic_record_markov
+#print axioms LocalStar.Rootless.ff_logic_record_markov
+#check LocalStar.Rootless.ff_logic_record_lpo
+#print axioms LocalStar.Rootless.ff_logic_record_lpo
+#check LocalStar.Rootless.ff_logic_record_no_finite_dark_certificate
+#print axioms LocalStar.Rootless.ff_logic_record_no_finite_dark_certificate
