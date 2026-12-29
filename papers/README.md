@@ -10,10 +10,10 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R10_EN.tex) | [PDF](A.2/CNNA_A2R10_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R7_EN.tex) | [PDF](B.1/CNNA_B1R7_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R7_EN.tex) | [PDF](C.1/CNNA_C1R7_EN.pdf) |
-| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R9_EN.tex) | [PDF](D.1/CNNA_D1R9_EN.pdf) |
+| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R10_EN.tex) | [PDF](D.1/CNNA_D1R10_EN.pdf) |
 | D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R10_EN.tex) | [PDF](D.2/CNNA_D2R10_EN.pdf) |
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R5_EN.tex) | [PDF](D.3/CNNA_D3R5_EN.pdf) |
-| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R5_EN.tex) | [PDF](D.4/CNNA_D4R5_EN.pdf) |
+| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R6_EN.tex) | [PDF](D.4/CNNA_D4R6_EN.pdf) |
 | E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R3_EN.tex) | [PDF](E.1/CNNA_E1R3_EN.pdf) |
 | E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R8_EN.tex) | [PDF](E.2/CNNA_E2R8_EN.pdf) |
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R8_EN.tex) | [PDF](F.1/CNNA_F1R8_EN.pdf) |
@@ -27,7 +27,7 @@ The table selects the current review text of each paper. The first proofs remain
 
 [Review notes and code comparisons](../evidence/chatgpt/series-s1-terminology-3c693eca/REVIEW.md) · [Typesetting records](../evidence/chatgpt/series-s1-terminology-3c693eca/PDF.tsv) · [Lean targets](../evidence/chatgpt/series-s1-terminology-3c693eca/ANCHORS.tsv)
 
-Both reviewers passed the eight unchanged terminology revisions and the edits to C.1R7, E.2R7, F.1R7 and H.1R7 in the [five corrections](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md). [A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) await independent review in two groups. The [manifest](../evidence/chatgpt/series-s1-a2r10-f9814842/MANIFEST.tsv) selects the exact files. The [previous A.2R8 and D.2R9 votes](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/README.md) apply only to those earlier pairs.
+Both reviewers passed the eight unchanged terminology revisions and the edits to C.1R7, E.2R7, F.1R7 and H.1R7 in the [five corrections](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md). [A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) are awaiting review of these corrections. The current [manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen selected pairs.
 
 ## Reading route
 

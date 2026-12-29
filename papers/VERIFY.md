@@ -4,9 +4,9 @@ The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv).
 
 The [previous review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) document the register before the terminology revisions.
 
-## A.2R10 and eleven revised papers
+## Status labels in D.1 and D.4
 
-[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) await independent review in two groups. The [manifest](../evidence/chatgpt/series-s1-a2r10-f9814842/MANIFEST.tsv) selects the exact files. The [previous A.2R8 and D.2R9 votes](../evidence/chatgpt/series-s1-a2-d2-7a4d928b/README.md) apply only to those earlier pairs.
+[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) are awaiting review of these corrections. The current [manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen selected pairs.
 
 ## A.2R8 and D.2R9
 
