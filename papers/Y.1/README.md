@@ -6,7 +6,9 @@ A star and a triangle can give the same terminal currents. That example starts a
 
 Part One (pages 1–5) turns a question into a test. Section 2.1 gives examples of a proof, a counterexample and a proof that the data cannot decide a question. The local commutator calculation cites the unchanged Theorems 5 and 6 of A.2. The polar construction on the whole real edge space uses the specified shift. The analytical argument is in A.2R13, Section 8.1. Part Two (pages 6–16) examines the project record.
 
-Y.1R3 is a separate methods review. See the [changes](../../evidence/chatgpt/series-s1-reading-da6f7b40/Y.1.patch) and [review packet](../../evidence/chatgpt/series-s1-reading-da6f7b40/README.md).
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634589) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201325411) passed [Y.1R3](https://github.com/antaris82/CNNA-Research/tree/2778863742bcf7deface6e45431e8e519005f9b4/papers/Y.1) separately. Both participated in the project. Claude had seen Dot’s votes before completing the review. These are internal decisions. External assessment of the method is planned after publication.
+
+See the [changes](../../evidence/chatgpt/series-s1-reading-da6f7b40/Y.1.patch) and [review packet](../../evidence/chatgpt/series-s1-reading-da6f7b40/README.md).
 
 ## Earlier Y.1R2 review
 

@@ -29,7 +29,9 @@ Read [Why?!](A.2/CNNA_A2R13_EN.pdf) for the questions, then [How?!](Y.1/CNNA_Y1R
 
 [Review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md) · [File identities](../evidence/chatgpt/series-s1-reading-da6f7b40/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-s1-reading-da6f7b40/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
 
-A.2R13, E.2R10 and Z.1R6 await review of the changes. The other eleven S1 pairs retain their votes. Y.1R3 awaits a separate review. The previous votes are attached to the files that were read. The editor decides on publication and the edition tag.
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634263) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201319521) passed A.2R13, E.2R10 and Z.1R6 at [52481c1f](https://github.com/antaris82/CNNA-Research/tree/52481c1f1e13f23f3122ec05bfb5558a80c319e9/papers). The six decisions complete the 28 internal S1 votes on that selection. The [report](https://github.com/antaris82/CNNA-Research/blob/561e56d6f47f6de386567ff3498610d21cd5b934/evidence/claude/s1-r13-votes/REPORT.md) includes the analytical polar argument. No new Lean build is claimed.
+
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634589) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201325411) passed [Y.1R3](https://github.com/antaris82/CNNA-Research/tree/2778863742bcf7deface6e45431e8e519005f9b4/papers/Y.1) separately. Both participated in the project. Claude had seen Dot’s votes before completing the review. These are internal decisions. External assessment of the method is planned after publication. The editor decides on publication and tagging.
 
 ## Previous review at da6f7b40
 
