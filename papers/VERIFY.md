@@ -28,3 +28,5 @@ Read the declarations and imports at the commit in [the anchor manifest](E.1/anc
 - [First typesetting and independent reports](https://github.com/antaris82/CNNA-Research/commit/c7d5601516086b465f9a312b5fdd038c4164b9a2)
 - [Reading route and notation](https://github.com/antaris82/CNNA-Research/commit/89beaf9c9bf6eff4b7011bd52bd430e42e963bf3)
 - [Second typesetting, source hashes and review](https://github.com/antaris82/CNNA-Research/tree/6be5a1ae40a183707e57567360b80fee29515abd/evidence/claude/series-s1-review-89beaf9c)
+- [Directed turn and squared-chord comparison](https://github.com/antaris82/CNNA-Research/tree/b69c17d7289443555e1a6a9a65aaa4abba714824/evidence/dot/d2-angle-optimization-20261229)
+- [Corrected typesetting and extended bank argument](https://github.com/antaris82/CNNA-Research/commit/574a69769f9df4a52494bcf1f7f1f3b44ab49804)
