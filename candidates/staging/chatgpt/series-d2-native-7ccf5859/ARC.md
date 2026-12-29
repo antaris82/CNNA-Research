@@ -1,0 +1,11 @@
+# A native arc value from the actual turns
+
+The target is the last calculation in D.2, Appendix I.6. Use Lean 4.35.0 at 7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b. Import all four files in [the angle evidence](https://github.com/antaris82/CNNA-Research/tree/b69c17d7289443555e1a6a9a65aaa4abba714824/evidence/dot/d2-angle-optimization-20261229/lean) without changes together with D2Scale, D2Relative and D2Tangent from this directory. Build D2Arc, then D2ArcCost and ArcProbe with warningAsError. Run leanchecker for both new modules. The probe lists 29 public names. Status on submission is source checked only.
+
+## Argument
+
+Take a signed unit endpoint z. At k starting at zero let N = 2^(k+1), w its chosen N-th root, d = |1−w|², E = N² d, R = N² d². Each root has nonnegative real part. For the next half-turn v put y = |1−v|². Then d+y²=4y and d−3y = y (Re w + y Re v) ≥ 0. Thus d² ≥ 9y². Consequently E increases, E+R decreases and twice the new R is at most the old R. This gives a Cauchy modulus and an explicit name for the limit A, with E ≤ A ≤ E+R. The name is built with AngleNames, NativeEuler.error_mod and SixArmDecision.limit_of_named_mod. No assumption about a sine limit or the existence of arbitrary suprema enters this construction.
+
+For consecutive widths a power-of-two step count cannot track a fixed positive scaled time in general. The second file therefore quantifies over cofinal width and subdivision sequences. An example in ordinary integers is q_j=2^(j+1), N_j=4^(j+1), so T=1 exactly. For general schedules the identity T S=N² d gives the bank limit by cancellation, where S=q² N d. In the dyadic case the native arc limit supplies the right side. The denominator hτ=1 is supplied as a scalar equality. The absolute cost has the additional factor D(x). Minimality for a non-identity endpoint with Re z < 1 is provided by dyadic_bank_minimum under the same direction choice. The identity has zero steering term.
+
+On a classical unit circle with z=exp(iθ), |θ|≤π, the limit of the inscribed polygon lengths squared is θ². That identification is an analytical comparison. The first file constructs the native value directly. The second file makes no claim to construct roots for arbitrary N. For general schedules cost_limit takes convergence of N² d as a hypothesis.
