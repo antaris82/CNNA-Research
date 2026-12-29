@@ -31,3 +31,22 @@ Read the declarations and imports at the commit in [the anchor manifest](E.1/anc
 - [Directed turn and squared-chord comparison](https://github.com/antaris82/CNNA-Research/tree/b69c17d7289443555e1a6a9a65aaa4abba714824/evidence/dot/d2-angle-optimization-20261229)
 - [Corrected typesetting and extended bank argument](https://github.com/antaris82/CNNA-Research/commit/574a69769f9df4a52494bcf1f7f1f3b44ab49804)
 - [Final correction proofs and native steering replay](https://github.com/antaris82/CNNA-Research/tree/f40d887e4acf39fcf80bf7df514211292022d834/evidence/claude/series-s1-review-6226740b)
+
+## Local checks
+
+With Node.js, run `node papers/verify.mjs` from the repository root. The program checks file names, integer revisions, all source and PDF SHA-256 digests, PDF Git object identities, active incoming references and the two focused Lean manifests. It checks manuscript consistency. It cannot certify mathematical content or an independent review. The register pins the source and evidence origins. Historical manuscripts can refer to the current series branch.
+
+The [profile table](review/native-profiles.tsv) binds each listed E.1 or D.2 name to the source file, source digest, declaration line and actual host record. [The isolated sources](../candidates/staging/chatgpt/series-d2-replay-7ccf5859/) include a single probe for the D.2 replay. These are additional targeted checks, separate from the wider collection of Lean links, the older classical comparison and the independent review of the prose. The E.1 probe imports the nine original project modules directly. Keep each environment isolated from comparison projects.
+
+Run `node papers/review/geometry.mjs` for exact integer checks and a separate floating-point check of the geometric estimates. Compare [the recorded result](review/geometry.json). Counts include repeated rational parametrizations. The floating-point maximum depends on the platform. These are counterchecks of identities and boundary cases.
+
+## Directed endpoint
+
+- [Six native modules and original host results](https://github.com/antaris82/CNNA-Research/tree/24195baaf8aee118a19088ed82b00890af313f87/evidence/dot/d2-angle-optimization-final-20261229)
+- [Independent confirmation of all 198 profiles](https://github.com/antaris82/CNNA-Research/tree/d4df887a1fa92113a613175abb0704657d14e858/evidence/claude/d2-angle-final-24195baa)
+- [Uniform attainment at two steps, separate verification](https://github.com/antaris82/CNNA-Research/tree/45445b59a6964bdd58b0cb36d386b521d7ece73a/evidence/dot/claude-angle-llpo-review-d4df887a)
+- [Rescaled ordinate and normalized inlet limit](https://github.com/antaris82/CNNA-Research/blob/d2563a0ed526aae4f7b825c9b3f02daffb65a7d7/candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Tangent.lean)
+
+## Typesetting observations
+
+The final logs for the current text set show no missing glyphs, unresolved references or overfull boxes. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the host. Repository readback checked the TeX digests, recorded PDF hashes and exact Git object identities. These are distinct from an independent binary reread or page inspection.
