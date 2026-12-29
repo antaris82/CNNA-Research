@@ -1,0 +1,755 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\usepackage[provide=*]{babel}
+\babelprovide[main,import]{english}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{calc,booktabs,longtable,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={Reversible Steps and Regional Memory},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Reversible Steps and Regional Memory}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper D2}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\setlength{\parskip}{3pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.3em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\footnotesize\bfseries\color{teal}#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newtcolorbox{readerbox}[1]{
+    breakable,colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,
+    arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+    before skip=8pt,after skip=8pt,fontupper=\small,parbox=false,
+    title={#1},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,
+    titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+
+\newtheoremstyle{result}{6pt}{4pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\sep}{\textcolor{line}{/}\allowbreak\hspace{.25em}}
+\newcommand{\sources}[1]{\par\nobreak\smallskip\noindent\begingroup\raggedright\footnotesize\sffamily\color{grey}Lean\enspace #1\par\endgroup}
+\newcommand{\markit}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\sub}[1]{\par\medskip\noindent{\sffamily\bfseries\large\color{ink}#1}\par\nobreak\smallskip}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\En}{\mathcal E}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\G}{\mathcal G}
+\newcommand{\qedtag}{\hfill\(\square\)}
+\newcommand{\mathnote}[1]{\textsf{\small\color{teal}#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\numberwithin{equation}{section}
+\tracinglostchars=2
+\linespread{1.028}\selectfont
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER D2 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}Reversible Steps and\\ Regional Memory\par}
+\vspace{3pt}
+\noindent{\large\sffamily\color{ink}Dynamics and continuum comparisons on a rootless tree}\par
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Jan Seeck (editor)}\par
+\vspace{4pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.}
+How much of a reversible evolution can a region predict? For a product of two response reflections, two successive reads at one defining projection determine every later read there. For one adjacent child, even adding the total energy to the present read fails to determine the next observed energy at any positive stride. Summing over the admitted children changes the answer. With strictly increasing widths, exactly two pairs allow a closed sampled read, both at multiples of three. We compare this memory with a reversible outlet, derive the observation scale of its emitted energy and compute the least input energy needed to steer a two-component store to a prescribed relative phase at fixed length. A second construction starts from the Haar spectrum. Its rational wave steps converge strongly after time refinement in a specified representation, although the operator norm of the doubling defect remains two.
+
+\section{Where does the missing term go?}
+Let \(P\) be a regional orthogonal projection and \(R\) a reversible step. Measure once after two steps, or project between them as well. Inserting the identity gives
+\begin{equation}\label{eq:return}
+ PR^2P-(PRP)^2=PR(\Id-P)RP .
+\end{equation}
+For the binary--ternary pair of Paper A, the two readings on its visible line have coefficients \(1/8\) and \(9/16\). The difference \(-7/16\) is the amplitude that returns through the complement. This elementary experiment already distinguishes a final read from an intervention.
+
+One consequence is quantitative. At width \(q\) and after \(N\) outlet steps, the ratio \(\tau=N/q^2\) determines a limiting emission \(1-e^{-16\tau}\). At the same scale a bank driven through a relative angle \(\theta\) at constant length has minimum limiting cost \(4\tau+\theta^2/(16\tau)\) for fixed positive \(\tau\). Sections 9 and 12 derive these two laws from finite identities.
+\begin{readerbox}{Three questions about one step}
+Which rates can be transported without a phase error? Sections 2--5 compare a wave and a dissipative evolution. When do projected data determine a future? Sections 6--8 give tests, counterexamples and a reversible outlet. What does an observation window retain? Sections 9--20 follow the energy through a store, an outgoing history, a sequence of cells and several distinct statistical comparisons.
+\end{readerbox}
+\noindent\small \markit{Evidence.} N denotes native Lean on named carriers. C denotes a separate Mathlib comparison. A denotes a deduction proved here in ordinary mathematics. Linked keys point to declarations. Section 21 identifies the editions, assumptions and review status.
+\normalsize
+\clearpage
+\section{From contrasts to a wave}
+Fix a finite width \(q\ge2\) inside the countably branching tree \(\Omega\). The choice of a sector and a pin does not impose a global root. At each word of length \(n\), \(q\) child values have a mean and \(q-1\) independent contrasts. Paper D1 counts
+\begin{equation}\label{eq:rates}
+ m_n=(q-1)q^n,\qquad \alpha_n=(q-1)q^n,\qquad
+ (q-1)\sum_{n<N}m_n\alpha_n^{-2}=\sum_{n<N}q^{-n}.
+\end{equation}
+The number of independent contrasts before level \(N\) is \(q^N-1\). If \(\alpha_n\le x<\alpha_{n+1}\), including the constant yields \(C(x)=q^{n+1}\) and \(x<(q-1)C(x)\le qx\). This follows from \(\alpha_{n+1}=q\alpha_n\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0105/ShiftLapse.lean\#L9-L13}{\textbf{X1}\textsuperscript{N}\,Successive rates} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G690HaarSpectralCounting.lean\#L26-L35}{\textbf{A1}\textsuperscript{N}\,Dimension} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G698HaarCriticalCounting.lean\#L24-L30}{\textbf{X1}\textsuperscript{N}\,Counting interval}}
+The integers in \eqref{eq:rates} play different roles. One counts dimensions, the other is an energy rate. The native wave core indexes a nonempty coefficient by \(c::w\) with rate \(\alpha_{|w|}\). The empty word has rate zero and its two entries are fixed. Counting all child labels as independent contrasts would count a redundant mean.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G690HaarSpectralCounting.lean\#L100-L104}{\textbf{A1}\textsuperscript{N}\,Counted trace} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G449FiniteHaarEnergyOperator.lean\#L10-L12}{\textbf{A1}\textsuperscript{N}\,Word rate} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0097/CoreIteration.lean\#L37-L46}{\textbf{H3}\textsuperscript{N}\,Empty word}}
+
+\sub{A reversible step on a positive mode}
+Write \((x,p)\) for position and momentum. The core stores \((p,x)\). On the finite core the skew generator squares to minus the spectral operator on each component, modulo potential equivalence. We choose its Cayley step. For rational \(\alpha>0\) and \(k\in\Q\) set
+\[
+ s=k^2\alpha,\quad A=\frac{1-s}{1+s},\quad B=\frac{2k}{1+s},\qquad
+ M_k(\alpha)=\begin{pmatrix}A&B\\-\alpha B&A\end{pmatrix}.
+\]
+\begin{prop}[N, fixed parameter]\label{prop:step}
+The map preserves \(p^2+\alpha x^2\) and \(xp'-x'p\) on two inputs. Its inverse is \(M_{-k}\). On the named product completion \(U_k(0)=\Id\), \(U_k(m+n)=U_k(m)U_k(n)\) and \(U_{-k}(1)U_k(1)=\Id\).
+\end{prop}
+\begin{proof}
+The identity \(A^2+\alpha B^2=1\) gives the energy equality by expansion and gives determinant one. Replacing \(k\) by \(-k\) changes just the off-diagonal signs. Iterate on each coefficient, fixing the empty word separately. The completed statement uses the representative map on the weighted and form-norm completions, with \(q>0,\ q-1\ge0,\ q\ge1,\ q-1\ge1\) in the native field. Its read on classes is the class of the iterated representative. The finite identities therefore descend. In detail the Dirac energy augmented by the squared constant position satisfies \(E_{\rm aug}\le E_{\rm prod}\le2E_{\rm aug}\) for the product norm. This controls the constant coordinate lost by weighting positions by the rate alone.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/CoreProductForm.lean\#L50-L74}{\textbf{X4}\textsuperscript{N}\,Product bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0092/WaveCore.lean\#L30-L40}{\textbf{W1}\textsuperscript{N}\,Generator} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0092/WaveCore.lean\#L97-L105}{\textbf{W1}\textsuperscript{N}\,Energy} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0092/WaveCore.lean\#L107-L117}{\textbf{W1}\textsuperscript{N}\,Area} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0100/CompletedGroup.lean\#L87-L101}{\textbf{W1}\textsuperscript{N}\,Composition} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0100/CompletedGroup.lean\#L103-L115}{\textbf{W1}\textsuperscript{N}\,Inverse}}
+\sub{What information survives a depth mask?}
+At fixed \(k\) each depth energy is invariant. With positive total Dirac energy and both components vanishing above \(N\), the depth shares through \(N\) are nonnegative and sum to one. Equal masked pairs remain equal after iteration, since each mode uses only its own pair. Every function of these shares, including their finite Shannon entropy, is constant. The last inference is analytical.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/ResolutionInformation.lean\#L24-L28}{\textbf{H3}\textsuperscript{N}\,Shares} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/ResolutionInformation.lean\#L88-L93}{\textbf{H3}\textsuperscript{N}\,Normalization} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/ResolutionInformation.lean\#L37-L56}{\textbf{H3}\textsuperscript{N}\,Mask}}
+\clearpage
+\section{What fixes a phase?}
+\sub{A stationary path need not minimize}
+For an edge of a discrete path use \(L(x,y)=(y-x)^2-s(x+y)^2\). On a step \((x,p)\mapsto(y,p')\), variations \(e,f\) give
+\[
+ \delta L=2[(y-x)(f-e)-s(x+y)(e+f)]=4k(p'f-pe).
+\]
+Thus the interior variations of a two-step orbit cancel. At \(k=1,\alpha=2\) the path \(0,d,0\) costs \(-2d^2\), below the zero path for \(d\ne0\). The normalized action in the Lean counterexample is \(L/(4k)\), so the strict comparison has the same direction at this \(k\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/WaveVariation.lean\#L87-L97}{\textbf{W2}\textsuperscript{N}\,Boundary term} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0098/WaveVariation.lean\#L99-L107}{\textbf{W2}\textsuperscript{N}\,Stationarity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/ActionContinuant.lean\#L115-L123}{\textbf{W2}\textsuperscript{N}\,Counterexample}}
+
+\sub{Endpoint recovery}
+Set \(F_0=0,\ F_1=1,\ F_{n+2}=2A F_{n+1}-F_n\). The determinant and trace of \(M_k\) give this recurrence for \(x_n\). The coefficient of initial momentum at endpoint \(n\) is \(B F_n\). For a unit planar multiplier with real part \(A\), the imaginary part of its \(n\)-th power is its initial imaginary part times \(F_n\). Equality of the recursions leaves the relation between the two systems to be established separately.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/ActionContinuant.lean\#L25-L39}{\textbf{W2}\textsuperscript{N}\,Recurrence} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/ActionContinuant.lean\#L45-L67}{\textbf{W2}\textsuperscript{N}\,Endpoint} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/AngleContinuant.lean\#L33-L55}{\textbf{W2}\textsuperscript{N}\,Rotation}}
+
+\begin{prop}[C, rational resonance]
+For \(k,\alpha\in\Q,\ k\ne0,\ \alpha>0\), some positive endpoint loses the momentum coefficient exactly when \(k^2\alpha\in\{1/3,1,3\}\). Otherwise each positive endpoint determines the initial momentum at fixed initial position, with no inverse bound uniform in the horizon.
+\end{prop}
+\begin{proof}
+Choose \(0<\theta<\pi\) with \(\cos\theta=A\). Then \(F_n=\sin(n\theta)/\sin\theta\). A zero makes \(e^{i\theta}\) a root of unity, so \(2A\) is a rational algebraic integer and hence an integer. In the open interval \((-2,2)\) only \(1,0,-1\) occur, giving the three displayed \(s\) and first lost horizons \(3,2,3\). Otherwise the pigeonhole principle applied to multiples of \(\theta/\pi\) gives positive \(n\) with \(|\sin(n\theta)|\) arbitrarily small. Two initial momenta differing by one give the claim.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ContinuantResonance/ContinuantResonance.lean\#L229-L238}{\textbf{W3}\textsuperscript{C}\,Exact set} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ContinuantResonance/ContinuantResonance.lean\#L288-L296}{\textbf{W3}\textsuperscript{C}\,Uniqueness} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/ContinuantResonance/ContinuantResonance.lean\#L315-L336}{\textbf{W3}\textsuperscript{C}\,Conditioning}}
+
+\sub{The same polynomial measures leakage}
+On a rational angle mode \(U\) of the actual cuts, \(PQP\,U=\lambda U\), \(PU=U\), \(0<\lambda<1\), use \(A=2\lambda-1\) in the same recurrence. At time \(n\) the energy outside \(P\) is exactly
+\[
+ 4\lambda(1-\lambda)F_n^2\,\norm{U}^2 .
+\]
+The two-step binary resonance \(k=\alpha=1\) on the wave side gives \(x_2=-x_0\), independently of \(p_0\). On the reflection side a noninteger rational trace \(2A\) and a nonzero such mode exclude a period for the full map.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/AngleContinuant.lean\#L72-L104}{\textbf{X4}\textsuperscript{N}\,Leakage} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/ActionContinuant.lean\#L69-L80}{\textbf{X4}\textsuperscript{N}\,Resonance} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R250_PERIOD_CLASSIFICATION/R250_PeriodArithmetic.lean\#L29-L49}{\textbf{X4}\textsuperscript{N}\,Period test}}
+\begin{readerbox}{Two meanings of a step}
+The integer \(n\) counts iterations of a fixed map. The rational parameter \(k\) selects the map. A time interpretation requires a relation between them. The next comparison supplies one explicitly.
+\end{readerbox}
+\clearpage
+\section{Transport and time refinement}
+In the marked binary--ternary--binary chart take three duplicate-free lists of sizes \(2,3,2\), with the first two marked children in their respective lists. On the two shell planes the transport has coordinate matrix \(J_*= \frac23\left(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\right)\). It preserves the native pairing between these planes. Its Euclidean matrix satisfies \(J_*^\top J_*=\frac89\Id\), so omitting the chart metrics gives a different energy.
+\begin{theorem}[N, matched steps]\label{th:transport}
+Let the rates be \(r^2,s^2\) for rational \(r,s\), with \(s\ne0\). Use source coordinates \((p,rx)\) and choose the target \((x',p')\) by \((p',sx')=J_*(p,rx)\). Let \(V\) be the transported source step minus the stepped target, both embedded in the target plane. For \(u=kr,\ v=\ell s\) and initial embedded energy \(E_0\),
+\begin{equation}\label{eq:gap}
+ (1+u^2)(1+v^2)\En(V)=4(u-v)^2E_0 .
+\end{equation}
+If \(E_0\ne0\), the two outputs agree exactly when \(kr=\ell s\).
+\end{theorem}
+\begin{proof}
+In the stated coordinates the multiplier is \(z(u)=(1-u^2+2iu)/(1+u^2)\). The transport commutes with complex multiplication in these coordinates. Its pairing identity leaves \(|z(u)-z(v)|^2 E_0\), giving \eqref{eq:gap}. For zero embedded input the difference vanishes for every pair of parameters.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0095/ShellWaveTransport.lean\#L56-L60}{\textbf{T1}\textsuperscript{N}\,Pairing} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0095/WaveChartBridge.lean\#L52-L53}{\textbf{T1}\textsuperscript{N}\,Coordinates} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0096/TransportDefect.lean\#L13-L26}{\textbf{T1}\textsuperscript{N}\,Defect} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0095/WaveChartBridge.lean\#L83-L93}{\textbf{T1}\textsuperscript{N}\,Equivalence}}
+
+\sub{A strong limit with a maximal doubling defect}
+Subtracting \(M_k^2\) from \(M_{2k}\) gives the relative squared energy defect
+\[
+ f(h)=\frac{16h^3}{(1+4h)(1+h)^2},\qquad h=k^2\alpha .
+\]
+This follows by squaring the diagonal difference and adding \(\alpha\) times the squared upper-right difference. It tends to \(4\) as \(h\to\infty\). On the full comparison space \(\ell^2\) indexed by words the defect therefore has norm \(2\) for every \(k\ne0\), by testing single deep words and using the triangle inequality.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0093/WaveClosedDifference.lean\#L84-L136}{\textbf{T2}\textsuperscript{N}\,Rational identity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/TimeRefinement/ActualModes.lean\#L148-L162}{\textbf{T3}\textsuperscript{C}\,Operator norm}}
+
+In the comparison chart \(\sqrt\alpha x+ip\) the phase is conjugated. For \(m=2^j\), \(k=t/(2m)\), \(\omega=\sqrt\alpha\), the scalar error from \(e^{-it\omega}\) is at most \(|t\omega|^3/(12m^2)\). First truncate a fixed vector, then bound the remaining error by twice its tail norm. This proves strong convergence. The comparison transports the completed iterates for rational \(t\) by a map weighting nonempty words by the square root of cylinder mass and treating the root separately. The norm calculation concerns the full diagonal space.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/TimeRefinement/ActualModes.lean\#L96-L100}{\textbf{T3}\textsuperscript{C}\,Chart} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/TimeRefinement/Dyadic.lean\#L69-L76}{\textbf{T3}\textsuperscript{C}\,Bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/TimeRefinement/ActualCompletion.lean\#L121-L129}{\textbf{T3}\textsuperscript{C}\,Completion} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/TimeRefinement/IdentifiedFlow.lean\#L62-L64}{\textbf{T3}\textsuperscript{C}\,Phase}}
+
+\sub{Two sources of error}
+For a finite family write \(f_i=M_\ell(\alpha_i)^n z_i,\ g_i=M_k(\alpha_i)^m z_i\), and let \(K\) be the retained indices. With modal energy \(E_i\) and weights \(w_i\),
+\[
+ \sum_i w_i E_i(f_i-\mathbf{1}_{i\in K}g_i)
+ =\sum_{i\notin K}w_i E_i(z_i)+\sum_{i\in K}w_i E_i(f_i-g_i).
+\]
+Separate the two sets and apply energy conservation on the discarded set. Refining the step cannot by itself remove the first term.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0096/WaveFiniteBudget.lean\#L41-L66}{\textbf{X4}\textsuperscript{N}\,Finite identity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0097/CoreIteration.lean\#L55-L64}{\textbf{X4}\textsuperscript{N}\,Core conservation}}
+\clearpage
+\section{A dissipative evolution on the same rates}
+On the uniform boundary of a fixed \(q\)-sector, let \(E_n\) average on cylinders of length \(n\), and put \(D_n=E_{n+1}-E_n\). The orthogonal details have rates \(\alpha_n\) of \eqref{eq:rates}. The projection \(E_0\) keeps constants. The choice of an evolution still matters.
+
+\sub{From implicit steps to heat}
+On finite cylinder data take the multiplier \(b_n=(1+t\alpha_n)^{-1}\), \(t\ge0\) rational. Applied to \(f+t\Lambda f\) it returns \(f\) modulo the finite potential equivalence. The multipliers commute. In the actual cylinder order the step preserves nonnegativity and constants. To see the order mechanism, for \(f=E_N f,\ N>0\), sum by parts to get
+\[
+ E_0f+\sum_{n<N}b_nD_nf
+ =(1-b_0)E_0f+\sum_{0\le n<N-1}(b_n-b_{n+1})E_{n+1}f+b_{N-1}f .
+\]
+Each weight is nonnegative and their sum is one. At height zero the map is the identity.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G721HaarImplicitDynamics.lean\#L61-L65}{\textbf{X1}\textsuperscript{N}\,Commutation} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G721HaarImplicitDynamics.lean\#L49-L59}{\textbf{H1}\textsuperscript{N}\,Inverse} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0207/CylinderImplicitOrder.lean\#L209-L216}{\textbf{H1}\textsuperscript{N}\,Order} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0207/CylinderImplicitOrder.lean\#L218-L225}{\textbf{H1}\textsuperscript{N}\,Constants}}
+
+\begin{prop}[C, the uniform sector]
+On real \(L^2\) of the uniform sector the operators
+\[
+ H_t f=E_0f+\sum_{n\ge0}e^{-t\alpha_n}D_nf,\qquad t\ge0,
+\]
+form a strongly continuous, positive contraction semigroup preserving constants. The right derivative at zero exists precisely on the operator domain of \(\Lambda\) and equals \(-\Lambda f\).
+\end{prop}
+\begin{proof}
+Use the same finite convex combination, then density and closedness of the positive cone. Multiplication on details gives the semigroup law. For continuity use a finite truncation and contractivity. The difference quotients on the details are bounded by \(\alpha_n\) in absolute multiplier. Thus \(\sum_n\alpha_n^2\norm{D_nf}^2<\infty\) suffices. Conversely, projecting a derivative onto every detail gives exactly this summability by orthogonality.
+\end{proof}
+For \(q=2\) the constructed witness has \(\norm{D_nf}^2=4^{-n}\). Its form energy is finite, whereas each term of the operator test equals one.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SectorHeat/SectorHeat.lean\#L108-L146}{\textbf{H2}\textsuperscript{C}\,Details} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SectorHeat/SectorHeat.lean\#L62-L77}{\textbf{H2}\textsuperscript{C}\,Positivity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SectorHeat/SectorHeatGenerator.lean\#L141-L162}{\textbf{H2}\textsuperscript{C}\,Converse} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SectorHeat/SectorBinaryWitness.lean\#L145-L159}{\textbf{H2}\textsuperscript{C}\,Witness}}
+
+\sub{An information bound with a different hypothesis}
+Let \(i\) enumerate the counted contrasts, with rates \(\alpha_i\) repeated according to \(m_n\). For \(0\le p_i\le1\) and \(M_2=\sum_i p_i\alpha_i^2<\infty\), the comparison gives, for \(L>0\),
+\[
+ 0\le\sum_{\alpha_i>L}-p_i\log p_i\le\frac{2M_2}{L}+\frac{q}{(q-1)^2L^2}.
+\]
+Indeed \(-p\log p\le4p\log\alpha+\alpha^{-4}/e\le2p\alpha+\alpha^{-4}\) for \(\alpha\ge1\). Sum using \eqref{eq:rates} and \(0\log0=0\). No normalization is required. The finite share invariance of Section 2 supplies no such infinite moment bound.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SpectralEntropy/CountedRateEntropy.lean\#L22-L38}{\textbf{H3}\textsuperscript{C}\,Trace} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/SpectralEntropy/CountedRateEntropy.lean\#L40-L55}{\textbf{H3}\textsuperscript{C}\,Entropy tail}}
+\clearpage
+\section{When is a regional state sufficient?}
+Let \(\HH_p\) be the completed real energy space at a pin \(p\). Write \(P_a\) for the orthogonal response projection obtained by minimizing energy again at the data of region \(a\). On nested anchors \(a\le d\), \(P_aP_d=P_a\). The projections retain the influence of the exterior through the chosen extension.
+
+\sub{Three extension tests}
+A step \(U\) descends to one region exactly when
+\begin{equation}\label{eq:fibre}
+ P_ax=P_ay\quad\Longrightarrow\quad P_aUx=P_aUy .
+\end{equation}
+Necessity follows by applying a local rule. Sufficiency follows by taking \(y=P_ax\), so the canonical next read on the image is \(z\mapsto P_aUz\). No linearity is needed. If local steps \(L,M\) represent strides \(i,j\) at \(a\le d\), then at a common tick \(mi=nj\),
+\[
+ P_a M^n(P_dx)= L^m(P_ax).
+\]
+This follows by iterating the two identities on the same full trajectory.
+
+For a family of staged rules \(S_a\), one must also obtain a full output. In the projective construction one supplies names for the outputs along a cofinal track and a squared-distance tail bound \(2^{-k}\) at stage \(k\) for each input. Under these data the coherence equations
+\[
+ P_a S_d(P_dx)= S_a(P_ax)\qquad(a\le d)
+\]
+are necessary and sufficient for a unique realizing map. The track gives a limit, earlier projections identify its reads, and separation on the cofinal track gives uniqueness.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0217/CL215ProjectiveDynamics.lean\#L109-L117}{\textbf{R1}\textsuperscript{N}\,One region} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0217/CL215ProjectiveDynamics.lean\#L177-L185}{\textbf{R1}\textsuperscript{N}\,Alignment} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0217/CL215ProjectiveDynamics.lean\#L88-L93}{\textbf{R1}\textsuperscript{N}\,Coherence} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0217/CL215ProjectiveDynamics.lean\#L38-L41}{\textbf{R1}\textsuperscript{N}\,Uniqueness}}
+
+There is a second route. Give full output names on a source family covering every finite gradient packet, with a specified choice of source index for each packet. A nonexpanding extension exists exactly when every pair of sources satisfies the squared-distance bound for its outputs. The bound makes images of approximants Cauchy. Density gives uniqueness among sequentially continuous extensions. For the packet iteration in this construction the initial approximation bound persists uniformly over finite times.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0218/CL216CompletionDynamics.lean\#L280-L314}{\textbf{R1}\textsuperscript{N}\,Full outputs} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0218/CL216CompletionDynamics.lean\#L260-L264}{\textbf{R1}\textsuperscript{N}\,Iteration bound}}
+
+\begin{theorem}[N, two reads]\label{th:history}
+Let \(P,Q\) be two response projections, \(R=(2P-\Id)(2Q-\Id)\) and \(r_j=PR^jx\). Then \(r_{j+2}=2PRr_{j+1}-r_j\). Hence two successive reads determine every subsequent read.
+\end{theorem}
+\begin{proof}
+Writing \(J=2P-\Id\), we have \(R^{-1}=JRJ\) and \(PJ=P\). Thus \(P(R+R^{-1})=2PRP\). Apply this to \(R^{j+1}x\) and iterate.
+\end{proof}
+A rule preserving the pairing at \emph{every} region is far more constrained. The native rigidity theorem gives one common sign on the full carrier. If each member of such a family is a square of another member, all members are the identity. Preservation of the total energy alone leaves the examples below available.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217RegionalRigidity.lean\#L227-L239}{\textbf{R2}\textsuperscript{N}\,Recurrence} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217ReadHistory.lean\#L33-L40}{\textbf{R2}\textsuperscript{N}\,Future} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0199/GenesisFoilFutureQuotient.lean\#L49-L62}{\textbf{R2}\textsuperscript{N}\,Encodings} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217RegionalRigidity.lean\#L116-L135}{\textbf{R2}\textsuperscript{N}\,Rigidity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217RegionalRigidity.lean\#L333-L337}{\textbf{R2}\textsuperscript{N}\,Squares}}
+\clearpage
+\section{One child or the whole admitted star}
+Start at width \(q=b+2\ge2\) with the pin at the base vertex and \(P\) its response projection. A finer child cut has width \(r>q\). In both experiments write \(R=(2P-\Id)(2Q-\Id)\). We ask when \(PR^n x\) can be computed from \(Px\) alone, for \emph{every} input and fixed \(n>0\).
+
+\begin{theorem}[N, stride classification]\label{th:stride}
+For a single admitted child at \(r=q+1\) there is no such stride. Even the pair \((Px,\norm{x}^2)\) with \(Px\ne0\) fails to determine \(\norm{PR^nx}^2\). For the sum of the finer cuts over all \(q\) admitted children, a local rule exists precisely when
+\[
+ (q,r)\in\{(2,3),(3,9)\}\qquad\text{and}\qquad 3\mid n .
+\]
+\end{theorem}
+\begin{proof}
+For one child the response plane of Paper A has compression \(\lambda=(q-1)/q^3\). On it \(R\) has real part \(c=2\lambda-1\) and transverse coefficient \(s\) with \(s^2=1-c^2\). Since \(0<\lambda\le1/8\), the rational \(2c\) lies strictly between \(-2\) and \(-1\). The root-of-unity test of Section 3 excludes both zero sine and zero cosine at every positive multiple of the angle. Inputs \((1,\pm1)\) have the same visible component and energy. Their next visible squares differ by a nonzero signed product of four times the two coefficients of the power.
+
+For the star, \(Q=\sum_{i<q}P_{pi,r}\) is self-adjoint and idempotent by the distinct branch ranges. On the visible child contrasts the native compression is \(PQP=gP\), where
+\[
+ g=\frac{r-q}{q(r-1)},\qquad 0<g<\frac12.
+\]
+Thus the recurrence on that part has coefficient \(2(2g-1)\). A return of the hidden direction forces this rational number to be an integer strictly between \(-2\) and \(0\), hence \(-1\). Solving \(4g=1\) gives \((4-q)r=3q\) and just the displayed pairs. With coefficient \(-1\), the recurrence gives \(r_3=r_0\) and period three. The full sampling identity \(PR^n x=PR^n(Px)\) on the admitted strides extends the calculation to arbitrary inputs. On a nontrivial contrast plane the two other residues retain a hidden term.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217ExactStride.lean\#L162-L169}{\textbf{R3}\textsuperscript{N}\,One child} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0219/CL217EqualEnergy.lean\#L150-L165}{\textbf{R3}\textsuperscript{N}\,Equal energy} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0220/CL218StarCompression.lean\#L170-L181}{\textbf{R4}\textsuperscript{N}\,Star} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL219AdmittedStarClassification.lean\#L37-L43}{\textbf{R4}\textsuperscript{N}\,Classification} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL219AdmittedStarClassification.lean\#L56-L61}{\textbf{R4}\textsuperscript{N}\,Canonical rule}}
+
+\sub{The binary calibration}
+For a single path of length one, D1, Section 9, gives \(\lambda_1=(r-q)(1-q^{-2})/[(q+1)(r-1)]=(1-1/q)g\). The gains differ even for the same pair of widths.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R249_GENERAL_BLOCKS/R249C_PathProjectors.lean\#L194-L208}{\textbf{A2}\textsuperscript{N}\,Path angle} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0220/CL218StarCompression.lean\#L170-L181}{\textbf{R4}\textsuperscript{N}\,Star compression}}
+
+With the orientation in Paper A, at \(q=2\) one has \((c,s)=(-3/4,\sqrt7/4)\). Two ticks give \((a,\beta)=(2c^2-1,2cs)=(1/8,-3\sqrt7/8)\). The return term in \eqref{eq:return} on this plane is \(-s^2 x\) for single ticks and \(-\beta^2x\) for double ticks. Paper E uses the same rotation arithmetic in its calibration. In E the angle parameter \(\varphi=\arccos(3/4)\) is acute. The oriented matrix has argument \(\pi-\varphi\). The trace called \(\beta\) in D1's three-dose formula is \(2a=1/4\). Our \(\beta\) denotes the signed sine. A record requires a further construction.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/C109Clock.lean\#L473-L484}{\textbf{A2}\textsuperscript{N}\,Adjacent gain} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L205-L211}{\textbf{A2}\textsuperscript{N}\,Cosine} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L227-L248}{\textbf{A2}\textsuperscript{N}\,Sine} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104TwoTick.lean\#L256-L271}{\textbf{R3}\textsuperscript{N}\,Return}}
+
+\sub{Control case at fixed width}
+At a common width the anchor projections commute. So do sums, scalar multiples and products within that family. Any history of their reflections preserves each of those projected energies and maps each corresponding range into itself.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/FixedArityDynamics.lean\#L36-L39}{\textbf{X5}\textsuperscript{N}\,Equal widths} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/FixedArityDynamics.lean\#L62-L80}{\textbf{X5}\textsuperscript{N}\,Algebra} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/FixedArityDynamics.lean\#L82-L87}{\textbf{X5}\textsuperscript{N}\,Energies}}
+\clearpage
+\section{A reversible outlet with a prepared history}
+Keep the double-tick coefficients \(a,\beta\). Choose a lateral site and a third child distinct from its inlet and outlet. The construction provides orthogonal unit directions \(U\) in the bank, \(V_j\) on the outgoing ladder and \(W_j\) on the incoming ladder, \(j\ge0\). The site and the parameter \(b=q-2\) of the rotation are separate data. The word \(T\) on the completion preserves the pairing and has an explicit two-sided inverse.
+
+\begin{center}
+\begin{tikzpicture}[x=1.40cm,y=.94cm,>=Stealth,thick,draw=ink,every node/.style={text=ink,inner sep=2pt}]
+\node (w2) at (.1,0) {\(\cdots\)};
+\node (w1) at (1,0) {\(W_1\)};
+\node (w0) at (2,0) {\(W_0\)};
+\node (v0) at (3,0) {\(V_0\)};
+\node (u) at (4.4,1) {\(U\)};
+\node (v1) at (5.8,0) {\(V_1\)};
+\node (v2) at (6.8,0) {\(V_2\)};
+\node (v3) at (7.8,0) {\(V_3\)};
+\node (v4) at (8.7,0) {\(\cdots\)};
+\foreach \x/\y in {w2/w1,w1/w0,w0/v0,v1/v2,v2/v3,v3/v4} \draw[->] (\x) -- (\y);
+\draw[teal,->] (v0) -- node[below]{\(a\)} (v1);
+\draw[teal,->] (v0) -- node[above left]{\(-\beta\)} (u);
+\draw[teal,->] (u) -- node[above right]{\(\beta\)} (v1);
+\draw[teal,->] (u) edge[loop above,looseness=7] node[above]{\(a\)} (u);
+\end{tikzpicture}\par
+{\small\color{grey}Arrows give the coefficients of one step on the displayed directions.}
+\end{center}
+In particular \(TU=aU+\beta V_1\), \(TV_0=-\beta U+aV_1\), \(TW_0=V_0\). The two half-ladders shift in opposite age directions. This arrangement allows the entire word to be inverted.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L845-L856}{\textbf{O1}\textsuperscript{N}\,Site} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L203-L209}{\textbf{O1}\textsuperscript{N}\,Pairing} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L212-L221}{\textbf{O1}\textsuperscript{N}\,Inverse} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L253-L259}{\textbf{O1}\textsuperscript{N}\,Mixing} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L271-L276}{\textbf{O1}\textsuperscript{N}\,Entry}}
+
+\begin{prop}[N, the prepared orbit]
+With initial state \(U\), the state, bank cut and energy outside that cut at time \(N\) are
+\begin{equation}\label{eq:outlet}
+ T^NU=a^NU+\beta\sum_{j=1}^N a^{N-j}V_j,\qquad
+ a^NU,\qquad 1-a^{2N}.
+\end{equation}
+\end{prop}
+\begin{proof}
+The first identity follows by shifting each previously emitted term and adding the new one at age one. The cut kills the tail. Orthogonality and \(a^2+\beta^2=1\) give its energy.
+\end{proof}
+More generally, on inputs orthogonal to \(U,V_0\) and every \(W_j\), the cut stays equal to its initial value and the \(U\)-coordinate stays zero. The initial cut may be nonzero. Starting instead with \(V_0\) produces an immediate bank component. Starting with \(W_0\) delays that return by one tick.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L391-L412}{\textbf{O1}\textsuperscript{N}\,Orbit} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L458-L462}{\textbf{O1}\textsuperscript{N}\,Cut} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L473-L485}{\textbf{O1}\textsuperscript{N}\,Energy} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L429-L443}{\textbf{O1}\textsuperscript{N}\,Domain} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L536-L543}{\textbf{O1}\textsuperscript{N}\,Incoming witness}}
+
+\sub{Reconstruction and approximation}
+Apply \(T^{-1}\) to the bank equation and iterate. This gives
+\[
+ U=\beta\sum_{j=0}^{N-1}a^jT^{-(j+1)}V_1+a^NT^{-N}U,\qquad
+ \norm{a^NT^{-N}U}^2\le(1+N\beta^2)^{-1}.
+\]
+Thus a diminishing bank read coexists with recoverability. Separately, no single finite expression made from sector projections, the identity, sums, scaling and composition equals \(T\). A sequence of such expressions does converge strongly to \(T\), also for each fixed power. The order of the quantifiers matters when the power increases with width.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L742-L764}{\textbf{O2}\textsuperscript{N}\,Reconstruction} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104Outlet.lean\#L932-L947}{\textbf{O2}\textsuperscript{N}\,Rate} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CR19b74OutletNonfinite.lean\#L29-L37}{\textbf{O3}\textsuperscript{N}\,Obstruction} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0253/CR5901637bStrongProduct.lean\#L92-L94}{\textbf{O3}\textsuperscript{N}\,Stages} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0253/CR5901637bStrongProduct.lean\#L237-L241}{\textbf{O3}\textsuperscript{N}\,Powers}}
+\clearpage
+\section{The observation window}
+Let \(F_q(N)\) be the emitted energy of a unit bank in \eqref{eq:outlet}. The angle calculation in Section 7 gives the exact numbers
+\begin{align}
+ \lambda_q&=(q-1)/q^3,\qquad a_q=1-8\lambda_q(1-\lambda_q),\notag\\
+ \delta_q&=\beta_q^2=16\lambda_q(1-\lambda_q)(1-2\lambda_q)^2,\quad
+ F_q(N)=1-(1-\delta_q)^N .\label{eq:decay}
+\end{align}
+Here \(0<a_q<1\), \(0<\delta_q<1\) and \(q^2\delta_q\to16\). Hence for fixed width all the initial energy eventually leaves the bank, whereas a fixed number of ticks sees vanishing emission as the width increases. In symbols,
+\[
+ \lim_{q\to\infty}\lim_{N\to\infty}F_q(N)=1,\qquad
+ \lim_{N\to\infty}\lim_{q\to\infty}F_q(N)=0 .
+\]
+The native short-window theorem covers \(N_q/q^2\to0\). The native long-window test requires \(N_q\ge 2^k q^2\) eventually for each \(k\) and gives vanishing survival. At \(N=q^2\) the native lower bound is \(15/16\) for all sufficiently large widths.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL104TwoTick.lean\#L79-L95}{\textbf{A2}\textsuperscript{N}\,Amplitude} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeSamplingMoment.lean\#L756-L774}{\textbf{O4}\textsuperscript{N}\,Scale} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeOutletLimit.lean\#L434-L437}{\textbf{O4}\textsuperscript{N}\,Order} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeOutletLimit.lean\#L387-L423}{\textbf{O4}\textsuperscript{N}\,Lower bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeOutletLimit.lean\#L93-L110}{\textbf{O4}\textsuperscript{N}\,Tail}}
+
+\begin{theorem}[A, simultaneous limit]\label{th:window}
+For integers \(N_q\ge0\) with \(N_q/q^2\to\tau\in[0,\infty)\),
+\begin{equation}\label{eq:window}
+ \lim_{q\to\infty}F_q(N_q)=1-e^{-16\tau}.
+\end{equation}
+At any finite width the absolute error relative to this limit is at most
+\(\lvert N_q\delta_q-16\tau\rvert+N_q\delta_q^2/(1-\delta_q)\).
+\end{theorem}
+\begin{proof}
+Integrate \(1/(1-x)\) from zero to \(\delta\) to obtain \(\delta\le-\log(1-\delta)\le\delta/(1-\delta)\). The function \(x\mapsto e^{-x}\) is 1-Lipschitz for nonnegative arguments. Compare \(N_q[-\log(1-\delta_q)]\) first with \(N_q\delta_q\), then with \(16\tau\). The first error vanishes since \(N_q\delta_q\) stays bounded and \(\delta_q\to0\). The second vanishes by the two assumed or proved limits.
+\end{proof}
+
+\sub{A different word admits a return}
+In the closed return construction, write \(B,R,S\) for bank, record and second inlet slot. With \(d=aB-\beta R\), the new reads are
+\[
+ R'=\beta B+aR,\qquad Y'=\beta d+aS,\qquad B'=ad-\beta S .
+\]
+The specific preparation with \((B,R)=(\beta,a)\) and vacant remaining slots has unit energy. Its first triple \((R',Y',B')\) is \((1,0,0)\), its second \((a,-\beta^2,-a\beta)\). The fresh output is dark once. Its energy on the next round satisfies \(q^4(Y'')^2\to256\). This feedback word changes the routing assumed in \eqref{eq:outlet}.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeClosedReturn.lean\#L66-L74}{\textbf{O5}\textsuperscript{N}\,Equations} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeClosedReturn.lean\#L168-L203}{\textbf{O5}\textsuperscript{N}\,Two rounds} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeClosedReturn.lean\#L324-L339}{\textbf{O5}\textsuperscript{N}\,Scaled energy}}
+\clearpage
+\section{A bank with two real components}
+To store a history on the same completed space, choose six distinct arms. Two hold the bank coordinates. Two incoming and two outgoing ladders carry pairs. The code constructs a site of width six. The independent adjacent width \(q\) still selects the real coefficients \(a,\beta\).
+
+Write pairs as complex numbers to shorten the formulas, with \(D(z)=|z|^2\). Multiplication is the planar product on two real coordinates. For a supplied unit pair \(u\), one tick consumes the next inlet pair \(w\), changes the bank \(z\) and writes a new head \(y\),
+\begin{equation}\label{eq:collision}
+ z'=u(az-\beta w),\qquad y=\beta z+aw .
+\end{equation}
+The inlet loses its head and older records move back one slot. The inverse takes the stored head, undoes the turn by \(\bar u\), then applies the transposed real rotation. The native six-arm word has both inverse identities on the completion. Reading its entire path gives this recursion even on inputs with a nonempty history.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/SixArm.lean\#L30-L56}{\textbf{B1}\textsuperscript{N}\,Site} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L67-L67}{\textbf{B1}\textsuperscript{N}\,Collision} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmBridge.lean\#L125-L132}{\textbf{B1}\textsuperscript{N}\,Reduction} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmWordLedger.lean\#L34-L42}{\textbf{B1}\textsuperscript{N}\,Inverse} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmWordLedger.lean\#L44-L52}{\textbf{B1}\textsuperscript{N}\,Surjectivity}}
+
+\sub{Which energy does a packet score count?}
+For \(y=(y_1,y_2)\) put \(s_\pm(y)=(y_1\pm y_2)^2/2\). The two scores sum to \(D(y)\). Let \(v_n(j)\) denote the stored pair of age \(j\) after \(n\) steps, with initial tape \(v_0\) and inlet \(w_j\).
+
+\begin{theorem}[N, arbitrary initial history]\label{th:balance}
+For every full state and every finite \(n\),
+\[
+ D(z_n)+\sum_{j<n}\big[s_+(v_n(j))+s_-(v_n(j))\big]
+ =D(z_0)+\sum_{j<n}D(w_j).
+\]
+The remaining stored pairs satisfy \(v_n(n+j)=v_0(j)\).
+\end{theorem}
+\begin{proof}
+Expansion of \eqref{eq:collision} gives \(D(z')+D(y)=D(z)+D(w)\). Sum over the first \(n\) collisions and use the shift of the stored ages. The old tape lies exactly beyond the prefix on the left.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L137-L139}{\textbf{B1}\textsuperscript{N}\,One tick} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L225-L225}{\textbf{B1}\textsuperscript{N}\,Scores} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmWordLedger.lean\#L88-L95}{\textbf{B1}\textsuperscript{N}\,Prefix} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmStoredSynthesis.lean\#L301-L317}{\textbf{B2}\textsuperscript{N}\,Old tape}}
+
+\sub{When do prescribed streams represent one full state?}
+Two arbitrary finite streams, extended by zeros, can be realized together with a chosen bank value. For infinite streams the native condition on \emph{each} stream is a family of names for its coordinate pairs and a Cauchy modulus for its prefix energies. These conditions are jointly necessary and sufficient. The two orthogonal preparations use separate moduli. Taking the two truncations at their respective bounds for \(k+2\) yields squared-distance error at most \(2^{-k}\).
+
+This matters for Paper E. A tape and a sequence of nonnegative scores are now defined. A protected registration still depends on the receiver, thresholds and admissible preparation used there.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/StreamSynthesis.lean\#L27-L29}{\textbf{B2}\textsuperscript{N}\,Data} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmStoredSynthesis.lean\#L206-L237}{\textbf{B2}\textsuperscript{N}\,Finite synthesis} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmStoredSynthesis.lean\#L191-L201}{\textbf{B2}\textsuperscript{N}\,Equivalence} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/SixArmStoredSynthesis.lean\#L239-L268}{\textbf{B2}\textsuperscript{N}\,Error}}
+\sub{A check on monitored histories}
+For an isometric history \(H\), keep \(K=PH\) and exit \(L=(\Id-P)H\). For any preceding response expression \(C\) the two Gram operators of \(KC,LC\) sum to \(C^*C\). Iteration makes the surviving Gram operator plus all first-exit effects equal to the identity. This finite identity alone gives no infinite-time exhaustion.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/MonitoredEffects.lean\#L54-L66}{\textbf{X5}\textsuperscript{N}\,Gram identity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/MonitoredEffects.lean\#L82-L92}{\textbf{X5}\textsuperscript{N}\,Repeated monitoring}}
+\clearpage
+\section{What does a prescribed turn cost?}
+Keep \eqref{eq:collision} and prescribe unit multipliers \(v_j\) for \(0\le j<N\). To force \(z_{j+1}=v_jz_j\) choose
+\[
+ w_j=\frac{a-\bar u v_j}{\beta}\,z_j,\qquad D_N=\sum_{j<N}|u-v_j|^2 .
+\]
+Put zero after this inlet prefix and start with a blank tape. This is a finite preparation of Section 10. The condition \(\beta\ne0\) follows from \eqref{eq:decay}.
+
+\begin{prop}[N, exact preparation]\label{prop:cost}
+The inlet energy \(C_q=\sum_{j<N}|w_j|^2\) satisfies
+\begin{equation}\label{eq:cost}
+ \delta_q C_q=|z_0|^2\big[N(1-a_q)^2+a_qD_N\big].
+\end{equation}
+At each prescribed turn the new head has energy \(|w_j|^2\). Over the next \(k\) free steps after the prefix the two scores together receive \(|z_0|^2F_q(k)\).
+\end{prop}
+\begin{proof}
+Substitution gives the prescribed bank trajectory, hence constant length. Expand \(|a-\bar u v_j|^2=(1-a)^2+a|u-v_j|^2\) and sum. Apply the one-tick identity on the driven segment. On the free segment the bank loses a fraction \(\delta_q\) of its remaining energy at each step.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldTurns.lean\#L65-L82}{\textbf{B3}\textsuperscript{N}\,Trajectory} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldBudget.lean\#L32-L51}{\textbf{B3}\textsuperscript{N}\,Cost} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldRefinement.lean\#L174-L182}{\textbf{B3}\textsuperscript{N}\,Actual inlet} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldRefinement.lean\#L184-L202}{\textbf{B3}\textsuperscript{N}\,Head} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldRefinement.lean\#L130-L145}{\textbf{B3}\textsuperscript{N}\,Release}}
+
+The native estimate uses \(h_q^2=2(1-a_q)\). If \(D_N\le h_q^2K\), \(Nh_q^2\le T\), \(K\ge0\), the full prepared energy is at most \((1+T+K)|z_0|^2\). Indeed \(a_q h_q^2\le\delta_q\) and \((1-a_q)^2\le h_q^2\delta_q\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldRefinement.lean\#L23-L32}{\textbf{B3}\textsuperscript{N}\,Chord} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldRefinement.lean\#L204-L212}{\textbf{B3}\textsuperscript{N}\,Total bound}}
+
+\begin{cor}[A, cost at the emission scale]\label{cor:critical}
+Let \(z_0\ne0\), \(N_q/q^2\to\tau<\infty\), and allow the target turns to vary with \(q\). The relative inlet cost stays bounded exactly when \(q^2D_{N_q}\) stays bounded. If \(q^2D_{N_q}\to L\), then
+\[
+ \frac{C_q}{|z_0|^2}\longrightarrow 4\tau+\frac{L}{16}.
+\]
+\end{cor}
+\begin{proof}
+In \eqref{eq:cost} divide the first term by \(1+a_q\) after cancelling \(1-a_q\). Now \(q^2(1-a_q)=q^2\delta_q/(1+a_q)\to8\), while \(a_q/(q^2\delta_q)\to1/16\). Both terms are nonnegative, giving the equivalence as well as the limit.
+\end{proof}
+For instance \(v_j=u e^{i\omega/q^2}\) gives \(L=\tau\omega^2\) by the small-angle limit. Even \(v_j=u\) costs \(4\tau\) in the limit because leakage continues. The target sequence was supplied. No autonomous choice of a turn, physical energy unit or duration in seconds follows.
+\clearpage
+\section{The least costly way to reach a phase}
+Suppose only the final direction relative to the free turn is specified. We retain the constant-length constraint at \emph{every} intermediate time and all preparations of Section 11. For \(N\ge1,\ z_0\ne0\) prescribe
+\[
+ z_N=u^Ne^{i\theta}z_0,\qquad -\pi\le\theta\le\pi .
+\]
+The winding number is free. The optimization is over ordinary planar unit multipliers. It uses the real form of the cost identity, with no assertion of a native minimization theorem.
+
+\begin{theorem}[A, endpoint cost]\label{th:least}
+A constant relative turn \(v_j=u e^{i\theta/N}\) attains the minimum. The relative input cost is
+\begin{equation}\label{eq:least}
+ C_{\min}(q,N,\theta)
+ =\frac{N}{\delta_q}\left[(1-a_q)^2+4a_q\sin^2\!\left(\frac{\theta}{2N}\right)\right].
+\end{equation}
+For \(N_q/q^2\to\tau\in(0,\infty)\) it tends to \(4\tau+\theta^2/(16\tau)\).
+\end{theorem}
+\begin{proof}
+Write \(\bar u v_j=e^{i\phi_j}\) with \(|\phi_j|\le\pi\). Since \(\sum_j\phi_j=\theta\bmod 2\pi\), we have \(\sum_j|\phi_j|\ge|\theta|\). Reduce the magnitudes, if necessary, to nonnegative \(t_j\le|\phi_j|\) summing to \(|\theta|\). This can only decrease the sum of \(f(t)=2-2\cos t\), which increases on \([0,\pi]\).
+
+Choose a minimizer of \(\sum f(t_j)\) on that compact simplex with the smallest \(\sum t_j^2\) among minimizers. For any two entries \(x,y\), \(x+y\le\pi\) gives
+\[
+ f(x)+f(y)-2f((x+y)/2)
+ =4\cos((x+y)/2)\big[1-\cos((x-y)/2)\big]\ge0 .
+\]
+Averaging two unequal entries would strictly decrease the tie-breaking sum. Hence every entry is \(|\theta|/N\). Giving all entries the sign of \(\theta\) realizes the lower bound. Now use \eqref{eq:cost}. Since \(4N_q q^2\sin^2(\theta/(2N_q))\to\theta^2/\tau\), Corollary~\ref{cor:critical} yields the limit.
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldTurns.lean\#L65-L82}{\textbf{B3}\textsuperscript{N}\,Admissible finite drive} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/HeldBudget.lean\#L32-L51}{\textbf{B3}\textsuperscript{N}\,Identity used in the proof} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeSamplingMoment.lean\#L756-L774}{\textbf{O4}\textsuperscript{N}\,Leakage scale}}
+
+\sub{A time scale with a specified objective}
+For \(\theta\ne0\) the limiting cost is smallest at \(\tau_*=|\theta|/8\) and its minimum is \(|\theta|\), since
+\[
+ 4\tau+\frac{\theta^2}{16\tau}-|\theta|
+ =\left(2\sqrt{\tau}-\frac{|\theta|}{4\sqrt{\tau}}\right)^2 .
+\]
+At \(\theta=0\) the infimum over positive \(\tau\) is approached at zero. At \(|\theta|=\pi,\ N=2\) the pair-averaging inequality can be an equality for unequal entries. Uniqueness is therefore deliberately excluded. This duration optimizes a control task relative to a supplied base turn. It gives no universal physical clock.
+\par\smallskip\noindent{\small\sffamily\color{teal}Numerical check for \(\theta=1\) radian and \(N=q^2/8\). The free window is a separate run.}\par
+\noindent{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule \(q\)& \(N\)& \(q^2\delta_q\)& Free \(F_q(N)\)& Driven \(C_{\min}\)\\\midrule
+4&2&9.393494&0.829508&0.971143\\
+16&32&14.726948&0.849823&1.001273\\
+128&2048&15.870194&0.862583&1.000029\\
+4096&2097152&15.996089&0.864599&1.000000\\
+\midrule Limit& \(\infty\)&16&\(1-e^{-2}\)&1\\\bottomrule\end{tabular*}}
+\clearpage
+\section{Finite windows and a moving contact}
+Use a two-component profile \(f_j\), \(j\in\Z\), read from the completed space through the cell construction. Fix two unit planar multipliers \(z,v\). In the first layer rotate locally by \(z\). In the second, combine adjacent components and rotate by \(v\). In coordinates the rule is
+\[
+ g_j=v\big((zf_{j-1})_1,(zf_j)_2\big),\qquad
+ f'_j=\big((g_j)_1,(g_{j+1})_2\big).
+\]
+For \(v=1\) the two components of the first layer move one cell in opposite directions. The choices of gates and the cell embedding belong to the construction.
+
+\begin{theorem}[N, fixed local rule]
+The finite words of radius \(w\) converge on every input to a distance-preserving map with a two-sided inverse. This limit is unique among pointwise limits of those words. After \(n\) steps its cell \(j\) agrees exactly with the corresponding finite orbit whenever \(|j|+n\le w\).
+\end{theorem}
+\begin{proof}
+For a named input the tail bounds for the input and its first layer give a modulus for the squared-distance error of the word. Passing the forward and reversed layers to their limits gives the inverse identities. In the interior, one update at \(j\) uses only \(j-1,j,j+1\). Induction loses at most one cell of margin at each step. The same induction confines initially supported path data of radius \(r\) to radius \(r+n\).
+\end{proof}
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/OmegaCellTreeN.lean\#L184-L185}{\textbf{L1}\textsuperscript{N}\,Layers} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0268/CellGlobalOrbit.lean\#L32-L41}{\textbf{L1}\textsuperscript{N}\,Input bound} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0268/CellGlobalOrbit.lean\#L101-L128}{\textbf{L1}\textsuperscript{N}\,Limit} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0268/CellGlobalOrbit.lean\#L61-L64}{\textbf{L1}\textsuperscript{N}\,Exact interior} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0268/CellGlobalOrbit.lean\#L83-L99}{\textbf{L1}\textsuperscript{N}\,Support}}
+
+\sub{Timing without an externally switched gate}
+A separate contact word uses a fixed finite contact list and the stride-three lattice. Write \(f\) for its initial cell read. The strength at site \(3j\) after \(n\) steps is
+\begin{equation}\label{eq:arrival}
+ f_1\big(3(j-n)\big)\, f_2\big(3(j+n)\big)
+ \qquad (|3j|+3n\le w).
+\end{equation}
+The control components propagate unchanged through intervening contacts. A zero product leaves the local hit map inactive. Preparing the two input components at the two indicated sites gives strength one at the desired event, zero at other valid times there, and zero at other valid sites at that time. The empty contact list and a singleton already yield different steps on a witness. Thus the product determines timing given a grid. It does not derive the grid.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/ContactTreeN.lean\#L477-L482}{\textbf{L2}\textsuperscript{N}\,Product} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/TagDependence.lean\#L74-L79}{\textbf{L2}\textsuperscript{N}\,Zero case} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/ArrivalTiming.lean\#L41-L46}{\textbf{L2}\textsuperscript{N}\,Arrival} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/ArrivalTiming.lean\#L55-L60}{\textbf{L2}\textsuperscript{N}\,Other times} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/ContactSelection.lean\#L46-L53}{\textbf{L2}\textsuperscript{N}\,Grid}}
+
+\begin{readerbox}{Two boundaries of the construction}
+The partial \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-297/e5f64d61404648d994c0350a9cda4fee/ProductOrbit.lean\#L216-L222}{CL-297 packet calculation} preserves the pairing under iteration and inverts a step after emission. The partial \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-209/6978c425b8c2431099f988508ce0e561/MovingChordObstruction.lean\#L29-L31}{CL-209 clock calculation} exhibits consecutive moving unit details at squared distance two. Its transported generator estimate requires a chart error bound. Neither calculation identifies the cell index with a physical distance or the iteration count with a universal clock.
+\end{readerbox}
+\clearpage
+\section{Phase averages and resolved histories}
+\sub{A sibling word with two different gains}
+Choose a duplicate-free list of \(m\) children at width \(q\). In the contrast case use weights summing to zero on that list. In the collective case use all ones. The respective compression numbers are
+\[
+ \lambda_{\mathrm c}=q^{-2},\qquad \lambda_{\mathrm s}=(q-m)q^{-3}.
+\]
+Here the cuts are those of the sibling word. The star of Section 7 has a different construction. For either mode let \(V\) be its visible vector and \(X\) the residual of the summed sibling cuts on \(V\) after the base read. Supply \(h\) with \(h^2=\lambda(1-\lambda)\). In the chart \(J(z)=h z_1 V+z_2 X\) the sibling reflections followed in the word by the base cut give
+\[
+ W^nJ(z)=J(u^nz),\qquad u=\varepsilon(1-2\lambda+2ih),\quad\varepsilon^2=1 .
+\]
+This follows from the compression identities and induction. The equation continues to make sense for a degenerate chart. It need not identify a two-dimensional subspace there.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL107Actual.lean\#L93-L110}{\textbf{S1}\textsuperscript{N}\,Word action} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL107Actual.lean\#L112-L123}{\textbf{S1}\textsuperscript{N}\,Common parity}}
+
+For two such multipliers a common parity cancels from \(u\bar v\). The cross term with a supplied real scale \(d\) factors as
+\[
+ d\sum_{j<n}(u^jz)\overline{v^jw}
+ =G_n z\bar w,\qquad G_n=d\sum_{j<n}(u\bar v)^j .
+\]
+Consequently the product of the two squared lengths minus the squared cross term is \(|z|^2|w|^2(1-|G_n|^2)\). A finite average uses \(d=1/n\) for \(n>0\). The formula with arbitrary \(d\) alone implies no probabilistic normalization.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL107Window.lean\#L95-L102}{\textbf{S1}\textsuperscript{N}\,Factorization} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL107Window.lean\#L108-L112}{\textbf{S1}\textsuperscript{N}\,Determinant}}
+
+\sub{A test for the proposed relaxation}
+For \(q=3,m=2\) take positive roots and remove the common parity. The comparison treats precisely \(\lambda=1/9,1/27\). Its two-frequency torus translation by \(\theta\) has Haar averages for every continuous observable and starting point. Yet every nonconstant Fourier character \(\chi\) has zero mean and satisfies
+\[
+ \left|\int\overline{\chi(x)}\chi(x+n\theta)\,dx\right|
+ =|\chi(n\theta)|=1.
+\]
+Thus equidistribution gives no decay of those correlations. The native single-port calculation uses its own nonresonant multiplier \(w\). With \(u_j=w^ju_0\) it gives \((w^m-1)\sum_{j<n}u_j^m=u_n^m-u_0^m\) by telescoping. Two inputs at this common frequency keep their dot product.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0198/GenesisDRPPhaseMeasure.lean\#L103-L117}{\textbf{X3}\textsuperscript{N}\,Prefix} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0198/GenesisDRPPhaseMeasure.lean\#L176-L190}{\textbf{X3}\textsuperscript{N}\,Dot product} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Scalar.lean\#L12-L12}{\textbf{S2}\textsuperscript{C}\,Gains} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Torus.lean\#L195-L205}{\textbf{S2}\textsuperscript{C}\,Averages} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Torus.lean\#L187-L193}{\textbf{S2}\textsuperscript{C}\,Correlation}}
+
+A separate native example uses the fixed five-factor Haar word and two explicit packets. For every time each packet has total resolved weight one, while the two second weights form the unordered pair \(\{0,16/25\}\). A common limit would force their difference to approach zero, contradicting this gap. The read and the word are essential to this example.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0174/GenesisHaarNonRelaxation.lean\#L247-L259}{\textbf{S3}\textsuperscript{N}\,Gap} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0174/GenesisHaarNonRelaxation.lean\#L280-L308}{\textbf{S3}\textsuperscript{N}\,No common limit}}
+\clearpage
+\section{Four tests for a reduction}
+\sub{An exterior edge can be invisible in a static problem}
+On a finite tree, deleting one terminal while retaining a nonempty boundary updates the Dirichlet-to-Neumann matrix by one Schur step. The pivot is positive along a valid elimination schedule. Harmonic extension preserves the boundary energy.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Response/LocalStar/TreeSchur.lean\#L77-L126}{\textbf{X6}\textsuperscript{N}\,Elimination} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Response/LocalStar/TreeSchur.lean\#L239-L285}{\textbf{X6}\textsuperscript{N}\,Pivots} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Response/LocalStar/TreeSchur.lean\#L144-L154}{\textbf{X6}\textsuperscript{N}\,Boundary energy}}
+For a nonempty terminal list covered exactly by a finite response chart of positive arity, the free minimizer has zero drop and cost on each oriented edge outside the chart hull. In fact, for prescribed terminal data, minimum \(E\) and a competitor \(V\) of energy bounded by \(M\), the native result is \(\mathrm{cost}_e(V)+E\le M\) for each such edge. Taking the minimizer itself gives the assertion.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G0j24ExteriorEnergyVisibility.lean\#L84-L107}{\textbf{D1}\textsuperscript{N}\,Competitors} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G0j24ExteriorEnergyVisibility.lean\#L31-L57}{\textbf{D1}\textsuperscript{N}\,Drop} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G0j24ExteriorEnergyVisibility.lean\#L59-L73}{\textbf{D1}\textsuperscript{N}\,Cost}}
+
+\sub{Elimination at a new parameter}
+For \(d\ne0\), subtracting the stationary value from \(k+2rz+dz^2\) gives \(d(z+r/d)^2\). In the finite real comparison set \(D=M_I+tK_I,\ Q=M_B+tK_B\) with \(M_I>0,\ K_I\ge0,\ t\ge0\). Suppose \(K_B+K_IL=0\). Completing the square gives
+\[
+ \begin{aligned}
+ &(P+Q^\top L+L^\top Q+L^\top DL)-(P-Q^\top D^{-1}Q)\\
+ &\hspace{35mm}=(M_B+M_IL)^\top D^{-1}(M_B+M_IL).
+ \end{aligned}
+\]
+Indeed \(Q+DL=M_B+M_IL\). Adding a pendant in the two-terminal example changes every entry by \(1/(2+t)-1/(2+t+t/(1+t))\). It vanishes at zero and is positive for \(t>0\). D1, Section 10, uses \(K+zM\). There \(Q+DL=z(M_B+M_IL)\), giving an extra factor \(z^2\) for the static lift.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0093/DynamicSchur.lean\#L30-L40}{\textbf{D1}\textsuperscript{N}\,Pivot} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/DynamicSchur/DynamicSchurBridge.lean\#L64-L75}{\textbf{D2}\textsuperscript{C}\,Matrix identity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/DynamicSchur/DynamicSchurBridge.lean\#L199-L202}{\textbf{D2}\textsuperscript{C}\,Pendant} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/DynamicSchur/DynamicSchurBridge.lean\#L210-L216}{\textbf{D2}\textsuperscript{C}\,Sign}}
+
+\sub{An isometric shift can leave a defect}
+For the ambient pair shift \(T\), the backward map \(S\) is its adjoint and \(ST=\Id\). The shift fixes the complementary component. In the pair coordinates its image consists exactly of sequences with the first two entries zero. The head defect \(D=\Id-TS\) thus gives a nonzero obstruction to surjectivity. Expanding \(\Id-T^2S^2=D+TDS\) gives two orthogonal defects on the actual completion because the head annihilates the shifted range. Under simultaneous conjugation by a pairing-preserving bijection \(G\) the defect becomes \(GDG^{-1}\), preserving the form \(\langle x,y\rangle-2\langle x,Dy\rangle\) on transported inputs.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0060/DefectTransport.lean\#L105-L110}{\textbf{X7}\textsuperscript{N}\,Covariance} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0059/AmbientShiftLaws.lean\#L39-L42}{\textbf{D3}\textsuperscript{N}\,Adjoint} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0059/ShiftDefect.lean\#L124-L141}{\textbf{D3}\textsuperscript{N}\,Range} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0060/OmegaDefectBridge.lean\#L29-L32}{\textbf{D3}\textsuperscript{N}\,Transport} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0060/OmegaDefectBridge.lean\#L34-L36}{\textbf{D3}\textsuperscript{N}\,Orthogonality}}
+
+\sub{A reduced multiplier leaves the read ambiguous}
+On a computed terminal hull pinned at a listed terminal, the product of single-cut factors sends \(A_{xy}\) to \(c^{d(x,y)}A_{xy}\) for listed \(x,y\) and rational \(c\). Each separating edge contributes once. Parameters multiply under composition and the diagonal sum is fixed. For one cut write \(\sigma_x=\pm1\) for its side. Its factor is both
+\[
+ c+(1-c)\mathbf{1}_{\sigma_x=\sigma_y}
+ =\tfrac12\big[(1+c)+(1-c)\sigma_x\sigma_y\big].
+\]
+These two decompositions specify the same action on entries. The identity alone chooses no readout instrument and assumes no positivity for arbitrary rational \(c\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL112Hull.lean\#L122-L126}{\textbf{F1}\textsuperscript{N}\,Hull} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL112Channel.lean\#L92-L97}{\textbf{F1}\textsuperscript{N}\,Product} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL112Channel.lean\#L77-L80}{\textbf{F1}\textsuperscript{N}\,Trace} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL112Channel.lean\#L59-L65}{\textbf{F1}\textsuperscript{N}\,Signs}}
+\clearpage
+\section{Three inequivalent statistical questions}
+\sub{Which child labels resolve the identity?}
+On the full edge completion the child maps \(S_i\) satisfy \(S_i^*S_j=\delta_{ij}\Id\). For any finite duplicate-free label list \(L\), the projection \(\sum_{i\in L}S_iS_i^*\) misses every omitted range. It resolves the identity on the selected history space, where a nonzero edge coordinate requires \emph{every} ancestor label to lie in \(L\). This condition is stronger than observing just the most recent label.
+
+A spine seed, its first nonzero branch, and a deeper side edge are distinguished by normal forms. For the latter, equality forces the same spine height, first nonzero label, intervening word and final label. This is a coordinate uniqueness statement on the tree.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0136/BranchingWord.lean\#L23-L33}{\textbf{X2}\textsuperscript{N}\,Side edges} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0136/BranchingWord.lean\#L60-L66}{\textbf{X2}\textsuperscript{N}\,First branch} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0136/BranchingAdjoint.lean\#L41-L56}{\textbf{X2}\textsuperscript{N}\,Finite adjoint}}
+For nested selected lists \(L_b\subsetneq L_d\), choose \(c\in L_d\) with \(c\notin L_b\). For nonzero-energy \(x\), \(S_cS_0x\) is orthogonal to every word with outer label in \(L_b\). Thus the order of the two label sets cannot be exchanged in general. With a unit edge input, the squared distance to any finite combination of such reversed words is at least one.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CompletedBranchingRelations.lean\#L25-L34}{\textbf{K1}\textsuperscript{N}\,Full space} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/CompletedBranching.lean\#L534-L535}{\textbf{K1}\textsuperscript{N}\,Histories} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CompletedBranchingRelations.lean\#L50-L61}{\textbf{K1}\textsuperscript{N}\,Resolution} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL30NativeFactorization.lean\#L135-L146}{\textbf{K1}\textsuperscript{N}\,Gap}}
+
+\sub{Can one height balance hold for translation and children?}
+Both a unit translation and a child edge raise height by one. Translation commutes with the child action, and a projected response obeys the selected Kirchhoff law \(\sum_{i\in L}S_i^*P_a=P_a\) for the corresponding list. In a compatible algebra representation the proposed KMS balance at inverse temperature \(\gamma\) requires
+\[
+ \phi(UU^*)=e^{-\gamma}\phi(U^*U)
+\]
+for each degree-one operator under test. A unitary translation forces \(e^{-\gamma}=1\). Two orthogonal child isometries would then have range projections of state value one each, impossible for a normalized positive state.
+
+A distinct conditional bound uses \(m=|L|>1\), \(V=r\sum_{i\in L} S_i\), \(r^2=1/m\). Assuming \(\phi(V^i(V^*)^j)=\delta_{ij}m^{-i}\) for all \(i,j\), the comparison proves \(\phi(P_a)\le(m-1)/(m+1)\). The moment hypothesis is additional.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0135/BranchingDegree.lean\#L33-L36}{\textbf{K2}\textsuperscript{N}\,Height} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CompletedBranchingRelations.lean\#L260-L264}{\textbf{K2}\textsuperscript{N}\,Balance} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HeightKMS/ActualHeight.lean\#L64-L70}{\textbf{K3}\textsuperscript{C}\,Obstruction} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HeightKMS/ActualHeight.lean\#L120-L145}{\textbf{K3}\textsuperscript{C}\,Cut bound}}
+
+\sub{What survives at the critical prefix weight?}
+On the mean-free uniform boundary comparison, prefix ranges miss the vacuum projection. The normalized generator is \(\log(\alpha_n/(q-1))=n\log q\) on the Haar basis. Summing over the \(m_n\) states gives
+\[
+ Z_{\rm norm}(\gamma)=\frac{q-1}{1-q^{1-\gamma}},\qquad \gamma>1 .
+\]
+The unshifted generator adds \(\log(q-1)\) and multiplies the partition sum by \((q-1)^{-\gamma}\). At one the series diverges. Nevertheless, for fixed prefix words \(u,v\) the normalized Gibbs moment of \(S_uS_v^*\) tends from \(\delta_{uv}q^{-\gamma|u|}\) to \(\delta_{uv}q^{-|u|}\). These moments belong to the prefix model. They do not supply a common height state above.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/NormalizedGauge.lean\#L16-L20}{\textbf{K4}\textsuperscript{C}\,Generator} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/BoundaryGaugeBinding.lean\#L90-L102}{\textbf{K4}\textsuperscript{C}\,Vacuum} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/GibbsWeights.lean\#L111-L116}{\textbf{K4}\textsuperscript{C}\,Sum} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/BoundaryGaugeBinding.lean\#L180-L185}{\textbf{K4}\textsuperscript{C}\,Moments}}
+\clearpage
+\section{What can actually relax?}
+\sub{Averaging a selected operator}
+On the selected complex Hilbert representation with \(q\) child maps, take the averaged transfer \(\mathcal L(X)=q^{-1}\sum_i S_i^* X S_i\). For the orthogonal projection \(M\) onto the flow space, the exact comparison gives
+\[
+ \mathcal L^n(M)=p\Id+q^{-2n}(M-p\Id),\qquad p=\frac{q-1}{q+1}.
+\]
+In the norm closure of the word span every fixed observable tends in norm under iteration to a scalar multiple of the identity. Convergence on its unit ball is nonuniform. At each \(n\), an \(n\)-fold extension of a one-letter range projection has norm at most one, eventual limit \(q^{-1}\Id\), and distance \(1-1/q\) from this limit at time \(n\). This averaging acts on operators. The two resolved histories of Section 14 evolve by one fixed word.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/AveragedChannel/Application.lean\#L72-L76}{\textbf{K5}\textsuperscript{C}\,Flow space} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/AveragedChannel/Application.lean\#L78-L84}{\textbf{K5}\textsuperscript{C}\,Rate} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/AveragedChannel/Application.lean\#L86-L91}{\textbf{K5}\textsuperscript{C}\,Closure} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/AveragedChannel/Application.lean\#L93-L101}{\textbf{K5}\textsuperscript{C}\,Unit ball}}
+
+\sub{A supplied filter can lower a rate}
+At binary width a balanced child block with entries \((t,-t)\) spans a single line at its word. The chosen unit directions at distinct words are orthogonal. Within the base range an input orthogonal to all of them is zero.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/BinaryBlockReadout.lean\#L34-L58}{\textbf{X5}\textsuperscript{N}\,One line} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/BinaryBlockReadout.lean\#L31-L32}{\textbf{X5}\textsuperscript{N}\,Distinct words} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/BinaryBlockReadout.lean\#L60-L65}{\textbf{X5}\textsuperscript{N}\,Totality}}
+On the binary two-mode chart the negative square of the wave generator supplies rates \(1,2\). For \(x^2+y^2=1\) set \(\rho=x^2+2y^2\). Removing the radial component from \((x,2y)\) leaves the Ritz tangent
+\[
+ (x,2y)-\rho(x,y)=(-xy^2,x^2y),\qquad \norm{(-xy^2,x^2y)}^2=x^2y^2 .
+\]
+The native map is nonadditive. If the supplied filtered pair \((cx,cry)\) also has length one, \(x^2,y^2,c^2>0\) and \(r^2<1\), its rate strictly decreases. Indeed its second weight is \(r^2y^2/(x^2+r^2y^2)<y^2\). This update includes a normalization absent from the free wave.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL114Ritz.lean\#L118-L125}{\textbf{F2}\textsuperscript{N}\,Binding} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL114Ritz.lean\#L103-L116}{\textbf{F2}\textsuperscript{N}\,Tangent} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL114Filter.lean\#L74-L92}{\textbf{F2}\textsuperscript{N}\,Nonlinearity} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL114Filter.lean\#L42-L49}{\textbf{F2}\textsuperscript{N}\,Strict drop}}
+
+\sub{A finite energy window can hide a phase}
+For the tapered O6 construction fix \(m>0,\ r\ge0\). Its gains \(g_j=r(m-j)(j+1)/m\), \(0\le j\le m\), give levels \(g_j+g_{j-1}\) with \(g_{-1}=0\). Adjacent gaps are \(2r-(4j+2)r/m\), hence \(r,-r\) for \(m=2\). On the entire inlet a fixed positive forward drift \(d\) at every age would imply expectations \(e_j\le e_0-jd\) on unit directions, contradicting any lower bound.
+
+In the mirrored window every \(xW_0+yV_0\) has eigenvalue \(r\) when nonzero. Its first two bank amplitudes under the outlet are \(-\beta y\) and \(-\beta(x+ay)\). For \(x=1,y=\pm1\), the initial energies and first bank squares agree. The second squares differ by \(4a\beta^2>0\). Thus even exact level information can miss the sign needed for a future read.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0204/FoilO6EnergyGaps.lean\#L134-L164}{\textbf{V1}\textsuperscript{N}\,Gaps} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0204/FoilO6BilateralEnergyObstruction.lean\#L195-L225}{\textbf{V1}\textsuperscript{N}\,Drift} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6SeamResponse.lean\#L40-L57}{\textbf{V2}\textsuperscript{N}\,Level} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6SeamResponse.lean\#L97-L104}{\textbf{V2}\textsuperscript{N}\,Second read} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6SeamResponse.lean\#L208-L218}{\textbf{V2}\textsuperscript{N}\,Sign}}
+\clearpage
+\section{What makes a shell autonomous?}
+\sub{Eliminating the hidden state}
+Write \(Q=\Id-P\) for the discarded part of an orthogonal cut. For a response word \(U\) let \(T_n=PU^nP\). The calculation in Section 1 extends to
+\[
+ T_{m+n}-T_mT_n=PU^mQU^nP .
+\]
+For an additive step \(U\), \(x_n=U^nx_0\), repeated substitution into \(Qx_{n+1}=QUQx_n+QUPx_n\) gives
+\[
+ Qx_n=(QU)^nQx_0+\sum_{j=0}^{n-1}(QU)^{n-1-j}QUPx_j .
+\]
+Even with \(Qx_0=0\) the second term may feed back into the read. Conversely, a vanishing return on initially visible data need not suppress the effect of an independently prepared \(Qx_0\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0001/Reduction.lean\#L93-L102}{\textbf{R5}\textsuperscript{N}\,Return term} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0105/Memory.lean\#L44-L64}{\textbf{R5}\textsuperscript{N}\,Elimination} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0105/Memory.lean\#L71-L79}{\textbf{R5}\textsuperscript{N}\,Budget}}
+
+\sub{How much accuracy can one snapshot buy?}
+In the two-port example take the entry unit state and its swapped companion. They have identical regional views. After one step the weights at the port labelled false are \(4/9\) and \(1/9\). Every scalar prediction \(b\) from this view therefore satisfies
+\[
+ \max\{|b-4/9|,|b-1/9|\}\ge 1/6 .
+\]
+The constant \(5/18\) attains equality on this pair. For exact prediction one can identify two inputs when all their future reads agree, including time zero. Advancing one step respects this equivalence. Any encoding that gives every future read must separate distinct classes. This coarseness statement gives no finite dimension bound.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0160/GenesisRegionalReduction.lean\#L142-L146}{\textbf{R6}\textsuperscript{N}\,View} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0160/GenesisRegionalReduction.lean\#L148-L162}{\textbf{R6}\textsuperscript{N}\,Weights} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0160/GenesisRegionalReduction.lean\#L347-L363}{\textbf{R6}\textsuperscript{N}\,Error} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0160/GenesisRegionalReduction.lean\#L60-L67}{\textbf{R6}\textsuperscript{N}\,Futures}}
+
+\sub{A full shell that does close}
+On the binary spine take nested holding and downstream cuts \(P_0,P_1\) at heights \(z+1,z+2\), respectively. Write \(K=P_0-P_1\), and let \(h\) be the unit root contrast at \(z+1\), rebased to the common pin. The selected five-reflection step with translation by \(-1\) preserves both ranges forward. For \(P_0x=x\) the full shell after one step has rank at most one, with equality as a map since \(Kh=h\).
+\[
+ KUx=\tfrac45\ip{x}{h}h,\qquad
+ KU^nx=(\tfrac45)^n\ip{x}{h}h\quad(n\ge1).
+\]
+Indeed the downstream component has zero shell return, so we can iterate on \(h\). The downstream and shell energies sum to \(\norm{x}^2\) at every step. From the first read onward the retained energy ratio is \(16/25\) whenever the denominator is positive. No projection is inserted during this run. Forward invariance does not imply backward invariance, as the aperture example shows.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0141/HoldingInvariance.lean\#L45-L55}{\textbf{R7}\textsuperscript{N}\,Holding} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0148/DirectedAperture.lean\#L268-L272}{\textbf{R7}\textsuperscript{N}\,Aperture} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/HoldingShell.lean\#L240-L266}{\textbf{R8}\textsuperscript{N}\,Full shell} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/HoldingShell.lean\#L327-L348}{\textbf{R8}\textsuperscript{N}\,Orbit} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/HoldingShell.lean\#L352-L370}{\textbf{R8}\textsuperscript{N}\,Balance}}
+\clearpage
+\section{Weak limits and the arm domain}
+\sub{A fixed observer at a widening star}
+At a fixed pin \(p\) let \(P_p\) mask all edges with source \(p\). Use width indices \(q_n,w_n\), whose actual arities are \(q_n+2,w_n+2\). Let \(A_n\) be \(2r_n\) steps of the admitted-star word. Suppose \(q_n\) grows beyond every bound, \(w_n\ge q_n\) and the associated cosine read converges to \(\ell\), with \(\ell^2\le1\). On the same named energy space, for every fixed \(x,y\),
+\[
+ \ip{A_nx}{y}\longrightarrow\ip{V_\ell x}{y},\qquad
+ V_\ell=\Id-P_p+\ell P_p .
+\]
+With \(w_n>q_n\), choose an admitted label at each stage. Let \(\Delta_n\) be the actual distance of its root unit mode from its image under one two-step block. If \(r_n\Delta_n\to s\ge0\), the native dyadic phase relation at \(s\) determines a unique \(\ell\) and gives the same weak limit. The converging scale is an input to this theorem.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/FixedCarrierClockLimit.lean\#L86-L92}{\textbf{T4}\textsuperscript{N}\,Fixed tests} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/FixedCarrierChordScale.lean\#L28-L39}{\textbf{T4}\textsuperscript{N}\,Chord} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/NativePhaseLimit.lean\#L144-L144}{\textbf{T4}\textsuperscript{N}\,Uniqueness} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/FixedChordWeak.lean\#L135-L145}{\textbf{T4}\textsuperscript{N}\,Scaled limit}}
+
+A unit edge \(e\) on the root row has \(\norm{V_\ell e}^2=\ell^2\). Strong convergence there is impossible for \(|\ell|<1\), since every \(A_n\) preserves energy. Also \(V_0^2 e=0\) while \(V_{-1}e=-e\). Composing two visible quarter-turn limits can therefore lose the return term in Section 18. The strong convergence in Section 4 concerned a different family.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/FixedCarrierClock.lean\#L64-L76}{\textbf{T4}\textsuperscript{N}\,Energy split} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0263/FixedCarrierClockLimit.lean\#L94-L105}{\textbf{T4}\textsuperscript{N}\,Composition}}
+
+\sub{Two reasons to keep track of domains}
+Every tracked boundary vector can be approximated in norm by inputs in the native Haar operator graph. The graph is closed relative to the specified convergence data. Already at binary width there is an explicit vector in the form domain with no operator value. This supplies a native domain test alongside the classical comparison of Section 5.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G460HaarGraphClosedness.lean\#L102-L113}{\textbf{H4}\textsuperscript{N}\,Density} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G460HaarGraphClosedness.lean\#L83-L100}{\textbf{H4}\textsuperscript{N}\,Closure} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G465StrictHaarOperatorDomain.lean\#L92-L95}{\textbf{H4}\textsuperscript{N}\,Strict inclusion}}
+
+On a lateral arm use the finite span of the modes \(X_j\). Counting nested range projections gives \(NX_j=jX_j\). The raising and lowering maps satisfy
+\[
+ AX_j=w_jX_{j+1},\quad DX_0=0,\quad DX_{j+1}=w_jX_j,\quad
+ AD=rN\ \Longleftrightarrow\ w_j^2=(j+1)r\ \text{for all }j .
+\]
+The equivalence follows by applying \(AD\) to each mode. For the canonical weights and \(r>0\), the maps are adjoint on this core, \(DA-AD=r\Id\), and \(\ker D\) is the vacuum line. Neither map is bounded there. No single finite response expression gives \(N\) on the arm. For \(m>0\) the tapered levels in Section 17 are \(r(2j+1)-2rj^2/m\). The error vanishes at fixed \(j\), yet the moving top \(j=m\) still has level \(r\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GCount.lean\#L275-L331}{\textbf{V3}\textsuperscript{N}\,Weights} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L97-L107}{\textbf{V3}\textsuperscript{N}\,Commutator} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L172-L201}{\textbf{V3}\textsuperscript{N}\,Vacuum} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GCount.lean\#L416-L425}{\textbf{V3}\textsuperscript{N}\,Obstruction} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160ArmVacuum.lean\#L106-L120}{\textbf{V3}\textsuperscript{N}\,Error}}
+\clearpage
+\section{What a loaded contact conserves}
+\sub{A fixed rule can select different turns}
+In the radiative contact, two real reads of the state \(x\) give a pilot \(p(x)\) and a slot \(i(x)\). A selected rotation acts on the contact plane, followed by a fixed transport \(T\). In abbreviated notation the update is
+\[
+ C(x)=T R_{\operatorname{turn}(p(x)i(x))}x .
+\]
+The construction supplies a two-sided inverse and preserves the total energy of each state. A zero slot gives \(C(x)=Tx\). The choice of the function of the reads is part of the construction. Preserving all cross pairings is a further condition. For maps of the full real energy space the exact test is
+\[
+ \ip{Ux}{Uy}=\ip{x}{y}\ \text{for all }x,y
+ \quad\Longleftrightarrow\quad U\text{ is additive and preserves energy}.
+\]
+The forward implication follows by expanding the squared norm of \(U(x+y)-Ux-Uy\). The reverse uses polarization.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/LoadedContact.lean\#L67-L67}{\textbf{L3}\textsuperscript{N}\,Control} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/RadiativeContact.lean\#L48-L48}{\textbf{L3}\textsuperscript{N}\,Turn} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/RadiativeContact.lean\#L49-L49}{\textbf{L3}\textsuperscript{N}\,Transport} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0264/RadiativeContact.lean\#L108-L109}{\textbf{L3}\textsuperscript{N}\,Quiet slot} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/CommonExecution.lean\#L94-L101}{\textbf{L3}\textsuperscript{N}\,Pair test}}
+
+\sub{Changing the order}
+A separate intrinsic contact test fixes exterior data \(q\), a positive amplitude \(r\), and \(u,t\) with \(ut=1\). On the same prepared input the two selected orders are reversible and agree in energy. Their distinguished scalar reads are \(r\) and \(-r\). Now keep the rank contact fixed and prepare two inputs using \(t\) and \(-t\). If \((2r)^2>0\), no sequence of maps preserving all cross pairings can converge in the completion on both inputs to the two corresponding contact outputs. A common isometry would preserve the input pairing in the limit. The obstruction concerns this pair and this mode of convergence.
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/IntrinsicExecution.lean\#L63-L67}{\textbf{L3}\textsuperscript{N}\,Inverses} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/IntrinsicExecution.lean\#L83-L91}{\textbf{L3}\textsuperscript{N}\,Order} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/IntrinsicExecution.lean\#L93-L115}{\textbf{L3}\textsuperscript{N}\,Two inputs}}
+
+\sub{A conserved energy must pass the exchange test}
+For the specified donor-reloading step \(G\), take the normalized reserve and donor modes \(a,m\) at indices \(0,3\) of the selected arm. Direct evaluation gives
+\[
+ Gm=a,\qquad Ga=m,\qquad Q\circ G=Q\ \Longrightarrow\ Q(a)=Q(m).
+\]
+A resting meter preserves its own graph energy. On the full coupled word the two-tick graph expression \(Q_0(x)=\ip{L_0}{x}^2+\ip{L_1}{x}^2\) takes values \(1,0\) at \(a,m\). It fails this test. For a positive rate and a window index above three the window energy even increases strictly from \(a\) to \(Ga\).
+\sources{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/Res17Hamilton.lean\#L87-L96}{\textbf{L4}\textsuperscript{N}\,Meter} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/EnergySwap.lean\#L56-L58}{\textbf{L4}\textsuperscript{N}\,Exchange} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/EnergySwap.lean\#L72-L75}{\textbf{L4}\textsuperscript{N}\,Weights} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/EnergySwap.lean\#L82-L86}{\textbf{L4}\textsuperscript{N}\,Failure} \sep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0266/EnergySwap.lean\#L99-L105}{\textbf{L4}\textsuperscript{N}\,Window}}
+
+These calculations restrict the energy one can attach to the chosen word. They leave open how a loaded preparation would select the switching rule and the time scale used for a physical record in Paper E.
+\clearpage
+\section{Scope, editions and verification}
+\sub{How the papers fit together}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.18\linewidth}Y@{}}
+\toprule
+\textbf{Edition} & \textbf{Shared calculation and scope in D2}\\
+\midrule
+\href{https://github.com/antaris82/b-ary_tree/tree/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper}{F0, archived}
+& J. Seeck (ed.), \emph{Reconstructing Arithmetic from Finite Words}, 15 October 2026. The frozen Lean 4.28.0 edition gives background on names and words. All D2 anchors use the current 4.35.0 source.\\[4pt]
+\href{https://github.com/antaris82/CNNA-Research/blob/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb/evidence/chatgpt/cnna-paper-a-foundation-ea92ffe2/CNNA_Paper_A_Foundation_EN.tex}{A, Foundation}
+& Sections 9--11 separate child-coordinate spaces and the ray boundary. Sections 13--14 specify Cauchy names and the scope of completeness used in Sections 6 and 10 here.\\[4pt]
+\href{https://github.com/antaris82/CNNA-Research/blob/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63/CNNA_Paper_A_EN.tex}{A, \S\S\,4, 6--8}
+& The boundary, the binary--ternary reflection and the oscillator supply three different constructions. Sections 2--4 specify the chart for wave transport. Sections 6--7 identify what is lost at a cut. Reversing the product reverses its phase on the chosen plane.\\[4pt]
+\href{https://github.com/antaris82/CNNA-Research/blob/a81b14b3a61a56508068fc8f8fcaa74ec422d18e/evidence/chatgpt/paper-d1-full-d78726ea/CNNA_Paper_D1_EN.tex}{D1, \S\S\,5--6, 9--10}
+& Its inverse-square trace gives \eqref{eq:rates}. The depth-one angle fixes the single-path gain in Section 7. Section 15 compares the two parameter conventions for elimination. The sieve product has no time index.\\[4pt]
+\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md\#L156-L169}{E, R2 (2.2)}
+& The \href{https://github.com/antaris82/CNNA-Research/blob/4cdf6e3f827d80365bea7019fc6ecbe928d6efa5/knowledge/reports/PAPER_E/two_channel_prototype/carrier.tex\#L57-L88}{calibration} uses \((-3/4,\sqrt7/4)\). A return, an emitted score and a protected registration are distinct operations. Sections 8--13 construct and test the first two. E compares two doses on one input. A compares preparations at one analyser. Those experiments have different inputs and observables.\\
+\bottomrule
+\end{tabularx}
+
+\sub{Reading the evidence}
+The source base is \href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{CNNA-Research, \texttt{d78726ea42cc}}. The linked declarations and the companion tables refer to this immutable tree. An anchor supports the indicated step of an argument. Formula translations and short proof reconstructions are the responsibility of this manuscript.
+
+\markit{N}\enspace Native Lean 4.35.0 works with the project's numbers, named completions and equality relations. It has no Mathlib import in the proof path. Ordinary real and complex notation here abbreviates the indicated operations. Countable label and height sets on \(\Omega\) coexist with finite sectors, lists and windows chosen in each theorem.
+
+\markit{C}\enspace The separate Mathlib bridge uses a classical comparison representation. Its pinned source and recorded host evidence are listed separately. Every assertion about a torus, real \(L^2\), Gibbs functional or operator norm in that representation retains its carrier assumptions.
+
+\markit{A}\enspace The simultaneous limit \eqref{eq:window}, its error estimate, Corollary~\ref{cor:critical} and Theorem~\ref{th:least} are paper proofs over the ordinary reals. The finite cost identity and outlet formula are anchored. Both the optimization and the limits await independent review.
+
+\begin{readerbox}{What remains open}
+A common physical clock would need a stable identification of changing modes. A dynamical account of switching would need to select the grid, preparation and feedback law and explain the energy source. In particular a finite observation cannot by itself exclude later return. Partial work on moving charts and packet reflection is indexed separately in the review material.
+\end{readerbox}
+{\footnotesize\sffamily\color{grey}Editorial responsibility \quad Jan Seeck \hfill Draft and source audit \quad OpenAI ChatGPT\par
+Review copy for Dot and Claude \hfill No independent verdict on this edition is assumed.\par}
+\end{document}
