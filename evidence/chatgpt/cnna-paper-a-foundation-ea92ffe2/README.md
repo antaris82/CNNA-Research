@@ -8,7 +8,25 @@ Jan Seeck (editor) · English manuscript · 29 December 2026
 
 This is the Foundation volume of Paper A. The companion [Paper A · Why?!](https://github.com/antaris82/CNNA-Research/blob/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63/CNNA_Paper_A_EN.pdf) studies the rootless construction. The starting object here is the rooted word tree. The edition retains the historical designation F0 for the [original manuscript](https://github.com/antaris82/b-ary_tree/tree/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper) of 15 October 2026.
 
-This is the R1 editorial candidate for [review #101](https://github.com/antaris82/CNNA-Research/issues/101). The checks were run by OpenAI ChatGPT. [Dot’s report](https://github.com/antaris82/CNNA-Research/issues/101#issuecomment-8177064887) covers the [first edition](https://github.com/antaris82/CNNA-Research/tree/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb/evidence/chatgpt/cnna-paper-a-foundation-ea92ffe2). R1 preserves that review target and the 25 numbered results. Review of the corrections is pending.
+This R2 candidate addresses [Dot’s report](https://github.com/antaris82/CNNA-Research/issues/101#issuecomment-8177064887), [Claude’s report](https://github.com/antaris82/CNNA-Research/issues/101#issuecomment-8177299213) and [Claude’s addendum](https://github.com/antaris82/CNNA-Research/issues/101#issuecomment-8177302923) on the [first edition](https://github.com/antaris82/CNNA-Research/commit/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb). The [R1 correction](https://github.com/antaris82/CNNA-Research/commit/b1845303288119eca295f7bde355ffba0686dbae) remains available. The reports apply to the revisions that the reviewers examined. No approval of a subsequent revision is inferred.
+
+## Changes in R2
+
+- Sections 15.3 and 17.3 distinguish the lower bounds proved in F0 from two later conditional converses. The latter concern real numbers constructed over [the countably branching rational field](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/RationalOrder.lean#L379-L380).
+- Section 14.7 names the composite function before giving its modulus. Section 12.2 exhibits the distinct depth-one parents in the subtree swap. Section 3.3 distinguishes a chosen letter from a proof that the alphabet is empty.
+- The text identifies later refinements of the depth image, finite-stage criterion, ray decision principles, binary encoding, word automorphisms and two-point supremum results. Section 15 cites the constructive reverse mathematics literature.
+- The 25 principal results, 493 direct Lean references and the 68-module verification scope are unchanged from R1. The source pin is unchanged. The two additional lemmas in the reviewer's separate evidence branch are outside this edition.
+
+### Related results beyond F0
+
+The following sources are cross-references for Section 17.3. They were checked against the pinned source text separately from the replay of the Foundation modules. [Paper B](https://github.com/antaris82/CNNA-Research/blob/d4faaaa55ea0b4bd02653119112ab052ea67a186/evidence/chatgpt/cnna-papers-b-c-d78726ea/CNNA_Paper_B_EN.pdf) discusses related selection and limit problems in Sections 5 and 7. The actual convergence equivalences are in the declarations below, in namespace `LocalStar.Rootless`.
+
+| Premise | Source and conclusion |
+| --- | --- |
+| `TreeR.ChoiceNN` | [r27BMC_iff_lpo_of_choice](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G745HaarTailStrength.lean#L150-L151) gives `TreeR.BoundedMonotoneConvergence QStar ↔ TreeR.LPO`. |
+| [r29UniqueBinaryChoice](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G751LPOUniqueBinaryChoice.lean#L30-L36) | [r31BMC_iff_lpo_of_uniqueBinary](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G753RestrictedComparisonsAndEnergyModuli.lean#L134-L136) gives the same equivalence. The hypothesis supplies one characteristic stream for a pointwise decidable predicate. |
+
+Neither equivalence removes its hypothesis or yields a general converse for unrestricted least upper bounds.
 
 ## Changes in R1
 
