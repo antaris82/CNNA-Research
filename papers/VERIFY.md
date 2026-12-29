@@ -8,6 +8,10 @@ Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2 and Z.1. 
 
 The review links point at the series branch. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
+The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
+
+A pending PDF leaves the rest of the register available for verification. The checker reports all pending identifiers and returns a failing exit code while any remain. This is a completeness check. The reviewer columns need a separate decision even if the script succeeds.
+
 ## Measurement
 
 Read the declarations and imports at the commit in [the anchor manifest](E.1/anchors.tsv). Use an isolated native Lean 4.35.0 worktree at that exact commit for [the probe](E.1/Probe.lean). Compare every name, line, source blob, signature and axiom set. Build the nine listed imports, run the kernel checker and retain the actual target list, logs and exit codes. A cached import closure and a fresh full build are different evidence.
@@ -49,7 +53,7 @@ Run `node papers/review/geometry.mjs` for exact integer checks and a separate fl
 
 ## Typesetting observations
 
-The final logs for the current text set show no missing glyphs, unresolved references or overfull boxes. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the host. Repository readback checked the TeX digests, recorded PDF hashes and exact Git object identities. These are distinct from an independent binary reread or page inspection.
+The final logs for the registered PDFs show no missing glyphs, unresolved references or overfull boxes. This observation covers the rendered files only. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the host. Repository readback checked the TeX digests, recorded PDF hashes and exact Git object identities. These are distinct from an independent binary reread or page inspection.
 
 ## D.2 and arbitrary positive counts
 
