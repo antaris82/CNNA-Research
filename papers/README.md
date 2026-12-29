@@ -7,7 +7,7 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R4_EN.tex) | [PDF](A.1/CNNA_A1R4_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R3_EN.tex) | [PDF](A.2/CNNA_A2R3_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R4_EN.tex) | [PDF](A.2/CNNA_A2R4_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R5_EN.tex) | [PDF](B.1/CNNA_B1R5_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R5_EN.tex) | [PDF](C.1/CNNA_C1R5_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R7_EN.tex) | [PDF](D.1/CNNA_D1R7_EN.pdf) |
