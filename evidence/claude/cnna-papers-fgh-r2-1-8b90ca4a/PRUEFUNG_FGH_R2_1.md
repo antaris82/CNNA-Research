@@ -11,7 +11,7 @@ Geprüft habe ich den vollständigen Wortvergleich R2 gegen R2.1 in TeX und Mark
 - `p3psWord` ist `cuts.foldl (fun y a => R p a y) x`. Das linke Listenelement wirkt zuerst.
 - `ffPhasePairWord` übergibt die Liste [i, j, Basis]. Daraus folgt U=R₀RⱼRᵢ. Der neue Text sagt genau das.
 - `ff_fixed_phase_actual_orbit` und `c107_actual_word` verwenden dieselbe Reihenfolge.
-- Zahlenprobe für q=3 bis 8: U und das umgekehrte Wort sind verschieden. Die gedruckte Rekurrenz gilt für beide. Der frühere Satz war also falsch, Satz 2 und seine Folgen waren davon nie betroffen.
+- Zahlenprobe für q=3 bis 8: U und das umgekehrte Wort sind verschieden. Die gedruckte Rekurrenz gilt für beide. Der frühere Satz war also falsch, Proposition 2 war davon nie betroffen.
 - Bei q=2 ist der kollektive Multiplikator 1. Der Text nimmt dort keine zweite unabhängige Ebene an. Das passt zur Bedingung q>2 für die Schärfe.
 
 Die Quelle `p3psWord` ist nun direkt verlinkt. HOST.md vermerkt, dass ihr Axiomprofil noch fehlt. Ich habe es abgefragt: `propext` und `Quot.sound`.
