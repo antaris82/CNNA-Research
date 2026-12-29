@@ -7,8 +7,8 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R11_EN.tex) | [PDF](A.2/CNNA_A2R11_EN.pdf) |
-| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R8_EN.tex) | [PDF](B.1/CNNA_B1R8_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R12_EN.tex) | [PDF](A.2/CNNA_A2R12_EN.pdf) |
+| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R9_EN.tex) | [PDF](B.1/CNNA_B1R9_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R8_EN.tex) | [PDF](C.1/CNNA_C1R8_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R11_EN.tex) | [PDF](D.1/CNNA_D1R11_EN.pdf) |
 | D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R11_EN.tex) | [PDF](D.2/CNNA_D2R11_EN.pdf) |
@@ -19,15 +19,21 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R7_EN.tex) | [PDF](G.1/CNNA_G1R7_EN.pdf) |
 | H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R9_EN.tex) | [PDF](H.1/CNNA_H1R9_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R4_EN.tex) | [PDF](Z.1/CNNA_Z1R4_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R5_EN.tex) | [PDF](Z.1/CNNA_Z1R5_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
-## Typesetting and navigation
+## Current review
 
-The [typesetting review set](../evidence/chatgpt/series-s1-layout-e1eca317/README.md) contains fourteen PDF and TeX pairs with linked contents. See its [manifest](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) for revisions, pages and file identities. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199078221) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199173317) passed the layout and editorial changes on [9a08fcd2](https://github.com/antaris82/CNNA-Research/tree/9a08fcd2aee55e25448712e8069eaf79ca71f1fd/papers). Both decisions apply to the exact fourteen pairs in that manifest. They do not certify new Lean runs or later changes.
+[How?! – Asking, proving and checking together](Y.1/README.md) is a separate methodology paper. It has its own [PDF](Y.1/CNNA_Y1R2_EN.pdf), [source](Y.1/CNNA_Y1R2_EN.tex) and [replication files](Y.1/Study/README.md). It does not enter the fourteen-paper S1 register.
 
-[Paper Y.1](../evidence/chatgpt/methodology-y1-r1/README.md) is a separate methodology proposal outside the S1 register. The [R1 reproduction check](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199180485) passed. Both reviewers requested corrections to the manuscript.
+[Review of the changes](../evidence/chatgpt/series-s1-how-9a08fcd2/README.md) · [File identities](../evidence/chatgpt/series-s1-how-9a08fcd2/MANIFEST.tsv) · [How to take part](../CONTRIBUTING.md)
+
+A.2R12, B.1R9 and Z.1R5 await two new decisions. The eleven other files retain their votes. Y.1R2 awaits a separate review. This is a working collection. There is no release decision here.
+
+## Previous typesetting review
+
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199078221) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199173317) passed the layout, navigation and editorial changes in the [fourteen pairs](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) at [9a08fcd2](https://github.com/antaris82/CNNA-Research/tree/9a08fcd2aee55e25448712e8069eaf79ca71f1fd/papers). The [register at that decision](https://github.com/antaris82/CNNA-Research/blob/763787aaf15424c57b6a80d3e56538598c99282c/papers/SERIES.tsv) records all 28 votes. The three superseded pairs retain their decisions as historical entries. The discussion of [Y.1R1](../evidence/chatgpt/methodology-y1-r1/README.md) included a successful [data reproduction](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199180485) and two requests for correction. No full approval of that paper was inferred.
 
 ## Terminology review
 

@@ -4,11 +4,17 @@ The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv).
 
 The [previous review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) document the register before the terminology revisions.
 
-## Typesetting and navigation
+## Current review
 
-The [typesetting review set](../evidence/chatgpt/series-s1-layout-e1eca317/README.md) contains fourteen PDF and TeX pairs with linked contents. See its [manifest](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) for revisions, pages and file identities. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199078221) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199173317) passed the layout and editorial changes on [9a08fcd2](https://github.com/antaris82/CNNA-Research/tree/9a08fcd2aee55e25448712e8069eaf79ca71f1fd/papers). Both decisions apply to the exact fourteen pairs in that manifest. They do not certify new Lean runs or later changes.
+[How?! – Asking, proving and checking together](Y.1/README.md) is a separate methodology paper. It has its own [PDF](Y.1/CNNA_Y1R2_EN.pdf), [source](Y.1/CNNA_Y1R2_EN.tex) and [replication files](Y.1/Study/README.md). It does not enter the fourteen-paper S1 register.
 
-[Paper Y.1](../evidence/chatgpt/methodology-y1-r1/README.md) is a separate methodology proposal outside the S1 register. The [R1 reproduction check](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199180485) passed. Both reviewers requested corrections to the manuscript.
+[Review of the changes](../evidence/chatgpt/series-s1-how-9a08fcd2/README.md) · [File identities](../evidence/chatgpt/series-s1-how-9a08fcd2/MANIFEST.tsv) · [How to take part](../CONTRIBUTING.md)
+
+A.2R12, B.1R9 and Z.1R5 await two new decisions. The eleven other files retain their votes. Y.1R2 awaits a separate review. This is a working collection. There is no release decision here.
+
+## Previous typesetting review
+
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199078221) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199173317) passed the layout, navigation and editorial changes in the [fourteen pairs](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) at [9a08fcd2](https://github.com/antaris82/CNNA-Research/tree/9a08fcd2aee55e25448712e8069eaf79ca71f1fd/papers). The [register at that decision](https://github.com/antaris82/CNNA-Research/blob/763787aaf15424c57b6a80d3e56538598c99282c/papers/SERIES.tsv) records all 28 votes. The three superseded pairs retain their decisions as historical entries. The discussion of [Y.1R1](../evidence/chatgpt/methodology-y1-r1/README.md) included a successful [data reproduction](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199180485) and two requests for correction. No full approval of that paper was inferred.
 
 ## Status labels in D.1 and D.4
 
@@ -28,9 +34,9 @@ Run `node papers/verify.mjs` for the current register. For the [combined D.2 run
 
 ## Typesetting
 
-Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2 and Z.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
+Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Z.1 and the separate Y.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
 
-The review links point at the series branch. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
+Ordinary references between S1 papers point at the review branch. Links to the separate Y.1R2 from A.2 and Z.1 resolve to its exact PDF commit. The entry points on page 3 of Y.1 cite the reviewed source passages, which remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
 The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
 
