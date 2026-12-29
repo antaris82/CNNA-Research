@@ -6,9 +6,15 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
-Read [Why?!](A.2/CNNA_A2R13_EN.pdf) for the questions, then [How?!](Y.1/CNNA_Y1R3_EN.pdf) for a way to test an answer. Part One of Y.1 deals with the method. Part Two studies the project record. [Y.1](Y.1/README.md) has its own [source](Y.1/CNNA_Y1R3_EN.tex) and [replication files](Y.1/Study/README.md). It stays outside the fourteen-paper S1 register.
+Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
-[Review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md) · [File identities](../evidence/chatgpt/series-s1-reading-da6f7b40/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-s1-reading-da6f7b40/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
+[Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
+
+A.2R14, C.1R9, D.1R12, D.2R12, D.3R7, D.4R8, E.2R11, G.1R8, H.1R10 and Z.1R7 await review of the changes. A.1, B.1, E.1 and F.1 retain their votes. Y.1R4 awaits a separate review. Only the editor can authorize publication and the S1 tag.
+
+## Previous review at 52481c1f
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/ca2375d5daa1d815884b29faa7f430cc4c836056/papers/SERIES.tsv) · [Earlier review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md)
 
 [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634263) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201319521) passed A.2R13, E.2R10 and Z.1R6 at [52481c1f](https://github.com/antaris82/CNNA-Research/tree/52481c1f1e13f23f3122ec05bfb5558a80c319e9/papers). The six decisions complete the 28 internal S1 votes on that selection. The [report](https://github.com/antaris82/CNNA-Research/blob/561e56d6f47f6de386567ff3498610d21cd5b934/evidence/claude/s1-r13-votes/REPORT.md) includes the analytical polar argument. No new Lean build is claimed.
 

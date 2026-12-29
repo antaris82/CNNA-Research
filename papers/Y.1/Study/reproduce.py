@@ -91,7 +91,7 @@ def analyze(s):
         maintenance=len(s['maintenance']),migrations=migrations)
 def coverage(papers):
     inv=inp/'path_inventory.tsv'
-    check(sha(inv)=='220de92ca79b54c586a252e857644e5941e6b72a45b5b1a30440d6c3328ec1ad','inventory')
+    check(sha(inv)=='f855e8c9436dddd926c0e76eb3a1ba02c2c964d8d4a49f4d2ded083b8235d59a','inventory')
     with inv.open(encoding='utf-8') as f: rows=list(csv.DictReader(f,delimiter='\t'))
     pathset={r['path'] for r in rows}
     check(len(pathset)==len(rows),'duplicate path')

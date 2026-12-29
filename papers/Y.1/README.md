@@ -1,10 +1,14 @@
 # How?! – Asking, proving and checking together
 
-**Paper Y.1R3** · [PDF](CNNA_Y1R3_EN.pdf) · [LaTeX](CNNA_Y1R3_EN.tex) · [Data and reproduction](Study/README.md)
+**Paper Y.1R4** · [PDF](CNNA_Y1R4_EN.pdf) · [LaTeX](CNNA_Y1R4_EN.tex) · [Data and reproduction](Study/README.md)
 
 A star and a triangle can give the same terminal currents. That example starts a second question. How can someone from another field clarify what was proved and suggest the next test? Page 3 points to open questions across eleven fields. Page 5 follows a claim back to the catalogue and its source.
 
-Part One (pages 1–5) turns a question into a test. Section 2.1 gives examples of a proof, a counterexample and a proof that the data cannot decide a question. The local commutator calculation cites the unchanged Theorems 5 and 6 of A.2. The polar construction on the whole real edge space uses the specified shift. The analytical argument is in A.2R13, Section 8.1. Part Two (pages 6–16) examines the project record.
+Part One (pp. 1–5) develops a question into a test. Section 2.1 asks how the order of the quantifiers changes the answer for a global complex structure. The new analytical proof is in [C.1 §14.1](https://github.com/antaris82/CNNA-Research/blob/df73777f1cf08f4aa6d7138367e750da8f51b002/papers/C.1/CNNA_C1R9_EN.tex#L534-L544). Part Two (pp. 6–16) examines the project record. The process counts are unchanged. Coverage of the sources has been recounted.
+
+Y.1R4 awaits separate review. [Changes](../../evidence/chatgpt/series-compatibility-52481c1f/Y.1.patch) · [Review packet](../../evidence/chatgpt/series-compatibility-52481c1f/README.md)
+
+## Earlier Y.1R3 review
 
 [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634589) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201325411) passed [Y.1R3](https://github.com/antaris82/CNNA-Research/tree/2778863742bcf7deface6e45431e8e519005f9b4/papers/Y.1) separately. Both participated in the project. Claude had seen Dot’s votes before completing the review. These are internal decisions. External assessment of the method is planned after publication.
 

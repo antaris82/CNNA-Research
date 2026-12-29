@@ -7,27 +7,33 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R13_EN.tex) | [PDF](A.2/CNNA_A2R13_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R14_EN.tex) | [PDF](A.2/CNNA_A2R14_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R9_EN.tex) | [PDF](B.1/CNNA_B1R9_EN.pdf) |
-| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R8_EN.tex) | [PDF](C.1/CNNA_C1R8_EN.pdf) |
-| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R11_EN.tex) | [PDF](D.1/CNNA_D1R11_EN.pdf) |
-| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R11_EN.tex) | [PDF](D.2/CNNA_D2R11_EN.pdf) |
-| D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R6_EN.tex) | [PDF](D.3/CNNA_D3R6_EN.pdf) |
-| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R7_EN.tex) | [PDF](D.4/CNNA_D4R7_EN.pdf) |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R9_EN.tex) | [PDF](C.1/CNNA_C1R9_EN.pdf) |
+| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R12_EN.tex) | [PDF](D.1/CNNA_D1R12_EN.pdf) |
+| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R12_EN.tex) | [PDF](D.2/CNNA_D2R12_EN.pdf) |
+| D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R7_EN.tex) | [PDF](D.3/CNNA_D3R7_EN.pdf) |
+| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R8_EN.tex) | [PDF](D.4/CNNA_D4R8_EN.pdf) |
 | E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R4_EN.tex) | [PDF](E.1/CNNA_E1R4_EN.pdf) |
-| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R10_EN.tex) | [PDF](E.2/CNNA_E2R10_EN.pdf) |
+| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R11_EN.tex) | [PDF](E.2/CNNA_E2R11_EN.pdf) |
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
-| G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R7_EN.tex) | [PDF](G.1/CNNA_G1R7_EN.pdf) |
-| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R9_EN.tex) | [PDF](H.1/CNNA_H1R9_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R6_EN.tex) | [PDF](Z.1/CNNA_Z1R6_EN.pdf) |
+| G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R8_EN.tex) | [PDF](G.1/CNNA_G1R8_EN.pdf) |
+| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R10_EN.tex) | [PDF](H.1/CNNA_H1R10_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R7_EN.tex) | [PDF](Z.1/CNNA_Z1R7_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
 ## Current review
 
-Read [Why?!](A.2/CNNA_A2R13_EN.pdf) for the questions, then [How?!](Y.1/CNNA_Y1R3_EN.pdf) for a way to test an answer. Part One of Y.1 deals with the method. Part Two studies the project record. [Y.1](Y.1/README.md) has its own [source](Y.1/CNNA_Y1R3_EN.tex) and [replication files](Y.1/Study/README.md). It stays outside the fourteen-paper S1 register.
+Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
-[Review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md) · [File identities](../evidence/chatgpt/series-s1-reading-da6f7b40/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-s1-reading-da6f7b40/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
+[Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
+
+A.2R14, C.1R9, D.1R12, D.2R12, D.3R7, D.4R8, E.2R11, G.1R8, H.1R10 and Z.1R7 await review of the changes. A.1, B.1, E.1 and F.1 retain their votes. Y.1R4 awaits a separate review. Only the editor can authorize publication and the S1 tag.
+
+## Previous review at 52481c1f
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/ca2375d5daa1d815884b29faa7f430cc4c836056/papers/SERIES.tsv) · [Earlier review packet](../evidence/chatgpt/series-s1-reading-da6f7b40/README.md)
 
 [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201634263) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8201319521) passed A.2R13, E.2R10 and Z.1R6 at [52481c1f](https://github.com/antaris82/CNNA-Research/tree/52481c1f1e13f23f3122ec05bfb5558a80c319e9/papers). The six decisions complete the 28 internal S1 votes on that selection. The [report](https://github.com/antaris82/CNNA-Research/blob/561e56d6f47f6de386567ff3498610d21cd5b934/evidence/claude/s1-r13-votes/REPORT.md) includes the analytical polar argument. No new Lean build is claimed.
 
