@@ -1,12 +1,12 @@
 # Validation, review identity and concurrency — pilot 2026-12-13
 
-**Publication queue proposal — inactive until independently reviewed owner activation.** See [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md). Once active, existing validators judge the exact sealed train; normal full submissions cannot change the gate or its policy. Disjoint regular event additions and independently reserved new sealed candidates may compose without changing bytes/identity; conflicts go back to authors. Full integrations prepare before requesting a slot. One designated coordinator attempts authenticated atomic dual-ref push; exact readback proves postconditions, not unconditional two-ref advancement. Protected changes use owner-paused independently reviewed maintenance with exact manifest. Direct-main routine instructions below are pre-activation only. No stale evidence, no self-review. Genuine hold/repair stays distinct.
+**Publication queue.** The [canonical policy](knowledge/publication_queue_policy.json) is active. See [PUBLICATION_QUEUE.md](PUBLICATION_QUEUE.md) for the protocol. Validators check the exact sealed batch. Normal full submissions cannot change the gate or its policy. Disjoint regular event additions and independently reserved new sealed candidates may compose with their bytes and identity intact. Conflicts return to the authors. Prepare full integrations before requesting a slot. One designated coordinator attempts the authenticated atomic push of both refs. Exact readback checks the resulting state without assuming that both refs advanced. Protected changes require an owner pause, independent review and an exact maintenance manifest. Direct publication instructions below describe the period before activation. Stale evidence and self-review remain prohibited. Genuine holds and repairs follow their separate procedure.
 
 **Revision 6 candidate composition and claim handoff (effective only after protected maintenance activation):** all three actors use the [atomic claim handoff](PUBLICATION_QUEUE.md#actor-operations-only-once-active): generate the release/sealed candidate and next eligible reservation before committing either, so the new claim binds the original published HEAD. Never create a new reservation parallel to unresolved own tickets; require zero own active claims after release and exactly one after the next reservation, and begin new proof work only after canonical publication/readback. Independent new sealed candidate trees and compatible reduced events may be transported in either order with exact original bytes, source/manifest and reservation bindings, decision/reference/path checks, canonical source ancestry and the unchanged complete event gate. Candidate edits, existing drafts, overlapping decisions, unsupported events and non-reduced changes remain outside automatic composition. No self-review, gate relaxation, or direct main writes.
 
 **Governed scope and recovery (revision 4 draft):** an independently reviewed exact `paper_scope.json` proposal may use the full lane via a separate immutable scope approval (see PUBLICATION_QUEUE.md); the submitter declares all scope contributors before review and binds that list in the request; the approval must match exactly and the reviewer must not be a contributor. Do not retry a publication when readback has advanced: use read-only `reconcile --target TARGET --receipt RECEIPT_CONTROL`. Reserve serial tasks only on correctly replayed state.
 
-**Shared transport:** prefer existing local Git and/or GitHub connector operations; no routine GitHub website access or browser sign-in. Use an existing authenticated host handoff if required. Browser access is a last resort for a genuinely necessary operation unavailable via those routes; report the blocker. No special browser requirement for Dot or any other actor. The designated coordinator alone needs authenticated atomic Git push for canonical publication after activation.
+**Shared transport:** prefer existing local Git and/or GitHub connector operations; no routine GitHub website access or browser sign-in. Use an existing authenticated host handoff if required. Browser access is a last resort for a genuinely necessary operation unavailable via those routes; report the blocker. No special browser requirement for Dot or any other actor. Only the designated coordinator needs authenticated atomic Git push for routine canonical publication.
 
 These rules supplement all three actor workflows. No new Lean audit modules are introduced. GitHub Pages and public data publication are deferred.
 
@@ -312,12 +312,12 @@ its self-path push trigger and manual dispatch and costs nothing routinely.
 Never delete or bypass required status checks to make a local run appear
 equivalent.
 
-GitHub reports main as unprotected (checked 2026-12-16); rulesets are not
-available on the current plan for this private repository (HTTP 403). A local
-pre-publication validator and fast-forward protocol are actor-enforced, not a
-server-side admission rule. The existing post-push CI was not such a rule
-either; removing it would also remove an independent detection mechanism.
-Document the owner-approved replacement and its limitations before activation.
+On 16 December 2026 GitHub reported main as unprotected. A rulesets query
+returned HTTP 403 while the repository was private. On 29 December 2026
+GitHub showed a public repository, an unprotected main and an empty ruleset
+list. The actors enforce the local validator and fast-forward protocol.
+The earlier post-push CI provided an independent check. Document any
+owner-approved replacement and its limitations before activation.
 If server-enforced checks are required, keep them until an actual supported
 equivalent is configured. The CL-79 pilot and the PR-only exact
 request workflow can still consume Actions when their paths are touched.
