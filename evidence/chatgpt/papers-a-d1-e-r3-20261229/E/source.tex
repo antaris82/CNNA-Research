@@ -1,0 +1,346 @@
+\section{A finite source, two clocks and one coupled run}
+\label{app:source}
+
+A sequence of equal inputs can replace the prescribed directions of
+Appendix~\ref{app:stations}. There are two separate problems. A source
+must advance the port phase once per delivered packet. A receiver must
+have time to finish a record before the next relevant contact. We first
+solve the phase problem in delivery order, then specify the full
+state of the model at each intervening update.
+
+\subsection{Equal supplies and the pilot}
+
+\paragraph{Source coupling (H14)}\label{def:h14}
+The working vector $X=(x,u,v)$ consists of a bank $x\in\mathbb R^2$
+and two square-summable sequences of pairs, incident $u$ and outgoing
+$v$. Let $0<a<1$, $a^2+b^2=1$. The step $U$ is
+\[
+ x'=R(ax-bu_0),\quad v'_0=bx+au_0,\quad
+ u'_j=R u_{j+1},\quad v'_{j+1}=v_j\quad(j\ge0).
+\]
+The collision of $x,u_0$ is orthogonal. Rotating the remaining inputs
+with the bank and reindexing all pairs gives an invertible isometry.
+For instance $(a,b)=(1/8,-3\sqrt7/8)$ is admissible. Synchronization
+of these rotations is an apparatus choice.
+
+\begin{proposition}[Matching the bank]
+Set $r=(1+a)/b$ and load $N$ equal inputs $-q$ followed by zeros.
+The output $y_k$ written on delivery $k$, starting at zero, is
+\[
+ y_k=R^kq+b a^kR^k(x_0-rq),\qquad k<N .
+\]
+If $N\ge2$, equality of the first three bank norms is equivalent to
+$x_0=rq$.
+\end{proposition}
+\begin{proof}
+Before delivery $k$ the inlet is $-R^k q$. In rotating coordinates
+$z_k=R^{-k}x_k$ the recurrence becomes $z_{k+1}=a z_k+bq$ with
+fixed point $rq$. Subtract that point and use $br-a=1$ in the output.
+For necessity, $z_2=(1+a)z_1-az_0$ gives
+\[
+ \|z_2\|^2+a\|z_0\|^2-(1+a)\|z_1\|^2
+       =a(1+a)\|z_1-z_0\|^2 .
+\]
+Equal norms force the fixed point. The converse follows by iteration.
+\end{proof}
+With dark outgoing modes the matched cost is $(r^2+N)\|q\|^2$.
+Emptying just slot $k$ of this preparation produces
+$(1+a)R^kq$ on that delivery and $a^2R^{k+1}q$ on the next supplied
+one, by two substitutions. Depletion alone does not turn off emission.
+
+\paragraph{Selecting a delivery (H15)}\label{def:h15}
+An independent pilot $p_0=(1,0)^{\mathsf T}$ rotates once per pilot
+turn, $p_{t+1}=Rp_t$. Write $h_t=(p_t)_2$ and
+$[x]_0^1=\min(1,\max(0,x))$. Select the following control law, evaluated
+from the present state,
+\[
+ s_t=h_t\big(s(p_t)_1+c h_t\big),\qquad
+ f_t=[K_s s_t]_0^1,\quad d_t=f_t(2-f_t),\quad
+ Y=(1-d_t)X+d_t UX .
+\]
+Use one fresh H10 element per turn, storing the weight $d_t$, with
+older flags shifted. The available stock is $n$ such elements and $n$
+equal inputs. The pilot stops when this stock of elements runs out.
+A full flag requires $d_t=1$. No equality test enters the interpolation.
+
+\begin{proposition}[Finite triggering and its failure at fixed gain]
+\label{prop:pilot-fixed}
+Let $\varphi=\arccos(3/4)$ and $\nu=\varphi/\pi$. For $K_s\ge0$ all
+positive controls before turn $n$ give full flags precisely when
+\[
+ K_s\ge K_{\min}(n):=
+ \max\big(\{0\}\cup\{1/s_t:0\le t<n,\ s_t>0\}\big).
+\]
+Their zero-based indices are $t_k=\lfloor(k+1)/\nu\rfloor$ with
+$t_k<n$. The gaps are four or five. No fixed finite gain works for
+all $n$.
+\end{proposition}
+\begin{proof}
+We have $1-d_t=(1-f_t)^2$, so the gain criterion is exact.
+Since $h_t=(-1)^{t+1}\sin(t\varphi)$, the product $s_t=h_t h_{t+1}$
+is positive exactly when $(t\nu,(t+1)\nu)$ contains an integer.
+Nonreturn implies $\nu$ irrational, and $4<1/\nu<5$. This proves
+the index and gap formulas, including $s_0=0$.
+Irrational rotation gives arbitrarily late returns to a neighborhood
+of $(1,0)$. At these returns $h_t$ can be arbitrarily small and
+nonzero, with $h_{t-1}$ and $h_{t+1}$ of opposite signs. One adjacent
+product is positive and at most $|h_t|$, proving the last assertion.
+\end{proof}
+
+Without withdrawal, induction now gives $X_t=U^{m_t}X_0$ where $m_t$
+counts the positive controls strictly before $t$. With a matched input
+the successive full flags deliver $R^kq$. A request for $M\ge1$
+deliveries can therefore be met with $n=t_{M-1}+1\le5M+1$.
+For exact computation set $u_0^{\rm int}=0$, $u_1^{\rm int}=1$ and
+$u_{t+2}^{\rm int}=-3u_{t+1}^{\rm int}-4u_t^{\rm int}$.
+The equation $R+R^{-1}=2cI$ gives
+$s_t=7u_t^{\rm int}u_{t+1}^{\rm int}/2^{2t+3}$.
+This tests all required comparisons as integer inequalities.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Deliveries & Turns $n$ & Weakest turn & $K_{\min}(n)$ (rounded) & Least integer\\
+\midrule
+100 & 435 & 212 & 348.900988 & 349\\
+752 & 3\,269 & 751 & 2\,419.587548 & 2\,420\\
+6\,000 & 26\,081 & 5\,050 & 67\,998.600297 & 67\,999\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Synchronizing two preparations (H16)}\label{sub:divider}
+
+Read the completed pilot tape in chronological order. In the binary
+regime its full flags select the delivered packets. Prepare a second
+run with the H4 rows from these packets and a common pause of $E$
+receiver ticks after each active contact, sufficient for H12 on this
+finite train. Its base length per block is $B=4+2E$. To match the
+source intervals with an integer number $m$ of receiver ticks per
+pilot turn, choose
+\[
+ m=\lceil B/4\rceil=1+\lceil E/2\rceil,\qquad
+ H_k=m(t_{k+1}-t_k)-B .
+\]
+Append $H_k$ extra silent ticks at the end of each block with a successor.
+Use gap four for the terminal fill. The short gap
+forces $4m\ge B$ in a design accommodating both gaps. This bound also
+suffices since extra silence after settlement affects only ages and
+supply. The start of block $k$ is $m(t_k-t_0)$ and its early row is
+three ticks later. A difference of early-row times thus equals
+$m(t_{k+\ell}-t_k)$. H16 uses the completed source history to choose
+the second preparation.
+
+The measured pulse can itself identify an early row. Twice the squared
+norm of its two directed amplitudes at injection is $y=0$ in silence,
+$y_e=4c^6$ on an early row and $y_l=4c^2$ on a late row, with
+$y_e+y_l=P$ for $q=q_*$. If $|\widetilde y-y|\le\epsilon$ and
+$2\epsilon<\min(y_e,y_l-y_e)$, then
+\[
+ (2\widetilde y-y_e)(P-2\widetilde y)>0
+ \quad\Longleftrightarrow\quad y=y_e .
+\]
+Both factors on an early row are bounded below by
+$y_e-2\epsilon$ and $y_l-y_e-2\epsilon$, respectively. Elsewhere
+one is negative. This gives a uniform monitor gain by taking the
+reciprocal of the product of those bounds. At $\epsilon=y_e/2$ silence
+and the early row may be indistinguishable. Such a tag observes a pulse
+already present. It supplies neither the pilot control nor a herald on
+a second particle.
+
+\subsection{A single time-independent update (H17)}
+\label{app:joint-update}
+
+Fix $q=q_*$ and keep $E,m$ as in H16. Use $m$ cyclic slots, of which one contains the H14--H15
+system and the others are idle. Add two delay lines $D_e,D_l$ of
+lengths $2,3+E$, a ballistic field $X_{\rm rec}$ with both inlet stores,
+a separate outgoing field $Z$ and two H12 arrays. Initially the lines,
+fields and inlet stores vanish. Give each arm a supply of
+\[
+ L=a_A+a_B+m(n+4)+(m-1)
+\]
+ready elements. Every update consumes one per arm, even in silence.
+
+\paragraph{Source and withdrawal}
+Shift the slots forward, applying the pilot update to the returning
+slot only. In an idle or exhausted slot set $Y=X$.
+Let $J_0$ insert a pair into the newest outgoing coordinate of the
+working vector. Pass the pair $v$ to the lines and return the depleted
+vector $X_{\rm ret}$ to slot zero,
+\[
+ v=J_0^*Y,\qquad X_{\rm ret}=Y-J_0v .
+\]
+No copy is retained there. All outgoing coordinates stay dark after
+each withdrawal, since older outputs only shift towards greater ages.
+
+\paragraph{Propagation and reception}
+Let $S(D,x)$ prepend $x$ and remove the last entry $[D]$. The
+injection uses the two \emph{old} ends. Write $I_0$ for insertion
+at the launch site and $V_{\rm cap}$ for the two capture rotations
+and protected inlet shifts. Then
+\[
+ D'_e=S(D_e,c^3v), \qquad D'_l=S(D_l,-cv), \qquad f=[D_e]+[D_l],
+\]
+\[
+ Z'=T_0 Z+I_0(\sqrt{1-\omega}\,v), \quad
+ X'_{\rm rec}=V_{\rm cap}\big(T_0 X_{\rm rec}+I_0(f_B,f_A)\big).
+\]
+The directed wire is ordered right, left. The auxiliary field is
+ordered as the source and has no return coupling. Each arm uses twice
+the sum of squared amplitudes in its updated inlet store to drive H12.
+After $L$ steps the receiver arrays and their wire freeze. The separate
+field continues freely. No later event time or index is read by this map.
+
+\begin{proposition}[Balance and the emitted train]
+For matched nonzero input and $K_s>0$, exact source balance
+$\|X_{\rm ret}\|^2+\|v\|^2=\|X\|^2$ at every update is equivalent
+to $K_s\ge K_{\min}(n)$. Under this bound the transfers for $q_*$ are
+$R^k q_*$ at completed updates $e_k=m(t_k+1)$, with no others.
+The two injections follow at $e_k+2$ and $e_k+3+E$.
+The sum of squared norms across the entire state equals
+\[
+ 1+2n+(r^2+n)\|q_*\|^2+4L
+\]
+at all times, counting each supplied or used element once.
+\end{proposition}
+\begin{proof}
+The source deficit is exactly
+\[
+ \|X\|^2-\|X_{\rm ret}\|^2-\|v\|^2
+   =\|X\|^2-\|Y\|^2=d_t(1-d_t)\|UX-X\|^2 ,
+\]
+by orthogonal withdrawal and expansion of the interpolation. Binary
+controls suffice. Conversely, induct through the loaded pilot turns.
+If every earlier positive control saturated, the matched bank would
+write a nonzero pair into a dark head at the next application of $U$.
+Thus $UX\ne X$. For $s_t>0$, balance forces $d_t=1$ since $K_s>0$.
+Otherwise $d_t=0$. This closes the induction. Withdrawal leaves the
+bank and waiting modes unchanged, so the emission formula follows.
+One turn takes $m$ updates.
+
+Since consecutive transfers are at least $4m\ge4+2E$ apart, the two
+line ends never release together. Their removed weight is $\|f\|^2$.
+The line inputs and auxiliary output cost
+$(c^6+c^2+1-\omega)\|v\|^2$. Both insertions are orthogonal to the
+propagated fields. Each incoming characteristic at the origin has no
+earlier injection upstream, and the taps only remove outgoing components.
+All line ends empty by $mn+3+E\le L$. The remaining operations preserve
+their individual norms. Summing the initial stocks gives the formula.
+\end{proof}
+
+Each emitted pair contributes $3033/2048$ to the wire and $1063/2048$
+to the auxiliary field. The dose $P$ is twice the first
+amount. Adding it to the budget would count the wire twice. Further,
+two pilots commanding zero and full output on the same working vector
+and ready flag lower the flag inner product by two. The pilot overlap
+is unchanged and $\langle X,UX\rangle\le\|X\|^2$. Hence no linear isometry on this direct sum
+realizes both transitions.
+
+\subsection{Which records survive the coupling?}
+
+Let $C(j)$ be the duration of the first $j$ rows of the H16 schedule
+including their pauses. Thus row $j$ (numbered from zero) is injected
+at completed tick $1+C(j)$. For $M>0$ deliveries the startup
+shift is $\delta=e_0-1=5m-1$. Indeed $C(4k)=e_k-e_0$, so translating
+the H16 early and late injections by $\delta$ gives precisely the
+two H17 dates. The silent rows agree as well. Following the H7
+characteristics gives, for the pair $f$ injected at completed tick $s_0$,
+the signed value $f_i$ at age $n'$ at time $s_0+a_i+n'\le L$.
+Consequently, for each arm and $0\le t\le a_A+a_B+C(4M)$, the used
+H17 list at $\delta+t$ is the H16 list at $t$ followed by $\delta$
+older ready elements. The reserve covers this interval since
+$C(4M)=m(t_{M-1}-t_0+4)$ and $t_{M-1}\le n-1$. To prove the list
+identity induct on $t$. The initial silent prefix leaves every used
+cell ready. The fresh doses coincide after translation, the additional
+cells contribute zero mass, and equal old elements receive the same
+self-contact.
+
+Two regimes therefore recover the finite H6 counts at corrected
+checkpoints. In both, the source must satisfy Proposition~\ref{prop:pilot-fixed}.
+\begin{enumerate}[leftmargin=*,nosep]
+\item Fix $g=KP\ge1$, $\kappa>1$ and choose $E$ large enough for
+the finite contact list as in Appendix~\ref{app:service}. Both pilot
+gaps then leave at least the required settling time.
+\item Set $E=0$ and take $\kappa\ge1$. Write each positive cumulative
+contact dose as $jP+x$, $0<x<P$. Strict separation for $q_*$ and
+finiteness allow $KP\ge1$ and $Kx\ge1$ simultaneously for every such
+$x$ in either arm. If $h$ elements are full and all others ready,
+$j\le h$ gives no new excitation. Otherwise $K(jP+x-(h+1)P)\ge1$
+and the fresh element completes immediately. An increment is at most
+$P$, and repeated doses give no further start. Induction proves the
+claim independently of flight lengths.
+\end{enumerate}
+The length is fixed before the supplies and gains are chosen.
+A single apparatus with bounded resources is not obtained by taking
+the length to infinity.
+
+\paragraph{Numerical example}
+Use $n=26\,081$, $K_s=67\,999$, $\kappa=2$ and $(a_A,a_B)=(10,110)$.
+Directed arithmetic at 96 and 192 bits gave the same decisions in
+both evaluations of each run. All times below count completed updates.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$6\,000$ packets & Divided & Direct\\
+\midrule
+$(E,m,g)$ & $(7,5,2)$ & $(0,1,100\,000)$\\
+Ready elements per arm & $130\,549$ & $26\,205$\\
+First three transfers & $25,45,70$ & $5,9,14$\\
+First three early injections & $27,47,72$ & $7,11,16$\\
+Full elements $(A,B)$ & $(2999,3000)$ & $(2999,3000)$\\
+Completions later than contact & $5183$ & $0$\\
+Last completion & $130\,526$ & $26\,194$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At rank three in A, transfer, early injection, reception and completion
+occur at $90,92,102,104$ or $18,20,30,30$. With $g=2$ and no divider
+arm A is unsettled at tick $31$. Lowering $K_s$ by one makes turn
+$5050$ partial in either run. These controls distinguish the two gains.
+
+\subsection{A relative time test}\label{sec:echo}
+
+Let $u=(1,0,0,0)$ and $Z_i(t)=z+\Lambda(t,x_i,0,0)$ be a stationary
+receiver in a translated Lorentz frame. During funded operation the
+number of used elements equals $t$ by induction, including those used
+in silence. The observer reads the same $t$ as
+$\langle Z_i(t)-z,\Lambda u\rangle_L$. The total normalized dose at
+the two \emph{separately corrected} checkpoints instead reads the
+number of delivered blocks. The two clocks advance differently.
+
+In a separate ballistic calibration a mirror at station $i$ gives an
+echo after $b_i=2a_i$ ticks by reversal of the characteristic. If a
+full element of age $n'$ is present at receiver time $t$ in the H17
+comparison interval, $g\ge1$, the originating row $j$ satisfies
+\[
+ t-b_i/2-n'=\delta+1+C(j).
+\]
+A fresh element stays ready through silence because the previous
+mass covers the dose up to one unit. Thus a full element must have
+started at a nonzero sample. Its age fixes the start and $C$ is
+strictly increasing, which proves uniqueness. This recovers the
+originating row even if the first completion date is unknown.
+
+For rank separation $\ell$ put $d=t_{k+\ell}-t_k$. Early-tag
+separations are $md$ ticks. The floor formula gives $d=434$ or $435$
+at lag $100$, and $3268$ or $3269$ at lag $752$. Under any common
+positive additive conversion the ratio to a nonzero echo duration is
+\[
+ \frac{\Delta T}{T_{\rm echo}}=\frac{md}{b_i}.
+\]
+This can be checked with a second optical path. One echo fixes the
+time per tick $\sigma=T_{\rm echo}/b_i$ only when its duration is
+independently measured. The two possible gaps at one lag have disjoint
+error intervals for individual timestamp bounds $\rho$ exactly when
+$4\rho<m\sigma$, assuming intact tag order.
+
+Writing $J(x,y)=(-y,x)$ gives $R=cI+sJ$. The oriented triangular
+area per pilot turn is $\tfrac12\langle Jp_t,Rp_t\rangle=s/2$.
+The corresponding packet area is fixed per delivery even when the
+turn gaps differ. Identifying a scaled area with energy times duration
+still permits multiplying durations by any positive factor while
+dividing the assigned energy by that factor. At the illustrative
+$\sigma=1\,\mathrm{ns}$ the two tag gaps would be $4,5\,\mathrm{ns}$
+or $20,25\,\mathrm{ns}$. Neither continuous schedule with every tag
+recorded is compatible with the reciprocal herald rates of roughly
+$98$--$105\,\mu\mathrm{s}$ from \cite[Table~I]{G}. A duty cycle or
+loss model must also specify which updates advance the phase.
