@@ -130,6 +130,41 @@ function nativeProfiles(read,sha){
     return {modules:done.size,profiles:records.length,stock:seen.size}
 }
 
+function radianProfiles(read,sha){
+    const root='../candidates/staging/chatgpt/series-d2-replay-7ccf5859/'
+    const prefix='https://github.com/antaris82/CNNA-Research/blob/57f9ec2612a12f5de9d9fca1ac6a6c207039ba57/evidence/dot/d2-radian-final-20261229/lean/'
+    const pairs = read('D.2/radian-anchors.tsv').trimEnd().split('\n').slice(1).map(l=>l.split('\t'))
+    const definitions = read('D.2/RadianProbe.lean')
+    const imports = [...definitions.matchAll(/^import (\S+)$/gm)].map(x=>x[1])
+    const done = new Set(read(root+'sources.tsv').trimEnd().split('\n').slice(1).map(l=>l.split('\t')[0]))
+    const seen = new Set()
+    const sources = new Map()
+    const check = (v,reason)=>{if(!v)throw Error('radians '+reason)}
+    for (const mod of imports){
+        check(/^AngleRadian\w*$/.test(mod)&&!done.has(mod),mod)
+        const s = read(root+mod+'.lean')
+        for (const [,dep] of s.matchAll(/^import (\S+)/gm)){
+            check(done.has(dep)||/^Phase3_0271\.(LagCesaro|D3RealAngleModulus)$/.test(dep),'import '+dep)
+        }
+        check(!/\bsorry\b|\badmit\b|\bnative_decide\b|\bClassical\.choice\b|^set_option linter\.\S+ false/m.test(s),'proof source '+mod)
+        sources.set(mod,{hash:sha(s),lines:s.split('\n')})
+        done.add(mod)
+    }
+    for (const [mod,name,kind,line,digest,blob,axs,url] of pairs){
+        const source = sources.get(mod)
+        check(source && source.hash===digest && /^[0-9a-f]{40}$/.test(blob),mod)
+        check(source.lines[Number(line)-1].includes(kind+' '+name.split('.').at(-1)),'line '+name)
+        check(!seen.has(name) && url===prefix+mod+'.lean#L'+line,'reference '+name)
+        check(['Quot.sound','Quot.sound propext'].includes(axs),'axioms '+name)
+        check(definitions.includes('#check '+name+'\n#print axioms '+name+'\n'),'probe '+name)
+        seen.add(name)
+    }
+    check(seen.size===144 && (definitions.match(/^#print axioms /gm)||[]).length===seen.size,'count')
+    check(sources.size===6 && new Set(pairs.map(r=>r[0])).size===sources.size,'module count')
+    return {modules:sources.size,profiles:seen.size}
+}
+
 const result=verify(read('SERIES.tsv'),r=>file(r.source,r.source_sha256).toString('utf8'),pdf,read)
 const native=nativeProfiles(read,s=>createHash('sha256').update(s).digest('hex'))
-console.log(JSON.stringify({result,native}))
+const radians=radianProfiles(read,s=>createHash('sha256').update(s).digest('hex'))
+console.log(JSON.stringify({result,native,radians}))
