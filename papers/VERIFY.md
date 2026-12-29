@@ -50,3 +50,13 @@ Run `node papers/review/geometry.mjs` for exact integer checks and a separate fl
 ## Typesetting observations
 
 The final logs for the current text set show no missing glyphs, unresolved references or overfull boxes. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the host. Repository readback checked the TeX digests, recorded PDF hashes and exact Git object identities. These are distinct from an independent binary reread or page inspection.
+
+## D.2 and arbitrary positive counts
+
+[Expanded manuscript and its exact sources](https://github.com/antaris82/CNNA-Research/commit/9970d1982a548bf55242c6802770cecfb03d798a). The new appendix derives the error bound by comparing integer powers with arbitrary polygon counts. The cofinal dyadic example uses q and N growing together. Consecutive widths require the full count argument. The traditional identification with radians is analytical.
+
+[The corrected native files](https://github.com/antaris82/CNNA-Research/tree/3b0b3f0a86228d482609679ab46447409fda7d5b/candidates/staging/chatgpt/series-d2-native-7ccf5859) reproduce the three patches from [the host record](https://github.com/antaris82/CNNA-Research/tree/7e32e7992244e957db937fb3ce4dfde4fe6b53f6/evidence/dot/d2-native-host-a1a146a6). The original D2ArcCost, D2Power and D2Mesh failed elaboration. The first and last required name qualification, the middle file two explicit beta reductions. Dot compiled and checked the 14-module chain with 303 public queries in the repaired state. Of these 212 use both allowed axioms, 81 only Quot.sound and ten none. All 303 are also identified in the profile table. The D.2 total of 337 additionally covers the other replay sources and stock checks. The new combined probe is not itself a host log.
+
+[The focused angle table](D.2/angle-anchors.tsv) is for the current text. The 17-entry manifest associated with D.2R5 is preserved at [the earlier proof](https://github.com/antaris82/CNNA-Research/blob/6226740bc45ce9ff9a5a1cd007765eac53e5b513/papers/D.2/angle-anchors.tsv). Use the matching version for each historical source.
+
+The register checker also verifies the isolated import order, source digests, exact profile paths and presence of the queries. The checks here used the same verification functions in a JavaScript runtime and the object and source data returned by GitHub. To check all PDF bytes locally, use the complete Node.js command above.
