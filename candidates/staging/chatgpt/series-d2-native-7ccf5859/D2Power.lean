@@ -54,6 +54,7 @@ theorem chord_rec (v : C) (hv : G v) (n : TreeN) :
         second (fun j => chord (ref v j)) n =
           two*chord v + -(chord v * chord (ref v (s n))) := by
     unfold second
+    dsimp only
     rw [chord_linear _ (ref_unit v hv (s (s n))),chord_linear _ (ref_unit v hv n),
         chord_linear _ (ref_unit v hv (s n)),chord_linear v hv]
     let t := ref v n
@@ -126,6 +127,7 @@ theorem raw_square (v : C) (n : TreeN) :
         second (fun j => sq (raw v j)) n =
             chord v * raw v (s n) + ((two*two*two + two + 𝟙)*(sq (natR (s n)))+two)*sq (chord v) := by
     unfold second raw sq
+    dsimp only
     rw [HeldBudget.count_succ (s n),HeldBudget.count_succ n]
     let B := PE.one + X
     let A := PE.one + B

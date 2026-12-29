@@ -103,7 +103,7 @@ def productApprox (i : Bool) (z : C) (n k : TreeN) : F :=
 theorem product_exact (i : Bool) (z : C) (n : TreeN) (hn : P o n) (k : TreeN) :
         productApprox i z n k =
           sq (natR n) * raw (rootAt i z (s k)) (divider n (s k)).1 := by
-    unfold productApprox energy delta raw sq
+    unfold productApprox CNNA.SeriesD2Arc.energy delta raw sq
     rw [← mul_assoc (fraction n k*fraction n k),
         mul_mul_mul_comm (fraction n k) (fraction n k) (W k),fraction_exact n hn k,
         mul_mul_mul_comm (natR n) (natR (divider n (s k)).1) (natR n),

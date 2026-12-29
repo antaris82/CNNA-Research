@@ -45,11 +45,11 @@ theorem scale_identity (u w : C) (n b : TreeN) (hu : G u) :
 
 theorem cost_identity (u w : C) (n b : TreeN) :
         relativeCost u w n b =
-          back b * (T b n * (rate b * rate b) + cl104A b * scaled u w n b) := by
+          CNNA.SeriesD2Relative.back b * (T b n * (rate b * rate b) + cl104A b * scaled u w n b) := by
     unfold relativeCost scaled
     change R u (row u w) (fun _ => n) b =
-        back b * (bare (fun _ => n) b + cl104A b * work u (row u w) (fun _ => n) b)
-    rw [← normalize,← mul_assoc,mul_comm (back b),cancel_den,one_mul]
+        CNNA.SeriesD2Relative.back b * (bare (fun _ => n) b + cl104A b * work u (row u w) (fun _ => n) b)
+    rw [← normalize,← mul_assoc,mul_comm (CNNA.SeriesD2Relative.back b),cancel_den,one_mul]
 
 theorem cost_limit (u : C) (w : TreeN → C) (n b : TreeN → TreeN) (τ h A : F)
         (hu : G u) (hb : Escapes b) (hi : h*τ=𝟙)
