@@ -1,0 +1,558 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=24mm,right=24mm,top=22mm,bottom=22mm,headheight=15pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz,needspace,tcolorbox}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{rust}{HTML}{A14B1E}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper B.1 · When does a finite test suffice?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Names, limits and decisions}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper B.1\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.14em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.8em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\scriptsize\bfseries\color{teal}#1}\par}
+\newtcolorbox{readerbox}[1]{colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=7pt,after skip=7pt,fontupper=\small,parbox=false,title={#1},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+\newtheoremstyle{result}{6pt}{5pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\headrow}[1]{\textsf{\textbf{\color{ink}#1}}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\e}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sq}[1]{\lVert #1\rVert^2}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\linksep}{\nobreak\hspace{.42em}\textcolor{line}{/}\allowbreak\hspace{.42em}}
+\newcommand{\sources}[2]{\par\nobreak\begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright\noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\newsec}[1]{\Needspace{7\baselineskip}\section{#1}}
+\newcommand{\witness}[1]{\textsf{\small\color{teal}#1}}
+\newcommand{\revlink}{\href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea}}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/tree/\seriesbase/papers/#1}{#2}}
+\setcounter{tocdepth}{2}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 4.5pt plus .6pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{1.04}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\makeatletter\newcommand{\keepProofSources}{\@endparpenalty=10000\relax}\makeatother
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER B.1R8 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{4pt}
+{\noindent\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}When does a finite test suffice?\par}
+{\noindent\Large\sffamily\color{ink}Names, limits and decisions on a rootless tree\par}
+\vspace{2pt}
+{\noindent\sffamily\small\color{grey}Jan Seeck (editor)\hfill 29 December 2026\par}
+\vspace{4pt}{\color{teal}\hrule height .85pt}\vspace{5pt}
+
+\newcommand{\hh}{\mathsf H}
+\newcommand{\zz}{\mathsf Z}
+\newcommand{\dec}{\mathsf D}
+\newcommand{\cut}{\mathsf{Cut}}
+\newcommand{\nam}{\mathsf{Name}}
+\newcommand{\tail}{\mathsf{Tail}}
+\newcommand{\rep}{\mathsf{Rep}}
+\newcommand{\ap}{\mathrel{\#}}
+\noindent\textbf{Abstract.}
+A binary stream may stay silent for as long as we care to look. What would let us conclude that it will stay silent forever? We encode the first hit in a rational potential, a diagonal gap and a regional pulse. For each stream, a certified cut, a resolved gap and a strong limit of the preparations have exactly the same logical strength. We then leave this example and study the data needed to represent a general bounded-energy potential. A single formula separates names for its edge drops from witnesses for its total energy. Even in the absence of a tail modulus, the exhaustion has a stable interval within an explicit finite budget. We close with two tests of the distinction between a prediction and a certificate.
+
+\par\smallskip\noindent\textbf{Place in the series.} Station 5 of \seriesref{A.2}{Paper A.2} asks when an approximation settles a question about a limit. We restrict a name to finite data and distinguish an explicit margin from the absence of a witness so far.\par
+
+\Needspace{6\baselineskip}\section{One stream, three questions}
+Let $p\colon\N\to\{0,1\}$, with indexing from zero. Write
+\[
+ \hh(p)\equiv\exists j\;p(j)=1,\qquad
+ \zz(p)\equiv\forall j\;p(j)=0,\qquad \dec(p)\equiv\hh(p)\vee\zz(p).
+\]
+The three experiments share $p$ but have different output spaces. The tree experiment places a unit jump on a spine edge at the first hit. The scalar experiment pays $2^{-j}$ for the first hit at $j$. The regional experiment places a unit pulse at a later time, leaving every earlier record unchanged.
+\begin{theorem}[Transfer at a fixed input]\label{transfer}
+Fix a spine index $z\in\mathbb Z$ and one of the two channels $b$. For the constructions in Sections 2, 3 and 9 the following propositions are equivalent to $\dec(p)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The tree potential has a certified cut. Equivalently, it has a finitely supported gradient, or its finite sample energies have witnessed supremum data.
+\item The diagonal test has a tie or a strictly positive gap.
+\item The regional preparations converge strongly. Equivalently, some $x$ satisfies both the common readout and the tightness condition of Section 9.
+\end{enumerate}
+\end{theorem}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L63-L73}{Certificate and decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G312FirstHitSupremum.lean\#L43-L52}{Supremum data and decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L205-L213}{Strong convergence criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L342-L351}{Tight realization}}
+\begin{proof}
+Equation (2.1) resolves the scalar test. A finite energy sample separates silence from a unit jump. The two reductions give (i) and (ii) by the transfer lemma for the equivalent tests. For (iii), fix the same $(z,b,p)$ throughout. Section 9 gives strong convergence iff $\dec(p)$ and a tight common readout iff strong convergence. These are precisely the two premises of the regional transfer lemma, supplied by the last two links above. No uniform choice of a limit is needed.
+\end{proof}
+\begin{readerbox}{The order of the quantifiers}
+The theorem does not decide a given $p$. Requiring any one of these alternatives for \emph{every} $p$ gives the limited principle of omniscience, LPO. A uniform finite stopping time would be a different assertion.
+\end{readerbox}
+
+
+\clearpage
+\tableofcontents
+\clearpage
+\newsec{How late can a positive gap appear?}
+Our numbers are those of Paper A.1. We write $\N$ for unary path counts, $\Q$ for the constructed rational field and $\R_*$ for its quotient of modulated Cauchy names. For an ordered base field $K$ we also write $\R_K$ for the corresponding construction. The notation $\e_k=2^{-k}$ fixes the precision convention. We write $x\ap 0$ for the proposition $x<0\vee0<x$ (apartness). An apartness witness also supplies explicit signed evidence of separation. Non-equality means the negation of equality.
+
+\Needspace{5\baselineskip}\subsection{Three tests on the same pair of rays}
+For rays over a decidable alphabet containing two specified distinct letters, test at each position whether the letters differ. Encoding an arbitrary binary stream with the same two letters gives the converse reduction. Thus the following list is exact.
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}P{.16\linewidth}YY@{}}
+\toprule
+\headrow{Principle}&\headrow{All streams}&\headrow{All ray pairs $r,s$}\\\midrule
+WLPO & $\zz\vee\neg\zz$ & $r=s\vee r\ne s$\\
+Markov (MP) & $\neg\neg\hh\Rightarrow\hh$ & $r\ne s\Rightarrow\exists j\;r_j\ne s_j$\\
+LPO & $\hh\vee\zz$ & $r=s\vee\exists j\;r_j\ne s_j$\\\bottomrule
+\end{tabularx}\end{center}
+For $\R_K$, the universal passage $x\ne0\Rightarrow x\ap0$ is equivalent to MP, as is $\forall x\, (x\ne0\Rightarrow\exists y\,xy=1)$. This quantifier order supplies no inverse function. The universal split $x=0\vee x\ap0$ is equivalent to LPO. Regular names supply Boolean tests for a strict gap. Absence of every such gap forces equality to zero.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/RayDecisionPrinciples.lean\#L112-L122}{Ray equality and WLPO}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/ApartnessStrength.lean\#L349-L350}{Inversion and Markov's principle}}
+
+\Needspace{5\baselineskip}\subsection{A two-coordinate calculation}
+Search through $n$ inclusively. Put $s_n=0$ if the search fails, and $s_n=\e_j$ at the least hit $j\le n$ otherwise. Let $x_p=[s]$. After a failed search the largest possible later jump is $\e_{n+1}$, so this is a controlled name. Apply $\operatorname{diag}(1,1-x_p)$ to the second basis vector. Its second entry equals one precisely at a tie. Its difference from one, in the order one minus entry, is $\Delta_p=x_p$. The search and the apartness test give
+\begin{equation}\label{gap}
+ x_p=0\ \Longleftrightarrow\ \zz(p),\qquad
+ 0<x_p\ \Longleftrightarrow\ \hh(p).
+\end{equation}
+\begin{proposition}[The strict margin]\label{margin}
+Given $d\in\Q$, $d>0$, any $n$ with $\e_{n+1}<d$ works for every stream satisfying $\Delta_p\ge d$. The bounded search returns $j\le n$ and $\Delta_p=\e_j$.
+\end{proposition}
+\begin{proof}
+Failure gives $\Delta_p\le\e_{n+1}$. On success the name stays constant. The strict comparison is sharp. A first hit at $n+1$ has the zero prefix through $n$ and gap exactly $\e_{n+1}$. No Boolean test whose answer on that prefix is fixed to the all-zero answer decides positive gap on the whole family.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL101Spectral.lean\#L59-L69}{First hit}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL101Spectral.lean\#L182-L196}{Finite prefixes cannot certify the gap}}
+
+\newsec{A unit jump on the rootless tree}
+Fix Paper A.2's spine-label-zero presentation of $\Omega$ with its oriented edges and its spine. The reference vertex (pin) used to remove additive constants is separate from the spine level. For a finite list $F$ of distinct edges put
+\[
+ d_eU=U(e^+)-U(e^-),\qquad \E_F(U)=\sum_{e\in F}(d_eU)^2.
+\]
+Only the squares are used here. Search $p$ through the spine index $\ell(v)=(\code{omegaBase}\,v).\mathrm{pos}$, the positive part of the integer base coordinate. This index measures neither side depth nor elapsed time. If a first hit $j$ is found, evaluate the unit spine cut $C_j$ at $v$. Otherwise put $U_p(v)=0$. This prescription requires only a finite search at each vertex.
+\begin{proposition}[The finite sample alternative]
+For each duplicate-free $F$ one has $\E_F(U_p)\le1$. For any finite sample one can establish a hit or show that the sample has zero energy. A hit makes the entire potential a single unit cut.
+\end{proposition}
+\begin{proof}
+The search level covers the part of each cut on which its value can be nonzero. A witnessed hit therefore identifies the potential everywhere with $C_j$ by uniqueness of the least hit. In a finite list one can run the relevant endpoint searches. If none succeeds, all drops on the list vanish. Otherwise a single edge can contribute, and it contributes at most once.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G222CofinalFirstHitEncoding.lean\#L76-L78}{Encoding the first hit}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L8-L39}{Certified cut for a finite gradient}}
+
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=.79cm,>=Stealth,font=\small]
+\draw[grey,->] (-.45,0)--(7.85,0) node[below]{$n$};
+\draw[line,dashed] (4,-.48)--(4,2.1);
+\draw[teal,line width=1.2pt] (0,.12)--(4,.12)--(4,1.65)--(7.5,1.65);
+\draw[rust,line width=1pt,dashed] (0,.12)--(7.5,.12);
+\foreach \x in {0,1,2,3,4,5,6,7}{\fill[ink] (\x,0) circle (1.2pt);}
+\node[below] at (4,-.25) {first hit $j$};
+\node[left] at (0,1.65) {$1$};
+\node[teal,above] at (5.95,1.65) {unit jump found};
+\node[grey,above] at (1.75,.28) {same finite evidence};
+\node[rust,above] at (6,.12) {silence};
+\end{tikzpicture}
+\par\smallskip{\footnotesize\sffamily\color{grey}The indicator of a successful search. The scalar name jumps to $2^{-j}$ instead.}
+\end{center}
+
+\Needspace{5\baselineskip}\subsection{Why a cut certificate decides the stream}
+A certified cut contains nested finite masks and a modulus controlling every finite exterior test. Choose a mask with exterior energy strictly below one. Test the mask itself using the finite alternative. A hit finishes the argument. If its energy is zero, a later hit would put a unit edge either inside the zero mask or outside it. Both positions are impossible. Thus every entry is zero.
+
+Conversely, either outcome in $\dec(p)$ gives a finite gradient. The constant sequence of its finite support sets is a certified cut with zero exterior error. The same argument applies to a witnessed supremum. Take a member approximating it within less than one. A zero member rules out a unit singleton sample. A hit or silence in turn supplies the cut from which the supremum data are constructed.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L63-L73}{Certificate and decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L342-L351}{Regional realization}}
+
+\newsec{What an upper bound must tell us}
+For a real set $S$, a least upper bound is specified by its order property. A supremum certificate, written \code{SupData} below, supplies sequences $u_k\in K$, $s_k\in S$ such that
+\begin{equation}
+ \forall x\in S\quad x\le [u_k]\le s_k+\e_k .
+\end{equation}
+The brackets embed a scalar as a constant name. The upper bounds form a Cauchy name by using $s_i$ as a test against $u_j$ and reversing the roles. Their limit is the least upper bound. This proof uses members of the set at prescribed precision.
+
+\begin{theorem}[Two points suffice]
+For an arbitrary proposition $P$ let $S_P=\{0\}\cup\{1\mid P\}$. In the native ordered completion,
+\begin{align}
+ (\exists t\;\operatorname{IsLUB}(S_P,t))&\ \longleftrightarrow\ \neg P\vee\neg\neg P,\\
+ \operatorname{Nonempty}(\operatorname{SupData}(S_P))&\ \longleftrightarrow\ P\vee\neg P .
+\end{align}
+\end{theorem}
+\begin{proof}
+If $t$ is a least upper bound, cotransitivity applied to $0<1$ yields $0<t$ or $t<1$. In the first case $\neg P$ would make zero an upper bound. In the second, $P$ would place one below $t$. Conversely, $\neg P$ gives the bound zero. Under $\neg\neg P$, every upper bound $v$ satisfies $1\le v$, since $v<1$ implies $\neg P$. Thus one is least.
+
+For witnessed data choose $k$ with $\e_k<1$. The membership proof for $s_k$ gives either $P$ or $s_k=0$. In the latter case the upper bound excludes $P$. If $P$ is decided, choose constant data at the appropriate endpoint.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/SupremumScope.lean\#L395-L420}{Two-point supremum}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/SupremumScope.lean\#L257-L286}{Unrestricted suprema imply WLPO}}
+
+\Needspace{5\baselineskip}\subsection{Exclusion without a selected channel}
+For two streams let pair-LLPO assert that $\neg(\hh(p)\wedge\hh(q))$ entails $\neg\hh(p)\vee\neg\hh(q)$. The exact scalar law equivalent to it is
+\[
+ \forall x,y\in\R_K\qquad xy=0\ \Longrightarrow\ x=0\vee y=0.
+\]
+For the forward reduction use the two gap-test streams. Two successful gaps imply apartness of the product. A stream with no hit forces its scalar to vanish. For the reverse reduction take the two first-hit reals. Their product must vanish when simultaneous hits are excluded, and each zero identifies silence.
+
+For nonnegative scores $l,r$, the equivalence $lr=0\Longleftrightarrow\neg(0<l\wedge0<r)$ already holds without pair-LLPO. To name the vanishing factor demands the additional split. To obtain an exclusive positive result one must also exclude the all-zero pair.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0209/PairLLPO.lean\#L63-L77}{Vanishing product}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0209/PairLLPO.lean\#L79-L90}{Calibrated zero alternative}}
+
+\newsec{When can we choose all the names?}
+Write $[s]$ for the class of a Cauchy sequence with a modulus over $K$. Quotient induction handles one class. Given a sequence $x_i$ of classes, our diagonal argument needs a sequence of representatives $s_i$ such that $[s_i]=x_i$. The lifting principle $\mathsf{Lift}_K$ asserts that such a sequence always exists.
+
+\Needspace{5\baselineskip}\subsection{The size of the choice step}
+Unique binary choice ($\mathsf{UBC}$) collects pointwise decisions $\forall n\,(P_n\vee\neg P_n)$ into one Boolean sequence classifying $P_n$. Comprehension ($\mathsf{Comp}_1$) supplies one such sequence for $\exists j\;t(n,j)=1$ given any Boolean table $t$. Presentation ($\mathsf{Pres}_1$) asserts that every pointwise decided family admits such a table. Write $\mathsf{Choice}_{\N\N}$ for countable choice for total relations on $\N\times\N$.
+\begin{theorem}[Uniform comparison]\label{choice}
+For sequences $x_n\in\R_K$, the ability to form a single Boolean sequence testing $[q_n]<x_n$ for every supplied sequence $q_n\in K$ is equivalent to the ability to test $0<x_n$ in this sense. Both are equivalent to $\mathsf{Comp}_1\wedge\mathsf{Lift}_K$. Also,
+\[
+ \mathrm{LPO}\wedge\mathsf{UBC}\ \Longleftrightarrow\
+ \mathsf{Comp}_1\wedge\mathsf{Pres}_1 .
+\]
+\end{theorem}
+\begin{proof}
+Subtract the thresholds. With names, strict positivity can be witnessed by a successful finite precision test, so comprehension collects the answers. In the reverse direction, first-hit reals for the rows recover comprehension. Comparison answers for a countable array of rational brackets allow one to choose approximants for each class by search. For the second equivalence use LPO on the rows and UBC to collect the decisions. UBC also gives constant rows presenting decided predicates. Conversely comprehension on identical rows gives LPO, and applying it to the presenting table yields UBC.
+\end{proof}
+Here $\mathsf{Choice}_{\N\N}$ implies UBC. Under $\mathsf{Comp}_1$ the Boolean atoms of a finite arithmetic formula admit a characteristic sequence through negation, conjunction and number quantification. With outer witnesses known to exist one can select them by first-hit search. The language has no function quantifier.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G751LPOUniqueBinaryChoice.lean\#L60-L61}{Unique binary choices}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G764FiniteArithFormula.lean\#L82-L94}{Witnesses for arithmetic formulas}}
+
+\Needspace{5\baselineskip}\subsection{A smaller input suffices for limits}
+A tracked tower consists of $s_i$ and an outer modulus $\nu$ for $[s_i]$. Diagonal approximation yields a limit. For arbitrary $x_i$ with supplied $\nu$, universal convergence is equivalent to the following approximation property. There are $q_i\in K$ and $M$ with $|x_i-[q_i]|\le\e_k$ whenever $i\ge M(k)$. A limit gives the approximants by taking a name of the limit. Conversely the triangle inequality makes the approximating sequence Cauchy with a modulus. Full lifting suffices. For the separate completion of a positive form the named argument also works, and LPO with UBC equates its modulated and modulus-free completeness assertions.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/CompletenessScope.lean\#L271-L272}{Tower limit}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G766CompModulusDischarge.lean\#L72-L77}{Completeness and moduli}}
+
+\newsec{Which potentials does a name represent?}
+At a pin $o$, take all $U$ with $U(o)=0$ and $\E_F(U)\le M$ for one $M$ and every finite duplicate-free $F$. A strong Cauchy modulus bounds the energy of differences simultaneously on these tests. Let $S_U$ be the set of all $\E_F(U)$. Distinguish the following requirements.
+\begin{align*}
+ \nam(U)&:\quad \exists (s_e)_e\quad [s_e]=d_eU\quad\text{for every edge},\\
+ \tail(U)&:\quad \forall k\ \exists A\ \forall F\quad \E_{F\mathbin{\backslash} A}(U)\le\e_k,\\
+ \rep_o(U)&:\quad \exists X\in\mathcal H_o\quad \iota_o X=U .
+\end{align*}
+Here $A,F$ range over finite masks without repetitions. The map $\iota_o$ sends Paper A.2's Haar energy completion with explicit approximation data $\mathcal H_o$ to the underlying pinned potential.
+
+\begin{theorem}[Range of the completion with explicit data]\label{range}
+For every such $U$,
+\begin{align}
+ \rep_o(U)&\longleftrightarrow\nam(U)\wedge
+   \operatorname{Nonempty}(\operatorname{SupData}(S_U))\\
+ &\longleftrightarrow\nam(U)\wedge(\exists t\;\operatorname{IsLUB}(S_U,t))\wedge\tail(U).
+\end{align}
+Under $\mathsf{Choice}_{\N\N}$ and $\mathsf{Lift}_{\Q}$, representability is equivalent to $\tail(U)$.
+\end{theorem}
+\begin{proof}
+A named approximation gives edge names by singleton tests and near-maximal sample energies by its cut control. Conversely the near-maximal samples leave only a small exterior energy, since adding a disjoint test still gives a sample. Finite integration then realizes the named drops to prescribed accuracy. In the second characterization a bare supremum bounds the samples, while the tail argument and the names supply near witnesses. The native proof uses the fixed enumeration of edges in passing between edge and number indices.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G744HaarCompletionRangePrinciples.lean\#L65-L79}{Representation by names and suprema}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G744HaarCompletionRangePrinciples.lean\#L51-L60}{Edge names and sequence lifting}}
+
+\Needspace{5\baselineskip}\subsection{The finite computation behind the lift}
+Orient the cut at edge $e$ so that its drop is $+1$ on $e$. On a tree it is constant along every other edge. A rational linear combination over a mask $A$, adjusted to vanish at the pin, realizes precisely its listed coefficients and has zero drop off $A$. For real $f_e$ and rational $g_e$ with $(f_e-[g_e])^2\le r$ on $A$,
+\[
+ \E_F(I_A f-I_A g)\le |A|\,r\qquad\text{for every finite test }F .
+\]
+Indeed only $A\cap F$ contributes. This is why the size of the chosen mask must be known before allocating the per-edge accuracy. The native lift uses named nested data and a supplied tail certificate, or a nested rational edge code. Existence of the resulting quotient point supplies no operator for selecting arbitrary quotient representatives.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G411NamedEdgeLifting.lean\#L24-L32}{Edge integral}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G417ExplicitNestedEdgeLift.lean\#L74-L79}{Nested edge data}}
+
+\newsec{One limit, two assembly problems}
+Let $(U_i)$ be strongly Cauchy at a fixed pin, with a modulus $\mu$. Each edge sequence is Cauchy by the one-edge test. Write $\mathsf{Assembly}_o$ for the following restricted implication, universally quantified over these data.
+\[
+ \bigl(\forall e\;\exists x\;\ d_eU_i\longrightarrow x\bigr)
+ \quad\Longrightarrow\quad
+ \exists g\;\forall e\;\ d_eU_i\longrightarrow g(e).
+\]
+\begin{theorem}[Pinned completeness]
+Strong completeness of the pinned bounded-energy carrier with a supplied modulus is equivalent to scalar completeness with a supplied modulus together with $\mathsf{Assembly}_o$.
+\end{theorem}
+\begin{proof}
+To recover a scalar limit, put the entire scalar sequence on one edge and read the drop of the limiting potential. A strong limit also provides the one function $g$ of all limiting drops. Conversely, scalar completeness gives the pointwise limits and assembly supplies $g$. Integrate it along the finite path from the pin. On each finite test pass to the limit in the strong Cauchy inequalities with the same bound. The resulting potential has bounded energy and is a strong limit.
+\end{proof}
+A unique-choice principle for real values indexed by edges yields assembly by uniqueness of scalar limits. On the separate Haar class the proved implications run from $\mathsf{Choice}_{\N\N}$ to class completeness and from there to scalar completeness.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G0j56EdgeGradientFamilyClosure.lean\#L225-L241}{Strong limit and gradient}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/ConsolidatedR67/HaarCompletenessSandwich.lean\#L273-L277}{Bounds on Haar class completeness}}
+
+\Needspace{5\baselineskip}\subsection{The role of the exhaustion}
+Let $F_i$ be the fixed increasing exhaustive masks and put $a_i=\E_{F_i}(U)$. Tightness is equivalent to
+\begin{equation}\label{tailtest}
+ \forall k\;\exists i\;\forall n\qquad a_n\le a_i+\e_k .
+\end{equation}
+A finite exterior test eventually fits into the exhaustion. Conversely, an exhaustion stage eventually contains any prescribed finite mask. Universal tightness for bounded \emph{rational} potentials embedded in the reals is equivalent to LPO. For bounded real potentials the universal equivalence holds under sequence lifting, and also under UBC. For a particular bounded input, LPO suffices given names of the $a_i$, names of its drops, or, for each $k$, one rational sequence approximating all $a_i$ within $\e_{k+2}$. LPO and UBC also give a single cut modulus.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G745HaarTailStrength.lean\#L105-L119}{Tight tails and exhaustion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G753RestrictedComparisonsAndEnergyModuli.lean\#L63-L82}{Cut modulus}}
+
+\Needspace{5\baselineskip}\subsection{A limit of numbers}
+With $\mathsf{Choice}_{\N\N}$ the existence of $\lim_i a_i$ is equivalent to tightness. The limit-to-tail implication already holds without choice. In the other direction the monotone sequence is Cauchy and the indicated completeness principle supplies its limit. On this domain addition preserves existence of the limit, and the exhaustion cross energies converge by polarization. The statement concerns the numbers $a_i$. Equation (6.1) concerns representation of $U$ itself.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/ConsolidatedR65/ChoiceTailEnergy.lean\#L9-L14}{Energy limit under choice}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/ConsolidatedR65/ChoiceTailEnergy.lean\#L32-L35}{Cross convergence under choice}}
+
+\newsec{How long is a stable window?}
+There is a useful conclusion even before one has assembled a modulus. Fix a starting point $s$, a desired precision $\e_k$ and \emph{any} horizon $H\colon\N\to\N$. Iterate
+\[
+ t_0=s,\qquad t_{j+1}=\max\{t_j,H(t_j)\}.
+\]
+\begin{theorem}[A finite budget]\label{window}
+If $a_n\le a_s+b$ for all $n$, where $b$ is a supplied nonnegative integer, then for some $j<2^{k+1}(b+1)$,
+\[
+ \forall u,v\in[t_j,t_{j+1}]\qquad a_v<a_u+\e_k .
+\]
+More generally, an upper bound $M<a_s+J\e_{k+1}$ permits $j<J$.
+\end{theorem}
+\begin{proof}
+At each step apply strict cotransitivity to the two levels separated by half the requested tolerance. This supplies one of
+\[
+ a_{t_{j+1}}<a_{t_j}+\e_k,\qquad
+ a_{t_j}+\e_{k+1}<a_{t_{j+1}} .
+\]
+The first alternative and monotonicity cover the whole interval. Otherwise the lower increments accumulate. Finite induction gives a good window or $a_{t_J}\ge a_s+J\e_{k+1}$. The second conclusion contradicts the supplied bound. The integer choice has $J\e_{k+1}=b+1$.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0208/ExhaustionMetastability.lean\#L11-L16}{Bounded energy}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G759TailCounterprecision.lean\#L26-L30}{Obstruction to a tight tail}}
+\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=.8cm,font=\small]
+\fill[teal!11] (3.85,-.22) rectangle (6.7,2.44);
+\draw[grey,-Stealth] (-.15,0)--(9.2,0) node[below]{$n$};
+\draw[grey,-Stealth] (0,-.2)--(0,2.88) node[above]{$a_n$};
+\draw[line,dashed] (0,2.6)--(9,2.6) node[right,grey]{$M$};
+\draw[ink,very thick] (0,.125)--(1.35,.125)--(1.35,.875)--(1.95,.875)--(1.95,1.25)--(2.95,1.25)--(2.95,1.625)--(4.7,1.625)--(4.7,1.875)--(6.95,1.875)--(6.95,2.5)--(8.9,2.5);
+\foreach \x/\q in {.5/0,1.8/1,3.85/2,6.7/3,8.6/4}{\draw[grey] (\x,.06)--(\x,-.12) node[below]{$t_{\q}$};}
+\node[teal] at (5.27,.77) {stable interval};
+\draw[teal,Stealth-Stealth] (4.02,1.625)--(4.02,2.125) node[midway,left]{$\e_1$};
+\end{tikzpicture}
+\par\smallskip{\footnotesize\sffamily\color{grey}At tolerance $1/2$ the successive rises are $3/4$, $3/4$, $1/4$ and $5/8$. The first good window is $[t_2,t_3]$.}
+\end{center}
+For example, $k=3$ and $b=1$ give at most $32$ candidate intervals. With $H(n)=2n+1$ and $s=0$, their endpoints grow as $2^j-1$. The bound counts iterations of $H$, so the numerical size of a returned endpoint can be very different.
+
+\paragraph{The quantifier that remains}
+Bounded energy rules out the existence of a fixed precision at which the sequence always admits a further gain, expressed by $\exists k\,\forall i\,\exists n\,\neg(a_n\le a_i+\e_k)$. One can make successive finite gains at that precision until the upper bound is violated. Extracting this certificate from the negation of (7.1) is a further step, proved with LPO and UBC. No such extraction is used above.
+
+\newsec{A record that no prefix predicts}
+Take the named energy completion at the spine node $o_z$, the two marked channels, the repeated dual step $T^t$, the mark $M_{a,k}$ of age $k$ and its precursor $Q_{b,j+1}$. These are the fixed objects of the shared-record construction. The identity we need is
+\begin{equation}
+ S_{a,i}(x)=\ip{M_{a,0}}{T^{i+1}x},\qquad
+ S_{a,i}(Q_{b,j+1})=\mathbf1_{(a,i)=(b,j)} .
+\end{equation}
+Prepare $X_n=0$ if the search through $n$ fails and $X_n=Q_{b,j+1}$ at its first hit $j$ otherwise. This is a sequence of initial states. The index $n$ controls the information available to the preparation. The time $i+1$ belongs to the dynamics of each prepared state.
+
+\begin{proposition}[Compatibility and convergence]
+All initial marked reads vanish. The energy of $X_n$ is the indicator of success through $n$. If $i\le n\le m$, then $S_{a,i}(X_n)=S_{a,i}(X_m)$. Strong convergence of $(X_n)$ is equivalent to $\dec(p)$.
+\end{proposition}
+\begin{proof}
+A successful search fixes every later state. A hit first discovered after $n$ contributes nothing at indices $i\le n$. Either branch of $\dec(p)$ makes the sequence eventually constant. Conversely, for a strong limit $x$ take a stage $N$ at which its energy differs from that of $X_N$ by at most $1/2$. If the search fails there, any later hit would make the limit a unit precursor by uniqueness. This contradicts the energy bound at $N$.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L23-L31}{Initial darkness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L115-L117}{Uniform tightness principle and LPO}}
+
+A common readout $x$ realizes $S_{a,i}(x)=S_{a,i}(X_i)$ for all $a,i$. Require in addition some $y$ with $\sq{x-y}<1$ and $S_{b,i}(y)=0$ beyond some $N$. This is the precise tightness used in Theorem~\ref{transfer}. A first hit after $N$ would force a unit difference in a unit-vector test. Cauchy--Schwarz excludes it. In the converse direction take an eventual constant state for both $x$ and $y$. This argument explains the strict inequality.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L63-L73}{Certificate and decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L342-L351}{Tight realization}}
+
+\begin{theorem}[Sharp prediction error]
+A prediction of $S_{\mathrm{true},n}(x)$ that depends only on total energy and all marked reads of both arms and all ages through time $n$ has uniform absolute error at most $e$ on unit inputs for some predictor if and only if $e\ge1$.
+\end{theorem}
+\begin{proof}
+The precursor at $n+1$ and its negative agree on all the given data through $n$. Their next signed reads are $1,-1$, so the triangle inequality gives $2\le2e$. The zero predictor attains the bound by Cauchy--Schwarz. This minimax result concerns a signed amplitude. It gives no rule for predicting a click.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L53-L70}{Signed divergence}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L103-L113}{Optimal bound}}
+
+In a separate residual experiment the full cofinal family of data determines the state injectively. Its tail estimate is statewise. Every fixed prefix misses two orthogonal unit inputs whose next residual energies are one and zero. Hence the full family cannot be replaced by a uniform finite prefix.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L167-L180}{Finite prefix obstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L37-L41}{Visible error modulus}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L68-L78}{Uniqueness from cofinal data}}
+
+\newsec{Why a form vector may have no operator value}
+Turn now to the weighted Haar boundary at a fixed positive arity $q$, with $q-1\ge0$. This carrier uses balanced finite details and their completion. We write $H_q$ for the weighted space, $V_q$ for the completion in the sum of the weighted and energy forms, and $j$ for the form embedding. The word \emph{tracked} retains the native approximation witnesses. No identification with a full classical $L^2$ space is required.
+
+\begin{theorem}[The graph test]
+Let $x,y$ be tracked boundary vectors and $a\in V_q$ with $ja=x$. The tracked operator graph contains $(x,y)$ exactly when
+\begin{equation}
+ \ip{a}{b}_{V_q}=\ip{x+y}{jb}_{H_q}\qquad(b\in V_q).
+\end{equation}
+Its domain is dense among tracked boundary inputs. A converging sequence of graph pairs belongs to the graph in the limit if both limiting components are tracked. For tracked $t$ there is a unique $a$ satisfying $\ip{a}{b}_{V_q}=\ip{t}{jb}_{H_q}$ for all $b$, and $ja$ is the resolvent applied to $t$.
+\end{theorem}
+\begin{proof}
+On balanced finite data the form inner product includes the weighted pairing, accounting for $x$ on the right. The finite tests extend by the indicated approximations. For density, take the balanced finite approximant $X.\mathrm{seq}(X.\mathrm{mod}(k))$ of a tracked representative $X$. Its spectral image gives the second component of a graph pair. The first is within squared distance $\e_k^2$ of the target. A depth cut preserves a pair already in the graph. Relative closedness passes the finite tests to the tracked limits. The resolvent equation uses the same finite identity. Testing the difference of two solutions against itself proves uniqueness.
+\keepProofSources\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G460HaarGraphClosedness.lean\#L102-L113}{Dense domain of the tracked graph}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G465StrictHaarOperatorDomain.lean\#L92-L95}{Strict operator domain}}
+
+\Needspace{5\baselineskip}\subsection{An explicit binary witness}
+At the two children of each word of length $n$, put opposite signs of $2^{-n}$. Truncate after $H$ layers. In the binary normalization the squared weighted norm contributed by layer $n$ is $4^{-n}$. The spectral multiplier is $2^n$. Thus the form norm sums a geometric tail, while the operator image contributes one at every layer.
+\begin{center}\small\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\headrow{Layer $n$} & \headrow{Weighted square} & \headrow{Energy} & \headrow{Image square}\\\midrule
+$0$&$1$&$1$&$1$\\
+$1$&$1/4$&$1/2$&$1$\\
+$2$&$1/16$&$1/4$&$1$\\
+$0\le n<H$ & $\tfrac43(1-4^{-H})$ & $2(1-2^{-H})$ & $H$\\\bottomrule
+\end{tabular}\end{center}
+A graph pair would impose one upper bound on the squared norms of all its finite image cuts. The identity $H$ contradicts this. The form vector therefore has no operator value. This obstruction persists even with explicit names and geometric rates.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G460HaarGraphClosedness.lean\#L102-L113}{Density of the graph domain}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G465StrictHaarOperatorDomain.lean\#L92-L95}{Strict inclusion}}
+
+\begin{readerbox}{Connection to D.1}
+A bound on a sum of inverse spectral weights answers a different question from the action of the forward multiplier on one vector. The distinction already appears in the last two columns. A trace estimate cannot by itself place a vector in the graph.
+\end{readerbox}
+
+\newsec{Changing arity and changing topology}
+\Needspace{5\baselineskip}\subsection{A finite defect with a sharp constant}
+For $1\le b\le m$, let $I$ pad a $b$-tuple by zeros, let $P_d$ replace its entries by their mean in dimension $d$, and set $s=\sum_{i=1}^{b}x_i$. The coordinates of $D=P_m I-I P_b$ are $s/m-s/b$ on the first $b$ entries and $s/m$ on the others. Therefore
+\begin{equation}
+ \sq{Dx}=s^2(1/b-1/m)\le(1-b/m)\sq{x}.
+\end{equation}
+The inequality uses $s^2\le b\sq{x}$. A constant tuple attains equality. For $m>b$ the maps commute on $x$ exactly when $s=0$. Padding is injective. For $m>b$ the image of a nonzero constant tuple leaves the uniform line in dimension $m$. Only zero stays on that line. No finitely supported sequence can equal one on every finite initial segment.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/PaddingDefect.lean\#L75-L88}{Squared defect}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Dimensions/DimensionFoundation/BoundaryLongitudinal.lean\#L40-L46}{Uniform approximation obstruction}}
+
+\Needspace{5\baselineskip}\subsection{A selection problem that disappears}
+The rooted barycentric construction has a separate metric, the $\ell^1$ distance between the finite realized potentials of rational points. Quotient rational points at distance zero. A countable decoder lists their presentations. The zero-distance test against a rational class is decidable, so first-hit search supplies a section $\sigma$ of this rational quotient.
+
+\begin{proposition}[Tracked flows]
+Every point of the barycentric completion has a tracked rational flow presentation. For a separately supplied real flow $F$, under $\mathsf{Choice}_{\N\N}$ its coordinates come from a completed point if and only if the real shell tails satisfy the specified tail condition.
+\end{proposition}
+\begin{proof}
+A representative of a completed point already carries modulated rational approximations. Apply $\sigma$ at every stage and use the truncation estimates. Quotient induction discharges the existence claim. For a separately supplied real flow the tail condition gives, at each precision, a depth beyond which every finite shell has mass at most $\e_k$. The second argument uses choice to gather this information. A constant ray flow gives an explicit excluded coordinate family.
+\end{proof}
+With a child in hand, countable selection from arbitrary inhabited sets of rational classes is equivalent to $\mathsf{Choice}_{\N\N}$. The rational section uses a single decidable equality problem, which explains how the first assertion avoids this hypothesis.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricTrackedFlowData.lean\#L26-L29}{Adversarial section}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricFlowCauchy.lean\#L1298-L1302}{Ray flow}}
+
+\Needspace{5\baselineskip}\subsection{What the metric fails to capture}
+The embedding of rational classes is onto at arity zero only. At every positive arity there is a completed point whose coordinates have no finitely supported real realization. Every rational ball contains an infinite uniformly separated family, obstructing local compactness of the completion by density. The native chart obstruction assumes a strongly locally compact model. For positive arity, on the rational barycentric quotient the weak topology tested on finite faces strictly refines the metric topology. The latter is the trace of the completion topology. Thus some weakly open set is no such trace. The comparison is on the embedded points. Even near a fixed vertex one finds relative-interior witnesses on faces containing chains of arbitrarily large dimension. This last assertion concerns where the witnesses lie, with no bound on the diameter of their faces.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricCompletionProperness.lean\#L166-L176}{Surjectivity criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricMetric.lean\#L698-L703}{Unbounded dimension near a point}}
+
+\newsec{Which decision has a receiver made?}
+The same word, \emph{dark}, can refer to an exactly vanishing real read, absence of an integer mark, or an entire silent history. The tests below use different predicates. Paper E.2 specifies how its two receivers update.
+
+\Needspace{5\baselineskip}\subsection{A calibrated real read}
+Choose a side node with distinct output and inlet labels. Arity index zero gives two children ($q=b+2$, $b=0$). At a fixed pin, site and read index the calibrated register satisfies
+\[
+ R(x)=g x^2,\qquad g>0,\qquad
+ R(x)=0\ \Longleftrightarrow\ x=0,\quad
+ R(x)>0\ \Longleftrightarrow\ x\ap0.
+\]
+For all real inputs, deciding zero versus its negation has strength WLPO. Passing from nonzero to positive has strength MP. Resolving zero versus positive has strength LPO. A delayed first-hit input defeats any dark certificate based only on the indicated finite prefix. In particular a small positive real dose may be invisible to an integer counter.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L62-L65}{Record formula}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0198/GenesisDRPRecordLogic.lean\#L202-L219}{Darkness cannot be certified from a prefix}}
+
+\Needspace{5\baselineskip}\subsection{Protection against every residual allocation}
+Take nonnegative integer accounts $l,r,k$ with $l+r+k=B$. Demand that the \emph{same side} win strictly for every splitting $i+j=k$ of the reserve. Giving everything to its rival is the most adverse case, so
+\begin{equation}
+ (r+k<l)\vee(l+k<r)\ \Longleftrightarrow\
+ (B<2l)\vee(B<2r).
+\end{equation}
+For $(l,r,k)=(5,3,2)$ the leader can still be tied. At $(6,3,1)$ it wins even after the adverse allocation. For a \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288TerminalTail.lean\#L8-L15}{real-valued balance} of two scores and an unallocated reserve totalling one the left criterion is $l>1/2$.
+
+For the first test of a majority protected under every residual allocation, start with the unit coordinate and blank inlet and storage sequences. For $q=b+2$, use the half-angle pairs $m(t)=(\sqrt{1-t^2},t)$ with the usual multiplication of unit turns. The \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean\#L18-L23}{sibling phase} is
+\[
+ z_q=\bigl(m(a)\,m(c)^{-1}\bigr)^4,\qquad a=1/q,\qquad c=a\sqrt{1-2a}.
+\]
+If $N(b)$ eventually dominates $2^k q^2$ for every $k$, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L108-L114}{left-minus-right score} tends to $2/5$, the second coordinate of the limiting moment $(4/5,2/5)$. For all sufficiently large $b$, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L116-L121}{cubic window} $N=q^3$ leaves the left side ahead for every nonnegative split of the reserve. Replacing $z_q$ by the unit phase keeps the scores equal, both positive after the first step. No finite stage certifies a strict majority against every allocation.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288FirstEventTreeN.lean\#L79-L100}{Robust majority criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L145-L152}{Balanced obstruction}}
+
+\paragraph{The first protected binary prefix}
+Hold $q=2$ fixed in the preceding quiet preparation. With $r=2^{-6}$ the register identities give
+\[
+ L_n+R_n+r^n=1,\qquad
+ L_n-R_n=(1-r)\sum_{j=0}^{n-1}r^j\operatorname{Im}(z_2^{2j}).
+\]
+Here $c=0$ and $z_2=(-1+i\sqrt3)/2$. The moment uses $z_2^2$, whose imaginary part is negative. At lengths zero and one the two arms tie. At length two,
+\[
+ R_2-L_2=(1-r)r\sqrt3/2=r^2\,63\sqrt3/2>r^2 .
+\]
+Thus $R_2>1/2$. Subsequent deposits are nonnegative, so even assigning all remaining reserve to the left leaves the right strictly ahead at every $n\ge2$, including $n=8$. This fixes the quantifier in the growing-width comparison above.
+\sources{Supplement}{\href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperBBinaryMajority.lean\#L152-L162}{Ties}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperBBinaryMajority.lean\#L138-L150}{Second term}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperBBinaryMajority.lean\#L187-L206}{First prefix}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperBBinaryMajority.lean\#L208-L217}{Every split}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperBBinaryMajority.lean\#L219-L223}{Eight terms}}
+
+\Needspace{5\baselineskip}\subsection{Changing the preparation changes the problem}
+In the six-arm preparation two arms carry the unit input $x$ and both inlet and both outgoing arms start blank. Fix the pin, site and width $q$. Use the double rotation $(a_q,\beta_q)$ of \seriesref{D.2}{D.2}, §§7--9, and vary $x$ over all unit coordinates. A fire means that a finite stage locks. A tie means that the two score sequences converge to one value. The moment formula identifies fire with apartness of the gap and tie with its vanishing. The encoding of arbitrary real apartness into these coordinates gives LPO for universal fire-or-tie and MP for turning non-tie into fire.
+
+Fix the pair $(p,X)$ of reference vertex and full state. Allow sites, widths, unit turns and times to vary. If the full left scores converge to $v$ with $2v>\E(X)$ and the anchor sequence eventually dominates every anchor, the reduced scores eventually give the left side a strict majority under every allocation of the remaining reserve. This stability theorem supplies no event selector.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/QuietDecisionLogic.lean\#L90-L101}{Strict gap criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0270/ReducedDecision.lean\#L83-L109}{Stability of the reduced majority}}
+
+\newsec{What passes to the other papers?}
+The first-hit examples and the two-point set give practical tests for proposed shortcuts. A real-value comparison may produce a negation where a subsequent construction needs an index. A family of unique limits may lack the function needed for integration. A window may be stable long before the last jump.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}P{.15\linewidth}YY@{}}
+\toprule
+\headrow{Paper}&\headrow{Object available at the interface}&\headrow{Condition to keep}\\\midrule
+A.1 & A modulated Cauchy class and strict comparison via finite gaps & A representative of each class in one family is extra data.\\
+A.2 & A named energy vector at a pin and the finite response tests of Sections 3--5 & A supplied modulus in the construction of A.2, Section 9, stays attached to its input.\\
+C.1 & Strong limits on a paired space and Galerkin approximants in a sector & Read the estimate for a named vector. A uniform operator-norm bound would require another argument.\\
+D.1 & A finite rational trace product with a depth chosen before the sieve cutoff & At depth $k+2$ the relative product defect is at most $2^{-k}$ in the interval-review source. The chosen family gives the uniformity.\\
+D.2 & A tracked form vector and a candidate evolution & Check the domain separately before differentiating or applying the generator.\\
+E.2, F.1 & Real scores, marks, timed reads and finite protection & Specify the predicate, the clock and the allowed future allocations before deciding a record.\\
+G.1, H.1 & Finite tests, families of operators and limiting comparisons & State approximation data and whether the same state is held fixed across scales.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\paragraph{Scope}
+For the phase and preparation of §12.2, \seriesref{F.1}{Paper F.1}, §5, gives the limiting moment $(4/5,2/5)$ and register shares $(7/10,3/10)$. The finite margin argument alone does not classify the support of arbitrary limiting scores. Two further questions remain. How do four-way stopping and time reversal interact? When does a bilateral clock admit a stationary fourfold isometric refinement?
+
+\paragraph{Relation to constructive analysis}
+Constructive reverse mathematics compares analytic assertions by their logical strength \cite{ishi,diener}. Diener \cite[Prop.~1.2.1(3)]{diener} records the equivalence of LPO and bounded monotone convergence for reals. Sections 5--7 track separately the names, lifting and choice used for tails, limits and representatives. Lubarsky \cite[Thm.~6.1]{lub} gives a model of failure of Cauchy completeness even with an outer modulus in his setting. No independence result for Lean follows here. Section 8 uses the window quantifiers of \cite{agt} with a finite monotone increment argument.
+\Needspace{7\baselineskip}\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{ishi} H. Ishihara, \href{https://doi.org/10.4000/philosophiascientiae.406}{Reverse mathematics in Bishop's constructive mathematics}, \emph{Philosophia Scientiae}, CS 6 (2006), 43--59.
+\bibitem{diener} H. Diener, \href{https://arxiv.org/abs/1804.05495}{Constructive reverse mathematics}, arXiv:1804.05495.
+\bibitem{lub} R. Lubarsky, \href{https://arxiv.org/abs/1510.00639}{On the Cauchy completeness of the constructive Cauchy reals}, \emph{Mathematical Logic Quarterly} 53 (2007), 396--414.
+\bibitem{agt} J. Avigad, P. Gerhardy and H. Towsner, \href{https://arxiv.org/abs/0706.1512}{Local stability of ergodic averages}, arXiv:0706.1512, version 4 (2008).
+\end{thebibliography}
+
+
+\clearpage\appendix
+\renewcommand{\thesection}{\Roman{section}}
+\Needspace{6\baselineskip}\section{Source and verification record}
+The working revision of \emph{CNNA Research} is \revlink. The toolchain is Lean 4.35.0. The native declarations cited here have no Mathlib import. The project keeps Mathlib in its comparison package. An implication with an explicit choice hypothesis and a theorem depending on a kernel axiom are different kinds of evidence.
+
+\Needspace{5\baselineskip}\subsection{How to check a statement}
+The links below each result identify the relevant declarations. The source index gives the exact names, files and line ranges. Links marked Mathlib concern a separate comparison. A supplement is checked separately from the project libraries. The types at the linked revisions specify the hypotheses of each formal result.
+
+\Needspace{5\baselineskip}\subsection{What is additional here}
+The supplementary transfer lemma joins the cut, gradient, supremum and gap tests. The two premises of its regional lemma are proved by the regional convergence results at the same reference vertex, channel and stream. The binary sums in Section 10 are direct calculations.
+
+For the unchanged native sources across B.1 and C.1, the earlier local run covered 319 of 337 declarations. \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177151848}{The first review} records a kernel replay of all 132 cited modules. That review and \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177001167}{the second review} checked all 337 axiom lists, including the other 18. Only \code{propext} and \code{Quot.sound} occur. ChatGPT prepared the text. Paper Z.1 identifies the contributors and distinguishes verification from integration.
+\Needspace{5\baselineskip}\subsection{Companion texts fixed for this reading}
+\begin{description}[leftmargin=2.1cm,style=nextline,font=\normalfont\sffamily\bfseries\color{ink},itemsep=4pt]
+\item[A.1] \seriesref{A.1}{Reconstructing Arithmetic from Finite Words}. See Sections 9--10 for child coordinates, 11--12 for rays and 13--15 for real names and choice. The declarations cited here use the current CNNA snapshot.
+\item[A.2] \seriesref{A.2}{Why?!}. The sector theorem uses an ordered path.
+\item[D.1] \seriesref{D.1}{What survives a boundary measurement?}, §9.1. The normalized angle, even trace and current ratio share the factor $1-q^{-2k}$ under its sector hypotheses.
+\item[E.2] \seriesref{E.2}{A two-channel measurement prototype}. Use the prescribed train, storage and counter update.
+\end{description}
+For the further papers, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_INTERFACES.md}{series guide} identifies the intended applications. A reference to a planned application introduces no premise into a proof.
+
+\begin{readerbox}{Editorial status}
+Jan Seeck is the series editor. OpenAI prepared the manuscript and author checks. The series register separates reviews of earlier statements from the present submission. No claim of external peer review or priority is made.
+\end{readerbox}
+\end{document}
