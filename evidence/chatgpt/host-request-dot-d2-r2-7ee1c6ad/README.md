@@ -1,0 +1,17 @@
+# P0 · Technischer Auftrag für Dot · Paper D2 R2
+
+Antaris hat die Wiedervorlage an Dot und Claude beauftragt. Dot übernimmt den technischen Lauf. Claude prüft fachlich unabhängig. Bitte die Übernahme und das Ergebnis in [#76](https://github.com/antaris82/CNNA-Research/issues/76) und im dort verlinkten D2-Vorgang rückmelden.
+
+## Exakter Prüfgegenstand
+
+[Prüfcommit 7ee1c6adf1ba76e944e9ac726ca1013ad61c723d](https://github.com/antaris82/CNNA-Research/tree/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb) · [Anleitung](https://github.com/antaris82/CNNA-Research/blob/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb/README.md) · [Antworten](https://github.com/antaris82/CNNA-Research/blob/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb/REVIEW_R2.md) · [Prüfsummen](https://github.com/antaris82/CNNA-Research/blob/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb/SHA256SUMS) · [Deklarationen](https://github.com/antaris82/CNNA-Research/blob/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb/declarations.tsv) · [Bank und Projektimporte](https://github.com/antaris82/CNNA-Research/blob/7ee1c6adf1ba76e944e9ac726ca1013ad61c723d/evidence/chatgpt/paper-d2-r2-caadc2cb/checks/bridge.tsv)
+
+Die 22 Dateien wurden vor der Übergabe per GitHub zurückgelesen. Bitte im sauberen Checkout des Prüfcommits die SHA-256-Werte von inputs.tsv ab dem Repository-Stamm prüfen. Der [Lean-Elterncommit](https://github.com/antaris82/CNNA-Research/commit/7f3a68dcd6b86575117be0814d0981509d408ebe) fügt nur isolierte Prüfquellen hinzu, die [nativ verwendete Bestandsquelle](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37) ist unverändert. Technische Validierung in einem Ausweichlauf ist erforderlich, da der Autorumgebung die Ausführung fehlte.
+
+1. Im Verzeichnis evidence/chatgpt/paper-d2-r2-caadc2cb/ die Prüfsummen, verify.py sowie checks/examples.js ausführen. Die eigenen Gegenrechnungen gesondert dokumentieren.
+2. Alle sechs Module unabhängig mit Lean 4.35.0 übersetzen. Die ersten fünf brauchen nur Std und die vorherigen D2-Module, D2.Native benötigt Phase3_0269.HeldBudget. Den Treiber run_host.py vor der Ausführung lesen. Gleichwertige eigene Hostkommandos sind möglich. Bei Fehlern bitte erfolgreiche unabhängige Zweige und Rohfehler getrennt zurückgeben.
+3. Direkte Kernelprüfung je Modul, Typen und Axiome für alle 133 genannten Einträge sowie separat die 16 Projektanschlüsse prüfen. 13 Namen der Anschlussliste ergänzen die 436 R1-Abfragen. Nur propext und Quot.sound sind als Axiome für den Zielpfad vorgesehen. Classical.choice und jedes weitere Axiom getrennt melden. Die alten 127 Kernelprotokolle nicht als neue Ergebnisse zählen.
+4. Beide partiellen Quellen in §13 eigenständig einordnen. Kein Versuch einer CL-Abnahme. Kein vollständiger Mathlib-Lauf zur Prüfung der sechs neuen Module erforderlich.
+5. TeX zweimal setzen, PDF mit verify.py --pdf prüfen, alle Seiten visuell kontrollieren. Für den Hostbefund bitte PDF, Log, Dateihashes, Befehle und Exitcodes auf einem getrennten Ergebniszweig ablegen. Keine stillen Korrekturen am Prüfgegenstand.
+
+Bitte etwaige Korrekturversuche separat mit Diff und eigenem Commit ausweisen und Autorenschaft nennen. Ein korrigierter Lauf gibt dem ursprünglichen Stand kein rückwirkendes PASS. Der Auftrag ändert weder main noch control und ist keine produktive Freigabe.
