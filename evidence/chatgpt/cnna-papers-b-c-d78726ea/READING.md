@@ -1,10 +1,12 @@
 # Lesepfade und Gegenprüfungen
 
+[R2 · Erwiderung und Prüfauftrag](REVIEW_R2.md) führt über 17 Punkte zu den geänderten Stellen. Die folgenden Fragen reichen über die Änderungen hinaus.
+
 ## Gemeinsame Begriffe
 
 Der Foundation-Text [A/F0](https://github.com/antaris82/CNNA-Research/tree/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb/evidence/chatgpt/cnna-paper-a-foundation-ea92ffe2) liefert in den Abschnitten 9–10 die endlichen Kindkoordinaten und in den Abschnitten 11–15 die Rand- und Skalarbegriffe. Ein numerischer Wert bestimmt keine Adresse. [A · Why?!](https://github.com/antaris82/CNNA-Research/tree/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63) legt die Reihenfolge der Sektoroperationen fest. B untersucht die mit einer Konstruktion verfügbaren Daten. C untersucht die dadurch definierten Operatoren. In beiden Texten ist ein Pin der Ort der Normierung eines Potentials. Ein Wechsel dieses Orts, das Versetzen einer Markierung und das Abschneiden eines Außenbereichs sind verschiedene Eingriffe.
 
-Die Vergleichsstände [D1 · Haar trace and sieve product](https://github.com/antaris82/CNNA-Research/tree/f25b007564cb4d74a1545cb9244c4be161bb6795/candidates/staging/chatgpt/haar-sieve) und [E · A two-channel measurement prototype](https://github.com/antaris82/CNNA-Research/tree/4cdf6e3f827d80365bea7019fc6ecbe928d6efa5/knowledge/reports/PAPER_E/two_channel_prototype) sind eigene Manuskripte. Die folgende Zuordnung hält ihre zusätzlichen Eingaben sichtbar.
+Die Vergleichsstände [D1 · Haar trace and sieve product](https://github.com/antaris82/CNNA-Research/tree/f25b007564cb4d74a1545cb9244c4be161bb6795/candidates/staging/chatgpt/haar-sieve) und [E · A two-channel measurement prototype](https://github.com/antaris82/CNNA-Research/tree/4cdf6e3f827d80365bea7019fc6ecbe928d6efa5/knowledge/reports/PAPER_E/two_channel_prototype) sind eigene Manuskripte. Die neuere [D1-Fassung, §9.1](https://github.com/antaris82/CNNA-Research/blob/a81b14b3a61a56508068fc8f8fcaa74ec422d18e/evidence/chatgpt/paper-d1-full-d78726ea/CNNA_Paper_D1_EN.pdf) verbindet den normierten Sektorwinkel, die Spur bei gerader Tiefe und den Stromquotienten. Der gemeinsame Skalar identifiziert die drei Operatoren nicht.
 
 | Übergang | Prüffrage | Grenze |
 |---|---|---|
@@ -38,6 +40,16 @@ Die weiterführenden Zuordnungen folgen der [Serienschnittstelle](https://github
 ## Eigenanteil und Freigabegrenzen
 
 Die neuen Manuskripte führen Ergebnisse der vorhandenen Formalisierung zusammen. Die zwei separaten Beweisdateien sind Ergänzungen zur Darstellung. Die exakten Kontrollrechnungen sind unabhängig formulierte endliche Tests. Texte von A, D1 und E, produktive Lean-Module, Katalogereignisse und Reservierungen bleiben unverändert. Die historischen Sammelprofile sind auch dann nur Wegweiser, wenn eine engere Aussage bereits geprüft ist. Als offen markierte Aufgaben stehen in [changes.tsv](changes.tsv). In diesen Papern wird keine dieser Aufgaben geschlossen.
+
+## Gegenprobe mit der zweiten Langfassung von D1
+
+Auch die während der Überarbeitung vorgelegte [D1-R2, §9.1](https://github.com/antaris82/CNNA-Research/blob/3abe84300a5b31375036fc7f871e24213d85f0dd/evidence/chatgpt/paper-d1-full-d78726ea/CNNA_Paper_D1_EN.tex#L849-L866) enthält für $2\le q<r$ und einen zugelassenen Weg der Länge $k\ge 1$ die Gleichung
+
+$$
+\frac{\lambda_k}{\lambda_\infty}=d_q\tau_{2k}(q)=\frac{\alpha_n}{\alpha_{n,2k}}=1-q^{-2k}.
+$$
+
+Die im Anhang von B und C festgehaltene ältere Vergleichsfassung bleibt als Beleg erhalten. Die Formel ist mit der jüngeren Fassung verträglich. Das ist eine Gegenprobe zu dieser einen Verbindung. Das unabhängige D1-Gutachten bleibt davon getrennt.
 
 ## Nach dem Redaktionsstand
 

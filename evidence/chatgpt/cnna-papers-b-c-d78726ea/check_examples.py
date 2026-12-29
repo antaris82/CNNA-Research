@@ -157,9 +157,96 @@ def phases():
         check((plus==minus) == (a*d==b*c))
     print("C 7,8,11,12 rotations, loop energy, 625 rows and residual determinant passed")
 
+def revision_windows():
+    heights = [Q(n,8) for n in (1,7,13,15,20)]
+    changes = [y-x for x,y in zip(heights,heights[1:])]
+    check(changes == [Q(3,4),Q(3,4),Q(1,4),Q(5,8)])
+    check([i for i,d in enumerate(changes) if d<Q(1,2)] == [2])
+    print("B 8         first valid window [t2,t3], exact rises", *changes)
+
+def stage_checks():
+    def plus(x,y):
+        return [[a+b for a,b in zip(u,v)] for u,v in zip(x,y)]
+    def divide(x,d):
+        return [[Q(a,d) for a in row] for row in x]
+    basis=eye(5)
+    zero=[[Q(0)]*5 for _ in range(5)]
+    def response(arms):
+        mat=zero
+        for j in arms:
+            e=[u-v for u,v in zip(basis[j],basis[0])]
+            mat=plus(mat,outer(e,e))
+        return mat
+    births=0
+    exterior=0
+    for mask in range(16):
+        B={j for j in range(1,5) if mask & (1<<(j-1))}
+        L=response(B)
+        one=[Q(j in B) for j in range(5)]
+        diag=[[a*one[i] for a in row] for i,row in enumerate(basis)]
+        P=sub(diag,divide(outer(one,one),len(B))) if B else zero
+        H=divide(sub(L,P),len(B)+1)
+        S,I=sub(H,P),plus(H,P)
+        check(matmul(P,H)==matmul(H,P)==zero)
+        check(matmul(S,S)==matmul(I,I)==I and I!=basis)
+        check(matmul(I,[[Q(1)]]*5)==[[Q(0)]]*5)
+        for j in range(1,5):
+            if j not in B:
+                check(I[j]==zero[j])
+                exterior+=1
+                continue
+            J=comm(L,response(B-{j}))
+            check(plus(matmul(S,J),matmul(J,S))==zero)
+            M=matmul(P,matmul(response({j}),H))
+            N=matmul(H,matmul(response({j}),P))
+            check(matmul(M,M)==matmul(N,N)==zero)
+            check(divide(J,len(B))==sub(M,N))
+            check(plus(matmul(sub(M,N),sub(M,N)),matmul(plus(M,N),plus(M,N)))==zero)
+            births+=1
+    check((births,exterior)==(32,32))
+    print("C 4         16 stages, 32 exterior checks and 32 births including empty predecessor. No ambient identity.")
+
+def zorn_checks():
+    def add(*vs):
+        return tuple(sum(row) for row in zip(*vs,strict=True))
+    def scale(a,x):
+        return tuple(a*v for v in x)
+    def cross(x,y):
+        return tuple(x[i]*y[j]-x[j]*y[i] for i,j in [(1,2),(2,0),(0,1)])
+    def quat(q,r):
+        a,b,v,w=q[0],r[0],q[1:],r[1:]
+        return (a*b-dot(v,w),)+add(scale(a,w),scale(b,v),cross(v,w))
+    def conj(h):
+        return h[:1]+scale(-1,h[1:])
+    def phi(h,k):
+        return h[0]+k[0],add(scale(-1,h[1:]),k[1:]),add(h[1:],k[1:]),h[0]-k[0]
+    def zprod(z,w,e,f):
+        a,x,y,d=z
+        b,u,v,g=w
+        return (a*b+dot(x,v),add(scale(a,u),scale(g,x),scale(e,cross(y,v))),
+                add(scale(b,y),scale(d,v),scale(f,cross(x,u))),d*g+dot(y,u))
+    def norm(z):
+        a,x,y,d=z
+        return a*d-dot(x,y)
+    wrong={s:0 for s in product([-1,1],repeat=2)}
+    vectors=[tuple(row) for row in eye(8)]+[tuple(Q(2*k-1,k+2) for k in range(8))]
+    for m,n in product(vectors,repeat=2):
+        h,k,u,t=m[:4],m[4:],n[:4],n[4:]
+        z,w=phi(h,k),phi(u,t)
+        full=phi(add(quat(h,u),quat(conj(t),k)),add(quat(t,h),quat(k,conj(u))))
+        check(norm(z)==dot(h,h)-dot(k,k) and norm(full)==norm(z)*norm(w))
+        for s in wrong:
+            wrong[s]+=int(zprod(z,w,*s)!=full)
+    check([s for s in wrong if not wrong[s]]==[(-1,1)])
+    print("C 9         64 ordered basis pairs + 17 further rational pairs. Sign mismatches",wrong)
+
+
 if __name__=="__main__":
     stream_tests()
     tails()
     shells()
     compress()
     phases()
+    revision_windows()
+    stage_checks()
+    zorn_checks()

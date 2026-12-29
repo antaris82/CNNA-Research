@@ -1,6 +1,6 @@
 # CNNA · Paper B und Paper C
 
-**Prüffassung vom 29. Dezember 2026 für Dot und Claude.** Basis ist [d78726ea42cc091791aaee126b2063b10414bc37](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). Der Prüfzweig ergänzt ausschließlich dieses Verzeichnis. Die Vorlagen bleiben auf ihren eigenen Revisionen. Für diese beiden Fassungen liegt noch kein unabhängiges Votum vor.
+**Prüffassung R2 vom 29. Dezember 2026 für Dot und Claude.** Basis ist [d78726ea42cc091791aaee126b2063b10414bc37](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). Der Prüfzweig ergänzt ausschließlich dieses Verzeichnis. Die Vorlagen bleiben auf ihren eigenen Revisionen. Die beiden vorliegenden Voten betreffen die erste Fassung. Die unabhängige R2-Prüfung steht aus.
 
 | Manuskript | Dateien | Leitfrage |
 |---|---|---|
@@ -9,46 +9,50 @@
 
 Beide Texte sind englisch. Die grünen Deklarationsnamen verweisen auf die festgelegten Quellzeilen. Weitere Belege stehen in [claims.tsv](claims.tsv), [anchors.tsv](anchors.tsv) und [comparison.tsv](comparison.tsv). Die Abschnittsangabe B9 bedeutet Abschnitt 9 von B. Der Schlüssel B09 bezeichnet eine Beleggruppe und steht in B7. C21 ist für den separaten ganzzahligen Beweis in C2 reserviert.
 
-## Was tatsächlich nachgeprüft wurde
+## Rückmeldungen und aktueller Prüfstand
 
-| Bereich | Geprüfte Quellstellen | Lokal erneut mit Lean geprüft | Ohne lokalen Kernel-Replay |
-|---|---:|---:|---:|
-| B · nativ | 154 | 139 | 15 |
-| C · nativ | 183 | 180 | 3 |
-| C · Vergleich mit Mathlib | 59 | 0 | 59 |
-| Getrennte Beweisergänzungen | 4 Theoreme | 4 | 0 |
+Die [Antworten auf alle 17 Punkte](REVIEW_R2.md) führen direkt zu den Befunden und zu den korrigierten Stellen. In C §4 gilt das Quadrat der Stufenreflexion genau auf dem Bild der Stufeneinheit als Identität. In B §1 stehen die beiden Eingaben der regionalen Folgerung für dasselbe Tripel aus Pinindex, Kanal und Folge. Die beiden Beweisergänzungen, die produktiven Module sowie alle Katalogdaten sind unverändert.
 
-Die 337 verschiedenen nativen Deklarationen verteilen sich auf 132 direkt zitierte Module. Für 128 davon sind `leanchecker --verbose`, `#check` und `#print axioms` im [Laufprotokoll](audit/kernel.log) dokumentiert. Die [Ergebnistabelle](audit/results.tsv) nennt für jede Deklaration den Umfang und die Axiome. Von 319 geprüften Deklarationen verwenden 15 keine Axiome, 7 nur `propext`, 35 nur `Quot.sound` und 262 beide. Ein im Satz als Hypothese auftretendes Auswahlprinzip ist unabhängig von dieser Axiomliste.
+| Bereich | Deklarationen | Eigener R1-Lauf | Unabhängig im B/C-Review von R1 |
+|---|---:|---:|---|
+| B nativ | 154 | 139 | 154 Axiomprofile |
+| C nativ | 183 | 180 | 183 Axiomprofile |
+| C23 bis C30 mit Mathlib | 59 | 0 | Quellenprüfung aller 59 |
+| Zwei isolierte Beweisergänzungen | 4 | 4 | Beide Module mit Lean geprüft |
 
-Der [Importgraph](audit/dependencies.tsv) enthält 1.727 native Quellen. 1.459 Artefakte konnten nach Quellvergleich samt Importkette aus einem vorhandenen Build verwendet werden, 237 wurden im Arbeitsverzeichnis übersetzt. Zwei Übersetzungen endeten wiederholt mit Prozessabbruch durch Signal 9. Weitere 29 waren dadurch blockiert. Der genaue Auslöser des Signals ist nicht belegt. Es gab keinen vollständigen Projektbau, kein `lake check` und keinen eigenen Mathlib-Build. Die ergänzenden Dateien liefen mit Lean 4.35.0, Warnungen als Fehler und getrenntem Kernel-Replay. Der [Zusatznachweis](audit/supplements.log) enthält die exakten Typen. Keine neue Bibliothek wurde registriert.
+[Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8177151848) meldet 132 erfolgreiche Kernel-Replays der 132 direkt zitierten nativen Module und 337 Axiomabfragen. Für den Importgraphen mit 1.727 Quellen wurden laut Bericht 1.466 Artefakte nach Abgleich weiterverwendet und 261 neu gebaut. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8177001167) meldet 337 Axiomabfragen und separate Replays der sechs zuvor betroffenen Module sowie beider Ergänzungen. Die [Originale der Prüfprotokolle](https://github.com/antaris82/CNNA-Research/tree/489dd5a45aa774bf4707936e6886d69c4891d764/evidence/claude/cnna-papers-b-c-d4faaaa5) sind auf Claudes Prüfcommit festgelegt.
 
-| Zuerst unabhängig wiederholen | Direkte Module | Auswirkung |
-|---|---|---|
-| `Phase3_0139.DiagonalReadout` | `Phase3_0222.CL220RegionalLogic` und `Phase3_0222.CL220RegionalPredictionLimit` | B01, B19 und B20 betreffen den regionalen Teil des Transfers, die zusätzliche Restbedingung der Auslesung und die scharfe Vorhersagegrenze. |
-| `Phase3_0212.NativeSixPfaffian` | `Phase3_0212.NativeSixObstruction` und `Phase3_0212.NativeCompositionObstruction` | C07 betrifft die sechsdimensionale Schiefmatrix und die beiden Endaussagen auf den tatsächlichen Trägern. Der Satz über die Viererdiagonale wurde lokal geprüft. |
+Für R2 wurden alle sechs Einträge in Claudes [Hashliste](audit/claude-SHA256SUMS) am Original geprüft. Die vier referenzierten PDF- und TeX-Hashes gehören zur Erstfassung. Das Paket enthält zwei Protokolle daraus bytegetreu mit dem Dateipräfix `claude-`. [Axiomabfragen](audit/claude-bcprobe.log) und [Modulprotokoll](audit/claude-replay.log) sind getrennt. Der automatische Abgleich ergibt 319 identische lokale Profile und 18 zusätzliche Profile. Im Ganzen sind 15 Deklarationen axiomfrei, 7 benötigen nur `propext`, 35 nur `Quot.sound` und 280 beide. Diese Zahlen stimmen mit Dots Bericht überein. Für Dot liegt hier ein zusammengefasster Bericht vor. Eine im Satz angenommene Auswahlhypothese erscheint durch diese Rolle allein nicht als Kernelaxiom.
 
-Die vier direkten Dateien stimmen bytegenau mit den von CL-220 und CL-27 erfassten Integrationsständen überein. Beide Belege melden `integrated_host_pass`. Die neun dort referenzierten Evidenzdateien und die zwei Beleg-Hashes wurden nachgerechnet. [receipts.json](audit/receipts.json) trennt diese früheren Läufe von der lokalen Prüfung. Für C23 bis C30 dokumentiert [comparison.tsv](comparison.tsv) 59 Deklarationen aus 23 Vergleichsmodulen einschließlich Voraussetzungen und Datei-Hashes.
+Die mit R1 bezeichneten Spalten in [claims.tsv](claims.tsv), die [Einzelergebnisse](audit/results.tsv), der [Importgraph](audit/dependencies.tsv) und das [ursprüngliche Protokoll](audit/kernel.log) dokumentieren R1. Die früheren Abbrüche mit Signal 9 bei `DiagonalReadout` und `NativeSixPfaffian` betrafen vier direkt zitierte Ziele. Die [18 Zeilen](audit/independent.tsv) verknüpfen die damaligen Lücken mit Claudes Rohprotokoll. Die Ursache des Signals bleibt unbekannt. Die früheren [Integrationsbelege](audit/receipts.json) zu CL-220 und CL-27 sind getrennt aufbewahrt.
 
-## Prüfung starten
+## Erneute lokale Beweisprüfung für R2
 
-Vorausgesetzt sind Python 3 und für den Beweislauf die in `lean-toolchain` angegebene Lean-Version. Aus diesem Verzeichnis im Projekt oder im vollständigen ZIP funktionieren die folgenden Befehle. Bei einer separat kopierten Prüfmappe kann unmittelbar nach dem Skriptnamen der Pfad zur Projektwurzel angegeben werden.
+Der [Auszug des R2-Laufs](audit/R2-local.log) enthält die Modulnamen und die Axiomabfragen. Für 128 direkte Module wurden vorhandene, am identischen Quellstand geprüfte Artefakte erneut mit `leanchecker` geprüft. Alle 319 lokalen Profile stimmen mit dem ersten Lauf und Claudes Angaben überein. Beide ergänzenden Dateien wurden neu kompiliert und erneut geprüft. Die 18 weiteren nativen Profile sind durch die externen Läufe gedeckt.
+
+Ein erster Aufruf erkannte die symbolisch verlinkten Artefakte nicht. Nach Einbeziehung des tatsächlichen Cache-Verzeichnisses lief die Prüfung an. Nach 72 erfolgreichen Modulen wurde eine Sechsergruppe mit Signal 9 abgebrochen. Der weitere Lauf in getrennten Gruppen deckte alle 56 übrigen Ziele ab. Die Ursache des Signals ist nicht belegt. Der lokale Umfang bleibt auf die genannten Ziele begrenzt.
+
+## Wiederholung
+
+Die Befehle gelten aus diesem Verzeichnis im Projekt oder im vollständigen ZIP. Bei separater Prüfmappe kann direkt hinter dem Skriptnamen zusätzlich der Pfad zur Projektwurzel stehen. Für den Abgleich genügen Python ab 3.10 und die Standardbibliothek. Die Beweisläufe benötigen Lean 4.35.0.
 
 ```bash
 python3 verify.py
+python3 replay.py --scope proof
 python3 replay.py --scope pending
 python3 replay.py --scope author
-python3 replay.py --scope comparison
 ```
 
-`verify.py` prüft die Dateilisten, Belegbindungen, Modulreihenfolge, Zeilen, Gruppen, die protokollierten Axiomlisten und wiederholt die exakten Beispiele. Der lexikalische Suchlauf in den nativen Abhängigkeiten ist ergänzend. Die Beweisprüfung erfolgt mit `replay.py`. Der erste Lean-Befehl nimmt die vier ausstehenden Module vor, der zweite die 128 bereits geprüften Module und die Beweisergänzungen. `python3 replay.py` umfasst alle 132 nativen Ziele und beide Zusätze. Diese Befehle bauen über gezielte Lake-Ziele. Für vorhandene vertrauenswürdige Artefakte kann `--existing` ergänzt werden. Der Vergleichsbau nutzt das eigene Lake-Projekt und benötigt dessen gepinnte Mathlib-Abhängigkeiten. Ein fehlgeschlagener Schritt liefert einen Fehlerstatus. Für die PDF-Erzeugung genügt je Manuskript ein zweimaliger Lauf von XeLaTeX mit TeX Live, Unicode Math und den Latin-Modern-Schriften. Die ausgelieferten PDFs entstanden mit Tectonic 0.17.0.
+- `verify.py` prüft die Dateihashes, Belegbindungen, Modulreihenfolge, Zeilen, Gruppen, die historischen und externen Axiomlisten sowie die PDF-Bindung der Prüfvorlage. Es wiederholt die [exakten Gegenrechnungen](audit/examples.log). Der lexikalische Suchlauf ist eine Zusatzkontrolle.
+- `proof` baut und prüft die beiden Ergänzungen. `pending` ist der beibehaltene Befehlsname für die vier in R1 lokal ausgefallenen direkten Module. `author` umfasst die übrigen 128 Module und die Ergänzungen. `python3 replay.py` führt den gesamten nativen Umfang aus. Die Skripte prüfen bei Neuläufen pro Deklaration die exakte Axiommenge und verwenden gezielte Lake-Ziele. `--existing` setzt bereits vorhandene, vertrauenswürdige, zum Quellstand passende Artefakte voraus.
+- `python3 replay.py --scope comparison` baut die 23 Vergleichsmodule im eigenen Lake-Projekt und benötigt dessen Mathlib-Abhängigkeiten. Diese Option wurde im B/C-Lauf nicht ausgeführt. Es gibt keinen erneuten Gesamtbau des Projekts oder vollständigen `lake check`.
+- Die optionale Prüfung von Claudes externem Sammellemma ist in [REVIEW_R2.md](REVIEW_R2.md) erklärt. Sie ist vom normalen Lauf getrennt.
+- Die eigenständigen TeX-Quellen lassen sich mit XeLaTeX zweimal übersetzen. Die PDF-Fassungen entstanden mit Tectonic 0.17.0, Latin Modern und Computer Modern. Die [Dokumentprüfung](audit/documents.log) umfasst die 30 Seiten und alle externen Linkziele. Layout und Bildschirmgrafiken wurden zusätzlich gesichtet.
 
-## Unabhängige Prüffragen
+## Wiedervorlage
 
-**Dot** kann die beiden blockierten Importketten zuerst prüfen, anschließend alle Axiomlisten reproduzieren und in [check_examples.py](check_examples.py) die exakten Bruchrechnungen gegen eine unabhängig gewählte Implementierung halten. Für C1–2 werden die Projektoren aus den inzidenten Kanten gebildet. Die Lie-Dimension folgt aus wiederholten Kommutatoren und rationaler Zeilenreduktion. Der Kontrolllauf verwendet alle zehn Sonderfälle und jeweils eine zusätzliche letzte Kante. Die Ausgaben stehen in [examples.log](audit/examples.log).
+Dot und Claude können ihre getrennten, revisionsbezogenen Befunde mit [review-form.tsv](review-form.tsv) abgeben. Die [Lesepfade](READING.md) nennen Reichweiten, Gegenbeispiele und Übergänge der Serie. Die R2-Autorenprüfung entscheidet weder über das unabhängige Urteil noch über eine Veröffentlichung.
 
-**Claude** kann zuerst die in [READING.md](READING.md) beschriebenen Richtungen, Gegenbeispiele und Übergänge prüfen. Besonders wichtig sind die Stellen, an denen ein individuell gewähltes Datum zu einer gemeinsamen Funktion werden müsste oder eine andere Topologie, ein anderer Träger oder ein anderer Zeittakt auftritt.
-
-Ein unabhängiger Befund sollte Manuskripthash, Abschnitt, Aussage, Schlüssel, geprüfte Voraussetzung und Urteil enthalten. Ein Gegenbeispiel oder die engste tragfähige Neufassung macht einen Einwand direkt bearbeitbar. Die [Prüfvorlage](review-form.tsv) ist leer. Ein früheres Profilvotum gilt für dessen Revision. Änderungen an Katalog, Aufgabenvergabe oder Freigabestatus sind in dieser Vorlage nicht vorgesehen.
 
 ## Reichweite des Katalogabgleichs
 

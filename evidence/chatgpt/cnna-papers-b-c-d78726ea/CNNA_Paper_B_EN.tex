@@ -13,7 +13,7 @@
 \definecolor{line}{HTML}{B8CBCD}
 \definecolor{rust}{HTML}{A14B1E}
 \definecolor{paperbox}{HTML}{F3F8F8}
-\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper B · When does a finite test suffice?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper B · When does a finite test suffice? · R2},pdfauthor={Jan Seeck (editor)}]{hyperref}
 \urlstyle{same}
 \linespread{1.075}
 \raggedbottom
@@ -21,7 +21,7 @@
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
 \fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Names, limits and decisions}
 \fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
-\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper B \quad\textcolor{line}{/}\quad Review draft}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper B \quad\textcolor{line}{/}\quad Review draft R2}
 \fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
@@ -68,7 +68,7 @@
 \newcommand{\revlink}{\href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea}}}
 \begin{document}
 \thispagestyle{first}
-\kicker{CNNA \enspace / \enspace ComplemeNt Net Architecture \enspace / \enspace PAPER B \hfill REVIEW DRAFT}
+\kicker{CNNA \enspace / \enspace ComplemeNt Net Architecture \enspace / \enspace PAPER B \hfill REVIEW DRAFT R2}
 \vspace{4pt}
 {\noindent\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}When does a finite test suffice?\par}
 {\noindent\Large\sffamily\color{ink}Names, limits and decisions on a rootless tree\par}
@@ -93,25 +93,25 @@ Let $p\colon\N\to\{0,1\}$, with indexing from zero. Write
  \hh(p)\equiv\exists j\;p(j)=1,\qquad
  \zz(p)\equiv\forall j\;p(j)=0,\qquad \dec(p)\equiv\hh(p)\vee\zz(p).
 \]
-The three experiments share $p$. Their output spaces have no prescribed identification. The tree experiment places a unit jump on a spine edge at the first hit. The scalar experiment pays $2^{-j}$ for the first hit at $j$. The regional experiment places a unit pulse at a later time, leaving every earlier record unchanged.
+The three experiments share $p$ but have different output spaces. The tree experiment places a unit jump on a spine edge at the first hit. The scalar experiment pays $2^{-j}$ for the first hit at $j$. The regional experiment places a unit pulse at a later time, leaving every earlier record unchanged.
 \begin{theorem}[Transfer at a fixed input]\label{transfer}
 Fix a spine index $z\in\mathbb Z$ and one of the two channels $b$. For the constructions in Sections 2, 3 and 9 the following propositions are equivalent to $\dec(p)$.
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item The tree potential has a certified cut. Equivalently, it has a finitely supported gradient, or its finite sample energies have witnessed supremum data.
 \item The diagonal test has a tie or a strictly positive gap.
-\item The regional preparations converge strongly. Equivalently, a common readout exists with the tightness property of Section 9.
+\item The regional preparations converge strongly. Equivalently, there is one $x$ satisfying both the common readout and the tightness condition of Section 9.
 \end{enumerate}
 \end{theorem}
-\sources{B01 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L63-L73}{omegaFirstHit\_certificate\_iff\_decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L342-L351}{tight\_realization\_iff\_strong}}
+\sources{B01 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G311FirstHitCertificateEquivalence.lean\#L63-L73}{omegaFirstHit\_certificate\_iff\_decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G312FirstHitSupremum.lean\#L43-L52}{omegaFirstHit\_SupData\_iff\_decision}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L205-L213}{strong\_iff\_split}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalLogic.lean\#L342-L351}{tight\_realization\_iff\_strong}}
 \begin{proof}
-The scalar implication in each direction follows from (2.1). On the tree a finite energy sample separates silence from a unit jump. In the regional space a strong limit precludes a late change from zero to unit energy. We give both separation arguments below. \code{PaperB.transfer} joins (i) and (ii). Apply \code{PaperB.regional} with the two equivalences of Section 9 for (iii).
+Equation (2.1) resolves the scalar test. A finite energy sample separates silence from a unit jump. The two reductions give (i) and (ii) via \code{PaperB.transfer}. For (iii), fix the same $(z,b,p)$ throughout. Section 9 gives strong convergence iff $\dec(p)$ and a tight common readout iff strong convergence. These are precisely the two premises of \code{PaperB.regional}, supplied by the last two links above. No uniform choice of a limit is needed.
 \end{proof}
 \begin{readerbox}{The order of the quantifiers}
 The theorem does not decide a given $p$. Requiring any one of these alternatives for \emph{every} $p$ gives the limited principle of omniscience, LPO. A uniform finite stopping time would be a different assertion.
 \end{readerbox}
 
 \newsec{How late can a positive gap appear?}
-Our numbers are those of the Foundation paper. We write $\N$ for unary path counts, $\Q$ for the native rational field and $\R_*$ for its quotient of modulated Cauchy names. For an ordered base field $K$ we also write $\R_K$ for the corresponding construction. The notation $\e_k=2^{-k}$ fixes the precision convention. An apartness witness $x\ap 0$ means $x<0$ or $0<x$. Non-equality is the negation of equality.
+Our numbers are those of the Foundation paper. We write $\N$ for unary path counts, $\Q$ for the native rational field and $\R_*$ for its quotient of modulated Cauchy names. For an ordered base field $K$ we also write $\R_K$ for the corresponding construction. The notation $\e_k=2^{-k}$ fixes the precision convention. We write $x\ap 0$ for the proposition $x<0\vee0<x$ (\code{RApart}). The separate type \code{ApartW} carries explicit signed evidence of separation. Non-equality means the negation of equality.
 
 \subsection{Three tests on the same pair of rays}
 For rays over a decidable alphabet containing two specified distinct letters, test at each position whether the letters differ. Encoding an arbitrary binary stream with the same two letters gives the converse reduction. Thus the following list is exact.
@@ -123,7 +123,7 @@ WLPO & $\zz\vee\neg\zz$ & $r=s\vee r\ne s$\\
 Markov (MP) & $\neg\neg\hh\Rightarrow\hh$ & $r\ne s\Rightarrow\exists j\;r_j\ne s_j$\\
 LPO & $\hh\vee\zz$ & $r=s\vee\exists j\;r_j\ne s_j$\\\bottomrule
 \end{tabularx}\end{center}
-For $\R_K$, the universal passage $x\ne0\Rightarrow x\ap0$ is equivalent to MP, as is obtaining a multiplicative inverse from non-equality. The universal split $x=0\vee x\ap0$ is equivalent to LPO. Regular names supply Boolean tests for a strict gap. Absence of every such gap forces equality to zero.
+For $\R_K$, the universal passage $x\ne0\Rightarrow x\ap0$ is equivalent to MP, as is $\forall x\, (x\ne0\Rightarrow\exists y\,xy=1)$. This quantifier order supplies no inverse function. The universal split $x=0\vee x\ap0$ is equivalent to LPO. Regular names supply Boolean tests for a strict gap. Absence of every such gap forces equality to zero.
 \sources{B02 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/RayDecisionPrinciples.lean\#L112-L122}{ray\_eq\_or\_ne\_iff\_wlpo}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Completions/TreeAnalysis/ApartnessStrength.lean\#L349-L350}{inv\_iff\_markov}}
 
 \subsection{A two-coordinate calculation}
@@ -145,7 +145,7 @@ Fix Paper A's axis-zero presentation of $\Omega$ with its oriented edges and its
 \[
  d_eU=U(e^+)-U(e^-),\qquad \E_F(U)=\sum_{e\in F}(d_eU)^2.
 \]
-Only the squares are used here. Take the native spine level $\ell(v)$ at $v$ and search $p$ through $\ell(v)$. If a first hit $j$ is found, evaluate the unit spine cut $C_j$ at $v$. Otherwise put $U_p(v)=0$. This prescription requires only a finite search at each vertex.
+Only the squares are used here. Search $p$ through the spine index $\ell(v)=(\code{omegaBase}\,v).\mathrm{pos}$, the positive part of the integer base coordinate. This index measures neither side depth nor elapsed time. If a first hit $j$ is found, evaluate the unit spine cut $C_j$ at $v$. Otherwise put $U_p(v)=0$. This prescription requires only a finite search at each vertex.
 \begin{proposition}[The finite sample alternative]
 For each duplicate-free $F$ one has $\E_F(U_p)\le1$. For any finite sample one can establish a hit or show that the sample has zero energy. A hit makes the entire potential a single unit cut.
 \end{proposition}
@@ -315,12 +315,12 @@ The first alternative and monotonicity cover the whole interval. Otherwise the l
 \draw[grey,-Stealth] (-.15,0)--(9.2,0) node[below]{$n$};
 \draw[grey,-Stealth] (0,-.2)--(0,2.88) node[above]{$a_n$};
 \draw[line,dashed] (0,2.6)--(9,2.6) node[right,grey]{$M$};
-\draw[ink,very thick] (0,.23)--(1.35,.23)--(1.35,.56)--(1.95,.56)--(1.95,1.08)--(2.95,1.08)--(2.95,1.57)--(4.7,1.57)--(4.7,1.71)--(6.95,1.71)--(6.95,2.3)--(8.9,2.3);
+\draw[ink,very thick] (0,.125)--(1.35,.125)--(1.35,.875)--(1.95,.875)--(1.95,1.25)--(2.95,1.25)--(2.95,1.625)--(4.7,1.625)--(4.7,1.875)--(6.95,1.875)--(6.95,2.5)--(8.9,2.5);
 \foreach \x/\q in {.5/0,1.8/1,3.85/2,6.7/3,8.6/4}{\draw[grey] (\x,.06)--(\x,-.12) node[below]{$t_{\q}$};}
 \node[teal] at (5.27,.77) {stable interval};
-\draw[teal,Stealth-Stealth] (4.02,1.57)--(4.02,2.26) node[midway,right]{$\e_k$};
+\draw[teal,Stealth-Stealth] (4.02,1.625)--(4.02,2.125) node[midway,left]{$\e_1$};
 \end{tikzpicture}
-\par\smallskip{\footnotesize\sffamily\color{grey}A schematic increasing sequence. A later jump is compatible with the certificate.}
+\par\smallskip{\footnotesize\sffamily\color{grey}At tolerance $1/2$ the successive rises are $3/4$, $3/4$, $1/4$ and $5/8$. The first good window is $[t_2,t_3]$.}
 \end{center}
 For example, $k=3$ and $b=1$ give at most $32$ candidate intervals. With $H(n)=2n+1$ and $s=0$, their endpoints grow as $2^j-1$. The bound counts iterations of $H$, so the numerical size of a returned endpoint can be very different.
 
@@ -350,9 +350,12 @@ A common readout $x$ realizes $S_{a,i}(x)=S_{a,i}(X_i)$ for all $a,i$. Require i
 A prediction of $S_{\mathrm{true},n}(x)$ that depends only on total energy and all marked reads of both arms and all ages through time $n$ has uniform absolute error at most $e$ on unit inputs for some predictor if and only if $e\ge1$.
 \end{theorem}
 \begin{proof}
-The precursor at $n+1$ and its negative have identical data through $n$ and next samples $1,-1$. A common prediction has error at least one on one of them in the minimax sense, since $2\le2e$ is necessary. Zero attains the bound. A separate cofinal residual bank distinguishes all states in the limit, yet every fixed prefix misses two orthogonal unit inputs with next residual energies one and zero.
+The precursor at $n+1$ and its negative agree on all the given data through $n$. Their next signed reads are $1,-1$, so the triangle inequality gives $2\le2e$. The zero predictor attains the bound by Cauchy--Schwarz. This minimax result concerns a signed amplitude. It gives no rule for predicting a click.
 \end{proof}
-\sources{B20 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L53-L70}{signed\_divergence}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L68-L78}{ff\_cofinal\_data\_injective}}
+\sources{B20 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L53-L70}{signed\_divergence}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0222/CL220RegionalPredictionLimit.lean\#L103-L113}{optimal\_bound\_iff}}
+
+In a separate residual experiment the full cofinal family of data determines the state injectively. Its tail estimate is statewise. Every fixed prefix misses two orthogonal unit inputs whose next residual energies are one and zero. Hence the full family cannot be replaced by a uniform finite prefix.
+\sources{B20 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L167-L180}{ff\_cofinal\_no\_uniform\_finite\_prefix}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L37-L41}{ff\_cofinal\_visible\_modulus}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0182/GenesisCofinalComplements.lean\#L68-L78}{ff\_cofinal\_data\_injective}}
 
 \newsec{Why a form vector may have no operator value}
 Turn now to the weighted Haar boundary at a fixed positive arity $q$, with $q-1\ge0$. This carrier uses balanced finite details and their completion. We write $H_q$ for the weighted space, $V_q$ for the completion in the sum of the weighted and energy forms, and $j$ for the form embedding. The word \emph{tracked} retains the native approximation witnesses. No identification with a full classical $L^2$ space is required.
@@ -365,7 +368,7 @@ Let $x,y$ be tracked boundary vectors and $a\in V_q$ with $ja=x$. The tracked op
 Its domain is dense among tracked boundary inputs. A converging sequence of graph pairs belongs to the graph in the limit if both limiting components are tracked. For tracked $t$ there is a unique $a$ satisfying $\ip{a}{b}_{V_q}=\ip{t}{jb}_{H_q}$ for all $b$, and $ja$ is the resolvent applied to $t$.
 \end{theorem}
 \begin{proof}
-On balanced finite data the form inner product includes the weighted pairing, accounting for $x$ on the right. The finite tests extend by the indicated approximations. Depth cuts of the first component give graph inputs within squared distance $\e_k^2$ at any prescribed precision. Relative closedness passes the finite tests to the tracked limits. The resolvent equation uses the same finite identity. Testing the difference of two solutions against itself proves uniqueness.
+On balanced finite data the form inner product includes the weighted pairing, accounting for $x$ on the right. The finite tests extend by the indicated approximations. For density, take the balanced finite approximant $X.\mathrm{seq}(X.\mathrm{mod}(k))$ of a tracked representative $X$. Its spectral image gives the second component of a graph pair. The first is within squared distance $\e_k^2$ of the target. A depth cut preserves a pair already in the graph. Relative closedness passes the finite tests to the tracked limits. The resolvent equation uses the same finite identity. Testing the difference of two solutions against itself proves uniqueness.
 \end{proof}
 \sources{B15 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G460HaarGraphClosedness.lean\#L102-L113}{omegaHaarTrackedGraph\_domain\_dense}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G465StrictHaarOperatorDomain.lean\#L92-L95}{omegaBinaryHaarOperatorDomain\_strict}}
 
@@ -393,7 +396,7 @@ For $1\le b\le m$, let $I$ pad a $b$-tuple by zeros, let $P_d$ replace its entri
 \begin{equation}
  \sq{Dx}=s^2(1/b-1/m)\le(1-b/m)\sq{x}.
 \end{equation}
-The inequality uses $s^2\le b\sq{x}$. A constant tuple attains equality. For $m>b$ the maps commute on $x$ exactly when $s=0$. In particular the constant direction is already lost at the next arity. No finitely supported sequence can equal one on every finite initial segment.
+The inequality uses $s^2\le b\sq{x}$. A constant tuple attains equality. For $m>b$ the maps commute on $x$ exactly when $s=0$. Padding is injective. For $m>b$ the image of a nonzero constant tuple leaves the uniform line in dimension $m$. Only zero stays on that line. No finitely supported sequence can equal one on every finite initial segment.
 \sources{B16 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/PaddingDefect.lean\#L75-L88}{defect\_square}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Foundation/Dimensions/DimensionFoundation/BoundaryLongitudinal.lean\#L40-L46}{no\_finSupp\_uniform\_limit}}
 
 \subsection{A selection problem that disappears}
@@ -409,14 +412,14 @@ With a child in hand, countable selection from arbitrary inhabited sets of ratio
 \sources{B17 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricTrackedFlowData.lean\#L26-L29}{advSec\_spec}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricFlowCauchy.lean\#L1298-L1302}{rayFlow\_not\_point}}
 
 \subsection{What the metric fails to capture}
-The embedding of rational classes is onto at arity zero only. At every positive arity there is a completed point whose coordinates have no finitely supported real realization. Every rational ball contains an infinite uniformly separated family, obstructing local compactness of the completion by density. The native chart obstruction assumes a strongly locally compact model. The topology tested on individual finite faces strictly refines the metric topology. Even near a fixed vertex one finds relative-interior witnesses on faces containing chains of arbitrarily large dimension. This last assertion concerns where the witnesses lie, with no bound on the diameter of their faces.
+The embedding of rational classes is onto at arity zero only. At every positive arity there is a completed point whose coordinates have no finitely supported real realization. Every rational ball contains an infinite uniformly separated family, obstructing local compactness of the completion by density. The native chart obstruction assumes a strongly locally compact model. For positive arity, on the rational quotient \code{BaryPtE} the weak topology tested on finite faces strictly refines the metric topology. The latter is the trace of the completion topology. Thus some weakly open set is no such trace. The comparison is on the embedded points. Even near a fixed vertex one finds relative-interior witnesses on faces containing chains of arbitrarily large dimension. This last assertion concerns where the witnesses lie, with no bound on the diameter of their faces.
 \sources{B18 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricCompletionProperness.lean\#L166-L176}{embed\_surjective\_classification}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Completions/LocalStar/BarycentricMetric.lean\#L698-L703}{local\_unbounded\_dim\_chain}}
 
 \newsec{Which decision has a receiver made?}
 The same word, \emph{dark}, can refer to an exactly vanishing real read, absence of an integer mark, or an entire silent history. The tests below use different predicates. Paper E specifies how its two receivers update.
 
 \subsection{A calibrated real read}
-At a fixed pin, a lateral site of native index zero and a fixed read index, the calibrated register has
+Choose a side node with distinct output and inlet labels. Arity index zero gives two children ($q=b+2$, $b=0$). At a fixed pin, site and read index the calibrated register satisfies
 \[
  R(x)=g x^2,\qquad g>0,\qquad
  R(x)=0\ \Longleftrightarrow\ x=0,\quad
@@ -433,13 +436,13 @@ Take nonnegative integer accounts $l,r,k$ with $l+r+k=B$. Demand that the \emph{
 \end{equation}
 For $(l,r,k)=(5,3,2)$ the leader can still be tied. At $(6,3,1)$ it wins even after the adverse allocation. For a real ledger of total one the left criterion is $l>1/2$.
 
-In the quiet sibling experiment of CL-288, let $q=b+2$, use the unit initial coordinate and the specified sibling phase. Along windows $N(b)$ eventually dominating $2^k q^2$ for every $k$, the left-minus-right score tends to the second coordinate of the limiting moment $(4/5,2/5)$. At the cubic window $q^3$ every nonnegative split of the remaining reserve eventually leaves the left side strictly ahead. With the unit phase instead, the two scores remain equal at every time and are positive after the first step. No lock occurs.
+In CL-288 start with the unit coordinate and blank inlet and storage sequences. At width $q=b+2$ the sibling phase is the fourth power of the ratio of the contrast and collective modes. Along windows $N(b)$ eventually dominating $2^k q^2$ for every $k$, the left-minus-right score tends to the second coordinate of the limiting moment $(4/5,2/5)$. At the cubic window $q^3$ every nonnegative split of the remaining reserve eventually leaves the left side strictly ahead. With the unit phase instead, the two scores remain equal at every time and are positive after the first step. No lock occurs.
 \sources{B22 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288FirstEventTreeN.lean\#L79-L100}{locked\_iff\_robust}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L145-L152}{nonzero\_balanced\_no\_lock}}
 
 \subsection{Changing the preparation changes the problem}
-For the quiet six-arm preparation with fixed pin, site, width and native rotor, quantify over all unit input coordinates $x$. A fire means that a finite stage locks. A tie means that the two score sequences converge to one value. The moment formula identifies fire with apartness of the gap and tie with its vanishing. The encoding of arbitrary real apartness into these coordinates gives LPO for universal fire-or-tie and MP for turning non-tie into fire.
+In the six-arm preparation two arms carry the unit input $x$ and both inlet and both outlet arms start blank. Fix pin, site, width and native rotor and vary $x$ over all unit coordinates. A fire means that a finite stage locks. A tie means that the two score sequences converge to one value. The moment formula identifies fire with apartness of the gap and tie with its vanishing. The encoding of arbitrary real apartness into these coordinates gives LPO for universal fire-or-tie and MP for turning non-tie into fire.
 
-For a fixed full state $X$ one has a positive stability result. If the full left scores converge to $v$ with $2v>\E(X)$ and the anchor sequence eventually dominates every anchor, the corresponding reduced ledgers are eventually left-protected, even along the supplied varying sites, widths, unit turns and times. The strict limiting margin is a premise.
+Fix the pair $(p,X)$ of pin and full state. Allow sites, widths, unit turns and times to vary. If the full left scores converge to $v$ with $2v>\E(X)$ and the anchor sequence eventually dominates every anchor, the reduced ledgers are eventually left-protected. This stability theorem supplies no event selector.
 \sources{B23 \enspace Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/QuietDecisionLogic.lean\#L90-L101}{fires\_iff\_gap}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0270/ReducedDecision.lean\#L83-L109}{stable\_reduced\_majority}}
 
 \newsec{What passes to the other papers?}
@@ -463,8 +466,10 @@ G and H & Finite tests, families of operators and limiting comparisons & State a
 The open support test CL-177 concerns a particular limiting pair. The stopping and refinement proposals CL-274 and CL-280 specify different histories and shifts. Neither the finite margin argument nor the strong-limit transfer supplies their missing hypotheses. In particular a finite proof of strict majority does not classify the support of an arbitrary pair of limiting scores.
 
 \paragraph{Relation to constructive analysis}
-Lubarsky's work \cite{lub} makes precise how Cauchy completeness can depend on the underlying constructive theory. Its model-theoretic conclusions are not imported here. The quantifiers in Section 8 are also used in the study of local stability by Avigad, Gerhardy and Towsner \cite{agt}. The argument here uses positivity and monotonicity of finite sums of squares.
-\begin{thebibliography}{9}\small
+Constructive reverse mathematics compares analytic assertions by their logical strength \cite{ishi,diener}. Diener \cite[Prop.~1.2.1(3)]{diener} records the equivalence of LPO and bounded monotone convergence for reals. Sections 5--7 track separately the names, lifting and choice used for tails, limits and representatives. Lubarsky \cite[Thm.~6.1]{lub} gives a model of failure of Cauchy completeness even with an outer modulus in his setting. No independence result for Lean follows here. Section 8 uses the window quantifiers of \cite{agt} with a finite monotone increment argument.
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{ishi} H. Ishihara, \href{https://doi.org/10.4000/philosophiascientiae.406}{Reverse mathematics in Bishop's constructive mathematics}, \emph{Philosophia Scientiae}, CS 6 (2006), 43--59.
+\bibitem{diener} H. Diener, \href{https://arxiv.org/abs/1804.05495}{Constructive reverse mathematics}, arXiv:1804.05495.
 \bibitem{lub} R. Lubarsky, \href{https://arxiv.org/abs/1510.00639}{On the Cauchy completeness of the constructive Cauchy reals}, \emph{Mathematical Logic Quarterly} 53 (2007), 396--414.
 \bibitem{agt} J. Avigad, P. Gerhardy and H. Towsner, \href{https://arxiv.org/abs/0706.1512}{Local stability of ergodic averages}, arXiv:0706.1512, version 4 (2008).
 \end{thebibliography}
@@ -478,19 +483,19 @@ The working revision of \emph{CNNA Research} is \revlink. The toolchain is Lean 
 Click a teal declaration below a result to inspect its source at the fixed revision. The short identifier locates the native group in \code{anchors.tsv}. Comparison links in C use \code{comparison.tsv}. Its rows give the qualified declarations, hypotheses, file digests and line links. The proof sketches explain the argument. Exact Lean types govern all statements attributed to the implementation. The review files separate profile status, code, further deductions and the companion manuscripts.
 
 \subsection{What is additional here}
-The review module \code{FirstHitTransfer.lean} links the cut, finite gradient, witnessed supremum and gap in Theorem~1. Its regional lemma takes two equivalences as hypotheses. The project provides them in \code{CL220RegionalLogic}. Both regional modules in B01, B19 and B20 were checked at source level. Their local kernel replay was blocked in \code{DiagonalReadout}. It does not convert an arbitrary energy vector into a stream. The binary sums in Section 10 and the finite numerical examples are direct calculations. B supplies the logical interpretation of the named limits in C, Sections 5--7.
+The supplement \code{FirstHitTransfer.lean} joins the cut, gradient, supremum and gap tests. The two premises of its regional lemma are proved in \code{CL220RegionalLogic} at the same pin, channel and stream. The binary sums in Section 10 are direct calculations.
 
-
+For the unchanged native sources across B and C, the local R1 run covered 319 of 337 declarations. \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177151848}{Dot} reports kernel replay of all 132 cited modules. Both Dot and \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177001167}{Claude} checked all 337 axiom lists, including the other 18. Only \code{propext} and \code{Quot.sound} occur.
 \subsection{Companion texts fixed for this reading}
 \begin{description}[leftmargin=2.1cm,style=nextline,font=\normalfont\sffamily\bfseries\color{ink},itemsep=4pt]
 \item[A / F0] \href{https://github.com/antaris82/CNNA-Research/tree/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb/evidence/chatgpt/cnna-paper-a-foundation-ea92ffe2}{Reconstructing Arithmetic from Finite Words}, Foundation edition, \code{8c7f0795}. See Sections 9--10 for child coordinates, 11--12 for rays and 13--15 for real names and choice. The declarations cited here use the current CNNA snapshot.
 \item[A] \href{https://github.com/antaris82/CNNA-Research/tree/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63}{Why?! One tree, two sectors and a single exception}, English review text, \code{ea92ffe2}. The sector theorem uses an ordered path.
-\item[D1] \href{https://github.com/antaris82/CNNA-Research/tree/f25b007564cb4d74a1545cb9244c4be161bb6795/candidates/staging/chatgpt/haar-sieve}{Haar trace and sieve product}, interval review, \code{f25b0075}. The manuscripts and their accompanying Lean files have separate review status.
+\item[D1] \href{https://github.com/antaris82/CNNA-Research/tree/f25b007564cb4d74a1545cb9244c4be161bb6795/candidates/staging/chatgpt/haar-sieve}{Haar trace and sieve product}, interval review, \code{f25b0075}. See also \href{https://github.com/antaris82/CNNA-Research/blob/a81b14b3a61a56508068fc8f8fcaa74ec422d18e/evidence/chatgpt/paper-d1-full-d78726ea/CNNA_Paper_D1_EN.pdf}{What survives a boundary measurement?}, \code{a81b14b3}, Section 9.1. The normalized angle, even trace and current ratio share the factor $1-q^{-2k}$ under its sector hypotheses.
 \item[E] \href{https://github.com/antaris82/CNNA-Research/tree/4cdf6e3f827d80365bea7019fc6ecbe928d6efa5/knowledge/reports/PAPER_E/two_channel_prototype}{A two-channel measurement prototype}, R2, \code{4cdf6e3f}. Use the prescribed train, storage and counter update.
 \end{description}
 For the further papers, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_INTERFACES.md}{series guide} identifies the intended applications. A reference to a planned application introduces no premise into a proof.
 
 \begin{readerbox}{Editorial status}
-Jan Seeck is the series editor. OpenAI prepared this draft and the author checks from the shared formalization. Dot and Claude are the intended independent readers. Their decisions on this version are pending. Earlier approvals apply to their own recorded scopes. This draft makes no claim of external peer review or priority.
+Jan Seeck is the series editor. OpenAI prepared R2 and the author checks. The independent reports concern R1. Review of the revised statements is pending. No claim of external peer review or priority is made.
 \end{readerbox}
 \end{document}
