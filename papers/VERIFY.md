@@ -26,3 +26,5 @@ Read the declarations and imports at the commit in [the anchor manifest](E.1/anc
 - [Independent cost inequalities](https://github.com/antaris82/CNNA-Research/commit/481d8a87b0ac68d31c03a2a5944088b90b156c41)
 - [Targeted replay of the native studies](https://github.com/antaris82/CNNA-Research/commit/39590b5c0af8113537ed370506f8e2b6c930dd15)
 - [First typesetting and independent reports](https://github.com/antaris82/CNNA-Research/commit/c7d5601516086b465f9a312b5fdd038c4164b9a2)
+- [Reading route and notation](https://github.com/antaris82/CNNA-Research/commit/89beaf9c9bf6eff4b7011bd52bd430e42e963bf3)
+- [Second typesetting, source hashes and review](https://github.com/antaris82/CNNA-Research/tree/6be5a1ae40a183707e57567360b80fee29515abd/evidence/claude/series-s1-review-89beaf9c)
