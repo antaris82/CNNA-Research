@@ -1,0 +1,33 @@
+LocalStar.Rootless.AdaptiveHS.inverse_scalar {b : TreeN} (u : Word (Child b.succ)) (x : Vec b) (i : Child b) :
+  inverse u [] x i = inv (omegaHaarEnergyRate b.succ u.depth) * x i
+LocalStar.Rootless.AdaptiveHS.solves {b : TreeN} (hb : TreeN.zero.PathLT b) (u : Word (Child b.succ))
+  (p : List (Child b.succ)) (x : RealVec b) (i : Child b) :
+  TreeR.ofQ (omegaHaarEnergyRate b.succ (coordinate u p).depth) * realGreen u p x i = x i
+LocalStar.Rootless.AdaptiveHS.projection_orthogonal {b : TreeN} {w : Word (Child b.succ)}
+  (t : OmegaCylinderDatum b.succ w) (p : List (Child b.succ)) (x y : RealVec b) (i : Child b) :
+  realProjection t p (realProjection t p x) i = realProjection t p x i ∧
+    realProjection t p x i * (y i + -realProjection t p y i) = 𝟘
+LocalStar.Rootless.AdaptiveHS.preserves {b : TreeN} {w : Word (Child b.succ)} (hb : TreeN.zero.PathLT b)
+  (t : OmegaCylinderDatum b.succ w) (x : Coeff b) (hx : SquareSummable x) :
+  SquareSummable (applyBlocks (realGreen w) x) ∧
+    SquareSummable (applyBlocks (realProjection t) x) ∧ SquareSummable (applyBlocks (realResidual t) x)
+LocalStar.Rootless.AdaptiveHS.balance {b : TreeN} {w : Word (Child b.succ)} (hb : TreeN.zero.PathLT b) (n : TreeN)
+  (t : OmegaCylinderDatum b.succ w) :
+  sectionSum n (residual t) + factor b * frontier n t = factor b * p3crAdaptiveCollision t
+LocalStar.Rootless.AdaptiveHS.error_converges {b : TreeN} {w : Word (Child b.succ)} (hb : TreeN.zero.PathLT b)
+  (t : OmegaCylinderDatum b.succ w) :
+  TreeR.ConvergesTo (fun n => TreeR.ofQ (sectionSum n (residual t))) (TreeR.ofQ (factor b * p3crAdaptiveCollision t))
+LocalStar.Rootless.AdaptiveHS.real_hs_iff {b : TreeN} {w : Word (Child b.succ)} (hb : TreeN.zero.PathLT b)
+  (t : OmegaCylinderDatum b.succ w) (y : TreeR QStar) :
+  HasRealHSSquare (realResidual t) y ↔ y = TreeR.ofQ (factor b * p3crAdaptiveCollision t)
+LocalStar.Rootless.AdaptiveHS.real_hs_optimal (d s : TreeN) (hd : TreeN.zero.PathLT d) :
+  ∃ B h,
+    balanced h B ∧
+      splits B = natCast s ∧
+        HasRealHSSquare (realResidual B) (TreeR.ofQ (factor d * p3crAdaptiveCollision B)) ∧
+          ∀ (T : OmegaCylinderDatum d.succ []),
+            splits T = natCast s →
+              HasRealHSSquare (realResidual T) (TreeR.ofQ (factor d * p3crAdaptiveCollision T)) ∧
+                TreeR.ofQ (factor d * p3crAdaptiveCollision B) ≤ TreeR.ofQ (factor d * p3crAdaptiveCollision T)
+'LocalStar.Rootless.AdaptiveHS.real_hs_iff' depends on axioms: [propext, Quot.sound]
+'LocalStar.Rootless.AdaptiveHS.real_hs_optimal' depends on axioms: [propext, Quot.sound]

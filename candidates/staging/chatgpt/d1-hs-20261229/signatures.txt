@@ -1,0 +1,31 @@
+import CutSpace
+
+open CSR CRing TField TOField LocalStar LocalStar.Rootless LocalStar.Rootless.AdaptiveHS
+open TreeN (succ)
+
+example (b : TreeN) (hb : TreeN.PathLT TreeN.zero b)
+    (t : OmegaCylinderDatum (succ b) []) (y : TreeR QStar) :
+    HasRealHSSquare (realResidual t) y ↔
+    y = TreeR.ofQ (inv (natCast b) * inv (natCast b) * natCast (succ b) * p3crAdaptiveCollision t) :=
+    real_hs_iff hb t y
+
+example (b s : TreeN) (hb : TreeN.PathLT TreeN.zero b) :
+    ∃ B : OmegaCylinderDatum (succ b) [], splits B = (natCast s : QStar) ∧
+        ∃ x, HasRealHSSquare (realResidual B) x ∧
+        ∀ T : OmegaCylinderDatum (succ b) [], splits T = (natCast s : QStar) →
+            ∃ y, HasRealHSSquare (realResidual T) y ∧ x ≤ y := by
+    obtain ⟨B,h,_,cost,hB,all⟩ := real_hs_optimal b s hb
+    refine ⟨B,cost,_,hB,?_⟩
+    intro T ce
+    exact ⟨_,(all T ce).1,(all T ce).2⟩
+
+#check AdaptiveHS.inverse_scalar
+#check AdaptiveHS.solves
+#check AdaptiveHS.projection_orthogonal
+#check AdaptiveHS.preserves
+#check AdaptiveHS.balance
+#check AdaptiveHS.error_converges
+#check AdaptiveHS.real_hs_iff
+#check AdaptiveHS.real_hs_optimal
+#print axioms LocalStar.Rootless.AdaptiveHS.real_hs_iff
+#print axioms LocalStar.Rootless.AdaptiveHS.real_hs_optimal
