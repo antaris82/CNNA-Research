@@ -85,7 +85,7 @@ for p in pdf:
             need(0<=l.get('page',-1)<len(pdf), 'Unresolved PDF link on '+str(p.number+1))
             internal.append(l)
 need(numbers==list(range(1,16)), 'Equation sequence')
-need(len(allurls)==len(pdfurls)==len(anchors)==492,'Link count')
+need(len(allurls)==len(pdfurls)==len(anchors)==493,'Link count')
 targets = {}
 for r,a,b in zip(anchors,allurls,pdfurls):
     name = r['declaration']
@@ -96,7 +96,7 @@ for r,a,b in zip(anchors,allurls,pdfurls):
     need(r['github_url']==url and (url,int(r['tex_line']))==a and
          (url,int(r['pdf_page']))==b, 'Source link mismatch '+name)
     targets[name]=url
-need(len(targets)==417 and len({r['module'] for r in anchors})==58, 'Target scope')
+need(len(targets)==418 and len({r['module'] for r in anchors})==58, 'Target scope')
 need([int(r['reference']) for r in references if r['reference']!='supplement']==list(range(1,253)),
      'Historical numbering')
 need(sum(r['reference']=='supplement' for r in references)==37,'Bilinear and projection appendix')
@@ -111,7 +111,7 @@ for r,l in zip(results,idx):
     need(any(x['tex_label']=='app:map' and x['result']==n and x['declaration']==principal for x in anchors),'Index entry '+n)
     cited = {x['declaration'] for x in anchors if x['tex_label']==r['label']}
     need({principal,*filter(None,r['additional_anchors'].split(' | '))}<=cited,'Body sources '+n)
-print('PDF and TeX agree on 492 Lean links, 417 declarations and 58 linked modules.')
+print('PDF and TeX agree on 493 Lean links, 418 declarations and 58 linked modules.')
 print('All 25 index destinations resolve. Verified 18 sections, 89 inline topics and equations 1 through 15.')
 print(f'{len(internal)} internal PDF links resolve. All 252 historical references and 37 supplements have targets.')
 print('Build, replay and axiom records agree on the checked scope of 68 modules and 1,964 indexed declarations.')

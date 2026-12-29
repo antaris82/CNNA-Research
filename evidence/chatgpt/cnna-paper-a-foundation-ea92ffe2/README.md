@@ -8,7 +8,13 @@ Jan Seeck (editor) · English manuscript · 29 December 2026
 
 This is the Foundation volume of Paper A. The companion [Paper A · Why?!](https://github.com/antaris82/CNNA-Research/blob/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63/CNNA_Paper_A_EN.pdf) studies the rootless construction. The starting object here is the rooted word tree. The edition retains the historical designation F0 for the [original manuscript](https://github.com/antaris82/b-ary_tree/tree/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper) of 15 October 2026.
 
-This branch adds an editorial draft and the author's verification records. The checks were run by OpenAI ChatGPT. Independent review of this edition is pending. No production Lean file, canonical catalogue event, earlier manuscript or review decision changes.
+This is the R1 editorial candidate for [review #101](https://github.com/antaris82/CNNA-Research/issues/101). The checks were run by OpenAI ChatGPT. [Dot’s report](https://github.com/antaris82/CNNA-Research/issues/101#issuecomment-8177064887) covers the [first edition](https://github.com/antaris82/CNNA-Research/tree/8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb/evidence/chatgpt/cnna-paper-a-foundation-ea92ffe2). R1 preserves that review target and the 25 numbered results. Review of the corrections is pending.
+
+## Changes in R1
+
+- §16.2 makes the condition on the ray space explicit. Two distinct rays with equal count sequences rule out injectivity. On an empty or singleton domain the map is injective. For each existing ray the sequence still fails the Cauchy criterion.
+- §3.3 assumes an empty alphabet where only the root remains. Corollary 8.2 describes the natural embedding by numerator n and denominator one.
+- §13.5 distinguishes an explicit separation witness from its mere existence. The added link to `TreeR.nonempty_apartW_of_apart` points to a declaration already in the original 1,964-entry replay and the catalogue. It leaves the 49 missing catalogue rows at the original code pin unchanged.
 
 ## How to read the links
 
@@ -21,7 +27,7 @@ The 18 sections, 89 supporting discussions and equation numbers 1 to 15 retain t
 | [Results](audit/results.tsv) | Original theorem and proof locations, current pages and TeX lines, principal declarations and additional proof links |
 | [Topics](audit/topics.tsv) | All 89 supporting discussions with page numbers in both editions |
 | [Correspondence](audit/correspondence.tsv) | All 252 numbered references and the 37 additional entries on bilinearity and projections in the [original register](https://github.com/antaris82/b-ary_tree/blob/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper/docs/proof_correspondence.md) |
-| [Source links](audit/anchors.tsv) | 492 occurrences in reading order, 417 distinct declarations in 58 modules, with captions, locations and axiom profiles |
+| [Source links](audit/anchors.tsv) | 493 occurrences in reading order, 418 distinct declarations in 58 modules, with captions, locations and axiom profiles |
 | [Source comparison](audit/sources.tsv) | 64 historical modules matched by name and content digest. 58 are byte-identical and six have changed |
 | [Build](audit/build.log) and [kernel](audit/kernel.log) | Fresh targeted Lake build and per-module replay for the [68 native sources](audit/modules.tsv) |
 | [Elaborated signatures](audit/signatures.log) and [profiles](audit/profiles.tsv) | Types and transitive axiom dependencies of 1,964 indexed declarations, including 1,490 theorems |
@@ -29,15 +35,15 @@ The 18 sections, 89 supporting discussions and equation numbers 1 to 15 retain t
 
 ## Sources and scope
 
-The editorial parent is [ea92ffe2](https://github.com/antaris82/CNNA-Research/tree/ea92ffe21dfcae811c7cb44f69da6bea43f00f00). All native links use [d78726ea](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). The two revisions have identical Git trees for Foundation and Research, and identical toolchain, Lake configuration and manifest. The four modules added to the 64-module comparison are Foundation.WordAlgebra, TreeAnalysis.RayDecisionPrinciples, TreeAnalysis.RayEncodingSymmetry and TreeAnalysis.RayFiniteStageCriterion.
+The original editorial base is [ea92ffe2](https://github.com/antaris82/CNNA-Research/tree/ea92ffe21dfcae811c7cb44f69da6bea43f00f00). All native links use [d78726ea](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). The two revisions have identical Git trees for Foundation and Research, and identical toolchain, Lake configuration and manifest. The four modules added to the 64-module comparison are Foundation.WordAlgebra, TreeAnalysis.RayDecisionPrinciples, TreeAnalysis.RayEncodingSymmetry and TreeAnalysis.RayFiniteStageCriterion.
 
 The native project uses [Lean 4.35.0](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/lean-toolchain) and [no external Lake packages](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/lake-manifest.json). The [separate continuum comparison](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/lakefile.toml#L1-L12) requires the native package and Mathlib v4.35.0. Its results lie outside this replay.
 
 The proof text distinguishes recursion on the first unary word from the derived identities in (1). Theorem 9.3 spells out the total inverse convention and additive cancellation. Proposition 11.1 separates witnessed disagreement from the double-negated conclusion under decidable letter equality. The chart and automorphism sections state their corresponding assumptions. The text also identifies the logical strength of ray decisions and distinguishes existence of a two-point supremum from approximation data.
 
-The compiler index used here is the public, named selection in the generated .ilean declaration tables, excluding private and notation entries. It is not a census of all kernel constants. Among the 417 linked declarations, 245 use no axioms, one uses only propext, 120 use only Quot.sound and 51 use both. No checked dependency includes Classical.choice or sorryAx. Logical principles supplied as theorem arguments remain hypotheses.
+The compiler index used here is the public, named selection in the generated .ilean declaration tables, excluding private and notation entries. It is not a census of all kernel constants. Among the 418 linked declarations, 245 use no axioms, one uses only propext, 121 use only Quot.sound and 51 use both. No checked dependency includes Classical.choice or sorryAx. Logical principles supplied as theorem arguments remain hypotheses.
 
-All 68 module paths and hashes match the native catalogue. Of the 417 declaration names, 346 have identical recorded line ranges and 22 have the same end but an earlier start in the catalogue. The other 49 lack a matching native anchor ID. Their links use the Lean source index and were checked against elaborated signatures. A paper link carries no catalogue approval. The full review database rebuild exceeded available memory. The reproducible catalogue check below applies just the catalogue events to the verified snapshot in a temporary directory. It does not replay review decisions or grant a release.
+All 68 module paths and hashes match the native catalogue. At the pinned code revision, of the 418 declaration names, 347 have identical recorded line ranges and 22 have the same end but an earlier start in the catalogue. The other 49 lack a matching native anchor ID. Their links use the Lean source index and were checked against elaborated signatures. A paper link carries no catalogue approval. The reproducible catalogue check below applies the catalogue events at the code pin to the verified snapshot in a temporary directory. It preserves the pre-correction measurement. The follow-up on the 49 anchor records is tracked separately in [#101](https://github.com/antaris82/CNNA-Research/issues/101).
 
 ## Reproduce the checks
 
