@@ -1,0 +1,415 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,left=24mm,right=24mm,top=21mm,bottom=21mm,headheight=15pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\usepackage[provide=*]{babel}
+\babelprovide[main,import]{english}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{calc,booktabs,longtable,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper F · What does a register count?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Paper F}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper F}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\setlength{\parskip}{3pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.14em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.3em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\scriptsize\bfseries\color{teal}#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newtcolorbox{readerbox}[2][]{
+    unbreakable,colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,
+    arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+    before skip=7pt,after skip=6pt,fontupper=\small,parbox=false,
+    title={#2},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,
+    titlerule=0pt,toptitle=5pt,bottomtitle=0pt,#1}
+
+
+\definecolor{rust}{HTML}{984217}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\sixcarry}{\cdot&B&B&A&A&B}
+\newcommand{\sixhigh}{A&B&A&A&A&B}
+\newcommand{\sixlow}{B&B&B&A&B&B}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\newcommand{\sources}[2]{\par\nobreak\vspace{-1pt}%
+  \begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright
+  \noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\linksep}{\nobreak\hspace{.32em}\textcolor{line}{/}\allowbreak\hspace{.32em}}
+\newcommand{\src}[3]{\href{#2}{\textcolor{#1}{\texttt{\detokenize{#3}}}}}
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \enspace / \enspace ComplemeNt Net Architecture \enspace / \enspace PAPER F \hfill REVIEW DRAFT}
+\vspace{3pt}
+{\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}What does a register count?\par}
+{\Large\sffamily\color{ink}Response identity, relative phase and counting\par}
+{\sffamily\small\color{grey}Jan Seeck (editor)\hfill 29 December 2026\par}
+\vspace{3pt}{\color{teal}\hrule height .85pt}\vspace{4pt}
+\textbf{Abstract.} Can two histories have identical final records and disagree on the first write? They can, even for commuting writes on the same energy space. We give the least information about a prefix that suffices for every future label test. A binary response then supplies an example in which retaining a residue and restoring it before each contact give different count laws. In a second experiment an oriented beat and a decaying outlet give limiting shares $7/10$ and $3/10$. We derive an exact criterion for a majority to survive every allocation of the unobserved energy. The criterion requires neither a threshold nor the appearance of a unique physical event. We finally distinguish the sampling, energy and waiting-time assumptions needed to compare these results with a pair of detectors.
+
+\par\smallskip\noindent{\sffamily\footnotesize\color{grey}\textbf{Source key}\quad
+\textbf{N} registered native, \textbf{D} research draft, \textbf{C} isolated candidate. Links lead to the exact declarations at \href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea}}. The scope of verification is stated at the end.\par}
+
+\section{Can one recover the first write?}
+Prepare two writable arms. Let $W_A$ and $W_B$ be their update maps. In the binary construction of the event-order study, $W_BW_Ax=W_AW_Bx$. Give a proposed decoder that common vector. If the decoder returns the arm written first in both runs, its answer must be both $A$ and $B$. Even a read of the entire final vector fails this test. The intermediate vectors still contain information. Retaining them changes the observation.
+
+This example fixes what we mean by a history. A \emph{read} is a specified function of a state. A \emph{dose} is an additive nonnegative quantity on a specified list of outputs. A \emph{mark} is a counter increment. A protected write survives a specified class of later operations. A \emph{click} would require a detector and a time window. We use Paper E, §§1--3 and Appendix F, for these distinctions and the binary feeder. We keep the original contact indices even when an update produces no mark.
+\sources{Lean F01}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0245/CL214EventOrder.lean\#L81}{writer_commutes}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0245/CL214EventOrder.lean\#L128}{no_endpoint_first_label}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0245/CL214EventOrder.lean\#L135}{balanced_first_then_both}}
+
+\begin{readerbox}{Three observations of the same experiment}
+With only the last vector we can ask which arms are occupied. With a time-ordered record we can ask which arm was occupied first. To predict the response to a new input we must also specify which continuations of a recorded history are admissible.
+\end{readerbox}
+
+\subsection{Which histories are interchangeable?}
+For a set of observations $O$, a set of labels $K$ and a relation $o\models k$, let
+\[
+ S(u)=\{k\in K:\ \text{every letter of the finite word }u\text{ fits }k\}.
+\]
+Then $S(uv)=S(u)\cap S(v)$. A conflict persists. If $S(u)$ is a singleton, its label persists under every \emph{compatible} continuation. Pairwise compatibility is insufficient. On $\{1,2,3\}$ let observation $i$ exclude exactly label $i$. Each pair leaves one label and all three leave none.
+\sources{Lean F02}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/JointTraceDraft.lean\#L14}{compatible_app}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/JointTraceDraft.lean\#L61}{unique_persistent_if_compatible}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/JointTraceDraft.lean\#L83}{pairwise_compatible_not_joint}}
+
+For time-dependent tests take arbitrary predicates $L_k(u)$. Define $\mathcal R_u(k,v)=L_k(uv)$ for every finite continuation $v$, including the empty word.
+
+\begin{theorem}[The information needed for a continuation]
+Equality of $\mathcal R_u$ is the coarsest equivalence preserving current labels and respected by adjoining a letter on the right. It gives a well-defined update $[u]\mapsto[uo]$ and a read $[u]\mapsto L_k(u)$.
+\end{theorem}
+\begin{proof}
+Evaluate at the empty continuation to recover the read. Substitute $ov$ for $v$ to recover the update. Conversely any such equivalence carries equivalent inputs through each letter of $v$. Induction followed by the current read gives equality of the two residual predicates.
+\end{proof}
+For instance, let one label recognize the complete pair $ab$ or $ba$ and a second recognize $cd$ or $dc$. The empty word and $a$ fail both current tests. Appending $b$ separates them. Thus the current set of labels alone works in the intersection model and can fail for a two-letter test.
+\sources{Lean F03}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/GrandAttack/ResidualTraceDraft.lean\#L13}{residual_extend}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/GrandAttack/ResidualTraceDraft.lean\#L29}{read_mk}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/GrandAttack/ResidualTraceDraft.lean\#L34}{advance_mk}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/GrandAttack/ResidualTraceDraft.lean\#L37}{residual_coarsest}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/GrandAttack/ResidualTraceDraft.lean\#L63}{same_current_different_future}}
+
+\subsection{Even the complete autocorrelation can miss a read}
+Write $\mathrm A_j(x)=\sum_{k\ge0}x_k x_{k+j}$ for a real train continued by zeros. This quadratic lag differs from the ordered arm-label statistic of §7. Consider the following twelve-pulse trains in chronological order.
+\[
+\begin{aligned}
+ x&=(1,-1,-1,-1,1,1,1,-1,1,1,-1,1),\\
+ y&=(1,-1,-1,1,1,-1,-1,-1,-1,1,-1,1).
+\end{aligned}
+\]
+Every slot energy is one. Multiplying each train polynomial by its reciprocal Laurent polynomial gives identical coefficients. These are precisely the lags. None of the twelve cyclic shifts of $x$ or its reversal, with either overall sign, gives $y$. This last check is necessary. A shorter nine-pulse witness passes the sign and reversal test but admits a signed cyclic shift.
+
+In the actual mixed step the train pairing agrees with the zero-padded lag. For the prescribed binary site, parameter one and five steps including the initial load, the fixed signed reads are $157/256$ and $-227/256$. Their squared values differ by $105/256$. Thus the full lag function together with all slot energies cannot predict this fixed output energy on every train.
+\sources{Lean F04}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPHomometric.lean\#L119}{ff_drp_lag_all_train}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPHomometric.lean\#L97}{ff_drp_lag_all_invariant}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L63}{cl70_nine_signed_cyclic_positive_control}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L34}{cl70_twelve_not_cyclic_up_to_sign_or_reversal}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L53}{cl70_slot_energies_twelve}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L265}{cl70_actual_all_lags_12}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L392}{cl70_read_twelve_exact}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L443}{cl70_actual_energy_gap_twelve}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPNontrivialHomometry.lean\#L449}{cl70_no_lag_and_slot_energy_predictor}}
+
+\section{An oriented binary experiment}
+Write $B$ for the real energy pairing on the named completion at a fixed pin, and $E(x)=B(x,x)$. As in Paper A, §§4--8, the pin fixes coordinates on a rootless tree. A chosen adjacent pair of sector reflections has a two-dimensional active plane. In its binary chart the oriented step sends $(1,0)$ to $(-3/4,\sqrt7/4)$. The symbols $x+iy$ below are shorthand for ordered real coordinates with the ordinary rotation law. This requires no choice of a complex structure on the entire completion.
+
+Take the axis-fed register pair of Paper E with the false cut called $A$ and the true cut called $B$. Their doses for one normalized input are
+\[
+ w_A=\tfrac12(x+y)^2,\quad w_B=\tfrac12(x-y)^2,\qquad
+ w_A-w_B=2xy,\quad w_A+w_B=1 .
+\]
+A switch of the two labels reverses the signed contrast. With $z=(-3+i\sqrt7)/4$ write $z^j=u_j+i\sqrt7\,v_j$. Then $u_0=1$, $v_0=0$ and
+\begin{equation}
+ \binom{u_{j+1}}{v_{j+1}}
+ =\tfrac14\begin{pmatrix}-3&-7\\1&-3\end{pmatrix}
+ \binom{u_j}{v_j},\qquad w_A(j)=\tfrac12+\sqrt7\,u_jv_j .
+\end{equation}
+This is an exact rational recurrence, with $u_j^2+7v_j^2=1$. The cut evaluates the register of the prescribed preparation at phase $j$. Identification with successive preparations in a single apparatus needs the transport and wiring assumptions in E.
+\sources{Lean F05}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L297}{phase_actual_read}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L289}{phase_unit}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L551}{binary_register_counterWeight}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L567}{weights_bounds}\linksep \textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/PhaseFluxDraft.lean\#L54}{actualRegisterImbalance}}
+
+The source feeder gives a further check. At a binary lateral site its two axis-fed protected energies are both apart from zero at each finite iterate. A unique mark in the next section therefore cannot mean that exactly one of these two input energies was nonzero. The storage position and the adjacent rotation exponent are distinct indices.
+\sources{Lean F06}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/C109Feeder.lean\#L188}{c109_feeder_register_energies}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/C109Trace.lean\#L186}{c109_axis_fed_records_both_lit}}
+
+\subsection{A boundary identity for partial sums}
+Let $S_A(n)=\sum_{j<n}w_A(j)$ and $S_B(n)=n-S_A(n)$. For $n\ge1$,
+\begin{equation}\label{Fprefix}
+ S_A(n)=\frac n2+2\sqrt7\,v_{n-1}v_n .
+\end{equation}
+Indeed $v_{j+1}-v_{j-1}=u_j/2$ for $j\ge1$. Multiplication by $2v_j$ telescopes the products. The term $j=0$ vanishes. In particular $|S_A(n)-n/2|\le 2/\sqrt7$, independently of the train length.
+
+No $v_j$ with $j>0$ vanishes. A short arithmetic proof uses $t_j=2\operatorname{Re}(z^j)$, so $t_0=2$, $t_1=-3/2$, and $t_{j+1}=(-3/2)t_j-t_{j-1}$. The numerator $2^jt_j$ stays odd for $j\ge1$ by the recurrence. If $v_j=0$, then $t_j=\pm2$. Thus $S_A(n)$ and $S_B(n)$ are irrational for $n\ge2$. The parity argument is an alternative proof. The Lean proof uses the adjacent-word obstruction and the prefix coefficient.
+\sources{Lean F07}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L34}{prefix_second}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L86}{second_ne}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L108}{prefix_irrational}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L118}{no_threshold}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L363}{prefix_first}}
+
+\section{One update, two reservoir conventions}
+A local register retains $r_j\in[0,1)$, adds $w_j\in[0,1]$ and pays one unit whenever the sum reaches one. Thus
+\[
+ d_j=\mathbf1_{\{r_j+w_j\ge1\}},\qquad
+ r_{j+1}=r_j+w_j-d_j,\qquad
+ N(n)+r_n=r_0+\sum_{j<n}w_j .
+\]
+Here $N(n)=\sum_{j<n}d_j$. The last identity follows by summation. The update is specified. In the rational quadratic extension used here the comparison is decidable. We do not assume such a decision for an arbitrary real name.
+
+For a larger nonnegative rational dose $x$ a finite drain needs enough iterations. With integer fuel $f\ge x$ the quotient and remainder satisfy $x=n+r$, $0\le r<1$. Summing the ledger for nonnegative inputs and a valid initial residue puts the total count within one unit of the total dose. Extending the half-open specification to every named real $x\in[0,1]$ is equivalent, at the level of existence propositions, to LPO. The obstruction already occurs at the upper endpoint. An exact quotient distinguishes $x=1$ from $x<1$ and can thus test one minus the native real encoding a first hit. Conversely LPO supplies the comparison. This result gives no total executable counter for real names.
+\sources{Lean F08}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0183/GenesisDRPCountBridge.lean\#L20}{ff_drp_unit_drain_spec}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0183/GenesisDRPCountBridge.lean\#L69}{ff_drp_count_train_balance}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0183/GenesisDRPCountBridge.lean\#L92}{ff_drp_count_train_bracket}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0183/GenesisDRPExactRealDrain.lean\#L15}{ffDRPExactRealUnitDrain}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0183/GenesisDRPExactRealDrain.lean\#L95}{ff_drp_exact_real_unit_drain_iff_lpo}}
+
+\begin{theorem}[Retained residues]\label{Fcarry}
+Let $a,b\in\mathbb Q\cap[0,1)$ be the two seeds. For each $n\ge2$,
+\[
+ r_A(n)+r_B(n)=1\quad\Longleftrightarrow\quad a+b\in\{0,1\}.
+\]
+With $a=b=0$ the first update is silent and each later update pays exactly one unit across the two arms. For $a+b=1$, $0<a<1$, $a\ne1/2$, each update pays exactly one. Each retained register has limiting rate $1/2$.
+\end{theorem}
+\begin{proof}
+The sum of residues is congruent to $a+b$ modulo one. By \eqref{Fprefix} both residues are strictly between zero and one for $n\ge2$. Their only possible integral sum is one. At the first update each input is $1/2$. Empty registers end that step at $(1/2,1/2)$ and complementary seeds off the midpoint retain a sum of one. Subtract the joint balances at two successive times. The rate follows from \eqref{Fprefix} and $|N(n)-S(n)|<1$.
+\end{proof}
+At $(1/2,1/2)$ both pay immediately and both are empty afterwards. The next update is silent. The equivalence concerns the sum at a given time. It does not characterize all prefixes with a single payment. The general rate statement is a deduction from the ledger. The directly indexed convergence theorem uses quarter seeds.
+\sources{Lean F09}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L438}{run_ledger}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBinaryPhaseCounter.lean\#L606}{run_bounds}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedGap.lean\#L140}{complement_iff}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L66}{zero_first}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L145}{each_after_zero}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/SeedInvariant.lean\#L153}{total_after_zero}\linksep \textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeCounterControlDraft.lean\#L683}{interior_carried_exclusive}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeCounterControlDraft.lean\#L219}{carried_pair_averages}}
+
+\subsection{A control with identical inputs}
+Restore the same seed before each addition. On arm $A$ the rule becomes $d_j^{(a)}=\mathbf1_{\{w_A(j)\ge1-a\}}$. The following comparison keeps the rotation, feeder and observation times fixed.
+
+\begin{proposition}[Reset separates the rates]
+For every $m\ge0$, among the first $3m$ inputs, seed $7/8$ pays at least $2m$ times and seed $1/8$ at most $m$ times.
+\end{proposition}
+\begin{proof}
+Put $Y_j=2w_A(j)-1=\operatorname{Im}(z^{2j})$. For two indices a distance $k=1$ or $2$ apart, $|Y_j+Y_{j+k}|\le2|\operatorname{Re}(z^k)|$, equal in bound to $3/2$ and $1/4$, respectively. Two strict values below $-3/4$ are impossible in a triple. Two values at least $3/4$ would need equality at distance one. Equality at the threshold is impossible because $w_A(j)$ is $1/2$ plus a rational multiple of $\sqrt7$. Sum over disjoint triples.
+\end{proof}
+For complementary noncolliding reset seeds, one payment still occurs at every update. The different rates therefore survive a test of exclusivity alone. An independent finite-grid construction permits arbitrary complementary inputs on a common mesh. There the initial residue lies on a fixed offset grid that avoids exact equality. Its mesh, offset and rule for propagating the carry are inputs.
+\sources{Lean F10}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeCounterControlDraft.lean\#L498}{reset_exclusive}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeCounterControlDraft.lean\#L614}{reset_prefix_separation}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/VariableGridDraft.lean\#L26}{variable_grid_trace}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/DiscreteResource/DiscreteResourceDraft.lean\#L166}{residue_forgets_unit_carry}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/2026-12-16-EVENT-IDENTITY/NativeClock/NativeClockDraft.lean\#L191}{clock_and_carry_wrap}}
+
+\begin{readerbox}{A reproducible six-contact check}
+The first six carried labels from empty registers and the two reset words are shown below. A dot means that neither register pays. Each reset uses the complementary seed on $B$.
+\[
+\begin{array}{c|cccccc}
+ j&0&1&2&3&4&5\\\hline
+ \text{empty, then carry}&\sixcarry\\
+ \text{reset }a=7/8&\sixhigh\\
+ \text{reset }a=1/8&\sixlow
+\end{array}
+\]
+\end{readerbox}
+
+\section{What does one phase read determine?}
+For two distinct marked siblings at actual width $q$, let $P_0$ denote the base sector and $v_i,v_j$ their evaluation directions. On the named completion take the ordered sibling word of CL-107 and denote it by $U$. Set $A_n=B(v_i,P_0U^ny)$, $B_n=B(v_j,P_0U^ny)$. These signed amplitudes use the same letters as the arms only inside this experiment.
+
+\begin{proposition}[A sharp dark interval]
+Four successive zeros of either signed read force both reads to vanish from the first of those four times. For $q>2$ three consecutive zeros followed by a nonzero read are attainable.
+\end{proposition}
+\begin{proof}
+The sum and difference modes have cosines $c_+=1-2(q-2)/q^3$ and $c_-=1-2/q^2$. The two plane recurrences give
+\[
+ A_{n+2}+A_n=(c_++c_-)A_{n+1}+\frac4{q^3}B_{n+1}
+\]
+and its partner with $A,B$ exchanged. If $A_0,\dots,A_3$ vanish then $B_1=B_2=0$. Its recurrence now gives $B_0=B_3=0$. Iterate. For sharpness one chooses the two quadratures of the two modes so that $A_0=A_1=A_2=0$ and $B_0\ne0$. At the middle time the constructed base projection vanishes. The recurrence gives $B_2=-B_0$ and $A_3=-4B_0/q^3$. The full-space realization requires the independent modes at $q>2$.
+\end{proof}
+Two calibrated quadratures of one mode close under the word. The base cut alone can lose the second one. A positive detection threshold would replace each zero by an interval and requires another estimate.
+\sources{Lean F11}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/FixedPhaseReadDraft.lean\#L157}{ff_fixed_phase_actual_orbit}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/FixedPhaseReadDraft.lean\#L253}{ff_fixed_phase_actual_base_only_failure}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativePhaseDurationDraft.lean\#L188}{ff_phase_marked_recurrence}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativePhaseDurationDraft.lean\#L249}{ff_phase_actual_four_dark}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativePhaseSharpDraft.lean\#L175}{ff_phase_three_dark_attained}}
+
+\subsection{The cost of an unknown reference}
+Use the two orthogonal calibrated mode charts $X(z),Y(w)$ of the sibling construction with independent unit coordinates $z,w$. The desired effect is
+\[
+ f(z,w)=\tfrac12\bigl(1+\operatorname{Im}((z\overline w)^2)\bigr).
+\]
+A single read $Q$ obeying the parallelogram identity on the ambient space has uniform approximation error at least $1/2$ on $X(z)+Y(w)$. Indeed $f(z,-w)=f(z,w)$. Averaging the two signs of the second input leaves $Q(X(z))+Q(Y(w))$ with the same error bound. On phases $z=e^{i\pi/4},e^{-i\pi/4}$ and $w=1,i$ the target is the diagonal matrix with entries one and off-diagonal entries zero. The alternating sum of the four approximations vanishes, whereas the target sum is two. Thus $4e\ge2$. The two chart energies have constant positive sum for the nondegenerate pair, so an energy multiple realizes the constant $1/2$. For a fixed known $w$ a calibrated quadratic read instead recovers $f$ exactly. The quantifiers $\exists Q\,\forall w$ and $\forall w\,\exists Q_w$ distinguish these experiments.
+\sources{Lean F12}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeSiblingWordDraft.lean\#L384}{calibrated_orbit}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeSiblingReadBoundaryDraft.lean\#L174}{uniform_error_lower}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeSiblingReadBoundaryDraft.lean\#L235}{sharp_uniform_error}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeFixedReferenceDraft.lean\#L61}{fixed_reference_exact}}
+
+\section{A majority that survives the unseen tail}
+Take a bank with unit input phase $x$, a unit step $z$ and survival fraction $0<R<1$. With an empty incident stream the fresh mass at $j$ is $(1-R)R^j$. The plus fraction of that mass is $f(z^jx,1)$, the minus fraction is its complement. In the reversible sequence model a stored pulse of age zero moves by one slot without changing its value. This accounts for each fresh contribution exactly once. Let $L_N,D_N$ denote the two cumulative energies. Then
+\begin{align}
+ L_N+D_N&=1-R^N,\\
+ L_N-D_N&=\operatorname{Im}(x^2M_N),&
+ M_N&=(1-R)\sum_{j<N}(Rz^2)^j .\label{Fmoment}
+\end{align}
+The sequence model has a bank, an inlet stream and a stored stream. The calibrated sibling word supplies a relative phase. Their relation here is an identity of the named reads. Full identity of their carriers would require a further intertwining map.
+\sources{Lean F13}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L121}{step_back}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L129}{back_step}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L202}{protected_pulse}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288JointStep.lean\#L251}{sampling}\linksep \textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeStoredInfluenceDraft.lean\#L63}{no_stored_feedback}}
+
+\begin{theorem}[Diagonal limit and finite decision]\label{Fdecision}
+Use the sibling phase $z_q$ from the oriented fourth power of the contrast-to-collective mode ratio. Set $\lambda_q=(q-1)/q^3$, $a_q=1-8\lambda_q(1-\lambda_q)$ and $R_q=a_q^2$. Take $x=1$ and lengths $N(q)$ with $N(q)/q^2\to\infty$. Then
+\[
+ (L_{N(q)},D_{N(q)},R_q^{N(q)})\longrightarrow (7/10,3/10,0).
+\]
+For all sufficiently large $q$, every split of the remaining mass into nonnegative parts leaves the plus register strictly larger. The choice $N(q)=q^3$ suffices.
+\end{theorem}
+\begin{proof}
+The sibling calculation gives $q^2(z_q-1)\to4i$. Since $q^2(1-R_q)\to16$, the scaled denominator $q^2(1-R_qz_q^2)$ tends to $16-8i$. The positive mass bound gives $R_q^{N(q)}\to0$, for instance by $(1-t)^N\le1/(1+Nt)$ for $0\le t\le1$. Thus
+\[
+ M_{N(q)}=\frac{1-R_q}{1-R_qz_q^2}\bigl(1-(R_q z_q^2)^{N(q)}\bigr)
+ \longrightarrow\frac{16}{16-8i}=\frac45+\frac25i .
+\]
+Apply \eqref{Fmoment}. For any recorded values $l,d$ and remainder $s\ge0$, plus wins under every split precisely when $l>d+s$. Necessity assigns all of $s$ to minus. This same extreme split proves sufficiency. Here the margin tends to $2/5$.
+\end{proof}
+The result reverses with conjugate phase. At $z=x=1$ both sides remain equal and positive from the first deposit. At fixed $N$, sending $q$ to infinity first leaves total output zero. These controls exclude a label determined by arity alone.
+\sources{Lean F14}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean\#L350}{siblingPhase_scaled}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeBeatDenominator.lean\#L61}{scaled_denominator_limit}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeOutletLimit.lean\#L273}{diagonal_moment_limit}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeOutletLimit.lean\#L307}{cubic_long_window}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288TerminalTail.lean\#L10}{locked_iff_all_completions}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L97}{terminal_pair}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L116}{cubic_terminal_decision}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288OmegaTerminalDecision.lean\#L145}{nonzero_balanced_no_lock}}
+
+\subsection{The same full preparation with two reference choices}
+The sibling calculation in Theorem~\ref{Fdecision} can be compared with a second route to the same numerical shares. At a fixed six-arm site use the adjacent rotor times the inverse current rotor. With the specified unit bank and quiet inlet the oriented moment again gives $7/10,3/10$ on the long window. The same preparation read with the single native rotor gives $1/2,1/2$. This is an actual comparison of output differences in the six-arm word. Equality of the two numerical pairs from the sibling and adjacent constructions is insufficient to identify their internal motions. Paper H, §7, treats the additional inlet term and the second compression.
+\sources{Lean F15}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentOmega.lean\#L21}{beat_exact}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentOmega.lean\#L24}{beat_scores}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentOmega.lean\#L41}{same_preparation}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentOmega.lean\#L53}{distinct}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentWindow.lean\#L219}{named_window_error}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0269/AdjacentWindow.lean\#L271}{terminal_gap_survival}}
+
+\subsection{Two thresholds}
+Call a threshold reached when some finite prefix is at least that threshold. For nonnegative $t,u$, double hits are excluded for \emph{all} unit preparations and unit steps exactly when $t+u\ge1$. Necessity when $t+u<1$ follows by freezing the phase, choosing the plus share strictly between $t$ and $1-u$, then waiting. Sufficiency follows from the strict finite total bound.
+
+For the specified nondegenerate sibling step let $v=(1-R)/(1-Rz^2)$, understood natively as the solution of the moment equation. Put $\ell=(1+\operatorname{Im}(x^2v))/2$. Every finite prefix of each output lies strictly below its own limit. A single bin may be dark, but two neighboring bins give a positive contribution to each side. Consequently the thresholds $t,1-t$ are reached on the plus and minus sides precisely for $t<\ell$ and $\ell<t$, respectively. At equality neither is reached. Constructively, exactly one hit requires the exhibited strict separation $t<\ell\lor\ell<t$.
+\sources{Lean F16}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeEventWindowDraft.lean\#L109}{Reached}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeSharpThresholdDraft.lean\#L104}{no_double_iff}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeThresholdLawDraft.lean\#L103}{strict_prefix}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeThresholdLawDraft.lean\#L122}{complementary_threshold_law}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeThresholdLawDraft.lean\#L141}{one_iff_apart}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeThresholdLawDraft.lean\#L149}{at_tie}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeReturnBoundDraft.lean\#L105}{two_bin_bound}}
+
+\section{The cost of seeing a phase}
+Let $(c,s)$ be a unit rotation. Along its orbit from $(1,0)$ put $X_j=x_j^2-y_j^2$, $Y_j=2x_jy_j$ and $T_j=cX_j+sY_j$. Direct multiplication gives $T_j-T_{j+1}=2sY_j$ and $|T_j|\le1$. For any real masses $m_j$,
+\begin{equation}\label{Fflux}
+ 2s\sum_{j<N}m_jY_j=m_0T_0-m_NT_N+
+ \sum_{j<N}(m_{j+1}-m_j)T_{j+1}.
+\end{equation}
+The free endpoint $m_N$ cancels. No division at $s=0$ has been made. On an unweighted contiguous window with $s\ne0$, the absolute value of the sum of the deviations $w_A-1/2$ is at most $1/(2|s|)$. For positive total sampling mass a vanishing normalized bias follows if the endpoint and total variation bound divided by that mass tends to zero, at fixed nonzero $s$. This is an analytical consequence. Phase-dependent sampling need not meet it.
+\sources{Lean F17}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/PhaseFluxDraft.lean\#L24}{phaseBoundary_step}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/PhaseFluxDraft.lean\#L68}{phaseBoundary_pythagoras}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/PhaseFluxDraft.lean\#L126}{weightedPhaseFlux_telescope}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/ReadScheduleDraft.lean\#L44}{actualEnergyScheduleFactors}}
+
+A related boundary calculation uses the trains $(a,b,-a)$ and $(a,-b,-a)$ with a fixed symmetric bilinear read. Their stationary quadratic contrast is $A_{j+1}-A_j$ for the scaled adjacent-orbit read $A$. If $A_{k+N}-A_k$ is uniformly bounded above in $N$, no positive lower bound on every contrast from $k$ onward is possible. Summation would force growth at least linear in $N$. The assumption is on the partial sums. It cannot be inferred merely from symmetry. The underlying profile P88 still awaits paper reassessment. We use this as a separate conditional check.
+\sources{Lean F18}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPStationaryContrast.lean\#L135}{ff_drp_stationary_difference_is_boundary}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPStationaryContrast.lean\#L161}{ff_drp_stationary_sum_boundary}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0186/GenesisDRPStationaryContrast.lean\#L231}{ff_drp_stationary_no_uniform_margin}}
+
+A change of reference may be signed. Let the doubled adjacent step be $a+i b$ and $V_j=(\operatorname{Im}((a+ib)^j))^2$, where the square is taken after the imaginary part. The positive increments satisfy
+\[
+ \sum_{j<2N}(V_{j+1}-V_j)_+\ \ge\ N a^2 b^4 .
+\]
+The two-step bound in the finite-budget argument uses $a>0$, $b^2>0$. Hence a fixed positive multiple cannot be charged on every step to disjoint fresh outputs of a fixed finite-energy return. Reading an existing register again would change the budget. A complementary test concerns coherent subtraction. For the unit bank with survival $a^2$, the least squared norm of an edit cancelling the first $N$ monitored outputs is $1-a^{2N}$. The orthogonal projection onto the span of the pulled-back probes realizes the minimum, since every feasible edit has that same projection.
+\sources{Lean F19}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/budget/FiniteReferenceBudgetDraft.lean\#L136}{pair_bound}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/budget/FiniteReferenceBudgetDraft.lean\#L229}{positive_bound}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/budget/FiniteReferenceBudgetDraft.lean\#L280}{closed_return_no_payment}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/moving/NativeFutureComplementDraft.lean\#L221}{minimum_bank_cancellation}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/moving/NativeCancellationTimeDraft.lean\#L31}{cost_mass}}
+
+\subsection{Two contacts in a specified order}
+Use two legal, separate input/output pairs and a common bank. Each contact takes a bank amplitude $d$ and an incoming amplitude $x$ to $(ad-bx,bd+ax)$, $a^2+b^2=1$, $0<a<1$. The order is $A$ then $B$. Supply inputs $1,y$ once and leave later inlets empty. The first pair is $(a,ay-b^2)$ and $d_1=-b(a+y)$. Subsequent pairs are $b(a^2)^nd_1(1,a)$ at round $n+2$. Both late amplitudes vanish together. In particular $y=-a$ ends the emission after one round, whereas $y=+a$ leaves a nonzero tail forever.
+
+Let $S_j=d_j^2$ and $D_n=\sum_{j=1}^n S_j$. Summing the contact identity gives
+\[
+ (1+a^2)D_n=(1-a^{4n})(a+y)^2,\quad
+ E_A(n+1)=a^2+b^2D_n,\quad
+ E_B(n+1)=1+y^2-S_{n+1}-E_A(n+1).
+\]
+From round two, changing $-a$ to $+a$ strictly increases $E_A$ and decreases $E_B$ at equal input energy. By summation by parts the energy-weighted mean exit round is $1+(a+y)^2/((1+a^2)(1+y^2))$. For $a=329/512$ the change is from $1$ to about $1.82734$. This last conversion to a first moment uses geometric decay. It has no time unit.
+\sources{Lean F20}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6Concurrent.lean\#L163}{fresh}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6Concurrent.lean\#L246}{no_one_sided_tail}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0250/CL160NativeO6Concurrent.lean\#L212}{phase_stop}\linksep \textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortBudgetDraft.lean\#L70}{budget}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortBudgetDraft.lean\#L134}{tradeoff}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortTimeDraft.lean\#L55}{dwell_formula}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortTimeDraft.lean\#L67}{time_limit}}
+
+A two-quadrature preparation $y=aC$, $t=aS$, $C^2+S^2=1$, delays the second component by one round. The bank after the second round is $-b[a^2(a+y)+t]$. Silence from round three is equivalent to $a^2(1+C)+S=0$. Besides $(-1,0)$ this gives the circle point with $S/(1+C)=-a^2$. Whether a discrete orbit reaches either point is a separate arithmetic question. A dwell experiment also permits either of two chosen directions to collect a majority by serving it first for sufficiently many steps. An alternating protocol has an explicit potential remainder in its finite bias. These are different schedules on a prepared state.
+\sources{Lean F21}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortTimeDraft.lean\#L208}{circle}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortTimeDraft.lean\#L266}{slope}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeTwoPortTimeDraft.lean\#L255}{rest_limit}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeDwellBudgetDraft.lean\#L124}{finite_dwell}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeDwellBudgetDraft.lean\#L132}{positive_other}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/NativeAlternatingAccessDraft.lean\#L62}{opposite_bias}}
+
+\section{Which clock is counted?}
+In the empty-register experiment let $d_A(k),d_B(k)$ now start at the \emph{second} addition. This removes precisely one silent update. Define
+\[
+ C_\ell=\lim_{N\to\infty}N^{-1}\sum_{k<N}d_B(k)d_A(k+\ell).
+\]
+This is an ordered, uncentred pair frequency. A lag is an index difference on the original train. Deleting additional blank positions would change it.
+
+\begin{theorem}[Three ordered lags]
+With $\varphi=\arccos(3/4)$ and $\beta=\arccos((2\sqrt7-3)/4)$ the benchmark has
+\[
+ C_0=0,\qquad C_1=\frac{\pi-\varphi-\beta}{2\pi},\qquad
+ C_2=\frac{7\varphi+\beta-\pi}{2\pi}.
+\]
+\end{theorem}
+\begin{proof}
+The first identity is exclusivity. For the other two, write $x=(2k-1)\varphi$ before the addition at $k$, using the original zero-based index. In \eqref{Fprefix} the correction to $k/2$ is $(\cos x-\cos\varphi)/\sqrt7$. Its positive and below-$-1/2$ sets are arcs centred at $0,\pi$ of radii $\varphi,\beta$. On even and odd $k$ use the corresponding integer part of $S_A(k)$. Taking successive differences and intersecting the resulting arcs gives the following lengths, in the order even, odd.
+\[
+\begin{array}{c|cc}
+ &\text{even}&\text{odd}\\\hline
+ 1&2\beta&2\pi-4\beta-2\varphi\\
+ 2&7\varphi+\beta-\pi&7\varphi+\beta-\pi
+\end{array}
+\]
+For example the overlap of the two shifted, unlike arcs at lag two has length $\varphi+\beta-(6\varphi-\pi)$. The parity subsequences each advance by $4\varphi$. Their nonzero Fourier means vanish by the geometric sum and the nonreturn argument above. Each arc therefore contributes its length divided by $2\pi$ on its parity. Average the two entries of each row. Paper E, Appendix A.4 gives the full arc decomposition. Lean defines the angles in units of $\pi$ by a specified characterization.
+\end{proof}
+\sources{Lean F22}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PhaseBalance.lean\#L22}{pulse}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/LagPulses.lean\#L28}{event}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/LagPulses.lean\#L33}{pulse_sum}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/CosUnique.lean\#L76}{canonical}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/CosUnique.lean\#L136}{unique_beta}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/LagLimits.lean\#L68}{theorem_eight}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/LagLimits.lean\#L79}{on_ideal}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/TrainLag.lean\#L88}{coincidence}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/TrainLag.lean\#L121}{limit_at_stations}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/OpticalMeter.lean\#L75}{corrected}}
+
+\begin{readerbox}{An internal test independent of the second angle}
+Adding the two nonzero frequencies eliminates $\beta$ and gives $C_1+C_2=3\varphi/\pi$. This checks the sign and the factor of two. It is an algebraic consequence of the lag formulas. The finite station identities apply with a matching trace and the prescribed correction of the origin.
+\end{readerbox}
+
+\subsection{An adjacent table and a failed transfer}
+\kicker{ISOLATED CANDIDATE · CL-331}
+For the ideal installed register trajectory of the H17 prototype the limiting ordered adjacent table, with the original emission rank retained, is
+\[
+ \begin{array}{c|cc}
+     &A&B\\ \hline
+  A&1/2-C_1&C_1\\
+  B&C_1&1/2-C_1
+ \end{array}.
+\]
+The two off-diagonal counts differ on every finite binary string by at most one, as seen by telescoping the change of the $A$ indicator. The two row means tend to $1/2$, and the $BA$ entry is exactly the first lag above. Rank zero is empty. Its inclusion changes a bounded pair average by at most a term of order $1/N$. The native table also keeps rows and columns for empty and double outcomes. They have zero limiting mass.
+\sources{Lean F23}{\textbf{C}\,\src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17AdjacentMean.lean\#L130}{joint_mean}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17AdjacentMean.lean\#L137}{normalized}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17AdjacentMean.lean\#L142}{joint_limit}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17SerialLaw.lean\#L66}{installed_joint}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17OriginalTable.lean\#L134}{original_mean}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17OriginalTable.lean\#L137}{original_limit}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/H17OriginalTable.lean\#L140}{original_partition}}
+
+Now keep the actual loaded receiver, total energy, entire signed inlet and pilot fixed. A funded write requires the recorded response and positive reserve debit. In the two-preparation witness the donor contribution is moved to an orthogonal spectator. With $\beta$ the nonzero coupling magnitude, the first debit is $\beta^2$ in both runs. The second debits are $\beta^2-\beta^6>0$ and $-\beta^6<0$. A regional second write survives in both. Consequently the funded pairs are $(1,1)$ and $(1,0)$. No function of the listed reduced data can decide even the second funded event. This rules out that transfer of the table. It leaves the frequency law for a specified complete loaded preparation open.
+\sources{Lean F24}{\textbf{C}\,\src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedWitness.lean\#L66}{equal_energy}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedWitness.lean\#L119}{second_funding_differs}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedWitness.lean\#L125}{off_second_value}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedOriginalRanks.lean\#L89}{entire_same_feed}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedOriginalRanks.lean\#L94}{full_pilot}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedOriginalRanks.lean\#L119}{full_two_debits}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedOriginalRanks.lean\#L134}{full_second_record}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedIdentifiability.lean\#L55}{actual_second}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedIdentifiability.lean\#L68}{no_reduced_funded_decoder}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedTwoRanks.lean\#L47}{original_two_rank_paid}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-331/c97581dd4820433ea631ffb93b2707d7/src/FundedTwoRanks.lean\#L54}{no_reduced_two_rank_law}}
+
+\subsection{What the waiting-time theorem covers}
+The waiting experiment of Paper E, Appendix D.3, uses a settled contact with positive excess $v$, gain $g\ge1$ and $\kappa>1$. Its post-contact map on the completed fraction is
+\[
+ H(x)=1-(1-x)\max(0,1-\kappa x)^2,\qquad \Lambda=1+2\kappa .
+\]
+For the prescribed initialization, the bounds $v\le x_0\le 2gv$ and $H(x)\le\Lambda x$ imply that $0<v<(2g\Lambda^m)^{-1}$ suffices for incompletion at $m$. In the other direction, the recurrence before completion gives $\Lambda^j x_0(1-x_j)\le x_j$, hence incompletion implies $v<\Lambda/((\kappa-1)\Lambda^m)$ for $m\ge1$.
+
+The recent extension proves a frequency statement for the actual benchmark. For $g,\kappa$ given by rational pairs in $\mathbb Q(\sqrt7)$ with the indicated inequalities, for each arm and contact type there are $A,B>0$ and $M$ such that for every $m\ge M$ a mean $x_m$ of the waiting indicator exists and
+\[
+  A\le \Lambda^m x_m\le B .
+\]
+Both the stipulated contact subsequence and the full orbit have versions of this estimate. The proof sandwiches the waiting region between shrinking bands, controls the arc measures and transfers the bounds to actual excesses. The general real-parameter parity estimate assumes a code \emph{and a mean}. Supplying codes for every real $\kappa>1$ even at $g=1$ and one extra tick implies the limited principle of omniscience, the ability to decide whether an arbitrary binary stream ever takes the value one. This implication is a logical cost. The displayed frequency bound by itself gives no uniform worst-case deadline for a finite train.
+\sources{Lean F25}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/D3ActualCode.lean\#L221}{wait_codes}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/D3ActualWaitRate.lean\#L117}{contact_rate}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/D3ActualWaitRate.lean\#L146}{full_orbit_rate}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/D3RealGainBounds.lean\#L172}{conditional_real_mean_rate}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0271/D3CodeBoundary.lean\#L191}{actual_arbitrary_gain_codes_imply_lpo}}
+
+\section{Can an intensity record serve as a clock?}
+For a pair $x=(u,v)$ form
+\[
+ D(x)=u^2+v^2,\quad J(x)=u^2-v^2,\quad T(x)=2uv .
+\]
+For a finite packet of rows use a subscript $\Sigma$ to denote a sum over rows. The exact timing identity is
+\[
+ D_\Sigma^2=J_\Sigma^2+T_\Sigma^2+
+     4\sum_{i<j}(u_i v_j-v_i u_j)^2 .
+\]
+The cross terms in the expansion give the last sum. Thus the product of the two directional reads $D_\Sigma\pm J_\Sigma$ equals $T_\Sigma^2$ precisely when all rows are collinear. Even then the sign is invisible. In the native binary example opposite input signs give identical intensities on both arms at every slot and every step. Their signed rates are opposite and nonzero. No function of that entire intensity record can always give this rate.
+\sources{Lean F26}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketClock.lean\#L23}{two_cross}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketClock.lean\#L62}{packet_clock}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketClock.lean\#L70}{spread_nonneg}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketTime.lean\#L74}{aligned}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketTime.lean\#L96}{saturated}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketTime.lean\#L190}{polarity}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketTime.lean\#L206}{same_intensities}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/PacketTime.lean\#L243}{no_rate_decoder}}
+
+\subsection{Removing affine drift}
+A signed contrast allows a different question. Sample the prescribed two symmetric pairs of phases at $k,k+1,k+3,k+4$, using the matched register settings. Let the readings $X_i$ include a common offset and an error $d t_i$. Put $w=t_4-t_1>0$, $t_3-t_2=\zeta w$, $0<\zeta<1$. In
+\[
+   (X_3-X_2)-\zeta(X_4-X_1)
+\]
+the affine error vanishes. The two symmetric lag identities leave the central signed reading multiplied by a known nonzero factor proportional to $1-\zeta/4$. The common time origin and unit drop out. If a different $\zeta'$ is used both in subtraction and calibration, the residual at the true central read is $(\zeta-\zeta')dw$. Thus an erroneous ratio is invisible in a drift-free control. This deduction concerns the signed read and the specified phase offsets.
+\sources{Lean F27}{\textbf{N}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockDrift.lean\#L32}{symmetric_lag}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockDrift.lean\#L123}{affine_unique}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockRatio.lean\#L89}{coefficient_pos}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockRatio.lean\#L96}{normalized_unique}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockRatio.lean\#L109}{sample_invariant}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockRatioBias.lean\#L58}{recalibration_residual}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0267/ClockRatioBias.lean\#L99}{drift_free_recalibration}}
+
+A two-way timing exchange has a different ambiguity. With outgoing and returning delays $u,v\ge0$ and offset $\delta$, the readings $(u+\delta,v-\delta)$ are invariant under
+\[
+  (\delta,u,v)\mapsto(\delta+s,u-s,v+s),\qquad 0\le s\le u.
+\]
+If $u>0$ there is no universal offset estimator from these two values. An admissible time-dependent shift preserves even the complete sequence of such exchanges. A common origin therefore needs more information than this pair.
+\sources{Lean F28}{\textbf{C}\,\src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-293/d331ec98cc8c4a0c909a282d6d1dd64f/EchoAmbiguity.lean\#L23}{shift_read}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-293/d331ec98cc8c4a0c909a282d6d1dd64f/EchoAmbiguity.lean\#L29}{shift_admissible}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-293/d331ec98cc8c4a0c909a282d6d1dd64f/EchoAmbiguity.lean\#L42}{no_estimator}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-293/d331ec98cc8c4a0c909a282d6d1dd64f/EchoAmbiguity.lean\#L52}{drift_indistinguishable}}
+
+\subsection{An additive reading across a contact}
+Let $Z(u,v)=(u,-v)$ and $B(u,v)=(v,u)$. For $S=f(pZ+mB)$ the symmetric products $(SB+BS)/2$ and $(SZ+ZS)/2$ are $mfI$ and $pfI$. Indeed $ZB+BZ=0$ and $B^2=Z^2=I$. If $f^2(p^2+m^2)=1$ the coefficients lie on a circle. With $m,f\ge0$ the first quadratic reading is nonnegative. Its sum over a list adds under concatenation even when the parameters change between samples. These identities permit a positive additive reading once the axes and samples have been provided. A common transported axis through an interaction and a calibration between different histories remain additional requirements.
+\sources{Lean F29}{\textbf{D}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L27}{axis_B}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L36}{axis_Z}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L54}{read_B}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L57}{read_Z}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L60}{read_circle}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L89}{window_nonneg}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L94}{window_append}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_H/autonomous_collision/src/ClockAxis.lean\#L99}{window_mono}}
+
+There is a concrete carried comparison on two distinct cells at integer addresses. For equal initial cell values $x$ and supplied sequences of unit turns $q_j,r_j$, the measured product of the conjugate first reading with the second is
+\[
+    |x|^2\prod_{j<n}\overline q_j r_j .
+\]
+This follows by multiplication of the two cell recurrences. It also shows a residual ambiguity. A common factor in both turns cancels from every factor of the product. The construction provides a relative phase on a transported pair. Calibrating it to an elapsed additive reading through arbitrary contacts remains open.
+\sources{Lean F30}{\textbf{C}\,\src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-299/4df715cb85d3475490531dfd59ae0b49/CarriedClockPair.lean\#L45}{carried_reads}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-299/4df715cb85d3475490531dfd59ae0b49/CarriedClockPair.lean\#L60}{carried_energy}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-299/4df715cb85d3475490531dfd59ae0b49/CarriedClockPair.lean\#L80}{relative_turns}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-299/4df715cb85d3475490531dfd59ae0b49/CarriedClockPair.lean\#L92}{common_preparation}\linksep \src{rust}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/candidates/CL-299/4df715cb85d3475490531dfd59ae0b49/CarriedClockPair.lean\#L113}{strict_variance_of_separated_rates}}
+
+\section{From histories to observables}
+The trace quotient and the terminal test answer two different questions. The first preserves every specified future interrogation. The second keeps just enough information to certify one comparison against every split of a remaining budget. A detector can have a robust majority without a unique mark, as the strictly positive two-bin contributions illustrate. A register can have a unique mark at every step and lose its marginal rate under reset.
+
+Paper G tests whether a state can be read from a restricted action, using equality on every input of one domain. Paper H tests whether a present regional read predicts its own future at a specified stride. Both use the same logical step as the continuation test. Two representatives of one observed class must agree after the proposed operation. None of these tests selects the physical apparatus, a universal reset, or a conversion from contact number to laboratory time.
+
+\Needspace{10\baselineskip}
+\section*{Sources and scope}
+\markboth{Sources and scope}{}
+\small
+\textbf{Place in the series.} The \href{https://github.com/antaris82/b-ary_tree/tree/402f8eb9f724ab6bcdadc884c2a739bef78705ce/Topics/Foundation/paper}{Foundation paper} supplies finite words and arithmetic. \href{https://github.com/antaris82/CNNA-Research/blob/ea92ffe21dfcae811c7cb44f69da6bea43f00f00/evidence/chatgpt/cnna-paper-a-handedness-a8409e63/CNNA_Paper_A_EN.tex}{Paper A} develops the energy space and sectors. B treats constructive logic and analysis, C the algebraic structures, D1 the spectral calculations and D2 the time evolution. We use \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E/two_channel_prototype/Manuscript.md}{Paper E, prototype R2}, as the reference for the apparatus. G tests descent through a restricted action. H tests survival under a changing depth. The Haar multiplicity used in D1 counts modes. A register here counts threshold crossings.
+
+\textbf{Source revision.} \href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea42cc091791aaee126b2063b10414bc37}}.
+See the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PAPER_PLAN.md}{series plan}, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_INTERFACES.md}{interface register} and \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_E_CANDIDATES/HANDOFF_REVIEW.md}{the trace handoff}, \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_F_CANDIDATES/2026-12-18-PHASE-BORN/BRIDGE.md}{the phase and counter bridge} and \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/README.md}{the sampling analysis}.
+
+\textbf{Verification.} Lean 4.35.0. The native project uses its own number system without Mathlib. The separate comparison project uses Mathlib. Letters next to links identify source layers. A link can support one step of an argument. Mathematical reformulations, alternative proofs, physical interpretations and comparisons in prose have no blanket Lean certificate. The review archive maps each link to a source hash and declaration and distinguishes stored evidence from fresh checks. An update, a reset or a clock calibration is part of the specified experiment. The results do not derive a universal single-outcome law.
+
+\textbf{Editorial responsibility.} Jan Seeck, editor. Manuscript synthesis and code cross-check by ChatGPT (OpenAI). Formal contributions are attributed in the linked CNNA records. Independent reading by Dot and Claude is requested. This draft carries no release decision.
+\end{document}
