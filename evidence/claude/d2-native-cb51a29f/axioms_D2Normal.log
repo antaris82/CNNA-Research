@@ -1,0 +1,37 @@
+'CNNA.SeriesD2Normal.coefficient_bounds' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.emitted' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.emitted_factor' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.emitted_bounds' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.share' depends on axioms: [Quot.sound]
+'CNNA.SeriesD2Normal.share_spec' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.share_bounds' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.normalized_cost' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.chord_nonneg' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.scaled_chord_nonneg' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.two_sided' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.emitted_limit' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.inverse_limit' depends on axioms: [propext, Quot.sound]
+'CNNA.SeriesD2Normal.normalized_limit' depends on axioms: [propext, Quot.sound]
+CNNA.SeriesD2Normal.two_sided : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site) (b : TreeN)
+  (u x : LocalStar.Rootless.r173RotationCoord) (v : TreeN → LocalStar.Rootless.r173RotationCoord) (n : TreeN),
+  LocalStar.Rootless.r173RotationUnit u →
+    (∀ (j : TreeN), LocalStar.Rootless.r173RotationUnit (v j)) →
+      CNNA.SeriesD2Scale.cost p c b u x v n ≤
+          (CNNA.EarlyInlet.scaledTime b n * (CNNA.SeriesD2Scale.oct * CNNA.SeriesD2Scale.oct) +
+              CNNA.PaperFNativeSampling.scaleArity b * CNNA.HeldBudget.chordSum u v n) *
+            LocalStar.Rootless.r173RotationNorm x ∧
+        CNNA.PaperFNativeSampling.scaleArity b * CNNA.HeldBudget.chordSum u v n *
+            LocalStar.Rootless.r173RotationNorm x ≤
+          CNNA.SeriesD2Scale.oct * (CNNA.SeriesD2Scale.oct * (𝟙 + 𝟙)) * CNNA.SeriesD2Scale.cost p c b u x v n
+CNNA.SeriesD2Normal.normalized_limit : ∀ (p : LocalStar.Rootless.OmegaNode TreeN.zero) (c : CNNA.SixArm.Site)
+  (u x : LocalStar.Rootless.r173RotationCoord) (v : TreeN → TreeN → LocalStar.Rootless.r173RotationCoord)
+  (n : TreeN → TreeN) (τ σ : TreeR QStar),
+  LocalStar.Rootless.r173RotationUnit u →
+    (∀ (b j : TreeN), LocalStar.Rootless.r173RotationUnit (v b j)) →
+      TreeR.ConvergesTo (fun b => CNNA.EarlyInlet.scaledTime b (n b)) τ →
+        TreeR.ConvergesTo (fun b => CNNA.PaperFNativeSampling.scaleArity b * CNNA.HeldBudget.chordSum u (v b) (n b)) σ →
+          ∃ h,
+            h * (CNNA.SeriesD2Scale.oct * (𝟙 + 𝟙)) = 𝟙 ∧
+              TreeR.ConvergesTo (fun b => CNNA.SeriesD2Scale.cost p c b u x (v b) (n b))
+                (h * (τ * (CNNA.SeriesD2Scale.oct * CNNA.SeriesD2Scale.oct) + σ) *
+                  LocalStar.Rootless.r173RotationNorm x)
