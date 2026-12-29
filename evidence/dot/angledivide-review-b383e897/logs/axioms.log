@@ -1,0 +1,84 @@
+CNNA.D2AngleDivide.limit_directed : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.succ.succ.PathLE n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z)),
+      (CNNA.D2AngleNames.value z).fst < 𝟙 →
+        ∀ (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+          CNNA.D2AngleDyadic.DirectedShort i (CNNA.D2AngleRefinement.rootLimit i z n hz hs) n
+'CNNA.D2AngleDivide.limit_directed' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.steps : TreeN → TreeN → TreeN
+'CNNA.D2AngleDivide.steps' does not depend on any axioms
+CNNA.D2AngleDivide.steps_num : ∀ (n k : TreeN),
+  TreeR.natR (CNNA.D2AngleDivide.steps n k) = TreeR.natR n * TreeR.natR (CNNA.D2AngleDyadic.count k)
+'CNNA.D2AngleDivide.steps_num' depends on axioms: [Quot.sound]
+CNNA.D2AngleDivide.steps_le : ∀ (n k : TreeN), n.PathLE (CNNA.D2AngleDivide.steps n k)
+'CNNA.D2AngleDivide.steps_le' does not depend on any axioms
+CNNA.D2AngleDivide.steps_index : ∀ (n : TreeN),
+  TreeN.zero.PathLT n → ∀ (k : TreeN), k.PathLE (CNNA.D2AngleDivide.steps n k)
+'CNNA.D2AngleDivide.steps_index' does not depend on any axioms
+CNNA.D2AngleDivide.refine_directed : ∀ (i : Bool) (w : LocalStar.Rootless.r173RotationCoord) (n : TreeN),
+  TreeN.zero.succ.PathLT n →
+    LocalStar.Rootless.r173RotationUnit w →
+      𝟘 ≤ w.fst →
+        𝟘 ≤ CNNA.D2AngleGlobal.ground i w TreeN.zero.succ →
+          CNNA.D2AngleDyadic.DirectedShort i w n →
+            ∀ (k : TreeN),
+              CNNA.D2AngleDyadic.DirectedShort i (CNNA.D2AngleDyadic.rootAt i w k) (CNNA.D2AngleDivide.steps n k) ∧
+                CNNA.D2AngleGlobal.ref (CNNA.D2AngleDyadic.rootAt i w k) (CNNA.D2AngleDivide.steps n k) =
+                  CNNA.D2AngleGlobal.ref w n
+'CNNA.D2AngleDivide.refine_directed' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.chord_agree : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.succ.succ.PathLE n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z)),
+      (CNNA.D2AngleNames.value z).fst < 𝟙 →
+        ∀ (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+          𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleRefinement.rootLimit i z n hz hs) TreeN.zero.succ →
+            ∀ (k : TreeN),
+              CNNA.D2AnglePair.chord (CNNA.D2AngleDyadic.rootAt i (CNNA.D2AngleRefinement.rootLimit i z n hz hs) k) =
+                CNNA.D2AnglePair.chord (CNNA.D2AngleRefinement.rootLimit i z (CNNA.D2AngleDivide.steps n k) hz hs)
+'CNNA.D2AngleDivide.chord_agree' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.polygon_all : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar)
+  (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z))
+  (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+  TreeR.ConvergesTo
+    (fun m => TreeR.natR m * TreeR.natR m * CNNA.D2AnglePair.chord (CNNA.D2AngleRefinement.rootLimit i z m hz hs))
+    (CNNA.D2Radian.radians i z hz hs * CNNA.D2Radian.radians i z hz hs)
+'CNNA.D2AngleDivide.polygon_all' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.divide_strict : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.succ.succ.PathLE n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z)),
+      (CNNA.D2AngleNames.value z).fst < 𝟙 →
+        ∀ (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ)
+          (t : TOField.CSeq QStar × TOField.CSeq QStar),
+          CNNA.D2AngleNames.value t = CNNA.D2AngleRefinement.rootLimit i z n hz hs →
+            ∀ (hu : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value t))
+              (hw : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value t) TreeN.zero.succ),
+              TreeR.natR n * CNNA.D2Radian.radians i t hu hw = CNNA.D2Radian.radians i z hz hs
+'CNNA.D2AngleDivide.divide_strict' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.radian_one : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar)
+  (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z))
+  (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+  CNNA.D2AngleNames.value z = LocalStar.Rootless.r173RotationOne → CNNA.D2Radian.radians i z hz hs = 𝟘
+'CNNA.D2AngleDivide.radian_one' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.radian_divides : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.PathLT n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z))
+      (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ)
+      (t : TOField.CSeq QStar × TOField.CSeq QStar),
+      CNNA.D2AngleNames.value t = CNNA.D2AngleRefinement.rootLimit i z n hz hs →
+        ∀ (hu : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value t))
+          (hw : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value t) TreeN.zero.succ),
+          TreeR.natR n * CNNA.D2Radian.radians i t hu hw = CNNA.D2Radian.radians i z hz hs
+'CNNA.D2AngleDivide.radian_divides' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.root_limit_sign : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.PathLT n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z))
+      (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+      𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleRefinement.rootLimit i z n hz hs) TreeN.zero.succ
+'CNNA.D2AngleDivide.root_limit_sign' depends on axioms: [propext, Quot.sound]
+CNNA.D2AngleDivide.normalized_divides : ∀ (i : Bool) (z : TOField.CSeq QStar × TOField.CSeq QStar) (n : TreeN),
+  TreeN.zero.PathLT n →
+    ∀ (hz : LocalStar.Rootless.r173RotationUnit (CNNA.D2AngleNames.value z))
+      (hs : 𝟘 ≤ CNNA.D2AngleGlobal.ground i (CNNA.D2AngleNames.value z) TreeN.zero.succ),
+      TreeR.natR n * CNNA.PaperEWaiting.RealAngle.normalizedAngle (CNNA.D2AngleRefinement.rootLimit i z n hz hs).fst =
+        CNNA.PaperEWaiting.RealAngle.normalizedAngle (CNNA.D2AngleNames.value z).fst
+'CNNA.D2AngleDivide.normalized_divides' depends on axioms: [propext, Quot.sound]
