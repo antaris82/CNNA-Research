@@ -1,0 +1,18 @@
+# Dot – technische native D2-Wiederverwendung
+
+**PASS, exakt die drei unveränderten Originalentwürfe.** Prüfcommit cb51a29fa45e2179ae489062a766f2e50ec9734d (Tree 559bdccc43161975503e6c8b2569c2bd1f67763c), kanonische Basis 7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b (Tree 21c9d4159700154d283fc32ce5dd49a4f08b0123), Anforderung #109/8181053253. Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc. Originale Dateien/Manifest unverändert, alle fünf Paketdateien durch Git-Objektentnahme identisch. 20 Deklarationszeilen (15 Theoreme, 5 defs) exakt auf Zeile/Name/Quell-SHA geprüft.
+
+## Host
+
+- 1.187 native Projektmodule in transitiver Closure, exakt aus tatsächlich gepinntem Import-DAG ermittelt. d78726ea→7ccf5859 verändert keine der 1.187 Quellpfade, lakefile.toml, lake-manifest.json und lean-toolchain unverändert. Jeder Quell-SHA und vorhandene OLean-SHA bestätigt; 1.185 exakte bereits validierte OLeans in separatem Stock verlinkt; beide Zielwurzeln absichtlich **frisch** kompiliert. Keine Änderung an bestehendem Stock oder am laufenden getrennten FGH-Lake-Build.
+- Phase3_0270.NativeEuler und Phase3_0269.HeldRefinement je frischer isolierter direkter Zielbuild `lean -R ... -j1 -DElab.async=false -DwarningAsError=true` Exit0; `leanchecker --verbose` beide Exit0. Normale neue Lake-Closure am Prüfpin **nicht** erneut ausgeführt, stattdessen exakte verifizierte Projekt-Closure und gezielte root builds. Erster Setup-Versuch mit aufgeteiltem LEAN_PATH scheiterte beim Auffinden vorhandener AtomTests-OLean; keine Lean-Quelle geändert. Setup-Log erhalten, anschließend gemeinsamer isolierter Stock, beide Roots bestanden. Kein SIGKILL.
+- D2Window/D2Scale/D2Bank je unabhängiger frischer direkter Build Exit0, Kernel-Replay Exit0, keine Warnung; 3+12+5 =20/20 Signaturen und Axiomabfragen Exit0. Axiome 16 propext und Quot.sound, 4 nur Quot.sound. Kein Choice, kein Mathlib, kein `native_decide`, keine Linterabschaltung. Keine Korrektur der Originalquellen erforderlich.
+- Sieben Bestandsanschlüsse einzeln #check und #print axioms Exit0, jeweils ausschließlich propext/Quot.sound: NativeEuler.estimate, scaled_exists, exp_unique, scaled_survival; HeldBudget.actual_budget, HeldRefinement.actual_cost_split, HeldTurns.bank_reaches. Exakte Typen in logs/bridge.log. Rohlogs, Compilerbefehle, Input-/Output-Digests und Closure-Ledger im ZIP.
+
+## Mathematischer Umfang der neuen nativen Belege
+
+1. D2Window: finite_error benutzt vorgegebene nichtnegative Fehlerschranke für beide Richtungen des Massenfehlers, native tatsächliche Überlebensrate; n=0 enthalten. simultaneous gibt bei gegebener Konvergenz der skalierten Zeit eindeutiges ExpNeg, Überlebens- und komplementäres Gain-Limit. Keine globale Supremumsannahme, kein Rückgriff auf das klassische Mesh-Modell.
+2. D2Scale: rate→8, amplitude→1 und gewichtete tatsächliche inletPrefix-Kostenidentität; bei Konvergenz der skalierten Zeit zu τ und skalierten Sehnensumme zu σ folgt (64τ+σ)D(x). Denominator-free; weder Division durch reskalierte Emission noch daraus beidseitige Energie-Beschränktheit oder Normalisierung bewiesen.
+3. D2Bank: monotone Prefixkosten in vorgegebener chordSum, exakter konstanter Turn bei vorgegebener unit-Koordinate, und vollständige gerichtete Endkoordinaten-Gleichheit statt bloßem Skalarprodukt. Keine behauptete Existenz eines Winkelschritts oder universelle Minimierung über alle Windungen.
+
+Damit nativ technisch bestätigt **im exakt abgegrenzten Teilumfang**, nicht die vollständige native Ablösung aller Vergleichssätze des vorhergehenden R2. Die sechs gepatchten klassischen Vergleichsmodule mit 74 Choice bleiben getrennt. Katalog/CL-Status, main und control unangetastet; keine wissenschaftliche Selbstannahme, unabhängiges Claude-Votum bleibt getrennt.
