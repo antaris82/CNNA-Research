@@ -2,7 +2,7 @@
 
 **CNNA · Paper E.1R1**  
 Edited by Jan Seeck · Review draft · 29 December 2026  
-[Typesetting source](CNNA_E1R1_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
+[PDF](CNNA_E1R1_EN.pdf) · [Typesetting source](CNNA_E1R1_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
 
 **Abstract.**
 Two initially dark registers receive the entire energy of a calibrated preparation. On the preparation plane we compute both effects, including their common gain. A nonnegative quadratic response with a dark axis is rigid. Can the two weights then be read as the chances of the two possible records? Two lists of four actual sources agree on every quadratic probe, yet one list always occupies one register and the other always occupies both. We give an attained distance to an exclusive record and test several proposed selection rules. We then compare the calculation with the detector response principle of Neumaier and Stör. A rate law would have to count specified events in a fixed instrument. Neither the energy calculation nor the uniqueness argument supplies those events.
@@ -79,6 +79,8 @@ $$
 $$
 
 For $a^2+b^2=1$ the fractions are $a^2,b^2$. This is arithmetic on the stated domain. The anchors certify the undivided identities. A source of energy zero has no such fractions. In particular we use positive denominators explicitly, since mere negated equality need not supply constructive apartness.
+
+> **Additional source check for Section 1.1** · [Register packet](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L52-L53) · [Packet norm](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L182-L187) · [Distinct lanes](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L204-L213) · [Two ages at one cut](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0186/GenesisDRPProtectedBurst.lean#L162-L192) · [Complete sum](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L253-L283)
 
 ## 2  What persists?
 

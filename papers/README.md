@@ -1,0 +1,28 @@
+# CNNA · Series S1
+
+English manuscripts for independent review. Jan Seeck, editor. The edition awaits approval.
+
+[Series register](SERIES.tsv) · [Measurement paper](E.1/README.md) · [Verification guide](VERIFY.md) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/76)
+
+| Paper | Read | Source | PDF |
+|---|---|---|---|
+| A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R4_EN.tex) | Awaiting typesetting |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R2_EN.tex) | Awaiting typesetting |
+| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R4_EN.tex) | Awaiting typesetting |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R4_EN.tex) | Awaiting typesetting |
+| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R6_EN.tex) | Awaiting typesetting |
+| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R4_EN.tex) | Awaiting typesetting |
+| D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R3_EN.tex) | Awaiting typesetting |
+| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R3_EN.tex) | Awaiting typesetting |
+| E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R1_EN.tex) | [PDF](E.1/CNNA_E1R1_EN.pdf) |
+| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R5_EN.tex) | Awaiting typesetting |
+| F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R4_EN.tex) | Awaiting typesetting |
+| G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R4_EN.tex) | Awaiting typesetting |
+| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R4_EN.tex) | Awaiting typesetting |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R1_EN.tex) | Awaiting typesetting |
+
+The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
+
+## Reading route
+
+Start with A.1 and the thirteen stations in A.2. B.1, C.1 and D.1 give the finite tests, symmetry and boundary questions. Continue through D.2, E.1 and E.2 before using their apparatus examples in D.3, D.4 and F.1. G.1 and H.1 concern common domains and scale limits. Z.1 gives the notation and checks.
