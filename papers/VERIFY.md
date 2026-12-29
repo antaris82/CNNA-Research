@@ -4,9 +4,15 @@ The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv).
 
 The [previous review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) document the register before the terminology revisions.
 
+## Typesetting and navigation
+
+The [new review set](../evidence/chatgpt/series-s1-layout-e1eca317/README.md) contains fourteen PDF and TeX pairs with linked contents. See its [manifest](../evidence/chatgpt/series-s1-layout-e1eca317/MANIFEST.tsv) for revisions, pages and file identities. Both reviews are pending for the new files. The earlier decisions remain attached to the files reviewed.
+
+[Paper Y.1](../evidence/chatgpt/methodology-y1-r1/README.md) is a separate methodology proposal. It is outside the fourteen-paper S1 register.
+
 ## Status labels in D.1 and D.4
 
-[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) passed the follow-up review by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197171865) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197253483). The current [manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen selected pairs.
+[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) passed the follow-up review by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197171865) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197253483). The [previous manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen pairs before the new typesetting.
 
 ## A.2R8 and D.2R9
 

@@ -1,0 +1,31 @@
+# Repeating the Y.1 counts
+
+## From the complete archive or the review branch
+
+Use Python 3.11 or later with the standard library. Run these commands in this directory.
+
+    python3 reproduce.py > local-results.json
+    diff -u results.json local-results.json
+
+The program resolves the sibling S1 directory in the archive or the papers directory in the repository. You can also pass --papers followed by the directory holding A.1, A.2 and the other twelve paper folders. A mismatch in source bytes or the path inventory stops the count.
+
+The input observations contain the fields needed for the history, maintenance, successor and migration calculations. The code counts batches separately from requests. A recorded publication is a workflow outcome. The study does not infer a rate of scientific success. For direct citations, revisions, distinct locations and distinct paths are different units. Only the fourteen named sources enter the count.
+
+## From the original records
+
+Use the repository antaris82/CNNA-Research. Extract state.json from commits 17da75d5bac2d36a994e74e15ed63b29cdd24469 and af3f417520fc917c10cacae2a82aced3ee67f3ae into two distinct files called state1300.json and state1299.json. Set CODE to an isolated checkout of 1f91a2127cb34fcc04724cb8ab4554310972d50e. With those files in this directory, run the following.
+
+    python3 reproduce.py --check-originals state1300.json state1299.json "$CODE/knowledge/config_migrations" > verified.json
+    diff -u results.json verified.json
+
+This also verifies the control file hashes and the selected fields against the original records and four migrations. The path inventory comes from Dot's [source audit](https://github.com/antaris82/CNNA-Research/tree/2b25ee66cfb30340a287a24de12fa5750b755529/evidence/dot/series-source-coverage-c502ae5d) and is checked by SHA-256. The script recomputes the cited paths directly from the selected TeX sources.
+
+## Checking the research catalogue
+
+The catalogue test needs the same isolated code checkout and a local rebuild. The database is generated in that checkout. Keep it separate from a working research database.
+
+    (cd "$CODE" && python3 knowledge/review.py rebuild)
+    python3 check_catalogue.py "$CODE" > local-catalogue.json
+    diff -u catalogue.json local-catalogue.json
+
+The test checks the tracked tree, catalogue event, module coverage and the source of omegaHeight_step. It follows P78 and P56 in F06 and reads the dependency names in the recorded environment. Thread membership alone does not establish a mathematical implication. Neither check compiles Lean.
