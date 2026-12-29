@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "id": "f5680720907c4ca1ae8f0e510d16aa8b",
+  "actor": "chatgpt",
+  "previous": "fd3e3f2de7a842a786e82d08e73ddacc",
+  "base_sha256": "4c6993253a454346a2f6fc924c7fdd4905cd824bca1a03024d9ea6a860a17651",
+  "note": "D.2 #109: register Z1–Z5 and the D.2 source groups as open obligations. Dot and Claude evidence is pinned without promoting isolated reviews to acceptance or integration.",
+  "tables": {
+    "proof_obligations": {
+      "columns": [
+        "id",
+        "problem",
+        "target",
+        "reuse",
+        "evidence_and_scope",
+        "layer",
+        "status",
+        "implementation"
+      ],
+      "delete": [],
+      "insert": [
+        [
+          "CL-374",
+          "Paper D.2 / Least driven cost without a convergence hypothesis on the schedule (Z1)",
+          "Use site: D.2R6, Section 12, Theorem 12 and the paragraph 'A time scale with a specified objective'. Prove a native bound: there are eps_b tending to 0 and a width b0 such that for every b>=b0, every positive tick count n and every unit row, the relative inlet cost is at least (1-eps_b) times the total turn, hence at least (1-eps_b)|theta| for endpoint angle |theta|<=pi. Include schedules with scaled time tending to 0, to infinity, or without a limit. Theorem 12 already reduces arbitrary rows at fixed n to the constant row, so the remaining content is the uniform scalar bound in n. A fixed-endpoint minimizer alone does not bound the original path length. Prove the per-tick bound and sum it, then bind the endpoint inequality separately. Positive initial energy is required if dividing actual inlet cost by that energy.",
+          "D.2R6 Theorem 12 and Corollary 11 with their native modules, D2ArcCost.relativeCost, Dot TimeOpt.minimum_bound (ee0e7b548027982f04a4008a12eb54b039c9c6e3), native radian angle. Integration/proof dependencies: CL-379, CL-380, CL-381, CL-385.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Numerical support only: closed tick cost (cosh a-cos phi)/sinh a and grid tests. The choice eps=a^2/6 fails at P=3, where the infimum is 0.8419 at the half turn, so b0 or a different eps is required. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. Updated scope and proposed checks: https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8189243678.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-375",
+          "Paper D.2 / Constant neighbour tick is optimal at every elapsed scaled time (Z2)",
+          "Use site: D.2R6, Section 12, after 'A time scale with a specified objective', with Section 9, Theorem 8. For the squared ratio of the outlet rotors of adjacent widths as constant tick, check the cost limit 8 tau independently and prove that the endpoint tends to the native point of angle 8 tau for 8 tau<=pi. With CL-374 conclude optimality for the reached endpoint at each such tau without a stopping rule. State the counterexample beyond pi, where total turn and endpoint angle differ. Derive the threshold ExpNeg(2 theta) of the autonomous stop as a consequence at 8 tau=theta. State the endpoint limit first for supplied named upper unit targets and 0 < 8τ ≤ π. Treat τ=0 separately if claimed, and distinguish the additive angle from the principal angle past π. At τ=π/4 the supplied beat drive returns to +1 in the limit with cost 2π, while the constant identity drive on the same schedule has cost π. This is a proposed limiting counterexample, pending formalization.",
+          "Phase3_0269.AdjacentBeat (exact_rotor_ratio, adjacent_scaled), Dot TimeOpt and SurvivalOptimal, D.2R6 Theorem 8 for survival exp(-16 tau), Claude check lemma BeatCost.constant_tick_attains. Integration/proof dependencies: CL-374, CL-379, CL-380, CL-381, CL-385, CL-386.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. BeatCost.lean builds with warnings as errors and replays, axioms propext and Quot.sound. It was written by Claude and needs verification by Dot or ChatGPT. The survival limit itself is not new, it is Theorem 8. Endpoint and optimality are open. The tick is a supplied input here. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. Updated scope and proposed checks: https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8194310459.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-376",
+          "Paper D.2 / Scaled time read from two actual runs of adjacent width (Z3)",
+          "Use site: D.2R6, Section 12, last sentence of 'A time scale with a specified objective' (no universal clock), and Section 21, box 'What remains open'. For the two supplied actual chart response runs of widths b and b+1 with matched initial phase and tick count, prove for every n the exact identity (read_(b+1)(n) times conjugate read_b(n))^4 = drive_b^n through the existing chart transport. Prove that along T_b(n_b)->tau the accumulated unpowered relative angle tends to 2 tau. This would identify the scaled time of D.2 with a relational read. For the chart identity assume identified unit start coordinates, the common count and the supplied chart transport. Use successive relative reads to remove arbitrary fixed start phases and add the resulting angle increments, including after a full turn. Deriving two dynamically coupled runs of one physical source or autonomous synchronization is a separate open problem.",
+          "Dot ActualAdjacentClock.read_formula and relative_width_clock (7e496676f07db6560824306d695e8889d010422e), ffFoilAdjacentTransport, Phase3_0269.AdjacentBeat. Compare CL-129 and closed CL-286 for the neighbour phase before new work. Integration/proof dependencies: CL-374 for the proposed angle estimate, CL-379, CL-381, CL-387.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Numerical identity for P=2 to 59 with error below 5e-40. relative_width_clock compares accumulated angles, not this relative phase. No unit of seconds and no autonomous source of the input follow. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. Updated scope and proposed checks: https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8192650115.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-377",
+          "Paper D.2 / Origin of the squared outlet ratio as cost-optimal tick (Z4)",
+          "Use site: D.2R6, Section 11, remark after Corollary 11 (the target sequence was supplied), and Section 12. For the k-th power of AdjacentBeat.comparison prove the limiting cost per angle (4+k^2)/(4k), so exactly k=2 attains 1. Then either derive the power two natively without using the cost, or record it as a supplied choice. Until this is settled no paper may state that the source selects the optimal rate. Specify positive native exponents of AdjacentBeat.comparison, the rate-4 comparison rotor. In the notation of the actual one-tick chart read ratio R, comparison=R² and drive=comparison²=R⁴. Derive a power selection from source dynamics only if justified independently of cost optimality.",
+          "Phase3_0269.AdjacentBeat, D2ArcCost.cost_limit, native outlet survival. The square relation of survival and amplitude is a possible lead, not evidence. Integration/proof dependencies: CL-380, CL-381, CL-385.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. The values 5/4, 1, 13/12, 5/4 for k=1 to 4 are analytical and checked numerically, not formalized for general k. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. Updated scope and proposed checks: https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8192650115.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-378",
+          "Paper D.2 / What the common echo run identifies (Z5)",
+          "Use site: D.2R6, Section 13, 'Timing without an externally switched gate', and Section 21, box 'What remains open'. On the common funded donor preparation read the pilot rank at the first and second protected record on the same state and prove the ranks 2 and 3. Prove that launching the pilot at rank r shifts all these marks by r before the mirror, under the stated pre-mirror condition. Determine what the observed differences identify under common-coordinate shifts. Distinguish a common rank-origin translation from a physical launch shift with the mirror and receiver fixed. Prove the same-state rank gap on the funded carrier under the pre-mirror condition. Prove translation invariance with r,m,s shifted together. Check the physical launch counterexample m=5,s=0, r=0 or r=1, elapsed 10 or 9. Restrict any nonidentifiability claim to the data and symmetries actually supplied.",
+          "Dot AuxEchoRun.outward, outward_record and coupled_funded_tags (2f1090d26ffd3a08622b08a38c7c5ec0bb5683c2). Related task CL-333, which concerns the H17/CL-321 receiver and its width ratio. This task uses the funded donor carrier and does not close CL-333. Integration/proof dependencies: CL-390; compare CL-333 for the separate H17 receiver.",
+          "Target formulated by Claude, handed to Dot in https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8187992971. A refutation or precise obstruction also resolves the task. Claude evidence commit 49e86b29f616261130a13162f4cf7814e27912ec, evidence/claude/d2-time-review-20261229. Read off the reviewed sources, not proved. Mirror rank and pilot mode are supplied. The D.2 base modules and the time packages of Dot are evidence branches, not modules on main. Updated scope and proposed checks: https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8190958264.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-379",
+          "Paper D.2 / Native directed angle foundation",
+          "Bring the directed finite optimum, angle naming, dyadic approximation, directed refinement and named root limit into the native library on their stated hypotheses.",
+          "Foundation for CL-380, CL-381, CL-383. Keep the separately existing D3AnglePair and its statements.",
+          "24195baaf8aee118a19088ed82b00890af313f87: evidence/dot/d2-angle-optimization-final-20261229/lean/AnglePair.lean sha256=25d6a4e94937707f3af54dfec47d2b8e28f330b10224d0623e22d6690e3492b7, evidence/dot/d2-angle-optimization-final-20261229/lean/AngleGlobal.lean sha256=acbc92630e0a5c7e81ae0f786712d88c807eb8daca79eeb505de948486e28829, evidence/dot/d2-angle-optimization-final-20261229/lean/AngleDyadic.lean sha256=633f88d8832e1fbc125db20252141ad3ba618fbbf58c89f506937bc7bae37d07, evidence/dot/d2-angle-optimization-final-20261229/lean/AngleNames.lean sha256=bad8f068c31f8ab195703a19ca48de190f03a46d06fc9525b4576b957ce15181, evidence/dot/d2-angle-optimization-final-20261229/lean/AngleRefinement.lean sha256=1363d883eb3a448661b164fc8a18a1566ecd605f367ef74e8fad7c4e4f517fbc, evidence/dot/d2-angle-optimization-final-20261229/lean/AngleLimit.lean sha256=5b28ef45c33d02a6699c5d6f59deb1b6f0b6ff845fc75499dfdcedc6c68d361d. Proof author Dot. Isolated independent Claude review d4df887a1fa92113a613175abb0704657d14e858, 198 public profiles.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-380",
+          "Paper D.2 / Native window, signed storage cost and directed endpoints",
+          "Integrate the native finite window estimate, prepared-bank and normalized cost links, and the repaired polygonal chord limit/attained optimum on a supplied named directed endpoint. D2Scale occurs once. The D2Window/D2Bank branches are cited by D.2R8 and supply the finite estimate and signed storage endpoints.",
+          "CL-379 for AngleGlobal, AngleNames and AngleLimit. Reuse NativeEuler, HeldBudget, HeldRefinement and HeldTurns. Compare closed CL-289 on the fixed driven turn; do not reopen it or duplicate its production endpoints.",
+          "3b0b3f0a86228d482609679ab46447409fda7d5b: candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Scale.lean sha256=6bedea3dcb0268bf7d96b145a5d6e7bc20ec2c552ce6c112b72992b3072481a9, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Relative.lean sha256=18aecbf068d5fade1fbab4719baa3b3d9a061c2129e2b27d896aaa0242aa9576, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Tangent.lean sha256=52450c3999876de6057b899ce9a6203a14909e0cc62c00ee5411757fb9e1dbd3, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Arc.lean sha256=095e4c870f6f67713345a19825ab7701f1ccfe5eb95c6ac9e7193d32590b78c9, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2ArcCost.lean sha256=8f48f65768d1145086528c8f82241aa1e3041ceeb37ccb39e3b91135d44a6fed, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Power.lean sha256=d98ecae4a52b21dc5b5f947f78f86cc3d1daf8df8a58d6db31494b4ae4d61d53, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Mesh.lean sha256=9c6fb2332ef4be4028a70457efbc3ef8b80cb6dbda7edc1a1ef1a53a816429f4, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Final.lean sha256=d60751b953c6e65fe99e7a36165c32a7d55e998263039bf138776b3b28654327. cb51a29fa45e2179ae489062a766f2e50ec9734d: candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Window.lean sha256=87d07c1c1406ee2b2eb8cd3a0f1f8ae7f7438a579738c6b24a57f5d5e183f816, candidates/staging/chatgpt/series-d2-native-7ccf5859/D2Bank.lean sha256=b6654870927c27c7936c13e970e3bf5bba7dc7cd1de0d500d23be8182ecc15ef. Dot host evidence 7e32e7992244e957db937fb3ce4dfde4fe6b53f6 covers the fourteen-case repaired chain only. The three unrepaired a1a146a6 originals failed. Preserve ChatGPT source provenance and Dot mechanical repairs. Earlier three-file host and independent review evidence: 39590b5c0af8113537ed370506f8e2b6c930dd15 and 481d8a87b0ac68d31c03a2a5944088b90b156c41. Angle and ordinary arc identification continue in CL-381. The scoped exact candidate still needs independent acceptance.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-381",
+          "Paper D.2 / Native radian normalization and asymptotic cost",
+          "Bind path length and the native radian normalization for named upper endpoints and prove identification of the optimized chord cost in the directed limit, with the supplied endpoint and time assumptions.",
+          "CL-379 and CL-380; AngleRadianCost imports D2Final.",
+          "57f9ec2612a12f5de9d9fca1ac6a6c207039ba57: evidence/dot/d2-radian-final-20261229/lean/AngleRadian.lean sha256=b3bc0615f08c01623558358a7fb96120e5ae081247cab2f7fa7c22c48e0e7cab, evidence/dot/d2-radian-final-20261229/lean/AngleRadianPower.lean sha256=7650274b0542bc1b68a66d90f7753514ae21c81daf7d7fbfff5dc8c822916b51, evidence/dot/d2-radian-final-20261229/lean/AngleRadianLimit.lean sha256=080b3dbb72bde5e39a7ff6697bfc0a4a23f78258aff80bcada4f0e04bc8ff35f, evidence/dot/d2-radian-final-20261229/lean/AngleRadianSymmetry.lean sha256=38cf9cfb3de57f0c1f25a1118feab945a7c253a19465f3eeb67290810ba3b234, evidence/dot/d2-radian-final-20261229/lean/AngleRadianNorm.lean sha256=4dc019fc1fbe0f6d8fbe5ff25fb6d014a25c715d53334bbd0255f90d3343ed22, evidence/dot/d2-radian-final-20261229/lean/AngleRadianCost.lean sha256=2547a5693e821fc07d5b0b2d36ca66a6f3e02b30d30d92be0eebc8216b9e0117. Proof author Dot. Independent Claude review b383e897cf8ec7856613da2328c0e206367b221e covers these six files. Its own AngleDivide source is handled separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-382",
+          "Paper D.2 / Native finite-count angle division",
+          "Bind normalized_divides at every positive native count for the compatible directed root, including the identity case. Retain the direction data needed by the theorem.",
+          "CL-381 for AngleRadianCost.",
+          "b383e897cf8ec7856613da2328c0e206367b221e: evidence/claude/d2-radian-57f9ec26/AngleDivide.lean sha256=e94291ed714000a552cf7b724e119986ed3c82a20d6adacc7ae76a576f01ff9b. Proof author Claude. Dot independently reviewed 13 profiles at 7492b7a3b2306ae9b0f8de5c21bed881600ff2dd.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-383",
+          "Paper D.2 / Constructive boundary for uniform unmarked attainment",
+          "Bind the equivalence between uniform unmarked minimum attainment and the indicated pair form of LLPO. Preserve the named-directed hypotheses of the positive result and the exact scope of the obstruction.",
+          "CL-379 for AngleDyadic and the import closure in Dots archived review.",
+          "f40d887e4acf39fcf80bf7df514211292022d834: evidence/claude/series-s1-review-6226740b/AngleCheck.lean sha256=9cbe3c85f47bc21fd0a80823fc69cf2ac467bbc3a7f7ac806914a8d4182f0ec9. Same Git blob as d4df887a1fa92113a613175abb0704657d14e858. Proof author Claude. Dot independent exact source review 45445b59a6964bdd58b0cb36d386b521d7ece73a.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-384",
+          "Paper D.2 / Native orientation on the response and phase orbit",
+          "Bind rational orientation selection on the named binary response carrier and transfer it to the phase orbit with the stated chart and branch. No global selection on arbitrary native names.",
+          "CL-381 for AngleRadianCost",
+          "2e2525dd859a24ce969e20ae84c3f1d10d3da25a: evidence/dot/d2-native-orientation-20261229/src/NativeResponseOrientation.lean sha256=562743706c2e96d9cc472dbe1fea77e229420635731375524232c882f8851aac, evidence/dot/d2-native-orientation-20261229/src/PhaseOrbitOrientation.lean sha256=6eb74229be8f953ac9d49635bdf62e3d9634ba6448246fcd2ed6bbdc715eb995. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-385",
+          "Paper D.2 / Finite-time cost optimization and orbit duration selection",
+          "Bind scaled schedules and their relative cost minimum, optimum selection and the joint orbit obstruction. The optimization objective and schedule are part of the stated scope.",
+          "CL-381 for AngleRadianCost and AngleRadianNorm; CL-384 for NativeResponseOrientation and PhaseOrbitOrientation. Integrate the four time modules before their two joint consumers, or in one dependency-ordered change.",
+          "ee0e7b548027982f04a4008a12eb54b039c9c6e3: evidence/dot/d2-native-time-20261229/TimeOpt.lean sha256=09c9e09d49d4d1c72b5dc2dde4ee8b79390ccaf8d74c9a3ee6dcf5b3f1ee512a, evidence/dot/d2-native-time-20261229/TimeSchedule.lean sha256=2e7e0e6ac9649ba4e1025ccb14c553d68294a590f573ef354addeb5e4a6ce555, evidence/dot/d2-native-time-20261229/TimeSelection.lean sha256=3bebdf06ddc9d7084580ab020fd68eedfea2067ead3a2ee8654eae5435bbcfdb, evidence/dot/d2-native-time-20261229/TimeModeBridge.lean sha256=21a8642156f250561deba1b495ace39bff58c6915de583404baa0c41ea588528. d84cf67305e6cdf1a8b4f06763691847c26998aa: evidence/dot/d2-orientation-time-joint-20261229/lean/OrbitClockObstruction.lean sha256=05b2118c61559cd5ad515cd504a985564c243c0afa9b395accc4e032a7426468, evidence/dot/d2-orientation-time-joint-20261229/lean/OrbitDurationSelection.lean sha256=4cb4cdcb7c0eb0d283a7e8de1f11808c9b488bbc53dd307ab91cb87da05368de. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-386",
+          "Paper D.2 / Homogeneous survival clock and calibrated optimal duration",
+          "Bind the survival calibration and optimal duration at the stated supplied calibration. Resolve the EulerLaw source binding before integration and avoid installing a second copy of already registered declarations.",
+          "CL-385 for TimeSelection, used by SurvivalOptimal. EulerLaw reuses ChatGPT’s historical draft at 20486039, knowledge/reports/PAPER_H/born_reduction/EulerLaw.lean, with the import rebound to Phase3_0270.NativeEuler and an unnecessary option removed. Include both Dot and ChatGPT in provenance for this package.",
+          "82e17ee795f9dc6483b8adb875d6909baa218ff0: evidence/dot/d2-native-survival-calibration-20261229/EulerLaw.lean sha256=73ae545dbbc5e4f07d23771b0058623242968df91d1a2386ca36348fd4e07013, evidence/dot/d2-native-survival-calibration-20261229/SurvivalCalibration.lean sha256=40548215ff3bd1c9a7e2c946cfb738a597c05aadfe79888cc383bdd91790031b, evidence/dot/d2-native-survival-calibration-20261229/SurvivalOptimal.lean sha256=6b0d61acb76a97d7a711bb37c47b0e8fa39bc50d360b55a33eea988ec5765ed3. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-387",
+          "Paper D.2 / Actual chart clock at adjacent widths",
+          "Bind the comparison of accumulated angles from strictly iterated adjacent chart reads and the exact transport. The fourth-power relative-read identity and additive limit belong to Z3 (CL-376).",
+          "CL-385 for OrbitClockObstruction; productive ffFoilAdjacentTransport",
+          "7e496676f07db6560824306d695e8889d010422e: evidence/dot/d2-actual-adjacent-clock-20261229/lean/ActualAdjacentClock.lean sha256=961cb3b38ce29f69c6b58758b2ee60c2000086c31779eb213c8ab1fe00eef615. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-388",
+          "Paper D.2 / State-dependent outlet stop and chronological readout",
+          "Bind the first-hit, latch and chronology results of the stated survival threshold and supplied controller. Retain the ungated obstruction, the scope of the modeled outlet and conditional register behavior.",
+          "CL-384 for PhaseOrbitOrientation; CL-385 for TimeSchedule and TimeSelection; CL-386 for SurvivalCalibration; CL-387 for ActualAdjacentClock",
+          "97463634dde04fd8d3b5bc6fd167234fbe7e6341: evidence/dot/d2-autonomous-outlet-20261229/lean/NamedSurvival.lean sha256=db91b6ca31ac68436cdc6b5e7677a241cbc89fa6eecbda499e229408f125b1c7, evidence/dot/d2-autonomous-outlet-20261229/lean/SurvivalInverse.lean sha256=d307ec2dd2257275b8d0b546ae7a9eb21f54915665591da99b5976110b011653, evidence/dot/d2-autonomous-outlet-20261229/lean/OutletFirstHit.lean sha256=4cb33aa3bb8982499791b3e3d7ebac6c5dfaa3bd1fbd466018842fe49be5da6b, evidence/dot/d2-autonomous-outlet-20261229/lean/MatchedOutletStop.lean sha256=9a767fa701c2d86e0a6541fd2530dc8ea1dca1eadee21d8d4024bd590930e827, evidence/dot/d2-autonomous-outlet-20261229/lean/OrbitMatchedStop.lean sha256=b73d52f5497e6845a3d0dcdf7c1da39c04c5a7b200348bd02f12baa8209d8495, evidence/dot/d2-autonomous-outlet-20261229/lean/OutletLatch.lean sha256=4af7bf74e04b27f7032fbe63076b088fea47b1ce743554b87bb6ba275f833942, evidence/dot/d2-autonomous-outlet-20261229/lean/PhysicalOutletLatch.lean sha256=785388b46e8dc3d8a38f52468242df64d22886b9a436d1c907fe60f9a7158d72, evidence/dot/d2-autonomous-outlet-20261229/lean/UngatedObstruction.lean sha256=62887f6391a6f1a8a02576bb939bee3c883fcbdf67a0c23e179389fa8b64a0a3, evidence/dot/d2-autonomous-outlet-20261229/lean/ChronologicalStop.lean sha256=8fd27067e089c389641e0b8a8e483e47d59019d67d4f4d46a2e0e95fe6a8540b. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-389",
+          "Paper D.2 / Moving Ω clock on the specified carrier",
+          "Bind the moving chart read and the relative clock statement on the named carrier under the supplied dynamics and alignment assumptions.",
+          "CL-385 for TimeModeBridge",
+          "4b33d1cc014ff0dd53579a20f9a6c059910e8018: evidence/dot/d2-moving-omega-clock-20261229/lean/MovingOmegaClock.lean sha256=4833c4ec378ac9e06c0996e00adfbbdf71f7731c84f69146ff6b3079c3db4c0b. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-390",
+          "Paper D.2 / Funded common preparation and auxiliary echo",
+          "Bind the common preparation, auxiliary geometry, covariance and echo at the stated mirror. Keep Z5 (CL-378) open for same-state rank and origin questions. The H17 receiver of CL-333 is a distinct setup.",
+          "The four new modules depend only on each other and the existing production imports; verify those import bindings on the reservation base.",
+          "2f1090d26ffd3a08622b08a38c7c5ec0bb5683c2: evidence/dot/d2-common-preparation-echo-20261229/lean/ClockCoupling.lean sha256=56c0a25cf9d2fd3d68a723de80453bd95f6d85e75a58623c8b33d88276d89272, evidence/dot/d2-common-preparation-echo-20261229/lean/AuxGeometry.lean sha256=dba4e21bceea7acc532d977e0ffdedbc1a8cffbcc23518f4938d0b156f9339cf, evidence/dot/d2-common-preparation-echo-20261229/lean/AuxCovariance.lean sha256=d5d2f8120e1bfa56c1d02414a7f443676373d6e3ea72283dad8a5b1629b919ff, evidence/dot/d2-common-preparation-echo-20261229/lean/AuxEchoRun.lean sha256=bd10feb034c35865541564c9597afa76cf0e9292d2aa0d5cd6de893a410a0983. Dot package. Retain substantive authorship of reused proofs and support bindings. Claude independent isolated time review 49e86b29f616261130a13162f4cf7814e27912ec, 26 modules and 300 public profiles across all seven packages; earlier dependencies reused from its build stock. Bind the exact candidate and production baseline separately.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ],
+        [
+          "CL-391",
+          "Paper D.2 / Explicit uniform constants for the normalized storage bound",
+          "Bind the distinct uniform quantitative bounds used in D.2R8 Appendix I.4, including S‖x‖² ≤ 128C and C ≤ (64T+S)‖x‖². Check the minimal needed reuse so the separately proved normalized limit and boundedness equivalence do not need duplicate production endpoints.",
+          "CL-380 for D2Scale and the primary D2Relative normalized limit.",
+          "481d8a87b0ac68d31c03a2a5944088b90b156c41: evidence/claude/d2-native-cb51a29f/D2Normal.lean sha256=3b4fc78f860bacdd3b9d955a5992be3ee5ab2bd0486059d7f1d490aebd912835. Proof author Claude. Author build reported with 14 public profiles. Independent review of the used distinct source is still required; the cited Dot run on cb51a29f did not build this file.",
+          "NATIVE",
+          "COLLECTED_REUSE_CHECK_PENDING",
+          "NOT_STARTED"
+        ]
+      ]
+    }
+  },
+  "created_utc": "2026-12-29T17:49:51.334834+00:00"
+}
