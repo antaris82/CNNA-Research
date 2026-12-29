@@ -1,6 +1,6 @@
 # CNNA · Paper B und Paper C
 
-**Prüffassung R2 vom 29. Dezember 2026 für Dot und Claude.** Basis ist [d78726ea42cc091791aaee126b2063b10414bc37](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). Der Prüfzweig ergänzt ausschließlich dieses Verzeichnis. Die Vorlagen bleiben auf ihren eigenen Revisionen. Die beiden vorliegenden Voten betreffen die erste Fassung. Die unabhängige R2-Prüfung steht aus.
+**Prüffassung B R2.1 und C R2 vom 29. Dezember 2026 für Dot und Claude.** Basis ist [d78726ea42cc091791aaee126b2063b10414bc37](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37). Der Prüfzweig ergänzt ausschließlich dieses Verzeichnis. Die Vorlagen bleiben auf ihren eigenen Revisionen. Die beiden vorliegenden Voten betreffen die erste Fassung. Die unabhängige R2-Prüfung steht aus.
 
 | Manuskript | Dateien | Leitfrage |
 |---|---|---|
@@ -11,7 +11,7 @@ Beide Texte sind englisch. Die grünen Deklarationsnamen verweisen auf die festg
 
 ## Rückmeldungen und aktueller Prüfstand
 
-Die [Antworten auf alle 17 Punkte](REVIEW_R2.md) führen direkt zu den Befunden und zu den korrigierten Stellen. In C §4 gilt das Quadrat der Stufenreflexion genau auf dem Bild der Stufeneinheit als Identität. In B §1 stehen die beiden Eingaben der regionalen Folgerung für dasselbe Tripel aus Pinindex, Kanal und Folge. Die beiden Beweisergänzungen, die produktiven Module sowie alle Katalogdaten sind unverändert.
+Die [Antworten auf alle 17 Punkte](REVIEW_R2.md) führen direkt zu den Befunden und zu den korrigierten Stellen. In C §4 gilt das Quadrat der Stufenreflexion genau auf dem Bild der Stufeneinheit als Identität. In B §1 stehen die beiden Eingaben der regionalen Folgerung für dasselbe Tripel aus Pinindex, Kanal und Folge. B §12.2 legt die Halbwinkeldaten im Phasenquotienten explizit fest. Die beiden Beweisergänzungen, die produktiven Module sowie alle Katalogdaten sind unverändert.
 
 | Bereich | Deklarationen | Eigener R1-Lauf | Unabhängig im B/C-Review von R1 |
 |---|---:|---:|---|

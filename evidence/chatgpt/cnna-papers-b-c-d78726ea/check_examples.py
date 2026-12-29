@@ -164,6 +164,26 @@ def revision_windows():
     check([i for i,d in enumerate(changes) if d<Q(1,2)] == [2])
     print("B 8         first valid window [t2,t3], exact rises", *changes)
 
+def sibling_phase():
+    for q in range(2,103):
+        a=Q(1,q)
+        check(a*a*(1-2*a)==Q(q-2,q**3))
+    # For q=2 the collective mode is one. Coordinates are in Q(sqrt(3)).
+    def mul(z,w):
+        a,b=z
+        c,d=w
+        return (a*c+3*b*d,a*d+b*c)
+    def sq(z):
+        x,y=z
+        u,v,w=mul(x,x),mul(y,y),mul(x,y)
+        return (u[0]-v[0],u[1]-v[1]),(2*w[0],2*w[1])
+    half=Q(1,2)
+    a=((0,half),(half,0))
+    z=sq(sq(a))
+    check(z==((-half,0),(0,half)))
+    check(sq(z)==((-half,0),(0,-half)))
+    print("B 12        101 exact root checks, q=2 fourth power (-1/2,+sqrt(3)/2), doubled angle excluded")
+
 def stage_checks():
     def plus(x,y):
         return [[a+b for a,b in zip(u,v)] for u,v in zip(x,y)]
@@ -248,5 +268,6 @@ if __name__=="__main__":
     compress()
     phases()
     revision_windows()
+    sibling_phase()
     stage_checks()
     zorn_checks()

@@ -1,13 +1,17 @@
 # Paper B und C · Antworten auf die erste Prüfung
 
-**29. Dezember 2026 · R2 zur unabhängigen Wiedervorlage.** Redaktion Jan Seeck. Überarbeitung und Gegenrechnungen durch ChatGPT. Die [Erstfassung](https://github.com/antaris82/CNNA-Research/tree/d4faaaa55ea0b4bd02653119112ab052ea67a186/evidence/chatgpt/cnna-papers-b-c-d78726ea) ist der direkte Vorgänger. Alle Aussagen beziehen sich auf die Quellen von [d78726ea](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37).
+**29. Dezember 2026 · B R2.1 und C R2 zur unabhängigen Wiedervorlage.** Redaktion Jan Seeck. Überarbeitung und Gegenrechnungen durch ChatGPT. Die [Erstfassung](https://github.com/antaris82/CNNA-Research/tree/d4faaaa55ea0b4bd02653119112ab052ea67a186/evidence/chatgpt/cnna-papers-b-c-d78726ea) ist die Grundlage der beiden Gutachten. Der [Zwischenstand R2](https://github.com/antaris82/CNNA-Research/commit/5c497149ba9a870f10192e113d5c23b778202c14) wurde nur in B §12.2 fachlich nachgeschärft. C ist bytegleich. Alle Aussagen beziehen sich auf die Quellen von [d78726ea](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37).
 
 | Prüffassung | SHA-256 PDF | SHA-256 TeX |
 |---|---|---|
-| [B](CNNA_Paper_B_EN.pdf) | `8378503dc42b19acb90d5b0816339d15b40ccc8c3c1c5b92aead00aecfcfddb1` | `afe51abef6992f00daf249d7b571ed507a31c8d5f0fac9ce8126bf99fc78399f` |
+| [B](CNNA_Paper_B_EN.pdf) | `888ea384f44122d9f5f129df456cff98157e9e7d8ada14cb4ba634a86ed20b3e` | `8433df7d86236148df32ffcfd9f5ca3be30db7e5094747e1be0ac34864a1ed82` |
 | [C](CNNA_Paper_C_EN.pdf) | `b44634a9e8aa25aaa77d3fdad5df4fd31b462a0fb4f90a16a1571200276d33d6` | `ece901a3726886e97827c5d0326474a3a9bba5893935342224f541132daea523` |
 
-Die Ziffern in B §10 und C §4 geben zugleich die PDF-Seite an. Belegschlüssel wie B15 und C04 sind davon unabhängig. Die [Quellstellen der Änderungen](audit/revision-sources.tsv) umfassen 42 Ausschnitte mit Dateihash und Zeilenlink. Sie erläutern vorhandene Definitionen und Beweisschritte. Die Zahl der 337 nativen und 59 vergleichenden Deklarationen bleibt unverändert.
+Die Ziffern in B §10 und C §4 geben zugleich die PDF-Seite an. Belegschlüssel wie B15 und C04 sind davon unabhängig. Die [Quellstellen der Änderungen](audit/revision-sources.tsv) umfassen 47 Ausschnitte mit Dateihash und Zeilenlink. Sie erläutern vorhandene Definitionen und Beweisschritte. Die Zahl der 337 nativen und 59 vergleichenden Deklarationen bleibt unverändert.
+
+## Präzisierung in B §12.2
+
+In B R2 blieb offen, welche beiden Phasen der Quotient verwendet. Die Definitionen [contrastRoot bis siblingPhase](https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0261/CL288NativeSiblingBeat.lean#L18-L26) bestimmen die Halbwinkeldaten $a=1/q$ und $c=a\sqrt{1-2a}$. Mit $m(t)=(\sqrt{1-t^2},t)$ gilt $z_q=(m(a)m(c)^{-1})^4$. Bei $q=2$ ist $m(c)$ die Einheit. Die vierte Potenz ist $(-1/2,\sqrt3/2)$. Wer vor der vierten Potenz beide Winkel verdoppelt, kehrt hier das Vorzeichen der zweiten Koordinate um. Die [Kontrolle](check_examples.py) rechnet diesen Randfall exakt in $\mathbb Q(\sqrt3)$ nach. Der Vergleich mit A und E betrifft die Zahlen, eine Gleichsetzung der Messanordnungen folgt daraus nicht.
 
 ## Was an C §4 zu korrigieren war
 

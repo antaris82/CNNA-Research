@@ -107,7 +107,7 @@ def axiom_join(anchors,results):
 
 def revision_checks(root,info):
     extra=table("audit/revision-sources.tsv")
-    require(len(extra)==42,"R2 reference count")
+    require(len(extra)==47,"R2 reference count")
     deps={r['path'] for r in table('audit/dependencies.tsv')}
     for row in extra:
         p=root/row["path"]
