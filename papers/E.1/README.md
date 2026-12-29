@@ -1,11 +1,11 @@
 # What turns a response into an event?
 
-**CNNA · Paper E.1R1**  
+**CNNA · Paper E.1R2**  
 Edited by Jan Seeck · Review draft · 29 December 2026  
-[PDF](CNNA_E1R1_EN.pdf) · [Typesetting source](CNNA_E1R1_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
+[PDF](CNNA_E1R2_EN.pdf) · [Typesetting source](CNNA_E1R2_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
 
 **Abstract.**
-Two initially dark registers receive the entire energy of a calibrated preparation. On the preparation plane we compute both effects, including their common gain. A nonnegative quadratic response with a dark axis is rigid. Can the two weights then be read as the chances of the two possible records? Two lists of four actual sources agree on every quadratic probe, yet one list always occupies one register and the other always occupies both. We give an attained distance to an exclusive record and test several proposed selection rules. We then compare the calculation with the detector response principle of Neumaier and Stör. A rate law would have to count specified events in a fixed instrument. Neither the energy calculation nor the uniqueness argument supplies those events.
+Two initially dark registers receive the entire energy of a calibrated preparation. On the preparation plane we compute both effects, including their common gain. A nonnegative quadratic response with a dark axis is rigid. Can the two weights then be read as the chances of the two possible records? Two lists of four actual sources agree on every quadratic form, yet one list always occupies one register and the other always occupies both. We give an attained distance to an exclusive record and test several proposed selection rules. We then compare the calculation with the detector response principle of Neumaier and Stör. A rate law would have to count specified events in a fixed instrument. Neither the energy calculation nor the uniqueness argument supplies those events.
 
 **Place in the series.** At station 11 of [Paper A.2](../A.2/) we read two cuts of a real energy space after a specified evolution. [Paper E.2](../E.2/) adds an apparatus, a counting rule and an experimental comparison.
 
@@ -15,9 +15,9 @@ Release a pulse and wait. Suppose the left register contains nine units and the 
 
 ### 1.1  Which quantities are read?
 
-Fix a pin $p$ on the rootless tree $\Omega$ and its named real Haar energy completion $H(p)$, with symmetric pairing $B$ and $E(x)=B(x,x)$. The scalars in the native calculation are `TreeR QStar`. We use the word energy for this quadratic form. Identifying it with a measured flux or a Hamiltonian would be an additional step.
+Fix a reference vertex $p$ on the rootless tree $\Omega$ and set the potential there to zero. Use the real Haar energy completion $H(p)$, with symmetric pairing $B$ and $E(x)=B(x,x)$. The scalars are the constructed reals of Paper A.1. A name in the completion specifies approximants and an error modulus. We use the word energy for this quadratic form. Identifying it with a measured flux or a Hamiltonian would be an additional step.
 
-Choose a lateral site $g$ of binary width and a partner index $f$. In the source the hypotheses are `g.arity = TreeN.zero` and `TreeN.PathLE g.arity f`. The indices count steps. A duration in seconds has yet to be assigned. Write $c$ for the self amplitude at $(g,f)$, $P_L,P_R$ for the two reminimization projections at the register cuts, and $W_m$ for $m$ protected rounds. The Boolean lanes are false on the left and true on the right. One round writes and then advances twice. Its action is the same at every iteration.
+Choose a lateral site $g$ with two selected child directions. Its branching index is zero. Choose a partner index $f$ at least as large as this index in the path order of Paper A.1. The indices count steps. A duration in seconds has yet to be assigned. Write $c$ for the self amplitude at $(g,f)$, $P_L,P_R$ for the two reminimization projections at the register cuts, and $W_m$ for $m$ protected rounds. The two orthogonal record subspaces, called lanes, use the Boolean labels false for left and true for right. One round writes and then advances twice. Its action is the same at every iteration.
 
 > **Lean** · [Two cuts](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L49-L50) · [One round](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L375-L376) · [Iteration](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L841-L842) · [Energy](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L847-L856)
 
@@ -27,13 +27,13 @@ $$
  S_j(v,w)=v u_L(j)+w u_R(j).
 $$
 
-The writer sends a fresh bank pair $(v+w,v-w)$ to $S_0(v,w)$. One advance increases both ages by one. The writer leaves the older packets used below intact. Thus the same two fixed cuts can be read after the packets have moved.
+The writer sends a fresh pair of storage coordinates $(v+w,v-w)$ to $S_0(v,w)$. One advance increases both ages by one. The writer leaves the older packets used below intact. Thus the same two fixed cuts can be read after the packets have moved.
 
 > **Lean** · [Packet](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L52-L53) · [Stored pair](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L320-L321) · [Writing](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L262-L277) · [Age shift](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L307-L318) · [Older packets](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L365-L373) · [Cut reads](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean#L330-L347)
 
 ### 1.2  Preparing the pulse
 
-The input $X(a,b)$ initially has no register component. It has a leading zero at the source, a mouth value $c^2(a+b)$ and a finite tail. To specify that tail, let $A(e,t)$ and $T(e,t)$ denote the input and incoming memory from the inverse port for emission $e$ and outgoing memory $t$. With
+The input $X(a,b)$ initially has no register component. It has a leading zero at the source, an input port value $c^2(a+b)$ and a finite tail. To specify that tail, let $A(e,t)$ and $T(e,t)$ denote the input and incoming memory from the inverse port for emission $e$ and outgoing memory $t$. With
 
 $$
  e_1=c^3(a-b),\qquad e_2=-c(a+b),\qquad e_3=-c(a-b),
@@ -47,7 +47,7 @@ $$
 
 The chosen input prepares two successive sum and difference pairs. The recurrence must still supply the first emission and clear the final memory.
 
-> **Lean** · [Mouth](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L26-L28) · [Inverse preparation](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L30-L37) · [Source](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L39-L40) · [Initial darkness](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L198-L234) · [Entry](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L54-L63)
+> **Lean** · [Input port](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L26-L28) · [Inverse preparation](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L30-L37) · [Source](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L39-L40) · [Initial darkness](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L198-L234) · [Entry](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean#L54-L63)
 
 **Theorem 1.1 (Complete register balance).** 
 For every real $a,b$ and every native step index $n$, put $x_n=W_{4+n}X(a,b)$ and $E_i=E(P_i x_n)$. Then
@@ -175,17 +175,17 @@ $$
 Apply the same map $X$ and the same rounds to every entry. Every homogeneous quadratic form on the coefficient pair has the same mean on both lists. Each member of $\mathcal A$ occupies exactly one register. Each member of $\mathcal C$ occupies both.
 
 **Proof.** 
-The sum of $ks^2+\ell st+mt^2$ is $2(k+m)$ on the first list. On the second the two sign pairs cancel the mixed terms, and each square has sum $2(a^2+b^2)=2$. In particular both register means equal $G/2$. Apply (1.1) to the individual entries to obtain the occupancy statements. For any two probes $z,w\in H(p)$ the product
+The sum of $ks^2+\ell st+mt^2$ is $2(k+m)$ on the first list. On the second the two sign pairs cancel the mixed terms, and each square has sum $2(a^2+b^2)=2$. In particular both register means equal $G/2$. Apply (1.1) to the individual entries to obtain the occupancy statements. For any two test vectors $z,w\in H(p)$ the product
 
 $$
   B(z,X(s,t))\,B(w,X(s,t))
 $$
 
-is also a quadratic form by Proposition 2.1. This includes arbitrary pairs of source probes, even if neither probe lies in the source plane.
+is also a quadratic form by Proposition 2.1. This includes any pair of test vectors for the source, even if neither vector lies in the source plane.
 
 > **Lean** · [Axis list](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L17-L17) · [Signed list](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L19-L20) · [Quadratic sums](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L54-L57) · [Record sums](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L98-L118)
 
-> **Lean** · [Single occupancy](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L126-L148) · [Double occupancy](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L150-L165) · [Probe products](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L173-L193)
+> **Lean** · [Single occupancy](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L126-L148) · [Double occupancy](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L150-L165) · [Products of test readings](https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0189/GenesisDRPRateIdentifiability.lean#L173-L193)
 
 **A statistic that separates them.** 
 Keep the two energies of each entry together before averaging. Then
@@ -386,7 +386,7 @@ Take the same incoming pair, the same cuts and the same two positive entries. Wh
 In Bohr's account (Bohr) the arrangement and what was recorded must be communicable in classical terms. Here the preparation and the two energy readings can be reported. To report a click instead one must say how the apparatus identifies it. The specification of the cuts by itself falls short of that description.
 
 **Relative records.** 
-In Everett's relative-state formulation (Everett), correlations with distinct observer memories are part of the dynamical description. A report is read relative to such a memory. Two occupied coordinates in a direct sum supply no such observer correlation. A theorem excluding a symmetric choice of one global bit does not exclude relative records. In Rovelli's relational account (Rovelli) one would have to name the interacting systems and the event relative to them. Choosing coordinates at a pin does not specify that interaction.
+In Everett's relative-state formulation (Everett), correlations with distinct observer memories are part of the dynamical description. A report is read relative to such a memory. Two occupied coordinates in a direct sum supply no such observer correlation. A theorem excluding a symmetric choice of one global bit does not exclude relative records. In Rovelli's relational account (Rovelli) one would have to name the interacting systems and the event relative to them. Choosing coordinates at a reference vertex does not specify that interaction.
 
 **An actual configuration.** 
 In the Bohmian analysis of measurement (DGZ), the apparatus has an actual configuration. A pointer result can be read from its region of configuration space. Quantum equilibrium enters the statistical account. Neither a configuration trajectory nor an equilibrium distribution over such configurations occurs in our pair of register energies. A selector with that additional input lies outside Section 7.
@@ -399,12 +399,12 @@ Environmental monitoring can suppress interference in a preferred description (Z
 
 ## 11  What would complete the test?
 
-Return to the nine and sixteen units. To test a rate claim, keep the same prepared device, specify the localized signal, the clock, recovery and the windows, and vary intensity while holding the response criterion fixed. Count silent windows and doubles as well as single marks. Then retain the next label after each herald. The three tests probe different assumptions even when the ratio of the two means agrees exactly.
+Return to the nine and sixteen units. To test a rate claim, keep the same prepared device, specify the localized signal, the clock, recovery and the windows, and vary intensity while holding the response criterion fixed. Count silent windows and doubles as well as single marks. Then retain the next label after each herald. The three tests examine different assumptions even when the ratio of the two means agrees exactly.
 
 [Paper E.2](../E.2/), Section 7, applies the intensity test to a particular receiver. It also examines preparations with identical local credit distributions and different coincidences. A counter can enforce an integer identity for a train of doses. Deriving its physical event and deriving a stochastic law for the same instrument remain open. The complete result here is the response calculation and the precise failure of its proposed implication to an exclusive record.
 
 **Verification.** 
-The small links identify declarations in the native sources, pinned independently of the paper references. The accompanying declaration table gives the file, source range and blob for each link. Explanatory ratios, the fourth-order statistic, the probability examples and the operator comparisons are paper arguments. A link records a source location. The status of independent kernel checks is reported separately in [Paper Z.1](../Z.1/) and the series register.
+The small links identify declarations in the native sources, pinned independently of the paper references. The accompanying declaration table gives the file, source range and blob for each link. Explanatory ratios, the fourth-order statistic, the probability examples and the operator comparisons are paper arguments. A link records a source location. The status of independent kernel checks is reported separately in [Paper Z.1](../Z.1/) and the series register. ChatGPT (OpenAI) prepared the manuscript and checked it against the code.
 
 ## References
 
