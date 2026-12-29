@@ -1,0 +1,7 @@
+# Dot – ergänzende technische Prüfung Foundation R2
+
+Prüfcommit 5a33b4f4fdfe68b34db05c1bd932135b2a66af5e, native Quelle d78726ea42cc091791aaee126b2063b10414bc37, historische Quelle b-ary_tree 402f8eb9f724ab6bcdadc884c2a739bef78705ce. Alle 18 Paket-Hashes, 493 Lean-Links/418 unterschiedliche Namen, 68 native Sourcehashes, 64 historische Sourcehashes, 289 Crosswalk-Zuordnungen und 135 interne PDF-Links stimmen. check_paper.py fresh Exit 0, 25 Resultate. Das frühere native 68-Module-/1964-Deklarationsprofil und Quellinventory sind gegenüber dem von Dot bereits frisch geprüften 8c7f0795 byteidentisch. Diese alten Prüfungen nicht als neue Vollprüfung von R2 ausgeben.
+
+Ergänzend neu ausgeführt, aus exakt verifiziertem nativen OLean-Bestand am identischen Quellpin: 4/4 Kernel-Replays `TreeAnalysis.RealOrderApartness`, `Rootless_Global.G745HaarTailStrength`, `Rootless_Global.G751LPOUniqueBinaryChoice`, `Rootless_Global.G753RestrictedComparisonsAndEnergyModuli`. 4/4 #check und #print axioms PASS. TreeR.nonempty_apartW_of_apart: Quot.sound; r27BMC_iff_lpo_of_choice und r31BMC_iff_lpo_of_uniqueBinary: propext, Quot.sound; r29UniqueBinaryChoice: axiomfrei. Die letzteren Quellen liegen außerhalb des ursprünglichen 68-Modul-Foundationscope; die Äquivalenzen bleiben konditional auf QStar und die jeweilige Auswahlhypothese.
+
+Kein neuer vollständiger Gesamtprojekt-/Mathlib-Build, keine Katalogannahme oder Publikationsfreigabe.
