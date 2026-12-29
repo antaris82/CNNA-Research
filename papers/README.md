@@ -9,16 +9,16 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R5_EN.tex) | [PDF](A.1/CNNA_A1R5_EN.pdf) |
 | A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R4_EN.tex) | [PDF](A.2/CNNA_A2R4_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R6_EN.tex) | [PDF](B.1/CNNA_B1R6_EN.pdf) |
-| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R6_EN.tex) | [PDF](C.1/CNNA_C1R6_EN.pdf) |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R7_EN.tex) | [PDF](C.1/CNNA_C1R7_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R8_EN.tex) | [PDF](D.1/CNNA_D1R8_EN.pdf) |
-| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R7_EN.tex) | [PDF](D.2/CNNA_D2R7_EN.pdf) |
+| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R8_EN.tex) | [PDF](D.2/CNNA_D2R8_EN.pdf) |
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R4_EN.tex) | [PDF](D.3/CNNA_D3R4_EN.pdf) |
 | D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R4_EN.tex) | [PDF](D.4/CNNA_D4R4_EN.pdf) |
 | E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R2_EN.tex) | [PDF](E.1/CNNA_E1R2_EN.pdf) |
-| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R6_EN.tex) | [PDF](E.2/CNNA_E2R6_EN.pdf) |
-| F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R6_EN.tex) | [PDF](F.1/CNNA_F1R6_EN.pdf) |
+| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R7_EN.tex) | [PDF](E.2/CNNA_E2R7_EN.pdf) |
+| F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R7_EN.tex) | [PDF](F.1/CNNA_F1R7_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R5_EN.tex) | [PDF](G.1/CNNA_G1R5_EN.pdf) |
-| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R6_EN.tex) | [PDF](H.1/CNNA_H1R6_EN.pdf) |
+| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R7_EN.tex) | [PDF](H.1/CNNA_H1R7_EN.pdf) |
 | Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R2_EN.tex) | [PDF](Z.1/CNNA_Z1R2_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
@@ -27,7 +27,7 @@ The table selects the current review text of each paper. The first proofs remain
 
 [Review notes and code comparisons](../evidence/chatgpt/series-s1-terminology-3c693eca/REVIEW.md) · [Typesetting records](../evidence/chatgpt/series-s1-terminology-3c693eca/PDF.tsv) · [Lean targets](../evidence/chatgpt/series-s1-terminology-3c693eca/ANCHORS.tsv)
 
-The thirteen revised manuscripts require separate decisions on the exact files above. Paper A.2 retains its registered review version. Its [later proposal](../evidence/chatgpt/a2r6-review-44813199/) has a separate record.
+Both reviewers passed eight of the thirteen terminology revisions without a required change. The [five corrected manuscripts](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md) await review of the edited lines. Earlier votes apply to their original file pairs. Paper A.2 retains its registered version until its separate review is complete.
 
 ## Reading route
 

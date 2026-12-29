@@ -8,6 +8,8 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 The [review notes](../evidence/chatgpt/series-s1-terminology-3c693eca/REVIEW.md) describe the terminology changes in thirteen papers. The [comparison script](../evidence/chatgpt/series-s1-terminology-3c693eca/verify.py) checks the source ranges, displayed mathematics, reference destinations and PDFs. The previous checkers refer to their own frozen editions. Use the corresponding commit to rerun them.
 
+For the next five corrected file pairs, see the [line list and checks](../evidence/chatgpt/series-s1-corrections-bf31fdc1/README.md). Run `python3 evidence/chatgpt/series-s1-corrections-bf31fdc1/verify.py` with PyMuPDF installed to compare the TeX and rendered PDFs against the thirteen-paper review at `bf31fdc1`.
+
 Run `node papers/verify.mjs` for the current register. For the [combined D.2 run](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8188791243), distinguish 330 declarations of the eighteen modules from seven reused declarations. The separate historical comparison uses classical choice. The [E.1 verification file](E.1/Probe.lean) and all sixty-four targets are unchanged.
 
 ## Typesetting
