@@ -6,7 +6,7 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Status labels in D.1 and D.4
 
-[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) are awaiting review of these corrections. The current [manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen selected pairs.
+[A.2R10 and eleven revised papers](../evidence/chatgpt/series-s1-a2r10-f9814842/README.md) received votes on the changed lines. The subsequent [page review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8196942299) identified two remaining status labels. [D.1R10 and D.4R6](../evidence/chatgpt/series-s1-status-6fe10407/README.md) passed the follow-up review by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197171865) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8197253483). The current [manifest](../evidence/chatgpt/series-s1-status-6fe10407/MANIFEST.tsv) identifies the fourteen selected pairs.
 
 ## A.2R8 and D.2R9
 
