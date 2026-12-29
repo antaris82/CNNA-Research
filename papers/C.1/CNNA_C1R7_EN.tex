@@ -1,0 +1,562 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=24mm,right=24mm,top=22mm,bottom=22mm,headheight=15pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz,needspace,tcolorbox}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{rust}{HTML}{A14B1E}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper C.1 · Which symmetries survive reduction?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\linespread{1.075}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Response and symmetry}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper C.1}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{3pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.14em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.8em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\scriptsize\bfseries\color{teal}#1}\par}
+\newtcolorbox{readerbox}[1]{colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=7pt,after skip=7pt,fontupper=\small,parbox=false,title={#1},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,titlerule=0pt,toptitle=5pt,bottomtitle=0pt}
+\newtheoremstyle{result}{6pt}{5pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\headrow}[1]{\textsf{\textbf{\color{ink}#1}}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\e}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sq}[1]{\lVert #1\rVert^2}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\linksep}{\nobreak\hspace{.42em}\textcolor{line}{/}\allowbreak\hspace{.42em}}
+\newcommand{\sources}[2]{\par\nobreak\begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright\noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\newsec}[1]{\clearpage\section{#1}}
+\newcommand{\witness}[1]{\textsf{\small\color{teal}#1}}
+\newcommand{\revlink}{\href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea}}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/tree/\seriesbase/papers/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER C.1R7 \hfill REVIEW DRAFT \quad 29 DECEMBER 2026}
+\vspace{4pt}
+{\noindent\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}Which symmetries survive reduction?\par}
+{\noindent\Large\sffamily\color{ink}Response algebras, marked rotations and signed frames\par}
+\vspace{2pt}
+{\noindent\sffamily\small\color{grey}Jan Seeck (editor)\hfill 29 December 2026\par}
+\vspace{4pt}{\color{teal}\hrule height .85pt}\vspace{5pt}
+
+\newcommand{\gen}{\operatorname{Lie}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\uu}{\mathfrak{u}}
+\newcommand{\gl}{\mathfrak{gl}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Hil}{\mathcal H}
+\noindent\textbf{Abstract.}
+Two successive simple marked-shell turns on a tree act on at most four directions. Which infinitesimal rotations do they generate? For three marked shells there is a sharp test. Two projected energy gains agree precisely on ten ordered triples of shell sizes. There the generated algebra centralizes a quarter-turn. Elsewhere it fills the six skew directions of the frame. We derive the count, trace the operators back to finite responses and ask which identifications survive compression, passage to a completion and a change of metric. A signed lift and a polarization readout give two different ways in which the choice of observer matters.
+
+\par\smallskip\noindent\textbf{Place in the series.} At station 8 of \seriesref{A.2}{Paper A.2} we restrict the response to a marked frame. We compute the infinitesimal rotations generated there and test which identifications survive a further compression.\par
+
+\section{The gain measured in two directions}
+Work in the real energy completion $\Hil_p$ at a fixed reference vertex (pin) $p$. Each name specifies approximants and their error control. All products of operators act from the rightmost factor first. Along two edges $v\xrightarrow{c}w\xrightarrow{d}u$ choose nonempty lists of distinct child labels of lengths $x,y,z$, respectively. Require $c,d$ in the first two lists respectively and $y\ge2$. Each shell uses the incoming edge and the listed outgoing edges. Its projector removes the signed constant component on this set and vanishes on the exterior. Write these projectors as $P_v,P_w,P_u$, and the unit edges as $e,f$. Put
+\[
+ \begin{gathered}
+ a=\frac{x}{x+1},\qquad m=\frac{y}{y+1},\qquad h=\frac{z}{z+1},\\
+ B=P_we,\quad X=P_ve-aB,\qquad C=P_wf,\quad Y=P_uf-hC .
+ \end{gathered}
+\]
+Let $\Pi$ project onto the plane of $C,Y$. For $L(A,B)U=\ip U B A-\ip U A B$, compare the two simple actions on $(B,X)$ and $(C,-Y)$ with the normalizations of the marked frame.
+\begin{theorem}[Two generators]\label{gen}
+There exists an orthonormal four-frame in which the first normalized action is $E_{12}$. If
+\begin{equation}\label{gain}
+ \sq{\Pi B}\sq X=\sq{\Pi X}\sq B,
+\end{equation}
+the Lie carrier generated by the two actions is precisely the centralizer of $E_{12}+E_{34}$ in the bivectors of this frame. If \eqref{gain} fails, every bivector is generated. Equality in \eqref{gain} is equivalent to $m(a+h)=1$.
+\end{theorem}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G614MarkedShellConformalTransport.lean\#L84-L120}{Conformal gain}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G652HaarMarkedLieClassification.lean\#L84-L123}{Generated algebra}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G770ConformalTransportLieGeneration.lean\#L21-L52}{Unitary generation criterion}}
+The centralizer is a four-dimensional real Lie algebra isomorphic to $\uu(2)$ in its standard skew representation. The two implications concern a Lie algebra. A claim about all finite products of rotations would need a further argument.
+
+\newsec{Ten ordered triples}
+\begin{proof}[Argument for Theorem~\ref{gen}]
+The middle shell has diagonal entries $m$ on the two marked edges. Removing the components along $B,C$ gives $B\perp X$, $C\perp Y$. In particular $\sq B=\sq C=m$, $\sq X=a(1-am)$ and $\sq Y=h(1-hm)$. The two crossed pairings $\ip B Y,\ip X C$ vanish. Thus the gains on $B,X$ are the squares of the two diagonal overlaps after normalization. With $t=1/(y+1)$ these are
+\[
+ \frac{t^2}{m^2},\qquad \frac{ah\,t^2}{(1-am)(1-hm)} .
+\]
+Cancelling positive factors leaves $1-m(a+h)=0$.
+
+For the algebraic step complete the two principal directions by their orthogonal residuals. In the oriented frame the second bivector is
+\[
+ jk E_{12}+jn E_{14}-lk E_{23}+ln E_{34},
+ \qquad j^2+l^2=k^2+n^2=1 .
+\]
+Here $j,k$ are the positive overlaps and $l,n$ the positive residual lengths. Bracketing with $E_{12}$ and then again isolates the mixed component. In the equal case the bracket span is cut out by $L_{13}=L_{24}$ and $L_{23}=-L_{14}$. These are exactly the equations for commuting with $E_{12}+E_{34}$. In the unequal case the mixed coefficient system separates since $(jn)^2-(lk)^2=j^2-k^2$ is apart from zero. Indeed both squares are rational and inequality of their rational values is decidable. The remaining brackets supply all six coordinates. The faithful bracket action transfers this computation to operators.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G644HaarBivectorCoordinateBridge.lean\#L88-L92}{Bivector bracket}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G645HaarSimpleRotationBivectors.lean\#L108-L117}{Faithfulness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G647HaarQuaternionLieBridge.lean\#L68-L89}{Centralizer}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G650HaarLieAngleClassification.lean\#L149-L171}{Marked four-frame}}
+\begin{corollary}[Count classification]\label{count}
+Write $(A,B',C')=(x+1,y,z+1)$. Equality holds exactly when this triple is a permutation of $(2,3,6)$, $(2,4,4)$ or $(3,3,3)$.
+\end{corollary}
+\begin{proof}
+Substitution gives $1/A+1/B'+1/C'=1$. Sort the denominators as $2\le i\le j\le k$. Then $i\le3$, with equality forcing $j=k=3$. For $i=2$ we have $(j-2)(k-2)=4$, leaving $(3,6)$ and $(4,4)$. Each triple works. There are $6+3+1=10$ ordered choices before subtracting one from each outer entry.
+\end{proof}
+\sources{Supplement}{Ordered shell sizes\linksep Integer classification}
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule\headrow{Middle count $y$}&\headrow{Ordered outer counts $(x,z)$ with equal gain}\\\midrule
+$2$ & $(2,5), (3,3), (5,2)$\\
+$3$ & $(1,5), (2,2), (5,1)$\\
+$4$ & $(1,3), (3,1)$\\
+$6$ & $(1,2), (2,1)$\\\bottomrule
+\end{tabular}
+\end{center}
+These are the classical Euclidean triangle triples \cite{seade}. Here the reciprocal equation tests $m(a+h)=1$ and hence the dimension of a Lie algebra. The arithmetic coincidence gives no action of a triangle group.
+\begin{readerbox}{An exact change of regime}
+At $(x,y,z)=(2,3,2)$ the gains are both $1/9$. Adding one last child gives $(2,3,3)$ and $m(a+h)=17/16$. The first gain stays at $1/9$, while the second becomes $1/7$. The generated carrier gains two dimensions. Only the finite counts were compared.
+\end{readerbox}
+
+\newsec{What eliminating the centre does}
+We return to the finite response that makes this question possible. For a star with $b$ children write $\one$ for the column of $b$ ones and $e_0$ for the centre. Work over the constructed rational field $\Q$. In the double-zero carrier both row sums and column sums vanish. The child block $K$ determines the entire matrix
+\[
+ Z(K)=
+ \begin{pmatrix}
+ \one\tr K\one&-\one\tr K\\
+ -K\one&K
+ \end{pmatrix}.
+\]
+\begin{proposition}[The retained centre]
+The response family and already its singleton subfamily generate the double-zero Lie carrier. In child coordinates its product is $K*L=KGL$, with
+\[
+ G=I+\one\one\tr,\qquad G^{-1}=I-\frac{\one\one\tr}{b+1}.
+\]
+Consequently $Z(K)\mapsto KG$ identifies the algebra with the full child matrix algebra.
+\end{proposition}
+\begin{proof}
+Factor $Z(K)=VKV\tr$ where $V$ has columns $e_i-e_0$. Then $V\tr V=G$. Singletons give the diagonal units up to invertible scalars. For $i\ne j$ their bracket gives $E_{ij}-E_{ji}$. A further bracket with $E_{ii}$ gives $2(E_{ij}+E_{ji}-E_{ii})$, recovering each off-diagonal unit. Multiplying out verifies the inverse and the product law.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponseFullLieClassification.lean\#L175-L178}{Response generators}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponseFullLieClassification.lean\#L201-L204}{Single generators}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponseFullLieTransport.lean\#L306-L310}{Product formula}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponseFullLieTransport.lean\#L328-L337}{General linear algebra}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponseFullLieTransport.lean\#L433-L438}{Failure of multiplicativity}}
+\begin{readerbox}{Why the Gram matrix matters}
+At two children the raw child blocks $E_{11}$ and $E_{22}$ multiply to zero, in either order. The corresponding retained matrices have product with child block $E_{12}$ in one order and $E_{21}$ in the other. Deleting the centre before multiplying would erase this commutator.
+\end{readerbox}
+
+\subsection{Discarding a direction}
+Let $P$ kill the centre and centre the child coordinates by $I-\one\one\tr/b$, $b>0$. Write $\rho=(1,-\one\tr/b)\tr$ and $D(X)=PXP$. For row-zero $X,Y$ insert $I=P+(I-P)$ in each product. The common constant component is killed on the left. What remains is
+\[
+ D([X,Y])-[D(X),D(Y)]
+ =(PXe_0)(\rho\tr YP)-(PYe_0)(\rho\tr XP).
+\]
+Its rank is at most two. If $b>1$, take $a=Pe_i$, $r=b\rho$, $X=ar\tr$, $Y=ra\tr$. Both compressions vanish, yet $D([X,Y])=(r\tr r)aa\tr\ne0$. Thus the kernel fails the ideal test even on double-zero matrices. The separately generated compressed algebra acts as $\gl_{b-1}$ in its own coordinates. At four children the two dimensions are $16$ and $9$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponsePLieGeneral.lean\#L229-L233}{Rank-two commutator}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponsePLieGeneral.lean\#L370-L395}{Kernel obstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponsePLieGeneral.lean\#L694-L724}{Generated linear algebra}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/ResponsePLieClassification.lean\#L77-L87}{Dimension nine}}
+
+\newsec{Three ways of generating a skew operator} \begingroup\linespread{1.00}\selectfont\setlength{\parskip}{1.2pt plus .6pt minus .4pt}
+A single extension adds a previously absent child $n$ to a nonempty finite set $A$. Take $u=e_n$ and $v=\one_A$. The commutator of the nested responses gives, up to its scalar and orientation, the child wedge
+\[
+ J=uv\tr-vu\tr,\qquad J^3=-|A|J .
+\]
+Indeed $Ju=-v$, $Jv=|A|u$, and $J$ vanishes on the common perpendicular. Here the cube uses ordinary multiplication. In the response algebra the bracket is $KGL-LGK$. Symmetry of $G$ keeps the skew matrices closed under that bracket. Extensions of singletons give the elementary wedges, and their coefficients reconstruct every skew matrix. This proves equality of the Lie algebra generated by these extensions and the skew carrier.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interdisciplinary/B11_B15/Finite_Sign/S1BirthWedge.lean\#L36-L42}{Child commutator}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interdisciplinary/B11_B15/Finite_Sign/S5BirthLieClosure.lean\#L94-L96}{Lie algebra of the marked history}}
+
+\subsection{A smaller generating set at four children}
+In the longitudinal four-child chart the three actual successive extensions suffice. The proof takes these three operators and three brackets. Six readings separate their linear combinations. Conversely the six child entries above the diagonal determine a skew matrix with zero row sums, since each missing centre entry is forced by its row. The spanning calculation reproduces all six readings. This explains why the assertion is about a specified six-dimensional space of five-by-five operators.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/History/LocalStar/ResponseGenesisActualBirthTriplet.lean\#L25-L44}{One extension, three identities}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/History/LocalStar/ResponseGenesisLongitudinalSixIndependenceDerived.lean\#L199-L207}{Six independent directions}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/History/LocalStar/ResponseGenesisLongitudinalSixSpanning.lean\#L116-L163}{Spanning}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/History/LocalStar/ResponseGenesisLongitudinalLieGeneration.lean\#L87-L91}{Skew algebra in the fixed gauge}}
+
+\paragraph{Changing the sign of a component}
+Write $L_B$ for the response with centre retained and $P_B$ for the centred child projection, extended by zero. The longitudinal projection $Q_B=(L_B-P_B)/(|B|+1)$ satisfies $Q_BP_B=P_BQ_B=0$. Hence
+\[
+ S_B=Q_B-P_B,\qquad S_B^2=Q_B+P_B=:I_B .
+\]
+The square is the identity on $\operatorname{im} I_B$ only. For $j\notin B$ we have $I_B e_j=0$. In the four-child chart, for a single extension $B=A\cup\{n\}$, $n\notin A$, the reflection $S_B$ anticommutes with $[L_B,L_A]$. Put $M=P_B L_{\{n\}}Q_B$ and $N=Q_B L_{\{n\}}P_B$. Then $M^2=N^2=0$, so $(M-N)^2=-(M+N)^2$. The mixed direction for the signed form lies outside the longitudinal Lie carrier.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G577HistoricalMixedReflection.lean\#L35-L43}{Reflection squared}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G579HistoricalCliffordRelations.lean\#L32-L49}{Anticommutation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G579HistoricalCliffordRelations.lean\#L67-L80}{Cross term squared}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G579HistoricalCliffordRelations.lean\#L82-L91}{Mixed Lorentz obstruction}}
+
+\paragraph{Which selections anticommute?}
+Put $D=A\setminus B$, $b=|B|$, $d=|D|$, $h_i=e_i-e_0$, $\sigma_T=\sum_{i\in T}h_i$ and $K=[L_B,L_A]$.
+Writing $u\wedge v=uv^{\mathsf T}-vu^{\mathsf T}$ gives
+\[
+ S_B K+K S_B=\sigma_B\wedge\sigma_D=[L_B,L_D],\qquad
+ \|S_B K+K S_B\|_F^2=2bd(b+d+1).
+\]
+Indeed $h_i^{\mathsf T}h_j=1+\delta_{ij}$ gives $K=\sigma_B\wedge\sigma_A$. If $b>0$, then
+$P_B=L_B-\sigma_B\sigma_B^{\mathsf T}/b$ and $Q_B=\sigma_B\sigma_B^{\mathsf T}/[b(b+1)]$.
+Hence $S_B\sigma_B=\sigma_B$ and $(I+S_B)\sigma_A-\sigma_D$ is a multiple of $\sigma_B$. Symmetry gives the wedge formula. Its squared norm is twice the Gram determinant, $2[b(b+1)d(d+1)-b^2d^2]$. Thus for nonempty $B$ anticommutation is equivalent to $A\subseteq B$. For $B=\varnothing$ all stage operators vanish.
+\sources{Supplement}{\href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperCStageDefect.lean\#L179-L193}{Operator identity}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperCStageDefect.lean\#L195-L197}{Wedge}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperCStageDefect.lean\#L238-L256}{Empty stage included}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/9a084dc71e26cc7fdb2a9dae8c6b70aff7393109/evidence/chatgpt/series-s1/BC/PaperCStageDefect.lean\#L340-L346}{Squared norm}}
+
+\subsection{The transverse chart}
+For four children a different readout of histories with two such extensions gives the operators $x\mapsto v\times x$. Three specified histories supply unique coordinates. Since $[\operatorname{ad}_{\times}v,\operatorname{ad}_{\times}w]=\operatorname{ad}_{\times}(v\times w)$ and the imaginary quaternion commutator at sign $+1$ equals $2v\times w$, the identification uses a factor $1/2$. An explicit pair fails the unscaled identity. The induced map into the Zorn derivation parameters preserves the bracket and is injective. Its image has both vector parameters zero and a skew matrix parameter. A bracket with an exterior derivation leaves the image.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/HistLieImage.lean\#L132-L134}{Quaternion bracket}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/HistLieImage.lean\#L155-L166}{Scaling obstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/HistLieImage.lean\#L245-L253}{Bracket of history derivatives}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/LocalStars/Algebra/LocalStar/HistLieImage.lean\#L332-L344}{Image fails the ideal test}}
+\par\endgroup
+\newsec{A finite orbit in a completed space}
+Paper A.2 uses two sectors of one tree and the order in which they are visited. Here let $P_i$ denote the actual sector re-minimizations on $\Hil_p$ and $C_{ij}=P_iP_j-P_jP_i$. The formal dichotomy for two anchors is zero action or confinement to a named plane in one of the two orders. Crossed anchors supply the stronger rank data.
+
+\begin{proposition}[The active directions]
+Given the crossed rank data, the image of the specified commutator is exactly the corresponding plane, with unique coordinates. For the normalized action $J$ and its support projection $S$ one has
+\[
+ J^2=-S,\qquad J^3=-J.
+\]
+For a list of $n$ anchors, the linear orbit generated from the pair commutator images under the listed projections has a spanning list of length $2^n\cdot 2t_n$, where $t_0=0$ and $t_{n+1}=t_n+n$.
+\end{proposition}
+\begin{proof}
+On the crossed plane the square of the commutator is multiplication by $-\lambda(1-\lambda)$ in the angle coordinates. The supplied normalization squares to its reciprocal in absolute value. For the list construction take two seed slots per unordered pair. Move projections into list order by interchanging neighbours. Each interchange produces an error in a commutator image. Idempotence removes repeats. Applying the ordered subwords to the seeds spans an invariant space, and each listed vector lies in the orbit. Empty slots and dependencies are harmless.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R252_GENERAL_COMPLEX_SUPPORT/R252_RankOneSupport.lean\#L187-L191}{Quarter-turn squared}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R252_GENERAL_COMPLEX_SUPPORT/R252_RankOneSupport.lean\#L209-L223}{Commutator image}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R252_GENERAL_COMPLEX_SUPPORT/R252_RebaseSupport.lean\#L83-L86}{Rank}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0117/FiniteResponseWordSpan.lean\#L370-L379}{Finite span}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0117/FiniteResponseWordSpan.lean\#L104-L133}{Ordered invariant}}
+
+\subsection{How much of a vector is recovered?}
+For a fixed sector let $M$ be the edge mask, $P$ its re-minimization, $R$ the radial projection and $W$ the variation projection. The latter fixes the supported kernel of $P$ perpendicular to the radial residual. The four summands
+\[
+ X=(I-M)X+WX+RX+PX
+\]
+are pairwise orthogonal. The Galerkin projections $Q_n$ therefore obey the more informative error identity
+\[
+ \sq{X-Q_nX}=\sq{X-WX}+\sq{WX-Q_nX}.
+\]
+Only the second term is driven to zero. A name of $WX$ yields a modulus for this term, in the sense of Paper B.1, Section 7.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0089/AmbientSectorProjection.lean\#L121-L127}{Best variation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0089/AmbientSectorProjection.lean\#L155-L165}{Error modulus}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0090/ErrorDecomposition.lean\#L32-L39}{Error splitting}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0091/AmbientSimplification.lean\#L35-L39}{Ambient decomposition}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0091/AmbientSimplification.lean\#L41-L47}{Orthogonality}}
+
+\paragraph{Changing the pin}
+Rebasing intertwines the commutator and its scaled action. The specified relocation to a nonzero tip instead makes a crossed witness disjoint. The new commutator is zero. Injectivity and preservation of zero then preclude an intertwiner from the old action at nonzero scale, for any target scale.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G731HaarRotationIntertwining.lean\#L11-L16}{Change of base}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G730HaarWordRotationObstruction.lean\#L45-L49}{History order lost}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G730HaarWordRotationObstruction.lean\#L59-L70}{Intertwining obstruction}}
+
+\newsec{Can the orientation be recovered?}
+Fix the native ordered pair space at $(o,b,x,\rho)$, with orthonormal units $u_i$ obtained from the path increments. Its real pairing is $g$. On successive pairs set
+\[
+ Ju_{2n}=u_{2n+1},\qquad Ju_{2n+1}=-u_{2n}.
+\]
+The rule respects the equivalence on names, is skew, preserves $g$ and squares to $-I$. On each realized pair vector a sequence of finite response expressions converges to the realization of $J$ applied to that vector. A diagonal rule $D$ already fails on $u_0$, since $\sq{Ju_0-Du_0}\ge1$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0008/PairSpace.lean\#L189-L194}{Square}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0008/PairSpace.lean\#L250-L254}{Skew symmetry}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0008/PairSpace.lean\#L238-L242}{Isometry}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0011/ResponseExpressions.lean\#L144-L148}{Strong approximation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0011/MatrixUnits.lean\#L111-L116}{Diagonal error}}
+
+\subsection{Two tests for the sign}
+Let $d_i$ be the rational energy of the $i$th increment on $x::\rho$. With the prescribed prefix $I_m$ the score is
+\[
+ W_m(T)=\sum_{i,j\in I_m}d_i d_j\,g(Tu_i,u_j)^2 .
+\]
+\begin{theorem}[Cofinal rigidity]
+Let $T$ be skew for $g$ and satisfy $\sq{TX}\le\sq X$ for all $X$. Assume
+\[
+ \forall k,N\ \exists m\ge N\qquad W_m(J)\le W_m(T)+2^{-k}.
+\]
+Then $T$ agrees with a unique signed version $J_\sigma$ of the displayed pair rule, with one sign per block. Its line distances agree with those of $J$ on all pairs of fixed unit inputs exactly when $\sigma$ is constant.
+\end{theorem}
+\begin{proof}[Proof idea]
+A deficit on a fixed coefficient rectangle survives in later scores with a positive weight given by increment gaps. Cofinal optimality forces every rectangle equality. Successive differences isolate the paired coefficients, leaving their signs free. For the second assertion the squared distance for units is
+$1-g(A,B)^2-g(JA,B)^2$. Superpose the even units of two blocks and test against the corresponding sum of odd units. Opposite signs cancel the second pairing. A common sign disappears on squaring.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0024/SignCompleteness.lean\#L29-L37}{Cofinal classification}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0045/ProjectiveOrientation.lean\#L164-L179}{Fixed data}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0044/ProjectiveDistance.lean\#L26-L30}{Squared line distance}}
+A separate uniqueness theorem assumes skewness, energy preservation, square $-I$ and the forward nonnegative ray condition on every even unit. It selects $J$. Neither the score nor line distances alone select this orientation.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0013/OrderedPair.lean\#L81-L95}{Ordered uniqueness}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0013/OrderedPair.lean\#L101-L109}{Reversed order}}
+
+\paragraph{Global tests}
+Every additive real-linear map commuting with all the specified sector projectors is scalar. Also each element of the represented finite response algebra fails the square test on some vector. Strong approximation on the realized pair space is consistent with both conclusions.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0100/GlobalCommutant.lean\#L140-L147}{Scalar commutant}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G708HaarAlgebraComplexClassification.lean\#L65-L78}{Gap for the square}}
+
+\newsec{A shift, a reflection word and a common tick}
+\subsection{What the shift misses}
+The ordered shift advances a pair and leaves the complementary component fixed. On the ambient space its lift $T$ preserves the pairing, with adjoint $S$ satisfying $ST=I$. It misses the first two coordinates on the pair component. Writing $D=I-TS$ gives
+\[
+ I-T^2S^2=D+TDS .
+\]
+The two terms have orthogonal images. Indeed $DT=0$ and $D$ is self-adjoint. This detects a second defect without assuming an infinite orthogonal decomposition. A unilateral isometry need not supply an inverse on the ambient space.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0058/AmbientShift.lean\#L59-L60}{Shift pairing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0058/AmbientShift.lean\#L62-L63}{Reverse shift}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0058/AmbientShift.lean\#L74-L79}{Failure of surjectivity}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0060/OmegaDefectBridge.lean\#L29-L32}{Two shifts}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0060/OmegaDefectBridge.lean\#L34-L36}{Orthogonal defect}}
+
+\subsection{Changing the alphabet}
+The binary cone algebra in its specified representation is commutative. Its normalized word modes are total on the binary base in the following precise sense. A vector fixed by the base projector whose mode pairings all vanish is zero. Vanishing of all shell images forces zero base projection.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/FixedArityDynamics.lean\#L107-L116}{Commuting regional algebras}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/BinaryBlockReadout.lean\#L60-L65}{Total binary modes}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0104/BinaryAtoms.lean\#L132-L140}{Shell exhaustion}}
+
+Now use the prescribed ternary siblings and the quaternary anchor. In the word with these three letters the sibling block has diagonal $2/27$ and off-diagonal $-1/27$. The sum $v=e+f$ has parameter $\lambda=1/27$, and the difference $v=e-f$ has $\lambda=1/9$. For each choice the construction provides a perpendicular vector $x$ with $\sq x=\lambda(1-\lambda)\sq v$. The same word $U$ satisfies
+\[
+ Uv=(1-2\lambda)v+2x,\qquad Ux=-2\lambda(1-\lambda)v+(1-2\lambda)x .
+\]
+The identity $(1-2\lambda)^2+4\lambda(1-\lambda)=1$ explains the metric factor. The two parameters belong to one word. Independent control of the two angles would be an extra conclusion.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0201/FoilR249SiblingRotations.lean\#L296-L318}{Two independent channels}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0201/FoilR249SiblingRotations.lean\#L438-L468}{Common rotation}}
+
+\subsection{Reading two channels}
+Write a pair as $z=z_1+iz_2$ with the usual real multiplication table. For a unit turn $r$ with rational real part $a$, $\Im(r^n)=\Im(r)F_n$, where $F_0=0$, $F_1=1$, $F_{n+2}=2aF_{n+1}-F_n$. For the common tick on two children of the same width, the actual reads have product
+\[
+ (r^nz)\overline{(r^nw)}=z\bar w,\qquad |z\bar w|^2=|z|^2|w|^2 .
+\]
+This retains relative phase under a common tick. A shared physical clock for separate devices would require a synchronization argument.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL106Phase.lean\#L53-L55}{Readout}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL106Phase.lean\#L65-L70}{Common component}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL106Phase.lean\#L17-L22}{Cross norm}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/CL57Native.lean\#L49-L51}{Preservation of the pairing}}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0102/AngleContinuant.lean\#L33-L55}{Imaginary component of the rotation}}
+
+\newsec{Two different experiments with a closed path}
+\subsection{Transport through marked planes}
+Take two positive duplicate-free lists at each end of a marked edge, with the smaller lists included in the larger ones, the marked label in the smaller source list, and unequal sizes at both ends. Change first one list, then the other, and return along the other two sides. There is a holonomy of this rectangle moving the distinguished first vector.
+
+For fixed marking, holonomies preserve the pairing and positive orientation on marked members. They compose and have inverses on those members. An orthonormal frame of the marked plane realizes their actions as unit rotations. The inverse statement concerns the specified domain.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G636HaarBasedMarkingHolonomy.lean\#L44-L51}{Pairing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G636HaarBasedMarkingHolonomy.lean\#L64-L74}{Inverse}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G638HaarMarkingOrientation.lean\#L187-L193}{Orientation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G636HaarBasedMarkingHolonomy.lean\#L83-L122}{Marked rectangles}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G656HaarMarkedHolonomyFrame.lean\#L92-L99}{Rotation}}
+
+For an orthonormal frame $A,B$ the action of Section 1 satisfies $L^2=-P_{AB}$, where $P_{AB}$ projects onto their span. Its ambient turn has the polynomial expression
+\[
+ R(c,s)=I+(1-c)L^2-sL,\qquad c^2+s^2=1 .
+\]
+Thus two turns on the same plane commute. For the two adjacent normalized frames with middle count three, any two nonidentity unit turns have a vector on which their orders disagree. In particular even the equal-gain example $(2,3,2)$ has this property. Commuting with a common complex structure does not require the two turns to commute with one another.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G643HaarRotationFrameCovariance.lean\#L26-L30}{Common plane}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G641HaarAdjacentAmbientRotations.lean\#L52-L105}{Noncommuting neighbours}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G657HaarHolonomyLieOperatorConnection.lean\#L10-L22}{Simple square}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G657HaarHolonomyLieOperatorConnection.lean\#L38-L50}{Rotation polynomial}}
+
+\subsection{Projecting around a triangle}
+Let $h$ denote the paired Hermitian form in the project convention. For unit $A,B,F$, project $A$ first onto the line of $F$, then onto $B$, then back onto $A$. Its read is the cyclic product
+\[
+ \mathcal B=h(A,B)h(B,F)h(F,A).
+\]
+Each independent change of unit phase cancels between two factors. The returning energy is $|\mathcal B|^2$. With $r=\sqrt{1/2}$ the actual triangle
+\[
+ A=u_0,\qquad B=r(u_0+u_2),\qquad F=r(u_0+u_3)
+\]
+has $\mathcal B=(1+i)/4=(r/2)(r+ir)$. The positive attenuation $r/2$ makes the unit phase unique. The energy is $1/8$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0062/LineHolonomy.lean\#L35-L37}{Cyclic invariance}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0062/LineHolonomy.lean\#L46-L54}{Phase}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0062/LineHolonomy.lean\#L67-L69}{Loop readout}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0063/GeneratedTriangle.lean\#L157-L159}{Unit vectors}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0063/GeneratedTriangle.lean\#L165-L168}{Triangle invariant}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0063/GeneratedTriangle.lean\#L170-L173}{Generated phase}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0063/GeneratedTriangle.lean\#L181-L186}{Energy}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0063/GeneratedTriangle.lean\#L124-L132}{Uniqueness}}
+\begin{readerbox}{Why keep both loops?}
+The marked transport returns a unit input with unit energy. Three successive line projections in the example lose seven eighths of that energy. Quoting only the returned angle would conceal the difference.
+\end{readerbox}
+
+\newsec{A multiplication and an obstruction}
+\subsection{An explicit change of coordinates}
+Use $(a,v)(b,w)=(ab-v\cdot w,aw+bv+v\times w)$. For $h=(a,v)$ and $k=(b,w)$ put
+\[
+ \Phi(h,k)=
+ \begin{pmatrix}a+b&-v+w\\ v+w&a-b\end{pmatrix}.
+\]
+Write $Z=(\alpha,x\,;\,y,\delta)$ in row order. The Zorn product is
+\[
+ ZZ'=\begin{pmatrix}
+ \alpha\alpha'+x\cdot y'& \alpha x'+\delta'x-y\times y'\\
+ \alpha'y+\delta y'+x\times x' & \delta\delta'+y\cdot x'
+ \end{pmatrix}.
+\]
+With $N_Z(Z)=\alpha\delta-x\cdot y$, expansion over a commutative ring gives
+\[
+ \Phi(h,k)\Phi(u,t)=\Phi(hu+\bar t k,\,th+k\bar u),\qquad
+ N_Z(\Phi(h,k))=N_H(h)-N_H(k).
+\]
+In particular $h\mapsto\Phi(h,0)$ is an injective norm-preserving homomorphism. Over the stated field one recovers $a,b$ by half-sum and half-difference on the diagonal, and $v,w$ by half-difference and half-sum off it. The inverse transports the product and norm in the opposite direction. Already $\Phi(1,1)$ is nonzero and null.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L17-L19}{Multiplication}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L25-L27}{Injectivity}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L69-L74}{Double product}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L55-L57}{Norm}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L138-L148}{First inverse}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L124-L136}{Second inverse}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0137/ZornQuaternion.lean\#L171-L181}{Recovered product}}
+
+\subsection{Can the actual energy be multiplicative?}
+At a node and word of arity $q$ take a rational scalar $s$ and a balanced rational child vector $v$. The squared energy read on the augmented carrier is
+\[
+ N(s,v)=s^2+(1-1/q)\sum_{j=1}^q v_j^2,\qquad \sum_j v_j=0 .
+\]
+\begin{theorem}[Rational obstruction]
+For $q=4$ and $q=8$, at every such node and word there is no biadditive product with two-sided unit $(1,0)$ and $N(XY)=N(X)N(Y)$.
+\end{theorem}
+\begin{proof}[Reduction]
+The nonconstant columns of the specified Hadamard matrix are balanced and mutually orthogonal with squared length $q$. They transport the problem to diagonal coefficients $1,q-1,\ldots,q-1$. Polarizing the composition identities with the first imaginary coordinate basis vector of squared norm $q-1$ forces a rational skew matrix $A$ of size $q-2$ with $A\tr A=(q-1)I$. For size two its off-diagonal entry would square to three. For size six the Pfaffian identities force seven to be a rational square. Equivalently, on paper $\operatorname{pf}(A)^4=7^6$ would imply $(\operatorname{pf}(A)/7)^2=7$. Both are impossible by prime parity.
+\end{proof}
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeActualCarrier.lean\#L65-L69}{Norm}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeActualCarrier.lean\#L88-L113}{Composition}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeFourObstruction.lean\#L20-L32}{Four diagonal entries}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeSixObstruction.lean\#L111-L119}{Eight diagonal entries}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeCompositionObstruction.lean\#L51-L55}{Four-dimensional obstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0212/NativeCompositionObstruction.lean\#L57-L61}{Eight-dimensional obstruction}}
+The split norm and the rational tree energy ask different questions. Neither calculation rules out the usual real normed algebras. See \cite{baez} for the algebraic background.
+
+\newsec{What a sign changes}
+\subsection{A two-dimensional pencil and a four-dimensional form}
+For adjacent marked lists of lengths two and three with distinct entries within each list and the required source label, the reflection and mixed action give the following symmetric form in the marked plane. If $A$ is the source shell mode, its matrix is
+\[
+ \sq A\begin{pmatrix}a+b&f\\ f&a-b\end{pmatrix},
+ \qquad \det=\lVert A\rVert^4(a^2-b^2-f^2).
+\]
+Here the determinant includes the square of the common scale. This is a polynomial on the three parameters of a form. For a second construction take an orthonormal four-frame and a self-adjoint projector $P$ fixing the first vector and killing the other three. Twisting the energy pairing by $S=2P-I$ gives
+\[
+ g_S(x,y)=x_1y_1-x_2y_2-x_3y_3-x_4y_4 .
+\]
+The named increment frame realizes these hypotheses. The two formulas involve different carriers.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G677HaarCliffordFormPencil.lean\#L31-L41}{Clifford form}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G677HaarCliffordFormPencil.lean\#L46-L48}{Determinant}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/MarkedChart.lean\#L28-L37}{Signed pairing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/MarkedChart.lean\#L40-L50}{Increment}}
+
+For $F$ skew in the positive pairing, the signed skew condition is equivalent to $FS=SF$. Indeed the signed skew sum reduces to the pairing with a commutator. The simple action between a fixed and a killed unit interchanges the eigenspaces up to sign and fails this test.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G654HaarTwistedSkewComparison.lean\#L16-L31}{Twisted skew criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G654HaarTwistedSkewComparison.lean\#L79-L96}{Simple obstruction}}
+
+\subsection{Lifting the visible action}
+The finite lift model has eight units over four visible labels. Multiplication descends. Each lift of the first generator squares to the negative central unit and every pair of lifts of the two generators has commutator $-1$. There is no multiplicative section. Otherwise two commuting visible labels would have commuting lifts.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/QuaternionFixture.lean\#L23-L25}{Square of the lift}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/QuaternionFixture.lean\#L27-L31}{Lift commutators}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/QuaternionFixture.lean\#L33-L33}{Visible product}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0125/QuaternionFixture.lean\#L39-L47}{Obstruction to lifting the unit}}
+
+On the actual four-frame the visible operator acts on embedded coordinates by Hamilton conjugation. Two visible actions agree on all ambient inputs precisely when their labels agree. Left multiplication, tested on the embedded unit, distinguishes the central signs. Thus the loss of the sign is an exact property of the specified observation.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0126/SpinFaithfulness.lean\#L33-L40}{Action kernel}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0126/SpinFaithfulness.lean\#L42-L51}{Central elements}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0126/SpinWanderBridge.lean\#L49-L53}{All lifts}}
+Under an integer translation, transporting both vector and frame preserves coordinates. In particular writing a quaternion, transporting it and reading it in the moved chart returns the original element. This transport identity imposes no continuous choice of lifts over a variable base.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0126/SpinChartTransport.lean\#L62-L66}{Moving chart}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0126/SpinChartTransport.lean\#L57-L60}{Transport coordinates}}
+
+\newsec{The screen and the analyzer}
+\subsection{Which directions survive the quotient?}
+Take the signed four-coordinate form with time component first. For $k=(1,1,0,0)$, orthogonality to $k$ means $x_0=x_1$. Write
+\[
+ \mathcal S_k=k^\perp/\langle k\rangle,\qquad
+ [(t,t,a,b)]\longmapsto(a,b).
+\]
+The map is independent of the null shift. Its inverse takes $(a,b)$ to the class of $(0,0,a,b)$. The negative of the induced metric becomes $aa'+bb'$. For every null $k$ with positive time coordinate the native construction supplies inverse charts and a linear isometric writing map.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L66-L71}{Orthogonality}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L85-L94}{Point readout}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L83-L83}{Point reconstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L96-L98}{Pairing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L532-L544}{Null linear maps}}
+
+The displayed quarter-turn fixes the reference ray and sends $(a,b)$ to $(-b,a)$. Only zero is fixed on the screen. A longitudinal boost with coefficients satisfying $a^2-b^2=1$ transports the transverse representative unchanged to the screen of the transformed ray. The screen alone supplies no preferred nonzero polarization.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L375-L376}{Quarter-turn}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L378-L391}{Polarization obstruction}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L449-L456}{Boosted ray}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0251/CR270e0dabNullScreen.lean\#L458-L463}{Boosted point}}
+
+\paragraph{Clock check}
+Choose a side node with distinct output and inlet labels. Index zero selects two child directions. Write $X_j$ for mode $j$ on the output arm. The boost used here is the symmetric sum of dyads $u\mapsto\ip{X_1}{u}X_0+\ip{X_0}{u}X_1$. Its global clock expression sends $X_0$ to $X_1$ and is therefore nonzero. Screen transport alone cannot establish clock invariance on the response carrier.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205HArmBoost.lean\#L87-L102}{Boost of the clock}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205HArmBoost.lean\#L104-L111}{Failure of invariance}}
+
+\subsection{A test that distinguishes the signs}
+Write a complex analyzer row as $u,v$ in two real coordinates each, and let $\Delta=u_1v_2-u_2v_1$. The powers on the two prescribed circular inputs agree exactly when $\Delta=0$. In particular every purely real instantaneous row in this test is blind to handedness.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0255/CR20b40093BlindCircular.lean\#L101-L112}{Handedness criterion}}
+For the actual two-source construction impose $(1+\alpha_b^2)t=1$, where $\alpha_b$ is the real transfer amplitude. For every prefix length $m$ and $k\le m$ there are distinct unit-mass sources agreeing at every listed view through $m$, with the same nonzero reference signal (the pilot) at $k$. The row $(1,i)$ reads $1$ and $0$ at $(m+1,0)$. Thus the obstruction persists even with a pilot.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0255/CR20b40093BlindCircular.lean\#L230-L254}{Two sources with identical prefixes}}
+In the separate delayed real experiment with unit $z$, the powers for the two prescribed windows at $k+j$ differ exactly when $z_2\Delta\ne0$. The oriented area of their first components is $\pm z_2/4$. The read depends on the delay and the row. Assigning the result to a persistent detector record requires Paper E.2's additional operations.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0255/CR20b40093RealAnalyzer.lean\#L166-L168}{Resolution}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0255/CR20b40093RealAnalyzer.lean\#L331-L338}{Real analyser}}
+
+\newsec{From three reflections to a simplex}
+One distinction can now be tested without infinitary geometry. Is a finite word in the allowed letters the same resource as a rank-one operator in the response algebra?
+
+\subsection{What the primitive words see}
+For the binary root unit $e$, the specified three-reflection word realizes the mirror $M_e X=2\ip X e e-X$. The pairing of $e$ with its image under a primitive letter is $1$, $-1$ or a rational strictly between $-1$ and $-1/2$. The overlap of $e$ with its projection onto the specified immediate ternary sector is exactly $1/8$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0152/StrongPrimitiveSeed.lean\#L50-L80}{Root reflection}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0152/StrongPrimitiveSeed.lean\#L227-L256}{Seed overlaps}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0152/StrongPrimitiveSeed.lean\#L258-L264}{Ternary weight}}
+There is a strong separation property. If $\ip{U_wX}e=0$ for every primitive word $w$, then $X=0$ on the named carrier. A conclusion about the strong operator closure in some further real Hilbert realization would need a density argument in that realization.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0152/PrimitiveSeedTotality.lean\#L68-L74}{Totality of seeds}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0107/RotationSupport.lean\#L49-L60}{Complement squared}}
+
+\paragraph{A conditional calculation}
+If two orthogonal projections $Q_1,Q_2$ with mutually orthogonal ranges both give $\ip e{Q_i e}=1/8$, put $v_i=Q_i e-e/8$. The residual Gram matrix is
+\[
+ \frac1{64}\begin{pmatrix}7&-1\\-1&7\end{pmatrix}.
+\]
+Its determinant is $3/256$. One verified overlap does not establish a second one. The calculation records precisely which entries a two-sector argument uses.
+
+\subsection{Lie generation need not be word generation}
+For $p\ge3$ the root vectors $\eta_i$ have diagonal Gram entries $1$ and distinct entries $-1/(p-1)$. Their normalized rank-one operators are represented by response expressions. Three different labels have cyclic real product $-1/(p-1)^3$.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/RankFamilyBridge.lean\#L37-L39}{Root pairing}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/RankFamilyBridge.lean\#L64-L66}{Normalized rank}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0099/RankFamilyBridge.lean\#L68-L70}{Realized rank}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0164/GenesisCrossBargmann.lean\#L9-L11}{Distinct pair}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0164/GenesisCrossBargmann.lean\#L13-L19}{Triangle}}
+In their real span the Gram matrix is $\frac p{p-1}(I-\one\one\tr/p)$. Thus any $p-1$ of the vectors form a basis, and their wedges span all skew directions there. For $p=3$ these mirrors act on three axes separated modulo $\pi$ by $\pi/3$. Products of two mirrors turn by multiples of $2\pi/3$. The three rotations and three reflections exhaust the words, although the wedges span $\so(2)$. This elementary argument is a deduction in the Euclidean chart. It neither upgrades each response expression to a primitive word nor computes the closure for every $p$.
+
+\newsec{Which closure is meant?}
+This section and the next use the separate Mathlib comparison project. The statements below were read in the linked Lean sources. They are outside our native kernel run. Paper B.1's results about names and logical principles use none of these extensions.
+
+\subsection{Mirror words on one root block}
+Take the real span of the $p$ embedded root modes in Section 12. Its dimension is $p-1$. A line mirror fixes one axis and negates its perpendicular space. The finite-word group sits in the orthogonal group of this span. The comparison takes the operator-norm closure after including the isometries in the continuous linear maps.
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headrow{Arity}&\headrow{Closure of all words}&\headrow{Reason for the distinction}\\\midrule
+$2$ & $\{I\}$ & the line is the whole span\\
+$3$ & $D_3$ of order six & the mirrors permute the triangle\\
+even $p\ge4$ & $\mathrm{SO}(p-1)$ & one mirror has positive determinant\\
+odd $p\ge5$ & $\mathrm O(p-1)$ & one mirror reverses orientation\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $p\ge4$ the rational absolute overlap $1/(p-1)$ lies strictly between zero and one half. Pair products supply dense circle actions in the corresponding planes. The resulting even-word closure is $\mathrm{SO}(p-1)$. A single mirror has determinant $(-1)^{p-2}$, giving the last column. At $p=8$ an alternating trilinear form invariant under all these mirrors must vanish.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RootBlock/CL56RootBlock.lean\#L152-L157}{Root-block dimension}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RootBlock/CL56RootBlock.lean\#L215-L237}{Closure at large norm}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RootBlock/CL56NativeCases.lean\#L70-L74}{Ternary count}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RootBlock/CL56NativeCases.lean\#L194-L212}{Octonary obstruction}}
+
+\subsection{One circle and a joint torus}
+With unrestricted finite extensions of the markings of Section 8, the phases of loops at a fixed base are dense in the circle. Small nonzero rectangle turns and transport back to the base give the density statement. A fixed bound on the available labels would change the argument.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RectangleRotation/FixedBaseDensity.lean\#L237-L250}{Quantitative rectangle}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/RectangleRotation/FixedBaseDensity.lean\#L209-L227}{Density at a fixed base}}
+
+In Section 7 a single word supplies the two orthogonal planes. In coordinates $a+i\sqrt{\lambda(1-\lambda)}b$ on $av+bx$ the two multipliers are
+\[
+ z_+=\frac{25+2i\sqrt{26}}{27},\qquad z_-=\frac{7+4i\sqrt2}{9}.
+\]
+Only the zero integer pair solves $z_+^m z_-^n=1$. The geometric sums of every nonconstant character therefore have vanishing Cesàro mean. The orbit is dense and equidistributed for continuous tests from any starting phase. Nevertheless, for a nonzero frequency the centered character has correlation of modulus one at every lag. Equidistribution here coexists with failure of mixing.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Bridge.lean\#L107-L122}{Word representation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Bridge.lean\#L124-L132}{Orthogonal planes}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Joint.lean\#L108-L123}{Independent characters}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Torus.lean\#L195-L203}{Equidistribution}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/JointTorus/CL57Torus.lean\#L187-L193}{Failure of mixing}}
+
+\paragraph{The ambient hypothesis}
+For a compatible real Hilbert realization assume a pairing-preserving embedding intertwining every primitive reflection with a linear isometric equivalence, dense range, and a native preimage for every vector perpendicular to the closed seed span. The strong closure gives all linear isometries, while testing the inverse at the same time gives just the surjective ones. The supported three-frame $\mathrm{SO}(3)$ approximation already uses the compatible realization with dense range.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/StrongClosure/NativeTernarySO3.lean\#L15-L36}{Ternary rotation group}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/StrongClosure/NativeHaarInfiniteCarrier.lean\#L51-L59}{Conditional primitive closures}}
+
+\newsec{What changes with the representation?}
+\subsection{The compact ideal and the centre}
+Take the comparison representation on the complex edge Hilbert space, and let $\mathcal A$ be the norm closure of the complex sector algebra. A specific child vector gives a rank-one seed. Its cyclic orbit gives all rank-one maps in $\mathcal A$. Taking finite sums and norm limits places every compact operator in $\mathcal A$. In the notation $\mathcal K$ for these operators, the comparison proves
+\[
+ \mathcal K\subseteq\mathcal A,\qquad
+ \mathcal A/\mathcal K\ \text{is commutative},\qquad
+ \{P_a\}_a''=\mathcal B(\Hil_{\C}).
+\]
+The commutator of two elements of $\mathcal A$ is compact, which gives the middle assertion. Scalar commutant gives the last assertion. In the corresponding real edge representation the bicommutant is also the entire bounded operator algebra. Passing to the bicommutant and passing to the quotient have quite different effects on the same generators.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EdgeCStar/OmegaEdgeRealOnto.lean\#L183-L190}{Real bicommutant}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EdgeCStar/OmegaEdgeComplex.lean\#L200-L207}{Complex bicommutant}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CompactIdeal/OmegaCompactClosure.lean\#L18-L28}{Rank-one approximation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CompactIdeal/OmegaCompactClosure.lean\#L34-L42}{Compact ideal}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CompactIdeal/OmegaCompactClosure.lean\#L44-L47}{Commutative quotient}}
+
+\subsection{Preserving both forms}
+On the actual increment chart in Section 10, suppose a matrix preserves both the positive pairing and the signed pairing, has determinant one and positive time entry. In the comparison these requirements are equivalent to
+\[
+ A=\begin{pmatrix}1&0\\0&D\end{pmatrix},\qquad D\in\mathrm{SO}(3).
+\]
+Indeed simultaneous preservation forces commutation with the marking and hence the block splitting. The longitudinal block is a sign. The future and determinant tests select the displayed case. A boost with diagonal $5/4$ and off-diagonal $3/4$ on a time--space pair passes the signed test but stretches the time unit to squared positive norm $17/8$. This is an explicit obstruction to conflating the symmetry requirements.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedForm/ActualMarkedResponse.lean\#L168-L175}{Preserver criterion}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedForm/ActualMarkedResponse.lean\#L198-L212}{Axial counterexample}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedForm/ActualMarkedResponse.lean\#L220-L236}{Proper future orientation}}
+
+\subsection{What lifts in the moving chart?}
+The marked finite units of Section 10 act in the chosen Clifford comparison by proper Lorentz transformations fixing the specified axis. These are particular elements. They give no surjectivity statement for that Lorentz group.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedSpin/CL40Rotation.lean\#L14-L21}{Rotation}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedSpin/CL40Rotation.lean\#L23-L25}{Proper Lorentz action}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/MarkedSpin/CL40Rotation.lean\#L27-L36}{Fixed axis}}
+For the discrete translation orbit take the cover by $\{s,s+1\}$. Writing in the frame at $s$, moving and reading at $t$ gives the specified atlas transition on an overlap. The concrete system has neutral kernel defect and a glued lift surjecting onto the frame space. If the projection kernel has cardinality two, every fibre has cardinality two. The code separately retains a fixed transition system which does not lift despite its visible coboundary description. Existence for the concrete atlas does not supply a multiplicative section of the finite-label map.
+\sources{Mathlib}{\href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CoMovingAtlas/CL41Binding.lean\#L25-L35}{Transition comparison}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CoMovingAtlas/CL41Atlas.lean\#L74-L77}{Neutral example}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CoMovingAtlas/CL41Atlas.lean\#L79-L91}{Global example}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CoMovingAtlas/CL41Atlas.lean\#L102-L103}{Obstruction at a fixed point}}
+
+\newsec{Where the results can be used}
+The shell test, the central sign and the distance test concern different equivalence relations. A comparison is meaningful only after fixing what is to be preserved. In particular the use of two real coordinates for phase has several independent justifications, with different hypotheses.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}P{.16\linewidth}YY@{}}
+\toprule
+\headrow{Text}&\headrow{Object passed between papers}&\headrow{Restriction}\\\midrule
+A.1 & Constant and balanced child coordinates, rational arithmetic & Retain the arity and the pairing. Inserting a zero need not preserve a constant vector.\\
+A.2 & Ordered sector tests on the same tree & A vanishing commutator removes the plane used by the normalized construction.\\
+B.1 & A name for the projected vector and a precision convention & A modulus for one vector in Section 5 depends on its name.\\
+D.1 & Rational response weights and finite trace factors & The factor $b/(b+1)$ arises here from removing one signed direction. A finite sieve product needs its own indexing and error estimate.\\
+D.2 & Explicit steps and invariant planes & Specifying an admissible word and deriving a law of evolution are separate tasks.\\
+E.2 & A possible two-coordinate input and a signed readout & Equating a local $J$ with the polar structure of a prescribed generator requires an intertwiner. A power is not a stored count.\\
+F.1 & Common-tick relative phase and delayed reads & Changing one clock can alter the invariant.\\
+G.1, H.1 & A signed four-frame, finite lifts and a transverse quotient & A common representation must preserve the stated forms and actions. No propagation law or physical dimension follows.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Open tests}
+The orbit of Section 5 uses all listed projections. A prescribed future schedule is a more restrictive object. The open questions concern a prescribed contrast transfer, reactivation on the same orbit, future reachability, stable readings under repetition and invariant sibling modes under full marking.
+
+\paragraph{Context}
+The classical geometry of two subspaces \cite{halmos} motivates the focus on the active plane. Transition data also enter the classical symmetry problem \cite{bargmann}. Our fixed-input distance test starts with a prescribed family of signed operators. It does not classify arbitrary maps of rays. All statements about continuous groups would require their own topological hypotheses and proofs.
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{seade} J. Seade, \href{https://webhomes.maths.ed.ac.uk/~v1ranick/papers/seade.pdf\#page=55}{On the topology of isolated singularities in analytic spaces}, Progress in Mathematics 241, II.2, p.~45.
+\bibitem{halmos} P. R. Halmos, \href{https://doi.org/10.2307/1995288}{Two subspaces}, \emph{Trans. Amer. Math. Soc.} 144 (1969), 381--389.
+\bibitem{bargmann} V. Bargmann, \href{https://materias.df.uba.ar/t2a2019c2/files/2012/07/Bergman-1964.pdf}{Note on Wigner's theorem on symmetry operations}, \emph{J. Math. Phys.} 5 (1964), 862--868.
+\bibitem{baez} J. C. Baez, \href{https://arxiv.org/abs/math/0105155}{The octonions}, \emph{Bull. Amer. Math. Soc.} 39 (2002), 145--205.
+\end{thebibliography}
+
+\clearpage\appendix
+\renewcommand{\thesection}{\Roman{section}}
+\section{Source and verification record}
+The working revision of \emph{CNNA Research} is \revlink. The toolchain is Lean 4.35.0. The native declarations cited here have no Mathlib import. The project keeps Mathlib in its comparison package. An implication with an explicit choice hypothesis and a theorem depending on a kernel axiom are different kinds of evidence.
+
+\subsection{How to check a statement}
+The links below each result identify the relevant declarations. The source index gives the exact names, files and line ranges. Links marked Mathlib concern a separate comparison. A supplement is checked separately from the project libraries. The types at the linked revisions specify the hypotheses of each formal result.
+
+\subsection{What is additional here}
+The supplementary shell-count calculation proves the sorted integer classification in Section 2 using \code{Nat} and \code{Init} outside the registered libraries. The rational substitution and permutation count are separate deductions. The 59 declarations linked as Mathlib comparisons were checked at source level only.
+
+For the unchanged native sources across B.1 and C.1, the earlier local run covered 319 of 337 declarations. \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177151848}{The first review} records a kernel replay of all 132 cited modules. That review and \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177001167}{the second review} checked all 337 axiom lists, including the other 18. Only \code{propext} and \code{Quot.sound} occur. ChatGPT prepared the text. Paper Z.1 identifies the contributors and distinguishes verification from integration.
+\subsection{Companion texts fixed for this reading}
+\begin{description}[leftmargin=2.1cm,style=nextline,font=\normalfont\sffamily\bfseries\color{ink},itemsep=4pt]
+\item[A.1] \seriesref{A.1}{Reconstructing Arithmetic from Finite Words}. See Sections 9--10 for child coordinates, 11--12 for rays and 13--15 for real names and choice. The declarations cited here use the current CNNA snapshot.
+\item[A.2] \seriesref{A.2}{Why?!}. The sector theorem uses an ordered path.
+\item[D.1] \seriesref{D.1}{What survives a boundary measurement?}, §9.1. The normalized angle, even trace and current ratio share the factor $1-q^{-2k}$ under its sector hypotheses.
+\item[E.2] \seriesref{E.2}{A two-channel measurement prototype}. Use the prescribed train, storage and counter update.
+\end{description}
+For the further papers, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_INTERFACES.md}{series guide} identifies the intended applications. A reference to a planned application introduces no premise into a proof.
+
+\begin{readerbox}{Editorial status}
+Jan Seeck is the series editor. OpenAI prepared the manuscript and author checks. The series register separates reviews of earlier statements from the present submission. No claim of external peer review or priority is made.
+\end{readerbox}
+\end{document}
