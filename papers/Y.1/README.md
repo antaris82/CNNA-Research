@@ -4,7 +4,7 @@
 
 A star and a triangle can give the same terminal currents. That example starts a second question. How can someone from another field clarify what was proved and suggest the next test? Page 3 points to open questions across eleven fields. Page 5 follows a claim back to the catalogue and its source.
 
-This methods study is separate from the fourteen S1 papers. The project participants can check the data and implementation. An outside assessment of the research process remains open.
+This methods study is separate from the fourteen S1 papers. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200020135) passed the revision at [72fe9091](https://github.com/antaris82/CNNA-Research/tree/72fe90914322c76ea48fc40399b2c5cb007ea63d/papers/Y.1). Both participated in the project. Their internal checks covered the changes to the text, the data and the description of the implementation. External scholarly assessment of the method is planned after publication.
 
 ## Changes since R1
 

@@ -8,9 +8,11 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 [How?! – Asking, proving and checking together](Y.1/README.md) is a separate methodology paper. It has its own [PDF](Y.1/CNNA_Y1R2_EN.pdf), [source](Y.1/CNNA_Y1R2_EN.tex) and [replication files](Y.1/Study/README.md). It does not enter the fourteen-paper S1 register.
 
-[Review of the changes](../evidence/chatgpt/series-s1-how-9a08fcd2/README.md) · [File identities](../evidence/chatgpt/series-s1-how-9a08fcd2/MANIFEST.tsv) · [How to take part](../CONTRIBUTING.md)
+[Review of the changes](../evidence/chatgpt/series-s1-how-9a08fcd2/README.md) · [File identities at submission](../evidence/chatgpt/series-s1-how-9a08fcd2/MANIFEST.tsv) · [How to take part](../CONTRIBUTING.md)
 
-A.2R12, B.1R9 and Z.1R5 await two new decisions. The eleven other files retain their votes. Y.1R2 awaits a separate review. This is a working collection. There is no release decision here.
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200025951) passed the changes to A.2R12, B.1R9 and Z.1R5 at [72fe9091](https://github.com/antaris82/CNNA-Research/tree/72fe90914322c76ea48fc40399b2c5cb007ea63d/papers). The other eleven pairs retain their earlier votes. The [series register](SERIES.tsv) now records both internal decisions for each of the fourteen current pairs. The submission manifest preserves the status when the files were sent for review.
+
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8199982276) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8200020135) also passed the separate Y.1R2 revision in their project roles. Further editorial readings are planned before the editor decides on publication. External scholarly assessment of the methods study is planned after publication.
 
 ## Previous typesetting review
 
