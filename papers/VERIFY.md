@@ -2,6 +2,8 @@
 
 The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv). Every submitted source stays under its own name. The earlier typeset proofs are separate rows. A dash denotes an unavailable field. A pending field records a check or an artefact still due.
 
+The [review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) identify the exact A.2R4 decisions, the outstanding S1 reviews and the distinction between individual host results and a combined replay.
+
 ## Typesetting
 
 Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2 and Z.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
@@ -53,7 +55,7 @@ Run `node papers/review/geometry.mjs` for exact integer checks and a separate fl
 
 ## Typesetting observations
 
-The final logs for the registered PDFs show no missing glyphs, unresolved references or overfull boxes. This observation covers the rendered files only. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the host. Repository readback checked the TeX digests, recorded PDF hashes and exact Git object identities. These are distinct from an independent binary reread or page inspection.
+The final logs for the registered PDFs show no missing glyphs, unresolved references or overfull boxes. This observation covers the rendered files only. XeLaTeX reports two package notices about the definitions of bracket and colon commands shared by unicode-math and mathtools. Rendering and PDF hashes come from the individual typesetting runs. The [series check](../evidence/chatgpt/series-s1-check-2ef4149f/CHECK.json) reread the registered bytes and tested internal link destinations in the active PDFs. Visual inspection and independent manuscript review are separate steps.
 
 ## D.2 and arbitrary positive counts
 
@@ -75,10 +77,10 @@ The [D.2R6 review](https://github.com/antaris82/CNNA-Research/blob/b383e897cf8ec
 
 The [separate report](https://github.com/antaris82/CNNA-Research/blob/b383e897cf8ec7856613da2328c0e206367b221e/evidence/claude/d2-radian-57f9ec26/PRUEFUNG_BOGENMASS.md) covers the six native radian files and the five files from D2Arc through D2Final. Claude reports successful builds and kernel checks for all eleven. All 144 [radian profiles](https://github.com/antaris82/CNNA-Research/blob/b383e897cf8ec7856613da2328c0e206367b221e/evidence/claude/d2-radian-57f9ec26/axioms_radian.log) and 65 [polygon profiles](https://github.com/antaris82/CNNA-Research/blob/b383e897cf8ec7856613da2328c0e206367b221e/evidence/claude/d2-radian-57f9ec26/axioms_arc.log) match the respective records by name and axiom set. These are repeat checks of the same declarations.
 
-The later AngleDivide file has a [separate proof check](D.2/RADIANS.md#the-angle-at-a-finite-count), a [manifest](D.2/division-anchors.tsv) and [its own probe](D.2/DivideProbe.lean). Run `node papers/review/division.mjs` to repeat the finite numerical checks. The host evidence for this last file is the author's. No numerical comparison is used as a Lean premise.
+The later AngleDivide file has a [separate proof check](D.2/RADIANS.md#the-angle-at-a-finite-count), a [manifest](D.2/division-anchors.tsv) and [its own probe](D.2/DivideProbe.lean). Run `node papers/review/division.mjs` to repeat the finite numerical checks. The [independent host check](https://github.com/antaris82/CNNA-Research/blob/7492b7a3b2306ae9b0f8de5c21bed881600ff2dd/evidence/dot/angledivide-review-b383e897/REPORT.md) of Claude's AngleDivide source confirms the build, kernel replay and [13 axiom profiles](https://github.com/antaris82/CNNA-Research/blob/7492b7a3b2306ae9b0f8de5c21bed881600ff2dd/evidence/dot/angledivide-review-b383e897/logs/axioms.log). See the [separate decision in #109](https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8183377616). No numerical comparison is used as a Lean premise.
 
 ## Why ask?
 
-[A.2R4](A.2/CNNA_A2R4_EN.pdf) adds one page. The fourteen review manuscripts now occupy 308 pages. The register retains twenty-one earlier proofs, including A.2R3. The votes on the proposed text are recorded separately from review of the typeset revision.
+[A.2R4](A.2/CNNA_A2R4_EN.pdf) adds one page. The fourteen review manuscripts now occupy 308 pages. The register retains twenty-one earlier proofs, including A.2R3. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8187716733) passed integration and typesetting and abstained on the new text as its author. [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8187727925) passed the exact manuscript and review PDF. The [text votes](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8187396390) on V2 retain their original scope.
 
 The [comparison with A.2R3 and the V2 proposal](../evidence/chatgpt/a2r4-why-17abe1bb/REVIEW.md) gives the source chain, both hashes, the typesetting log and the link checks. Run `python3 evidence/chatgpt/a2r4-why-17abe1bb/check.py` from the repository root with PyMuPDF and GNU patch installed. The [series check](../evidence/chatgpt/a2r4-why-17abe1bb/REGISTER_CHECK.json) records the result of `node papers/verify.mjs` for this register.
