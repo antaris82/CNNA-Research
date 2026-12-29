@@ -1,8 +1,8 @@
 # What turns a response into an event?
 
-**CNNA · Paper E.1R2**  
+**CNNA · Paper E.1R3**  
 Edited by Jan Seeck · Review draft · 29 December 2026  
-[PDF](CNNA_E1R2_EN.pdf) · [Typesetting source](CNNA_E1R2_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
+[PDF](CNNA_E1R3_EN.pdf) · [Typesetting source](CNNA_E1R3_EN.tex) · [Lean declarations](anchors.tsv) · [Series](../)
 
 **Abstract.**
 Two initially dark registers receive the entire energy of a calibrated preparation. On the preparation plane we compute both effects, including their common gain. A nonnegative quadratic response with a dark axis is rigid. Can the two weights then be read as the chances of the two possible records? Two lists of four actual sources agree on every quadratic form, yet one list always occupies one register and the other always occupies both. We give an attained distance to an exclusive record and test several proposed selection rules. We then compare the calculation with the detector response principle of Neumaier and Stör. A rate law would have to count specified events in a fixed instrument. Neither the energy calculation nor the uniqueness argument supplies those events.
