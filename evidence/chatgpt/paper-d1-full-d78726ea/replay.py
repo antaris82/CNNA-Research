@@ -6,6 +6,7 @@ import os
 import re
 import subprocess as sp
 import tempfile
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -121,8 +122,15 @@ with tempfile.TemporaryDirectory() as tmp:
     lib = args.replay_from.resolve() if args.replay_from else root / 'oleans'
     env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, [lib, prefix / 'lib/lean'])), LEAN_NUM_THREADS='1')
     def run(*cmd, query=None):
-        return sp.check_output([str(prefix / 'bin' / cmd[0]), *cmd[1:]], cwd=root, env=env,
-                               input=query, text=True, stderr=sp.STDOUT)
+        for attempt in range(3):
+            try:
+                return sp.check_output([str(prefix / 'bin' / cmd[0]), *cmd[1:]], cwd=root, env=env,
+                                       input=query, text=True, stderr=sp.STDOUT)
+            except sp.CalledProcessError as e:
+                if e.returncode != -9 or attempt == 2 or (cmd[0] != 'leanchecker' and query is None):
+                    raise
+                print('SIGKILL, retrying', *cmd, 'after delay', flush=True)
+                time.sleep(6 * (attempt + 1))
     try:
         if args.lean:
             for i, (m, data) in enumerate(order.items(), 1):
@@ -135,6 +143,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 if i % 50 == 0:
                     print('Build', i, 'of', len(order), flush=True)
                 run('lean', '-DwarningAsError=true', '-o', str(out), str(src))
+        cache.clear()
+        order.clear()
+        by_name.clear()
         fresh = ''
         for mods, group in zip(modules, groups):
             for m in mods:

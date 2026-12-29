@@ -17,9 +17,10 @@ if not __debug__:
     raise SystemExit('Run without -O')
 pdf = fitz.open(root/'CNNA_Paper_D1_EN.pdf')
 tex = (root/'CNNA_Paper_D1_EN.tex').read_text(encoding='utf8')
-assert len(pdf)==33
-pages = {'1':(1,2), '2':(3,4), '3':(5,7), '4':(8,10), '5':(11,13), '6':(14,17),
-         '7':(18,20), '8':(21,22), '9':(23,26), '10':(27,28), 'A':(29,31)}
+assert len(pdf)==26
+starts=[(item[1].split()[0], item[2]) for item in pdf.get_toc() if item[0]==1]
+assert [s[0] for s in starts]==[str(n) for n in range(1,11)]+['A','B']
+pages={key:(page,starts[i+1][1]) for i,(key,page) in enumerate(starts[:-1])}
 uris=defaultdict(set)
 internal=0
 for i,p in enumerate(pdf,1):
@@ -48,7 +49,9 @@ print('Verified source link groups in designated sections',len(keys),'anchors',s
 labels=re.findall(r'\\label\{([^}]+)\}',tex)
 refs=re.findall(r'\\(?:ref|eqref|pageref)\{([^}]+)\}',tex)
 assert len(labels)==len(set(labels)) and set(refs)<=set(labels)
-print('Numbered results',len(re.findall(r'\\begin\{(?:theorem|prop|cor)\}',tex)))
+num = len(re.findall(r'\\begin\{(?:theorem|prop|cor)\}',tex))
+assert num==24
+print('Numbered results',num)
 sources=list(csv.DictReader((root/'companions.tsv').open(encoding='utf8'),delimiter='\t'))
 for row in sources:
     url='https://github.com/antaris82/CNNA-Research/blob/'+row['revision']+'/'+row['path']

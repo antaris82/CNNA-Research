@@ -286,6 +286,99 @@ def sieve():
         assert pi(X)==Phi(Q(X),y)+pi(y)-1
     print('Width subsets with cutoffs and depths',cases,'interval enclosures',intervals)
     print('X=101, y=5. R2=-181/12, R=1/15, first positive truncation N=9')
-for check in (tripods,network,capacity,budget,modes,frame,angles,sieve):
+def ancestor_cut():
+    # Build conductances directly from all starting words. Only strict descendants contribute.
+    vertices = [(), (0,), (0,0), (0,1), (1,), (1,0), (1,1)]
+    pairs = [(i,j) for i,u in enumerate(vertices) for j,v in enumerate(vertices)
+             if len(u)<len(v) and v[:len(u)]==u]
+    def layer_weights(H):
+        C = {edge:Q(0) for edge in pairs}
+        for L in range(1,H+1):
+            for start in product(range(2),repeat=L):
+                marked = [i for i,v in enumerate(vertices) if len(v)<L and start[:len(v)]==v]
+                for i,j in combinations(marked,2):
+                    a,b = sorted((i,j),key=lambda k:len(vertices[k]))
+                    m = L-1-len(vertices[a])
+                    n = L-1-len(vertices[b])
+                    C[a,b] += Q(1,8*2**m*2**n)**2
+        return C
+    def sums(C):
+        # Eliminate the other branch explicitly, then inject currents on B,C,D.
+        L = schur(7,[(i,j,1/c) for (i,j),c in C.items() if c],4)
+        G = inverse(reduced(L))
+        return tuple(sum(G[i][i] for i in range(3))-2*G[j][k]
+                     for j,k in ((1,2),(0,2),(0,1)))
+    for H in range(2,10):
+        C = layer_weights(H)
+        for (i,j),c in C.items():
+            n = len(vertices[j])
+            g = n-len(vertices[i])
+            assert c==Q(1,2**(5+2*g))*sum(Q(1,8**k) for k in range(H-n))
+        if H==3:
+            assert [1024*C[p] for p in [(0,1),(0,2),(0,3),(1,2),(1,3)]]==[9,2,2,8,8]
+            S = sums(C)
+            assert S==(Q(88064,305),Q(79872,305),Q(79872,305))
+            assert (S[0]-S[1])/4==Q(2048,305)
+    # Complete the geometric series on the same seven vertices using the next layer.
+    D = layer_weights(10)
+    infinite = {e:C[e]+Q(8,7)*(D[e]-C[e]) for e in C}
+    assert [1024*infinite[p] for p in [(0,1),(0,2),(1,2)]]==[Q(64,7),Q(16,7),Q(64,7)]
+    S = sums(infinite)
+    assert S==(Q(1296,5),Q(1168,5),Q(1168,5))
+    assert (S[0]-S[1])/4==Q(32,5)
+    print('Seven-vertex ancestor network. All binary starts at cuts 2..9, bounds 2048/305 and 32/5')
+
+@cache
+def internal_nodes(q,s):
+    if s==0:
+        return ((),)
+    result=[]
+    for sizes in product(range(s),repeat=q):
+        if sum(sizes)==s-1:
+            for kids in product(*(internal_nodes(q,t) for t in sizes)):
+                result.append(((),)+tuple((j,)+w for j,sub in enumerate(kids) for w in sub))
+    return tuple(result)
+
+def hs_blocks():
+    total=0
+    for q in range(2,5):
+        for s in range(7):
+            base = Q(q,(q-1)**2)
+            for nodes in internal_nodes(q,s):
+                I=set(nodes)
+                assert len(I)==s
+                leaves = ({()}|{u+(j,) for u in I for j in range(q)})-I
+                assert len(leaves)==1+(q-1)*s
+                C = sum(Q(1,q**(2*len(w))) for w in leaves)
+                # Independent check via the total trace minus the eigenmodes actually kept.
+                lost = base-sum(Q(q-1,((q-1)*q**len(w))**2) for w in I)
+                assert lost==base*C
+                also_leaves = lost-sum(Q(q-1,((q-1)*q**len(w))**2) for w in leaves)
+                assert also_leaves==lost/q
+                total += 1
+    print('Squared Hilbert-Schmidt errors from retained blocks and one extra layer',total,'trees')
+    # Matrix test without a spectral tail formula: subtract conditional expectations on a uniform grid.
+    count = 0
+    for q,H in [(2,4),(3,3),(4,2)]:
+        W=list(product(range(q),repeat=H))
+        for s in range(H+1):
+            for nodes in internal_nodes(q,s):
+                I=set(nodes)
+                leaves=({()}|{u+(j,) for u in I for j in range(q)})-I
+                # For a pair of leaves, testing whether the shared parent was split
+                # directly selects the omitted differences of conditional expectations.
+                frob=Q(0)
+                for x,y in product(W,repeat=2):
+                    entry=Q(0)
+                    for n in range(H):
+                        if x[:n]==y[:n] and x[:n] not in I:
+                            entry+=Q(q*int(x[n]==y[n])-1,q**(H-n))/((q-1)*q**n)
+                    frob+=entry*entry
+                assert frob==Q(q,(q-1)**2)*(sum(Q(1,q**(2*len(w))) for w in leaves)-Q(1,q**H))
+                count+=1
+    assert (Q(3,8),Q(171,256))==(2*min(trees(2,5)),2*max(trees(2,5)))
+    print('Direct finite matrices of conditional expectations',count)
+
+for check in (tripods,network,ancestor_cut,capacity,budget,hs_blocks,modes,frame,angles,sieve):
     check()
 print('All finite controls passed')

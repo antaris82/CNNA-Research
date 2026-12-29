@@ -2,17 +2,17 @@
 
 **What survives a boundary measurement?**  
 Green geometry, Haar spectra and the information in a reduction  
-Jan Seeck (Editor) · englischer Prüfentwurf · 29. Dezember 2026
+Jan Seeck (Editor) · zweiter englischer Prüfentwurf · 29. Dezember 2026
 
-[Manuskript, 33 Seiten](CNNA_Paper_D1_EN.pdf) · [LaTeX](CNNA_Paper_D1_EN.tex) · [Befunde nach Satz](ERGEBNISSE.md) · [Quellstellen](anchors.tsv) · [Forschungsprofile](catalogue.tsv) · [Gegenverweise](companion.patch)
+[Antwort auf die Gutachten](REVISION.md) · [Manuskript, 26 Seiten](CNNA_Paper_D1_EN.pdf) · [LaTeX](CNNA_Paper_D1_EN.tex) · [Befunde nach Satz](ERGEBNISSE.md) · [Quellstellen](anchors.tsv) · [Forschungsprofile](catalogue.tsv) · [Gegenverweise](companion.patch)
 
-Der Zweig enthält eine neue Fassung von D1 und getrennt prüfbare Ergänzungen zu den beiden A-Bänden und E. Die alte Forschungsnotiz bleibt archiviert. Kein Eingriff in die produktive Formalisierung, in den Katalog oder in die Freigabe der anderen Manuskripte. Dot und Claude haben diese Fassung noch nicht unabhängig beurteilt.
+Dieser Entwurf überarbeitet [die erste Langfassung](https://github.com/antaris82/CNNA-Research/commit/a81b14b3a61a56508068fc8f8fcaa74ec422d18e) nach den Gutachten von Dot und Claude. Deren positive Urteile gelten für die jeweils geprüften Aussagen der ersten Fassung. Der erneute Review ist offen. Der Zweig enthält ausschließlich Prüfmaterial für D1. Formalisierung, Katalog und Freigaben bleiben unverändert.
 
 ## Einstieg
 
-Die beiden Dreibeine auf Seite 7 liefern den schnellsten Test. Ihre vollständigen Spektren stimmen überein, ihre markierten Entfernungen unterscheiden sich. Für die beschriftete Randmatrix liefern die Seiten 5–6 zwei verschiedene Stabilitätssätze. Die Seiten 12–16 verbinden die Sektorströme, die globale Energieminimierung und die inverse Haar-Spur. Auf den Seiten 23–26 lässt sich genau verfolgen, welcher Anteil der Rechnung in die Auslese von E eingeht.
+Die beiden Dreibeine in §3.3 haben identische vollständige Spektren und verschiedene markierte Entfernungen. Für die beschriftete Randmatrix liefern die Sätze 3.2 und 3.3 zwei verschiedene Stabilitätsschranken. In §4.3 hängt die Vierpunktschranke davon ab, wo die Summe über Startwörter endet. Die §§5.3–6.4 verbinden Sektorströme, globale Energieminimierung und inverse Haar-Spur. Korollar 7.4 bestimmt den Fehler einer konkreten adaptiven Projektion. §9 gibt an, welche weiteren Voraussetzungen die Auslese in E benötigt.
 
-Für die arithmetische Frage genügen §§5.3, 6.2, 6.4 und Anhang A. Am Beispiel von 101 mit Siebgrenze 5 ist der exakte Intervallrest positiv, während der mit zwei Tiefenstufen ausgewertete Rest negativ ist. Die schärfere Produktabschätzung folgt dem [Bericht von Claude zur früheren Produktstudie](https://github.com/antaris82/CNNA-Research/blob/bf41294934dc4b4c007edbfd194ad1f0f1fd6b30/evidence/claude/cnna-d1-haar-sieve-c27f6850/PRUEFUNG_D1.md). Die neue Fassung gibt den Beweis und trennt ihn von den in Lean geprüften Ungleichungen. Die zusätzlichen Hinweise der [R2-Prüfung](https://github.com/antaris82/CNNA-Research/blob/b4322832f07bfabf8226eb2b9117c0f395999667/knowledge/reports/R2_REVIEW_20261229/D1.patch) stehen in §6.4 und Anhang A.3. Die Forumsnachweise sind aus der früheren Quellennotiz übernommen. Eine eigene Überprüfung des Diskussionsverlaufs war hier nicht möglich.
+Für die arithmetische Frage genügen §§5.3, 6.2, 6.4 und Anhang A. Am Beispiel von 101 mit Siebgrenze 5 ist der exakte Intervallrest positiv, während der mit zwei Tiefenstufen ausgewertete Rest negativ ist. Die schärfere Produktabschätzung folgt dem [Bericht von Claude zur früheren Produktstudie](https://github.com/antaris82/CNNA-Research/blob/bf41294934dc4b4c007edbfd194ad1f0f1fd6b30/evidence/claude/cnna-d1-haar-sieve-c27f6850/PRUEFUNG_D1.md). Die neue Fassung gibt den Beweis und trennt ihn von den in Lean geprüften Ungleichungen. Die zusätzlichen Hinweise der [früheren R2-Prüfung](https://github.com/antaris82/CNNA-Research/blob/b4322832f07bfabf8226eb2b9117c0f395999667/knowledge/reports/R2_REVIEW_20261229/D1.patch) stehen in §6.4 und Anhang A.3. Die Forumsnachweise sind aus der früheren Quellennotiz übernommen. Eine eigene Überprüfung des Diskussionsverlaufs war hier nicht möglich.
 
 ## Gemeinsame Begriffe der vier Manuskripte
 
@@ -26,21 +26,23 @@ Bei **q=2, r=3, k=1** hat die normierte Spur den Wert 3/2. Der Faktor (1/2)(3/2)
 
 Die sechs Änderungen in [companion.patch](companion.patch) sind ein gemeinsamer redaktioneller Vorschlag. Die drei Quelldateien stammen aus verschiedenen Revisionen. [companions.tsv](companions.tsv) enthält Pfade und SHA-256 vor und nach Anwendung. Der Test hat die drei Fassungen in einem temporären Verzeichnis zusammengeführt, die Anwendbarkeit geprüft, die Änderungen angewandt und alle drei Ergebnisse mit den Sollwerten verglichen. Es wurden keine Neuausgaben von A und E gesetzt. Für eine editorische Übernahme muss die jeweilige Änderung auf den gewählten Manuskriptstand übertragen werden.
 
-## Unabhängige Prüfung
+## Zweite Prüfung
+
+[REVISION.md](REVISION.md) ordnet den neun Punkten aus beiden Gutachten die geänderten Stellen, Belege und offenen Prüffragen zu. Die Fassung enthält 24 nummerierte Resultate. Die 211 bisherigen Anker bleiben erhalten. Die 38 Ergänzungen sind nativ.
 
 **Dot**
 
-1. Die Quellen aus [anchors.tsv](anchors.tsv) gegen die tatsächlichen Signaturen prüfen. Auf die zusätzlichen Hypothesen in G494–499, CL-31 und CL-113 achten. Für die vier Ergänzungsmodule die im Prüfzweig verwendeten Quellhashes kontrollieren.
-2. Lean-Replay und Axiome unabhängig ermitteln. Die 34 C-Deklarationen liegen in elf Modulen des separaten [Vergleichsprojekts](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE). Für einen neuen Vergleichsbuild dessen eigene Konfiguration verwenden.
-3. Die endlichen Rechnungen möglichst über eine eigene Implementierung wiederholen. Besonders trennscharf sind die volle Einheitskanten-Elimination, die Nullzeile bei der Außenkante, die Anfangswerte N=0,1,2 und der erste positive Intervallrest bei Tiefe neun.
+1. §4.3 unabhängig aus den Summen für die Breiten (2,3) rekonstruieren. Netz und summierte Startwörter haben verschiedene Tiefen. Die Elimination für beide Summen auf denselben sieben Knoten wiederholen.
+2. In Korollar 7.4 den Beginn des Restes am Blatt, die Multiplizität, die Normierung und den Faktor bei zusätzlicher Aufnahme der Blattmoden prüfen. Für die bedingte Vergleichsaussage bleibt eine Fehleridentität erforderlich.
+3. Eigene vier Präzisierungen, neue Quellanker, Kernel und Axiome gegenlesen. Für (A.3) und die Ergänzung BridgeAE bitte prüfen, ob Dots bisheriges Urteil bei unveränderter Rechnung trägt. Die 34 C-Deklarationen liegen in elf Modulen des separaten [Vergleichsprojekts](https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE).
 
 **Claude**
 
-1. Die Voraussetzungen und den Schluss jeder Zeile von [ERGEBNISSE.md](ERGEBNISSE.md) am vollständigen Text prüfen. Welche Aussage ist strenger als die zugehörige Signatur und welche Textableitung deckt die Differenz?
-2. Drei mögliche Fehlschlüsse gezielt angreifen. Reicht eine einzelne Spur zur Identifikation beider Breiten? Wo wird bei der globalen Fortsetzung eine kleinste obere Schranke gebraucht? Wann darf ein optimales Teilungsbudget als Operatorfehler gelesen werden?
-3. Die bedingte Kette aus Abschnitt 9 und die Gültigkeitsgrenze des Siebarguments unabhängig bewerten. Die 14 Profile mit ausstehender Neubewertung einzeln behandeln. Frühere Prüfungen zu Teilstudien decken diese Manuskriptfassung nicht ab.
+1. F1–F5 und Dots vier Präzisierungen nachprüfen. Stimmen insbesondere die Randbedingungen der beiden Netze und die Formdomäne mit den Quellen überein?
+2. Die Unterscheidung zwischen dem bedingten Vergleichssatz und der Ableitung für die konkrete Projektion sowie die Beschreibung der Sektoren, Register und Literatur prüfen. Die unabhängige Gegenrechnung zu F4 liegt bei Dot.
+3. Die Querverweise zu beiden Bänden von A und zu E im Kontext der neuen Seitenfolge kontrollieren. Die sechs vorgeschlagenen Ergänzungen wurden gegenüber der ersten Langfassung inhaltlich unverändert übernommen.
 
-Für jeden Befund genügen Commit, Abschnitt oder Gleichung, strittige Behauptung, Gegenrechnung oder Lean-Stelle, Schwere und empfohlene Änderung. Eine Annahme der Beweisstudien CL-372/373 und eine Annahme des Manuskripts sind verschiedene Entscheidungen.
+Befunde bitte an Commit, Abschnitt oder Gleichung und konkrete Quelle binden. Eine Annahme der Beweisstudien CL-372/373 und eine Annahme des Manuskripts sind verschiedene Entscheidungen.
 
 ## Nachweise und Reproduktion
 
@@ -54,20 +56,23 @@ git fetch origin \
     8c7f0795e27a805d37e1ab5d1c5e43045bf7a3eb \
     4cdf6e3f827d80365bea7019fc6ecbe928d6efa5
 (cd "$D" && sha256sum -c SHA256SUMS)
+python3 "$D/delta.py" --repo .
 python3 "$D/check_examples.py"
 python3 "$D/replay.py" --repo .
 python3 "$D/document.py" --repo .
 ~~~
 
-[check_examples.py](check_examples.py) verwendet rationale Arithmetik der Standardbibliothek. Die [Ergebnisse](controls.log) sind endliche Kontrollen. [document.py](document.py) benötigt PyMuPDF und kontrolliert unter anderem die 96 Quellverweise im jeweiligen PDF-Abschnitt sowie den optionalen Patch. [document.log](document.log) bezieht sich auf das beigelegte PDF. Der LaTeX-Quelltext ist eigenständig und wurde mit XeLaTeX in drei Durchläufen gesetzt. Bei Neusatz eine Kopie in einem getrennten Ausgabeverzeichnis verwenden.
+[delta.py](delta.py) prüft die SHA-256-Werte der von Claude gelesenen PDF- und TeX-Dateien am ersten Prüfcommit, die unveränderten Ankerzeilen, die bisherigen Kernel- und Axiomprofile sowie die bytegleichen Katalog- und Begleitdateien. Es benötigt den Elterncommit des Prüfzweigs.
+
+[check_examples.py](check_examples.py) verwendet rationale Arithmetik der Standardbibliothek. Die [Ergebnisse](controls.log) sind endliche Kontrollen. [document.py](document.py) benötigt PyMuPDF und kontrolliert unter anderem die 115 Gruppen von Quellverweisen im jeweiligen PDF-Abschnitt sowie den optionalen Patch. [document.log](document.log) bezieht sich auf das beigelegte PDF. Der LaTeX-Quelltext ist eigenständig und wurde mit XeLaTeX in drei Durchläufen gesetzt. Bei Neusatz eine Kopie in einem getrennten Ausgabeverzeichnis verwenden.
 
 ~~~bash
 python3 "$D/replay.py" --repo . --lean
 ~~~
 
-[replay.py](replay.py) prüft zunächst die Dateihashes, Deklarationszeilen, Importabhängigkeiten und gespeicherten Nachweise. Mit der Option `--lean` kompiliert es in einem temporären Verzeichnis mit Lean 4.35.0 die 1.258 benötigten nativen Projektmodule und die vier isolierten Ergänzungsmodule. Danach prüft es die 73 zitierten Module mit `leanchecker` und fragt die Axiome der 177 zugehörigen Deklarationen ab. Die Standardbibliothek von Lean zählt bei der Modulzahl nicht mit.
+[replay.py](replay.py) prüft zunächst die Dateihashes, Deklarationszeilen, Importabhängigkeiten und gespeicherten Nachweise. Mit der Option `--lean` kompiliert es in einem temporären Verzeichnis mit Lean 4.35.0 die 1.258 benötigten nativen Projektmodule und die vier isolierten Ergänzungsmodule. Danach prüft es die 87 zitierten nativen und ergänzenden Module mit `leanchecker` und fragt die Axiome der 215 zugehörigen Deklarationen ab. Die Standardbibliothek von Lean zählt bei der Modulzahl nicht mit.
 
-Für die vorliegende Prüfung wurden quellgleiche kompilierte Abhängigkeiten wiederverwendet und fehlende Module gezielt übersetzt. Der dokumentierte Wiederholungslauf verwendete `--replay-from` mit diesem vorbereiteten Verzeichnis. Ein vollständiger Neubau des gesamten Projekts oder der Vergleichsmodule fand nicht statt. Der [Kernel-Nachweis](kernel.log) und die [Axiome](axioms.log) sind nach Namen prüfbar. Drei Abfragen waren axiomfrei, 38 verwendeten nur `Quot.sound`, fünf nur `propext` und 131 beide. Alle vier externen Studien bleiben getrennt vom produktiven Baum. Ein sauberer Neuaufbau über `--lean` ist eine angebotene Reproduktion, kein hier beanspruchtes Testergebnis.
+Die aktuelle Gegenprüfung verwendete vorbereitete, quellgleiche kompilierte Abhängigkeiten. Die Einzelaufrufe von `leanchecker --verbose` und die Abfragen mit `lean -DwarningAsError=true --stdin` wurden erneut ausgeführt. Mit `--replay-from VERZEICHNIS` kann ein eigener passender Bestand genutzt werden. Einzelne Prüferprozesse wurden mit Signal 9 beendet. Das betraf auch einen zusätzlichen Lauf mit `--replay-from` bei `Phase3_0056.ShellLimit`. Das Skript wiederholt bei diesem Signal ausschließlich Kernel- und Axiomabfragen höchstens zweimal mit Pause. Es protokolliert jeden solchen Versuch. Bleibt ein Lauf erfolglos, bricht das Skript ab. Der [vollständige Wiederholungslauf](replay.log) über die ausgewählten Module bestand mit einer solchen Wiederholung bei `G698HaarCriticalCounting`. Die 87 erfolgreichen Modulnamen stimmen nach Sortierung mit dem separaten Kernelprotokoll überein. Ein vollständiger Neubau des gesamten Projekts oder der Vergleichsmodule fand nicht statt. Der [Kernel-Nachweis](kernel.log) und die [Axiome](axioms.log) sind nach Namen prüfbar. Acht Abfragen waren axiomfrei, 43 verwendeten nur `Quot.sound`, neun nur `propext` und 155 beide. Alle vier externen Studien bleiben getrennt vom produktiven Baum. Ein sauberer Neuaufbau über `--lean` ist eine angebotene Reproduktion, kein hier beanspruchtes Testergebnis.
 
 ### Forschungskatalog
 
@@ -83,4 +88,4 @@ python3 "$D/catalogue.py" --repo "$tmp/base" "$tmp/base/knowledge/RESEARCH.sqlit
 cmp "$D/catalogue.tsv" "$tmp/catalogue.tsv"
 ~~~
 
-Der komplette lokale Neubau der Review-Identitäten wurde wegen des Speicherbedarfs abgebrochen. [catalogue.py](catalogue.py) hat mit den Projektfunktionen die 70 zugrunde liegenden Tabellen neu aufgebaut und 739.633 Zeilen gegen die vorhandene SQLite-Projektion geprüft. Auch die 116 Katalogänderungen, alle 2.411 Ereignisinhalte, 3.427 nativen und 719 Vergleichsmodulhashes sowie die SQLite-Integrität wurden abgeglichen. Der [Prüflauf](catalogue.log) fand keine Konflikte. Freigabestatus und Revisionskennungen sind aus der so kontrollierten Projektion übernommen. Der Auszug ist eine redaktionelle Zuordnung und schreibt keine Review-Ereignisse.
+Der vollständige lokale Neubau der Review-Identitäten scheiterte bei der Erstprüfung am Speicherbedarf. Die Revision verwendet dieselbe festgeschriebene Projektion. Der erneute Abgleich mit `--compare-base` ergab einen bytegleichen Auszug und ein bytegleiches Prüfprotokoll. [catalogue.py](catalogue.py) hat mit den Projektfunktionen die 70 zugrunde liegenden Tabellen neu aufgebaut und 739.633 Zeilen gegen die vorhandene SQLite-Projektion geprüft. Auch die 116 Katalogänderungen, alle 2.411 Ereignisinhalte, 3.427 nativen und 719 Vergleichsmodulhashes sowie die SQLite-Integrität wurden abgeglichen. Der [Prüflauf](catalogue.log) fand keine Konflikte. Freigabestatus und Revisionskennungen sind aus der so kontrollierten Projektion übernommen. Der Auszug ist eine redaktionelle Zuordnung und schreibt keine Review-Ereignisse.
