@@ -1,6 +1,6 @@
 # What turns a response into an event?
 
-[Current PDF](CNNA_E1R4_EN.pdf) · [Current TeX](CNNA_E1R4_EN.tex) · [Register](../SERIES.tsv)
+[Current PDF](CNNA_E1R5_EN.pdf) · [Current TeX](CNNA_E1R5_EN.tex) · [Register](../SERIES.tsv)
 
 **Earlier reading text · Paper E.1R3**  
 Edited by Jan Seeck · Review draft · 29 December 2026  

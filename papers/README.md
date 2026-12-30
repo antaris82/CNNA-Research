@@ -6,36 +6,46 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 
 | Paper | Read | Source | PDF |
 |---|---|---|---|
-| A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R19_EN.tex) | [PDF](A.2/CNNA_A2R19_EN.pdf) |
-| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R12_EN.tex) | [PDF](B.1/CNNA_B1R12_EN.pdf) |
-| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R11_EN.tex) | [PDF](C.1/CNNA_C1R11_EN.pdf) |
-| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R12_EN.tex) | [PDF](D.1/CNNA_D1R12_EN.pdf) |
-| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R12_EN.tex) | [PDF](D.2/CNNA_D2R12_EN.pdf) |
-| D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R7_EN.tex) | [PDF](D.3/CNNA_D3R7_EN.pdf) |
-| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R8_EN.tex) | [PDF](D.4/CNNA_D4R8_EN.pdf) |
-| E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R4_EN.tex) | [PDF](E.1/CNNA_E1R4_EN.pdf) |
-| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R11_EN.tex) | [PDF](E.2/CNNA_E2R11_EN.pdf) |
-| F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
-| G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R8_EN.tex) | [PDF](G.1/CNNA_G1R8_EN.pdf) |
-| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R11_EN.tex) | [PDF](H.1/CNNA_H1R11_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R10_EN.tex) | [PDF](Z.1/CNNA_Z1R10_EN.pdf) |
+| A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R7_EN.tex) | [PDF](A.1/CNNA_A1R7_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R20_EN.tex) | [PDF](A.2/CNNA_A2R20_EN.pdf) |
+| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R13_EN.tex) | [PDF](B.1/CNNA_B1R13_EN.pdf) |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R12_EN.tex) | [PDF](C.1/CNNA_C1R12_EN.pdf) |
+| D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R13_EN.tex) | [PDF](D.1/CNNA_D1R13_EN.pdf) |
+| D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R13_EN.tex) | [PDF](D.2/CNNA_D2R13_EN.pdf) |
+| D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R8_EN.tex) | [PDF](D.3/CNNA_D3R8_EN.pdf) |
+| D.4 | [What can a contrast predict?](D.4/) | [TeX](D.4/CNNA_D4R9_EN.tex) | [PDF](D.4/CNNA_D4R9_EN.pdf) |
+| E.1 | [What turns a response into an event?](E.1/) | [TeX](E.1/CNNA_E1R5_EN.tex) | [PDF](E.1/CNNA_E1R5_EN.pdf) |
+| E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R12_EN.tex) | [PDF](E.2/CNNA_E2R12_EN.pdf) |
+| F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R10_EN.tex) | [PDF](F.1/CNNA_F1R10_EN.pdf) |
+| G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R9_EN.tex) | [PDF](G.1/CNNA_G1R9_EN.pdf) |
+| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R12_EN.tex) | [PDF](H.1/CNNA_H1R12_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R11_EN.tex) | [PDF](Z.1/CNNA_Z1R11_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
-## Current papers outside S1
+## Current review
 
-[How?! · Y.1R6](Y.1/CNNA_Y1R6_EN.pdf) is the five-page contributor guide. [What counts as a check? · X.1R2](X.1/CNNA_X1R2_EN.pdf) is the thirteen-page case study. The editor adopted these exact review copies on 30 December 2026. Their printed proposal labels identify the reviewed files.
+The fourteen S1 manuscripts have new revisions. Claude and Dot are asked to assess the text and the typesetting of each pair. The earlier votes stay with their original files. The editor retains the release and tag decisions.
+
+[All sixteen pairs](../evidence/chatgpt/terminology-review-d238d923/MANIFEST.tsv) · [Terminology, sources and checks](../evidence/chatgpt/terminology-review-d238d923/README.md) · [PDF checks](../evidence/chatgpt/terminology-review-d238d923/PDF.tsv) · [Review discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+
+## Review outside S1
+
+[How?! · Y.1R7](Y.1/CNNA_Y1R7_EN.pdf) points to the new source files. [What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) cites the frozen case study data. Both await [separate votes](../evidence/chatgpt/terminology-review-d238d923/XY.tsv). The reporting job and historical observations are unchanged.
+
+## Previous decision on Y.1R6 and X.1R2
+
+[How?! · Y.1R6](Y.1/CNNA_Y1R6_EN.pdf) was the five-page contributor guide. [What counts as a check? · X.1R2](X.1/CNNA_X1R2_EN.pdf) was the thirteen-page case study. The editor adopted these copies on 30 December 2026. Their printed proposal labels identify the reviewed files.
 
 [Decision and verification](../evidence/chatgpt/xy-adopt-9c9c8697/README.md) · [Study data](X.1/Study/README.md) · [Daily observations](X.1/Daily/README.md)
 
-## Current review
+## Review recorded at d238d923
 
-[A.2R19](A.2/CNNA_A2R19_EN.pdf) §6.2 and [B.1R12](B.1/CNNA_B1R12_EN.pdf) §5.3 describe the native proof of the fundamental theorem of algebra from coefficient names and a witnessed inverse of the leading coefficient. B.1 retains the analytical proof and gives the native proof order, the error bound and the observed limits of the interpreter. [Z.1R10](Z.1/CNNA_Z1R10_EN.pdf) records the current source inventory and independent checks of [CL-397](https://github.com/antaris82/CNNA-Research/issues/111#issuecomment-8218736586). The isolated proof has passed independent review. Formal acceptance and integration remain pending.
+[A.2R19](A.2/CNNA_A2R19_EN.pdf) §6.2 and [B.1R12](B.1/CNNA_B1R12_EN.pdf) §5.3 describe the native proof of the fundamental theorem of algebra from coefficient names and a witnessed inverse of the leading coefficient. B.1 retains the analytical proof and gives the native proof order, the error bound and the observed limits of the interpreter. [Z.1R10](Z.1/CNNA_Z1R10_EN.pdf) records the source inventory at submission and independent checks of [CL-397](https://github.com/antaris82/CNNA-Research/issues/111#issuecomment-8218736586). The isolated proof has passed independent review. Formal acceptance and integration were pending at submission.
 
 [Review at submission](https://github.com/antaris82/CNNA-Research/blob/afa4a224bef9ecf47fbb3500f035bb773e5b3c69/evidence/chatgpt/s1-fta-93e99b32/README.md) · [Three source comparisons](../evidence/chatgpt/s1-fta-93e99b32/CHANGES.patch) · [Selected pairs](../evidence/chatgpt/s1-fta-93e99b32/MANIFEST.tsv) · [Paths](../evidence/chatgpt/s1-fta-93e99b32/PATHS.tsv) · [Three new pairs](https://github.com/antaris82/CNNA-Research/tree/a0110581ea83843d80110db99d09b428c576555c/papers)
 
-All fourteen active papers now have two internal PASS entries each. The [six new entries](https://github.com/antaris82/CNNA-Research/commit/6c835c819651654b33cf6b979bdc74f1a2632149) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8219147124) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8219170379) of the changes and typesetting in A.2R19, B.1R12 and Z.1R10. For their own contributions, each reviewer checked only how the text was incorporated. The editor retains the release and tag decisions.
+At d238d923 all fourteen S1 papers had two internal PASS entries each. The [six new entries](https://github.com/antaris82/CNNA-Research/commit/6c835c819651654b33cf6b979bdc74f1a2632149) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8219147124) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8219170379) of the changes and typesetting in A.2R19, B.1R12 and Z.1R10. For their own contributions, each reviewer checked only how the text was incorporated. The editor retains the release and tag decisions.
 
 Run the submission checks at [`afa4a224`](https://github.com/antaris82/CNNA-Research/tree/afa4a224bef9ecf47fbb3500f035bb773e5b3c69/evidence/chatgpt/s1-fta-93e99b32). They expect the six fields that were pending when the papers were submitted. For the current file checks, run `node papers/verify.mjs` from the repository root. The [X.1 evidence](https://github.com/antaris82/CNNA-Research/tree/88767d827373adc01a18851c13d3ad1b7786c4da/evidence/chatgpt/x1-cl397-records-6c835c81) traces the votes across six register states and verifies the manuscript hashes at each entry.
 
