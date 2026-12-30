@@ -6,13 +6,13 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
-The fourteen S1 manuscripts have new revisions. Claude and Dot are asked to assess the text and the typesetting of each pair. The earlier votes stay with their original files. The editor retains the release and tag decisions.
+A.2R21 includes the eighth objection. A.1R8 and E.2R13 address the review of definitions and sibling output modes. Only these three pairs have changed since 4d23ebce. Both reviewers have voted on the other thirteen unchanged pairs, including X.1 and Y.1 outside S1. Release and tagging remain with the editor.
 
-[All sixteen pairs](../evidence/chatgpt/terminology-review-d238d923/MANIFEST.tsv) · [Terminology, sources and checks](../evidence/chatgpt/terminology-review-d238d923/README.md) · [PDF checks](../evidence/chatgpt/terminology-review-d238d923/PDF.tsv) · [Review discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+[All sixteen pairs](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Changes and verification](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
 
 ## Review outside S1
 
-[How?! · Y.1R7](Y.1/CNNA_Y1R7_EN.pdf) points to the new source files. [What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) cites the frozen case study data. Both await [separate votes](../evidence/chatgpt/terminology-review-d238d923/XY.tsv). The reporting job and historical observations are unchanged.
+[How?! · Y.1R7](Y.1/CNNA_Y1R7_EN.pdf) points to the new source files. [What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) cites the frozen case study data. Both have [separate voting records](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv). The reporting job and historical observations are unchanged.
 
 ## Previous decision on Y.1R6 and X.1R2
 
@@ -118,7 +118,7 @@ Run `node papers/verify.mjs` for the current register. For the [combined D.2 run
 
 Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Z.1 and the separate papers X.1 and Y.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
 
-Existing cross-paper links use versioned file names on the review branch. Y.1 links directly to the corresponding source ranges. The [manifest](../evidence/chatgpt/terminology-review-d238d923/MANIFEST.tsv) pins the same files at an immutable commit. Earlier reviewed passages remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
+Existing cross-paper links use versioned file names on the review branch. Y.1 links directly to the corresponding source ranges. The [manifest](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) pins the active pairs. Unchanged PDFs still cite their original review editions. The older targets remain available. Earlier reviewed passages remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
 The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
 
