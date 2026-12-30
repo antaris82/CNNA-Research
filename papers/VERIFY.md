@@ -6,6 +6,18 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
+[A.2R17](A.2/CNNA_A2R17_EN.pdf) states the oriented complement–response theorem on page 7. The proof in §8.1 distinguishes the order of the local commutator from the sign of the global polar factor of $S-S^*$. Recovering the shift uses the marked heights. The seventh objection and its closing sentence remain on page 3.
+
+[B.1R10](B.1/CNNA_B1R10_EN.pdf) separates factoring a polynomial from deciding properties of its roots. [C.1R10](C.1/CNNA_C1R10_EN.pdf) compares the kernel on siblings and on shift layers. [H.1R11](H.1/CNNA_H1R11_EN.pdf) specifies which circuit order is at issue. [Z.1R8](Z.1/CNNA_Z1R8_EN.pdf) distinguishes the recorded native checks, their hypotheses and the analytical arguments.
+
+[Review notes](../evidence/chatgpt/series-s1-oriented-6e37090c/README.md) · [Five source comparisons](../evidence/chatgpt/series-s1-oriented-6e37090c/CHANGES.patch) · [Selected files](../evidence/chatgpt/series-s1-oriented-6e37090c/MANIFEST.tsv) · [Paths counted in Z.1](../evidence/chatgpt/series-s1-oriented-6e37090c/PATHS.tsv) · [Submission](https://github.com/antaris82/CNNA-Research/tree/2f0593d4550aca87894a99792db4ffc32cc4e228/papers)
+
+The nine unchanged pairs retain 18 internal decisions. The five new pairs await ten assessments of their changes and typesetting. Earlier votes apply to their recorded revisions. The editor retains the release and tag decisions.
+
+## Previous review at 6e37090c
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/097792eb07b0985eae5f72de8cab01fa537fd8b1/papers/SERIES.tsv)
+
 [Why?!, A.2R16](A.2/CNNA_A2R16_EN.pdf) asks on pages 2 and 3 when a mathematical construction can tell us something about nature. In §6.4 an intermediate projection changes the result of two steps. In [Y.1](Y.1/CNNA_Y1R4_EN.pdf) two different networks give the same terminal currents. [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) gives a possible counterexample to a specific observation model and explains what data the test needs.
 
 [Review notes](../evidence/chatgpt/series-s1-a2r16-d660d0d3/README.md) · [Source changes](../evidence/chatgpt/series-s1-a2r16-d660d0d3/A.2.patch) · [File identities](../evidence/chatgpt/series-s1-a2r16-d660d0d3/MANIFEST.tsv) · [Contributing](../CONTRIBUTING.md)

@@ -7,9 +7,9 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R16_EN.tex) | [PDF](A.2/CNNA_A2R16_EN.pdf) |
-| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R9_EN.tex) | [PDF](B.1/CNNA_B1R9_EN.pdf) |
-| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R9_EN.tex) | [PDF](C.1/CNNA_C1R9_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R17_EN.tex) | [PDF](A.2/CNNA_A2R17_EN.pdf) |
+| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R10_EN.tex) | [PDF](B.1/CNNA_B1R10_EN.pdf) |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R10_EN.tex) | [PDF](C.1/CNNA_C1R10_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R12_EN.tex) | [PDF](D.1/CNNA_D1R12_EN.pdf) |
 | D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R12_EN.tex) | [PDF](D.2/CNNA_D2R12_EN.pdf) |
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R7_EN.tex) | [PDF](D.3/CNNA_D3R7_EN.pdf) |
@@ -18,12 +18,24 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | E.2 | [A two-channel measurement prototype](E.2/) | [TeX](E.2/CNNA_E2R11_EN.tex) | [PDF](E.2/CNNA_E2R11_EN.pdf) |
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R8_EN.tex) | [PDF](G.1/CNNA_G1R8_EN.pdf) |
-| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R10_EN.tex) | [PDF](H.1/CNNA_H1R10_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R7_EN.tex) | [PDF](Z.1/CNNA_Z1R7_EN.pdf) |
+| H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R11_EN.tex) | [PDF](H.1/CNNA_H1R11_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R8_EN.tex) | [PDF](Z.1/CNNA_Z1R8_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
 ## Current review
+
+[A.2R17](A.2/CNNA_A2R17_EN.pdf) states the oriented complement–response theorem on page 7. The proof in §8.1 distinguishes the order of the local commutator from the sign of the global polar factor of $S-S^*$. Recovering the shift uses the marked heights. The seventh objection and its closing sentence remain on page 3.
+
+[B.1R10](B.1/CNNA_B1R10_EN.pdf) separates factoring a polynomial from deciding properties of its roots. [C.1R10](C.1/CNNA_C1R10_EN.pdf) compares the kernel on siblings and on shift layers. [H.1R11](H.1/CNNA_H1R11_EN.pdf) specifies which circuit order is at issue. [Z.1R8](Z.1/CNNA_Z1R8_EN.pdf) distinguishes the recorded native checks, their hypotheses and the analytical arguments.
+
+[Review notes](../evidence/chatgpt/series-s1-oriented-6e37090c/README.md) · [Five source comparisons](../evidence/chatgpt/series-s1-oriented-6e37090c/CHANGES.patch) · [Selected files](../evidence/chatgpt/series-s1-oriented-6e37090c/MANIFEST.tsv) · [Paths counted in Z.1](../evidence/chatgpt/series-s1-oriented-6e37090c/PATHS.tsv) · [Submission](https://github.com/antaris82/CNNA-Research/tree/2f0593d4550aca87894a99792db4ffc32cc4e228/papers)
+
+The nine unchanged pairs retain 18 internal decisions. The five new pairs await ten assessments of their changes and typesetting. Earlier votes apply to their recorded revisions. The editor retains the release and tag decisions.
+
+## Previous review at 6e37090c
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/097792eb07b0985eae5f72de8cab01fa537fd8b1/papers/SERIES.tsv)
 
 [Why?!, A.2R16](A.2/CNNA_A2R16_EN.pdf) asks on pages 2 and 3 when a mathematical construction can tell us something about nature. In §6.4 an intermediate projection changes the result of two steps. In [Y.1](Y.1/CNNA_Y1R4_EN.pdf) two different networks give the same terminal currents. [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) gives a possible counterexample to a specific observation model and explains what data the test needs.
 
