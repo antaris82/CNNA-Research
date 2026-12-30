@@ -6,6 +6,16 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
+[Why?!, A.2R15](A.2/CNNA_A2R15_EN.pdf) opens with the search for a minus sign and the question about conductances. On page 2 a seventh objection asks what it takes to propose a physical theory. The test in [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) illustrates the difference between specifying a test and carrying it out. Page 41 thanks the unnamed reader from the opening. The mathematical proofs and Lean references are unchanged.
+
+[Review notes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/README.md) · [Source changes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/A.2.patch) · [File identities](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/MANIFEST.tsv) · [Contributing](../CONTRIBUTING.md)
+
+[Dot’s vote](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212112182) covers the [opening and acknowledgement](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212000914). The [seventh objection](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212428114) has its own discussion. The two checks of the [typeset revision](https://github.com/antaris82/CNNA-Research/tree/9376bea3d84dfe721bb3b035c38fd0a796436cfe/papers/A.2) are pending. The other thirteen S1 pairs retain their 26 internal votes. Only the editor can authorize publication and the S1 tag.
+
+## Previous review at 0c1fe65f
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/8b8feea6ef0542fe9a27aa6d439d9690ffe8348d/papers/SERIES.tsv) · [Review packet for that selection](https://github.com/antaris82/CNNA-Research/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/evidence/chatgpt/series-compatibility-52481c1f)
+
 Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
 [Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
@@ -54,7 +64,7 @@ Run `node papers/verify.mjs` for the current register. For the [combined D.2 run
 
 Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Z.1 and the separate Y.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
 
-Ordinary references between S1 papers point at the review branch. Links to the separate Y.1R2 from A.2 and Z.1 resolve to its exact PDF commit. The entry points on page 3 of Y.1 cite the reviewed source passages, which remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
+Ordinary references between S1 papers point at the review branch. Links to the separate Y.1R4 from A.2 and Z.1 resolve to its exact PDF commit. The entry points on page 3 of Y.1 cite the reviewed source passages, which remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
 The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
 

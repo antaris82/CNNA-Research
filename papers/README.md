@@ -7,7 +7,7 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R14_EN.tex) | [PDF](A.2/CNNA_A2R14_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R15_EN.tex) | [PDF](A.2/CNNA_A2R15_EN.pdf) |
 | B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R9_EN.tex) | [PDF](B.1/CNNA_B1R9_EN.pdf) |
 | C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R9_EN.tex) | [PDF](C.1/CNNA_C1R9_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R12_EN.tex) | [PDF](D.1/CNNA_D1R12_EN.pdf) |
@@ -24,6 +24,16 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
 ## Current review
+
+[Why?!, A.2R15](A.2/CNNA_A2R15_EN.pdf) opens with the search for a minus sign and the question about conductances. On page 2 a seventh objection asks what it takes to propose a physical theory. The test in [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) illustrates the difference between specifying a test and carrying it out. Page 41 thanks the unnamed reader from the opening. The mathematical proofs and Lean references are unchanged.
+
+[Review notes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/README.md) · [Source changes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/A.2.patch) · [File identities](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/MANIFEST.tsv) · [Contributing](../CONTRIBUTING.md)
+
+[Dot’s vote](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212112182) covers the [opening and acknowledgement](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212000914). The [seventh objection](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212428114) has its own discussion. The two checks of the [typeset revision](https://github.com/antaris82/CNNA-Research/tree/9376bea3d84dfe721bb3b035c38fd0a796436cfe/papers/A.2) are pending. The other thirteen S1 pairs retain their 26 internal votes. Only the editor can authorize publication and the S1 tag.
+
+## Previous review at 0c1fe65f
+
+[Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/8b8feea6ef0542fe9a27aa6d439d9690ffe8348d/papers/SERIES.tsv) · [Review packet for that selection](https://github.com/antaris82/CNNA-Research/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/evidence/chatgpt/series-compatibility-52481c1f)
 
 Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
