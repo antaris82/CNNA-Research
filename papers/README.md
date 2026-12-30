@@ -29,7 +29,9 @@ Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question.
 
 [Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
 
-A.2R14, C.1R9, D.1R12, D.2R12, D.3R7, D.4R8, E.2R11, G.1R8, H.1R10 and Z.1R7 await review of the changes. A.1, B.1, E.1 and F.1 retain their votes. Y.1R4 awaits a separate review. Only the editor can authorize publication and the S1 tag.
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8210588835) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8202633269) passed the changes to A.2R14, C.1R9, D.1R12, D.2R12, D.3R7, D.4R8, E.2R11, G.1R8, H.1R10 and Z.1R7 at [0c1fe65f](https://github.com/antaris82/CNNA-Research/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/papers). These twenty decisions and the eight votes retained for A.1, B.1, E.1 and F.1 complete the 28 internal votes for this selection. Both reviewers contributed to the argument in C.1 §14.1. Claude had read Dot’s decisions. See the [review report](https://github.com/antaris82/CNNA-Research/blob/f1e7732525db3fad5b6715a0fd06b04354137100/evidence/claude/s1-compatibility-votes/REPORT.md) for the scope of the checks.
+
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8210589085) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8202637016) separately passed [Y.1R4](https://github.com/antaris82/CNNA-Research/tree/9f891f55d2f0d082095ab0cebfd40037eb08a0f5/papers/Y.1). Both participated in the study. These are internal reviews of the methods paper, outside the S1 register. Only the editor can authorize publication and the S1 tag.
 
 ## Previous review at 52481c1f
 

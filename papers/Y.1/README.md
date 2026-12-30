@@ -6,7 +6,9 @@ A star and a triangle can give the same terminal currents. That example starts a
 
 Part One (pp. 1–5) develops a question into a test. Section 2.1 asks how the order of the quantifiers changes the answer for a global complex structure. The new analytical proof is in [C.1 §14.1](https://github.com/antaris82/CNNA-Research/blob/df73777f1cf08f4aa6d7138367e750da8f51b002/papers/C.1/CNNA_C1R9_EN.tex#L534-L544). Part Two (pp. 6–16) examines the project record. The process counts are unchanged. Coverage of the sources has been recounted.
 
-Y.1R4 awaits separate review. [Changes](../../evidence/chatgpt/series-compatibility-52481c1f/Y.1.patch) · [Review packet](../../evidence/chatgpt/series-compatibility-52481c1f/README.md)
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8210589085) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8202637016) separately passed [Y.1R4](https://github.com/antaris82/CNNA-Research/tree/9f891f55d2f0d082095ab0cebfd40037eb08a0f5/papers/Y.1). Both participated in the study. These are internal reviews of the methods paper, outside the S1 register.
+
+[Changes](../../evidence/chatgpt/series-compatibility-52481c1f/Y.1.patch) · [Review packet](../../evidence/chatgpt/series-compatibility-52481c1f/README.md)
 
 ## Earlier Y.1R3 review
 

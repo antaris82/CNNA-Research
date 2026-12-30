@@ -23,7 +23,7 @@ The [finite angle identity](RADIANS.md#the-angle-at-a-finite-count) applies to t
 
 ## Review and provenance
 
-The [combined native run](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8188791243) built and replayed all 18 modules. Its 337 axiom checks include seven reused declarations. These are source checks. The new manuscript and its PDF require their own reviews.
+The [combined native run](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8188791243) built and replayed all 18 modules. Its 337 axiom checks include seven reused declarations. These are source checks. The separate decisions by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8210588835) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8202633269) cover the changes to [D.2R12](https://github.com/antaris82/CNNA-Research/tree/df73777f1cf08f4aa6d7138367e750da8f51b002/papers/D.2).
 
 - [Three original native studies](https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8181313315) and [separate relative-cost replay](https://github.com/antaris82/CNNA-Research/issues/109#issuecomment-8181536910)
 - [Six source files and host evidence](https://github.com/antaris82/CNNA-Research/tree/24195baaf8aee118a19088ed82b00890af313f87/evidence/dot/d2-angle-optimization-final-20261229) and [independent repeat of 198 axiom queries](https://github.com/antaris82/CNNA-Research/tree/d4df887a1fa92113a613175abb0704657d14e858/evidence/claude/d2-angle-final-24195baa)
