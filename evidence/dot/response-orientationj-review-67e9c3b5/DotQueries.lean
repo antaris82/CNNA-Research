@@ -1,0 +1,4 @@
+import ResponseOrientationJ
+#print axioms LocalStar.Rootless.local_quarter_turn_no_flip
+#print axioms LocalStar.Rootless.path_quarter_turn_no_flip
+#print axioms LocalStar.Rootless.paired_quarter_turn_no_flip
