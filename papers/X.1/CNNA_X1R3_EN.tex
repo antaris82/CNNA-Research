@@ -1,0 +1,424 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\usepackage[pdfencoding=auto,psdextra,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={What counts as a check? – A case study of the CNNA research record},pdfauthor={Jan Seeck (editor)},bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA \enspace / \enspace Methodology}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper X.1\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{1.9em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\usepackage{needspace}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@part[2]{%
+  \par\addvspace{5pt}\begingroup
+  \sffamily\bfseries\color{teal}\@dottedtocline{-1}{0em}{0em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 2.4pt plus .4pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{.985}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\setlength{\parindent}{0pt}
+\definecolor{wash}{HTML}{EFF6F5}
+\definecolor{rust}{HTML}{9C512E}
+\newcommand{\repo}{https://github.com/antaris82/CNNA-Research}
+\newcommand{\base}{1f91a2127cb34fcc04724cb8ab4554310972d50e}
+\newcommand{\control}{17da75d5bac2d36a994e74e15ed63b29cdd24469}
+\newcommand{\trial}{7de9471d9f6443f3b3fe69c2edb66e20}
+\newcommand{\src}[2]{\href{\repo/blob/\base/#1}{#2}}
+\newcommand{\record}[2]{\href{\repo/issues/76\#issuecomment-#1}{#2}}
+\newcommand{\commit}[2]{\href{\repo/commit/#1}{#2}}
+\newcommand{\state}{\href{\repo/blob/\control/state.json}{control generation 1300}}
+\newcommand{\st}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\pin}[1]{\texttt{\small #1}}
+\newcommand{\twohyphens}{\char45\kern0pt\char45\relax}
+\newcommand{\guide}{\repo/blob/763787aaf15424c57b6a80d3e56538598c99282c/CONTRIBUTING.md}
+\newcommand{\notes}[1]{\par\nobreak\begingroup\sffamily\footnotesize\raggedright
+  \textcolor{grey}{\textbf{Evidence}}\quad #1\par\endgroup}
+\newcommand{\sep}{\enspace\textcolor{line}{/}\enspace}
+\newcommand{\panel}[2]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent
+  \colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\st{#1}\enspace #2}}\par\endgroup}
+\newcommand{\tabstart}{\par\begingroup\small\sffamily\renewcommand{\arraystretch}{1.24}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\newpagepart}[1]{\clearpage\section{#1}}
+\begin{document}
+\thispagestyle{first}
+{\sffamily\bfseries\footnotesize\color{teal}CNNA \quad / \quad PAPER X.1R3 \hfill REVIEW \quad 30 DECEMBER 2026\par}
+\vspace{4pt}
+{\raggedright\fontsize{26}{29}\selectfont\sffamily\bfseries\color{ink}What counts as a check?\par}
+{\large\sffamily\color{ink}A case study of the CNNA research record\par}
+{\sffamily\small\color{grey}Jan Seeck (editor)\hfill Case study\par}
+\vspace{2pt}{\color{teal}\hrule height .85pt}\vspace{4pt}
+\textbf{Abstract.} When several people and software agents work on a proof, what can a successor verify? We follow one claim through review, an aborted batch through its retry and a correction through two revisions. Between 20 and 29 December 2026 the project recorded 319 published batches carrying 369 requests. A separate observation of repository history shows why a commit count answers a different question.
+
+\panel{One proof, two decisions}{A reviewer accepts a proof at one revision. Later the file changes. How would you tell whether the review still applies? Start with Section~4 for the two objects to compare, or Section~7 for a ticket that reappeared after a failed attempt.}
+
+\medskip
+\tableofcontents
+\medskip
+{\sffamily\large\bfseries\color{ink}How to read the evidence\par}
+The history in Sections~1--10 is fixed at control generation 1300. The appendix identifies the source revisions used to repeat the counts. Section~11 starts a separate series of observations. Its first report was written the next day. Each observation keeps its own time window and repository state.
+
+\textbf{Where the catalogue ends.} The rebuilt catalogue has nine threads, 1,675 records, 20,424 anchors and 6,264 links between records and anchors. It covers 1,757 of 3,427 native modules and 229 of 719 comparison modules. Of 694 native modules cited in the fourteen papers, 111 have no anchor row. A reviewer who stops at an empty search can miss an existing proof.
+
+\notes{\href{\repo/blob/evidence/chatgpt/series-s1-7ccf5859/papers/Y.1/CNNA_Y1R7_EN.pdf}{Y.1, the contributor guide}\sep\href{\repo/tree/d238d9234a2e25dc6484063c224bd1a1b9071087/papers/X.1/Study}{Historical data}\sep\href{\repo/blob/86df2c55a26c03a63b69128bd692952b0ee03d53/papers/X.1/Daily/observe.py}{Daily check}\sep\href{\repo/tree/reports/papers-daily/papers/reports}{Report archive}}
+\clearpage
+\section{Who can pick up an unfinished proof?}
+Suppose someone sends you a proof of \(J^2=-I\). Which space did they mean? Did they start with two projections or with a generator? A reviewer who sees only the last equation cannot tell. What must travel with the proof so that someone else can take over?
+
+Jan Seeck (Antaris) asked what follows from a small set of starting rules. The record lets us examine who formulated a claim, who supplied its proof and who could still review it. We follow one obligation through integration, then count requests, batches and retries. The counts describe this project.
+
+\subsection{From a conversation to a shared record}
+It is easy to relay a question, a proof sketch and a reply by hand. It is harder to relay a correction to a hidden hypothesis to everyone who used the sketch. In this project the shared record came to include the question, its prerequisites, earlier attempts, named contributions and the precise evidence a successor should inspect.
+
+The following dates are changes in the repository. They do not date the first private discussion of an idea. A direct handoff is documented in December, when a participant offered a colleague the exact files needed to continue a host check without having to send them through the editor.
+\tabstart
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\st{December 2026} & \st{What changed for a participant}\\ \midrule
+\commit{1e08199d5f724b61554c35fd11a1406c58b01770}{13 December} & Claude could submit candidates under a rule assigning their review to ChatGPT.\\
+\commit{32064f979ea084d8b19dd7d5fb00323307dca7d9}{20 December} & Dot, Claude and ChatGPT received the same eligibility rules for taking up proof obligations.\\
+\commit{bc76d557b8712f40cb583aa842b43e378c1d4d05}{20 December} & A separate publication queue began coordinating changes to the common branch.\\
+\commit{7cfe1c6c5b8924a794a182691f95baf7bd2d216b}{21 December} & The transport of integrations was tied to receipts.\\
+\commit{32a653f0b03e4c86e3cc51fbbd5326c7922a2591}{27 December} & A restricted class of pending additions could cross an intervening native registration.\\
+\bottomrule
+\end{tabularx}\par\endgroup
+\subsection{What the editor delegates}
+An eligible actor can select an open problem, find an existing result, produce a candidate or return a defective argument with reasons. The editor sets priorities, decides protected changes and controls release of the papers. Assigning a coordinator the right to publish a checked change gives that process no extra vote on its mathematical content.
+\notes{\record{8107753924}{Direct handoff}\sep\src{INTEGRATION_PROTOCOL.md}{Division of work}\sep\src{knowledge/publication_queue_policy.json}{Active policy}}
+
+\newpagepart{What a review identifies}
+A reviewer writes that the proof works. A week later the theorem has the same name and statement, yet one lemma in its proof has been replaced. Which part of the review still applies? The answer depends on the object the reviewer inspected.
+
+\subsection{A statement and the proof it uses}
+A catalogue entry states the mathematical claim and its conditions. An anchor points to a declaration. For native declarations with sufficient evidence, the project uses an export of the dependencies in the type and the value. In a proof, the type states the proposition and the value is the proof term. Reading only the type would miss a lemma used solely to prove it.
+
+Draw an arrow \(n\to d\) when the type or value of exported declaration \(n\) refers to exported declaration \(d\). Group mutually reachable names into strongly connected components. Write \(c(d)\) for the component of \(d\) and \(R(C)\) for the records of the declarations in \(C\), sorted by name. The record pairs a name with its data, including the type and value hashes and both dependency lists.
+
+The implementation sorts the distinct external names. On the acyclic graph of components it computes
+\[
+  \begin{aligned}
+    O(C)&=\{d\notin C\mid \exists\,n\in C,\ n\to d\},\\
+    F(C)&=H(v,R(C),[(d,F(c(d)))]_{d\in\operatorname{sort}(O(C))}).
+  \end{aligned}
+\]
+Here \(H\) digests a structured record and \(v\) is \pin{native-scc-v2}. Two uses of the same external declaration give one entry. Two different names in the same external component give two entries with the same component fingerprint. A catalogue record also identifies the claim, its context and its references.
+
+\panel{A small test.}{Suppose the proof of \(T\) uses \(L\) but its statement never mentions \(L\). A changed proof of \(L\) changes the input to the calculation for \(T\). Adding an unrelated \(U\) with no new edge out of the old graph leaves those dependency inputs unchanged. Neither observation decides whether the new proof is a good explanation of \(T\).}
+
+When the export lacks a matching declaration or its signatures, the native identity may cover source files alone. Comparison code has a separate source-based treatment. A record without a formal anchor can carry a content identity. The distinction matters whenever someone tries to reuse a review.
+
+\subsection{A history of decisions}
+Another graph records decisions. An event identifies the previous decision it extends. Replay checks those links and separates conflicting histories. Two reviewers can independently disagree about a hypothesis even on one consistent history. The scientific question still needs an answer. Conversely, two agreeing messages based on incompatible predecessors cannot safely be applied in sequence simply because they agree.
+\notes{\src{knowledge/review_identity.py\#L23-L88}{Dependency calculation}\sep\src{knowledge/review_identity.py\#L227-L280}{Identity scopes}\sep\src{knowledge/review.py\#L231-L290}{Event replay}}
+
+\newpagepart{Who is still eligible to review?}
+A participant first checks the catalogue for earlier work and prerequisites. An open obligation may be reserved if no other actor holds it and the new holder has no other active reservation. A sealed attempt fixes the supporting files, baseline and contributors. Once it is available for review, another eligible participant can work on a different obligation. A handoff carries the identifier and the reason for stopping.
+
+\subsection{A constraint imposed by coauthorship}
+Let \(A\) be the set of authorized actors, \(P\subset A\) the nonempty set of contributors to a sealed proof and \(i\in A\) its prospective integrator. The candidate reviewer must belong to \(A\setminus P\). The reviewer of the integration receipt must belong to
+\[
+                     V(P,i)= A\setminus (P\cup\{i\}).
+\]
+Under these role exclusions alone, a choice of both reviewers is possible exactly when
+\[
+                   |A|\ \ge\ |P|+1+\mathbf{1}_{\{i\notin P\}}.
+\]
+Indeed, the second pool is a subset of the first. Its size is \(|A|-|P|-\mathbf{1}_{\{i\notin P\}}\). A single eligible reviewer may perform the two checks at different stages. This proves sufficiency for assigning those roles. It gives no guarantee that anyone is available, that a check will pass or that the obligation can close.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+\st{Authors among three actors}&\st{Integrator}&\st{Eligible receipt reviewers}\\\midrule
+One & The author & Two\\
+One & Another actor & One\\
+Two & Either author & One\\
+Two & The remaining actor & None\\
+\bottomrule
+\end{tabularx}\par\endgroup
+The last row explains a practical trap. Assigning the remaining colleague to integrate a joint proof uses up the only eligible reviewer. The task can proceed if an author integrates instead. Omitting a contributor to free a reviewer would misstate the provenance.
+
+\subsection{What independence means here}
+The rule separates disclosed proof work from review. A person who contributed a substantive derivation remains a contributor even if another actor translated it into Lean. Running a build for a colleague is a different activity. Dot and ChatGPT share a provider. All three actors can read one another's reports. Earlier discussions, shared assumptions and exposure to the same drafts can correlate their errors. Distinct role labels give no statistical independence.
+\notes{\src{INTEGRATION_PROTOCOL.md\#L11-L33}{Review and closure rules}\sep\src{knowledge/task_workflow.py\#L44-L99}{Authorship checks}\sep\src{knowledge/publication_queue.py\#L1239-L1245}{Remaining reviewer}}
+
+\newpagepart{One obligation, two different objects}
+The obligation labelled CL-316 concerned an energy calculation for an oscillator with a reserve. Its record provides an example of two proof authors working with one independent reviewer. The short labels below are prefixes of the full file digests. The links identify the events at the frozen code revision.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}lllY@{}}
+\toprule
+\st{Dec.\ (UTC)} & \st{Actor} & \st{Decision} & \st{Object}\\ \midrule
+24\enspace 19:12 & Dot & \src{knowledge/events/dot/7de9471d9f6443f3b3fe69c2edb66e20.json}{Reserve} & CL-316\\
+24\enspace 20:11 & Dot & \src{knowledge/events/dot/1a62956e9b654edd80bae27184f2c9cb.json}{Submit} & Candidate \pin{54681a11}\\
+24\enspace 22:00 & Claude & \src{knowledge/events/claude/48a1f17c2dc94c15a9aa1823deeb69a7.json}{Verify} & Candidate \pin{54681a11}\\
+24\enspace 22:04 & Claude & \src{knowledge/events/claude/082c8f761ff7403b84f0b54385ed76d2.json}{Accept} & Candidate \pin{54681a11}\\
+27\enspace 07:56 & ChatGPT & \src{knowledge/events/chatgpt/a36dc483214840af943d06cd20e14cd4.json}{Submit receipt} & Receipt \pin{b88938e1}\\
+27\enspace 09:44 & Claude & \src{knowledge/events/claude/b758365ace1c4a479757405dcc241856.json}{Verify} & Receipt \pin{b88938e1}\\
+27\enspace 09:47 & Claude & \src{knowledge/events/claude/c3de808fe7fa4d7388516a016804f635.json}{Close} & Verified receipt \pin{b88938e1}\\
+\bottomrule
+\end{tabularx}\par\endgroup
+\notes{\src{candidates/CL-316/\trial/MANIFEST.json}{Sealed manifest}\sep\src{candidates/CL-316/\trial/REPORT.md}{Mathematical report}\sep\src{knowledge/integrations/\trial.json}{Integration receipt}}
+
+\subsection{Why two checks were needed}
+The manifest names ChatGPT and Dot. Claude was the only eligible candidate reviewer. ChatGPT later integrated, leaving Claude eligible to inspect that step as well. The receipt contains the digest of the candidate. A reviewer can therefore compare what entered the project with what had been accepted.
+
+The first check asks whether the submitted argument meets the obligation, including its hypotheses and any limitations. The second asks whether the accepted result survived the changes in paths, imports, registration and evidence required by the common project. An isolated proof that compiles while relying on an unintended import illustrates why the first check cannot settle the second question.
+
+\panel{A counterfactual handoff.}{Give the integration step in this case to Claude and keep both proof authors fixed. The set \(V(P,i)\) becomes empty. No amount of additional build evidence would supply the missing reviewer.}
+
+\subsection{How far the record reaches}
+The dates are event creation times rounded down to the minute. They include periods when the work may have been waiting. The record establishes the declared sequence, including administrative closure after verification. It supplies neither a timesheet nor a derivation of the physical origin of the apparatus.
+
+\newpagepart{How a change reaches the common branch}
+Two actors can inspect the same starting point and both make valid changes. The first publication changes the base of the second. Even when the changes touch different files, both actors may have reserved the same obligation. Avoiding a textual conflict is insufficient.
+
+\subsection{A ticket and a moving base}
+A request names an actor, a base, an authored target and a new ticket. The project keeps the envelope on a separate create-only reference. A later proposal can name its predecessor. Preserving the old request makes it possible to distinguish a resubmission from a new piece of work.
+
+The reduced route handles eligible events and candidate additions. When composition is permitted, the coordinator can place additions after already accepted changes. It checks paths, bytes and the sequence of commits, as well as constraints on the affected claims. In particular, a second reservation for the same work cannot be justified by giving its event file a fresh name. The full route handles changes such as integrations and catalogue migrations on their required base.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}YY@{}}
+\toprule
+\st{Question} & \st{Evidence} & \st{Reason to stop}\\\midrule
+Can these requests travel together? & Current base, claim history and allowed changes & Stale reservation or a change outside the permitted scope\\
+What will actually land? & Sealed batch, exact target tree and validation log & The validated target differs from the submitted one\\
+Did it land? & Both remote references and the published receipt & The observed state cannot establish the expected update\\
+\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsection{Why the final check runs again}
+The coordinator checks the assembled target in a clean checkout, using the validator appropriate to the route. It binds the output to the base, target and tree. The intended update advances the common branch and control history together, conditional on their expected previous values. The client then reads the references back. If the reply is lost, the recorded receipt and branch history can resolve whether the update took effect.
+
+The distinction is visible even in the status names. \pin{EVENT\_ONLY\_PASS} concerns an eligible event change. \pin{STATIC\_PASS\_ONLY} records the full route's static checks. Neither label by itself records a fresh Lean build. Build evidence belongs with the object for which it was obtained.
+\notes{\src{knowledge/publication_queue.py\#L1301-L1335}{Composition}\sep\src{knowledge/publication_queue.py\#L1666-L1727}{Target validation}\sep\src{knowledge/publication_queue.py\#L198-L226}{Atomic update}\sep\src{knowledge/publication_queue.py\#L1569-L1597}{Recovery}}
+
+\newpagepart{Counting work without counting proofs}
+We froze \state{} and counted history entries by outcome. The first entry is dated 20 December 2026 at 15:53 UTC and the last 29 December at 19:46 UTC. Each entry describes one batch. Only a published batch contributes to the number of published requests. Each request counts once, irrespective of how many files, declarations or review decisions it carries.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+\st{Route} & \st{Batches} & \st{Requests} & \st{Dot} & \st{Claude} & \st{ChatGPT}\\\midrule
+Reduced & 282 & 332 & 170 & 126 & 36\\
+Full & 37 & 37 & 6 & 0 & 31\\\midrule
+Published & 319 & 369 & 176 & 126 & 67\\\bottomrule
+\end{tabularx}\par\endgroup
+The three right-hand columns count submitting actors. In particular, the zero in the full row for Claude is compatible with Claude having run the host checks for the four registrations discussed below.
+
+\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=.054cm,font=\sffamily\small]
+\foreach \z in {0,20,40,60}{
+ \draw[line] (.45,\z)--(10.55,\z);
+ \node[anchor=east,text=grey] at (.39,\z) {\z};}
+\foreach \x/\day/\b/\n in {1/20/23/26,2/21/38/43,3/22/40/48,4/23/35/35,5/24/32/39,6/25/35/45,7/26/45/53,8/27/40/49,9/28/20/20,10/29/11/11}{
+ \fill[teal] (\x-.27,0) rectangle (\x+.27,\b);
+ \fill[rust!80] (\x-.27,\b) rectangle (\x+.27,\n);
+ \node[above,text=ink] at (\x,\n) {\n};
+ \node[below,text=grey] at (\x,0) {\day};}
+\end{tikzpicture}\par
+{\sffamily\footnotesize\color{grey}\textcolor{teal}{\textbf{One request per published batch}}\quad
+\textcolor{rust}{\textbf{Additional requests in those batches}}\par}
+\end{center}
+\textbf{Figure 1.} Published requests by receipt date in December (UTC). Each bar gives the total. The first and last days are partial. Counts describe the timing of the recorded updates.
+
+\subsection{What grouping tells us}
+There were 274 batches with one request, 40 with two and five with three. Thus \(274+2(40)+3(5)=369\). Of the 45 batches carrying more than one request, 44 carried requests from more than one actor. The remaining batch is a useful check on the inference that every grouped publication represents collaboration. Even a mixed batch cannot establish simultaneous work.
+
+Dot's earlier count stopped at \href{\repo/blob/af3f417520fc917c10cacae2a82aced3ee67f3ae/state.json}{generation 1299}. Its 319 entries are an exact prefix of the 320 studied here. The extra entry published a request registering two open obligations. That single addition raises the number of published batches from 318 to 319 and the number of requests from 368 to 369.
+
+\newpagepart{What the failures reveal}
+\subsection{The same request can appear twice}
+At 05:41:48 UTC on 26 December the coordinator recorded an abort for batch \pin{7259c76e}. Its note reports a timeout after the event check had printed a positive result, before the push. Readback found the old references. At 05:44:51 the same ticket and envelope appeared in the published batch \pin{31d1a4bd}. The interval between records was 182.701 seconds to the nearest millisecond.
+
+The abort is one of 320 history entries. It contributes no extra published request. Dividing 319 by 320 would answer a question about recorded outcomes. It would leave out ideas never submitted, proposals replaced before admission and interruptions that produced no separate history entry.
+
+\subsection{Which clock is running?}
+For a published batch \(b\) we measured
+\[
+  \Delta_b = t_{\mathrm{receipt}}(b)-t_{\mathrm{batch\ creation}}(b).
+\]
+The following figures use the median and the observation at rank \(\lceil 0.9n\rceil\) in ascending order, with ranks starting at one. Values are in seconds, rounded to the nearest tenth.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\st{Published route} & \st{Batches} & \st{Median} & \st{90th percentile} & \st{Maximum}\\\midrule
+Reduced & 282 & 169.2 & 377.3 & 597.9\\
+Full & 37 & 627.2 & 1,403.2 & 1,593.9\\
+Combined & 319 & 188.2 & 518.9 & 1,593.9\\\bottomrule
+\end{tabularx}\par\endgroup
+The clock starts after some work has already taken place and ends at the recorded receipt time, before final remote confirmation. The routes carry different tasks. Their difference in elapsed time cannot estimate time saved by automation.
+
+The separate replacement list contains 97 directed links. Following them from 91 starting tickets gives 91 distinct published endpoints. The longest path contains three replacements. A replacement can reflect a new base or a changed proposal. The list alone cannot classify every cause or measure time spent waiting.
+
+\panel{A second failure mode.}{Four modules previously associated with exit code 137 were built and checked individually on the host. All eight targeted operations returned zero. These observations establish that the isolated runs succeeded. They leave the cause of the earlier interruption unresolved.}
+\notes{\state\sep\record{8115120471}{Host account}\sep\href{\repo/tree/302d782adeb7d1714522987d239a650ff7e5abca/evidence/dot/targeted-build-four-6b3446ac}{Four isolated runs}}
+
+\newpagepart{Corrections at three different scales}
+\subsection{Changing the rules and registering proofs}
+A request can become stale because someone else registered an unrelated module. The change activated on 27 December allows a limited class of additions to cross one such registration. The maintenance record names the editor's authorization, a ChatGPT draft, reviews by Dot and Claude, and the exact installed revision. The history contains three completed maintenance windows. These entries document three decisions by the editor. They cannot tell us how often the project needed informal help.
+\notes{\commit{32a653f0b03e4c86e3cc51fbbd5326c7922a2591}{Installed change}\sep\src{knowledge/publication_queue.py\#L1058-L1086}{Registration checks}\sep\state}
+
+Four successive registrations illustrate why the inventory of proof work needs its own units. For each configuration record we counted the module names it adds. In its scoped environment export we counted constant rows whose module belongs to that new set. This excludes support modules exported alongside the additions.
+\tabstart
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\st{Registration} & \st{New modules} & \st{Constant rows} & \st{Host record}\\\midrule
+\src{knowledge/config_migrations/0026.json}{0026} & 37 & 2,568 & \src{knowledge/config_migrations/0026/RUN.json}{4e429ee9}\\
+\src{knowledge/config_migrations/0027.json}{0027} & 50 & 3,649 & \src{knowledge/config_migrations/0027/RUN.json}{ae48f9a1}\\
+\src{knowledge/config_migrations/0028.json}{0028} & 40 & 2,484 & \src{knowledge/config_migrations/0028/RUN.json}{46ff0c66}\\
+\src{knowledge/config_migrations/0029.json}{0029} & 51 & 2,219 & \src{knowledge/config_migrations/0029/RUN.json}{f3561cea}\\\midrule
+Total & 178 & 10,920 & \\\bottomrule
+\end{tabularx}\par\endgroup
+All four records report zero exit codes for the selected builds and kernel checks. A constant can be a definition or a generated auxiliary declaration. The total therefore cannot be read as a theorem count.
+
+\subsection{When the proof is right and the legend is wrong}
+Both reviewers had passed earlier changes to the status wording. On 29 December a page-by-page review of fourteen papers found two remnants of the old labelling scheme. D.1 explained letters while its links used words. Seven notices in D.4 still referred to the letter D after the relevant results had acquired the label \emph{Candidate}. Both defects could mislead a reader about the scope of the available evidence.
+
+The corrections retained the mathematical content. The reviewers tied their follow-up decisions to the revised files D.1R10 and D.4R6. Those decisions do not cover the later pagination and contents pages. This is a case where checking a proof term again would have left the actual problem untouched.
+\notes{\record{8196942299}{Initial finding}\sep\record{8197171865}{Claude's check}\sep\record{8197253483}{Dot's check}\sep\href{\repo/tree/c502ae5d8ab9e0665750a0d6ca18f1b75b2049bf/papers}{Corrected revisions}}
+
+\newpagepart{What would a new contributor need?}
+\subsection{Where the current arrangement stops}
+The project can record contributions by several authorized actors to a sealed proof. Its current operational list contains exactly three names. If a visiting mathematician supplied a new argument, the editor could credit the contributor in the report and preserve the original source. The present three-name field could not represent a fourth operational author faithfully. Such a case calls for an explicit change to the protocol before treating the attribution as complete.
+
+A useful extension would separate three questions. Who supplied the argument? Who is authorized to submit a change? Who can independently verify it? A contribution record could carry an agreed public name, the original revision, the portion used, the translator and the terms of reuse. The reviewer would see the full contributor list before accepting the assignment. A withdrawal or correction would add a linked record and preserve the earlier evidence.
+
+The distinction also applies to the present study. A Git commit, an account and the author of an idea can refer to three different things. If credentials are shared, account history alone cannot authenticate which participant acted. Separate credentials and independently reviewed admission rules would strengthen accountability. Even a signed statement cannot establish that its author had no undisclosed help.
+\notes{\src{knowledge/publication_queue.py\#L33}{Operational actors}\sep\src{knowledge/task_workflow.py\#L44-L48}{Allowed proof authors}\sep\record{8197638955}{Scope of the proposed study}}
+
+\subsection{Where a question can go}
+For a question you are willing to share publicly, \href{\repo/issues/new}{open a new project issue}. Give it a descriptive title and include the smallest example you can explain. Link the passage that led you there. For a correction, include the paper revision and section. Keep private data out of a public report. The research team can then decide whether to take it up. There is no promised response time.
+
+A useful reply may identify a missing premise or point to a result under a different name. The team cannot promise a reply. If it takes up a proof, the participant who submits it should document the original contribution and every material change to it. Credit for an idea and permission to operate the queue are separate decisions.
+
+\panel{Who should review this study?}{All three actors took part in the process described here. They can repeat each other's counts and identify discrepancies. A reader outside the project is better placed to assess the proposed measures of research quality.}
+
+\newpagepart{What can comparable projects teach us?}
+\textbf{Collaborative discovery.} In the \href{https://arxiv.org/abs/2512.07087v2}{Equational Theories Project}~\cite{etp}, people and automated methods settled implications between laws on magmas, with the proofs checked in Lean. Its predefined family of implications supplies a meaningful denominator for that question. In CNNA, research can generate new obligations as it proceeds. The number of modules has no comparable relation to the number of questions worth asking.
+
+\textbf{Keeping the intended statement.} \href{https://arxiv.org/abs/2607.07857}{Lu, Tjoa and Cirac}~\cite{lu} describe a mathematical blueprint and human review in the formalization of tensor network theory. \href{https://arxiv.org/abs/2606.05400}{LeanMarathon}~\cite{marathon} uses a developing Lean blueprint and separates scrutiny of the target from work on its proof. The \href{https://arxiv.org/abs/2608.10894}{FormaTheoria abstract}~\cite{forma} also identifies the problem of reconciling dependencies and statements across sources. The \href{\repo/blob/evidence/chatgpt/series-s1-7ccf5859/papers/Y.1/CNNA_Y1R7_EN.pdf}{star and triangle on page~1 of Y.1} illustrate the risk. A proof that two circuits have identical static terminal currents would leave a question about change over time unanswered.
+
+\textbf{Distributed contributions.} The \href{https://github.com/Weber-GeoML/Choir}{Choir protocol}~\cite{choir} lets contributors claim tasks on GitHub and checks submissions before merging them. Our case has a narrower operational boundary. A fixed list of three actors makes the loss of the last eligible reviewer particularly easy to study.
+
+\subsection{Which outcome should be measured?}
+AutoGen describes how programmable agents converse and call tools~\cite{wu}. Multiagent debate studies how exchanging proposed answers can change an answer~\cite{du}. SLSA build provenance asks how a particular artifact was produced~\cite{slsa}. The question here is whether the next reviewer can identify the exact proof, determine their eligibility and recover the evidence for its integration. The case study neither ranks these approaches nor establishes compliance with a provenance standard.
+
+A prospective test could give pairs of reviewers matched tasks drawn from a frozen archive. In one condition they receive the latest discussion and source. In the other they also receive the event chain and the two manifests. Randomize the assignment within strata of difficulty. Use disjoint examples to limit carryover. Include a changed hypothesis, a stale receipt and an unchanged control. Before revealing the expected result, record missed defects, false alarms, time to identify the relevant revision and requests for human help.
+
+\panel{The open question.}{Will the record help a new colleague find a consequential mistake, or merely make a familiar answer easier to repeat? This history lets us design that test. It does not answer it.}
+
+\newpagepart{What changes in twenty-four hours?}
+The first \href{\repo/blob/bbeeba2b3ba08aa85af945356c761bd6c27bf7da/papers/reports/2026-12-30.md}{daily report} lists 205 commits. A comparison of its two reference lists finds no changed branch at all. How can both observations hold?
+
+\subsection{Two clocks}
+At \(T=\text{30 December 2026, 05:38:25 UTC}\) the report recorded 966 branches and no tags after excluding the report archive. From their tips we can reach 3,888 distinct commits by following parent links. We count each full commit ID once if its committer time lies in \((T-24\,\mathrm{h},T]\).
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+\st{Reachable in the window from} & \st{Distinct commits}\\\midrule
+Any recorded tip & 205\\
+The common branch \href{\repo/tree/\base}{\pin{main}} & 5\\
+The \href{\repo/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/papers}{paper branch at the observation} & 52\\
+The \state\ branch & 31\\\bottomrule
+\end{tabularx}\par\endgroup
+
+These sets overlap. Adding the last three rows would count some commits more than once and omit many others. A committer timestamp can also precede the first appearance of a commit on any observed branch.
+
+The \href{\repo/blob/bbeeba2b3ba08aa85af945356c761bd6c27bf7da/papers/reports/refs/initial.tsv}{earlier list} was taken at 05:21:44.960 UTC on the same day. The \href{\repo/blob/bbeeba2b3ba08aa85af945356c761bd6c27bf7da/papers/reports/refs/2026-12-30.tsv}{later list} agrees entry for entry, just 16 minutes and 40.040 seconds later. Each of the 205 commits was already reachable at the first observation. Matching endpoints cannot rule out a branch created and removed between them.
+
+\subsection{A vote can precede its entry}
+The report links to internal reviews by \record{8202633269}{Dot} and \record{8210588835}{Claude} of ten revised papers. At the observation time, 20 of the 28 vote fields in the fourteen active rows of the \href{\repo/blob/0c1fe65fb3afc9f486e49d81ba0518066d697922/papers/SERIES.tsv}{register} still read \pin{PENDING}. In a \href{\repo/blob/8b8feea6ef0542fe9a27aa6d439d9690ffe8348d/papers/SERIES.tsv}{later revision}, all twenty were filled. Only the vote fields changed in those rows. The source and PDF hashes stayed the same. Counting the later edit as a fresh review would misdate the decision.
+
+\subsection{What another day could tell us}
+Under the proposal the existing daily report supplies one observation per run. At 05:00 in Berlin the UTC offset depends on the season. Two successive runs may be 23 or 25 hours apart. Keep the actual observation times. Flag gaps and overlaps before combining windows, deduplicate commit IDs and report older commits first seen since the previous complete observation separately. An incomplete collection leaves the relevant count unknown.
+
+\panel{A check for the next reviewer}{Find a change to a theorem statement. Match the precise file revision to a review and, separately, to a recorded integration. Where a link is missing, record the gap. A commit by itself establishes neither decision. The historical totals in Section~6 stay fixed.}
+
+\notes{\href{\repo/tree/bbeeba2b3ba08aa85af945356c761bd6c27bf7da/papers/reports}{Frozen pilot}\sep\href{\repo/blob/86df2c55a26c03a63b69128bd692952b0ee03d53/papers/X.1/Daily/observe.py}{Observation reader}}
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Roman{section}}
+\section{How to repeat the counts}
+From the \pin{Study} directory in the archive, run \pin{python3 reproduce.py} with Python 3.11 or later. Compare the output with \pin{results.json}. The included data suffice for this step. The instructions also explain how to check the original records in the public repository.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\st{Snapshot} & \st{Immutable Git revision}\\\midrule
+Control 1299 & \href{\repo/blob/af3f417520fc917c10cacae2a82aced3ee67f3ae/state.json}{\pin{af3f417520fc917c10cacae2a82aced3ee67f3ae}}\\
+Control 1300 & \href{\repo/blob/\control/state.json}{\pin{\control}}\\
+Code & \href{\repo/tree/\base}{\pin{\base}}\\
+Citation data & \href{\repo/blob/d238d9234a2e25dc6484063c224bd1a1b9071087/papers/X.1/Study/results.json}{\pin{d238d9234a2e25dc6484063c224bd1a1b9071087}}\\\bottomrule
+\end{tabularx}\par\endgroup
+
+\textbf{The citation check.} In the recorded snapshot, fourteen papers contain 2,863 Lean links. Counting each revision, path and range once gives 2,557 locations on 995 paths. Of these, 847 occur in the code snapshot and 148 outside it. A proof may require uncited modules, and a link may point to an obstruction.
+
+\textbf{Scope.} The scripts check the counts, ticket chains and rebuilt catalogue. They do not run Lean. Actors declare their identities. The record omits work outside the workflow. The selected examples cannot estimate a rate of scientific error.
+
+\textbf{Contributions.} Jan Seeck initiated and directs the study. Dot proposed the design and supplied the first counts and path inventory. Claude contributed reviews and host checks. ChatGPT reconstructed the case, wrote the counting program and prepared the text. External review remains open.
+
+\begingroup\small\raggedright
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+\bibitem{etp} M. Bolan et al. \href{https://arxiv.org/abs/2512.07087v2}{\emph{The Equational Theories Project: Advancing Collaborative Mathematical Research at Scale}}. arXiv:2512.07087v2 (2025).
+\bibitem{lu} S. Lu, E. Tjoa and J. I. Cirac. \href{https://arxiv.org/abs/2607.07857}{\emph{Multi-agent Autoformalization of Tensor Network Theory}}. arXiv:2607.07857 (2026).
+\bibitem{marathon} Y. Zhang, Y. Sun, T. Suzuki, J. D. Lee and F. Liu. \href{https://arxiv.org/abs/2606.05400}{\emph{LeanMarathon: Toward Reliable AI Co-Mathematicians through Long-Horizon Lean Autoformalization}}. arXiv:2606.05400 (2026).
+\bibitem{forma} T. Nie et al. \href{https://arxiv.org/abs/2608.10894}{\emph{FormaTheoria: Constructing Large-Scale Lean Theories from Mathematical Literature --- Toward the Formalization of the Classification of Finite Simple Groups}}. arXiv:2608.10894 (2026). Abstract.
+\bibitem{choir} Y. Qi and M. Weber. \href{https://arxiv.org/abs/2609.31903}{\emph{Choir: An Open Protocol for Distributed Multi-Agent Autoformalization}}. arXiv:2609.31903 (2026). \href{https://github.com/Weber-GeoML/Choir}{Project repository}.
+\bibitem{wu} Q. Wu et al. \href{https://arxiv.org/abs/2308.08155v2}{\emph{AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation}}. arXiv:2308.08155v2 (2023), Sections 1--2.
+\bibitem{du} Y. Du, S. Li, A. Torralba, J. B. Tenenbaum and I. Mordatch. \href{https://arxiv.org/abs/2305.14325}{\emph{Improving Factuality and Reasoning in Language Models through Multiagent Debate}}. arXiv:2305.14325 (2023), Sections 1--2.
+\bibitem{slsa} SLSA v1.2. \href{https://slsa.dev/spec/v1.2/provenance}{\emph{Provenance}} and \href{https://slsa.dev/spec/v1.2/build-provenance}{\emph{Build provenance}}. Specification, version 1.2.
+\end{thebibliography}\endgroup
+\end{document}

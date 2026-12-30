@@ -1,0 +1,434 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,left=24mm,right=24mm,top=21mm,bottom=21mm,headheight=15pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{fontspec,mathtools,amssymb,amsthm,unicode-math,microtype}
+\usepackage[provide=*]{babel}
+\babelprovide[main,import]{english}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{calc,booktabs,longtable,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\definecolor{paperbox}{HTML}{F3F8F8}
+\usepackage[pdfencoding=auto,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true,pdftitle={CNNA Paper G.1 · Which structures fit together?},pdfauthor={Jan Seeck (editor)}]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA · Paper G.1}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper G.1\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.14em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2.3em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\kicker}[1]{\noindent{\sffamily\scriptsize\bfseries\color{teal}#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newtcolorbox{readerbox}[2][]{
+    unbreakable,colback=paperbox,colframe=line,leftrule=1.5pt,rightrule=.35pt,toprule=.35pt,bottomrule=.35pt,
+    arc=0pt,outer arc=0pt,boxsep=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+    before skip=7pt,after skip=6pt,fontupper=\small,parbox=false,
+    title={#2},colbacktitle=paperbox,coltitle=teal,fonttitle=\sffamily\small\bfseries,
+    titlerule=0pt,toptitle=5pt,bottomtitle=0pt,#1}
+
+
+\definecolor{rust}{HTML}{984217}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\sixcarry}{\cdot&B&B&A&A&B}
+\newcommand{\sixhigh}{A&B&A&A&A&B}
+\newcommand{\sixlow}{B&B&B&A&B&B}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\newcommand{\sources}[2]{\par\nobreak\vspace{-1pt}%
+  \begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright
+  \noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\linksep}{\nobreak\hspace{.32em}\textcolor{line}{/}\allowbreak\hspace{.32em}}
+\newcommand{\src}[3]{\href{#2}{\textcolor{#1}{#3}}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\expandafter\def\csname seriesfileA.1\endcsname{CNNA_A1R7_EN.pdf}\expandafter\def\csname seriesfileA.2\endcsname{CNNA_A2R20_EN.pdf}\expandafter\def\csname seriesfileB.1\endcsname{CNNA_B1R13_EN.pdf}\expandafter\def\csname seriesfileC.1\endcsname{CNNA_C1R12_EN.pdf}\expandafter\def\csname seriesfileD.1\endcsname{CNNA_D1R13_EN.pdf}\expandafter\def\csname seriesfileD.2\endcsname{CNNA_D2R13_EN.pdf}\expandafter\def\csname seriesfileD.3\endcsname{CNNA_D3R8_EN.pdf}\expandafter\def\csname seriesfileD.4\endcsname{CNNA_D4R9_EN.pdf}\expandafter\def\csname seriesfileE.1\endcsname{CNNA_E1R5_EN.pdf}\expandafter\def\csname seriesfileE.2\endcsname{CNNA_E2R12_EN.pdf}\expandafter\def\csname seriesfileF.1\endcsname{CNNA_F1R10_EN.pdf}\expandafter\def\csname seriesfileG.1\endcsname{CNNA_G1R9_EN.pdf}\expandafter\def\csname seriesfileH.1\endcsname{CNNA_H1R12_EN.pdf}\expandafter\def\csname seriesfileZ.1\endcsname{CNNA_Z1R11_EN.pdf}\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/blob/\seriesbase/papers/#1/\csname seriesfile#1\endcsname}{#2}}
+\setcounter{tocdepth}{2}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 4.5pt plus .6pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{1.04}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER G.1R9 \hfill REVIEW DRAFT \quad 30 DECEMBER 2026}
+\vspace{3pt}
+\noindent{\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}Which structures fit together?\par}
+\noindent{\Large\sffamily\color{ink}States, clocks and tests from quantum field theory\par}
+\noindent{\sffamily\small\color{grey}Jan Seeck (editor)\hfill 30 December 2026\par}
+\vspace{3pt}{\color{teal}\hrule height .85pt}\vspace{4pt}
+\textbf{Abstract.} Response operators on a rootless tree give a regional algebra and a positive state. A prescribed gain law on a sequence of modes gives an oscillator. Which of them can be used together? A research draft proves that the cone algebras recover their inclusion order. The algebra admits an exterior character. Every finite list of observables admits a simultaneous vector representative for this character. Yet restriction to an entire oscillator arm loses the character. The obstruction is seen both in a pair of projections and in a moving boundary term in the finite commutator. On a binary arm the number commutators stabilize on the full real response algebra. The resulting derivation has a compatible lowest-mode state. We test the roles of the representation, the clock and the weights by a ternary counterexample, a reflection test and a thermal normalization test. The scope is a comparison of specified structures used in quantum field theory.
+
+\par\smallskip\noindent\textbf{Place in the series.} At station 13 of \seriesref{A.2}{Paper A.2} we restrict observables and states to common domains. We test whether agreement on finite lists extends to the entire reduced system.\par
+
+\par\smallskip\noindent{\sffamily\footnotesize\color{grey}\textbf{Source key}\quad
+\textbf{Native} uses no Mathlib. \textbf{Mathlib} denotes the comparison. \textbf{Draft} marks work in progress. The links point to \href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea}}. \par}
+
+
+\par\medskip
+\tableofcontents
+\clearpage
+\Needspace{6\baselineskip}\section{The same unit, the same domain}
+Suppose an observer knows every matrix element of every response on a chosen sequence of modes. Can the observer calculate the value of a specified global state? This question makes sense before a time or a spacetime has been chosen. It also exposes a difficulty with inferring a field theory from a list of algebraic relations. A relation with one identity operator may fail with another.
+
+Fix a reference vertex (pin) $p$. Paper A.2, §§4--8, constructs the real Haar energy completion $H_p$, the pairing $B$ and sector projections $P_a$. A sector index $a$ specifies a node and a finite branching degree $q\ge2$ in a tree with countably many child labels. Write $a\preceq d$ for the order on sector indices, and $a\perp_e d$ when their sector edge sets are disjoint. The order includes the admission tests along the path. Ancestry alone is insufficient.
+
+Let $\mathcal A$ be the algebra of finite expressions in $I,P_a$ with real scalars, addition and multiplication, modulo equality of action on $H_p$. We write $xy$ for applying $y$ first. Reversing the products gives $*$ and $B(xu,v)=B(u,x^*v)$. Equality of action respects this reversal by nondegeneracy. Write $\mathcal A(a)$ for the unital subalgebra made from sectors below $a$. A state on the real algebra is a normalized linear functional satisfying $\omega(x^*)=\omega(x)$ and $\omega(x^*x)\ge0$.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G691HaarResponseAlgebraQuotient.lean\#L20}{Faithful action}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G691HaarResponseAlgebraQuotient.lean\#L38}{Adjoint}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G691HaarResponseAlgebraQuotient.lean\#L72}{Product rule}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G705HaarRegionalAlgebraNet.lean\#L48}{Isotony}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G705HaarRegionalAlgebraNet.lean\#L81}{Change of base}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G705HaarRegionalAlgebraNet.lean\#L147}{Locality}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L220}{Real state}}
+
+\begin{readerbox}{The domains used below}
+$\mathcal A$ acts on $H_p$. On one selected arm $D$ is a finite linear span inside $H_p$. Its algebra $\mathcal O(D)$ consists of maps with a specified adjoint on that same domain. In the complex comparison $W$ is a Hilbert space of edges and $\mathfrak A$ a norm-closed operator algebra. Passing from one line of this list to another requires a map.
+\end{readerbox}
+
+\Needspace{6\baselineskip}\section{What can be read from a cone?}
+\begin{theorem}[Recovery of the region]
+\emph{The formalization is a research draft.}
+For the algebraic cones just defined,
+\begin{align*}
+ \mathcal A(a)\subseteq\mathcal A(d)&\iff a\preceq d,\\
+ [\mathcal A(a),\mathcal A(d)]=0&\iff
+ a\perp_e d\ \text{or both widths are two},\\
+ \mathcal A(a)\cap\mathcal A(d)=\mathbb R I&\iff a\perp_e d .
+\end{align*}
+Here $\mathbb R I$ denotes the line over the native real scalars.
+\end{theorem}
+\begin{proof}[Proof outline]
+The sector $P_a$ belongs to its own algebra. The sector membership test in $\mathcal A(d)$ is exactly $a\preceq d$. To see why the common unit matters, test a purported representation of $P_a$ on an exterior edge shared by the two cones. Its scalar part must vanish. The remaining support test forces containment. For the commutation assertion, disjoint generators have zero product. Within binary cones every pair of subgenerators is disjoint or nested with the same width, hence commutes. In the remaining overlap cases the crossing construction supplies noncommuting subgenerators. Finally an overlap supports a common nonscalar projection. In the disjoint case evaluation on the common exterior fixes the same scalar on both sides, and the two supported remainders must vanish.
+\end{proof}
+A binary cone commutes with itself. To infer disjointness by commutation one must also exclude containment in both directions. The geometric locality axiom in a spacetime theory has a specified indexing set and the implication runs from separation to commutation \cite{bfv}. A converse in this edge model does not identify a causal metric.
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/net/ConeNetDraft.lean\#L38}{Sector membership}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/net/ConeNetDraft.lean\#L55}{Cone inclusion}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/net/ConeNetDraft.lean\#L122}{Commutation}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/net/ConeNetDraft.lean\#L147}{Incomparability}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/net/ConeNetDraft.lean\#L214}{Scalar intersection}}
+
+\Needspace{5\baselineskip}\subsection{Composition by multiplication}
+For disjoint cones consider the proposed map $u\otimes v\mapsto uv$ from the algebraic tensor product over the scalar field. It kills $P_a\otimes P_d$. Evaluation on a unit vector in each range gives functionals whose tensor product takes the value one on this tensor. The map has a kernel even with scalar intersection. This deduction tests that particular multiplication map. Single-system direct sums in Paper E.2 and statistical independence in a tensor product pose different problems.
+
+\Needspace{6\baselineskip}\section{A state that leaves every finite region}
+Send $I$ to one and all sector projections to zero. Extend multiplicatively and linearly to expressions. Call the resulting functional $\chi_\infty$.
+
+\begin{theorem}[Local representation and global obstruction]
+The prescription descends to a real character of $\mathcal A$. For each finite list $L\subset\mathcal A$ there is a sector index $a$ such that at every $d\succeq a$ the unit exterior test vector $e_d$ gives
+\[
+  \chi_\infty(x)=B(e_d,xe_d)\quad(x\in L).
+\]
+There is no $e\in H_p$ giving this identity for every $x\in\mathcal A$.
+\end{theorem}
+\begin{proof}
+Enclose the finitely many sectors of all expressions in one sector. The entering edge of any larger enclosing sector supplies an exterior test vector annihilated by those generators. Induction evaluates the entire expression on that vector by its exterior scalar. Applying the same argument to two representatives proves independence. Products and adjoints give $\chi_\infty(x^*y)=\chi_\infty(x)\chi_\infty(y)$, hence positivity. A global representative would have $B(e,P_ae)=\|P_ae\|^2=0$ for every $a$. The unrestricted zero-projection result forces $e=0$, contrary to the unit read.
+\end{proof}
+Since $\chi_\infty(x^*y)=\chi_\infty(x)\chi_\infty(y)$, the Gram radical is $\ker\chi_\infty$. The cyclic quotient is the real line via $[x]\mapsto\chi_\infty(x)$, the algebraic real Gelfand--Naimark--Segal construction (compare \cite[Theorem 3.17]{landsman}). Its representing vector lives in that quotient.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L61}{Well-defined evaluation}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L112}{Pairing}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L144}{Finite realization}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L150}{Vector obstruction}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L252}{Cyclic state}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G718HaarUnrestrictedFixedVectors.lean\#L45}{Vanishing projections}}
+
+\textbf{A test of continuity.} As the sectors increase in the directed order, $P_a x\to x$ in energy for each fixed $x$. Yet $\chi_\infty(P_a)=0$ throughout and $\chi_\infty(I)=1$. Thus this character is discontinuous for strong operator convergence. The exterior vector in the theorem must be allowed to move.
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/1f91a2127cb34fcc04724cb8ab4554310972d50e/Interfaces/LocalGlobalBridge/Rootless_Global/G707HaarDirectedResponseConvergence.lean\#L49-L71}{Directed approximation in energy}}
+
+\Needspace{5\baselineskip}\subsection{What selects this state?}
+The spine character $\chi_s$ gives a sector value one on a spine root and zero on a side root. Its construction tests sufficiently distant spine modes against a fixed expression. It differs from $\chi_\infty$. Both characters are invariant under conjugation by algebra isometries. Their convex mixtures are distinct invariant states. For an integer history action $\alpha_n$ by repeated paired reflections, every such mixture satisfies
+\[
+ \omega(x\alpha_n(y)z)=\omega(xyz).
+\]
+The action can still be nontrivial. The displayed equality holds termwise for the characters by multiplicativity.
+
+There is an exact additional selection test. Let $a_0,a_1$ be the first two children at the same width. For every real state the orthogonal split gives $\omega(P_{a_0})+\omega(P_{a_1})\le\omega(P_a)$. Impose
+\[
+ 2\omega(P_a)\le\omega(P_{a_0})+\omega(P_{a_1})\quad\text{for every }a.
+\]
+It forces all sector values to vanish. Positivity then kills products beginning with a sector by the Gram inequality, so $\omega=\chi_\infty$. Conversely this character obeys the test. The added balance condition is strong enough to select a state precisely because of its conflict with positive sector mass.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L153}{Spine sector}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L214}{Separation}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L434}{Mixtures}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L428}{Injectivity}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GStateSelection.lean\#L404}{State selection}\linksep \textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/clock/GHistoryTimeDraft.lean\#L242}{Nontrivial time}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/clock/GHistoryTimeDraft.lean\#L275}{Correlations}}
+
+\Needspace{6\baselineskip}\section{Changing the unit or the domain}
+The character kills commutators and square-zero elements. Thus $xy-yx=rI$, or $xx^*+x^*x=rI$ with $x^2=0$, forces $r=0$. Fix a width. From child 1 of a spine vertex follow child 0, taking its unit Haar contrast at each step. For their matrix units set $x=E_{ij}$, $i\ne j$, and $Q=E_{ii}+E_{jj}$. Then
+\[
+ x^2=0,\quad xx^*+x^*x=Q,\quad Qx=xQ=x,\quad
+ Q^*=Q=Q^2,\quad \chi_\infty(Q)=0.
+\]
+These one-mode anticommutation relations hold in a corner. Their unit $Q$ is different from $I$. They do not specify a many-mode statistics law.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L195}{Scalar commutator}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L202}{Fermion normalization}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L336}{Anticommutation}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205EscapeCharacter.lean\#L369}{Vacuum pair}}
+
+\Needspace{5\baselineskip}\subsection{A ladder on an infinite algebraic domain}
+Choose a legal lateral site with distinct incident and outgoing children. Write $X_j$ for its orthonormal outgoing modes, $D=\operatorname{span}_{\rm fin}\{X_j:j\ge0\}$ and $S X_j=X_{j+1}$. On this span put
+\[
+ NX_j=jX_j,\quad UX_j=w_jX_{j+1},\quad LX_0=0,\quad LX_{j+1}=w_jX_j .
+\]
+The finite-window construction proves independence of a support bound and injectivity of the ambient read. In particular $L=U^*$ on $D$. This is the common-domain test suggested by the finite-particle relations \cite{der}. No unbounded operator on all of $H_p$ has been assumed.
+
+\begin{proposition}[Which gains give a scalar bracket?]
+For real weights and scalar $r$, on $D$ one has
+\[
+ [L,U]=rI_D\quad\Longleftrightarrow\quad UL=rN
+ \quad\Longleftrightarrow\quad w_j^2=(j+1)r\quad(j\ge0).
+\]
+\end{proposition}
+\begin{proof}
+The bracket takes successive differences of $w_j^2$, with $w_{-1}=0$. The product $UL$ reads $w_{j-1}^2$ on $X_j$. Test on the basis, then use finite linearity.
+\end{proof}
+The constant unweighted shift has bracket $|X_0\rangle\langle X_0|$. Agreement at the first edge alone is insufficient. Additivity of lowering energy in the index together with first-edge value one gives $r=1$. The sum of the first $j+1$ orthogonal unit outputs has squared norm $j+1$ and realizes the required square gain if one adopts that prescription. The positive root is a sign choice. At $r>0$ the lowering kernel is the line of $X_0$, and the lowest vector is cyclic under raising.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L24}{Window independence}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L58}{Injective read}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L84}{Adjoint}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L97}{Commutation}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GO6Core.lean\#L172}{Vacuum}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GCount.lean\#L275}{Number factor}\linksep \textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/gain/GGainDraft.lean\#L142}{Squared gains}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/gain/GGainDraft.lean\#L222}{Calibration}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/gain/GGainDraft.lean\#L277}{Prefix energy}\linksep \textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean\#L122}{Cyclicity}}
+
+\Needspace{5\baselineskip}\subsection{An exact finite implementation and a failed limit}
+A word of length $m$ in $U,L$ acts exactly on a span with input indices $j<k$ through a finite response cutoff at least $k+m$. Each letter enlarges the required support by at most one. Conversely every fixed response is bounded on the energy unit ball by induction on its expression. At $r>0$ both ladder energies on the unit modes grow without bound. No single response can agree with either ladder on the whole domain.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean\#L45}{Finite realization}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean\#L76}{Exact words}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean\#L87}{Response bound}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GFiniteResponse.lean\#L111}{Single response obstruction}}
+
+\begin{theorem}[The state fails to descend]
+Restriction $x\mapsto x|_D$ as a map into linear maps $D\to H_p$ does not determine $\chi_\infty(x)$. This obstruction is independent of the gain law. Separately, fix $r\ge0$. For the cutoff bracket $K_k=[L_k,U_k]$, the mode reads $F(j,k)=B(X_j,K_kX_j)$ satisfy, for $k\ge1$,
+\[
+ F(j,k)=
+ \begin{cases}r&j<k,\\-kr&j=k,\\0&j>k.\end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The outgoing sector fixes all of $D$ and has exterior value zero. The identity has the same restriction and exterior value one. At cutoff $k$ the raising coefficient on $X_k$ is set to zero. The last lowering square is still $kr$. Subtraction gives the three cases.
+\end{proof}
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/arm/GArmStateDraft.lean\#L23}{Fixed arm}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/arm/GArmStateDraft.lean\#L35}{Exterior state}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/arm/GArmStateDraft.lean\#L60}{Exterior bracket}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/arm/GArmStateDraft.lean\#L67}{Arm bracket}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/arm/GArmStateDraft.lean\#L74}{Window order}}
+
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=.36cm,font=\small]
+\draw[grey,->] (-.65,0)--(8.35,0) node[right]{$j$};
+\draw[grey,->] (-.5,-5.7)--(-.5,2.1);
+\foreach \x in {0,...,4}{\fill[teal] (\x-.27,0) rectangle (\x+.27,1);}
+\foreach \x in {0,...,7}{\node[above,text=grey] at (\x,1.05) {\x};}
+\fill[rust] (4.73,0) rectangle (5.27,-5);
+\draw[ink,thick] (5.72,0)--(6.28,0) (6.72,0)--(7.28,0);
+\node[left,text=teal] at (-.5,1) {$r$};
+\node[right,text=rust] at (5.35,-4.5) {$-5r$};
+\node[align=left,anchor=west,text=ink] at (8.9,-1.7) {Cutoff $k=5$\\Five interior readings\\cancel one boundary term.};
+\end{tikzpicture}
+\end{center}
+The two iterated limits are $r$ when $k$ tends to infinity first and zero in the reverse order. For every finite cutoff the displayed diagonal sum is zero, as is the exterior value of the commutator. The cutoff changes with $k$. Each bracket is a finite response, whereas the infinite ladder acts on its algebraic domain. Pointwise eventual agreement on each fixed vector gives no uniform control over moving indices. Compare \seriesref{F.1}{F.1, §1} on future tests. Even for a bounded target, the polar $J_0$ in \seriesref{C.1}{C.1, §14.1}, approximation on each prescribed finite list coexists with an operator norm gap of one.
+
+\Needspace{6\baselineskip}\section{The count as a derivation}
+We now ask for a state and a dynamics that do fit. Let $\mathcal O(D)$ consist of adjoint pairs on $D$. Define a ground test for a real state $f$ by
+\begin{equation}\label{Gground}
+  f(T^*TN)\le f(T^*NT)\qquad(T\in\mathcal O(D)).
+\end{equation}
+All products have domain $D$. Equivalently, $f(T^*[N,T])\ge0$. This is the real algebraic form of the ground-state condition. In the complex dynamical setting with generator $\delta(T)=i[N,T]$ the test is $-i f(T^*\delta(T))\ge0$ on the differentiable domain \cite[Proposition 4.10]{landsman}. The count $N$ is specified by the unweighted shift and its value on the lowest mode. In particular $[N,S]=S$. A physical energy unit has yet to be chosen.
+
+\begin{theorem}[One ground test suffices]
+For a real state on $\mathcal O(D)$ the following are equivalent. The state satisfies \eqref{Gground}, it passes the single test $T=S^*$, and $f(T)=B(X_0,TX_0)$ for every $T$.
+\end{theorem}
+\begin{proof}
+The special test gives $0\le f(S[N,S^*])=-f(SS^*)$. Positivity implies $f(SS^*)=0$. Let $P_0=I_D-SS^*$. Applying the positive Gram form at the null direction eliminates $SS^*$ on either side of every observable. Thus $f(T)=f(P_0TP_0)=B(X_0,TX_0)$. Conversely $NX_0=0$ and $N\ge0$ on $D$, which proves the inequality.
+\end{proof}
+Call a global state compatible if it gives the same answer as the arm state on every pair with agreeing action on $D$. The rank-one projector onto the lowest mode belongs to the global algebra. Compatibility gives it expectation one, and the same sandwich argument proves uniqueness of the global vector state $\omega_0$ of $X_0$. An isometry swapping the two lowest modes changes that read. Full inner invariance is incompatible with this ground prescription.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GArmAlgebra.lean\#L221}{Lowest mode tail}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GArmAlgebra.lean\#L242}{Compression}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGenerator.lean\#L85}{Shift commutator}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGenerator.lean\#L187}{Ground tail}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGround.lean\#L82}{Ground criterion}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGround.lean\#L90}{Single test}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GVacuumExtension.lean\#L115}{Global state}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GVacuumExtension.lean\#L157}{Inner invariance obstruction}}
+
+\Needspace{5\baselineskip}\subsection{The binary hypothesis}
+Let $E_j=|X_j\rangle\langle X_j|$ denote the actual dyads. Set $N_k=\sum_{j<k}jE_j$. For an arm at a binary lateral site there is a stronger statement than convergence on the span.
+
+\begin{theorem}[Stabilization on every global observable]\label{Gbinary}
+For each $a\in\mathcal A$, $[N_k,a]$ is eventually constant as an element of $\mathcal A$. Its eventual value $\partial a$ is linear and satisfies
+\[
+ \partial(ab)=(\partial a)b+a\partial b,\qquad
+ \partial(a^*)=-(\partial a)^*,\qquad
+ \omega_0(\partial a)=0,\quad\omega_0(a^*\partial a)\ge0 .
+\]
+It is nonzero and agrees with $[N,\cdot]$ on compatible arm actions.
+\end{theorem}
+\begin{proof}
+On the binary outgoing ray every finite expression acts by a scalar on all sufficiently late modes. Apply the result to the expression and its adjoint. The late lines are reducing, so their dyads commute with $a$. The change from cutoff $k$ to $k+1$ is $k[E_k,a]=0$ beyond the joint bound. A common cutoff proves independence of representatives and the product and adjoint formulas. The finite $N_k$ are positive and kill $X_0$, giving the two state identities. Applied to the swap of the two lowest modes, the derivation sends $X_0$ under that derived observable to $X_1$.
+\end{proof}
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0172/GenesisLateralNormObstruction.lean\#L111}{Eventual scalar action}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L29}{Cell read}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L55}{Commuting cell}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L123}{Stabilization}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L141}{Product rule}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L187}{Adjoint rule}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L271}{Nontriviality}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L263}{Ground state}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L287}{Stationarity}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0244/CL205GGlobalClock.lean\#L326}{Arm restriction}}
+
+The minus sign in the adjoint rule is essential. The real commutator is not by itself the infinitesimal form of a star automorphism group. A related rigidity result is elementary. An isometry $V$ of the real arm fixing $X_0$ and satisfying $VS=cSV$ has $VX_j=c^jX_j$. Thus $c=\pm1$ and $V$ is the identity or parity. If every member of such a family is a square of another member, all are identities. This conclusion requires a real scalar multiplier and a fixed lowest mode. A two-dimensional phase action escapes that premise.
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/parity/GParityDraft.lean\#L277}{Real action}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/parity/GParityDraft.lean\#L308}{Divisible case}}
+
+\Needspace{6\baselineskip}\section{Which completion carries a time group?}
+\kicker{COMPLEX COMPARISON AND ANALYTICAL DEDUCTIONS}
+Use the ordinary complex edge space $W$ of the separate comparison project with $\mathfrak A=C^*(I,P_a)$. In this representation the commutant of the whole sector family is scalar, the bicommutant is $B(W)$, and the norm algebra contains the compact operators $\mathcal K$. The quotient $\mathfrak A/\mathcal K$ is commutative. These are distinct conclusions about distinct algebras. For example, the bicommutant conclusion follows because every bounded operator commutes with the scalars. At the opposite end, a finite alphabet has an explicit finite list spanning the specified invariant orbit of commutator seeds. That fact concerns the chosen alphabet and orbit.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0117/FiniteResponseWordSpan.lean\#L370}{Finite span}\linksep \textbf{Mathlib}\,\src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EdgeCStar/OmegaEdgeComplex.lean\#L157}{Scalar commutant}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EdgeCStar/OmegaEdgeComplex.lean\#L200}{Bicommutant}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/EdgeCStar/OmegaEdgeComplex.lean\#L234}{Compact commutator}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CompactIdeal/OmegaCompactClosure.lean\#L30}{Compact operators}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/CompactIdeal/OmegaCompactClosure.lean\#L44}{Commutative quotient}}
+
+Suppose the binary modes, their dyads and the reducing-line identities are represented on $W$. Write $K=\overline{D_{\mathbb C}}$ and set
+\[
+ H_{\omega,b}X_j=\omega jX_j,\qquad H_{\omega,b}|_{K^\perp}=bI .
+\]
+Take the diagonal domain $\sum_j|\omega j\langle X_j,\xi\rangle|^2<\infty$ and real $\omega,b$. For each sector polynomial $a$, choose $k$ as in Theorem~\ref{Gbinary}. The conjugation by $\exp(itH_{\omega,b})$ then agrees for every $t$ on $a$ with conjugation by
+\[
+ I+\sum_{j<k}(e^{it(\omega j-b)}-1)E_j .
+\]
+Indeed the other phases act on reducing lines and cancel. Norm density and isometry give pointwise norm continuity on $\mathfrak A$. On these polynomials the generator is $i[\sum_{j<k}(\omega j-b)E_j,\cdot]$. At $(1,0)$ this is the complex multiple of the transported binary derivation.
+
+Here \emph{normal} means the restriction of a density-operator state on $\mathcal B(W)$ in this concrete representation. In the following analytical argument let $\omega>0$ and $b\ge0$. Apply $-i\omega_{\rm st}(T^*\delta(T))\ge0$ for $T\in\operatorname{Dom}\delta$ to the rank-one operator $T=|X_0\rangle\langle y|$, where $y$ is a unit eigenvector of positive energy $e$. This compact operator belongs to $\mathfrak A$ and evolves by the phase $e^{-ite}$. The test gives $-e\,\omega_{\rm st}(|y\rangle\langle y|)\ge0$. Positivity and normality give zero weight to the closed span of all such eigenvectors.
+
+Conversely, a density supported on $\ker H_{\omega,b}$ passes the test by the positive frequencies of its vector correlations. For $b>0$ only the line of $X_0$ remains. For $b=0$ the zero eigenspace also contains $K^\perp$. The finite-rank formula induces the trivial action on the quotient by the compact operators, so every quotient state also passes the ground test. Uniqueness on the algebraic arm cannot be promoted to uniqueness on $\mathfrak A$.
+
+\Needspace{5\baselineskip}\subsection{A ternary counterexample to norm continuity}
+Keep this construction but take a ternary outgoing ray, always following child zero. Write $X_j$ for its first-child unit contrasts and $Y_j$ for the binary first-child contrasts at the same roots. Write $P$ for the binary sector at the first root and $Q$ for the projection onto $\overline{\operatorname{span}}\{X_j\}$. In the edge representation the drop at depth $n$ on initial branch $i$ has value $-(1-1/q)q^{-n}A_i$, $A=(1,-1/(q-1),\ldots)$. This gives
+\[
+ \langle Y_k,X_j\rangle=
+ \begin{cases}
+  3/4& k=j,\\
+  2^{-(j-k)}/4& k<j,\\
+  0&k>j .
+ \end{cases}
+\]
+At equal roots the geometric sum contributes $(1/2)(2/3)\sum_{n\ge0}3^{-n}=1/2$ times $1+1/2$. For a binary ancestor both surviving initial amplitudes are equal, giving $1-1/2$ instead of $1+1/2$ and the extra depth factor. For a binary descendant its opposite amplitudes cancel. Off-ray blocks also give zero. This mixed computation is analytical. The following links give the input formulas and the binary totality test.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R249_GENERAL_BLOCKS/R249_BlockPairing.lean\#L102}{Selected amplitude}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_II/RESEARCH_R249_GENERAL_BLOCKS/R249_BlockPairing.lean\#L107}{Other amplitudes}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G420IntrinsicShiftedHaarMode.lean\#L90}{Selected drop}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/GlobalOmega/FreeResponse/Rootless_Global/G264SectorShellAccounting.lean\#L190}{Decay}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0103/BinaryBlockReadout.lean\#L60}{Totality}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0172/GenesisBilateralBuffer.lean\#L114}{Gram matrix}}
+
+Consequently $\|QY_j\|^2=9/16+1/48=7/12$ and
+\[
+ PX_j=\tfrac34Y_j+\tfrac14\sum_{k<j}2^{-(j-k)}Y_k,\qquad
+ \|(I-Q)PX_j\|\ge\tfrac34\sqrt{5/12}-\sqrt{1/48}>0 .
+\]
+With $U_tX_j=e^{itj}X_j$ and $U_t=e^{itb}I$ on $K^\perp$ the off-arm component of $(U_tPU_t^*-P)X_j$ is $(e^{it(b-j)}-1)(I-Q)PX_j$. At $t_j=\pi/(j-b)$ for $j>b$ its norm is bounded away from zero although $t_j\to0$. Strong continuity on vectors is consistent with the failure of norm continuity of this single projection. The constant exterior generator and this specific ray are essential.
+
+\Needspace{6\baselineskip}\section{Positive correlations under reflection}
+A sequence can pass the ordinary correlation test and fail the reflected one. Compare a rotating two-mode control sampled every two ticks with the amplitude retained by an internal mode after successive transfers to fresh outputs. One bridge step is one such transfer, including the shift of the output. For the native realization, choose distinct children for storage, input and output. This requires at least three admitted children. Under the matched calibration the two sequences are
+\[
+ K_f(n)=\operatorname{Re}((a+i b)^n),\qquad K_o(n)=a^n,
+ \qquad a^2+b^2=1,\quad b^2>0 .
+\]
+The scalar test below applies to all real $a,b$ satisfying these conditions, independently of a realization. Both difference kernels $K(|j-k|)$ are positive. For the first take the Gram matrix of plane orbits. For the second, take orthonormal $e_j$, put $v_0=e_0$ and $v_{j+1}=a v_j+b e_{j+1}$. Then $\langle v_j,v_k\rangle=a^{|j-k|}$. Consider instead the sum kernel $K(j+k)$ on nonnegative integer times \cite{jorg}.
+
+\begin{theorem}[Separating the two kernels]
+The sum kernel of $uK_f+vK_o$ is positive on all finite real tests if and only if $u=0$ and $v\ge0$.
+\end{theorem}
+\begin{proof}
+Let $\zeta=a+i b$ and write $p(X)=\sum p_jX^j$. The form is $u\operatorname{Re}(p(\zeta)^2)+vp(a)^2$. Take $p(X)=X(X-a)(2a-X)$. It vanishes at $a$ and equals $ib$ at $\zeta$. It gives $-ub^2$. Multiplying $p$ by $X-a$ gives $ub^4$. Thus $u=0$. Time zero forces $v\ge0$, which also suffices by the square formula.
+\end{proof}
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/reflection/GReflectionDraft.lean\#L89}{Control phase}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/reflection/GReflectionDraft.lean\#L373}{Control kernel}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/reflection/GReflectionDraft.lean\#L379}{Transfer kernel}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/reflection/GReflectionDraft.lean\#L269}{Mixture criterion}}
+
+The first witness uses three positive times, the second up to four. This is a discrete scalar test on the supplied data. Euclidean continuation, distribution-valued fields and reconstruction require further work. In particular a pair of positive count frequencies from Paper F.1 supplies neither of these kernels.
+
+\Needspace{6\baselineskip}\section{Two normalizations and an obstruction}
+Here $q=b+1\ge2$ counts children and $b$ counts contrasts at one node. A depth $n$ contains $m_n=(q-1)q^n$ contrast modes. The constant mode is absent. Give each mode rational weight $\rho^n$, $\rho\ge0$. Then $Z_N=(q-1)\sum_{n<N}(q\rho)^n$.
+
+\begin{proposition}[A sharp thermal weight test]
+A positive scalar $c$ with least upper bound one for $cZ_N$ exists exactly when $q\rho<1$. In that case
+\[
+ c=\frac{1-q\rho}{q-1},\qquad 1-cZ_N=(q\rho)^N .
+\]
+\end{proposition}
+\begin{proof}
+Multiply the sum by $1-q\rho$. Below one the remaining power becomes arbitrarily small. At or above one every level contributes at least $q-1$. The argument uses rational upper bounds and gives both uniqueness and the normalized remainder without postulating completeness of the rationals.
+\end{proof}
+For $\rho=q^{-2}$ the remainder is exactly $q^{-N}$, the single-width normalized inverse-square trace remainder of D.1. Indeed $T_{2,N}=Z_N/(q-1)^2$ at that weight. A common normalized geometric sum identifies no thermal state or temperature. At $\rho=0$ only level zero contributes. At $\rho=1/q$ every shell has the same mass.
+\sources{Lean}{\textbf{Native}\,\src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/Interfaces/LocalGlobalBridge/Rootless_Global/G690HaarSpectralCounting.lean\#L10}{Multiplicity}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL188WordPartition.lean\#L16}{Word shell}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL188WordPartition.lean\#L77}{Partition threshold}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL188WordPartition.lean\#L172}{Normalization}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL188WordPartition.lean\#L131}{Remainder}\linksep \src{teal}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PHASE_III/Phase3_0221/CL188WordPartition.lean\#L291}{Critical case}}
+
+On a finite list of distinct pairs $i=(v,\alpha)$, where $v$ is a node and $\alpha$ one of its $q-1$ contrast coordinates, let $D_\rho$ have diagonal $\rho^{\mathrm{depth}(i)}$. The functional $\Phi(A)=\operatorname{Tr}(D_\rho A)$ is positive on $A^\top A$. For $\rho>0$, cyclic rearrangement gives
+\[
+ \Phi(AB)=\Phi(BD_\rho A D_\rho^{-1}).
+\]
+For a child prefix raising depth by one the twist multiplies the raising matrix by $\rho$. The weight of the identity on the ball through depth $N$ is $Z_{N+1}$. Positivity at zero weight does not license inverting $D_\rho$.
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/thermal/GWordTraceDraft.lean\#L26}{Positive trace}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/thermal/GWordTraceDraft.lean\#L46}{Trace balance}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/thermal/GWordTraceDraft.lean\#L89}{Raising balance}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/thermal/GWordTraceDraft.lean\#L123}{Trace identity}}
+
+The separate complex Gibbs calculation uses all words with one coordinate per word. For $q>1$, $\rho\ge0$ and $q\rho<1$ the multiplicity at depth $n$ is $q^n$, so the partition sum is $1/(1-q\rho)$. Its normalized vacuum mass $1-q\rho$ equals the \emph{whole} depth-zero contrast mass $(q-1)c$. For $q>2$ it exceeds the mass of one contrast. When $q=2$ the two multiplicities coincide.
+
+For a separate obstruction let $\psi$ be one normalized positive functional. Require a common $\beta$ with
+\[
+  \psi(aa^*)=e^{-\beta}\psi(a^*a)\quad(a=u,s,t)
+\]
+for a unitary $u$ and two isometries $s,t$ with $s^*t=0$. The unitary forces $e^{-\beta}=1$. Each range projection then has mass one, while their orthogonal sum is at most the identity. This contradicts positivity. The obstruction concerns these three simultaneous balance equations. For a graph with one vertex and $q$ loops the critical equilibrium in \cite{graph} illustrates why divergence of a partition sum alone cannot exclude all equilibrium states. A Kubo--Martin--Schwinger condition refers to a state and a specified dynamics.
+\sources{Lean}{\textbf{Mathlib}\,\src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/GibbsCyclicity.lean\#L69}{Vacuum mass}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HaarGibbs/GibbsCyclicity.lean\#L61}{Word balance}\linksep \src{ink}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/CONTINUUM_RESEARCH/MATHLIB_BRIDGE/Bridge/HeightKMS/HeightKMS.lean\#L35}{Height obstruction}}
+
+There is a direct finite control using the closed-return word. For two positive gaps in ratio $1:2$ the two-round tests on its second arm give forward weights $a^2(1+b^4),a^2$ and reverse weights $0,0$. The reverse amplitudes are read on orthogonal inlet ages. Hence no finite multiplier gives either forward weight from its reverse. Cross multiplication would erase precisely the information that invalidates the proposed balance. This is a statement about one finite protocol, with no stationarity assumption.
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/O6TwoGapReturnDraft.lean\#L76}{Forward weights}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/O6TwoGapReturnDraft.lean\#L41}{Vanishing reverse weights}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/EF_D2_BRIDGE/2026-12-19/O6TwoGapReturnDraft.lean\#L86}{Test}}
+
+\Needspace{6\baselineskip}\section{Does the angle select a causal sign?}
+Take the adjacent projections $P,Q$ in the two-plane of A.2 with squared overlap $\lambda=(q-1)/q^3$. For $h\ge0$ define $X_h(P)=2P-2h(I-P)$ and similarly for $Q$. On this plane put $W_h=(1+h)^2\lambda$. Direct multiplication gives
+\[
+ \operatorname{tr}(X_h(P)X_h(Q))=4(W_h-2h),\quad
+ \det=16h^2,\quad \Delta=16W_h(W_h-4h).
+\]
+The two ratios $h=\lambda$ and $h=\lambda^2$ arise by taking one or two rounds of the compressed overlap. In the first case $W_h-4h=-\lambda(1-\lambda)(3+\lambda)<0$. In the second it is $\lambda[1-4\lambda+\lambda^2(2+\lambda^2)]>0$. Normalizing each signed operator to trace one for $h<1$ preserves the sign. Let $C$ be the specified transport between the two adjacent charts, with base and deeper projections $P,Q$ and $P',Q'$. Require, on the whole marked plane,
+\[
+ C X_r(P)=X_t(P') C,\qquad C X_r(Q)=X_t(Q') C .
+\]
+The base equation holds exactly when $r=t$. For $r\ge0$ the two equations together force equal squared overlaps. A target chart with smaller overlap defeats this identification. The obstruction concerns this transport and this pair of equations.
+
+Thus two explicit recipes on the same pair give opposite spectral types. Neither a partner-independent assignment of points, a measure on them nor an action selecting a recipe has been derived. The discrimination concerns a plane. The full operators need not have finite trace.
+\sources{Lean}{\textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L190}{Signed symmetry}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L203}{Compression}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L88}{Trace}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L98}{Determinant}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L112}{Discriminant}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L162}{First sign}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L178}{Second sign}\linksep \src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L277}{Transport obstruction}\linksep \textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L227}{Base criterion}\linksep \textbf{Draft}\,\src{grey}{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/cfs/GSignedResponseDraft.lean\#L243}{Pair gap}}
+
+\Needspace{6\baselineskip}\section{What would a field comparison have to preserve?}
+As in the survey \cite{survey}, several approaches to field theory ask different questions. The following are proposed tests for this project. None is a sufficient definition of a quantum field theory.
+
+\begin{small}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Approach & Next comparison on a specified carrier\\\midrule
+Wightman & Extend the arm domain to covariant smeared fields and test the joint translation spectrum.\\
+Euclidean & Construct consistent higher correlations and test the reflected forms beyond a single sequence.\\
+Haag--Kastler & Supply a spacetime indexing map and test localization and covariance there.\\
+Locally covariant & Specify embeddings and their induced maps. A change of pin tests only one family.\\
+Perturbative & Distinguish the static inverse of D.1 from a causal propagator for a hyperbolic problem.\\
+Constructive & Control moving boundary terms uniformly for the chosen observables.\\
+Lattice and scaling & Compare the same observables before and after elimination of a region.\\
+Functorial & Supply boundary data and verify gluing under repeated composition.\\
+Factorization & Specify disjoint structure maps and determine which kernels they allow.\\
+Conformal & Test correlation covariance under an actual transformation group.\\
+Canonical & Fix a common unit, domain and compatible state before adjoining further modes.\\
+Thermal & Identify the automorphism group and test the equilibrium condition on its domain.\\\bottomrule
+\end{tabularx}\par
+\end{small}
+
+The binary derivation answers a positive coexistence question. The exterior character, the boundary bracket and the ternary projection answer three negative ones under different identifications. Paper H.1 asks whether the binary count can have the stronger role of a spacetime translation. Paper F.1 uses individual contacts. No equality of those clocks was needed here.
+
+
+\Needspace{7\baselineskip}\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}\small
+\bibitem{landsman} N. P. Landsman. \emph{Lecture Notes on Spontaneous Symmetry Breaking and the Higgs Mechanism}. 19 June 2012, Theorem 3.17 and Proposition 4.10. \href{https://www.math.ru.nl/~landsman/SSB.pdf}{Lecture notes}.
+\bibitem{bfv} R. Brunetti, K. Fredenhagen and R. Verch. \emph{The generally covariant locality principle}. Definition 2.1 and Proposition 2.3. \href{https://arxiv.org/abs/math-ph/0112041}{math-ph/0112041}.
+\bibitem{der} J. Dereziński. \emph{Introduction to representations of the canonical commutation and anticommutation relations}. Theorem 17. \href{https://arxiv.org/abs/math-ph/0511030}{math-ph/0511030}.
+\bibitem{jorg} P. Jorgensen, K.-H. Neeb and G. Ólafsson. \emph{Reflection positivity on real intervals}. Definition 2.6. \href{https://arxiv.org/abs/1608.04010}{arXiv 1608.04010}.
+\bibitem{graph} A. an Huef, M. Laca, I. Raeburn and A. Sims. \emph{KMS states on the $C^*$-algebras of finite graphs}. Theorems 3.1 and 4.3. \href{https://arxiv.org/abs/1205.2194}{arXiv 1205.2194}.
+\bibitem{survey} M. Dedushenko. \emph{Snowmass white paper on the quest to define QFT}. §§2--3. \href{https://arxiv.org/abs/2203.08053}{arXiv 2203.08053}.
+\end{thebibliography}
+
+\markboth{Sources}{}
+\clearpage
+\Needspace{6\baselineskip}\section*{Sources and scope}\phantomsection
+\addcontentsline{toc}{section}{Sources and scope}
+\markboth{Sources and scope}{}
+\small
+\textbf{Related calculations.} \seriesref{A.1}{Paper A.1} supplies finite words and arithmetic. \seriesref{A.2}{Paper A.2} develops the energy space and sectors. B.1 treats constructive logic and analysis, C.1 the algebraic structures, \seriesref{D.1}{D.1} the spectral calculations and D.2 the time evolution. We use \seriesref{E.2}{Paper E.2} as the reference for the apparatus. F.1 distinguishes a record from its admissible continuations. H.1 tests the precompact time action. D.1 and the contrast sum in §8 have the same multiplicities $(q-1)q^n$. The Gibbs comparison over all words has $q^n$. The common normalized tail identifies neither the operators nor the states.
+
+\textbf{Source revision.} \href{https://github.com/antaris82/CNNA-Research/tree/d78726ea42cc091791aaee126b2063b10414bc37}{\texttt{d78726ea42cc091791aaee126b2063b10414bc37}}.
+See the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/PAPER_PLAN.md}{overview of the series}, the \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_INTERFACES.md}{connections between papers} and \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/README.md}{the original comparison}, \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/dynamics/README.md}{the dynamics studies} and \href{https://github.com/antaris82/CNNA-Research/blob/d78726ea42cc091791aaee126b2063b10414bc37/knowledge/reports/PAPER_G/LITERATURE.md}{the literature notes}.
+
+\textbf{Scope.} Lean 4.35.0. A link can support just one step of an argument. Interpretations and comparisons in prose require separate justification. No interacting field, vacuum selection principle or spacetime net has been constructed here.
+
+\textbf{Editorial responsibility.} Jan Seeck edited this paper. ChatGPT (OpenAI) prepared the manuscript and checked it against the code. Paper Z.1 describes the contributions and the review procedure.
+\end{document}

@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\usepackage[pdfencoding=auto,psdextra,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Reproducibility and verification (Paper Z.1)},pdfauthor={Jan Seeck (editor)},bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}Verification}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper Z.1\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{1.9em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newtheoremstyle{result}{7pt}{5pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\kicker}[1]{\noindent{\sffamily\footnotesize\bfseries\color{teal}#1}\par}
+\newcommand{\headrow}[1]{\textsf{\textbf{\color{ink}#1}}}
+\ifdefined\pdfglyphtounicode
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\fi
+\newcommand{\sources}[2]{\par\nobreak\vspace{-2.4pt}%
+  \begingroup\sffamily\fontsize{8.45}{10.1}\selectfont\raggedright
+  \noindent\textcolor{grey}{\bfseries #1}\hspace{.55em}#2\par\endgroup}
+\newcommand{\linksep}{\nobreak\hspace{.35em}\textcolor{line}{/}\allowbreak\hspace{.35em}}
+\providecommand{\seriesbase}{evidence/chatgpt/series-s1-7ccf5859}
+\ifdefined\SeriesRelease\renewcommand{\seriesbase}{series-S1}\fi
+\expandafter\def\csname seriesfileA.1\endcsname{CNNA_A1R7_EN.pdf}\expandafter\def\csname seriesfileA.2\endcsname{CNNA_A2R20_EN.pdf}\expandafter\def\csname seriesfileB.1\endcsname{CNNA_B1R13_EN.pdf}\expandafter\def\csname seriesfileC.1\endcsname{CNNA_C1R12_EN.pdf}\expandafter\def\csname seriesfileD.1\endcsname{CNNA_D1R13_EN.pdf}\expandafter\def\csname seriesfileD.2\endcsname{CNNA_D2R13_EN.pdf}\expandafter\def\csname seriesfileD.3\endcsname{CNNA_D3R8_EN.pdf}\expandafter\def\csname seriesfileD.4\endcsname{CNNA_D4R9_EN.pdf}\expandafter\def\csname seriesfileE.1\endcsname{CNNA_E1R5_EN.pdf}\expandafter\def\csname seriesfileE.2\endcsname{CNNA_E2R12_EN.pdf}\expandafter\def\csname seriesfileF.1\endcsname{CNNA_F1R10_EN.pdf}\expandafter\def\csname seriesfileG.1\endcsname{CNNA_G1R9_EN.pdf}\expandafter\def\csname seriesfileH.1\endcsname{CNNA_H1R12_EN.pdf}\expandafter\def\csname seriesfileZ.1\endcsname{CNNA_Z1R11_EN.pdf}\newcommand{\seriesref}[2]{\href{https://github.com/antaris82/CNNA-Research/blob/\seriesbase/papers/#1/\csname seriesfile#1\endcsname}{#2}}
+\usepackage{needspace}
+\setcounter{tocdepth}{2}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 4.5pt plus .6pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{1.04}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\begin{document}
+\thispagestyle{first}
+\kicker{CNNA \quad / \quad PAPER Z.1R11 \hfill REVIEW DRAFT \quad 30 DECEMBER 2026}
+\vspace{7pt}
+{\noindent\fontsize{25}{29}\selectfont\sffamily\bfseries\color{ink}Reproducibility and verification\par}
+\vspace{3pt}
+\noindent{\sffamily\color{grey}Edited by Jan Seeck}\par
+\vspace{2pt}
+{\color{teal}\hrule height .85pt}
+\vspace{7pt}
+\noindent\textbf{Abstract.}
+At every station of \seriesref{A.2}{Paper A.2} the reader can ask which part of a conclusion is supported by a particular formal declaration. We follow one formula through source selection, elaboration, kernel replay, an axiom report and a manuscript claim. The register of versions and reviews binds each review to its own sources and typeset file. A comparison theorem, a construction on the spaces defined here and an experiment require different checks.
+
+
+\par\medskip
+\tableofcontents
+\medskip
+\Needspace{6\baselineskip}\section{Reading across the series}
+
+The letters group subjects. To follow mathematical dependencies, begin with \seriesref{A.1}{Paper A.1} and \seriesref{A.2}{Paper A.2}. The constructive tests, symmetry calculations and labelled inverse are in \seriesref{B.1}{B.1}, \seriesref{C.1}{C.1} and \seriesref{D.1}{D.1}. Read the steps and regional reductions in \seriesref{D.2}{D.2} before the two measurement papers \seriesref{E.1}{E.1} and \seriesref{E.2}{E.2}. The exterior, contrast and history studies \seriesref{D.3}{D.3}, \seriesref{D.4}{D.4} and \seriesref{F.1}{F.1} can then refer back to a specified apparatus. The comparisons of domains and scales in \seriesref{G.1}{G.1} and \seriesref{H.1}{H.1} close this route.
+
+An application may point ahead. The counting box in Paper D.1 applies a theorem of Paper E.2 under the extra counter assumptions. Removing the box leaves the boundary argument intact. Conversely the depth-product bound used in Section 6.6 of Paper A.2 is proved there directly. A shared factor is evidence of a shared calculation only after the two normalizations have been compared.
+
+\par\medskip
+\noindent\textbf{What does each label tell us?}\par
+\begingroup\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.18\linewidth}P{.39\linewidth}Y@{}}
+\toprule
+\headrow{Label}&\headrow{Evidence to look for}&\headrow{What remains to check}\\\midrule
+Native & A proof without Mathlib. Check the kernel and axiom records. & Does the prose keep all the hypotheses?\\\addlinespace[2pt]
+Mathlib & A comparison result. Check whether the report covers source inspection or a kernel replay. & Does a translation to the spaces of the series exist?\\\addlinespace[2pt]
+Supplement & A separate Lean source. Drafts remain provisional. & Which results were checked, and at which revision?\\\addlinespace[2pt]
+Paper proof & The written argument and the stated review. & Is there a formal proof of this claim?\\\addlinespace[2pt]
+Exact computation & The inputs and finite cases checked. & What justifies generalization?\\\addlinespace[2pt]
+Physical reading & The model and any reported comparisons. & Does an experiment support the identification?\\
+\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+\Needspace{5\baselineskip}\subsection{Notation at a change of paper}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}Y@{}}
+\toprule
+\headrow{Quantity} & \headrow{Convention and domain}\\ \midrule
+Real pairing & $B(x,y)=\langle x,y\rangle$ on the stated real space. A local coefficient called $B$ has no vector arguments. In a complex comparison specify the conjugation convention.\\
+Energy & $E(x)=B(x,x)$. A normalized weight requires positive total energy. A physical calibration is separate.\\
+Projection & $P,Q$ are orthogonal projections when the domain and pairing have been specified. A compression $V^*PV$ can be an unsharp effect. The subtraction thresholds $P_A,P_B$ in Paper E.2 are scalars.\\
+Reflection & $S_P=2P-I$, $R=S_PS_Q$. The opposite sign for both factors leaves $R$ unchanged. Reversing their order inverts $R$.\\
+Sign of $J$ & $J^2=-I$ leaves the sign open. In A.2 the order of the commutator fixes the local $J$ (Theorems 5 and 6). The polar factor of $K=S-S^*$ fixes $J_0$. A real-linear isometry fixing every labelled complement cannot reverse either turn. We choose which sign to call $i$.\\
+Width & $q,r$ usually count children. A lateral index $b$ gives $q=b+2$ ($q=k+2$ in D.4, §6). D.4, §8 and G.1, §8 use $q=b+1$. In the native weak limit (A.2, II.3, first paragraph and D.2, §19), $q,w$ index widths $q+2,w+2$. In the following classical comparison in A.2, $q$ counts children. A.1 counts letters directly.\\
+Retention & For adjacent widths $q=b+2$ and $q+1$, one double rotation with zero input multiplies the stored amplitude by $A_b=a_q$ (A.2, §§6.4, 8.4). The energy fraction retained is $\eta_b=a_q^2=1-\delta_q$ (D.2). For this same step it equals $R$ in D.3, $R_q$ in F.1 and $r_b$ in H.1. The general $R$ in F.1, §5 remains free.\\
+Compatibility & Keep the common vertices for static gluing (D.1). Test a product for return through the complement (A.2, D.3). Approximation on any prescribed finite list may still fail in operator norm (C.1).\\
+Depth & $k$ is the admitted path length in the angle formula. $N$ can be a finite cutoff. The angle factor there uses $N=2k$.\\
+Time & $n$ counts updates, $t$ is a time parameter and $\tau$ a scaled duration, for example $N_q/q^2\to\tau$. A depth becomes a time only through a stated protocol.\\
+Trace & $\mathcal T_N(q)=\sum_{j=0}^{N-1}q^{-j}$ denotes the normalized inverse-square trace in Papers A.2 and D.1. $\operatorname{tr}$ denotes an operator trace.\\
+\bottomrule
+\end{tabularx}\endgroup
+
+\paragraph{Example}
+At $(q,r,k)=(2,3,1)$, the squared principal cosine is $1/8$, the rotation cosine is $-3/4$, and $(1-1/q)\mathcal T_2(q)=3/4$. The last quantity is a ratio to the limiting squared cosine $1/6$. None of these three labels is interchangeable with a detector efficiency.
+
+\Needspace{6\baselineskip}\section{What does a source link certify?}
+
+A sector index locates a mathematical subspace. A source link locates a definition or proof. It specifies a repository, immutable commit, path and inclusive line range. Read the local notation, variables, namespaces and imports before reading the statement. A matching name on a later branch can have a different type. Record the source blob and compare its content. A theorem citing a local helper may rely on more hypotheses than its English caption suggests.
+
+\paragraph{A worked audit}
+For the two-channel register calculation of Paper E.1 fix the binary site, an admitted partner, a reference vertex, two real coefficients and a horizon $4+n$. First check the source construction. Next inspect the actual two packets and the projection onto each register subspace. Finally check that the sum of the two measured energies is the entire source energy. Positivity of the gain is separately witnessed at partner one. Division to obtain unit weights is a paper calculation. A probability measure on clicks occurs in none of the following declarations.
+
+\sources{Lean}{\href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L52-L53}{Register packet}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L182-L187}{Packet norm}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0184/GenesisDRPProtectedBridge.lean\#L204-L213}{Distinct registers}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0186/GenesisDRPProtectedBurst.lean\#L162-L192}{Two ages at one cut}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7ccf5859b9118ec7fc5062f8edfaf0f2dbb3069b/PHASE_III/Phase3_0187/GenesisDRPSourceCalibration.lean\#L253-L283}{Complete sum}}
+
+\Needspace{4\baselineskip}An apparently similar packet formed by adding or subtracting two modes of one register has a different type of readout. Its Gram calculation cannot replace the calculation for the two registers above. There, packets in one register at ages $j$ and $j+2$ have disjoint support. The finite energy identity is evaluated at these very ages.
+
+\paragraph{From a file to a theorem}
+Use Lean 4.35.0 at the declared project revision. Reproduce the imports in an isolated checkout. Build the named target modules with warnings treated as errors and replay their declarations with the kernel. When cached modules are used, retain the module graph and the source and compiled-file identities. Record a fresh target build and a new transitive build separately. Check fully qualified names, record the types, and run \texttt{\#print axioms} on each. Check the names and counts against the manifest and fail on an omitted target or an unexpected axiom. The native path permits only \texttt{propext} and \texttt{Quot.sound}. Absence of both is a stronger profile.
+
+For Paper E.1 the companion Lean verification file contains 64 checks of types and 64 axiom requests across nine imported modules. Its first independent report classifies three declarations as axiom-free, four with only \texttt{Quot.sound} and 57 with both permitted axioms. The additional two-packet link in this verification paper documents a proof dependency. It is not counted as another declaration in this count.
+
+\Needspace{5\baselineskip}\subsection{How much of the source does the series cite?}
+The fourteen papers select mathematical connections worth explaining. A direct link tells us where to look for one of them. Counting links cannot tell us how much of the mathematics we have understood.
+
+We counted 2,910 occurrences of Lean links and 2,602 distinct targets, distinguishing revision, file and line range. For comparison with the \href{https://github.com/antaris82/CNNA-Research/tree/1f91a2127cb34fcc04724cb8ab4554310972d50e}{code snapshot of 29 December 2026}, we then counted a path only once, across all revisions and ranges.
+
+\begin{center}\small\sffamily
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+\headrow{Scope} & \headrow{Cited paths} & \headrow{All paths} & \headrow{Share}\\
+\midrule
+Configured native modules & 696 & 3,427 & 20.31\%\\
+Configured comparison modules & 46 & 719 & 6.40\%\\
+Other tracked Lean files & 107 & 2,073 & 5.16\%\\
+\midrule
+All tracked Lean files & 849 & 6,219 & 13.65\%\\
+\bottomrule
+\end{tabularx}
+\end{center}
+A further 174 paths occur only outside this snapshot. Several ranges can support one statement, and one range can contain several results. Even a module with no direct link can be essential to a proof. The corpus includes checks, supporting lemmas, obstructions and unfinished lines of research. Which connections have we missed? \href{https://github.com/antaris82/CNNA-Research/blob/evidence/chatgpt/series-s1-7ccf5859/papers/Y.1/CNNA_Y1R7_EN.pdf}{Paper Y.1, \emph{How?!}}, suggests questions by field and explains how to contribute.
+
+\sources{Inventory}{\href{https://github.com/antaris82/CNNA-Research/tree/2b25ee66cfb30340a287a24de12fa5750b755529/evidence/dot/series-source-coverage-c502ae5d}{Earlier source inventory}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/3aff4e7fa449e3f7ec472530beaca3a37aa12909/papers/X.1/Study/inputs/path_inventory.tsv}{Case study inventory}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/729fa12db6cc2e9ff60554a10c66a9a41616c421/evidence/chatgpt/s1-fta-93e99b32/PATHS.tsv}{Paths counted here}}
+\Needspace{6\baselineskip}\section{Keep the scopes separate}
+
+\paragraph{Foundation and comparisons}
+The earlier foundation manuscript of 15 October 2026 is preserved in the archive under its original identifier. Its historical toolchain does not specify the current series build. The native project constructs its own scalars and named spaces. Isolated Mathlib developments compare them with familiar mathematical objects. A transfer requires the stated map and assumptions. A comparison build cannot certify that map by itself.
+
+\paragraph{A finite test and a symmetry test}
+For Papers B.1 and C.1, the additional binary-majority and stage-defect modules are the corrected copies. The initial pair failed elaboration. The independent replay of the corrected pair covers 26 axiom queries. Keep this count distinct from the earlier wider native inventory and the separate Mathlib comparisons.
+
+\paragraph{Steps and costs}
+Paper D.2 uses a native Euler limit and a specified set of input storage modes. The targeted record covers three new modules and two freshly rebuilt top-level modules. Of 1,187 module records, 1,185 were validated and reused. The 20 public names of the new modules and seven checks of reused declarations carry only the permitted axioms. The separate relative-cost continuation checks 18 public names. Its boundedness theorem covers the finite initial segment as well as the tail. The combined verification of 18 modules covers 330 declarations from these modules and seven reused declarations. Of the 337, ten use no axioms, 86 use only \texttt{Quot.sound} and 241 use both permitted axioms. The earlier checks overlap this count.
+
+The six older comparison modules use explicit scalar interfaces and a decidable order. In the corrected comparison, 74 of 133 declarations depend on \texttt{Classical.choice}. The angle argument additionally requires a signed endpoint. Matching a real part alone cannot fix it. The comparison files remain available to reproduce this distinction. No change of a paper number changes the axiom profile.
+
+\paragraph{Records, compatibility and time}
+For Papers F.1, G.1 and H.1 distinguish the targeted evidence for 49 modules and 148 queries from the job count of a dependency build. A successful build of a list of targets does not certify a target-free comparison project. The run log, the precise invocation and the checked declarations take precedence over a summary count.
+
+\Needspace{7\baselineskip}\paragraph{What a sign test preserves}
+In A.2, part 4 of the main theorem even allows a permutation of the vertices for $J_0$ if it carries all transported projections to the corresponding projections at the same widths. The local argument for $J$ fixes each labelled complement. A sign based on marking two siblings can still change if the marks are exchanged. In H.1 the two circuits differ in the order of the readings. Neither result assigns a physical meaning to one spelling of $i$.
+
+\Needspace{7\baselineskip}\paragraph{What the supplements prove}
+The first run for the edge and polynomial calculations records ten kernel replays and 368 declarations including generated ones. The first list of 165 names queried the field \texttt{Shift.adj} instead of the theorem \texttt{Shift.adj\textquotesingle{}}. The full audit covers both. The cumulative list corrects the name. It includes the same ten modules and nineteen more, with 29 replays, 435 listed declarations including 314 theorems, and 1,303 declarations in all. Both audits list only \texttt{propext} and \texttt{Quot.sound}.
+
+At fixed width the native argument tests two pairings and covers sequential strong limits. The global polar criterion requires a realization on names, a nonnegative normalization and recovery of energy for every input along the nested cuts. Applying it to the particular weighted shift still requires the realization and recovery proofs. The global result in A.2 has an analytical proof.
+
+\sources{Run records}{\href{https://github.com/antaris82/CNNA-Research/blob/17dbb7f4d08fef28a6c0d467fe7c52b58c2f2c2c/evidence/chatgpt/omega-wold-quadratic-1f91a212/logs/summary.json}{Ten modules}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/17dbb7f4d08fef28a6c0d467fe7c52b58c2f2c2c/evidence/chatgpt/omega-wold-quadratic-1f91a212/logs/surface.tsv}{First list}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/17dbb7f4d08fef28a6c0d467fe7c52b58c2f2c2c/evidence/chatgpt/omega-wold-quadratic-1f91a212/logs/audit.log}{Full audit}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/4ce8e38a9bec3a34c797a82a12cbd3ae9ecfedd6/evidence/chatgpt/omega-polar-followup-1f91a212/surface.tsv}{Revised list}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/4ce8e38a9bec3a34c797a82a12cbd3ae9ecfedd6/evidence/chatgpt/omega-polar-followup-1f91a212/summary.json}{Cumulative run}}
+
+\Needspace{7\baselineskip}\paragraph{The fundamental theorem of algebra}
+The earlier reduction assumed finite approximations. For every positive degree, the \href{https://github.com/antaris82/CNNA-Research/blob/0e2e717c45d7fe7471ee9a5ae7654a837e85e4d1/candidates/staging/chatgpt/cl397-fta-a6374033/lean/FNative.lean\#L13-L54}{Lean supplement} constructs the full root list from coefficient names and a named inverse of the leading coefficient. It also supplies the Gaussian rational lists with their error bounds. Paper B.1, §5.3 explains the degree induction and the limits of practical computation.
+
+Independent kernel checks covered all 25 modules. One reviewer rebuilt all 25 using existing imports. The other rebuilt 22 and verified the source and artifact hashes of three previously replayed modules. All 879 declarations used at most \texttt{propext} and \texttt{Quot.sound}. Seven modules overlap the earlier 29. The \href{https://github.com/antaris82/CNNA-Research/commit/a63740334ef141ccc813a6149a1b44d1bad835fb}{register} lists four obligations. At the cited revision the factorization proof had passed \href{https://github.com/antaris82/CNNA-Research/issues/111}{independent review} and still awaited formal acceptance and inclusion in the main library.
+\sources{Factorization}{\href{https://github.com/antaris82/CNNA-Research/blob/0e2e717c45d7fe7471ee9a5ae7654a837e85e4d1/evidence/chatgpt/cl397-fta-a6374033/summary.json}{Author’s run}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/6c7722616ee74e8e0ef168728ac6b24f42722a2c/evidence/claude/cl397-fta-review/REPORT.md}{Independent build and timings}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/7e49bf0f142ac3fb058cc295956005fd06a76505/evidence/dot/cl397-fta-review-0e2e717c/REPORT_DOT.md}{Kernel and dependency checks}}
+
+\Needspace{6\baselineskip}\section{Earlier checks for Paper A.2}
+
+The following entries preserve the historical inventories of the source manuscript. They overlap. Do not sum them to obtain a declaration count for this series.
+
+% 321 para
+
+\textbf{Historical baseline (ea92ffe2).} Lean 4.35.0, revision \texttt{a289477c}. The recorded verification run covers 344 ranges in 197 modules and 769 distinct declarations. Of these, 133 are axiom-free, 25 use only \texttt{propext}, 110 only \texttt{Quot.sound} and 501 both. All 706 declarations from the preceding edition retain their profiles. All 197 target modules were replayed with \texttt{leanchecker} after a fresh build.
+
+\sources{Earlier record}{\href{https://github.com/antaris82/CNNA-Research/blob/4a0f9988872c35d1e25853d85e38e51418343144/evidence/chatgpt/cnna-paper-a-omega-5bf4bf33/audit/native-targets.tsv}{Targets}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/4a0f9988872c35d1e25853d85e38e51418343144/evidence/chatgpt/cnna-paper-a-omega-5bf4bf33/audit/anchor-probe.log}{Axioms}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/4a0f9988872c35d1e25853d85e38e51418343144/evidence/chatgpt/cnna-paper-a-omega-5bf4bf33/audit/profiles.txt}{Comparison}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/4a0f9988872c35d1e25853d85e38e51418343144/evidence/chatgpt/cnna-paper-a-omega-5bf4bf33/audit/kernel.log}{Kernel replay}}
+
+% 322 para
+
+\textbf{Supplementary proofs at that baseline.} The nine replayed modules cover complements, width recovery, the D.1 calculation, the bridge to E.2, the screen map and Theorems 7 and 8. Their 43 ranges cover 75 declarations. Only the two axioms above occur across the 844 declarations. This count belongs to that revision.
+
+
+
+% 326 para
+
+Dot and Claude checked Theorems 7 and 8 at \texttt{ea92ffe2}. Claude also checked the clarifications on phase, energy and handedness at \texttt{e3b46f21}. The separate review of \texttt{5f770d23} covered calibrated inversion, width recovery and the trace identities. The source manuscript combined those two branches.
+
+\sources{Record}{\href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8176424493}{Dot · base}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177824293}{Claude · base}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/76\#issuecomment-8177828017}{Addendum}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/105\#issuecomment-8178089281}{Claude · contrast}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/105\#issuecomment-8178109825}{Dot · contrast}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/105\#issuecomment-8178619590}{Claude · English text}}
+
+% 327 para
+
+\Needspace{8\baselineskip}\textbf{Joint A.2 and D.1 supplement.} The targeted run at \texttt{e4b806a0} covered 14 new modules and five reused studies. The 95 declarations comprise four with no axioms, 53 with \texttt{Quot.sound} alone and 38 with both axioms. The three contrast modules account for 26 of these 95. The Haar product estimate belongs to Paper D.1. The register result is in the library at \texttt{d78726ea}. The two inventories have different scopes.
+\sources{Record}{\href{https://github.com/antaris82/CNNA-Research/blob/e4b806a03df50f9d20ecb75dbc193897f5f66d22/candidates/staging/chatgpt/contrast-haar-20261229/checks/native.tsv}{Inventory}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/e4b806a03df50f9d20ecb75dbc193897f5f66d22/candidates/staging/chatgpt/contrast-haar-20261229/checks/kernel.log}{19 replays}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/e4b806a03df50f9d20ecb75dbc193897f5f66d22/candidates/staging/chatgpt/contrast-haar-20261229/checks/axioms.log}{Axiom profiles}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/832e4d321673403791447e8b37674e2112610ce5/evidence/dot/papers-a-d1-e-r3-5f770d23/TECHNISCHE_PRUEFUNG.md}{Independent checks}}
+
+\textbf{Optimality.} The proof in Section 7.4 of Paper A.2 uses an explicit family of sectors. The two new source files at \texttt{01fe96ff} contain 37 declarations. Claude and Dot each report successful compilation, kernel replay and axiom checks of the two modules and their seven supports. Their assessments concern the previous merged manuscript.
+\sources{Record}{\href{https://github.com/antaris82/CNNA-Research/blob/01fe96ffcbe3cdb374a1af8368d83ec2867a2773/candidates/staging/chatgpt/contrast-sharp-20261229/REPORT.md}{Scope}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/01fe96ffcbe3cdb374a1af8368d83ec2867a2773/candidates/staging/chatgpt/contrast-sharp-20261229/expected.tsv}{Source inventory}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/01fe96ffcbe3cdb374a1af8368d83ec2867a2773/candidates/staging/chatgpt/contrast-sharp-20261229/host.sh}{Reproduction}\linksep \href{https://github.com/antaris82/CNNA-Research/issues/105\#issuecomment-8178712310}{Request for the rebuild}}
+
+% 328 links
+
+
+
+\sources{Record}{\href{https://github.com/antaris82/CNNA-Research/blob/e3b46f212d12d9ae7fa65215a8edab554b95c0f2/evidence/chatgpt/cnna-paper-a-en-ea92ffe2/Verification.md}{Earlier reviews and verification record}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/e3b46f212d12d9ae7fa65215a8edab554b95c0f2/evidence/chatgpt/cnna-paper-a-en-ea92ffe2/audit/native-targets.tsv}{Original native targets}\linksep \href{https://github.com/antaris82/CNNA-Research/blob/e3b46f212d12d9ae7fa65215a8edab554b95c0f2/evidence/chatgpt/cnna-paper-a-en-ea92ffe2/audit/supplement-targets.tsv}{Original supplement}}
+
+\paragraph{Reading the evidence}
+A \emph{Lean} link identifies a formal source. A successful build, inclusion in the main library and acceptance of a manuscript are separate decisions.
+
+\paragraph{Reading the terminology}
+A test vector enters a pairing. A test input specifies a preparation. A verification file queries declarations. In a balance of squared norms, specify what is still in storage and what has passed to an output. A dose, a mark and a click play different roles in E.2. Converting an update count into seconds requires calibration.
+
+\paragraph{Contributions}
+Jan Seeck asked the initial questions, set the direction and edited the series. ChatGPT prepared the series texts and their verification records with assistance from AI systems. The records name the systems that contributed to particular proofs, builds or reviews. They include Aristotle, Claude and the OpenAI systems identified as ChatGPT, Dot, Sol and Astra. Where an author reviewed a revision, the record specifies the scope of that review. The editor decides on publication.
+
+\Needspace{6\baselineskip}\section{Binding a review to a file}
+
+The register of versions and reviews records the permanent number, title, integer revision, earlier name and source, source digest, PDF digest and the scope and status of each review. A review of a previous text is historical evidence. Its scope is retained when a comparison establishes that a mathematical statement was unchanged. A new review of an altered statement is recorded against the new file.
+
+To reproduce the typesetting, select one registered source, verify its digest and use the engine listed in the build instructions. Resolve references on repeated passes. Check the final log and inspect the resulting pages for clipped formulas, missing glyphs, broken links and mismatched headings. A new typesetting can vary with fonts, engine versions or PDF metadata. The digest identifies the archived bytes. Comparing the extracted text answers a different question.
+
+The discussion threads preserve the original votes, including reservations and failures. Missing results stay open in the register. A common edition tag is reserved for the editor's decision after coherence review.
+\end{document}
