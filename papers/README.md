@@ -23,6 +23,12 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
+## Current papers outside S1
+
+[How?! · Y.1R6](Y.1/CNNA_Y1R6_EN.pdf) is the five-page contributor guide. [What counts as a check? · X.1R2](X.1/CNNA_X1R2_EN.pdf) is the thirteen-page case study. The editor adopted these exact review copies on 30 December 2026. Their printed proposal labels identify the reviewed files.
+
+[Decision and verification](../evidence/chatgpt/xy-adopt-9c9c8697/README.md) · [Study data](X.1/Study/README.md) · [Daily observations](X.1/Daily/README.md)
+
 ## Current review
 
 [A.2R17](A.2/CNNA_A2R17_EN.pdf) states the oriented complement–response theorem on page 7. The proof in §8.1 distinguishes the order of the local commutator from the sign of the global polar factor of $S-S^*$. Recovering the shift uses the marked heights. The seventh objection and its closing sentence remain on page 3.
@@ -51,7 +57,7 @@ The [editor’s approval](https://github.com/antaris82/CNNA-Research/issues/76#i
 
 [Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/8b8feea6ef0542fe9a27aa6d439d9690ffe8348d/papers/SERIES.tsv) · [Review packet for that selection](https://github.com/antaris82/CNNA-Research/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/evidence/chatgpt/series-compatibility-52481c1f)
 
-Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
+Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](https://github.com/antaris82/CNNA-Research/blob/097792eb07b0985eae5f72de8cab01fa537fd8b1/papers/Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
 [Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
 
