@@ -1,4 +1,4 @@
-"""Reproduce the Y.1 case study offline with Python 3.11+. Details in README.md."""
+"""Reproduce the X.1 case study offline with Python 3.11+. Details in README.md."""
 from pathlib import Path
 import argparse, csv, hashlib, json, statistics, re, math
 from collections import Counter

@@ -1,5 +1,12 @@
 # CNNA · Series S1
 
+## Separate proposals for a vote
+
+[How?! · Y.1R5](Y.1/CNNA_Y1R5_EN.pdf) is the five-page contributor guide. [What counts as a check? · X.1R1](X.1/CNNA_X1R1_EN.pdf) contains the entire case study, historical data and a new daily observation. Both sit outside the fourteen registered S1 papers. The review history below describes earlier snapshots.
+
+[Scope and replay](../evidence/chatgpt/xy-split-6e37090c/README.md) · [Study inputs](X.1/Study/README.md) · [Proposed reporting change](X.1/Daily/job-appendix.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+
+
 English manuscripts for independent review. Jan Seeck, editor. The edition awaits approval.
 
 [Series register](SERIES.tsv) · [Measurement paper](E.1/README.md) · [Native angle proof](D.2/RADIANS.md) · [Verification guide](VERIFY.md) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/76)
@@ -39,7 +46,7 @@ The [editor’s approval](https://github.com/antaris82/CNNA-Research/issues/76#i
 
 [Register with the 28 decisions](https://github.com/antaris82/CNNA-Research/blob/8b8feea6ef0542fe9a27aa6d439d9690ffe8348d/papers/SERIES.tsv) · [Review packet for that selection](https://github.com/antaris82/CNNA-Research/tree/0c1fe65fb3afc9f486e49d81ba0518066d697922/evidence/chatgpt/series-compatibility-52481c1f)
 
-Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](Y.1/Study/README.md) remain outside the fourteen S1 rows.
+Read [Why?!](A.2/CNNA_A2R14_EN.pdf), station 13, for the compatibility question. [C.1, §14.1](C.1/CNNA_C1R9_EN.pdf) proves the finite-list approximation and the exact operator norm distance on the real edge space. [D.1](D.1/CNNA_D1R12_EN.pdf) distinguishes a free exterior from prescribed data. The separate [How?!](Y.1/CNNA_Y1R4_EN.pdf) asks who chooses the tests first. Its [source](Y.1/CNNA_Y1R4_EN.tex) and [study](https://github.com/antaris82/CNNA-Research/blob/6e37090cf3bb15df38602b7bb014c483576c91b8/papers/Y.1/Study/README.md) remain outside the fourteen S1 rows.
 
 [Changes and test results](../evidence/chatgpt/series-compatibility-52481c1f/README.md) · [File identities](../evidence/chatgpt/series-compatibility-52481c1f/MANIFEST.tsv) · [Source revisions](../evidence/chatgpt/series-compatibility-52481c1f/PINS.tsv) · [Contributing](../CONTRIBUTING.md)
 

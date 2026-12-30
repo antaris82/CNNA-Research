@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv, hashlib, importlib.util, json, shlex, subprocess, sys, tempfile
 study = Path(__file__).resolve().parent
-pdf = study.parent / 'CNNA_Y1R4_EN.pdf'
+pdf = study.parent.parent / 'Y.1' / 'CNNA_Y1R5_EN.pdf'
 root = Path(sys.argv[1]).resolve()
 
 def check(test, why):
