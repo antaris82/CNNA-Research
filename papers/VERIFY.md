@@ -14,13 +14,21 @@ The [review manifest](https://github.com/antaris82/CNNA-Research/blob/9c9c869710
 
 ## Current review
 
+[A.2R19](A.2/CNNA_A2R19_EN.pdf) §6.2 and [B.1R12](B.1/CNNA_B1R12_EN.pdf) §5.3 describe the native proof of the fundamental theorem of algebra from coefficient names and a witnessed inverse of the leading coefficient. B.1 retains the analytical proof and gives the native proof order, the error bound and the observed limits of the interpreter. [Z.1R10](Z.1/CNNA_Z1R10_EN.pdf) records the current source inventory and independent checks of [CL-397](https://github.com/antaris82/CNNA-Research/issues/111#issuecomment-8218736586). The isolated proof has passed independent review. Formal acceptance and integration remain pending.
+
+[Review and reproduction](../evidence/chatgpt/s1-fta-93e99b32/README.md) · [Three source comparisons](../evidence/chatgpt/s1-fta-93e99b32/CHANGES.patch) · [Selected pairs](../evidence/chatgpt/s1-fta-93e99b32/MANIFEST.tsv) · [Paths](../evidence/chatgpt/s1-fta-93e99b32/PATHS.tsv) · [Three new pairs](https://github.com/antaris82/CNNA-Research/tree/a0110581ea83843d80110db99d09b428c576555c/papers)
+
+Eleven unchanged pairs, including C.1R11, retain 22 internal assessments. The three new pairs await six votes on the changes and their typesetting. The editor retains the release and tag decisions.
+
+## Review submitted at 93e99b32
+
 [A.2R18](A.2/CNNA_A2R18_EN.pdf) maps the five parts of the main theorem to their proofs on page 7. The quadratic factorization now follows the path-plane calculation in §6.2. The two obstruction tests appear together on page 35. Section 10 identifies the classical results used for comparison.
 
 [B.1R11](B.1/CNNA_B1R11_EN.pdf) locates the constructive fundamental theorem of algebra in the literature and specifies which data the construction uses. [C.1R11](C.1/CNNA_C1R11_EN.pdf) identifies the real finite-list density argument. [Z.1R9](Z.1/CNNA_Z1R9_EN.pdf) links to the adopted guide, the separate study and the current path inventory.
 
 [Review and reproduction](../evidence/chatgpt/s1-final-delta-3aff4e7f/README.md) · [Four source comparisons](../evidence/chatgpt/s1-final-delta-3aff4e7f/CHANGES.patch) · [Selected pairs](../evidence/chatgpt/s1-final-delta-3aff4e7f/MANIFEST.tsv) · [Paths](../evidence/chatgpt/s1-final-delta-3aff4e7f/PATHS.tsv) · [Four new pairs](https://github.com/antaris82/CNNA-Research/tree/a32ac85ec4f72c1e6343a6b7d718c95d6f755332/papers)
 
-The ten unchanged pairs, including H.1R11, retain twenty internal assessments. The four new pairs await eight votes on the changes and typesetting. [The vote entry for the preceding five pairs](https://github.com/antaris82/CNNA-Research/commit/9a766b776c2e9bad783a7972c087fc85a381b137) records nine passes and one required source correction. Only the editor can approve release and tagging.
+The ten unchanged pairs, including H.1R11, retained twenty internal assessments. [The eight votes on the four revised pairs](../evidence/chatgpt/s1-fta-93e99b32/VOTES.tsv) were [recorded separately](https://github.com/antaris82/CNNA-Research/commit/f8747862e479d6b93b247ad5c12a187278d11078). Both reviewers requested the subsequent CL-397 update in A.2, B.1 and Z.1. [The vote entry for the preceding five pairs](https://github.com/antaris82/CNNA-Research/commit/9a766b776c2e9bad783a7972c087fc85a381b137) records nine passes and one required source correction. Only the editor can approve release and tagging.
 
 ## Review submitted at 3522bb40
 
