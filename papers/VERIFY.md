@@ -6,11 +6,15 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
-[Why?!, A.2R15](A.2/CNNA_A2R15_EN.pdf) opens with the search for a minus sign and the question about conductances. On page 2 a seventh objection asks what it takes to propose a physical theory. The test in [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) illustrates the difference between specifying a test and carrying it out. Page 41 thanks the unnamed reader from the opening. The mathematical proofs and Lean references are unchanged.
+[Why?!, A.2R16](A.2/CNNA_A2R16_EN.pdf) asks on pages 2 and 3 when a mathematical construction can tell us something about nature. In §6.4 an intermediate projection changes the result of two steps. In [Y.1](Y.1/CNNA_Y1R4_EN.pdf) two different networks give the same terminal currents. [E.2, §6.1](E.2/CNNA_E2R11_EN.pdf) gives a possible counterexample to a specific observation model and explains what data the test needs.
 
-[Review notes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/README.md) · [Source changes](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/A.2.patch) · [File identities](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/MANIFEST.tsv) · [Contributing](../CONTRIBUTING.md)
+[Review notes](../evidence/chatgpt/series-s1-a2r16-d660d0d3/README.md) · [Source changes](../evidence/chatgpt/series-s1-a2r16-d660d0d3/A.2.patch) · [File identities](../evidence/chatgpt/series-s1-a2r16-d660d0d3/MANIFEST.tsv) · [Contributing](../CONTRIBUTING.md)
 
-[Dot’s vote](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212112182) covers the [opening and acknowledgement](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212000914). The [seventh objection](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212428114) has its own discussion. The two checks of the [typeset revision](https://github.com/antaris82/CNNA-Research/tree/9376bea3d84dfe721bb3b035c38fd0a796436cfe/papers/A.2) are pending. The other thirteen S1 pairs retain their 26 internal votes. Only the editor can authorize publication and the S1 tag.
+The [editor’s approval](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212618119) and [Dot’s assessment](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212640179) cover [the seventh objection and its closing line](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212581812). The two checks of the [typeset R16 files](https://github.com/antaris82/CNNA-Research/tree/1cf10e3bb2bea9f444b812ca15e0f2b01c0b25ce/papers/A.2) are pending. The other thirteen S1 pairs retain their 26 internal votes. Publication and tagging remain with the editor.
+
+## Previous review at d660d0d3
+
+[Claude’s review](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212581812) confirmed the insertion of the opening and acknowledgement in [R15](A.2/CNNA_A2R15_EN.pdf) and requested a larger type size on page 2. [Dot’s earlier vote](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8212112182) concerned the wording of those two passages. The [R15 submission](../evidence/chatgpt/series-s1-a2r15-0c1fe65f/README.md) records the first version of the seventh objection.
 
 ## Previous review at 0c1fe65f
 
