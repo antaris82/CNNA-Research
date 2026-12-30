@@ -6,9 +6,13 @@ The [previous review status and cross-check](../evidence/chatgpt/series-s1-check
 
 ## Current review
 
-A.2R21 includes the eighth objection. A.1R8 and E.2R13 address the review of definitions and sibling output modes. Only these three pairs have changed since 4d23ebce. Both reviewers have voted on the other thirteen unchanged pairs, including X.1 and Y.1 outside S1. Release and tagging remain with the editor.
+All 14 S1 pairs have both internal PASS entries. X.1R3 and Y.1R7 have both votes separately. The [six final entries](https://github.com/antaris82/CNNA-Research/commit/76f08b7a770243b5ae1b53ce7f54ca03b4ce7063) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222760050) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222775599) of A.1R8, A.2R21 and E.2R13. Dot checked the insertion and layout of his own eighth objection. Release and tagging remain with the editor.
 
-[All sixteen pairs](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Changes and verification](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+Run the submission manifest and checks at [8de553ae](https://github.com/antaris82/CNNA-Research/tree/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce). They cover the submitted register with six open fields and the two guides as they stood then. The [manuscripts](https://github.com/antaris82/CNNA-Research/tree/f2fd9cd23aea11ae4a061453652141b1d20b2041/papers) are unchanged. Run `node papers/verify.mjs` on the updated register.
+
+The supplied A.2R21 has 53 pages. Claude reported a 54-page local typeset with different running heads. In the three revised papers, all 91 equation, align and gather environments match the preceding sources byte for byte. Of these, 85 are numbered and six use starred forms. The PDFs contain 87 equation destinations because some aligned blocks number more than one line. Neither reviewer reported a new Lean run for these revisions.
+
+[All sixteen pairs](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Checks at submission](https://github.com/antaris82/CNNA-Research/blob/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
 
 ## Review outside S1
 
