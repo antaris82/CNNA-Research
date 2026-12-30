@@ -1,22 +1,31 @@
-# Review and reproduction
+# Verifying the approved S1 edition
 
-The active set is the fourteen rows marked `review` in [SERIES.tsv](SERIES.tsv). Every submitted source stays under its own name. The earlier typeset proofs are separate rows. A dash denotes an unavailable field. A pending field records a check or an artefact still due.
+The [fifteen approved pairs](README.md) include Y.1R7. X.1R3 is separate. Only rows marked `approved` in [SERIES.tsv](SERIES.tsv) belong to this edition. The remaining rows preserve earlier proofs. Run both checks from the repository root.
+
+```sh
+sha256sum --strict --check papers/S1.SHA256SUMS
+node papers/verify.mjs
+```
+
+The checksum list names the exact 30 files. The register check also covers the historical pairs, PDF object IDs, revision numbers, references into every paper and the final link from A.2 to Y.1. It checks the form of both internal PASS entries for every approved pair. Read the linked reviews for their scope. No new Lean build or kernel run follows from these checks.
 
 The [previous review status and cross-check](../evidence/chatgpt/series-s1-check-2ef4149f/REVIEW.md) document the register before the terminology revisions.
 
-## Current review
+## Review of the approved files
 
-All 14 S1 pairs have both internal PASS entries. X.1R3 and Y.1R7 have both votes separately. The [six final entries](https://github.com/antaris82/CNNA-Research/commit/76f08b7a770243b5ae1b53ce7f54ca03b4ce7063) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222760050) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222775599) of A.1R8, A.2R21 and E.2R13. Dot checked the insertion and layout of his own eighth objection. Release and tagging remain with the editor.
+The editor included the already reviewed Y.1R7 in S1. [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222538962) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222026734) had assessed this pair separately. The source inventory in Z.1 covers the other fourteen papers. The [submission measurements](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/PDF.tsv) give 347 pages for those papers and five for Y.1.
+
+The [six final entries](https://github.com/antaris82/CNNA-Research/commit/76f08b7a770243b5ae1b53ce7f54ca03b4ce7063) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222760050) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222775599) of A.1R8, A.2R21 and E.2R13. Dot checked the insertion and layout of his own eighth objection.
 
 Run the submission manifest and checks at [8de553ae](https://github.com/antaris82/CNNA-Research/tree/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce). They cover the submitted register with six open fields and the two guides as they stood then. The [manuscripts](https://github.com/antaris82/CNNA-Research/tree/f2fd9cd23aea11ae4a061453652141b1d20b2041/papers) are unchanged. Run `node papers/verify.mjs` on the updated register.
 
 The supplied A.2R21 has 53 pages. Claude reported a 54-page local typeset with different running heads. In the three revised papers, all 91 equation, align and gather environments match the preceding sources byte for byte. Of these, 85 are numbered and six use starred forms. The PDFs contain 87 equation destinations because some aligned blocks number more than one line. Neither reviewer reported a new Lean run for these revisions.
 
-[All sixteen pairs](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Checks at submission](https://github.com/antaris82/CNNA-Research/blob/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+[All sixteen pairs at submission](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Checks at submission](https://github.com/antaris82/CNNA-Research/blob/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
 
-## Review outside S1
+## Outside S1
 
-[How?! · Y.1R7](Y.1/CNNA_Y1R7_EN.pdf) points to the new source files. [What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) cites the frozen case study data. Both have [separate voting records](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv). The reporting job and historical observations are unchanged.
+[What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) remains a separate case study. The [original record](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv) preserves the grouping at review. The daily observations and their collection procedure are unchanged.
 
 ## Previous decision on Y.1R6 and X.1R2
 
@@ -120,13 +129,13 @@ Run `node papers/verify.mjs` for the current register. For the [combined D.2 run
 
 ## Typesetting
 
-Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Z.1 and the separate papers X.1 and Y.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
+Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Y.1, Z.1 and the separate case study X.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
 
-Existing cross-paper links use versioned file names on the review branch. Y.1 links directly to the corresponding source ranges. The [manifest](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) pins the active pairs. Unchanged PDFs still cite their original review editions. The older targets remain available. Earlier reviewed passages remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
+Existing cross-paper links use versioned file names on the review branch. Y.1 links directly to the corresponding source ranges. The [submission manifest](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) gives the original revisions. The [approved list](S1.SHA256SUMS) gives the final selection. Unchanged PDFs still cite their original review editions. The older targets remain available. Earlier reviewed passages remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
 The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
 
-A pending PDF leaves the rest of the register available for verification. The checker reports all pending identifiers and returns a failing exit code while any remain. This is a completeness check. The reviewer columns need a separate decision even if the script succeeds.
+A missing PDF, an incomplete vote or a changed checksum fails verification. Any new typesetting must be compared separately with the approved PDF.
 
 ## Measurement
 

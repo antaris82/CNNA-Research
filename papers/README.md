@@ -1,6 +1,6 @@
 # CNNA · Series S1
 
-English manuscripts for independent review. Jan Seeck, editor. The edition awaits approval.
+Jan Seeck, editor, approved **15 papers** on 30 December 2026 and authorized the Git tag `series-S1` for this edition. The decision covers the 15 English sources and 15 PDFs in the [checksum list](S1.SHA256SUMS), totalling 352 typeset pages. Publication is a separate decision.
 
 [Series register](SERIES.tsv) · [Measurement paper](E.1/README.md) · [Native angle proof](D.2/RADIANS.md) · [Verification guide](VERIFY.md) · [Review thread](https://github.com/antaris82/CNNA-Research/issues/76)
 
@@ -19,19 +19,26 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R10_EN.tex) | [PDF](F.1/CNNA_F1R10_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R9_EN.tex) | [PDF](G.1/CNNA_G1R9_EN.pdf) |
 | H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R12_EN.tex) | [PDF](H.1/CNNA_H1R12_EN.pdf) |
+| Y.1 | [How?!](Y.1/) | [TeX](Y.1/CNNA_Y1R7_EN.tex) | [PDF](Y.1/CNNA_Y1R7_EN.pdf) |
 | Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R11_EN.tex) | [PDF](Z.1/CNNA_Z1R11_EN.pdf) |
 
-The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
+## What the editor approved
 
-## Current review
+The closing question in [Why?! · A.2R21, p. 46](A.2/CNNA_A2R21_EN.pdf#page=46) is “How could we find out?” [How?! · Y.1R7, p. 1](Y.1/CNNA_Y1R7_EN.pdf#page=1) takes up that question and shows how to submit a checkable answer. The fourteen manuscripts discussed in the guide are the fourteen covered by the source inventory in [Z.1](Z.1/CNNA_Z1R11_EN.pdf). With the guide, S1 contains fifteen papers.
 
-All 14 S1 pairs have both internal PASS entries. X.1R3 and Y.1R7 have both votes separately. The [six final entries](https://github.com/antaris82/CNNA-Research/commit/76f08b7a770243b5ae1b53ce7f54ca03b4ce7063) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222760050) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222775599) of A.1R8, A.2R21 and E.2R13. Dot checked the insertion and layout of his own eighth objection. Release and tagging remain with the editor.
+The [register](SERIES.tsv) marks the approved pairs `approved`. All 30 files are identical to the copies at [c59821a9](https://github.com/antaris82/CNNA-Research/tree/c59821a9b131e626f04e7b6007ef02b2e5c90d74/papers). Printed review labels and versioned links remain as checked. The original filenames keep earlier references usable.
 
-[All sixteen pairs](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Checks at submission](https://github.com/antaris82/CNNA-Research/blob/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+## Internal review
 
-## Review outside S1
+[Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222538962) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222026734) reviewed Y.1R7 separately while it was outside S1. The editor added this same pair to S1. Each of the 15 pairs has two internal PASS entries. The register retains their stated scope, including limits on checks of the reviewers’ own contributions.
 
-[How?! · Y.1R7](Y.1/CNNA_Y1R7_EN.pdf) points to the new source files. [What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) cites the frozen case study data. Both have [separate voting records](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv). The reporting job and historical observations are unchanged.
+The [six final entries](https://github.com/antaris82/CNNA-Research/commit/76f08b7a770243b5ae1b53ce7f54ca03b4ce7063) record the assessments by [Claude](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222760050) and [Dot](https://github.com/antaris82/CNNA-Research/issues/76#issuecomment-8222775599) of A.1R8, A.2R21 and E.2R13. Dot checked the insertion and layout of his own eighth objection.
+
+[All sixteen pairs at submission](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/MANIFEST.tsv) · [Checks at submission](https://github.com/antaris82/CNNA-Research/blob/8de553aecffcde391a3dea6f602cfa732e5da75d/evidence/chatgpt/review-a2-objection-eight-4d23ebce/README.md) · [Earlier terminology review](../evidence/chatgpt/terminology-review-d238d923/README.md) · [Discussion](https://github.com/antaris82/CNNA-Research/issues/76)
+
+## Outside S1
+
+[What counts as a check? · X.1R3](X.1/CNNA_X1R3_EN.pdf) remains a separate case study. The [original record](../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv) preserves the grouping at review. The daily observations and their collection procedure are unchanged.
 
 ## Previous decision on Y.1R6 and X.1R2
 

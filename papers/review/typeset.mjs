@@ -13,12 +13,12 @@ function select(register,selection) {
         const cells=line.split('\t')
         if(cells.length!==keys.length)throw Error('Malformed register')
         const r=Object.fromEntries(keys.map((k,i)=>[k,cells[i]]))
-        if(r.status!=='review')continue
+        if(r.status!=='approved')continue
         if(selection.length && !requested.delete(r.number))continue
         if(!/^[A-Z]\.[1-9]\d*$/.test(r.number)||!/^[1-9]\d*$/.test(r.revision))throw Error('Identifier')
         const stem='CNNA_'+r.number.replace('.','')+'R'+r.revision+'_EN'
         if(r.source!==r.number+'/'+stem+'.tex'||r.pdf!==r.number+'/'+stem+'.pdf')throw Error('Filename '+stem)
-        const engine=['E.1','E.2','Z.1'].includes(r.number)?'pdflatex':'xelatex'
+        const engine=['E.1','E.2','Y.1','Z.1'].includes(r.number)?'pdflatex':'xelatex'
         result.push({stem,engine,source:r.source,hash:r.source_sha256})
     }
     if(requested.size || !result.length)throw Error('Invalid selection '+[...requested].join(', '))

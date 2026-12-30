@@ -1,8 +1,10 @@
 # How?! · Asking, proving and checking together
 
-**Y.1R7 · Current contributor guide** · [PDF](CNNA_Y1R7_EN.pdf) · [TeX](CNNA_Y1R7_EN.tex) · [Review](../../evidence/chatgpt/terminology-review-d238d923/XY.tsv)
+**Y.1R7 · S1 contributor guide** · [PDF](CNNA_Y1R7_EN.pdf) · [TeX](CNNA_Y1R7_EN.tex) · [Review at submission](../../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv)
 
-A three-terminal star and a triangle lead to a question that someone else can test. Page 2 works through one submission. Page 3 points to the fourteen subjects. Pages 4 and 5 develop a precise claim and trace a result to the original code.
+The [approved edition of S1](../README.md) includes this guide as its fifteenth paper. It takes up the question at the close of [Why?! · A.2R21, p. 46](../A.2/CNNA_A2R21_EN.pdf#page=46).
+
+A three-terminal star and a triangle lead to a question that someone else can test. Page 2 works through one submission. Page 3 points to the other fourteen papers. Pages 4 and 5 develop a precise claim and trace a result to the original code.
 
 The entire account of how the project checked its work has moved to [X.1](../X.1/README.md). The [command test](../X.1/Study/check_examples.py) was written for page 5 of Y.1R6. The [current test](../../evidence/chatgpt/terminology-review-d238d923/examples.py) uses the same eight commands on page 5 of Y.1R7. The data and scripts for the case study have one active home.
 

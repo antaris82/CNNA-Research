@@ -1,6 +1,8 @@
 # What counts as a check?
 
-**X.1R3 · A case study of the CNNA research record** · [PDF](CNNA_X1R3_EN.pdf) · [TeX](CNNA_X1R3_EN.tex) · [Review](../../evidence/chatgpt/terminology-review-d238d923/XY.tsv)
+**X.1R3 · A case study of the CNNA research record** · [PDF](CNNA_X1R3_EN.pdf) · [TeX](CNNA_X1R3_EN.tex) · [Review at submission](../../evidence/chatgpt/review-a2-objection-eight-4d23ebce/XY.tsv)
+
+The study remains separate from [S1](../README.md). [How?! · Y.1R7](../Y.1/README.md) is the contributor guide in that edition.
 
 How do we know whether a reviewer checked the file that reached the common branch? Sections 1–10 follow an obligation, review eligibility, an abort, a retry, corrections, authorship and the limits of disclosure. Appendix I and the references accompany them from the original combined manuscript.
 

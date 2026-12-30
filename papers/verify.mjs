@@ -18,9 +18,9 @@ function pdf(r) {
 function verify(text,source,pdf,read) {
     const [head,...lines] = text.trimEnd().split('\n')
     const keys = head.split('\t')
-    const required = 'A.1 A.2 B.1 C.1 D.1 D.2 D.3 D.4 E.1 E.2 F.1 G.1 H.1 Z.1'.split(' ')
+    const required = 'A.1 A.2 B.1 C.1 D.1 D.2 D.3 D.4 E.1 E.2 F.1 G.1 H.1 Y.1 Z.1'.split(' ')
     const ids = new Set(), active = new Map(), latest = new Map(), incoming = new Set()
-    const counts = {proofs: lines.length, pendingPDFs: [], active: 0, incoming: 0, sourcePins: 0, energyClaims: 0, turnClaims: 0}
+    const counts = {proofs: lines.length, approvedFiles: 0, active: 0, incoming: 0, sourcePins: 0, energyClaims: 0, turnClaims: 0}
     const check = (v,m) => {if (!v) throw Error(m)}
     for (const line of lines) {
         const a = line.split('\t')
@@ -32,24 +32,27 @@ function verify(text,source,pdf,read) {
         latest.set(no, Math.max(latest.get(no) || 0, Number(r.revision)))
         const stem = no + '/CNNA_' + id.replace('.','') + '_EN'
         check(r.source === stem+'.tex' && r.pdf === stem+'.pdf', 'name '+id)
-        check(['review','historical proof'].includes(r.status), 'status '+id)
-        const pending = r.pdf_sha256==='PENDING'
-        if (pending){
-            check(r.status==='review' && r.pdf_blob==='-' && r.pdf_evidence==='-', 'pending PDF '+id)
-            counts.pendingPDFs.push(id)
-        }
-        for (const k of pending?['source_commit','old_commit']:['source_commit','pdf_evidence','old_commit','pdf_blob']) {
+        check(['approved','historical proof'].includes(r.status), 'status '+id)
+        for (const k of ['source_commit','pdf_evidence','old_commit','pdf_blob']) {
             check((no==='Z.1' && k==='old_commit' && r[k]==='-') || /^[0-9a-f]{40}$/.test(r[k]), 'bad '+k+' for '+id)
         }
-        check((pending?[r.source_sha256]:[r.source_sha256,r.pdf_sha256]).every(x=>/^[0-9a-f]{64}$/.test(x)),'digest '+id)
+        check([r.source_sha256,r.pdf_sha256].every(x=>/^[0-9a-f]{64}$/.test(x)),'digest '+id)
         const s = source(r)
         check(s.includes('PAPER '+id+' '), 'title '+id)
-        if (!pending) pdf(r)
+        pdf(r)
         counts.sourcePins++
-        if (r.status !== 'review') continue
+        if (r.status !== 'approved') continue
+        for (const field of ['claude_vote','dot_vote']) {
+            check(/^PASS .+ #76\/[1-9]\d*$/.test(r[field]),'missing review '+id+' '+field)
+        }
         check(!active.has(no),'multiple active texts '+no)
         active.set(no,{r,s})
-        check((s.match(/Place in the series\./g)||[]).length===1 || no==='A.2'||no==='Z.1','opening '+id)
+        if (no==='Y.1') {
+            check(s.includes('\\textbf{From \\emph{Why?!} to \\emph{How?!}}') &&
+                s.includes('\\emph{How could we find out?}'),'opening '+id)
+        } else {
+            check((s.match(/Place in the series\./g)||[]).length===1 || no==='A.2'||no==='Z.1','opening '+id)
+        }
         check(!/\\newcommand\{\\newsec\}[^\n]*Place in the series/.test(s),'opening in macro '+id)
         for (const match of s.matchAll(/\\seriesref\{([^}]+)\}/g)) {
             const to = match[1]
@@ -57,10 +60,22 @@ function verify(text,source,pdf,read) {
             if (to !== no) incoming.add(to)
         }
     }
+    // A.2 links directly to the guide in its closing paragraph.
+    const closing = active.get('A.2')?.s.split('\n').filter(l=>l.startsWith('\\noindent\\textbf{So why?!}'))
+    const guide = active.get('Y.1')?.r.pdf
+    const base = 'https://github.com/antaris82/CNNA-Research/blob/evidence/chatgpt/series-s1-7ccf5859/papers/'
+    check(guide && closing?.length===1 && closing[0].includes('\\emph{How could we find out?}') &&
+        closing[0].includes('\\href{'+base+guide+'}{Paper Y.1, \\emph{How?!}}'),'A.2 closing link to Y.1')
+    incoming.add('Y.1')
+    const sums = []
     for (const no of required) {
         check(Number(active.get(no)?.r.revision) === latest.get(no),'missing or stale '+no)
         check(incoming.has(no),'no incoming reference '+no)
+        const {r} = active.get(no)
+        sums.push(r.source_sha256+'  papers/'+r.source, r.pdf_sha256+'  papers/'+r.pdf)
     }
+    check(read('S1.SHA256SUMS')===sums.join('\n')+'\n','S1 file list or digest')
+    counts.approvedFiles = sums.length
     counts.active = active.size
     counts.incoming = incoming.size
     function anchors(no,path,probe) {
@@ -173,7 +188,3 @@ const result=verify(read('SERIES.tsv'),r=>file(r.source,r.source_sha256).toStrin
 const native=nativeProfiles(read,s=>createHash('sha256').update(s).digest('hex'))
 const radians=radianProfiles(read,s=>createHash('sha256').update(s).digest('hex'))
 console.log(JSON.stringify({result,native,radians}))
-if (result.pendingPDFs.length){
-    console.error('Incomplete typesetting for '+result.pendingPDFs.join(', '))
-    process.exitCode = 1
-}
