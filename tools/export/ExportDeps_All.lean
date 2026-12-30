@@ -2029,6 +2029,31 @@ import Phase3_0271.D3ActualWaitLower
 import Phase3_0271.D3ActualWaitRate
 import Phase3_0271.D3RealGainBounds
 import Phase3_0271.D3CodeBoundary
+import Phase3_0272.FTA.RootChain
+import Phase3_0272.FTA.Scan
+import Phase3_0272.FTA.FOrder
+import Phase3_0272.FTA.FScale
+import Phase3_0272.FTA.Quadratic
+import Phase3_0272.FTA.Boundaries
+import Phase3_0272.FTA.Deflation
+import Phase3_0272.FTA.RootLimit
+import Phase3_0272.FTA.LeadingCoefficient
+import Phase3_0272.FTA.ApproximateSplit
+import Phase3_0272.FTA.FMod
+import Phase3_0272.FTA.FDirection
+import Phase3_0272.FTA.FLeading
+import Phase3_0272.FTA.FBound
+import Phase3_0272.FTA.FResidual
+import Phase3_0272.FTA.FNear
+import Phase3_0272.FTA.FSearch
+import Phase3_0272.FTA.FNames
+import Phase3_0272.FTA.FRoot
+import Phase3_0272.FTA.FFactors
+import Phase3_0272.FTA.FDisc
+import Phase3_0272.FTA.FLists
+import Phase3_0272.FTA.FCoeffs
+import Phase3_0272.FTA.FNative
+import Phase3_0272.FTA.FRegression
 -- Rev12 (Claude): append new imports to preserve the loading order of older modules and
 -- the module ownership of on-demand auxiliary constants (congr_simp, eq_N, ...) as in Rev10.
 
@@ -5466,7 +5491,32 @@ def exportProjectModules : Array Name := #[
   `Phase3_0271.D3ActualWaitLower,
   `Phase3_0271.D3ActualWaitRate,
   `Phase3_0271.D3RealGainBounds,
-  `Phase3_0271.D3CodeBoundary
+  `Phase3_0271.D3CodeBoundary,
+  `Phase3_0272.FTA.RootChain,
+  `Phase3_0272.FTA.Scan,
+  `Phase3_0272.FTA.FOrder,
+  `Phase3_0272.FTA.FScale,
+  `Phase3_0272.FTA.Quadratic,
+  `Phase3_0272.FTA.Boundaries,
+  `Phase3_0272.FTA.Deflation,
+  `Phase3_0272.FTA.RootLimit,
+  `Phase3_0272.FTA.LeadingCoefficient,
+  `Phase3_0272.FTA.ApproximateSplit,
+  `Phase3_0272.FTA.FMod,
+  `Phase3_0272.FTA.FDirection,
+  `Phase3_0272.FTA.FLeading,
+  `Phase3_0272.FTA.FBound,
+  `Phase3_0272.FTA.FResidual,
+  `Phase3_0272.FTA.FNear,
+  `Phase3_0272.FTA.FSearch,
+  `Phase3_0272.FTA.FNames,
+  `Phase3_0272.FTA.FRoot,
+  `Phase3_0272.FTA.FFactors,
+  `Phase3_0272.FTA.FDisc,
+  `Phase3_0272.FTA.FLists,
+  `Phase3_0272.FTA.FCoeffs,
+  `Phase3_0272.FTA.FNative,
+  `Phase3_0272.FTA.FRegression
 ]
 
 def exportKindOf : ConstantInfo → String
