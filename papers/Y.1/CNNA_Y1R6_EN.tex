@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{teal}{HTML}{006862}
+\definecolor{grey}{HTML}{495E6D}
+\definecolor{line}{HTML}{B8CBCD}
+\usepackage[pdfencoding=auto,psdextra,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={How?! – Asking, proving and checking together},pdfauthor={Jan Seeck (editor)},bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\footnotesize\sffamily\color{grey}CNNA \enspace / \enspace Methodology}
+\fancyhead[R]{\footnotesize\sffamily\color{teal}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}CNNA \quad / \quad Paper Y.1\quad / \quad \hyperlink{cnna-contents}{Contents}}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{teal}{\thesection}}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.85ex}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.45em}
+\setlength{\parskip}{6pt plus 1pt minus .5pt}
+\setlength{\parindent}{1.25em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{1.9em}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\usepackage{needspace}
+\setcounter{tocdepth}{2}
+\hypersetup{bookmarksdepth=2,linktoc=all}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\@dotsep}{6.5}
+\renewcommand*\l@part[2]{%
+  \par\addvspace{5pt}\begingroup
+  \sffamily\bfseries\color{teal}\@dottedtocline{-1}{0em}{0em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@section[2]{%
+  \addpenalty{-140}\vskip 2.4pt plus .4pt
+  \begingroup\sffamily\bfseries
+  \@dottedtocline{1}{0em}{3.15em}{#1}{#2}%
+  \endgroup\nobreak}
+\renewcommand*\l@subsection[2]{%
+  \begingroup\small\sffamily
+  \@dottedtocline{2}{1.6em}{4.45em}{#1}{#2}%
+  \endgroup}
+\renewcommand{\tableofcontents}{%
+  \par\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+  \linespread{.985}\normalfont\normalsize
+  \markboth{Contents}{}\pdfbookmark[1]{Contents}{cnna-toc-bookmark}%
+  \noindent\hypertarget{cnna-contents}{\sffamily\Large\bfseries\color{ink}Contents}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak
+  \@starttoc{toc}%
+  \par\endgroup}
+\newcommand{\CNNAcont}{\clearpage\noindent
+  {\sffamily\Large\bfseries\color{ink}Contents\quad{\small\mdseries\color{grey}continued}}%
+  \hfill{\sffamily\scriptsize\bfseries\color{teal}PAGE}\par\nobreak
+  \vspace{4pt}{\color{teal}\hrule height .65pt}\vspace{3pt}\nobreak}
+\makeatother
+\setlength{\parindent}{0pt}
+\definecolor{wash}{HTML}{EFF6F5}
+\definecolor{rust}{HTML}{9C512E}
+\newcommand{\repo}{https://github.com/antaris82/CNNA-Research}
+\newcommand{\base}{1f91a2127cb34fcc04724cb8ab4554310972d50e}
+\newcommand{\control}{17da75d5bac2d36a994e74e15ed63b29cdd24469}
+\newcommand{\trial}{7de9471d9f6443f3b3fe69c2edb66e20}
+\newcommand{\src}[2]{\href{\repo/blob/\base/#1}{#2}}
+\newcommand{\record}[2]{\href{\repo/issues/76\#issuecomment-#1}{#2}}
+\newcommand{\commit}[2]{\href{\repo/commit/#1}{#2}}
+\newcommand{\state}{\href{\repo/blob/\control/state.json}{control generation 1300}}
+\newcommand{\st}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\pin}[1]{\texttt{\small #1}}
+\newcommand{\twohyphens}{\char45\kern0pt\char45\relax}
+\newcommand{\guide}{\repo/blob/763787aaf15424c57b6a80d3e56538598c99282c/CONTRIBUTING.md}
+\newcommand{\notes}[1]{\par\nobreak\begingroup\sffamily\footnotesize\raggedright
+  \textcolor{grey}{\textbf{Evidence}}\quad #1\par\endgroup}
+\newcommand{\sep}{\enspace\textcolor{line}{/}\enspace}
+\newcommand{\panel}[2]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent
+  \colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\st{#1}\enspace #2}}\par\endgroup}
+\newcommand{\tabstart}{\par\begingroup\small\sffamily\renewcommand{\arraystretch}{1.24}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\newpagepart}[1]{\clearpage\section{#1}}
+\begin{document}
+\thispagestyle{first}
+{\sffamily\bfseries\footnotesize\color{teal}CNNA \quad / \quad PAPER Y.1R6 \hfill PROPOSAL \quad 30 DECEMBER 2026\par}
+\vspace{4pt}
+{\raggedright\fontsize{26}{29}\selectfont\sffamily\bfseries\color{ink}How?!\par}
+{\large\sffamily\color{ink}Asking, proving and checking together\par}
+{\sffamily\small\color{grey}Jan Seeck (editor)\hfill Contributor guide\par}
+\vspace{2pt}{\color{teal}\hrule height .85pt}\vspace{4pt}
+\textbf{Abstract.} What would let someone else check your answer? A star and a triangle give us a small experiment. We then ask when two projections yield a complex structure, translate a question into a precise claim and trace a result to its proof in Lean. Each step offers a way to take part.
+\textbf{From \emph{Why?!} to \emph{How?!}} Each question in A.2 invites another. \emph{How could we find out?} That is our question mark. The exclamation mark is for a surprise. In the example below, even knowing every possible terminal reading leaves two different answers open.
+\panel{How can I take part?}{Start with a puzzle in your own field. Bring a sketch, a troublesome example or an observation. You can ask in ordinary language without knowing Lean.}
+
+\par\medskip\phantomsection{\sffamily\large\bfseries\color{ink}Could a tree conceal a triangle?\par}
+\addcontentsline{toc}{section}{Could a tree conceal a triangle?}
+An electrician connects three terminals to a common centre by three unit conductances. The drawing is a tree. Someone looking only at the terminal currents draws a triangle instead. Can either person tell from a terminal measurement which drawing is right?
+
+\par\smallskip
+\noindent\makebox[\linewidth][c]{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ endpt/.style={circle,draw=teal,line width=.8pt,fill=white,inner sep=2.1pt},
+ edge/.style={draw=ink,line width=.78pt},
+ tag/.style={font=\sffamily\footnotesize,text=grey,fill=white,inner sep=1.6pt}]
+\coordinate (P) at (0,1.63);\coordinate (Q) at (-1.6,0);\coordinate (R) at (1.6,0);\coordinate (M) at (0,.55);
+\draw[edge] (P)--node[tag,left]{1}(M)--node[tag,below]{1}(Q) (M)--node[tag,below]{1}(R);
+\node[circle,fill=ink,inner sep=2.15pt,label=right:{\(m\)}] at (M){};
+\foreach \x/\s/\pos in {P/1/right,Q/2/left,R/3/right} {\node[endpt,label=\pos:\(u_{\s}\)] at (\x){};}
+\node[teal,font=\bfseries\sffamily\footnotesize] at (4,.97) {Same terminal currents};
+\draw[line,line width=.7pt] (2.47,.69)--(5.53,.69);
+\node[grey,font=\sffamily\footnotesize] at (4,.4) {for every input};
+\begin{scope}[xshift=8cm]
+\draw[teal,line width=.85pt] (-1.6,0)--node[tag]{\(1/3\)}(0,1.63)--node[tag]{\(1/3\)}(1.6,0)--node[tag]{\(1/3\)}cycle;
+\node[endpt,label=right:\(u_1\)] at (0,1.63){};
+\node[endpt,label=left:\(u_2\)] at (-1.6,0){};
+\node[endpt,label=right:\(u_3\)] at (1.6,0){};
+\end{scope}
+\end{tikzpicture}}\par\smallskip
+A useful first step is to ask what a measurement means. Suppose that we prescribe the three terminal potentials \(u_1,u_2,u_3\) and supply no current at the centre. Current balance there fixes its potential \(m=(u_1+u_2+u_3)/3\). The current entering at terminal 1 is
+\[
+  u_1-m=\tfrac13(u_1-u_2)+\tfrac13(u_1-u_3).
+\]
+The other two currents follow by permutation. A triangle with conductance \(1/3\) on each side gives exactly the same readings for every such input. The original edges still have conductance one. Eliminating the centre has changed the description available at the terminals.
+
+The answer would change if we could probe the centre. Nothing in this calculation describes a time evolution. A cycle in the effective graph alone gives no period of motion. For a changing response we must specify what changes between observations. These distinctions turn a drawing into a question that someone else can check.
+
+\notes{\href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.1/CNNA_D1R11_EN.tex\#L164-L166}{Finite elimination}\sep\hyperlink{field-guide}{Find a question in your field}}
+\clearpage
+\tableofcontents
+\par\medskip
+\panel{A first contribution}{\emph{Here is my question. These are the inputs I can vary. This is what I can observe. This result would settle the question. Here is my smallest example.} Read the \href{\guide}{short guide} or \href{\repo/issues/new}{open a public issue}. Include your preferred name and the source of any argument you use.}
+
+\medskip
+{\sffamily\large\bfseries\color{ink}What would you send about the star?\par}
+Try writing the question before you draw either circuit. What can the observer set? Which numbers come back? Here is a short submission that a second person could test.
+
+\tabstart
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}Y@{}}
+\toprule
+\st{Question} & Can terminal measurements alone establish that an interior junction exists?\\
+\st{Inputs} & I set three potentials. I supply no current at the centre. All three original conductances are one.\\
+\st{Reading} & I count current entering the network as positive. For \(u=(1,0,0)\), I expect \(I=(2/3,-1/3,-1/3)\).\\
+\st{Check} & The readings must sum to zero. Adding the same constant to all three potentials must leave each current unchanged.\\
+\st{Challenge} & Give two different circuits with the same readings for every input, or tell me how a terminal experiment distinguishes them.\\
+\bottomrule
+\end{tabularx}\par\endgroup
+
+\textbf{How many tests are enough?} One successful trial leaves open the possibility that another input separates the circuits. Here the response is linear. The three inputs with a single unit entry form a basis, so agreement on all three settles the question for every input. If you have only measurements, say how you established linearity and how accurately the readings agree.
+
+\textbf{A useful change of question.} Suppose the observer can now draw a small current at the centre. The balance equation on page~1 changes. State which assumption you have relaxed before carrying an answer over to a new experiment.
+
+\notes{For the project record and the limits of review, see \href{\repo/blob/613cab9ee05b6affff676e57d78f4cb058b6c0bb/papers/X.1/CNNA_X1R1_EN.pdf}{X.1, Sections 1--3}.}
+\newpagepart{Find a question in your field}
+\hypertarget{field-guide}{These questions} link to the passages in the fourteen reviewed manuscripts. The links preserve the wording at that revision. To check for later work or reservations, use the \hyperref[sec:search]{catalogue instructions in Section~3} and the \href{\repo/tree/main/knowledge/events}{current task records}, or ask a project participant.
+
+\begingroup\small\sffamily
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}Y>{\raggedright\arraybackslash}p{.196\linewidth}@{}}
+\toprule
+\st{Interest}&\st{One question to try}&\st{Start here}\\\midrule
+Foundations and logic & What extra data suffice to construct a limit? How does time reversal affect a four-way stopping rule? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/A.1/CNNA_A1R6_EN.tex\#L1582-L1584}{A.1, \S17}\newline\href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/B.1/CNNA_B1R8_EN.tex\#L521-L523}{B.1, \S13}\\\addlinespace[6pt]
+Geometry and symmetry & Which contrast transfers are still possible when the future order of the projections is prescribed? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/A.2/CNNA_A2R11_EN.tex\#L904-L911}{A.2, \S\S5--6}\newline\href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/C.1/CNNA_C1R8_EN.tex\#L559-L561}{C.1, \S15}\\\addlinespace[6pt]
+Spectral analysis & Can the diagonal model be identified with the entire energy space of the tree? What map is missing? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.1/CNNA_D1R11_EN.tex\#L629-L631}{D.1, \S6}\\\addlinespace[6pt]
+Number theory & The sieve trace controls a mean. What would bound the signed interval error and the difference between that mean and the logarithmic integral? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.1/CNNA_D1R11_EN.tex\#L1174-L1176}{D.1, App.\ I}\\\addlinespace[6pt]
+Dynamics and time & Can the system choose when to switch, with an explicit energy budget for the feedback? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.2/CNNA_D2R11_EN.tex\#L798-L800}{D.2, \S21}\\\addlinespace[6pt]
+Prediction and the exterior & Which microscopic rule selects a turn? How could a transported axis be compared in a fixed frame? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.3/CNNA_D3R6_EN.tex\#L509-L511}{D.3, \S13}\newline\href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/D.4/CNNA_D4R7_EN.tex\#L503-L505}{D.4, \S13}\\\addlinespace[6pt]
+Measurement and optics & Can one detector model explain both a local event and a rate law? Can the separation estimate be proved natively? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/E.1/CNNA_E1R4_EN.tex\#L452-L454}{E.1, \S11}\newline\href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/E.2/CNNA_E2R9_EN.tex\#L1268-L1274}{E.2, IV.3}\\\addlinespace[6pt]
+Phase and statistics & For which contacts does relative phase give a reading that adds over elapsed intervals? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/F.1/CNNA_F1R9_EN.tex\#L430-L432}{F.1, \S8.2}\\\addlinespace[6pt]
+Operator algebras and field theory & Can one construct consistent higher correlations and test the reflected forms beyond one sequence? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/G.1/CNNA_G1R7_EN.tex\#L383-L403}{G.1, \S10}\\\addlinespace[6pt]
+Relativity and limits & Which observations stay fixed when the scale changes? How should transport and response be timed relative to each other? & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/H.1/CNNA_H1R9_EN.tex\#L451-L452}{H.1, \S11}\\\addlinespace[6pt]
+Formal methods & Can a result already used inside a proof resolve an open question under another name? Check the hypotheses in both places. & \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/Z.1/CNNA_Z1R4_EN.tex\#L142-L144}{Z.1, \S2}\newline This guide, \S3\\
+\bottomrule
+\end{tabularx}\par\endgroup
+
+\textbf{Six more precise prompts.} The \href{\repo/blob/a28177d8560edc34a18a267b7961229a89a0ae62/papers/A.2/CNNA_A2R11_EN.tex\#L2360-L2374}{closing box in A.2} pairs three mathematical tasks with three questions for a physical model. A counterexample to one proposed bridge would be a contribution in its own right.
+
+\newpagepart{From your question to a checkable statement}
+Start with \emph{why}. Try asking \emph{what}, \emph{when} or \emph{which}. Keep the original question beside the new one. What would an answer to the second tell you about the first?
+
+\subsection{Agree on what would count as an answer}
+\begin{enumerate}[label=\textcolor{teal}{\arabic*.},leftmargin=1.6em,topsep=2pt,itemsep=3pt,parsep=0pt]
+\item \textbf{What do we start with?} Name the objects, what stays fixed and what can vary.
+\item \textbf{What can we observe?} Specify which readings we keep and what they leave out.
+\item \textbf{What would settle it?} State the test before calculating. Must it work for every input, or would one example suffice?
+\item \textbf{What did we learn?} Give a proof, exhibit a counterexample or show that the data leave different answers possible. If none of these succeeds, say what remains open.
+\end{enumerate}
+
+\textbf{Which wiring?} The star and triangle on page 1 give the same three currents for every choice of terminal potentials. This proves equality of the response maps. The same pair refutes uniqueness of the wiring. Even a complete table of terminal readings cannot distinguish them. Probing the centre would change the experiment.
+
+\textbf{When does a state return?} A cycle in a graph specifies no update. State what evolves and what counts as a return. Leave the update open if it is to be derived.
+
+\textbf{Why \(i\)?} In \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L174-L178}{Paper A.2} the question becomes \emph{Which real data give an operator whose square is minus the identity, and on what space?} Take the ordered real sector projections \(P,Q\) of \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L1044-L1078}{Theorem 5}. It proves that \(C=PQ-QP\) has a two-dimensional image \(V\). For widths two and three separated by one admitted child step, the \href{\repo/blob/da6f7b40b7432f94da6e6fda48949b0d684fa933/papers/A.2/CNNA_A2R12_EN.tex\#L1136-L1154}{proof of Theorem 6} gives
+\[
+  C^2|_V=-\tfrac{7}{64}I_V,\qquad J=\tfrac{8}{\sqrt7}\,C|_V,\qquad J^2=-I_V .
+\]
+Reversing the order gives \(-J\), which passes the same square test. The square alone cannot select a sign. With equal conductances the order sets the orientation.
+
+\textbf{On the whole space?} On the real edge space, the \href{\repo/blob/\base/knowledge/reports/PAPER_H/triple/GLOBAL_TIME.md\#L9-L23}{weighted shift} gives an injective skew generator \(K=S-S^*\). Its \href{\repo/blob/\base/knowledge/reports/PAPER_H/triple/GLOBAL_TIME.md\#L45-L55}{polar factor} satisfies \(J_0^2=-I\) everywhere. Reversing \(K\) reverses \(J_0\). Yet no orthogonal relabelling that transports all sector projections by the same vertex bijection at every width exchanges \(J_0\) and \(-J_0\) (\href{\repo/blob/4ce8e38a9bec3a34c797a82a12cbd3ae9ecfedd6/evidence/chatgpt/omega-polar-followup-1f91a212/paper/CNNA_A2_111_EN.pdf}{A.2 proposal, part~4}). The symbol \(i\) still requires a convention. Can finite expressions in sector projections approximate \(J_0\)? Ask who chooses the tests first. On any prescribed finite list one expression can meet any positive tolerance. Choose the expression first and some unit vector has error at least one (\href{https://github.com/antaris82/CNNA-Research/blob/df73777f1cf08f4aa6d7138367e750da8f51b002/papers/C.1/CNNA_C1R9_EN.tex\#L534-L544}{C.1, §14.1}, analytical proof).
+
+\subsection{What the project can do with a contribution}
+\panel{Check the translation together.}{Have someone read the proposed statement back in ordinary language. Did a hypothesis slip in? Did \emph{some} replace \emph{every}? Give one example the statement should cover and one it should exclude.}
+
+A participant can search for the same structure under another name. An authorized agent can try to prove a precise claim in Lean. Check that the formal claim still asks your question. Its physical interpretation needs a separate argument.
+
+A calculation, a reference or a gap can move the work forward. Give the source and your preferred credit. \href{\repo/blob/613cab9ee05b6affff676e57d78f4cb058b6c0bb/papers/X.1/CNNA_X1R1_EN.pdf}{X.1, Section~9} describes how the project records contributions.
+\newpagepart{Following a research thread with Python}\label{sec:search}
+Does moving to a child always increase height by one, even when the path leaves the distinguished axis of the tree? Does that give the duration of a physical step? A search has to keep those two questions apart.
+
+The following example uses the \href{\repo/tree/\base}{project snapshot} of 29 December 2026. In an isolated checkout with the recorded history, run \pin{python3 knowledge/review.py rebuild} to reconstruct the local database. The commands below then read it. A contributor can ask a project participant to do this search.
+
+\begingroup\small\setlength{\fboxsep}{9pt}
+\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\ttfamily\color{ink}%
+python3 knowledge/query.py summary\\
+python3 knowledge/query.py search response \twohyphens{}limit 5\\
+python3 knowledge/query.py anchor omegaHeight\_step\\
+python3 knowledge/query.py reuse omegaHeight\_step\\
+python3 knowledge/query.py record P78\\
+python3 knowledge/query.py thread F06 \twohyphens{}limit 100\\
+python3 knowledge/query.py record P56}}\par\endgroup
+
+The catalogue links records to declarations through anchors. A research thread groups records by topic. The query accepts its identifier, such as \pin{F06}, and limits the number of returned rows.
+
+\textbf{Read the declaration.} The broad search looks for words in topics and record text. Once we have a possible name, the anchor lookup takes us to \pin{LocalStar.Rootless.omegaHeight\_step} in \href{https://github.com/antaris82/CNNA-Research/blob/1f91a2127cb34fcc04724cb8ab4554310972d50e/GlobalOmega/Primitive/Rootless_F0_A0/PrimitiveOmegaCore.lean\#L1192-L1213}{the primitive construction}. For every axis, vertex \(v\) and child label \(c\), the theorem gives
+\[
+             h(\operatorname{step}(v,c))=h(v)+1 .
+\]
+The proof distinguishes a vertex on the spine from one off it. On the spine it also distinguishes the axial choice of label. A reader can check precisely the boundary case that prompted the question.
+
+\textbf{Follow the stored connection.} The reuse lookup returns P78, about rooted words, the rootless tree and global word operators. P78 occurs in thread F06 on operator algebras, locality and state representations. Its 38 members include P56 on exact projection dynamics and memory. P56 counts iterations of a reversible operation. The height lemma counts steps to children. What would force one iteration to be one such step? The shared thread makes the question easy to find and leaves that identification to be proved.
+
+\textbf{Try to break the connection.} Inspect the declared assumptions and the recorded proof dependencies. The archived export lists the vertex case split in the proof of the height lemma. A curated thread, a direct citation, a module import and a dependency of the proof term answer different questions. The further modes \pin{obligations}, \pin{locators} and \pin{notes} help find outstanding work, source locations and corrections. Check the current task state before taking up a problem.
+
+\panel{An empty search is inconclusive.}{The catalogue covers only part of the source tree. A result can also appear under a different name. Run the following command and read the hypotheses in the source.\par
+\mbox{\pin{git grep -n omegaHeight\_step \twohyphens{} \textquotesingle*.lean\textquotesingle}}}
+
+\notes{\src{knowledge/query.py}{Queries}\sep\src{knowledge/review.py\#L399-L422}{Rebuild}\sep\href{\repo/tree/\base/knowledge/host0206}{Source ranges, environment and premises}\sep\src{knowledge/review_identity.py\#L23-L78}{Dependency graph}}
+\end{document}

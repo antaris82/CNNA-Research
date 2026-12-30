@@ -1,4 +1,6 @@
-# Repeating the Y.1 counts
+# Repeating the X.1 counts
+
+The historical observation is the one from [Y.1R4](https://github.com/antaris82/CNNA-Research/tree/6e37090cf3bb15df38602b7bb014c483576c91b8/papers/Y.1/Study). It uses the fourteen sources listed in inputs/sources.tsv, including A.2R14. Keep this cohort fixed when the selected manuscripts change. The [daily observation](../Daily/README.md) has its own date and units. The eight command examples are still on page 5 of the companion guide [Y.1R6](../../Y.1/CNNA_Y1R6_EN.pdf).
 
 ## From the complete archive or the review branch
 
@@ -30,7 +32,7 @@ The catalogue test needs the same isolated code checkout and a local rebuild. Th
 
 The test checks the tracked tree, catalogue event, module coverage and the source of omegaHeight_step. It follows P78 and P56 in F06 and reads the dependency names in the recorded environment. Thread membership alone does not establish a mathematical implication. Neither check compiles Lean.
 
-## R2 commands and dependency example
+## Commands in Y.1R6 and the dependency example
 
 Use the same rebuilt checkout. The command test additionally needs Git and Poppler's pdftotext. It reads page 5 twice, compares the results with eight allowed commands before execution, and checks the five search hits, 38 members of F06 and the declaration at line 1192.
 
@@ -39,6 +41,6 @@ Use the same rebuilt checkout. The command test additionally needs Git and Poppl
 
 The second part uses a temporary TSV with two strongly connected components. X refers to A more than once. X also refers to B, which lies in the same component as A. The test observes the ordered pairs supplied to the original digest function and checks the two distinct names. This test covers the example. It leaves the general case open.
 
-The field guide on page 3 cites the recorded source passages at a28177d8560edc34a18a267b7961229a89a0ae62. The updated counts for Y.1R4 use the fourteen manuscripts listed in [sources.tsv](inputs/sources.tsv). The [Y.1R3 data](https://github.com/antaris82/CNNA-Research/tree/ca2375d5daa1d815884b29faa7f430cc4c836056/papers/Y.1/Study) remain available for comparison.
+The field guide on page 3 of Y.1R6 cites the recorded source passages at a28177d8560edc34a18a267b7961229a89a0ae62. The archived counts from Y.1R4 use the fourteen manuscripts listed in [sources.tsv](inputs/sources.tsv). The [Y.1R3 data](https://github.com/antaris82/CNNA-Research/tree/ca2375d5daa1d815884b29faa7f430cc4c836056/papers/Y.1/Study) remain available for comparison.
 
 The ten newly cited files already belonged to the same pinned tree. Their two citation flags in the [inventory](inputs/path_inventory.tsv) changed from zero to one. The other fields, category assignments and study observations are unchanged. The updated SHA-256 binds this input in the reproduction script. The citations now cover 694 native and 46 comparison modules. Of the 694 native modules, 111 have no anchor row. The [source checks](../../../evidence/chatgpt/series-compatibility-52481c1f/README.md) compare every cited file with the snapshot.
