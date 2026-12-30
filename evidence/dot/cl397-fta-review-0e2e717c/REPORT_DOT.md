@@ -1,0 +1,14 @@
+# Dot – unabhängige Abschlussprüfung CL-397
+Prüfobjekt: 0e2e717c45d7fe7471ee9a5ae7654a837e85e4d1, Tree e13b70827fb6f2c10909a0cc5837ea16d91c1d11. Autor ChatGPT, Basis a63740334ef141ccc813a6149a1b44d1bad835fb. Abschluss 2026-12-30 10:58:25 UTC. Vorvotum #111, 8218031789. **Mathematik und unabhängige technische Prüfung PASS.** Kein kanonischer Annahme-/Integrationsentscheid.
+
+## Exakter Umfang
+- Original replay-25.zip SHA256 72a3737098d56f11af57df5304654e216844f2d2d86cec5b545593ddbe13abcd, 70/70 Manifestdateien und 25 veröffentlichte Lean-Blobs übereinstimmend.
+- 1114 native Importmodule jeweils mit SHA256, Git-Blob im Quellstand 1f91a212 und OLean-SHA aus vorherigen geprüften Beständen gebunden; kein neuer 1114-Modul-Gesamtbuild behauptet.
+- 22/22 frisch mit Lean 4.35.0, warningAsError=true, -j1 gebaut, 22/22 leanchecker erfolgreich. Drei unveränderte Module Quadratic, Boundaries, Deflation aus meinem frischen unabhängigen Lauf 0ad6f885ab3d391774ca206982826d1b899060e4 wiederverwendet (Quellen und Artefakte hashgebunden); zusammen 25/25.
+- 879/879 Umgebungsdeklarationen (336 axiomfrei; 185 nur Quot.sound; 5 nur propext; 353 beide), 343/343 explizite Abfragen; exakte Mengen- und Profilgleichheit mit Autorenaudit. 231 explizite Theoreme. Kein Mathlib, kein Classical.choice.
+- 9/9 ursprüngliche Laufzeitproben mit unabhängig gebauten Artefakten erneut true. Ursprüngliches rationales Gegenrechnungsprogramm unabhängig ausgeführt; Ergebnis im Archiv. Laufzeitproben sind keine allgemeine Effizienzaussage.
+
+## Entscheidender Nachweis: kein zirkulärer Abschluss
+Eigener Lean-Umgebungsaudit verfolgt die transitive Verwendung von Konstanten einschließlich Beweistermen: FTA.byDegree (1829), FTA.fundamental (1837) und FTA.solve (1920) verwenden weder ApproximateMonic noch from_approximate noch producer, approximateMonic oder viaLists, auch kein Classical.choice. FTA.approximateMonic verwendet erst danach den bereits konstruierten producer/byDegree; viaLists nutzt diese nun bewiesene Schnittstelle. Somit keine versteckte vorausgesetzte Näherungsliste.
+FTA.solve liefert datenwertige Solution: Wurzelnamen, Länge, Koeffizientengleichheit durch expand, exakte Faktorisierung, verschwindende Auswertung und gaußrationale Listen mit einheitlicher Fehlergrenze für jede Genauigkeit. Mehrfachwurzeln sind enthalten; keine Entscheidung ihrer Gleichheit behauptet. Inverse des Leitkoeffizienten explizit bezeugt; allgemeine bloße Nichtnull-Variante äquivalent zu Markovs Prinzip. Finden ist nicht Entscheiden; kein LPO/WLPO/LLPO für ersteres. Kein neuer globaler Polarfaktor daraus abgeleitet. Kein Neuheitsanspruch gegenüber Ruitenburg/Richman.
+Die frühere bedingte Darstellung in A.2/B.1/Z.1 ist auf diesen exakt gebundenen Stand und die tatsächlichen Nachweise zu aktualisieren. Reguläre Reservierung, Versiegelung, Annahme, Integration und Verifikation bleiben getrennt. main/control/S1 unverändert.
