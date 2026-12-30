@@ -14,6 +14,16 @@ The [review manifest](https://github.com/antaris82/CNNA-Research/blob/9c9c869710
 
 ## Current review
 
+[A.2R18](A.2/CNNA_A2R18_EN.pdf) maps the five parts of the main theorem to their proofs on page 7. The quadratic factorization now follows the path-plane calculation in §6.2. The two obstruction tests appear together on page 35. Section 10 identifies the classical results used for comparison.
+
+[B.1R11](B.1/CNNA_B1R11_EN.pdf) locates the constructive fundamental theorem of algebra in the literature and specifies which data the construction uses. [C.1R11](C.1/CNNA_C1R11_EN.pdf) identifies the real finite-list density argument. [Z.1R9](Z.1/CNNA_Z1R9_EN.pdf) links to the adopted guide, the separate study and the current path inventory.
+
+[Review and reproduction](../evidence/chatgpt/s1-final-delta-3aff4e7f/README.md) · [Four source comparisons](../evidence/chatgpt/s1-final-delta-3aff4e7f/CHANGES.patch) · [Selected pairs](../evidence/chatgpt/s1-final-delta-3aff4e7f/MANIFEST.tsv) · [Paths](../evidence/chatgpt/s1-final-delta-3aff4e7f/PATHS.tsv) · [Four new pairs](https://github.com/antaris82/CNNA-Research/tree/a32ac85ec4f72c1e6343a6b7d718c95d6f755332/papers)
+
+The ten unchanged pairs, including H.1R11, retain twenty internal assessments. The four new pairs await eight votes on the changes and typesetting. [The vote entry for the preceding five pairs](https://github.com/antaris82/CNNA-Research/commit/9a766b776c2e9bad783a7972c087fc85a381b137) records nine passes and one required source correction. Only the editor can approve release and tagging.
+
+## Review submitted at 3522bb40
+
 [A.2R17](A.2/CNNA_A2R17_EN.pdf) states the oriented complement–response theorem on page 7. The proof in §8.1 distinguishes the order of the local commutator from the sign of the global polar factor of $S-S^*$. Recovering the shift uses the marked heights. The seventh objection and its closing sentence remain on page 3.
 
 [B.1R10](B.1/CNNA_B1R10_EN.pdf) separates factoring a polynomial from deciding properties of its roots. [C.1R10](C.1/CNNA_C1R10_EN.pdf) compares the kernel on siblings and on shift layers. [H.1R11](H.1/CNNA_H1R11_EN.pdf) specifies which circuit order is at issue. [Z.1R8](Z.1/CNNA_Z1R8_EN.pdf) distinguishes the recorded native checks, their hypotheses and the analytical arguments.
@@ -88,7 +98,7 @@ Run `node papers/verify.mjs` for the current register. For the [combined D.2 run
 
 Check each source SHA-256 from the register. Use pdfLaTeX for E.1, E.2, Z.1 and the separate papers X.1 and Y.1. Use XeLaTeX for the other papers. Run in a fresh directory, with shell escape disabled and with the repository sources unchanged. Repeat until references converge. Record the engine version, final log, page count, font warnings and PDF digest. Inspect the pages, titles, link targets and table widths. Return new PDFs through evidence with the same base name as the TeX source. Do not overwrite the registered PDF if a rerender has a different hash.
 
-Ordinary references between S1 papers point at the review branch. Links to the separate Y.1R4 from A.2 and Z.1 resolve to its exact PDF commit. The entry points on page 3 of Y.1 cite the reviewed source passages, which remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
+Ordinary references between S1 papers point at the review branch. Links from A.2 and Z.1 to the separate Y.1R6 and X.1R2 resolve to the adoption commit. Earlier reviewed passages remain available under their original revisions. The optional SeriesRelease switch is reserved for a separately reviewed release proof. Changing link targets changes PDF bytes. Approval, the shared release tag and publication are separate decisions of the editor.
 
 The optional host command `node papers/review/typeset.mjs D.2` selects the exact active source and checks its SHA-256. Omit the selection for the complete edition. It uses a fresh temporary directory for the logs, PDFs and PDF.tsv. It never writes to the registered PDF directory. The first log line identifies the engine version. The final log check looks for unresolved references, missing characters and overfull boxes. Review other warnings and inspect the pages separately. The selection and log parser were tested on the register and eight host logs. The process launcher needs Node.js and the two TeX engines on the host.
 

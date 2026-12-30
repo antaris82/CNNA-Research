@@ -7,9 +7,9 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | Paper | Read | Source | PDF |
 |---|---|---|---|
 | A.1 | [Reconstructing Arithmetic from Finite Words](A.1/) | [TeX](A.1/CNNA_A1R6_EN.tex) | [PDF](A.1/CNNA_A1R6_EN.pdf) |
-| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R17_EN.tex) | [PDF](A.2/CNNA_A2R17_EN.pdf) |
-| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R10_EN.tex) | [PDF](B.1/CNNA_B1R10_EN.pdf) |
-| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R10_EN.tex) | [PDF](C.1/CNNA_C1R10_EN.pdf) |
+| A.2 | [Why?!](A.2/) | [TeX](A.2/CNNA_A2R18_EN.tex) | [PDF](A.2/CNNA_A2R18_EN.pdf) |
+| B.1 | [When does a finite test suffice?](B.1/) | [TeX](B.1/CNNA_B1R11_EN.tex) | [PDF](B.1/CNNA_B1R11_EN.pdf) |
+| C.1 | [Which symmetries survive reduction?](C.1/) | [TeX](C.1/CNNA_C1R11_EN.tex) | [PDF](C.1/CNNA_C1R11_EN.pdf) |
 | D.1 | [What survives a boundary measurement?](D.1/) | [TeX](D.1/CNNA_D1R12_EN.tex) | [PDF](D.1/CNNA_D1R12_EN.pdf) |
 | D.2 | [Reversible Steps and Regional Memory](D.2/) | [TeX](D.2/CNNA_D2R12_EN.tex) | [PDF](D.2/CNNA_D2R12_EN.pdf) |
 | D.3 | [When does the exterior act back?](D.3/) | [TeX](D.3/CNNA_D3R7_EN.tex) | [PDF](D.3/CNNA_D3R7_EN.pdf) |
@@ -19,7 +19,7 @@ English manuscripts for independent review. Jan Seeck, editor. The edition await
 | F.1 | [What does a register count?](F.1/) | [TeX](F.1/CNNA_F1R9_EN.tex) | [PDF](F.1/CNNA_F1R9_EN.pdf) |
 | G.1 | [Which structures fit together?](G.1/) | [TeX](G.1/CNNA_G1R8_EN.tex) | [PDF](G.1/CNNA_G1R8_EN.pdf) |
 | H.1 | [When does a view keep time?](H.1/) | [TeX](H.1/CNNA_H1R11_EN.tex) | [PDF](H.1/CNNA_H1R11_EN.pdf) |
-| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R8_EN.tex) | [PDF](Z.1/CNNA_Z1R8_EN.pdf) |
+| Z.1 | [Reproducibility and verification](Z.1/) | [TeX](Z.1/CNNA_Z1R9_EN.tex) | [PDF](Z.1/CNNA_Z1R9_EN.pdf) |
 
 The table selects the current review text of each paper. The first proofs remain available under their own file names. The register records source and PDF identities, votes and their scope. No historical proof stands in for a changed text. Source links to Lean stay at the commit that supplied the declaration.
 
@@ -30,6 +30,16 @@ The table selects the current review text of each paper. The first proofs remain
 [Decision and verification](../evidence/chatgpt/xy-adopt-9c9c8697/README.md) · [Study data](X.1/Study/README.md) · [Daily observations](X.1/Daily/README.md)
 
 ## Current review
+
+[A.2R18](A.2/CNNA_A2R18_EN.pdf) maps the five parts of the main theorem to their proofs on page 7. The quadratic factorization now follows the path-plane calculation in §6.2. The two obstruction tests appear together on page 35. Section 10 identifies the classical results used for comparison.
+
+[B.1R11](B.1/CNNA_B1R11_EN.pdf) locates the constructive fundamental theorem of algebra in the literature and specifies which data the construction uses. [C.1R11](C.1/CNNA_C1R11_EN.pdf) identifies the real finite-list density argument. [Z.1R9](Z.1/CNNA_Z1R9_EN.pdf) links to the adopted guide, the separate study and the current path inventory.
+
+[Review and reproduction](../evidence/chatgpt/s1-final-delta-3aff4e7f/README.md) · [Four source comparisons](../evidence/chatgpt/s1-final-delta-3aff4e7f/CHANGES.patch) · [Selected pairs](../evidence/chatgpt/s1-final-delta-3aff4e7f/MANIFEST.tsv) · [Paths](../evidence/chatgpt/s1-final-delta-3aff4e7f/PATHS.tsv) · [Four new pairs](https://github.com/antaris82/CNNA-Research/tree/a32ac85ec4f72c1e6343a6b7d718c95d6f755332/papers)
+
+The ten unchanged pairs, including H.1R11, retain twenty internal assessments. The four new pairs await eight votes on the changes and typesetting. [The vote entry for the preceding five pairs](https://github.com/antaris82/CNNA-Research/commit/9a766b776c2e9bad783a7972c087fc85a381b137) records nine passes and one required source correction. Only the editor can approve release and tagging.
+
+## Review submitted at 3522bb40
 
 [A.2R17](A.2/CNNA_A2R17_EN.pdf) states the oriented complement–response theorem on page 7. The proof in §8.1 distinguishes the order of the local commutator from the sign of the global polar factor of $S-S^*$. Recovering the shift uses the marked heights. The seventh objection and its closing sentence remain on page 3.
 
