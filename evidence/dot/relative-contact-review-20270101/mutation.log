@@ -1,0 +1,24 @@
+Mutation.lean:27:8: error: Type mismatch
+  ff_drp_protected_round_isometry p site rfl ?m.31 x y
+has type
+  B p (W p site ?m.31 x) (W p site ?m.31 y) = B p x y
+but is expected to have type
+  B p (move p x) (move p y) = B p x y
+Mutation.lean:40:4: error: Type mismatch
+  advance p x m y z xs v old
+has type
+  W p site TreeN.one (addCell p (body p x (y :: z :: xs) (bank v) old) m) =
+    addCell p (body p z xs (bank (produced x m y)) (v :: old)) (leftOver x m y)
+but is expected to have type
+  move p (addCell p (body p x (y :: z :: xs) (bank v) old) m) =
+    addCell p (body p z xs (bank (produced x m y)) (v :: old)) (leftOver x m y)
+Mutation.lean:157:4: error: Type mismatch
+  ff_drp_forever_fixed_energy p site rfl TreeN.one v.fst v.snd n
+has type
+  have y := cnnaMemory_iter p (W p site TreeN.one) n.succ (ffDRPBank p site o [v.fst + v.snd, v.fst + -v.snd]);
+  E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut site false) y) = v.fst * v.fst * (𝟙 + 𝟙) ∧
+    E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut site true) y) = v.snd * v.snd * (𝟙 + 𝟙)
+but is expected to have type
+  let w := cnnaMemory_iter p (move p) n.succ (ffDRPBank p site o (bank v));
+  E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut site false) w) = intensity v.fst * (𝟙 + 𝟙) ∧
+    E p (omegaHaarCompletion_reminimize p (ffDRPRegisterCut site true) w) = intensity v.snd * (𝟙 + 𝟙)
