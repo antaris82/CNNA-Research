@@ -1,0 +1,11 @@
+Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+LEAN_PATH=/tmp/jan01-src/.lake/build/lib/lean:/tmp/jan01-contact:/tmp/jan01-transfer:/tmp/jan01-cascade:/tmp/jan01-drive:/tmp/jan01-wave:/tmp/jan01-relative:/tmp/jan01-twin:/tmp/jan01-return
+lake --no-ansi --rehash --no-build build Phase3_0189.GenesisDRPExclusiveRecord : Exit 0, 1091 jobs
+lake --no-ansi --rehash build Phase3_0269.RealProtectedDecision : Exit 0, 31 jobs
+lean -DwarningAsError=true -o Return.olean Return.lean : Exit 0
+leanchecker Return : Exit 0
+lean AuditReturn.lean; lean --run ReplayReturn.lean; lean DotAudit.lean; python3 return_checks.py; python3 dot_controls.py : all Exit 0
+lean -DwarningAsError=true -o RecordCheck.olean RecordCheck.lean : Exit 0
+leanchecker RecordCheck : Exit 0
+lean claude/Audit.lean; lean RecordAudit.lean; lean --run ReplayRecord.lean; python3 claude/sim.py : all Exit 0
+cmp claude-audit.log claude/audit.log; cmp record-controls.log claude/sim.log : both Exit 0
