@@ -1,0 +1,94 @@
+neg/M1_swap.lean:161:4: error: Tactic `rfl` failed: The left-hand side
+  A p
+    (A p (localState p site (J right i 𝟘 n) (O site i x m :: bs))
+      (localState p right (J site i x m) (O right i 𝟘 n :: ds)))
+    (Wave.train p xs)
+is not definitionally equal to the right-hand side
+  joint p xs (J site i x m) (J right i 𝟘 n) (O site i x m :: bs) (O right i 𝟘 n :: ds)
+
+p : N
+x : R
+xs : List R
+m n : R
+bs ds : List R
+hl : P p wide (joint p (x :: xs) m n bs ds) = localState p site m bs
+hr : P p region (joint p (x :: xs) m n bs ds) = localState p right n ds
+ht : P p feed (joint p (x :: xs) m n bs ds) = Wave.train p (x :: xs)
+right✝ : P p lab (joint p (x :: xs) m n bs ds) = joint p (x :: xs) m n bs ds
+⊢ A p
+      (A p (localState p site (J right i 𝟘 n) (O site i x m :: bs))
+        (localState p right (J site i x m) (O right i 𝟘 n :: ds)))
+      (Wave.train p xs) =
+    joint p xs (J site i x m) (J right i 𝟘 n) (O site i x m :: bs) (O right i 𝟘 n :: ds)
+neg/M1_swap.lean:221:4: error: Type mismatch
+  sh (O site i x m * O site i x m) (J site i x m * J site i x m * E p (V p)) (x * x) (m * m * E p (V p)) ?m.200 ?m.201
+    ?m.202 l ?m.203 ?m.204
+has type
+  ?m.200 + (O site i x m * O site i x m + ?m.201) + (J site i x m * J site i x m * E p (V p) + (?m.202 + ?m.203)) +
+      ?m.204 =
+    m * m * E p (V p) + ?m.201 + (?m.202 + ?m.200 + ?m.203) + (x * x + ?m.204)
+but is expected to have type
+  J site i x m * J site i x m * E p (V p) + (O site i x m * O site i x m + ffDRPSquareSum bs) +
+        (J right i 𝟘 n * J right i 𝟘 n * E p (V p) + (O right i 𝟘 n * O right i 𝟘 n + ffDRPSquareSum ds)) +
+      ffDRPTrainInputEnergy xs =
+    m * m * E p (V p) + ffDRPSquareSum bs +
+        (O right i 𝟘 n * O right i 𝟘 n + J right i 𝟘 n * J right i 𝟘 n * E p (V p) + ffDRPSquareSum ds) +
+      (x * x + ffDRPTrainInputEnergy xs)
+neg/M1_swap.lean:251:28: error: Application type mismatch: The argument
+  h
+has type
+  E p (joint p ys (J site i x m) (J right i 𝟘 n) (O site i x m :: bs) (O right i 𝟘 n :: ds)) =
+    E p (joint p (x :: ys) m n bs ds)
+but is expected to have type
+  E p (joint p ys (J right i 𝟘 n) (J site i x m) (O site i x m :: bs) (O right i 𝟘 n :: ds)) = ?m.226
+in the application
+  Eq.trans e h
+neg/M1_swap.lean:243:51: error: unsolved goals
+p : N
+t : Nat
+ih :
+  ∀ (xs : List R) (m n : R) (bs ds : List R),
+    let w := joint p xs m n bs ds;
+    let y := run p t w;
+    E p y = E p w ∧ ∃ us a b l r, y = joint p us a b (l ++ bs) (r ++ ds) ∧ l.length = t ∧ r.length = t
+xs : List R
+m n : R
+bs ds : List R
+x : R
+ys : List R
+h :
+  E p (joint p ys (J site i x m) (J right i 𝟘 n) (O site i x m :: bs) (O right i 𝟘 n :: ds)) =
+    E p (joint p (x :: ys) m n bs ds)
+e :
+  E p (run p t (joint p ys (J right i 𝟘 n) (J site i x m) (O site i x m :: bs) (O right i 𝟘 n :: ds))) =
+    E p (joint p ys (J right i 𝟘 n) (J site i x m) (O site i x m :: bs) (O right i 𝟘 n :: ds))
+us : List R
+a b : R
+l r : List R
+f :
+  run p t (joint p ys (J right i 𝟘 n) (J site i x m) (O site i x m :: bs) (O right i 𝟘 n :: ds)) =
+    joint p us a b (l ++ O site i x m :: bs) (r ++ O right i 𝟘 n :: ds)
+g : l.length = t
+j : r.length = t
+⊢ run p t (joint p ys (J site i x m) (J right i 𝟘 n) (O site i x m :: bs) (O right i 𝟘 n :: ds)) =
+      joint p us a b (l ++ O site i x m :: bs) (r ++ O right i 𝟘 n :: ds) ∧
+    True
+neg/M1_swap.lean:253:53: warning: This simp argument is unused:
+  f
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.append_assoc, List.cons_append, List.nil_append, List.length_append, List.length_cons,
+    List.length_nil, g, j, and_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+neg/M1_swap.lean:298:14: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+neg/M1_swap.lean:268:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+neg/M1_swap.lean:335:8: error: (kernel) unknown constant 'CNNA.Twin.firstTwo'
