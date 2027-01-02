@@ -1,0 +1,23 @@
+import GapCheck
+#print axioms CNNA.Occupation.GapCheck.Sharp
+#print axioms CNNA.Occupation.GapCheck.apartCancel
+#print axioms CNNA.Occupation.GapCheck.resonance
+#print axioms CNNA.Occupation.GapCheck.tickScale
+#print axioms CNNA.Occupation.GapCheck.negLive
+#print axioms CNNA.Occupation.GapCheck.zeroAt
+#print axioms CNNA.Occupation.GapCheck.oneAt
+#print axioms CNNA.Occupation.GapCheck.lightToRail
+#print axioms CNNA.Occupation.GapCheck.inletToLight
+#print axioms CNNA.Occupation.GapCheck.noGap
+#print axioms CNNA.Occupation.GapCheck.rate
+#print axioms CNNA.Occupation.GapCheck.rates
+#print axioms CNNA.Occupation.GapCheck.noArrival
+#print axioms CNNA.Occupation.GapCheck.levelOp
+#print axioms CNNA.Occupation.GapCheck.levelSelf
+#print axioms CNNA.Occupation.GapCheck.levelComm
+#print axioms CNNA.Occupation.GapCheck.level
+#print axioms CNNA.Occupation.GapCheck.level_cert
+#print axioms CNNA.Occupation.GapCheck.responseLevel
+#print axioms CNNA.Occupation.GapCheck.threeLevels
+#print axioms CNNA.Occupation.GapCheck.levelValues
+#print axioms CNNA.Occupation.GapCheck.selection
