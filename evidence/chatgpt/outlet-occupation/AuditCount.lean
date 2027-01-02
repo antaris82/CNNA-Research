@@ -1,0 +1,27 @@
+import CountCheck
+#print axioms CNNA.Traces.CountCheck.byMouth
+#print axioms CNNA.Traces.CountCheck.restore
+#print axioms CNNA.Traces.CountCheck.lessMore
+#print axioms CNNA.Traces.CountCheck.moreLess
+#print axioms CNNA.Traces.CountCheck.Counts
+#print axioms CNNA.Traces.CountCheck.push
+#print axioms CNNA.Traces.CountCheck.pull
+#print axioms CNNA.Traces.CountCheck.pullPush
+#print axioms CNNA.Traces.CountCheck.pushPull
+#print axioms CNNA.Traces.CountCheck.countStep
+#print axioms CNNA.Traces.CountCheck.countBack
+#print axioms CNNA.Traces.CountCheck.countUndo
+#print axioms CNNA.Traces.CountCheck.countRedo
+#print axioms CNNA.Traces.CountCheck.tickAdd
+#print axioms CNNA.Traces.CountCheck.start
+#print axioms CNNA.Traces.CountCheck.counted
+#print axioms CNNA.Traces.CountCheck.countAgrees
+#print axioms CNNA.Traces.CountCheck.countShift
+#print axioms CNNA.Traces.CountCheck.passage
+#print axioms CNNA.Traces.CountCheck.supportReverse
+#print axioms CNNA.Traces.CountCheck.supportBack
+#print axioms CNNA.Traces.CountCheck.along
+#print axioms CNNA.Traces.CountCheck.alongSeparate
+#print axioms CNNA.Traces.CountCheck.alongInverse
+#print axioms CNNA.Traces.CountCheck.retreat
+#print axioms CNNA.Traces.CountCheck.evolveInverse
