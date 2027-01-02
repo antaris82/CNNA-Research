@@ -10,16 +10,16 @@ def rotate(m, x, y):
     assert a*a+b*b == x*x+y*y
     return a,b
 
-def trial(k, t, ra, rb, da, db, n, noise=Q(0), order=(0,1)):
+def trial(k, t, ra, rb, da, db, n, noise=Q(0), order=(0,1), delay=0, lag=0):
     # Negative indices stand for distances before the contact. Index -1 is the mouth.
-    z = {(0,'o',-2):t, (0,'m',0):noise, (0,'r',0):ra, (1,'r',0):rb,
+    z = {(0,'o',-2-delay):t, (0,'m',0):noise, (0,'r',0):ra, (1,'r',0):rb,
          (0,'s',-3):noise}
     E = sum(v*v for v in z.values())
     record = []
     for j in range(n):
         def read(i,c,u=0):
             return z.get((i,c,u),Q())
-        z[0,'o',-2],z[1,'o',-3] = rotate(k,read(0,'o',-2),read(1,'o',-3))
+        z[0,'o',-2],z[1,'o',-3-lag] = rotate(k,read(0,'o',-2),read(1,'o',-3-lag))
         w = {(i,c,u+int(c in ('s','o'))):v for (i,c,u),v in z.items()}
         for i in order:
             h,g = [da,db][i]
@@ -69,3 +69,32 @@ for a in sensors:
             assert abs(u[0][0]-v[0][0]) == abs(delta)*rho**(j+1)
             assert abs(u[0][2]-v[0][2]) <= abs(delta)*(1+2*abs(a[1])/(1-rho))
 print('perturbation controls passed')
+
+def perturb(a,b,noise,lag=0,delay=0,n=12):
+    return trial(Q(2),Q(1),Q(1),Q(2),a,b,n,noise,delay=delay,lag=lag)
+
+base, other = sensors[1], sensors[2]
+z = perturb(base,other,Q())
+for j in range(1,5):
+    later = perturb(base,other,Q(),delay=j,n=12+j)
+    assert later[j:] == z
+    delayed = perturb(base,other,Q(),lag=j,n=12+j)
+    assert [w[1] for w in delayed[j:]] == [w[1] for w in z]
+    assert [w[0] for w in delayed[:12]] == [w[0] for w in z]
+
+def defect(traces,i,power):
+    return [w[0][i][2]**power-w[1][i][2]**power-w[2][i][2]**power+w[3][i][2]**power
+            for w in zip(*traces)]
+
+for e in (Q(1,10),Q(1,100),Q(1,1000)):
+    a = (base[0]+e,base[1]+e)
+    b = (other[0]-e,other[1]+e)
+    common = [perturb(a,other,e),perturb(a,other,Q()),perturb(base,other,e),z]
+    disjoint = [perturb(a,b,e),perturb(a,other,e),perturb(base,b,Q()),z]
+    for power in (1,2):
+        for i in (0,1):
+            assert not any(defect(disjoint,i,power))
+        f = defect(common,0,power)
+        assert any(f)
+        absolute = max(abs(x[0][2]**power-y[0][2]**power) for x,y in zip(common[0],z))
+        print('delta',e,'power',power,'max change',float(absolute),'max mixed',float(max(map(abs,f))))
